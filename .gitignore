@@ -372,3 +372,5 @@ unpackage/
 CoreCms.Net.Web.Admin/wwwroot/upload
 /CoreCms.Net.Web.WebApi/wwwroot/upload/20240501
 /CoreCms.Net.Web.Admin/wwwroot/files
+/DTcms.Admin/dist
+/DTcms.Web/.output
