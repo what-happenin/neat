@@ -100,7 +100,7 @@ builder.Services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHand
 //注入Swagger服务
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"DTcms.Core API文档" });
+    options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"Core API文档" });
     //获取应用程序所在目录(绝对,不受工作目录影响，建议采用此方法获取路径)
     string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? String.Empty;
     //项目属性生成配置的xml文件名
