@@ -15,6 +15,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Models\Assessment\**" />
+    <Compile Remove="Models\Content\**" />
+    <EmbeddedResource Remove="Models\Assessment\**" />
+    <EmbeddedResource Remove="Models\Content\**" />
+    <None Remove="Models\Assessment\**" />
+    <None Remove="Models\Content\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Profiles\Article\" />
   </ItemGroup>
 
