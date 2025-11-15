@@ -374,3 +374,27 @@ CoreCms.Net.Web.Admin/wwwroot/upload
 /CoreCms.Net.Web.Admin/wwwroot/files
 /DTcms.Admin/dist
 /DTcms.Web/.output
+/.vscode
+
+# VS Code workspace files
+*.code-workspace
+
+# Additional Visual Studio files that might not be caught
+**/.vs/
+**/obj/
+**/bin/
+
+# NuGet specific files
+*.nuget.dgspec.json
+*.nuget.g.props
+*.nuget.g.targets
+project.assets.json
+project.nuget.cache
+
+# Visual Studio specific files
+*.dtbcache.v2
+*.vsidx
+*.futdcache.v2
+*.suo
+DocumentLayout.json
+fileList.bin
