@@ -116,7 +116,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表
-        /// 示例：/admin/article/contribute/1?pageSize=10&pageIndex=1
+        /// 示例：/admin/article/contribute/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
         [Authorize(Roles = "SuperAdmin,Admin")]
@@ -367,7 +367,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表
-        /// 示例：/account/article/contribute?pageSize=10&pageIndex=1
+        /// 示例：/account/article/contribute?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/account/article/contribute")]
         [Authorize]

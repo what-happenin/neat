@@ -91,9 +91,9 @@ namespace API.Controllers
             return Ok(result);
         }
 
-        // <summary>
+        /// <summary>
         /// 获取分页列表
-        /// 示例：/admin/member?pageSize=10&pageIndex=1
+        /// 示例：/admin/member?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         [Authorize(Roles = "SuperAdmin,Admin")]

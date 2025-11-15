@@ -51,7 +51,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取站点列表
-        /// 示例：/admin/link?pageSize=10&pageIndex=1
+        /// 示例：/admin/link?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         [Authorize(Roles = "SuperAdmin,Admin")]
@@ -293,7 +293,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表(缓存)
-        /// 示例：/client/link?pageSize=10&pageIndex=1
+        /// 示例：/client/link?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/link")]
         public async Task<IActionResult> ClientGetList([FromQuery] LinkParameter searchParam, [FromQuery] PageParamater pageParam)

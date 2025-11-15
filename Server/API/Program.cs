@@ -84,7 +84,7 @@ builder.Services.AddTransient<IDbContextFactory, DbContextFactory>();//×¢²áÊı¾İ¿
 //IdentityUserÅäÖÃ
 builder.Services.Configure<IdentityOptions>(options =>
 {
-    options.User.AllowedUserNameCharacters = null; //ÔÊĞíÖĞÎÄ×¢²á
+    options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ÖĞÎÄ"; //ÔÊĞíÖĞÎÄ×¢²á
     options.Password.RequiredLength = 6;//ÃÜÂë×îĞ¡³¤¶È
     options.Password.RequireNonAlphanumeric = false;//ÃÜÂë±ØĞë°üº¬×ÖÄ¸¹Ø±Õ
     options.Password.RequireUppercase = false;//ÃÜÂë±ØĞë°üº¬´óĞ´¹Ø±Õ
@@ -100,7 +100,7 @@ builder.Services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHand
 //×¢ÈëSwagger·şÎñ
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"Core APIÎÄµµ" });
+    options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"Server APIÎÄµµ" });
     //»ñÈ¡Ó¦ÓÃ³ÌĞòËùÔÚÄ¿Â¼(¾ø¶Ô,²»ÊÜ¹¤×÷Ä¿Â¼Ó°Ïì£¬½¨Òé²ÉÓÃ´Ë·½·¨»ñÈ¡Â·¾¶)
     string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? String.Empty;
     //ÏîÄ¿ÊôĞÔÉú³ÉÅäÖÃµÄxmlÎÄ¼şÃû
@@ -238,9 +238,13 @@ if (app.Environment.IsDevelopment())
     //Ê¹ÓÃSwaggerÖĞ¼ä¼ş
     app.UseSwagger();
     app.UseSwaggerUI(c => {
-        c.SwaggerEndpoint($"/swagger/v8/swagger.json", $"DTcms.Core v8");
+        c.SwaggerEndpoint($"/swagger/v8/swagger.json", $"Server v8");
         //·ÃÎÊÂ·¾¶Îª ¸ùÓòÃû/swagger/index.html
         c.RoutePrefix = "swagger";
+        //ÉèÖÃÄ¬ÈÏÊÕÆğËùÓĞ½Ó¿ÚÎÄµµ
+        c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+        //ÉèÖÃÄ¬ÈÏ²»Õ¹¿ªModel
+        c.DefaultModelsExpandDepth(-1);
     });
 }
 //Ê¹ÓÃ¾²Ì¬ÎÄ¼ş

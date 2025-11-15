@@ -49,7 +49,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表
-        /// 示例：/member/attach?pageSize=10&pageIndex=1
+        /// 示例：/member/attach?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         [Authorize(Roles = "SuperAdmin,Admin")]
@@ -173,7 +173,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表
-        /// 示例：/account/member/attach/list?pageSize=10&pageIndex=1
+        /// 示例：/account/member/attach/list?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/account/member/attach/list")]
         [Authorize]

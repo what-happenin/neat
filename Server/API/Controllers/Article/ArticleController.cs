@@ -94,7 +94,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表
-        /// 示例：/admin/article/1?pageSize=10&pageIndex=1
+        /// 示例：/admin/article/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
         [Authorize(Roles = "SuperAdmin,Admin")]
@@ -627,7 +627,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 根据频道ID或名称获取分页列表(缓存)
-        /// 示例：/client/article/channel/news?siteId=1&pageSize=10&pageIndex=1
+        /// 示例：/client/article/channel/news?siteId=1&amp;pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/article/channel/{channelKey}")]
         public async Task<IActionResult> ClientGetList([FromRoute] string channelKey, [FromQuery] ArticleParameter searchParam, [FromQuery] PageParamater pageParam)

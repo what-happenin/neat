@@ -49,7 +49,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取留言列表
-        /// 示例：/admin/feedback?pageSize=10&pageIndex=1
+        /// 示例：/admin/feedback?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         [Authorize(Roles = "SuperAdmin,Admin")]
@@ -293,7 +293,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 获取分页列表(缓存)
-        /// 示例：/client/feedback?pageSize=10&pageIndex=1
+        /// 示例：/client/feedback?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/feedback")]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
