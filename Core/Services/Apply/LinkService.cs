@@ -1,0 +1,10 @@
+using DBFactory.Database;
+using IServices;
+
+namespace Services
+{
+    /// <summary>
+    /// 友情链接接口实现
+    /// </summary>
+    public class LinkService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), ILinkService { }
+}

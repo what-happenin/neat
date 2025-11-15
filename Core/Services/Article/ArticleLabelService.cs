@@ -1,0 +1,11 @@
+using DBFactory.Database;
+using IServices;
+
+namespace Services
+{
+    /// <summary>
+    /// 文章标签接口实现
+    /// </summary>
+    public class ArticleLabelService(IDbContextFactory contentFactory, ICacheService cacheService)
+        : BaseService(contentFactory, cacheService), IArticleLabelService { }
+}
