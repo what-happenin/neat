@@ -47,6 +47,9 @@ builder.Services.Configure<IISServerOptions>(opt =>
 //注入NLog记录日志
 builder.Logging.AddNLog("nlog.config");
 
+// 获取NLog Logger用于程序启动日志
+var logger = NLogBuilder.ConfigureNLog("nlog.config").GetCurrentClassLogger();
+
 //Autofac注入
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
@@ -233,6 +236,34 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
+
+// 记录程序启动日志
+try
+{
+    logger.Info("========== 应用程序启动 ==========");
+    logger.Info("环境: {Environment}", app.Environment.EnvironmentName);
+    logger.Info("应用程序名称: {ApplicationName}", app.Environment.ApplicationName);
+    logger.Info("内容根路径: {ContentRootPath}", app.Environment.ContentRootPath);
+    logger.Info("启动时间: {StartTime}", DateTime.Now);
+    
+    // 记录配置信息
+    var cacheSettings = app.Configuration.GetSection("CacheSettings").Get<CacheSettingsDto>();
+    if (cacheSettings != null)
+    {
+        logger.Info("缓存配置 - 启用: {Enabled}, 提供者: {Provider}", cacheSettings.Enabled, cacheSettings.Provider);
+    }
+    
+    logger.Info("JWT配置 - 发行者: {Issuer}, 受众: {Audience}", 
+        app.Configuration["Authentication:Issuer"], 
+        app.Configuration["Authentication:Audience"]);
+    
+    logger.Info("允许的主机: {AllowedHosts}", app.Configuration["AllowedHosts"]);
+}
+catch (Exception ex)
+{
+    logger.Error(ex, "记录启动日志时发生错误");
+}
+
 if (app.Environment.IsDevelopment())
 {
     //使用Swagger中间件
@@ -260,4 +291,20 @@ app.UseAuthorization();
 //映射路由
 app.MapControllers();
 
-app.Run();
+// 记录程序启动完成日志
+logger.Info("========== 应用程序启动完成，开始监听请求 ==========");
+
+try
+{
+    app.Run();
+}
+catch (Exception ex)
+{
+    logger.Fatal(ex, "应用程序启动失败或运行时发生致命错误");
+    throw;
+}
+finally
+{
+    logger.Info("========== 应用程序关闭 ==========");
+    NLog.LogManager.Shutdown();
+}

@@ -17,11 +17,12 @@ namespace API.Controllers
     /// </summary>
     [Route("admin/article/label")]
     [ApiController]
-    public class ArticleLabelController(IArticleLabelService articleLabelService, IUserService userService, IMapper mapper) : ControllerBase
+    public class ArticleLabelController(IArticleLabelService articleLabelService, IUserService userService, IMapper mapper, ILogger<ArticleLabelController> logger) : ControllerBase
     {
         private readonly IArticleLabelService _articleLabelService = articleLabelService;
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
+        private readonly ILogger<ArticleLabelController> _logger = logger;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -33,17 +34,30 @@ namespace API.Controllers
         [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
+            // NLog日志测试 - 不同级别的日志记录
+            _logger.LogTrace("Trace级别日志：方法GetById被调用，ID={Id}", id);
+            _logger.LogDebug("Debug级别日志：开始处理获取文章标签请求，参数验证中...");
+            _logger.LogInformation("Information级别日志：用户请求获取文章标签，ID={Id}，用户={User}", id, User?.Identity?.Name ?? "匿名");
+            _logger.LogWarning("Warning级别日志：这是一个警告示例");
+            _logger.LogError("Error级别日志：这是一个错误示例");
+            _logger.LogCritical("Critical级别日志：这是一个严重错误示例");
+            
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<ArticleLabelsDto>())
             {
+                _logger.LogError("参数验证失败：Fields参数不合法，Fields={Fields}", param.Fields);
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
             var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
+            _logger.LogInformation("成功获取文章标签数据，ID={Id}，标题={Title}", id, model.Title);
+
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<ArticleLabelsDto>(model).ShapeData(param.Fields);
+            
+            _logger.LogDebug("数据转换完成，返回结果");
             return Ok(result);
         }
 
