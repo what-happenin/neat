@@ -18,6 +18,7 @@ using System.Text;
 using Model.ViewModels;
 using API.Handler;
 using Microsoft.AspNetCore.Authorization;
+using NLog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +49,7 @@ builder.Services.Configure<IISServerOptions>(opt =>
 builder.Logging.AddNLog("nlog.config");
 
 // 获取NLog Logger用于程序启动日志
-var logger = NLogBuilder.ConfigureNLog("nlog.config").GetCurrentClassLogger();
+var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
 
 //Autofac注入
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());

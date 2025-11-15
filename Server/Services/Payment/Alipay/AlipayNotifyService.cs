@@ -50,14 +50,14 @@ namespace Services.Alipay
                 var form = await request.ReadFormAsync();
                 foreach (var item in form)
                 {
-                    parameters.Add(item.Key, item.Value);
+                    parameters.Add(item.Key, item.Value.ToString());
                 }
             }
             else
             {
                 foreach (var item in request.Query)
                 {
-                    parameters.Add(item.Key, item.Value);
+                    parameters.Add(item.Key, item.Value.ToString());
                 }
             }
             return parameters;

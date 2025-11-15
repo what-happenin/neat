@@ -76,6 +76,7 @@ namespace Services
             _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
 
             if (modelDto.Name == null)
+
             {
                 throw new ResponseException("角色标识不能为空");
             }
