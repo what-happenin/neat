@@ -22,3 +22,4 @@ namespace DBFactory.Database
         public DBStrategy Strategy { get; set; }
     }
 }
+

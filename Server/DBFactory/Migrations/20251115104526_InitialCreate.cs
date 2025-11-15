@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -8,13 +8,13 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DBFactory.Migrations
 {
     /// <inheritdoc />
-    public partial class initDatabase : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "dt_app_adverts",
+                name: "app_adverts",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -28,11 +28,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_app_adverts", x => x.Id);
+                    table.PrimaryKey("PK_app_adverts", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_app_feedbacks",
+                name: "app_feedbacks",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -48,11 +48,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_app_feedbacks", x => x.Id);
+                    table.PrimaryKey("PK_app_feedbacks", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_app_links",
+                name: "app_links",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -69,11 +69,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_app_links", x => x.Id);
+                    table.PrimaryKey("PK_app_links", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_areas",
+                name: "areas",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -84,11 +84,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_areas", x => x.Id);
+                    table.PrimaryKey("PK_areas", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_categorys",
+                name: "article_categorys",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -111,11 +111,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_categorys", x => x.Id);
+                    table.PrimaryKey("PK_article_categorys", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_labels",
+                name: "article_labels",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -128,11 +128,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_labels", x => x.Id);
+                    table.PrimaryKey("PK_article_labels", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_manager_logs",
+                name: "manager_logs",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -146,11 +146,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_manager_logs", x => x.Id);
+                    table.PrimaryKey("PK_manager_logs", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_manager_menu_models",
+                name: "manager_menu_models",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -168,11 +168,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_manager_menu_models", x => x.Id);
+                    table.PrimaryKey("PK_manager_menu_models", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_manager_menus",
+                name: "manager_menus",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -195,11 +195,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_manager_menus", x => x.Id);
+                    table.PrimaryKey("PK_manager_menus", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_member_groups",
+                name: "member_groups",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -216,11 +216,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_member_groups", x => x.Id);
+                    table.PrimaryKey("PK_member_groups", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_notify_templates",
+                name: "notify_templates",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -235,11 +235,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_notify_templates", x => x.Id);
+                    table.PrimaryKey("PK_notify_templates", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_payments",
+                name: "payments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -255,11 +255,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_payments", x => x.Id);
+                    table.PrimaryKey("PK_payments", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_roles",
+                name: "roles",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -273,11 +273,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_roles", x => x.Id);
+                    table.PrimaryKey("PK_roles", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_menus",
+                name: "site_menus",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -295,11 +295,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_menus", x => x.Id);
+                    table.PrimaryKey("PK_site_menus", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_sites",
+                name: "sites",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -326,11 +326,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_sites", x => x.Id);
+                    table.PrimaryKey("PK_sites", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_sysconfig",
+                name: "sysconfig",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -340,11 +340,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_sysconfig", x => x.Id);
+                    table.PrimaryKey("PK_sysconfig", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_users",
+                name: "users",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -370,11 +370,11 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_users", x => x.Id);
+                    table.PrimaryKey("PK_users", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_app_advert_banners",
+                name: "app_advert_banners",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -393,17 +393,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_app_advert_banners", x => x.Id);
+                    table.PrimaryKey("PK_app_advert_banners", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_app_advert_banners_dt_app_adverts_AdvertId",
+                        name: "FK_app_advert_banners_app_adverts_AdvertId",
                         column: x => x.AdvertId,
-                        principalTable: "dt_app_adverts",
+                        principalTable: "app_adverts",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_role_claims",
+                name: "role_claims",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -414,17 +414,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_role_claims", x => x.Id);
+                    table.PrimaryKey("PK_role_claims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_role_claims_dt_roles_RoleId",
+                        name: "FK_role_claims_roles_RoleId",
                         column: x => x.RoleId,
-                        principalTable: "dt_roles",
+                        principalTable: "roles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_channels",
+                name: "site_channels",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -443,17 +443,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_channels", x => x.Id);
+                    table.PrimaryKey("PK_site_channels", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_site_channels_dt_sites_SiteId",
+                        name: "FK_site_channels_sites_SiteId",
                         column: x => x.SiteId,
-                        principalTable: "dt_sites",
+                        principalTable: "sites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_domains",
+                name: "site_domains",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -464,17 +464,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_domains", x => x.Id);
+                    table.PrimaryKey("PK_site_domains", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_site_domains_dt_sites_SiteId",
+                        name: "FK_site_domains_sites_SiteId",
                         column: x => x.SiteId,
-                        principalTable: "dt_sites",
+                        principalTable: "sites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_oauths",
+                name: "site_oauths",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -493,17 +493,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_oauths", x => x.Id);
+                    table.PrimaryKey("PK_site_oauths", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_site_oauths_dt_sites_SiteId",
+                        name: "FK_site_oauths_sites_SiteId",
                         column: x => x.SiteId,
-                        principalTable: "dt_sites",
+                        principalTable: "sites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_payments",
+                name: "site_payments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -523,23 +523,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_payments", x => x.Id);
+                    table.PrimaryKey("PK_site_payments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_site_payments_dt_payments_PaymentId",
+                        name: "FK_site_payments_payments_PaymentId",
                         column: x => x.PaymentId,
-                        principalTable: "dt_payments",
+                        principalTable: "payments",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_site_payments_dt_sites_SiteId",
+                        name: "FK_site_payments_sites_SiteId",
                         column: x => x.SiteId,
-                        principalTable: "dt_sites",
+                        principalTable: "sites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_managers",
+                name: "managers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -552,17 +552,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_managers", x => x.Id);
+                    table.PrimaryKey("PK_managers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_managers_dt_users_UserId",
+                        name: "FK_managers_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_member_attach_records",
+                name: "member_attach_records",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -575,17 +575,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_member_attach_records", x => x.Id);
+                    table.PrimaryKey("PK_member_attach_records", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_member_attach_records_dt_users_UserId",
+                        name: "FK_member_attach_records_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_member_balance_records",
+                name: "member_balance_records",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -599,17 +599,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_member_balance_records", x => x.Id);
+                    table.PrimaryKey("PK_member_balance_records", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_member_balance_records_dt_users_UserId",
+                        name: "FK_member_balance_records_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_member_messages",
+                name: "member_messages",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -623,17 +623,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_member_messages", x => x.Id);
+                    table.PrimaryKey("PK_member_messages", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_member_messages_dt_users_UserId",
+                        name: "FK_member_messages_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_member_point_records",
+                name: "member_point_records",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -647,17 +647,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_member_point_records", x => x.Id);
+                    table.PrimaryKey("PK_member_point_records", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_member_point_records_dt_users_UserId",
+                        name: "FK_member_point_records_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_member_recharges",
+                name: "member_recharges",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -670,17 +670,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_member_recharges", x => x.Id);
+                    table.PrimaryKey("PK_member_recharges", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_member_recharges_dt_users_UserId",
+                        name: "FK_member_recharges_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_members",
+                name: "members",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -706,29 +706,29 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_members", x => x.Id);
+                    table.PrimaryKey("PK_members", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_members_dt_member_groups_GroupId",
+                        name: "FK_members_member_groups_GroupId",
                         column: x => x.GroupId,
-                        principalTable: "dt_member_groups",
+                        principalTable: "member_groups",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_members_dt_sites_SiteId",
+                        name: "FK_members_sites_SiteId",
                         column: x => x.SiteId,
-                        principalTable: "dt_sites",
+                        principalTable: "sites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_members_dt_users_UserId",
+                        name: "FK_members_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_user_claims",
+                name: "user_claims",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -739,17 +739,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_user_claims", x => x.Id);
+                    table.PrimaryKey("PK_user_claims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_user_claims_dt_users_UserId",
+                        name: "FK_user_claims_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_user_logins",
+                name: "user_logins",
                 columns: table => new
                 {
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -759,17 +759,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_user_logins", x => new { x.LoginProvider, x.ProviderKey });
+                    table.PrimaryKey("PK_user_logins", x => new { x.LoginProvider, x.ProviderKey });
                     table.ForeignKey(
-                        name: "FK_dt_user_logins_dt_users_UserId",
+                        name: "FK_user_logins_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_user_roles",
+                name: "user_roles",
                 columns: table => new
                 {
                     UserId = table.Column<int>(type: "int", nullable: false),
@@ -777,23 +777,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_user_roles", x => new { x.UserId, x.RoleId });
+                    table.PrimaryKey("PK_user_roles", x => new { x.UserId, x.RoleId });
                     table.ForeignKey(
-                        name: "FK_dt_user_roles_dt_roles_RoleId",
+                        name: "FK_user_roles_roles_RoleId",
                         column: x => x.RoleId,
-                        principalTable: "dt_roles",
+                        principalTable: "roles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_user_roles_dt_users_UserId",
+                        name: "FK_user_roles_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_user_tokens",
+                name: "user_tokens",
                 columns: table => new
                 {
                     UserId = table.Column<int>(type: "int", nullable: false),
@@ -803,17 +803,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_user_tokens", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.PrimaryKey("PK_user_tokens", x => new { x.UserId, x.LoginProvider, x.Name });
                     table.ForeignKey(
-                        name: "FK_dt_user_tokens_dt_users_UserId",
+                        name: "FK_user_tokens_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_contributes",
+                name: "article_contributes",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -838,17 +838,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_contributes", x => x.Id);
+                    table.PrimaryKey("PK_article_contributes", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_contributes_dt_site_channels_ChannelId",
+                        name: "FK_article_contributes_site_channels_ChannelId",
                         column: x => x.ChannelId,
-                        principalTable: "dt_site_channels",
+                        principalTable: "site_channels",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_articles",
+                name: "articles",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -880,17 +880,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_articles", x => x.Id);
+                    table.PrimaryKey("PK_articles", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_articles_dt_site_channels_ChannelId",
+                        name: "FK_articles_site_channels_ChannelId",
                         column: x => x.ChannelId,
-                        principalTable: "dt_site_channels",
+                        principalTable: "site_channels",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_channel_fields",
+                name: "site_channel_fields",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -911,17 +911,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_channel_fields", x => x.Id);
+                    table.PrimaryKey("PK_site_channel_fields", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_site_channel_fields_dt_site_channels_ChannelId",
+                        name: "FK_site_channel_fields_site_channels_ChannelId",
                         column: x => x.ChannelId,
-                        principalTable: "dt_site_channels",
+                        principalTable: "site_channels",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_site_oauth_logins",
+                name: "site_oauth_logins",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -934,23 +934,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_site_oauth_logins", x => x.Id);
+                    table.PrimaryKey("PK_site_oauth_logins", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_site_oauth_logins_dt_site_oauths_OAuthId",
+                        name: "FK_site_oauth_logins_site_oauths_OAuthId",
                         column: x => x.OAuthId,
-                        principalTable: "dt_site_oauths",
+                        principalTable: "site_oauths",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_site_oauth_logins_dt_users_UserId",
+                        name: "FK_site_oauth_logins_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_order_payments",
+                name: "order_payments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -970,27 +970,27 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_order_payments", x => x.Id);
+                    table.PrimaryKey("PK_order_payments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_order_payments_dt_member_recharges_RechargeId",
+                        name: "FK_order_payments_member_recharges_RechargeId",
                         column: x => x.RechargeId,
-                        principalTable: "dt_member_recharges",
+                        principalTable: "member_recharges",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_dt_order_payments_dt_site_payments_PaymentId",
+                        name: "FK_order_payments_site_payments_PaymentId",
                         column: x => x.PaymentId,
-                        principalTable: "dt_site_payments",
+                        principalTable: "site_payments",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_dt_order_payments_dt_users_UserId",
+                        name: "FK_order_payments_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_albums",
+                name: "article_albums",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -1004,17 +1004,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_albums", x => x.Id);
+                    table.PrimaryKey("PK_article_albums", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_albums_dt_articles_ArticleId",
+                        name: "FK_article_albums_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_attachs",
+                name: "article_attachs",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -1031,17 +1031,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_attachs", x => x.Id);
+                    table.PrimaryKey("PK_article_attachs", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_attachs_dt_articles_ArticleId",
+                        name: "FK_article_attachs_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_category_relations",
+                name: "article_category_relations",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -1051,23 +1051,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_category_relations", x => x.Id);
+                    table.PrimaryKey("PK_article_category_relations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_category_relations_dt_article_categorys_CategoryId",
+                        name: "FK_article_category_relations_article_categorys_CategoryId",
                         column: x => x.CategoryId,
-                        principalTable: "dt_article_categorys",
+                        principalTable: "article_categorys",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_article_category_relations_dt_articles_ArticleId",
+                        name: "FK_article_category_relations_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_comments",
+                name: "article_comments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1090,23 +1090,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_comments", x => x.Id);
+                    table.PrimaryKey("PK_article_comments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_comments_dt_articles_ArticleId",
+                        name: "FK_article_comments_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_article_comments_dt_users_UserId",
+                        name: "FK_article_comments_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_field_values",
+                name: "article_field_values",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1118,17 +1118,17 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_field_values", x => x.Id);
+                    table.PrimaryKey("PK_article_field_values", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_field_values_dt_articles_ArticleId",
+                        name: "FK_article_field_values_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_groups",
+                name: "article_groups",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1138,23 +1138,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_groups", x => x.Id);
+                    table.PrimaryKey("PK_article_groups", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_groups_dt_articles_ArticleId",
+                        name: "FK_article_groups_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_article_groups_dt_member_groups_GroupId",
+                        name: "FK_article_groups_member_groups_GroupId",
                         column: x => x.GroupId,
-                        principalTable: "dt_member_groups",
+                        principalTable: "member_groups",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_label_relations",
+                name: "article_label_relations",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1164,23 +1164,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_label_relations", x => x.Id);
+                    table.PrimaryKey("PK_article_label_relations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_label_relations_dt_article_labels_LabelId",
+                        name: "FK_article_label_relations_article_labels_LabelId",
                         column: x => x.LabelId,
-                        principalTable: "dt_article_labels",
+                        principalTable: "article_labels",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_article_label_relations_dt_articles_ArticleId",
+                        name: "FK_article_label_relations_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_likes",
+                name: "article_likes",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1191,23 +1191,23 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_likes", x => x.Id);
+                    table.PrimaryKey("PK_article_likes", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_likes_dt_articles_ArticleId",
+                        name: "FK_article_likes_articles_ArticleId",
                         column: x => x.ArticleId,
-                        principalTable: "dt_articles",
+                        principalTable: "articles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_dt_article_likes_dt_users_UserId",
+                        name: "FK_article_likes_users_UserId",
                         column: x => x.UserId,
-                        principalTable: "dt_users",
+                        principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "dt_article_comment_likes",
+                name: "article_comment_likes",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1218,416 +1218,416 @@ namespace DBFactory.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_dt_article_comment_likes", x => x.Id);
+                    table.PrimaryKey("PK_article_comment_likes", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_dt_article_comment_likes_dt_article_comments_CommentId",
+                        name: "FK_article_comment_likes_article_comments_CommentId",
                         column: x => x.CommentId,
-                        principalTable: "dt_article_comments",
+                        principalTable: "article_comments",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_manager_menu_models",
+                table: "manager_menu_models",
                 columns: new[] { "Id", "Controller", "IconUrl", "LinkUrl", "Name", "NavType", "ParentId", "Resource", "SortId", "SubTitle", "Title" },
                 values: new object[,]
                 {
                     { 1, "Article", null, null, "manage", "Channel", 0, "Show", 99, null, null },
-                    { 2, "Article", null, "/article/list", "article", "Channel", 1, "Show,View,Add,Edit,Audit,Delete", 99, null, "ÄÚÈİ¹ÜÀí" },
-                    { 3, "ArticleCategory", null, "/article/category/list", "ategory", "Channel", 1, "Show,View,Add,Edit,Delete", 101, null, "À¸Ä¿Àà±ğ" },
-                    { 5, "ArticleLabel", null, "/article/label/list", "label", "Channel", 1, "Show,View,Add,Edit,Delete", 105, null, "±êÇ©¹ÜÀí" },
-                    { 6, "ArticleComment", null, "/article/comment/list", "comment", "Channel", 1, "Show,View,Add,Edit,Delete", 107, null, "ÆÀÂÛ¹ÜÀí" },
-                    { 7, "ArticleContribute", null, "/article/contribute/list", "contribute", "Channel", 1, "Show,View,Add,Edit,Delete", 109, null, "Í¶¸å¹ÜÀí" }
+                    { 2, "Article", null, "/article/list", "article", "Channel", 1, "Show,View,Add,Edit,Audit,Delete", 99, null, "å†…å®¹ç®¡ç†" },
+                    { 3, "ArticleCategory", null, "/article/category/list", "ategory", "Channel", 1, "Show,View,Add,Edit,Delete", 101, null, "æ ç›®ç±»åˆ«" },
+                    { 5, "ArticleLabel", null, "/article/label/list", "label", "Channel", 1, "Show,View,Add,Edit,Delete", 105, null, "æ ‡ç­¾ç®¡ç†" },
+                    { 6, "ArticleComment", null, "/article/comment/list", "comment", "Channel", 1, "Show,View,Add,Edit,Delete", 107, null, "è¯„è®ºç®¡ç†" },
+                    { 7, "ArticleContribute", null, "/article/contribute/list", "contribute", "Channel", 1, "Show,View,Add,Edit,Delete", 109, null, "æŠ•ç¨¿ç®¡ç†" }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_manager_menus",
+                table: "manager_menus",
                 columns: new[] { "Id", "AddBy", "AddTime", "ChannelId", "Controller", "IconUrl", "IsSystem", "LinkUrl", "Name", "ParentId", "Remark", "Resource", "SortId", "Status", "SubTitle", "Title" },
                 values: new object[,]
                 {
-                    { 1, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(1423), 0, "Site", "iconfont icon-home-full", (byte)1, null, "sys_contents", 0, "ÏµÍ³Ä¬ÈÏµ¼º½£¬ÇëÎğ¸ü¸Ä", "Show", 99, (byte)0, "Õ¾µã", "Õ¾µã¹ÜÀí" },
-                    { 2, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(1748), 0, "Plugin", "iconfont icon-plugin-full", (byte)1, null, "sys_application", 0, "ÏµÍ³Ä¬ÈÏµ¼º½£¬ÇëÎğ¸ü¸Ä", "Show", 102, (byte)0, "Ó¦ÓÃ", "Ó¦ÓÃ¹ÜÀí" },
-                    { 3, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(1968), 0, "Member", "iconfont icon-user-full", (byte)1, null, "sys_members", 0, "ÏµÍ³Ä¬ÈÏµ¼º½£¬ÇëÎğ¸ü¸Ä", "Show", 103, (byte)0, "»áÔ±", "»áÔ±¹ÜÀí" },
-                    { 6, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(2256), 0, "Setting", "iconfont icon-setting-full", (byte)0, null, "sys_Controller", 0, "ÏµÍ³Ä¬ÈÏµ¼º½£¬ÇëÎğ¸ü¸Ä", "Show", 106, (byte)0, "¿ØÖÆÃæ°å", "¿ØÖÆÃæ°å" },
-                    { 10, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(2469), 0, "Channel", null, (byte)0, null, "site_main", 1, null, "Show", 99, (byte)0, null, "Ä¬ÈÏÕ¾µã" },
-                    { 20, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(2595), 0, "Link", null, (byte)0, null, "apply_link_manage", 2, null, "Show", 99, (byte)0, null, "ÓÑÇéÁ´½Ó" },
-                    { 21, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(2722), 0, "Link", null, (byte)0, "/apply/link/list", "apply_link_list", 20, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "Á´½ÓÁĞ±í" },
-                    { 23, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(2850), 0, "Feedback", null, (byte)0, null, "apply_feedback_manage", 2, null, "Show", 103, (byte)0, null, "ÁôÑÔ·´À¡" },
-                    { 24, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(2980), 0, "Feedback", null, (byte)0, "/apply/feedback/list", "apply_feedback_list", 23, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ÁôÑÔÁĞ±í" },
-                    { 25, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3097), 0, "Advert", null, (byte)0, null, "apply_advert_manage", 2, null, "Show", 105, (byte)0, null, "¹ã¸æ¹ÜÀí" },
-                    { 26, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3227), 0, "Advert", null, (byte)0, "/apply/advert/list", "apply_advert_list", 25, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "¹ã¸æÎ»¹ÜÀí" },
-                    { 27, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3348), 0, "AdvertBanner", null, (byte)0, "/apply/advert/banner/list", "apply_banner_list", 25, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "ÄÚÈİ¹ÜÀí" },
-                    { 50, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3522), 0, "Member", null, (byte)0, null, "member_manage", 3, null, "Show", 99, (byte)0, null, "»áÔ±¹ÜÀí" },
-                    { 51, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3621), 0, "Member", null, (byte)0, "/member/audit", "member_audit", 50, null, "Show,View,Audit", 99, (byte)0, null, "»áÔ±ÉóºË" },
-                    { 52, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3731), 0, "Member", null, (byte)0, "/member/list", "member_list", 50, null, "Show,View,Add,Edit,Audit,Delete", 100, (byte)0, null, "»áÔ±ÁĞ±í" },
-                    { 53, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3851), 0, "MemberGroup", null, (byte)0, "/member/group/list", "member_group", 50, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "»áÔ±×é±ğ" },
-                    { 60, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(3974), 0, "Member", null, (byte)0, null, "member_log", 3, null, "Show", 100, (byte)0, null, "»áÔ±ÈÕÖ¾" },
-                    { 61, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4080), 0, "MemberMessage", null, (byte)0, "/member/message/list", "member_message", 60, null, "Show,View,Add,Delete", 99, (byte)0, null, "Õ¾ÄÚÏûÏ¢" },
-                    { 62, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4199), 0, "MemberRecharge", null, (byte)0, "/member/recharge/list", "member_recharge", 60, null, "Show,View,Add,Complete,Delete", 100, (byte)0, null, "³äÖµ¼ÇÂ¼" },
-                    { 63, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4314), 0, "MemberBalance", null, (byte)0, "/member/balance/list", "member_balance", 60, null, "Show,View,Add,Delete", 101, (byte)0, null, "Ïû·Ñ¼ÇÂ¼" },
-                    { 64, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4434), 0, "MemberPoint", null, (byte)0, "/member/point/list", "member_point", 60, null, "Show,View,Add,Delete", 102, (byte)0, null, "»ı·Ö¼ÇÂ¼" },
-                    { 70, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4548), 0, "Member", null, (byte)0, null, "member_settings", 3, null, "Show", 101, (byte)0, null, "»áÔ±ÉèÖÃ" },
-                    { 71, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4647), 0, "Setting@MemberConfig", null, (byte)0, "/member/config", "member_config", 70, null, "Show,View,Edit", 99, (byte)0, null, "²ÎÊıÉèÖÃ" },
-                    { 72, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4767), 0, "NotifyTemplate", null, (byte)0, "/member/template/list", "member_template", 70, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "ÏûÏ¢Ä£°å" },
-                    { 130, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4886), 0, "Setting", null, (byte)0, null, "sys_settings", 6, null, "Show", 99, (byte)0, null, "ÏµÍ³¹ÜÀí" },
-                    { 131, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(4983), 0, "Setting@SysConfig", null, (byte)0, "/setting/config", "sys_config", 130, null, "Show,View,Edit", 99, (byte)0, null, "ÏµÍ³ÉèÖÃ" },
-                    { 132, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5097), 0, "Site", null, (byte)0, "/setting/site/list", "sys_site_manage", 130, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "Õ¾µã¹ÜÀí" },
-                    { 133, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5210), 0, "Channel", null, (byte)0, "/setting/channel/list", "sys_channel_manage", 130, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "ÆµµÀ¹ÜÀí" },
-                    { 140, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5325), 0, "Setting", null, (byte)0, null, "sys_module_manage", 6, null, "Show", 101, (byte)0, null, "¹¦ÄÜ¹ÜÀí" },
-                    { 141, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5427), 0, "Area", null, (byte)0, "/setting/area/list", "area_list", 140, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "µØÇø¹ÜÀí" },
-                    { 142, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5581), 0, "Payment", null, (byte)0, "/setting/payment/list", "payment_list", 140, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "Ö§¸¶·½Ê½" },
-                    { 143, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5704), 0, "OAuth", null, (byte)0, "/setting/oauth/list", "oauth_list", 140, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "ÊÚÈ¨¹ÜÀí" },
-                    { 144, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(5858), 0, "SiteMenu", null, (byte)0, "/setting/menu/list", "site_menu_list", 140, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "Ç°Ì¨²Ëµ¥" },
-                    { 145, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6035), 0, "ManagerMenu", null, (byte)0, "/manager/menu/list", "manager_menu_list", 140, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "ºóÌ¨²Ëµ¥" },
-                    { 150, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6159), 0, "Manager", null, (byte)0, null, "sys_manager", 6, null, "Show", 103, (byte)0, null, "ÏµÍ³ÓÃ»§" },
-                    { 151, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6265), 0, "Manager", null, (byte)0, "/manager/list", "manager_list", 150, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "¹ÜÀíÔ±¹ÜÀí" },
-                    { 152, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6390), 0, "ManagerRole", null, (byte)0, "/manager/role/list", "manager_role", 150, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "½ÇÉ«¹ÜÀí" },
-                    { 153, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6510), 0, "ManagerLog", null, (byte)0, "/manager/log/list", "manager_log", 150, null, "Show,View,Delete", 103, (byte)0, null, "¹ÜÀíÈÕÖ¾" },
-                    { 154, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6629), 1, "Article@1", null, (byte)1, null, "site_main_news_manage", 10, null, "Show", 99, (byte)0, null, "ĞÂÎÅ×ÊÑ¶" },
-                    { 155, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6754), 1, "Article@1", null, (byte)1, "/article/list", "site_main_news_article", 154, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ÄÚÈİ¹ÜÀí" },
-                    { 156, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(6892), 1, "ArticleCategory@1", null, (byte)1, "/article/category/list", "site_main_news_ategory", 154, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "À¸Ä¿Àà±ğ" },
-                    { 157, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7026), 1, "ArticleLabel@1", null, (byte)1, "/article/label/list", "site_main_news_label", 154, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "±êÇ©¹ÜÀí" },
-                    { 158, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7161), 1, "ArticleComment@1", null, (byte)1, "/article/comment/list", "site_main_news_comment", 154, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "ÆÀÂÛ¹ÜÀí" },
-                    { 159, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7293), 1, "ArticleContribute@1", null, (byte)1, "/article/contribute/list", "site_main_news_contribute", 154, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "Í¶¸å¹ÜÀí" },
-                    { 160, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7431), 2, "Article@2", null, (byte)1, null, "site_main_photo_manage", 10, null, "Show", 100, (byte)0, null, "Í¼Æ¬·ÖÏí" },
-                    { 161, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7550), 2, "Article@2", null, (byte)1, "/article/list", "site_main_photo_article", 160, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ÄÚÈİ¹ÜÀí" },
-                    { 162, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7681), 2, "ArticleCategory@2", null, (byte)1, "/article/category/list", "site_main_photo_ategory", 160, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "À¸Ä¿Àà±ğ" },
-                    { 163, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7859), 2, "ArticleLabel@2", null, (byte)1, "/article/label/list", "site_main_photo_label", 160, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "±êÇ©¹ÜÀí" },
-                    { 164, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(7989), 2, "ArticleComment@2", null, (byte)1, "/article/comment/list", "site_main_photo_comment", 160, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "ÆÀÂÛ¹ÜÀí" },
-                    { 165, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8125), 2, "ArticleContribute@2", null, (byte)1, "/article/contribute/list", "site_main_photo_contribute", 160, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "Í¶¸å¹ÜÀí" },
-                    { 166, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8261), 3, "Article@3", null, (byte)1, null, "site_main_video_manage", 10, null, "Show", 101, (byte)0, null, "ÊÓÆµÖĞĞÄ" },
-                    { 167, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8376), 3, "Article@3", null, (byte)1, "/article/list", "site_main_video_article", 166, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ÄÚÈİ¹ÜÀí" },
-                    { 168, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8507), 3, "ArticleCategory@3", null, (byte)1, "/article/category/list", "site_main_video_ategory", 166, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "À¸Ä¿Àà±ğ" },
-                    { 169, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8645), 3, "ArticleLabel@3", null, (byte)1, "/article/label/list", "site_main_video_label", 166, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "±êÇ©¹ÜÀí" },
-                    { 170, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8780), 3, "ArticleComment@3", null, (byte)1, "/article/comment/list", "site_main_video_comment", 166, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "ÆÀÂÛ¹ÜÀí" },
-                    { 171, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(8918), 3, "ArticleContribute@3", null, (byte)1, "/article/contribute/list", "site_main_video_contribute", 166, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "Í¶¸å¹ÜÀí" },
-                    { 172, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9052), 4, "Article@4", null, (byte)1, null, "site_main_down_manage", 10, null, "Show", 102, (byte)0, null, "×ÊÔ´ÏÂÔØ" },
-                    { 173, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9172), 4, "Article@4", null, (byte)1, "/article/list", "site_main_down_article", 172, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ÄÚÈİ¹ÜÀí" },
-                    { 174, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9308), 4, "ArticleCategory@4", null, (byte)1, "/article/category/list", "site_main_down_ategory", 172, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "À¸Ä¿Àà±ğ" },
-                    { 175, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9447), 4, "ArticleLabel@4", null, (byte)1, "/article/label/list", "site_main_down_label", 172, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "±êÇ©¹ÜÀí" },
-                    { 176, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9583), 4, "ArticleComment@4", null, (byte)1, "/article/comment/list", "site_main_down_comment", 172, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "ÆÀÂÛ¹ÜÀí" },
-                    { 177, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9716), 4, "ArticleContribute@4", null, (byte)1, "/article/contribute/list", "site_main_down_contribute", 172, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "Í¶¸å¹ÜÀí" },
-                    { 178, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9850), 5, "Article@5", null, (byte)1, null, "site_main_content_manage", 10, null, "Show", 103, (byte)0, null, "¹«Ë¾½éÉÜ" },
-                    { 179, null, new DateTime(2024, 10, 14, 17, 1, 47, 634, DateTimeKind.Local).AddTicks(9969), 5, "Article@5", null, (byte)1, "/article/list", "site_main_content_article", 178, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ÄÚÈİ¹ÜÀí" },
-                    { 180, null, new DateTime(2024, 10, 14, 17, 1, 47, 635, DateTimeKind.Local).AddTicks(113), 5, "ArticleCategory@5", null, (byte)1, "/article/category/list", "site_main_content_ategory", 178, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "À¸Ä¿Àà±ğ" },
-                    { 181, null, new DateTime(2024, 10, 14, 17, 1, 47, 635, DateTimeKind.Local).AddTicks(254), 5, "ArticleLabel@5", null, (byte)1, "/article/label/list", "site_main_content_label", 178, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "±êÇ©¹ÜÀí" },
-                    { 182, null, new DateTime(2024, 10, 14, 17, 1, 47, 635, DateTimeKind.Local).AddTicks(392), 5, "ArticleComment@5", null, (byte)1, "/article/comment/list", "site_main_content_comment", 178, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "ÆÀÂÛ¹ÜÀí" },
-                    { 183, null, new DateTime(2024, 10, 14, 17, 1, 47, 635, DateTimeKind.Local).AddTicks(531), 5, "ArticleContribute@5", null, (byte)1, "/article/contribute/list", "site_main_content_contribute", 178, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "Í¶¸å¹ÜÀí" }
+                    { 1, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(4902), 0, "Site", "iconfont icon-home-full", (byte)1, null, "sys_contents", 0, "ç³»ç»Ÿé»˜è®¤å¯¼èˆªï¼Œè¯·å‹¿æ›´æ”¹", "Show", 99, (byte)0, "ç«™ç‚¹", "ç«™ç‚¹ç®¡ç†" },
+                    { 2, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5175), 0, "Plugin", "iconfont icon-plugin-full", (byte)1, null, "sys_application", 0, "ç³»ç»Ÿé»˜è®¤å¯¼èˆªï¼Œè¯·å‹¿æ›´æ”¹", "Show", 102, (byte)0, "åº”ç”¨", "åº”ç”¨ç®¡ç†" },
+                    { 3, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5327), 0, "Member", "iconfont icon-user-full", (byte)1, null, "sys_members", 0, "ç³»ç»Ÿé»˜è®¤å¯¼èˆªï¼Œè¯·å‹¿æ›´æ”¹", "Show", 103, (byte)0, "ä¼šå‘˜", "ä¼šå‘˜ç®¡ç†" },
+                    { 6, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5457), 0, "Setting", "iconfont icon-setting-full", (byte)0, null, "sys_Controller", 0, "ç³»ç»Ÿé»˜è®¤å¯¼èˆªï¼Œè¯·å‹¿æ›´æ”¹", "Show", 106, (byte)0, "æ§åˆ¶é¢æ¿", "æ§åˆ¶é¢æ¿" },
+                    { 10, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5584), 0, "Channel", null, (byte)0, null, "site_main", 1, null, "Show", 99, (byte)0, null, "é»˜è®¤ç«™ç‚¹" },
+                    { 20, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5683), 0, "Link", null, (byte)0, null, "apply_link_manage", 2, null, "Show", 99, (byte)0, null, "å‹æƒ…é“¾æ¥" },
+                    { 21, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5783), 0, "Link", null, (byte)0, "/apply/link/list", "apply_link_list", 20, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "é“¾æ¥åˆ—è¡¨" },
+                    { 23, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5880), 0, "Feedback", null, (byte)0, null, "apply_feedback_manage", 2, null, "Show", 103, (byte)0, null, "ç•™è¨€åé¦ˆ" },
+                    { 24, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5981), 0, "Feedback", null, (byte)0, "/apply/feedback/list", "apply_feedback_list", 23, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "ç•™è¨€åˆ—è¡¨" },
+                    { 25, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6072), 0, "Advert", null, (byte)0, null, "apply_advert_manage", 2, null, "Show", 105, (byte)0, null, "å¹¿å‘Šç®¡ç†" },
+                    { 26, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6175), 0, "Advert", null, (byte)0, "/apply/advert/list", "apply_advert_list", 25, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "å¹¿å‘Šä½ç®¡ç†" },
+                    { 27, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6270), 0, "AdvertBanner", null, (byte)0, "/apply/advert/banner/list", "apply_banner_list", 25, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "å†…å®¹ç®¡ç†" },
+                    { 50, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6408), 0, "Member", null, (byte)0, null, "member_manage", 3, null, "Show", 99, (byte)0, null, "ä¼šå‘˜ç®¡ç†" },
+                    { 51, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6488), 0, "Member", null, (byte)0, "/member/audit", "member_audit", 50, null, "Show,View,Audit", 99, (byte)0, null, "ä¼šå‘˜å®¡æ ¸" },
+                    { 52, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6578), 0, "Member", null, (byte)0, "/member/list", "member_list", 50, null, "Show,View,Add,Edit,Audit,Delete", 100, (byte)0, null, "ä¼šå‘˜åˆ—è¡¨" },
+                    { 53, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6684), 0, "MemberGroup", null, (byte)0, "/member/group/list", "member_group", 50, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "ä¼šå‘˜ç»„åˆ«" },
+                    { 60, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6791), 0, "Member", null, (byte)0, null, "member_log", 3, null, "Show", 100, (byte)0, null, "ä¼šå‘˜æ—¥å¿—" },
+                    { 61, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6871), 0, "MemberMessage", null, (byte)0, "/member/message/list", "member_message", 60, null, "Show,View,Add,Delete", 99, (byte)0, null, "ç«™å†…æ¶ˆæ¯" },
+                    { 62, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6963), 0, "MemberRecharge", null, (byte)0, "/member/recharge/list", "member_recharge", 60, null, "Show,View,Add,Complete,Delete", 100, (byte)0, null, "å……å€¼è®°å½•" },
+                    { 63, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7057), 0, "MemberBalance", null, (byte)0, "/member/balance/list", "member_balance", 60, null, "Show,View,Add,Delete", 101, (byte)0, null, "æ¶ˆè´¹è®°å½•" },
+                    { 64, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7148), 0, "MemberPoint", null, (byte)0, "/member/point/list", "member_point", 60, null, "Show,View,Add,Delete", 102, (byte)0, null, "ç§¯åˆ†è®°å½•" },
+                    { 70, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7237), 0, "Member", null, (byte)0, null, "member_settings", 3, null, "Show", 101, (byte)0, null, "ä¼šå‘˜è®¾ç½®" },
+                    { 71, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7317), 0, "Setting@MemberConfig", null, (byte)0, "/member/config", "member_config", 70, null, "Show,View,Edit", 99, (byte)0, null, "å‚æ•°è®¾ç½®" },
+                    { 72, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7404), 0, "NotifyTemplate", null, (byte)0, "/member/template/list", "member_template", 70, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "æ¶ˆæ¯æ¨¡æ¿" },
+                    { 130, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7495), 0, "Setting", null, (byte)0, null, "sys_settings", 6, null, "Show", 99, (byte)0, null, "ç³»ç»Ÿç®¡ç†" },
+                    { 131, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7571), 0, "Setting@SysConfig", null, (byte)0, "/setting/config", "sys_config", 130, null, "Show,View,Edit", 99, (byte)0, null, "ç³»ç»Ÿè®¾ç½®" },
+                    { 132, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7661), 0, "Site", null, (byte)0, "/setting/site/list", "sys_site_manage", 130, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "ç«™ç‚¹ç®¡ç†" },
+                    { 133, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7752), 0, "Channel", null, (byte)0, "/setting/channel/list", "sys_channel_manage", 130, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "é¢‘é“ç®¡ç†" },
+                    { 140, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7842), 0, "Setting", null, (byte)0, null, "sys_module_manage", 6, null, "Show", 101, (byte)0, null, "åŠŸèƒ½ç®¡ç†" },
+                    { 141, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7920), 0, "Area", null, (byte)0, "/setting/area/list", "area_list", 140, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "åœ°åŒºç®¡ç†" },
+                    { 142, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8044), 0, "Payment", null, (byte)0, "/setting/payment/list", "payment_list", 140, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "æ”¯ä»˜æ–¹å¼" },
+                    { 143, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8140), 0, "OAuth", null, (byte)0, "/setting/oauth/list", "oauth_list", 140, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "æˆæƒç®¡ç†" },
+                    { 144, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8244), 0, "SiteMenu", null, (byte)0, "/setting/menu/list", "site_menu_list", 140, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "å‰å°èœå•" },
+                    { 145, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8339), 0, "ManagerMenu", null, (byte)0, "/manager/menu/list", "manager_menu_list", 140, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "åå°èœå•" },
+                    { 150, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8429), 0, "Manager", null, (byte)0, null, "sys_manager", 6, null, "Show", 103, (byte)0, null, "ç³»ç»Ÿç”¨æˆ·" },
+                    { 151, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8508), 0, "Manager", null, (byte)0, "/manager/list", "manager_list", 150, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "ç®¡ç†å‘˜ç®¡ç†" },
+                    { 152, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8602), 0, "ManagerRole", null, (byte)0, "/manager/role/list", "manager_role", 150, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "è§’è‰²ç®¡ç†" },
+                    { 153, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8696), 0, "ManagerLog", null, (byte)0, "/manager/log/list", "manager_log", 150, null, "Show,View,Delete", 103, (byte)0, null, "ç®¡ç†æ—¥å¿—" },
+                    { 154, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8786), 1, "Article@1", null, (byte)1, null, "site_main_news_manage", 10, null, "Show", 99, (byte)0, null, "æ–°é—»èµ„è®¯" },
+                    { 155, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8879), 1, "Article@1", null, (byte)1, "/article/list", "site_main_news_article", 154, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "å†…å®¹ç®¡ç†" },
+                    { 156, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8985), 1, "ArticleCategory@1", null, (byte)1, "/article/category/list", "site_main_news_ategory", 154, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "æ ç›®ç±»åˆ«" },
+                    { 157, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9092), 1, "ArticleLabel@1", null, (byte)1, "/article/label/list", "site_main_news_label", 154, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "æ ‡ç­¾ç®¡ç†" },
+                    { 158, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9194), 1, "ArticleComment@1", null, (byte)1, "/article/comment/list", "site_main_news_comment", 154, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "è¯„è®ºç®¡ç†" },
+                    { 159, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9299), 1, "ArticleContribute@1", null, (byte)1, "/article/contribute/list", "site_main_news_contribute", 154, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "æŠ•ç¨¿ç®¡ç†" },
+                    { 160, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9404), 2, "Article@2", null, (byte)1, null, "site_main_photo_manage", 10, null, "Show", 100, (byte)0, null, "å›¾ç‰‡åˆ†äº«" },
+                    { 161, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9496), 2, "Article@2", null, (byte)1, "/article/list", "site_main_photo_article", 160, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "å†…å®¹ç®¡ç†" },
+                    { 162, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9601), 2, "ArticleCategory@2", null, (byte)1, "/article/category/list", "site_main_photo_ategory", 160, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "æ ç›®ç±»åˆ«" },
+                    { 163, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9736), 2, "ArticleLabel@2", null, (byte)1, "/article/label/list", "site_main_photo_label", 160, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "æ ‡ç­¾ç®¡ç†" },
+                    { 164, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9840), 2, "ArticleComment@2", null, (byte)1, "/article/comment/list", "site_main_photo_comment", 160, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "è¯„è®ºç®¡ç†" },
+                    { 165, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9943), 2, "ArticleContribute@2", null, (byte)1, "/article/contribute/list", "site_main_photo_contribute", 160, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "æŠ•ç¨¿ç®¡ç†" },
+                    { 166, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(52), 3, "Article@3", null, (byte)1, null, "site_main_video_manage", 10, null, "Show", 101, (byte)0, null, "è§†é¢‘ä¸­å¿ƒ" },
+                    { 167, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(141), 3, "Article@3", null, (byte)1, "/article/list", "site_main_video_article", 166, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "å†…å®¹ç®¡ç†" },
+                    { 168, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(240), 3, "ArticleCategory@3", null, (byte)1, "/article/category/list", "site_main_video_ategory", 166, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "æ ç›®ç±»åˆ«" },
+                    { 169, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(344), 3, "ArticleLabel@3", null, (byte)1, "/article/label/list", "site_main_video_label", 166, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "æ ‡ç­¾ç®¡ç†" },
+                    { 170, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(447), 3, "ArticleComment@3", null, (byte)1, "/article/comment/list", "site_main_video_comment", 166, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "è¯„è®ºç®¡ç†" },
+                    { 171, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(551), 3, "ArticleContribute@3", null, (byte)1, "/article/contribute/list", "site_main_video_contribute", 166, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "æŠ•ç¨¿ç®¡ç†" },
+                    { 172, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(656), 4, "Article@4", null, (byte)1, null, "site_main_down_manage", 10, null, "Show", 102, (byte)0, null, "èµ„æºä¸‹è½½" },
+                    { 173, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(751), 4, "Article@4", null, (byte)1, "/article/list", "site_main_down_article", 172, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "å†…å®¹ç®¡ç†" },
+                    { 174, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(855), 4, "ArticleCategory@4", null, (byte)1, "/article/category/list", "site_main_down_ategory", 172, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "æ ç›®ç±»åˆ«" },
+                    { 175, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(959), 4, "ArticleLabel@4", null, (byte)1, "/article/label/list", "site_main_down_label", 172, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "æ ‡ç­¾ç®¡ç†" },
+                    { 176, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1062), 4, "ArticleComment@4", null, (byte)1, "/article/comment/list", "site_main_down_comment", 172, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "è¯„è®ºç®¡ç†" },
+                    { 177, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1165), 4, "ArticleContribute@4", null, (byte)1, "/article/contribute/list", "site_main_down_contribute", 172, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "æŠ•ç¨¿ç®¡ç†" },
+                    { 178, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1271), 5, "Article@5", null, (byte)1, null, "site_main_content_manage", 10, null, "Show", 103, (byte)0, null, "å…¬å¸ä»‹ç»" },
+                    { 179, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1365), 5, "Article@5", null, (byte)1, "/article/list", "site_main_content_article", 178, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "å†…å®¹ç®¡ç†" },
+                    { 180, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1514), 5, "ArticleCategory@5", null, (byte)1, "/article/category/list", "site_main_content_ategory", 178, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "æ ç›®ç±»åˆ«" },
+                    { 181, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1621), 5, "ArticleLabel@5", null, (byte)1, "/article/label/list", "site_main_content_label", 178, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "æ ‡ç­¾ç®¡ç†" },
+                    { 182, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1724), 5, "ArticleComment@5", null, (byte)1, "/article/comment/list", "site_main_content_comment", 178, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "è¯„è®ºç®¡ç†" },
+                    { 183, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1830), 5, "ArticleContribute@5", null, (byte)1, "/article/contribute/list", "site_main_content_contribute", 178, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "æŠ•ç¨¿ç®¡ç†" }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_member_groups",
+                table: "member_groups",
                 columns: new[] { "Id", "AddBy", "AddTime", "Amount", "Exp", "Grade", "IsDefault", "IsUpgrade", "Status", "Title" },
-                values: new object[] { 1, "admin", new DateTime(2024, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0m, 0, 0, (byte)1, (byte)1, (byte)0, "ÆÕÍ¨»áÔ±" });
+                values: new object[] { 1, "admin", new DateTime(2024, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0m, 0, 0, (byte)1, (byte)1, (byte)0, "æ™®é€šä¼šå‘˜" });
 
             migrationBuilder.InsertData(
-                table: "dt_notify_templates",
+                table: "notify_templates",
                 columns: new[] { "Id", "CallIndex", "Content", "IsSystem", "TemplateId", "Title", "Type", "UpdateTime" },
                 values: new object[,]
                 {
-                    { 1, "usercode", "{\"code\":\"{code}\",\"valid\":\"{valid}\"}", (byte)0, "usercode", "ÊÖ»úÑéÖ¤Âë", (byte)2, null },
-                    { 2, "usercode", "Äú±¾´ÎµÄÓÊÏäÑéÖ¤ÂëÎª{code}£¬{valid}·ÖÖÓÄÚÓĞĞ§¡£±¾ÓÊ¼şÀ´×ÔÓÚ{webname}£¬ÇëÎğ»Ø¸´£¡", (byte)0, null, "ÄúµÄÓÊÏäÑéÖ¤Âë", (byte)1, null }
+                    { 1, "usercode", "{\"code\":\"{code}\",\"valid\":\"{valid}\"}", (byte)0, "usercode", "æ‰‹æœºéªŒè¯ç ", (byte)2, null },
+                    { 2, "usercode", "æ‚¨æœ¬æ¬¡çš„é‚®ç®±éªŒè¯ç ä¸º{code}ï¼Œ{valid}åˆ†é’Ÿå†…æœ‰æ•ˆã€‚æœ¬é‚®ä»¶æ¥è‡ªäº{webname}ï¼Œè¯·å‹¿å›å¤ï¼", (byte)0, null, "æ‚¨çš„é‚®ç®±éªŒè¯ç ", (byte)1, null }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_payments",
+                table: "payments",
                 columns: new[] { "Id", "ImgUrl", "NotifyUrl", "PayUrl", "Remark", "SortId", "Status", "Title", "Type" },
                 values: new object[,]
                 {
-                    { 1, null, null, null, null, 99, (byte)0, "ÏßÏÂ", (byte)0 },
-                    { 2, null, null, "/balancepay", "Ê¹ÓÃÔ¤´æ¿î¿Û¿î", 99, (byte)0, "Óà¶î", (byte)1 },
-                    { 3, null, "/wechatpay/notify", "/wechatpay/", "»¶Ó­Ê¹ÓÃÎ¢ĞÅÖ§¸¶", 99, (byte)0, "Î¢ĞÅ", (byte)2 },
-                    { 4, null, "/alipay/notify", "/alipay/", "ÍÆ¼öÊ¹ÓÃÖ§¸¶±¦Ö§¸¶", 99, (byte)0, "Ö§¸¶±¦", (byte)3 }
+                    { 1, null, null, null, null, 99, (byte)0, "çº¿ä¸‹", (byte)0 },
+                    { 2, null, null, "/balancepay", "ä½¿ç”¨é¢„å­˜æ¬¾æ‰£æ¬¾", 99, (byte)0, "ä½™é¢", (byte)1 },
+                    { 3, null, "/wechatpay/notify", "/wechatpay/", "æ¬¢è¿ä½¿ç”¨å¾®ä¿¡æ”¯ä»˜", 99, (byte)0, "å¾®ä¿¡", (byte)2 },
+                    { 4, null, "/alipay/notify", "/alipay/", "æ¨èä½¿ç”¨æ”¯ä»˜å®æ”¯ä»˜", 99, (byte)0, "æ”¯ä»˜å®", (byte)3 }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_roles",
+                table: "roles",
                 columns: new[] { "Id", "ConcurrencyStamp", "IsSystem", "Name", "NormalizedName", "RoleType", "Title" },
                 values: new object[,]
                 {
-                    { 1, null, (byte)1, "Member", "MEMBER", (byte)0, "ÆÕÍ¨»áÔ±" },
-                    { 2, null, (byte)1, "Admin", "ADMIN", (byte)1, "ÏµÍ³¹ÜÀíÔ±" },
-                    { 3, null, (byte)1, "SuperAdmin", "SUPERADMIN", (byte)2, "³¬¼¶¹ÜÀíÔ±" }
+                    { 1, null, (byte)1, "Member", "MEMBER", (byte)0, "æ™®é€šä¼šå‘˜" },
+                    { 2, null, (byte)1, "Admin", "ADMIN", (byte)1, "ç³»ç»Ÿç®¡ç†å‘˜" },
+                    { 3, null, (byte)1, "SuperAdmin", "SUPERADMIN", (byte)2, "è¶…çº§ç®¡ç†å‘˜" }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_site_menus",
+                table: "site_menus",
                 columns: new[] { "Id", "AddBy", "AddTime", "IconUrl", "LinkUrl", "ParentId", "Remark", "SortId", "Status", "SubTitle", "Title" },
                 values: new object[,]
                 {
-                    { 1, "admin", new DateTime(2024, 6, 23, 0, 0, 1, 0, DateTimeKind.Unspecified), null, null, 0, null, 99, (byte)0, null, "Ä¬ÈÏÕ¾µã" },
-                    { 2, "admin", new DateTime(2024, 6, 23, 0, 0, 2, 0, DateTimeKind.Unspecified), null, "/", 1, null, 99, (byte)0, null, "Ê×Ò³" },
-                    { 3, "admin", new DateTime(2024, 6, 23, 0, 0, 3, 0, DateTimeKind.Unspecified), null, "/news", 1, null, 99, (byte)0, null, "ĞÂÎÅ×ÊÑ¶" },
-                    { 4, "admin", new DateTime(2024, 6, 23, 0, 0, 4, 0, DateTimeKind.Unspecified), null, "/photo", 1, null, 100, (byte)0, null, "Í¼Æ¬·ÖÏí" },
-                    { 5, "admin", new DateTime(2024, 6, 23, 0, 0, 5, 0, DateTimeKind.Unspecified), null, "/video", 1, null, 100, (byte)0, null, "ÊÓÆµÖĞĞÄ" },
-                    { 6, "admin", new DateTime(2024, 6, 23, 0, 0, 6, 0, DateTimeKind.Unspecified), null, "/down", 1, null, 100, (byte)0, null, "×ÊÔ´ÏÂÔØ" },
-                    { 7, "admin", new DateTime(2024, 6, 23, 0, 0, 7, 0, DateTimeKind.Unspecified), null, "/shop", 1, null, 99, (byte)0, null, "¹ºÎïÉÌ³Ç" }
+                    { 1, "admin", new DateTime(2024, 6, 23, 0, 0, 1, 0, DateTimeKind.Unspecified), null, null, 0, null, 99, (byte)0, null, "é»˜è®¤ç«™ç‚¹" },
+                    { 2, "admin", new DateTime(2024, 6, 23, 0, 0, 2, 0, DateTimeKind.Unspecified), null, "/", 1, null, 99, (byte)0, null, "é¦–é¡µ" },
+                    { 3, "admin", new DateTime(2024, 6, 23, 0, 0, 3, 0, DateTimeKind.Unspecified), null, "/news", 1, null, 99, (byte)0, null, "æ–°é—»èµ„è®¯" },
+                    { 4, "admin", new DateTime(2024, 6, 23, 0, 0, 4, 0, DateTimeKind.Unspecified), null, "/photo", 1, null, 100, (byte)0, null, "å›¾ç‰‡åˆ†äº«" },
+                    { 5, "admin", new DateTime(2024, 6, 23, 0, 0, 5, 0, DateTimeKind.Unspecified), null, "/video", 1, null, 100, (byte)0, null, "è§†é¢‘ä¸­å¿ƒ" },
+                    { 6, "admin", new DateTime(2024, 6, 23, 0, 0, 6, 0, DateTimeKind.Unspecified), null, "/down", 1, null, 100, (byte)0, null, "èµ„æºä¸‹è½½" },
+                    { 7, "admin", new DateTime(2024, 6, 23, 0, 0, 7, 0, DateTimeKind.Unspecified), null, "/shop", 1, null, 99, (byte)0, null, "è´­ç‰©å•†åŸ" }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_sites",
+                table: "sites",
                 columns: new[] { "Id", "AddBy", "AddTime", "Address", "Company", "Copyright", "Crod", "DirPath", "Email", "Fax", "IsDefault", "Logo", "Name", "SeoDescription", "SeoKeyword", "SeoTitle", "SortId", "Status", "Tel", "Title" },
-                values: new object[] { 1, "admin", new DateTime(2024, 4, 1, 9, 30, 54, 0, DateTimeKind.Unspecified), "ÉîÛÚÊĞ±¦°²ÇøÎ÷Ïç½ÖµÀ¾ÅÎ§ĞÂ´å4Çø217-3´±303ÊÒ", "ÉîÛÚÊĞ¶¯Á¦Æôº½Èí¼şÓĞÏŞ¹«Ë¾", "°æÈ¨ËùÓĞ ? 2009-2024 ÉîÛÚÊĞ¶¯Á¦Æôº½Èí¼şÓĞÏŞ¹«Ë¾ All Rights Reserved.", "ÔÁICP±¸11064298ºÅ", "main", "info@dtcms.net", null, (byte)1, null, "default", "ÈÃ¸ü¶àµÄÈË·ÖÏí»¥ÁªÍø¿ª·¢¼¼Êõ", "¶¯Á¦Æôº½,DTCMSÏµÍ³,ASP.NETCore¿ªÔ´,¿ªÔ´CMS,ÍøÕ¾¹ÜÀíÏµÍ³,»¥ÁªÍø¿ª·¢", "DTcmsÍøÕ¾¹ÜÀíÏµÍ³ - ¶¯Á¦Æôº½_¿ªÔ´cms_NetCore¿ªÔ´cms_vue¿ªÔ´cms", 99, (byte)0, "13800138000", "Ä¬ÈÏÕ¾µã" });
+                values: new object[] { 1, "admin", new DateTime(2024, 4, 1, 9, 30, 54, 0, DateTimeKind.Unspecified), "æ·±åœ³å¸‚å®å®‰åŒºè¥¿ä¹¡è¡—é“ä¹å›´æ–°æ‘4åŒº217-3å¹¢303å®¤", "æ·±åœ³å¸‚åŠ¨åŠ›å¯èˆªè½¯ä»¶æœ‰é™å…¬å¸", "ç‰ˆæƒæ‰€æœ‰ Â© 2009-2024 æ·±åœ³å¸‚åŠ¨åŠ›å¯èˆªè½¯ä»¶æœ‰é™å…¬å¸ All Rights Reserved.", "ç²¤ICPå¤‡11064298å·", "main", "info@dtcms.net", null, (byte)1, null, "default", "è®©æ›´å¤šçš„äººåˆ†äº«äº’è”ç½‘å¼€å‘æŠ€æœ¯", "åŠ¨åŠ›å¯èˆª,DTCMSç³»ç»Ÿ,ASP.NETCoreå¼€æº,å¼€æºCMS,ç½‘ç«™ç®¡ç†ç³»ç»Ÿ,äº’è”ç½‘å¼€å‘", "DTcmsç½‘ç«™ç®¡ç†ç³»ç»Ÿ - åŠ¨åŠ›å¯èˆª_å¼€æºcms_NetCoreå¼€æºcms_vueå¼€æºcms", 99, (byte)0, "13800138000", "é»˜è®¤ç«™ç‚¹" });
 
             migrationBuilder.InsertData(
-                table: "dt_sysconfig",
+                table: "sysconfig",
                 columns: new[] { "Id", "JsonData", "Type" },
                 values: new object[,]
                 {
-                    { 1, "{\"WebName\":\"DTcmsÄÚÈİ¹ÜÀíÏµÍ³\",\"WebCompany\":\"ÉîÛÚÊĞ¶¯Á¦Æôº½Èí¼şÓĞÏŞ¹«Ë¾\",\"WebAddress\":\"¹ã¶«Ê¡ÉîÛÚÊĞ±¦°²ÇøÎ÷Ïç½ÖµÀ\"}", "SysConfig" },
+                    { 1, "{\"WebName\":\"DTcmså†…å®¹ç®¡ç†ç³»ç»Ÿ\",\"WebCompany\":\"æ·±åœ³å¸‚åŠ¨åŠ›å¯èˆªè½¯ä»¶æœ‰é™å…¬å¸\",\"WebAddress\":\"å¹¿ä¸œçœæ·±åœ³å¸‚å®å®‰åŒºè¥¿ä¹¡è¡—é“\"}", "SysConfig" },
                     { 2, "{\"DistributionStatus\":0,\"DistributionType\":[0,1,2,3]}", "OrderConfig" },
                     { 3, "{\"RegStatus\":0,\"RegVerify\":0,\"RegMsgStatus\":1}", "MemberConfig" }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_users",
+                table: "users",
                 columns: new[] { "Id", "AccessFailedCount", "ConcurrencyStamp", "Email", "EmailConfirmed", "LastIp", "LastTime", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RefreshToken", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
                 values: new object[] { 1, 0, "72420059-828a-4eb1-b27e-3dcf60416724", "info@dtcms.net", false, null, null, true, null, "INFO@DTCMS.NET", "ADMIN", "AQAAAAEAACcQAAAAEIIVfBoAbx7EGyOLtH4hZFyeFT819ygZx7ROkladOIfjcsKvMn7PfJCIWApFEtvsSA==", "13800138000", false, null, "XUIGJZRH36KYEUGW3MFUXHQW73OC4C77", (byte)0, false, "admin" });
 
             migrationBuilder.InsertData(
-                table: "dt_managers",
+                table: "managers",
                 columns: new[] { "Id", "AddTime", "Avatar", "IsAudit", "RealName", "UserId" },
-                values: new object[] { 1, new DateTime(2024, 4, 1, 9, 29, 12, 0, DateTimeKind.Unspecified), null, (byte)0, "³¬¼¶¹ÜÀíÔ±", 1 });
+                values: new object[] { 1, new DateTime(2024, 4, 1, 9, 29, 12, 0, DateTimeKind.Unspecified), null, (byte)0, "è¶…çº§ç®¡ç†å‘˜", 1 });
 
             migrationBuilder.InsertData(
-                table: "dt_site_channels",
+                table: "site_channels",
                 columns: new[] { "Id", "AddBy", "AddTime", "IsAlbum", "IsAttach", "IsComment", "IsContribute", "Name", "SiteId", "SortId", "Status", "Title" },
                 values: new object[,]
                 {
-                    { 1, "admin", new DateTime(2024, 6, 23, 0, 0, 1, 0, DateTimeKind.Unspecified), (byte)0, (byte)0, (byte)1, (byte)1, "news", 1, 99, (byte)0, "ĞÂÎÅ×ÊÑ¶" },
-                    { 2, "admin", new DateTime(2024, 6, 23, 0, 0, 2, 0, DateTimeKind.Unspecified), (byte)1, (byte)0, (byte)1, (byte)1, "photo", 1, 100, (byte)0, "Í¼Æ¬·ÖÏí" },
-                    { 3, "admin", new DateTime(2024, 6, 23, 0, 0, 3, 0, DateTimeKind.Unspecified), (byte)0, (byte)0, (byte)1, (byte)1, "video", 1, 101, (byte)0, "ÊÓÆµÖĞĞÄ" },
-                    { 4, "admin", new DateTime(2024, 6, 23, 0, 0, 4, 0, DateTimeKind.Unspecified), (byte)0, (byte)1, (byte)1, (byte)1, "down", 1, 102, (byte)0, "×ÊÔ´ÏÂÔØ" },
-                    { 5, "admin", new DateTime(2024, 6, 23, 0, 0, 5, 0, DateTimeKind.Unspecified), (byte)0, (byte)0, (byte)0, (byte)0, "content", 1, 103, (byte)0, "¹«Ë¾½éÉÜ" }
+                    { 1, "admin", new DateTime(2024, 6, 23, 0, 0, 1, 0, DateTimeKind.Unspecified), (byte)0, (byte)0, (byte)1, (byte)1, "news", 1, 99, (byte)0, "æ–°é—»èµ„è®¯" },
+                    { 2, "admin", new DateTime(2024, 6, 23, 0, 0, 2, 0, DateTimeKind.Unspecified), (byte)1, (byte)0, (byte)1, (byte)1, "photo", 1, 100, (byte)0, "å›¾ç‰‡åˆ†äº«" },
+                    { 3, "admin", new DateTime(2024, 6, 23, 0, 0, 3, 0, DateTimeKind.Unspecified), (byte)0, (byte)0, (byte)1, (byte)1, "video", 1, 101, (byte)0, "è§†é¢‘ä¸­å¿ƒ" },
+                    { 4, "admin", new DateTime(2024, 6, 23, 0, 0, 4, 0, DateTimeKind.Unspecified), (byte)0, (byte)1, (byte)1, (byte)1, "down", 1, 102, (byte)0, "èµ„æºä¸‹è½½" },
+                    { 5, "admin", new DateTime(2024, 6, 23, 0, 0, 5, 0, DateTimeKind.Unspecified), (byte)0, (byte)0, (byte)0, (byte)0, "content", 1, 103, (byte)0, "å…¬å¸ä»‹ç»" }
                 });
 
             migrationBuilder.InsertData(
-                table: "dt_user_roles",
+                table: "user_roles",
                 columns: new[] { "RoleId", "UserId" },
                 values: new object[] { 3, 1 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_app_advert_banners_AdvertId",
-                table: "dt_app_advert_banners",
+                name: "IX_app_advert_banners_AdvertId",
+                table: "app_advert_banners",
                 column: "AdvertId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_albums_ArticleId",
-                table: "dt_article_albums",
+                name: "IX_article_albums_ArticleId",
+                table: "article_albums",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_attachs_ArticleId",
-                table: "dt_article_attachs",
+                name: "IX_article_attachs_ArticleId",
+                table: "article_attachs",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_category_relations_ArticleId",
-                table: "dt_article_category_relations",
+                name: "IX_article_category_relations_ArticleId",
+                table: "article_category_relations",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_category_relations_CategoryId",
-                table: "dt_article_category_relations",
+                name: "IX_article_category_relations_CategoryId",
+                table: "article_category_relations",
                 column: "CategoryId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_comment_likes_CommentId",
-                table: "dt_article_comment_likes",
+                name: "IX_article_comment_likes_CommentId",
+                table: "article_comment_likes",
                 column: "CommentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_comments_ArticleId",
-                table: "dt_article_comments",
+                name: "IX_article_comments_ArticleId",
+                table: "article_comments",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_comments_UserId",
-                table: "dt_article_comments",
+                name: "IX_article_comments_UserId",
+                table: "article_comments",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_contributes_ChannelId",
-                table: "dt_article_contributes",
+                name: "IX_article_contributes_ChannelId",
+                table: "article_contributes",
                 column: "ChannelId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_field_values_ArticleId",
-                table: "dt_article_field_values",
+                name: "IX_article_field_values_ArticleId",
+                table: "article_field_values",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_groups_ArticleId",
-                table: "dt_article_groups",
+                name: "IX_article_groups_ArticleId",
+                table: "article_groups",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_groups_GroupId",
-                table: "dt_article_groups",
+                name: "IX_article_groups_GroupId",
+                table: "article_groups",
                 column: "GroupId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_label_relations_ArticleId",
-                table: "dt_article_label_relations",
+                name: "IX_article_label_relations_ArticleId",
+                table: "article_label_relations",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_label_relations_LabelId",
-                table: "dt_article_label_relations",
+                name: "IX_article_label_relations_LabelId",
+                table: "article_label_relations",
                 column: "LabelId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_likes_ArticleId",
-                table: "dt_article_likes",
+                name: "IX_article_likes_ArticleId",
+                table: "article_likes",
                 column: "ArticleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_article_likes_UserId",
-                table: "dt_article_likes",
+                name: "IX_article_likes_UserId",
+                table: "article_likes",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_articles_ChannelId",
-                table: "dt_articles",
+                name: "IX_articles_ChannelId",
+                table: "articles",
                 column: "ChannelId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_managers_UserId",
-                table: "dt_managers",
+                name: "IX_managers_UserId",
+                table: "managers",
                 column: "UserId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_member_attach_records_UserId",
-                table: "dt_member_attach_records",
+                name: "IX_member_attach_records_UserId",
+                table: "member_attach_records",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_member_balance_records_UserId",
-                table: "dt_member_balance_records",
+                name: "IX_member_balance_records_UserId",
+                table: "member_balance_records",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_member_messages_UserId",
-                table: "dt_member_messages",
+                name: "IX_member_messages_UserId",
+                table: "member_messages",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_member_point_records_UserId",
-                table: "dt_member_point_records",
+                name: "IX_member_point_records_UserId",
+                table: "member_point_records",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_member_recharges_UserId",
-                table: "dt_member_recharges",
+                name: "IX_member_recharges_UserId",
+                table: "member_recharges",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_members_GroupId",
-                table: "dt_members",
+                name: "IX_members_GroupId",
+                table: "members",
                 column: "GroupId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_members_SiteId",
-                table: "dt_members",
+                name: "IX_members_SiteId",
+                table: "members",
                 column: "SiteId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_members_UserId",
-                table: "dt_members",
+                name: "IX_members_UserId",
+                table: "members",
                 column: "UserId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_order_payments_PaymentId",
-                table: "dt_order_payments",
+                name: "IX_order_payments_PaymentId",
+                table: "order_payments",
                 column: "PaymentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_order_payments_RechargeId",
-                table: "dt_order_payments",
+                name: "IX_order_payments_RechargeId",
+                table: "order_payments",
                 column: "RechargeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_order_payments_UserId",
-                table: "dt_order_payments",
+                name: "IX_order_payments_UserId",
+                table: "order_payments",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_role_claims_RoleId",
-                table: "dt_role_claims",
+                name: "IX_role_claims_RoleId",
+                table: "role_claims",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
-                table: "dt_roles",
+                table: "roles",
                 column: "NormalizedName",
                 unique: true,
                 filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_channel_fields_ChannelId",
-                table: "dt_site_channel_fields",
+                name: "IX_site_channel_fields_ChannelId",
+                table: "site_channel_fields",
                 column: "ChannelId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_channels_SiteId",
-                table: "dt_site_channels",
+                name: "IX_site_channels_SiteId",
+                table: "site_channels",
                 column: "SiteId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_domains_SiteId",
-                table: "dt_site_domains",
+                name: "IX_site_domains_SiteId",
+                table: "site_domains",
                 column: "SiteId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_oauth_logins_OAuthId",
-                table: "dt_site_oauth_logins",
+                name: "IX_site_oauth_logins_OAuthId",
+                table: "site_oauth_logins",
                 column: "OAuthId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_oauth_logins_UserId",
-                table: "dt_site_oauth_logins",
+                name: "IX_site_oauth_logins_UserId",
+                table: "site_oauth_logins",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_oauths_SiteId",
-                table: "dt_site_oauths",
+                name: "IX_site_oauths_SiteId",
+                table: "site_oauths",
                 column: "SiteId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_payments_PaymentId",
-                table: "dt_site_payments",
+                name: "IX_site_payments_PaymentId",
+                table: "site_payments",
                 column: "PaymentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_site_payments_SiteId",
-                table: "dt_site_payments",
+                name: "IX_site_payments_SiteId",
+                table: "site_payments",
                 column: "SiteId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_user_claims_UserId",
-                table: "dt_user_claims",
+                name: "IX_user_claims_UserId",
+                table: "user_claims",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_user_logins_UserId",
-                table: "dt_user_logins",
+                name: "IX_user_logins_UserId",
+                table: "user_logins",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_dt_user_roles_RoleId",
-                table: "dt_user_roles",
+                name: "IX_user_roles_RoleId",
+                table: "user_roles",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
-                table: "dt_users",
+                table: "users",
                 column: "NormalizedEmail");
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
-                table: "dt_users",
+                table: "users",
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
@@ -1637,148 +1637,148 @@ namespace DBFactory.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "dt_app_advert_banners");
+                name: "app_advert_banners");
 
             migrationBuilder.DropTable(
-                name: "dt_app_feedbacks");
+                name: "app_feedbacks");
 
             migrationBuilder.DropTable(
-                name: "dt_app_links");
+                name: "app_links");
 
             migrationBuilder.DropTable(
-                name: "dt_areas");
+                name: "areas");
 
             migrationBuilder.DropTable(
-                name: "dt_article_albums");
+                name: "article_albums");
 
             migrationBuilder.DropTable(
-                name: "dt_article_attachs");
+                name: "article_attachs");
 
             migrationBuilder.DropTable(
-                name: "dt_article_category_relations");
+                name: "article_category_relations");
 
             migrationBuilder.DropTable(
-                name: "dt_article_comment_likes");
+                name: "article_comment_likes");
 
             migrationBuilder.DropTable(
-                name: "dt_article_contributes");
+                name: "article_contributes");
 
             migrationBuilder.DropTable(
-                name: "dt_article_field_values");
+                name: "article_field_values");
 
             migrationBuilder.DropTable(
-                name: "dt_article_groups");
+                name: "article_groups");
 
             migrationBuilder.DropTable(
-                name: "dt_article_label_relations");
+                name: "article_label_relations");
 
             migrationBuilder.DropTable(
-                name: "dt_article_likes");
+                name: "article_likes");
 
             migrationBuilder.DropTable(
-                name: "dt_manager_logs");
+                name: "manager_logs");
 
             migrationBuilder.DropTable(
-                name: "dt_manager_menu_models");
+                name: "manager_menu_models");
 
             migrationBuilder.DropTable(
-                name: "dt_manager_menus");
+                name: "manager_menus");
 
             migrationBuilder.DropTable(
-                name: "dt_managers");
+                name: "managers");
 
             migrationBuilder.DropTable(
-                name: "dt_member_attach_records");
+                name: "member_attach_records");
 
             migrationBuilder.DropTable(
-                name: "dt_member_balance_records");
+                name: "member_balance_records");
 
             migrationBuilder.DropTable(
-                name: "dt_member_messages");
+                name: "member_messages");
 
             migrationBuilder.DropTable(
-                name: "dt_member_point_records");
+                name: "member_point_records");
 
             migrationBuilder.DropTable(
-                name: "dt_members");
+                name: "members");
 
             migrationBuilder.DropTable(
-                name: "dt_notify_templates");
+                name: "notify_templates");
 
             migrationBuilder.DropTable(
-                name: "dt_order_payments");
+                name: "order_payments");
 
             migrationBuilder.DropTable(
-                name: "dt_role_claims");
+                name: "role_claims");
 
             migrationBuilder.DropTable(
-                name: "dt_site_channel_fields");
+                name: "site_channel_fields");
 
             migrationBuilder.DropTable(
-                name: "dt_site_domains");
+                name: "site_domains");
 
             migrationBuilder.DropTable(
-                name: "dt_site_menus");
+                name: "site_menus");
 
             migrationBuilder.DropTable(
-                name: "dt_site_oauth_logins");
+                name: "site_oauth_logins");
 
             migrationBuilder.DropTable(
-                name: "dt_sysconfig");
+                name: "sysconfig");
 
             migrationBuilder.DropTable(
-                name: "dt_user_claims");
+                name: "user_claims");
 
             migrationBuilder.DropTable(
-                name: "dt_user_logins");
+                name: "user_logins");
 
             migrationBuilder.DropTable(
-                name: "dt_user_roles");
+                name: "user_roles");
 
             migrationBuilder.DropTable(
-                name: "dt_user_tokens");
+                name: "user_tokens");
 
             migrationBuilder.DropTable(
-                name: "dt_app_adverts");
+                name: "app_adverts");
 
             migrationBuilder.DropTable(
-                name: "dt_article_categorys");
+                name: "article_categorys");
 
             migrationBuilder.DropTable(
-                name: "dt_article_comments");
+                name: "article_comments");
 
             migrationBuilder.DropTable(
-                name: "dt_article_labels");
+                name: "article_labels");
 
             migrationBuilder.DropTable(
-                name: "dt_member_groups");
+                name: "member_groups");
 
             migrationBuilder.DropTable(
-                name: "dt_member_recharges");
+                name: "member_recharges");
 
             migrationBuilder.DropTable(
-                name: "dt_site_payments");
+                name: "site_payments");
 
             migrationBuilder.DropTable(
-                name: "dt_site_oauths");
+                name: "site_oauths");
 
             migrationBuilder.DropTable(
-                name: "dt_roles");
+                name: "roles");
 
             migrationBuilder.DropTable(
-                name: "dt_articles");
+                name: "articles");
 
             migrationBuilder.DropTable(
-                name: "dt_users");
+                name: "users");
 
             migrationBuilder.DropTable(
-                name: "dt_payments");
+                name: "payments");
 
             migrationBuilder.DropTable(
-                name: "dt_site_channels");
+                name: "site_channels");
 
             migrationBuilder.DropTable(
-                name: "dt_sites");
+                name: "sites");
         }
     }
 }
