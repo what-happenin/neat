@@ -16,11 +16,32 @@
 
   <ItemGroup>
     <Compile Remove="Models\Assessment\**" />
-    <Compile Remove="Models\Content\**" />
     <EmbeddedResource Remove="Models\Assessment\**" />
-    <EmbeddedResource Remove="Models\Content\**" />
     <None Remove="Models\Assessment\**" />
-    <None Remove="Models\Content\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Models\Quiz\AnswerSheet.cs" />
+    <Compile Remove="Models\Quiz\AnswerSheetDetail.cs" />
+    <Compile Remove="Models\Quiz\AnswerSheetDetailScore.cs" />
+    <Compile Remove="Models\Quiz\AnswerSheetScore.cs" />
+    <Compile Remove="Models\Quiz\Exam.cs" />
+    <Compile Remove="Models\Quiz\Examinee.cs" />
+    <Compile Remove="Models\Quiz\ExamModifyTime.cs" />
+    <Compile Remove="Models\Quiz\Judges.cs" />
+    <Compile Remove="Models\Quiz\Race.cs" />
+    <Compile Remove="Models\Quiz\TestPaperJudge.cs" />
+    <Compile Remove="Models\Quiz\TestPaperQuestion.cs" />
+    <Compile Remove="Models\Quiz\TestPaperSection.cs" />
+    <Compile Remove="Models\Quiz\TestPaperStrategy.cs" />
+    <Compile Remove="Models\Testing\AnswerSheetDetail.cs" />
+    <Compile Remove="Models\Testing\AnswerSheetDetailScore.cs" />
+    <Compile Remove="Models\Testing\AnswerSheetItemlScore.cs" />
+    <Compile Remove="Models\Testing\AnswerSheetScore.cs" />
+    <Compile Remove="Models\Testing\Examinee.cs" />
+    <Compile Remove="Models\Testing\ExamModifyTime.cs" />
+    <Compile Remove="Models\Testing\Judges.cs" />
+    <Compile Remove="Models\Testing\Race.cs" />
   </ItemGroup>
 
   <ItemGroup>

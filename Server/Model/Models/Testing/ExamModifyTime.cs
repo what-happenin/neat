@@ -10,10 +10,6 @@ namespace Tiger.Module.Exams
     /// </summary>
     public class ExamModifyTime
     {
-        /// <summary>
-        /// 租户Id
-        /// </summary>
-        public Guid? TenantId { get; set; }
 
         /// <summary>
         /// 考试Id
@@ -29,11 +25,6 @@ namespace Tiger.Module.Exams
         /// 考试延长时间：单位分钟
         /// </summary>
         public int ExtendTime { get; set; }
-
-        /// <summary>
-        /// 组织Id
-        /// </summary>
-        public Guid OrganizationUnitId { get; set; }
 
         /// <summary>
         /// 考生Id

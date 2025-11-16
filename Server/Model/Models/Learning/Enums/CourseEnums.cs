@@ -12,7 +12,11 @@ namespace Model.Models.Learning.Enums
         [Display(Name = "私有课程")]
         Private = 2,
         [Display(Name = "混合课程")]
-        Hybrid = 3
+        Hybrid = 3,
+        [Display(Name = "直播课程")]
+        Live = 4,
+        [Display(Name = "录播课程")]
+        Recorded = 5
     }
 
     /// <summary>
@@ -45,20 +49,53 @@ namespace Model.Models.Learning.Enums
         Expert = 4
     }
 
+    /// <summary>
+    /// 章节类型（已废弃，使用 Chapter.IsDirectory 替代）
+    /// </summary>
+    [Obsolete("使用 Chapter.IsDirectory 属性替代")]
+    public enum ChapterType
+    {
+        [Display(Name = "章节目录")]
+        Chapter = 1,
+        [Display(Name = "视频课程")]
+        Video = 2,
+        [Display(Name = "文档资料")]
+        Document = 3,
+        [Display(Name = "在线测试")]
+        Quiz = 4,
+        [Display(Name = "作业")]
+        Assignment = 5
+    }
+
 
     /// <summary>
-    /// 章节内容类型
+    /// 内容类型
     /// </summary>
     public enum ContentType
     {
-        [Display(Name = "任务")]
-        Task = 1,
+        [Display(Name = "视频")]
+        Video = 1,
+        [Display(Name = "文档")]
+        Document = 2,
+        [Display(Name = "音频")]
+        Audio = 3,
+        [Display(Name = "图片")]
+        Image = 4,
+        [Display(Name = "测验")]
+        Quiz = 5,
         [Display(Name = "作业")]
-        Assignment = 2,
-        [Display(Name = "知识库")]
-        Knowledge = 3,
-        [Display(Name = "资源")]
-        Resource = 4
+        Assignment = 6,
+        [Display(Name = "讨论")]
+        Discussion = 7,
+        [Display(Name = "直播")]
+        Live = 8,
+        [Display(Name = "外部链接")]
+        ExternalLink = 9,
+        [Display(Name = "互动练习")]
+        Interactive = 10,
+        [Display(Name = "实训任务")]
+        Task = 11
+  
     }
 
     /// <summary>
@@ -66,22 +103,22 @@ namespace Model.Models.Learning.Enums
     /// </summary>
     public enum TaskType
     {
-        [Display(Name = "阅读")]
-        Reading = 1,
-        [Display(Name = "视频")]
-        Video = 2,
-        [Display(Name = "互动")]
-        Interactive = 3,
+
         [Display(Name = "练习")]
-        Practice = 4,
-        [Display(Name = "测验")]
-        Quiz = 5
+        Exercise = 2,
+        
+        [Display(Name = "操作")]
+        Operation = 4,
+
+        [Display(Name = "考试+操作")]
+        ExerciseAndOperation = 5
     }
+    
 
     /// <summary>
     /// 作业类型
     /// </summary>
-    public enum AssignmentType
+    public enum WorkType
     {
         [Display(Name = "个人作业")]
         Individual = 1,
@@ -159,5 +196,58 @@ namespace Model.Models.Learning.Enums
         Hard = 4,
         [Display(Name = "很困难")]
         VeryHard = 5
+    }
+
+    /// <summary>
+    /// 作业状态
+    /// </summary>
+    public enum WorkStatus
+    {
+        [Display(Name = "草稿")]
+        Draft = 0,
+        [Display(Name = "已发布")]
+        Published = 1,
+        [Display(Name = "进行中")]
+        InProgress = 2,
+        [Display(Name = "已结束")]
+        Ended = 3,
+        [Display(Name = "已归档")]
+        Archived = 4
+    }
+
+    /// <summary>
+    /// 提交状态
+    /// </summary>
+    public enum SubmissionStatus
+    {
+        [Display(Name = "已提交")]
+        Submitted = 1,
+        [Display(Name = "待评审")]
+        PendingReview = 2,
+        [Display(Name = "评审中")]
+        InReview = 3,
+        [Display(Name = "已评分")]
+        Graded = 4,
+        [Display(Name = "需修改")]
+        NeedsRevision = 5,
+        [Display(Name = "已通过")]
+        Passed = 6,
+        [Display(Name = "未通过")]
+        Failed = 7
+    }
+
+    /// <summary>
+    /// 评审状态
+    /// </summary>
+    public enum ReviewStatus
+    {
+        [Display(Name = "待评审")]
+        Pending = 0,
+        [Display(Name = "评审中")]
+        InProgress = 1,
+        [Display(Name = "已完成")]
+        Completed = 2,
+        [Display(Name = "需重审")]
+        NeedsReview = 3
     }
 }

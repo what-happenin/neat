@@ -8,21 +8,15 @@ using Model.Models.Learning.Enums;
 namespace Model.Models.Learning
 {
     /// <summary>
-    /// 章节
+    /// 课程章节
     /// </summary>
     public class Chapter : FullAuditableEntity
     {
         /// <summary>
-        /// 课程Id
+        /// 所属课程ID
         /// </summary>
         [Display(Name = "课程ID")]
-        public long? CourseId { get; set; }
-
-        /// <summary>
-        /// 分类Id
-        /// </summary>
-        [Display(Name = "分类ID")]
-        public long? CategoryId { get; set; }
+        public long CourseId { get; set; }
 
         /// <summary>
         /// 父章节ID
@@ -45,6 +39,24 @@ namespace Model.Models.Learning
         [StringLength(1000)]
         public string? Description { get; set; }
         
+        /// <summary>
+        /// 章节层级 - 1=章, 2=节, 3=知识点
+        /// </summary>
+        [Display(Name = "章节层级")]
+        public int Level { get; set; } = 1;
+
+        /// <summary>
+        /// 章节路径 - 用于快速查询子章节，格式：/guid1/guid2/
+        /// </summary>
+        [Display(Name = "章节路径")]
+        [StringLength(500)]
+        public string Path { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 是否为目录章节（纯结构性章节，不包含具体内容）
+        /// </summary>
+        [Display(Name = "是否为目录")]
+        public bool IsDirectory { get; set; } = false;
 
         /// <summary>
         /// 排序号
@@ -76,18 +88,33 @@ namespace Model.Models.Learning
         [Display(Name = "难度级别")]
         public DifficultyLevel DifficultyLevel { get; set; } = DifficultyLevel.Medium;
 
-        // 导航属性
+        // --- 导航属性 ---
+
         /// <summary>
         /// 所属课程
         /// </summary>
-        [ForeignKey("CourseId")]
-        public virtual Course? Course { get; set; }
+        [ForeignKey(nameof(CourseId))]
+        public virtual Course Course { get; set; } = new Course();
 
         /// <summary>
         /// 父章节
         /// </summary>
-        [ForeignKey("ParentId")]
+        [ForeignKey(nameof(ParentId))]
         public virtual Chapter? Parent { get; set; }
-       
+
+        /// <summary>
+        /// 子章节集合
+        /// </summary>
+        public virtual ICollection<Chapter> Children { get; set; } = new List<Chapter>();
+
+        /// <summary>
+        /// 章节内容集合
+        /// </summary>
+        public virtual ICollection<Content> Contents { get; set; } = new List<Content>();
+
+        /// <summary>
+        /// 章节知识库集合（一个章节可以有多个知识库）
+        /// </summary>
+        public virtual ICollection<Knowledge> Knowledges { get; set; } = new List<Knowledge>();
     }
 }
