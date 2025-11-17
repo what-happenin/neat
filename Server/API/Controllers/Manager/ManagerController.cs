@@ -18,6 +18,7 @@ namespace API.Controllers
     /// </summary>
     [Route("admin/manager")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "admin")] // 指定该控制器属于'admin'分组
     public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IManagerService _managerService = managerService;

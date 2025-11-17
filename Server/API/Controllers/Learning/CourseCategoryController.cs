@@ -18,6 +18,7 @@ namespace API.Controllers.Learning
     [Route("admin/learning/category")]
     [ApiController]
     [Authorize(Roles = "SuperAdmin,Admin")]
+    [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于'learning'分组
     public class CourseCategoryController(ICourseCategoryService categoryService, IMapper mapper) : ControllerBase
     {
         private readonly ICourseCategoryService _categoryService = categoryService;
