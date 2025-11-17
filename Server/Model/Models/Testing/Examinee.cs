@@ -10,19 +10,14 @@ namespace Tiger.Module.Exams
     public class Examinee
     {
         /// <summary>
-        /// 租户Id
-        /// </summary>
-        public Guid? TenantId { get; set; }
-
-        /// <summary>
         /// 考试Id
         /// </summary>
-        public Guid ExamId { get; set; }
+        public long QuizId { get; set; }
 
         /// <summary>
         /// 考生Id
         /// </summary>
-        public Guid UserId { get; set; }
+        public long MememberId { get; set; }
 
         /// <summary>
         /// 用户名
@@ -47,12 +42,12 @@ namespace Tiger.Module.Exams
         /// <summary>
         /// 考生所属组织Id
         /// </summary>
-        public Guid OrganizationUnitId { get; set; }
+        public long SchoolId { get; set; }
 
         /// <summary>
         /// 考生所属组织名称
         /// </summary>
-        public string OrganizationUnitName { get; set; }
+        public string SchoolName { get; set; }
     
     }
 }

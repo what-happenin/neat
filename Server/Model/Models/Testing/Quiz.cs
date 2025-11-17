@@ -74,14 +74,14 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "开始时间")]
         [Required]
-        public DateTime StartTime { get; set; }
+        public DateTime? StartTime { get; set; }
 
         /// <summary>
         /// 结束时间
         /// </summary>
         [Display(Name = "结束时间")]
         [Required]
-        public DateTime EndTime { get; set; }
+        public DateTime? EndTime { get; set; }
 
         /// <summary>
         /// 时长（分钟）

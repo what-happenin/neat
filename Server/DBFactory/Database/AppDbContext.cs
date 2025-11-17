@@ -4,6 +4,7 @@ using Common.Extensions;
 using Model.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Model.Models.Learning;
 
 namespace DBFactory.Database
 {
@@ -84,6 +85,12 @@ namespace DBFactory.Database
         public DbSet<AdvertBanners>? app_advert_banners { get; private set; }
         public DbSet<Feedbacks>? app_feedbacks { get; private set; }
         public DbSet<Links>? app_links { get; private set; }
+
+        // 教学模块
+        // 教学模块
+        public DbSet<Course>? Course { get; private set; }
+        public DbSet<CourseCategory>? CourseCategory { get; private set; }
+        
         #endregion
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

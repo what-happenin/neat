@@ -13,6 +13,7 @@ namespace Model.Models
     /// </summary>
     public class Course : FullAuditableEntity
     {
+        #region 基础信息
         /// <summary>
         /// 课程名称
         /// </summary>
@@ -37,22 +38,11 @@ namespace Model.Models
         public string? Description { get; set; }
 
         /// <summary>
-        /// 课程类型：1、公开课程  2、私有课程
-        /// </summary>  
-        [Display(Name = "课程类型")]
-        public CourseType Type { get; set; } = CourseType.Public;
-
-        /// <summary>
-        /// 课程类型：1、公开课程  2、私有课程
-        /// </summary>  
-        [Display(Name = "课程难度级别")]
-        public CourseLevel Level { get; set; } = CourseLevel.Beginner;
-
-        /// <summary>
-        /// 课程状态
+        /// 课程简介
         /// </summary>
-        [Display(Name = "课程状态")]
-        public CourseStatus Status { get; set; } = CourseStatus.Draft;
+        [Display(Name = "课程简介")]
+        [StringLength(500)]
+        public string? Summary { get; set; }
 
         /// <summary>
         /// 封面图片
@@ -60,6 +50,33 @@ namespace Model.Models
         [Display(Name = "封面图片")]
         [StringLength(512)]
         public string? Cover { get; set; }
+
+        /// <summary>
+        /// 课程标签（JSON格式）
+        /// </summary>
+        [Display(Name = "课程标签")]
+        [StringLength(500)]
+        public string? Tags { get; set; }
+        #endregion
+
+        #region 课程属性
+        /// <summary>
+        /// 课程类型：1、公开课程  2、私有课程
+        /// </summary>  
+        [Display(Name = "课程类型 公开课程:1 私有课程:2")]
+        public CourseType Type { get; set; } = CourseType.Public;
+
+        /// <summary>
+        /// 课程难度级别
+        /// </summary>  
+        [Display(Name = "课程难度级别 初级:1 中级:2 高级:3 专家级:4")]
+        public CourseLevel? Level { get; set; } = CourseLevel.Beginner;
+
+        /// <summary>
+        /// 课程状态
+        /// </summary>
+        [Display(Name = "课程状态 草稿:0 已发布:1 已归档:2 暂停:3")]
+        public CourseStatus Status { get; set; } = CourseStatus.Draft;
 
         /// <summary>
         /// 是否启用
@@ -74,6 +91,20 @@ namespace Model.Models
         public int SortOrder { get; set; } = 0;
 
         /// <summary>
+        /// 是否推荐
+        /// </summary>
+        [Display(Name = "是否推荐")]
+        public bool IsRecommended { get; set; } = false;
+
+        /// <summary>
+        /// 是否热门
+        /// </summary>
+        [Display(Name = "是否热门")]
+        public bool IsHot { get; set; } = false;
+        #endregion
+
+        #region 商业信息
+        /// <summary>
         /// 课程价格
         /// </summary>
         [Display(Name = "课程价格")]
@@ -81,10 +112,17 @@ namespace Model.Models
         public decimal? Price { get; set; } = 0;
 
         /// <summary>
-        /// 预计学习时长（小时）
+        /// 原价
         /// </summary>
-        [Display(Name = "预计学习时长")]
-        public int? EstimatedHours { get; set; } = 0;
+        [Display(Name = "原价")]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? OriginalPrice { get; set; }
+
+        /// <summary>
+        /// 是否免费
+        /// </summary>
+        [Display(Name = "是否免费")]
+        public bool IsFree { get; set; } = false;
 
         /// <summary>
         /// 最大学员数量
@@ -97,6 +135,14 @@ namespace Model.Models
         /// </summary>
         [Display(Name = "当前学员数量")]
         public int CurrentStudents { get; set; } = 0;
+        #endregion
+
+        #region 时间信息
+        /// <summary>
+        /// 预计学习时长（小时）
+        /// </summary>
+        [Display(Name = "预计学习时长")]
+        public int? EstimatedHours { get; set; } = 0;
 
         /// <summary>
         /// 课程开始时间
@@ -111,21 +157,41 @@ namespace Model.Models
         public DateTime? EndTime { get; set; }
 
         /// <summary>
-        /// 课程标签（JSON格式）
+        /// 报名截止时间
         /// </summary>
-        [Display(Name = "课程标签")]
-        [StringLength(500)]
-        public string? Tags { get; set; }
+        [Display(Name = "报名截止时间")]
+        public DateTime? RegistrationDeadline { get; set; }
+        #endregion
 
+        #region 统计信息
         /// <summary>
         /// 课程评分
         /// </summary>
         [Display(Name = "课程评分")]
         [Column(TypeName = "decimal(3,2)")]
         public decimal? Rating { get; set; } = 0;
-        
 
-        /// <summary>long
+        /// <summary>
+        /// 评价数量
+        /// </summary>
+        [Display(Name = "评价数量")]
+        public int ReviewCount { get; set; } = 0;
+
+        /// <summary>
+        /// 浏览次数
+        /// </summary>
+        [Display(Name = "浏览次数")]
+        public int ViewCount { get; set; } = 0;
+
+        /// <summary>
+        /// 收藏次数
+        /// </summary>
+        [Display(Name = "收藏次数")]
+        public int FavoriteCount { get; set; } = 0;
+        #endregion
+
+        #region 关联信息
+        /// <summary>
         /// 主讲师ID
         /// </summary>
         [Display(Name = "主讲师")]
@@ -136,5 +202,12 @@ namespace Model.Models
         /// </summary>
         [Display(Name = "课程分类")]
         public long? CategoryId { get; set; }
+
+        /// <summary>
+        /// 机构ID
+        /// </summary>
+        [Display(Name = "所属机构")]
+        public long? OrganizationId { get; set; }
+        #endregion
     }
 }

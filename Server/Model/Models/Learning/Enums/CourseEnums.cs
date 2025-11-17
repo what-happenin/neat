@@ -11,12 +11,6 @@ namespace Model.Models.Learning.Enums
         Public = 1,
         [Display(Name = "私有课程")]
         Private = 2,
-        [Display(Name = "混合课程")]
-        Hybrid = 3,
-        [Display(Name = "直播课程")]
-        Live = 4,
-        [Display(Name = "录播课程")]
-        Recorded = 5
     }
 
     /// <summary>
