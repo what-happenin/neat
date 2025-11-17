@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace DBFactory.Migrations
+namespace DBFactory.Server.DBFactory.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -129,6 +129,44 @@ namespace DBFactory.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_article_labels", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CourseCategory",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Color = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    ShowInNav = table.Column<bool>(type: "bit", nullable: false),
+                    CourseCount = table.Column<int>(type: "int", nullable: false),
+                    Remark = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ParentId = table.Column<long>(type: "bigint", nullable: true),
+                    Level = table.Column<int>(type: "int", nullable: false),
+                    Path = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Icon = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Cover = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true),
+                    Enable = table.Column<bool>(type: "bit", nullable: false),
+                    SortOrder = table.Column<int>(type: "int", nullable: false),
+                    ExtendedProperties = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CourseCategory", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CourseCategory_CourseCategory_ParentId",
+                        column: x => x.ParentId,
+                        principalTable: "CourseCategory",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -400,6 +438,59 @@ namespace DBFactory.Migrations
                         principalTable: "app_adverts",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Course",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    Summary = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Cover = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true),
+                    Tags = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Level = table.Column<int>(type: "int", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    SortOrder = table.Column<int>(type: "int", nullable: false),
+                    IsRecommended = table.Column<bool>(type: "bit", nullable: false),
+                    IsHot = table.Column<bool>(type: "bit", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    OriginalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    IsFree = table.Column<bool>(type: "bit", nullable: false),
+                    MaxStudents = table.Column<int>(type: "int", nullable: true),
+                    CurrentStudents = table.Column<int>(type: "int", nullable: false),
+                    EstimatedHours = table.Column<int>(type: "int", nullable: true),
+                    StartTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RegistrationDeadline = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Rating = table.Column<decimal>(type: "decimal(3,2)", nullable: true),
+                    ReviewCount = table.Column<int>(type: "int", nullable: false),
+                    ViewCount = table.Column<int>(type: "int", nullable: false),
+                    FavoriteCount = table.Column<int>(type: "int", nullable: false),
+                    InstructorId = table.Column<long>(type: "bigint", nullable: true),
+                    CategoryId = table.Column<long>(type: "bigint", nullable: true),
+                    OrganizationId = table.Column<long>(type: "bigint", nullable: true),
+                    CourseCategoryId = table.Column<long>(type: "bigint", nullable: true),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Course", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Course_CourseCategory_CourseCategoryId",
+                        column: x => x.CourseCategoryId,
+                        principalTable: "CourseCategory",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -1245,74 +1336,74 @@ namespace DBFactory.Migrations
                 columns: new[] { "Id", "AddBy", "AddTime", "ChannelId", "Controller", "IconUrl", "IsSystem", "LinkUrl", "Name", "ParentId", "Remark", "Resource", "SortId", "Status", "SubTitle", "Title" },
                 values: new object[,]
                 {
-                    { 1, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(4902), 0, "Site", "iconfont icon-home-full", (byte)1, null, "sys_contents", 0, "系统默认导航，请勿更改", "Show", 99, (byte)0, "站点", "站点管理" },
-                    { 2, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5175), 0, "Plugin", "iconfont icon-plugin-full", (byte)1, null, "sys_application", 0, "系统默认导航，请勿更改", "Show", 102, (byte)0, "应用", "应用管理" },
-                    { 3, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5327), 0, "Member", "iconfont icon-user-full", (byte)1, null, "sys_members", 0, "系统默认导航，请勿更改", "Show", 103, (byte)0, "会员", "会员管理" },
-                    { 6, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5457), 0, "Setting", "iconfont icon-setting-full", (byte)0, null, "sys_Controller", 0, "系统默认导航，请勿更改", "Show", 106, (byte)0, "控制面板", "控制面板" },
-                    { 10, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5584), 0, "Channel", null, (byte)0, null, "site_main", 1, null, "Show", 99, (byte)0, null, "默认站点" },
-                    { 20, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5683), 0, "Link", null, (byte)0, null, "apply_link_manage", 2, null, "Show", 99, (byte)0, null, "友情链接" },
-                    { 21, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5783), 0, "Link", null, (byte)0, "/apply/link/list", "apply_link_list", 20, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "链接列表" },
-                    { 23, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5880), 0, "Feedback", null, (byte)0, null, "apply_feedback_manage", 2, null, "Show", 103, (byte)0, null, "留言反馈" },
-                    { 24, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(5981), 0, "Feedback", null, (byte)0, "/apply/feedback/list", "apply_feedback_list", 23, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "留言列表" },
-                    { 25, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6072), 0, "Advert", null, (byte)0, null, "apply_advert_manage", 2, null, "Show", 105, (byte)0, null, "广告管理" },
-                    { 26, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6175), 0, "Advert", null, (byte)0, "/apply/advert/list", "apply_advert_list", 25, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "广告位管理" },
-                    { 27, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6270), 0, "AdvertBanner", null, (byte)0, "/apply/advert/banner/list", "apply_banner_list", 25, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "内容管理" },
-                    { 50, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6408), 0, "Member", null, (byte)0, null, "member_manage", 3, null, "Show", 99, (byte)0, null, "会员管理" },
-                    { 51, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6488), 0, "Member", null, (byte)0, "/member/audit", "member_audit", 50, null, "Show,View,Audit", 99, (byte)0, null, "会员审核" },
-                    { 52, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6578), 0, "Member", null, (byte)0, "/member/list", "member_list", 50, null, "Show,View,Add,Edit,Audit,Delete", 100, (byte)0, null, "会员列表" },
-                    { 53, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6684), 0, "MemberGroup", null, (byte)0, "/member/group/list", "member_group", 50, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "会员组别" },
-                    { 60, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6791), 0, "Member", null, (byte)0, null, "member_log", 3, null, "Show", 100, (byte)0, null, "会员日志" },
-                    { 61, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6871), 0, "MemberMessage", null, (byte)0, "/member/message/list", "member_message", 60, null, "Show,View,Add,Delete", 99, (byte)0, null, "站内消息" },
-                    { 62, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(6963), 0, "MemberRecharge", null, (byte)0, "/member/recharge/list", "member_recharge", 60, null, "Show,View,Add,Complete,Delete", 100, (byte)0, null, "充值记录" },
-                    { 63, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7057), 0, "MemberBalance", null, (byte)0, "/member/balance/list", "member_balance", 60, null, "Show,View,Add,Delete", 101, (byte)0, null, "消费记录" },
-                    { 64, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7148), 0, "MemberPoint", null, (byte)0, "/member/point/list", "member_point", 60, null, "Show,View,Add,Delete", 102, (byte)0, null, "积分记录" },
-                    { 70, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7237), 0, "Member", null, (byte)0, null, "member_settings", 3, null, "Show", 101, (byte)0, null, "会员设置" },
-                    { 71, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7317), 0, "Setting@MemberConfig", null, (byte)0, "/member/config", "member_config", 70, null, "Show,View,Edit", 99, (byte)0, null, "参数设置" },
-                    { 72, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7404), 0, "NotifyTemplate", null, (byte)0, "/member/template/list", "member_template", 70, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "消息模板" },
-                    { 130, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7495), 0, "Setting", null, (byte)0, null, "sys_settings", 6, null, "Show", 99, (byte)0, null, "系统管理" },
-                    { 131, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7571), 0, "Setting@SysConfig", null, (byte)0, "/setting/config", "sys_config", 130, null, "Show,View,Edit", 99, (byte)0, null, "系统设置" },
-                    { 132, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7661), 0, "Site", null, (byte)0, "/setting/site/list", "sys_site_manage", 130, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "站点管理" },
-                    { 133, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7752), 0, "Channel", null, (byte)0, "/setting/channel/list", "sys_channel_manage", 130, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "频道管理" },
-                    { 140, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7842), 0, "Setting", null, (byte)0, null, "sys_module_manage", 6, null, "Show", 101, (byte)0, null, "功能管理" },
-                    { 141, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(7920), 0, "Area", null, (byte)0, "/setting/area/list", "area_list", 140, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "地区管理" },
-                    { 142, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8044), 0, "Payment", null, (byte)0, "/setting/payment/list", "payment_list", 140, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "支付方式" },
-                    { 143, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8140), 0, "OAuth", null, (byte)0, "/setting/oauth/list", "oauth_list", 140, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "授权管理" },
-                    { 144, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8244), 0, "SiteMenu", null, (byte)0, "/setting/menu/list", "site_menu_list", 140, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "前台菜单" },
-                    { 145, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8339), 0, "ManagerMenu", null, (byte)0, "/manager/menu/list", "manager_menu_list", 140, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "后台菜单" },
-                    { 150, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8429), 0, "Manager", null, (byte)0, null, "sys_manager", 6, null, "Show", 103, (byte)0, null, "系统用户" },
-                    { 151, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8508), 0, "Manager", null, (byte)0, "/manager/list", "manager_list", 150, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "管理员管理" },
-                    { 152, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8602), 0, "ManagerRole", null, (byte)0, "/manager/role/list", "manager_role", 150, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "角色管理" },
-                    { 153, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8696), 0, "ManagerLog", null, (byte)0, "/manager/log/list", "manager_log", 150, null, "Show,View,Delete", 103, (byte)0, null, "管理日志" },
-                    { 154, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8786), 1, "Article@1", null, (byte)1, null, "site_main_news_manage", 10, null, "Show", 99, (byte)0, null, "新闻资讯" },
-                    { 155, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8879), 1, "Article@1", null, (byte)1, "/article/list", "site_main_news_article", 154, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
-                    { 156, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(8985), 1, "ArticleCategory@1", null, (byte)1, "/article/category/list", "site_main_news_ategory", 154, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
-                    { 157, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9092), 1, "ArticleLabel@1", null, (byte)1, "/article/label/list", "site_main_news_label", 154, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
-                    { 158, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9194), 1, "ArticleComment@1", null, (byte)1, "/article/comment/list", "site_main_news_comment", 154, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
-                    { 159, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9299), 1, "ArticleContribute@1", null, (byte)1, "/article/contribute/list", "site_main_news_contribute", 154, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
-                    { 160, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9404), 2, "Article@2", null, (byte)1, null, "site_main_photo_manage", 10, null, "Show", 100, (byte)0, null, "图片分享" },
-                    { 161, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9496), 2, "Article@2", null, (byte)1, "/article/list", "site_main_photo_article", 160, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
-                    { 162, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9601), 2, "ArticleCategory@2", null, (byte)1, "/article/category/list", "site_main_photo_ategory", 160, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
-                    { 163, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9736), 2, "ArticleLabel@2", null, (byte)1, "/article/label/list", "site_main_photo_label", 160, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
-                    { 164, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9840), 2, "ArticleComment@2", null, (byte)1, "/article/comment/list", "site_main_photo_comment", 160, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
-                    { 165, null, new DateTime(2025, 11, 15, 18, 45, 26, 64, DateTimeKind.Local).AddTicks(9943), 2, "ArticleContribute@2", null, (byte)1, "/article/contribute/list", "site_main_photo_contribute", 160, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
-                    { 166, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(52), 3, "Article@3", null, (byte)1, null, "site_main_video_manage", 10, null, "Show", 101, (byte)0, null, "视频中心" },
-                    { 167, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(141), 3, "Article@3", null, (byte)1, "/article/list", "site_main_video_article", 166, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
-                    { 168, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(240), 3, "ArticleCategory@3", null, (byte)1, "/article/category/list", "site_main_video_ategory", 166, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
-                    { 169, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(344), 3, "ArticleLabel@3", null, (byte)1, "/article/label/list", "site_main_video_label", 166, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
-                    { 170, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(447), 3, "ArticleComment@3", null, (byte)1, "/article/comment/list", "site_main_video_comment", 166, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
-                    { 171, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(551), 3, "ArticleContribute@3", null, (byte)1, "/article/contribute/list", "site_main_video_contribute", 166, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
-                    { 172, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(656), 4, "Article@4", null, (byte)1, null, "site_main_down_manage", 10, null, "Show", 102, (byte)0, null, "资源下载" },
-                    { 173, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(751), 4, "Article@4", null, (byte)1, "/article/list", "site_main_down_article", 172, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
-                    { 174, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(855), 4, "ArticleCategory@4", null, (byte)1, "/article/category/list", "site_main_down_ategory", 172, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
-                    { 175, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(959), 4, "ArticleLabel@4", null, (byte)1, "/article/label/list", "site_main_down_label", 172, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
-                    { 176, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1062), 4, "ArticleComment@4", null, (byte)1, "/article/comment/list", "site_main_down_comment", 172, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
-                    { 177, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1165), 4, "ArticleContribute@4", null, (byte)1, "/article/contribute/list", "site_main_down_contribute", 172, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
-                    { 178, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1271), 5, "Article@5", null, (byte)1, null, "site_main_content_manage", 10, null, "Show", 103, (byte)0, null, "公司介绍" },
-                    { 179, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1365), 5, "Article@5", null, (byte)1, "/article/list", "site_main_content_article", 178, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
-                    { 180, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1514), 5, "ArticleCategory@5", null, (byte)1, "/article/category/list", "site_main_content_ategory", 178, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
-                    { 181, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1621), 5, "ArticleLabel@5", null, (byte)1, "/article/label/list", "site_main_content_label", 178, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
-                    { 182, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1724), 5, "ArticleComment@5", null, (byte)1, "/article/comment/list", "site_main_content_comment", 178, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
-                    { 183, null, new DateTime(2025, 11, 15, 18, 45, 26, 65, DateTimeKind.Local).AddTicks(1830), 5, "ArticleContribute@5", null, (byte)1, "/article/contribute/list", "site_main_content_contribute", 178, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" }
+                    { 1, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8180), 0, "Site", "iconfont icon-home-full", (byte)1, null, "sys_contents", 0, "系统默认导航，请勿更改", "Show", 99, (byte)0, "站点", "站点管理" },
+                    { 2, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8507), 0, "Plugin", "iconfont icon-plugin-full", (byte)1, null, "sys_application", 0, "系统默认导航，请勿更改", "Show", 102, (byte)0, "应用", "应用管理" },
+                    { 3, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8740), 0, "Member", "iconfont icon-user-full", (byte)1, null, "sys_members", 0, "系统默认导航，请勿更改", "Show", 103, (byte)0, "会员", "会员管理" },
+                    { 6, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8926), 0, "Setting", "iconfont icon-setting-full", (byte)0, null, "sys_Controller", 0, "系统默认导航，请勿更改", "Show", 106, (byte)0, "控制面板", "控制面板" },
+                    { 10, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9112), 0, "Channel", null, (byte)0, null, "site_main", 1, null, "Show", 99, (byte)0, null, "默认站点" },
+                    { 20, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9259), 0, "Link", null, (byte)0, null, "apply_link_manage", 2, null, "Show", 99, (byte)0, null, "友情链接" },
+                    { 21, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9406), 0, "Link", null, (byte)0, "/apply/link/list", "apply_link_list", 20, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "链接列表" },
+                    { 23, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9544), 0, "Feedback", null, (byte)0, null, "apply_feedback_manage", 2, null, "Show", 103, (byte)0, null, "留言反馈" },
+                    { 24, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9685), 0, "Feedback", null, (byte)0, "/apply/feedback/list", "apply_feedback_list", 23, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "留言列表" },
+                    { 25, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9824), 0, "Advert", null, (byte)0, null, "apply_advert_manage", 2, null, "Show", 105, (byte)0, null, "广告管理" },
+                    { 26, null, new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9974), 0, "Advert", null, (byte)0, "/apply/advert/list", "apply_advert_list", 25, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "广告位管理" },
+                    { 27, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(107), 0, "AdvertBanner", null, (byte)0, "/apply/advert/banner/list", "apply_banner_list", 25, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "内容管理" },
+                    { 50, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(289), 0, "Member", null, (byte)0, null, "member_manage", 3, null, "Show", 99, (byte)0, null, "会员管理" },
+                    { 51, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(405), 0, "Member", null, (byte)0, "/member/audit", "member_audit", 50, null, "Show,View,Audit", 99, (byte)0, null, "会员审核" },
+                    { 52, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(530), 0, "Member", null, (byte)0, "/member/list", "member_list", 50, null, "Show,View,Add,Edit,Audit,Delete", 100, (byte)0, null, "会员列表" },
+                    { 53, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(666), 0, "MemberGroup", null, (byte)0, "/member/group/list", "member_group", 50, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "会员组别" },
+                    { 60, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(796), 0, "Member", null, (byte)0, null, "member_log", 3, null, "Show", 100, (byte)0, null, "会员日志" },
+                    { 61, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(914), 0, "MemberMessage", null, (byte)0, "/member/message/list", "member_message", 60, null, "Show,View,Add,Delete", 99, (byte)0, null, "站内消息" },
+                    { 62, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1048), 0, "MemberRecharge", null, (byte)0, "/member/recharge/list", "member_recharge", 60, null, "Show,View,Add,Complete,Delete", 100, (byte)0, null, "充值记录" },
+                    { 63, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1177), 0, "MemberBalance", null, (byte)0, "/member/balance/list", "member_balance", 60, null, "Show,View,Add,Delete", 101, (byte)0, null, "消费记录" },
+                    { 64, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1319), 0, "MemberPoint", null, (byte)0, "/member/point/list", "member_point", 60, null, "Show,View,Add,Delete", 102, (byte)0, null, "积分记录" },
+                    { 70, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1462), 0, "Member", null, (byte)0, null, "member_settings", 3, null, "Show", 101, (byte)0, null, "会员设置" },
+                    { 71, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1584), 0, "Setting@MemberConfig", null, (byte)0, "/member/config", "member_config", 70, null, "Show,View,Edit", 99, (byte)0, null, "参数设置" },
+                    { 72, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1718), 0, "NotifyTemplate", null, (byte)0, "/member/template/list", "member_template", 70, null, "Show,View,Add,Edit,Delete", 100, (byte)0, null, "消息模板" },
+                    { 130, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1854), 0, "Setting", null, (byte)0, null, "sys_settings", 6, null, "Show", 99, (byte)0, null, "系统管理" },
+                    { 131, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1965), 0, "Setting@SysConfig", null, (byte)0, "/setting/config", "sys_config", 130, null, "Show,View,Edit", 99, (byte)0, null, "系统设置" },
+                    { 132, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2100), 0, "Site", null, (byte)0, "/setting/site/list", "sys_site_manage", 130, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "站点管理" },
+                    { 133, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2230), 0, "Channel", null, (byte)0, "/setting/channel/list", "sys_channel_manage", 130, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "频道管理" },
+                    { 140, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2365), 0, "Setting", null, (byte)0, null, "sys_module_manage", 6, null, "Show", 101, (byte)0, null, "功能管理" },
+                    { 141, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2483), 0, "Area", null, (byte)0, "/setting/area/list", "area_list", 140, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "地区管理" },
+                    { 142, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2653), 0, "Payment", null, (byte)0, "/setting/payment/list", "payment_list", 140, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "支付方式" },
+                    { 143, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2788), 0, "OAuth", null, (byte)0, "/setting/oauth/list", "oauth_list", 140, null, "Show,View,Add,Edit,Delete", 103, (byte)0, null, "授权管理" },
+                    { 144, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2940), 0, "SiteMenu", null, (byte)0, "/setting/menu/list", "site_menu_list", 140, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "前台菜单" },
+                    { 145, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3076), 0, "ManagerMenu", null, (byte)0, "/manager/menu/list", "manager_menu_list", 140, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "后台菜单" },
+                    { 150, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3211), 0, "Manager", null, (byte)0, null, "sys_manager", 6, null, "Show", 103, (byte)0, null, "系统用户" },
+                    { 151, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3332), 0, "Manager", null, (byte)0, "/manager/list", "manager_list", 150, null, "Show,View,Add,Edit,Delete", 99, (byte)0, null, "管理员管理" },
+                    { 152, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3463), 0, "ManagerRole", null, (byte)0, "/manager/role/list", "manager_role", 150, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "角色管理" },
+                    { 153, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3601), 0, "ManagerLog", null, (byte)0, "/manager/log/list", "manager_log", 150, null, "Show,View,Delete", 103, (byte)0, null, "管理日志" },
+                    { 154, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3734), 1, "Article@1", null, (byte)1, null, "site_main_news_manage", 10, null, "Show", 99, (byte)0, null, "新闻资讯" },
+                    { 155, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3867), 1, "Article@1", null, (byte)1, "/article/list", "site_main_news_article", 154, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
+                    { 156, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4019), 1, "ArticleCategory@1", null, (byte)1, "/article/category/list", "site_main_news_ategory", 154, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
+                    { 157, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4168), 1, "ArticleLabel@1", null, (byte)1, "/article/label/list", "site_main_news_label", 154, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
+                    { 158, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4311), 1, "ArticleComment@1", null, (byte)1, "/article/comment/list", "site_main_news_comment", 154, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
+                    { 159, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4465), 1, "ArticleContribute@1", null, (byte)1, "/article/contribute/list", "site_main_news_contribute", 154, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
+                    { 160, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4620), 2, "Article@2", null, (byte)1, null, "site_main_photo_manage", 10, null, "Show", 100, (byte)0, null, "图片分享" },
+                    { 161, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4750), 2, "Article@2", null, (byte)1, "/article/list", "site_main_photo_article", 160, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
+                    { 162, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4904), 2, "ArticleCategory@2", null, (byte)1, "/article/category/list", "site_main_photo_ategory", 160, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
+                    { 163, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5107), 2, "ArticleLabel@2", null, (byte)1, "/article/label/list", "site_main_photo_label", 160, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
+                    { 164, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5252), 2, "ArticleComment@2", null, (byte)1, "/article/comment/list", "site_main_photo_comment", 160, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
+                    { 165, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5404), 2, "ArticleContribute@2", null, (byte)1, "/article/contribute/list", "site_main_photo_contribute", 160, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
+                    { 166, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5564), 3, "Article@3", null, (byte)1, null, "site_main_video_manage", 10, null, "Show", 101, (byte)0, null, "视频中心" },
+                    { 167, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5697), 3, "Article@3", null, (byte)1, "/article/list", "site_main_video_article", 166, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
+                    { 168, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5841), 3, "ArticleCategory@3", null, (byte)1, "/article/category/list", "site_main_video_ategory", 166, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
+                    { 169, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5995), 3, "ArticleLabel@3", null, (byte)1, "/article/label/list", "site_main_video_label", 166, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
+                    { 170, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6146), 3, "ArticleComment@3", null, (byte)1, "/article/comment/list", "site_main_video_comment", 166, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
+                    { 171, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6294), 3, "ArticleContribute@3", null, (byte)1, "/article/contribute/list", "site_main_video_contribute", 166, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
+                    { 172, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6452), 4, "Article@4", null, (byte)1, null, "site_main_down_manage", 10, null, "Show", 102, (byte)0, null, "资源下载" },
+                    { 173, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6588), 4, "Article@4", null, (byte)1, "/article/list", "site_main_down_article", 172, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
+                    { 174, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6734), 4, "ArticleCategory@4", null, (byte)1, "/article/category/list", "site_main_down_ategory", 172, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
+                    { 175, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6890), 4, "ArticleLabel@4", null, (byte)1, "/article/label/list", "site_main_down_label", 172, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
+                    { 176, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7044), 4, "ArticleComment@4", null, (byte)1, "/article/comment/list", "site_main_down_comment", 172, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
+                    { 177, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7192), 4, "ArticleContribute@4", null, (byte)1, "/article/contribute/list", "site_main_down_contribute", 172, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" },
+                    { 178, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7344), 5, "Article@5", null, (byte)1, null, "site_main_content_manage", 10, null, "Show", 103, (byte)0, null, "公司介绍" },
+                    { 179, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7483), 5, "Article@5", null, (byte)1, "/article/list", "site_main_content_article", 178, null, "Show,View,Add,Edit,Audit,Delete", 99, (byte)0, null, "内容管理" },
+                    { 180, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7649), 5, "ArticleCategory@5", null, (byte)1, "/article/category/list", "site_main_content_ategory", 178, null, "Show,View,Add,Edit,Delete", 101, (byte)0, null, "栏目类别" },
+                    { 181, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7803), 5, "ArticleLabel@5", null, (byte)1, "/article/label/list", "site_main_content_label", 178, null, "Show,View,Add,Edit,Delete", 105, (byte)0, null, "标签管理" },
+                    { 182, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7956), 5, "ArticleComment@5", null, (byte)1, "/article/comment/list", "site_main_content_comment", 178, null, "Show,View,Add,Edit,Delete", 107, (byte)0, null, "评论管理" },
+                    { 183, null, new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(8113), 5, "ArticleContribute@5", null, (byte)1, "/article/contribute/list", "site_main_content_contribute", 178, null, "Show,View,Add,Edit,Delete", 109, (byte)0, null, "投稿管理" }
                 });
 
             migrationBuilder.InsertData(
@@ -1490,6 +1581,16 @@ namespace DBFactory.Migrations
                 name: "IX_articles_ChannelId",
                 table: "articles",
                 column: "ChannelId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Course_CourseCategoryId",
+                table: "Course",
+                column: "CourseCategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CourseCategory_ParentId",
+                table: "CourseCategory",
+                column: "ParentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_managers_UserId",
@@ -1676,6 +1777,9 @@ namespace DBFactory.Migrations
                 name: "article_likes");
 
             migrationBuilder.DropTable(
+                name: "Course");
+
+            migrationBuilder.DropTable(
                 name: "manager_logs");
 
             migrationBuilder.DropTable(
@@ -1749,6 +1853,9 @@ namespace DBFactory.Migrations
 
             migrationBuilder.DropTable(
                 name: "article_labels");
+
+            migrationBuilder.DropTable(
+                name: "CourseCategory");
 
             migrationBuilder.DropTable(
                 name: "member_groups");

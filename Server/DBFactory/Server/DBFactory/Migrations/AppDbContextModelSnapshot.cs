@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace DBFactory.Migrations
+namespace DBFactory.Server.DBFactory.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
@@ -1509,7 +1509,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 1,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(2876),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8180),
                             ChannelId = 0,
                             Controller = "Site",
                             IconUrl = "iconfont icon-home-full",
@@ -1526,7 +1526,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 2,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(3198),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8507),
                             ChannelId = 0,
                             Controller = "Plugin",
                             IconUrl = "iconfont icon-plugin-full",
@@ -1543,7 +1543,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 3,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(3389),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8740),
                             ChannelId = 0,
                             Controller = "Member",
                             IconUrl = "iconfont icon-user-full",
@@ -1560,7 +1560,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 6,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(3614),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(8926),
                             ChannelId = 0,
                             Controller = "Setting",
                             IconUrl = "iconfont icon-setting-full",
@@ -1577,7 +1577,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 10,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(3774),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9112),
                             ChannelId = 0,
                             Controller = "Channel",
                             IsSystem = (byte)0,
@@ -1591,7 +1591,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 20,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(3897),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9259),
                             ChannelId = 0,
                             Controller = "Link",
                             IsSystem = (byte)0,
@@ -1605,7 +1605,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 21,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4020),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9406),
                             ChannelId = 0,
                             Controller = "Link",
                             IsSystem = (byte)0,
@@ -1620,7 +1620,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 23,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4134),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9544),
                             ChannelId = 0,
                             Controller = "Feedback",
                             IsSystem = (byte)0,
@@ -1634,7 +1634,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 24,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4261),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9685),
                             ChannelId = 0,
                             Controller = "Feedback",
                             IsSystem = (byte)0,
@@ -1649,7 +1649,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 25,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4373),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9824),
                             ChannelId = 0,
                             Controller = "Advert",
                             IsSystem = (byte)0,
@@ -1663,7 +1663,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 26,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4542),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 143, DateTimeKind.Local).AddTicks(9974),
                             ChannelId = 0,
                             Controller = "Advert",
                             IsSystem = (byte)0,
@@ -1678,7 +1678,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 27,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4668),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(107),
                             ChannelId = 0,
                             Controller = "AdvertBanner",
                             IsSystem = (byte)0,
@@ -1693,7 +1693,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 50,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4826),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(289),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -1707,7 +1707,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 51,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(4920),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(405),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -1722,7 +1722,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 52,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5032),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(530),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -1737,7 +1737,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 53,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5140),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(666),
                             ChannelId = 0,
                             Controller = "MemberGroup",
                             IsSystem = (byte)0,
@@ -1752,7 +1752,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 60,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5249),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(796),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -1766,7 +1766,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 61,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5346),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(914),
                             ChannelId = 0,
                             Controller = "MemberMessage",
                             IsSystem = (byte)0,
@@ -1781,7 +1781,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 62,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5464),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1048),
                             ChannelId = 0,
                             Controller = "MemberRecharge",
                             IsSystem = (byte)0,
@@ -1796,7 +1796,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 63,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5622),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1177),
                             ChannelId = 0,
                             Controller = "MemberBalance",
                             IsSystem = (byte)0,
@@ -1811,7 +1811,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 64,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5734),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1319),
                             ChannelId = 0,
                             Controller = "MemberPoint",
                             IsSystem = (byte)0,
@@ -1826,7 +1826,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 70,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5846),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1462),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -1840,7 +1840,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 71,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(5942),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1584),
                             ChannelId = 0,
                             Controller = "Setting@MemberConfig",
                             IsSystem = (byte)0,
@@ -1855,7 +1855,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 72,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6053),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1718),
                             ChannelId = 0,
                             Controller = "NotifyTemplate",
                             IsSystem = (byte)0,
@@ -1870,7 +1870,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 130,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6162),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1854),
                             ChannelId = 0,
                             Controller = "Setting",
                             IsSystem = (byte)0,
@@ -1884,7 +1884,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 131,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6260),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(1965),
                             ChannelId = 0,
                             Controller = "Setting@SysConfig",
                             IsSystem = (byte)0,
@@ -1899,7 +1899,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 132,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6369),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2100),
                             ChannelId = 0,
                             Controller = "Site",
                             IsSystem = (byte)0,
@@ -1914,7 +1914,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 133,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6503),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2230),
                             ChannelId = 0,
                             Controller = "Channel",
                             IsSystem = (byte)0,
@@ -1929,7 +1929,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 140,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6688),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2365),
                             ChannelId = 0,
                             Controller = "Setting",
                             IsSystem = (byte)0,
@@ -1943,7 +1943,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 141,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6789),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2483),
                             ChannelId = 0,
                             Controller = "Area",
                             IsSystem = (byte)0,
@@ -1958,7 +1958,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 142,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(6930),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2653),
                             ChannelId = 0,
                             Controller = "Payment",
                             IsSystem = (byte)0,
@@ -1973,7 +1973,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 143,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7047),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2788),
                             ChannelId = 0,
                             Controller = "OAuth",
                             IsSystem = (byte)0,
@@ -1988,7 +1988,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 144,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7177),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(2940),
                             ChannelId = 0,
                             Controller = "SiteMenu",
                             IsSystem = (byte)0,
@@ -2003,7 +2003,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 145,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7294),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3076),
                             ChannelId = 0,
                             Controller = "ManagerMenu",
                             IsSystem = (byte)0,
@@ -2018,7 +2018,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 150,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7406),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3211),
                             ChannelId = 0,
                             Controller = "Manager",
                             IsSystem = (byte)0,
@@ -2032,7 +2032,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 151,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7503),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3332),
                             ChannelId = 0,
                             Controller = "Manager",
                             IsSystem = (byte)0,
@@ -2047,7 +2047,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 152,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7623),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3463),
                             ChannelId = 0,
                             Controller = "ManagerRole",
                             IsSystem = (byte)0,
@@ -2062,7 +2062,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 153,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7734),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3601),
                             ChannelId = 0,
                             Controller = "ManagerLog",
                             IsSystem = (byte)0,
@@ -2077,7 +2077,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 154,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7848),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3734),
                             ChannelId = 1,
                             Controller = "Article@1",
                             IsSystem = (byte)1,
@@ -2091,7 +2091,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 155,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(7964),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(3867),
                             ChannelId = 1,
                             Controller = "Article@1",
                             IsSystem = (byte)1,
@@ -2106,7 +2106,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 156,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8090),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4019),
                             ChannelId = 1,
                             Controller = "ArticleCategory@1",
                             IsSystem = (byte)1,
@@ -2121,7 +2121,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 157,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8214),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4168),
                             ChannelId = 1,
                             Controller = "ArticleLabel@1",
                             IsSystem = (byte)1,
@@ -2136,7 +2136,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 158,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8340),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4311),
                             ChannelId = 1,
                             Controller = "ArticleComment@1",
                             IsSystem = (byte)1,
@@ -2151,7 +2151,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 159,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8469),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4465),
                             ChannelId = 1,
                             Controller = "ArticleContribute@1",
                             IsSystem = (byte)1,
@@ -2166,7 +2166,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 160,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8599),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4620),
                             ChannelId = 2,
                             Controller = "Article@2",
                             IsSystem = (byte)1,
@@ -2180,7 +2180,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 161,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8708),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4750),
                             ChannelId = 2,
                             Controller = "Article@2",
                             IsSystem = (byte)1,
@@ -2195,7 +2195,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 162,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(8836),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(4904),
                             ChannelId = 2,
                             Controller = "ArticleCategory@2",
                             IsSystem = (byte)1,
@@ -2210,7 +2210,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 163,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9000),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5107),
                             ChannelId = 2,
                             Controller = "ArticleLabel@2",
                             IsSystem = (byte)1,
@@ -2225,7 +2225,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 164,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9127),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5252),
                             ChannelId = 2,
                             Controller = "ArticleComment@2",
                             IsSystem = (byte)1,
@@ -2240,7 +2240,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 165,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9251),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5404),
                             ChannelId = 2,
                             Controller = "ArticleContribute@2",
                             IsSystem = (byte)1,
@@ -2255,7 +2255,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 166,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9383),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5564),
                             ChannelId = 3,
                             Controller = "Article@3",
                             IsSystem = (byte)1,
@@ -2269,7 +2269,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 167,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9495),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5697),
                             ChannelId = 3,
                             Controller = "Article@3",
                             IsSystem = (byte)1,
@@ -2284,7 +2284,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 168,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9622),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5841),
                             ChannelId = 3,
                             Controller = "ArticleCategory@3",
                             IsSystem = (byte)1,
@@ -2299,7 +2299,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 169,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9792),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(5995),
                             ChannelId = 3,
                             Controller = "ArticleLabel@3",
                             IsSystem = (byte)1,
@@ -2314,7 +2314,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 170,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 0, DateTimeKind.Local).AddTicks(9938),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6146),
                             ChannelId = 3,
                             Controller = "ArticleComment@3",
                             IsSystem = (byte)1,
@@ -2329,7 +2329,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 171,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(65),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6294),
                             ChannelId = 3,
                             Controller = "ArticleContribute@3",
                             IsSystem = (byte)1,
@@ -2344,7 +2344,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 172,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(195),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6452),
                             ChannelId = 4,
                             Controller = "Article@4",
                             IsSystem = (byte)1,
@@ -2358,7 +2358,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 173,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(309),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6588),
                             ChannelId = 4,
                             Controller = "Article@4",
                             IsSystem = (byte)1,
@@ -2373,7 +2373,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 174,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(436),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6734),
                             ChannelId = 4,
                             Controller = "ArticleCategory@4",
                             IsSystem = (byte)1,
@@ -2388,7 +2388,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 175,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(565),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(6890),
                             ChannelId = 4,
                             Controller = "ArticleLabel@4",
                             IsSystem = (byte)1,
@@ -2403,7 +2403,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 176,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(693),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7044),
                             ChannelId = 4,
                             Controller = "ArticleComment@4",
                             IsSystem = (byte)1,
@@ -2418,7 +2418,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 177,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(874),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7192),
                             ChannelId = 4,
                             Controller = "ArticleContribute@4",
                             IsSystem = (byte)1,
@@ -2433,7 +2433,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 178,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(1006),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7344),
                             ChannelId = 5,
                             Controller = "Article@5",
                             IsSystem = (byte)1,
@@ -2447,7 +2447,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 179,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(1122),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7483),
                             ChannelId = 5,
                             Controller = "Article@5",
                             IsSystem = (byte)1,
@@ -2462,7 +2462,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 180,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(1267),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7649),
                             ChannelId = 5,
                             Controller = "ArticleCategory@5",
                             IsSystem = (byte)1,
@@ -2477,7 +2477,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 181,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(1403),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7803),
                             ChannelId = 5,
                             Controller = "ArticleLabel@5",
                             IsSystem = (byte)1,
@@ -2492,7 +2492,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 182,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(1531),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(7956),
                             ChannelId = 5,
                             Controller = "ArticleComment@5",
                             IsSystem = (byte)1,
@@ -2507,7 +2507,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 183,
-                            AddTime = new DateTime(2025, 11, 17, 19, 25, 14, 1, DateTimeKind.Local).AddTicks(1661),
+                            AddTime = new DateTime(2025, 11, 17, 21, 13, 20, 144, DateTimeKind.Local).AddTicks(8113),
                             ChannelId = 5,
                             Controller = "ArticleContribute@5",
                             IsSystem = (byte)1,

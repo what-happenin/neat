@@ -449,6 +449,22 @@ export default {
 						requiresAuth: true,
 					}
 				},
+				
+				{
+					path: '/learning/category/list',
+					component: () => import('../pages/learning/category/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/learning/category/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/learning/category/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				}
 			]
 		},
 		{

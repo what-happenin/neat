@@ -786,5 +786,54 @@
     "IsSystem": 1,
     "Controller": "ArticleContribute@5",
     "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 200,
+    "ParentId": 0,
+    "ChannelId": 0,
+    "Name": "sys_learning",
+    "Title": "教学管理",
+    "SubTitle": "教学",
+    "IconUrl": "iconfont icon-read",
+    "SortId": 104,
+    "Status": 0,
+    "IsSystem": 0,
+    "Remark": "教学相关功能模块",
+    "Controller": "Learning",
+    "Resource": "Show"
+  },
+  {
+    "Id": 201,
+    "ParentId": 200,
+    "ChannelId": 0,
+    "Name": "learning_course_manage",
+    "Title": "课程管理",
+    "SortId": 99,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "Course",
+    "Resource": "Show"
+  },
+  {
+    "Id": 202,
+    "ParentId": 201,
+    "ChannelId": 0,
+    "Name": "learning_course_list",
+    "Title": "课程列表",
+    "LinkUrl": "/learning/course/list",
+    "SortId": 99,
+    "Controller": "Course",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 203,
+    "ParentId": 201,
+    "ChannelId": 0,
+    "Name": "learning_category_list",
+    "Title": "课程分类",
+    "LinkUrl": "/learning/category/list",
+    "SortId": 100,
+    "Controller": "CourseCategory",
+    "Resource": "Show,View,Add,Edit,Delete"
   }
 ]
