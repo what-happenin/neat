@@ -17,6 +17,9 @@ namespace Model.Profiles.Learning
 
             // 课程分类，将DTO映射到源数据（实体）
             CreateMap<CourseCategoryReqDto, CourseCategory>();
+            
+            // 课程分类，双向映射（PATCH操作需要）
+            CreateMap<CourseCategory, CourseCategoryReqDto>();
         }
     }
 }

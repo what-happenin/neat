@@ -8,6 +8,7 @@ using Model.ViewModels;
 using Model.ViewModels.Learning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.JsonPatch;
 using Common.Helpers;
 
 namespace API.Controllers.Learning
@@ -61,7 +62,10 @@ namespace API.Controllers.Learning
 
             var category = _mapper.Map<CourseCategory>(reqDto);
             var newCategory = await _categoryService.AddAsync(category);
-            return CreatedAtAction(nameof(GetById), new { id = newCategory.Id }, _mapper.Map<CourseCategoryDto>(newCategory));
+
+            //映射成DTO再返回，否则出错
+            var result = _mapper.Map<CourseCategoryDto>(newCategory);
+            return Ok(result);
         }
 
         /// <summary>
@@ -76,6 +80,30 @@ namespace API.Controllers.Learning
             }
 
             await _categoryService.UpdateAsync(id, reqDto);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 局部更新字段
+        /// </summary>
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<CourseCategoryReqDto> patchDocument)
+        {
+            var category = await _categoryService.QueryAsync<CourseCategory>(c => c.Id == id, null, WriteRoRead.Write)
+                ?? throw new ResponseException($"分类[{id}]不存在或已删除");
+
+            var dtoToPatch = _mapper.Map<CourseCategoryReqDto>(category);
+
+            patchDocument.ApplyTo(dtoToPatch, ModelState);
+
+            if (!TryValidateModel(dtoToPatch))
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            _mapper.Map(dtoToPatch, category);
+            await _categoryService.UpdateAsync(category);
+
             return NoContent();
         }
 

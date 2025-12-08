@@ -7,11 +7,8 @@
 			</el-button>
 			<template #dropdown>
 				<el-dropdown-menu class="dropdown-menu">
-					<el-tree ref="tree" :data="props.data" node-key="id" default-expand-all :current-node-key="props.modelValue" :highlight-current="true"
+					<el-tree ref="tree" :data="props.data" :props="props.propsOptions" node-key="id" default-expand-all :current-node-key="props.modelValue" :highlight-current="true"
 						:expand-on-click-node="false" @node-click="handleClick">
-						<template #default="{node,data}">
-							<span>{{ data.title }}</span>
-						</template>
 					</el-tree>
 				</el-dropdown-menu>
 			</template>
@@ -43,12 +40,23 @@
 			default: 0
 		},
 		disabled: {
+			type: Boolean,
+			default: false
+		},
+		disabledId: {
 			type: Number,
 			default: 0
 		},
 		data: {
 			type: Array,
 			default: []
+		},
+		propsOptions: {
+			type: Object,
+			default: {
+				label: 'title',
+				children: 'children'
+			}
 		}
 	})
 	//定义变量
@@ -58,12 +66,12 @@
 	
 	//选中回调
 	const handleClick = (item, node, tList) => {
-		if (props.disabled == item.id) {
+		if (props.disabledId == item.id) {
 			proxy.$message({ type: 'error', message: '不能将自己设为父级' })
 			tree.value.setCurrentKey(props.modelValue)
 			return false
 		}
-		datas.title = item.title
+		datas.title = item[props.propsOptions.label]
 		//给父组件传值
 		emits('update:modelValue', item.id)
 		//触发组件的点击事件关闭下拉框
@@ -73,7 +81,7 @@
 	const initData = (obj) => {
 		obj.map((item) => {
 			if (item.id == props.modelValue) {
-				datas.title = item.title
+				datas.title = item[props.propsOptions.label]
 				tree.value.setCurrentKey(item.id)
 				return false
 			}else if (item.children) {

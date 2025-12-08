@@ -153,7 +153,15 @@
 			method: 'patch',
 			url: `/admin/learning/category/${id}`,
 			data: [{ "op": "replace", "path": path, "value": val }],
-			success(res) { }
+			loading: true,
+			successMsg: '修改成功',
+			success(res) {
+				// 可以在这里添加成功后的处理逻辑
+			},
+			error(err) {
+				// 修改失败时重新加载数据，恢复原始状态
+				initData()
+			}
 		})
 	}
 	//选中第几行

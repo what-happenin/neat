@@ -1,30 +1,53 @@
 <template>
 	<div class="mainbody">
 		<dt-location :data="[{title:'教学管理'},{title:'编辑分类'}]"></dt-location>
+		
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules">
-				<el-form-item label="是否启用">
-					<el-switch v-model="datas.model.enable"></el-switch>
-				</el-form-item>
-				<el-form-item prop="parentId" label="所属父类">
-					<dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :disabled="datas.model.id > 0" placeholder="请选择"></dt-dropdown-select>
-				</el-form-item>
-				<el-form-item prop="name" label="分类名称">
-					<el-input v-model="datas.model.name" placeholder="必填，100字符内"></el-input>
-				</el-form-item>
-				<el-form-item prop="code" label="分类编码">
-					<el-input v-model="datas.model.code" placeholder="50个字符内"></el-input>
-				</el-form-item>
-				<el-form-item prop="sortOrder" label="排序数字">
-					<el-input type="number" v-model="datas.model.sortOrder" placeholder="数字越小越排前"></el-input>
-				</el-form-item>
-				<el-form-item label="分类描述">
-					<el-input type="textarea" v-model="datas.model.description" placeholder="500个字符内"></el-input>
-				</el-form-item>
-				<el-form-item label="创建时间" v-if="datas.model.id>0">
-					{{datas.model.createdBy}} {{datas.model.createdTime}}
-				</el-form-item>
+			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+				<el-tab-pane label="基本信息" name="info">
+					<div class="tab-content">
+						<div class="form-wrapper">
+							<el-form-item prop="parentId" label="所属父类">
+								<dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" placeholder="请选择"></dt-dropdown-select>
+							</el-form-item>
+							<el-row :gutter="20">
+								<el-col :span="12">
+									<el-form-item prop="name" label="分类名称">
+										<el-input v-model="datas.model.name" placeholder="必填，100字符内"></el-input>
+									</el-form-item>
+								</el-col>
+								<el-col :span="12">
+									<el-form-item prop="code" label="分类编码">
+										<el-input v-model="datas.model.code" placeholder="50个字符内"></el-input>
+									</el-form-item>
+								</el-col>
+							</el-row>
+							<el-row :gutter="20">
+								<el-col :span="12">
+									<el-form-item prop="sortOrder" label="排序数字">
+										<el-input type="number" v-model="datas.model.sortOrder" placeholder="数字越小越排前"></el-input>
+									</el-form-item>
+								</el-col>
+								<el-col :span="12">
+									<el-form-item label="是否启用">
+										<el-switch v-model="datas.model.enable"></el-switch>
+									</el-form-item>
+								</el-col>
+							</el-row>
+							<el-form-item label="分类描述">
+								<el-input type="textarea" v-model="datas.model.description" placeholder="500个字符内" :rows="4"></el-input>
+							</el-form-item>
+							<el-form-item label="创建时间" v-if="datas.model.id>0">
+								<div class="create-info">
+									<span class="create-time">{{ datas.model.createdTime }}</span>
+								</div>
+							</el-form-item>
+						</div>
+					</div>
+				</el-tab-pane>
 			</dt-form-box>
+
+			
 		</div>
 		
 		<div class="footer-box">
@@ -38,8 +61,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
-	import DtDropdownSelect from '../../../components/control/DtDropdownSelect.vue'
+	import DtFormBox from '@/components/layout/DtFormBox.vue'
+	import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
@@ -47,7 +70,10 @@
 	
 	//接收props传值
 	const props = defineProps({
-		id: 0
+		id: {
+			type: Number,
+			default: 0
+		}
 	})
 	
 	//定义页面属性
@@ -137,9 +163,8 @@
 							datas.loading = true
 						},
 						success(res) {
-							editFormRef.value.form.resetFields() //重置表单
-							initData() //重新加载菜单
-						},
+								proxy.$common.linkUrl('/learning/category/list') //跳转加列表页
+							},
 						complete() {
 							datas.loading = false
 						}
@@ -152,3 +177,26 @@
 	//运行初始化
 	initData()
 </script>
+
+<style scoped>
+.tab-content {
+  padding: 0 20px;
+}
+
+.form-wrapper {
+  width: 60%;
+  margin: 0; /* 靠左显示 */
+  padding: 20px 0;
+}
+
+.footer-box .footer-btn {
+  width: 60%;
+  display: flex;
+  justify-content: center; /* 按钮居中 */
+}
+
+.create-info .create-time {
+	color: #909399;
+	font-size: 14px;
+}
+</style>
