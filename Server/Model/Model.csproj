@@ -49,6 +49,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Models\Competition\" />
     <Folder Include="Profiles\Article\" />
   </ItemGroup>
 

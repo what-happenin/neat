@@ -29,11 +29,12 @@ namespace API.Controllers.Learning
 
         /// <summary>
         /// 获取树形目录列表
+        /// 支持按父级（parentId）与启用状态（enable）可选过滤，均可为空；includeNone 为 true 时返回一个虚拟的“无父级分类”节点，供编辑父级选择使用。
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetTreeList([FromQuery] long? parentId)
+        public async Task<IActionResult> GetTreeList([FromQuery] long? parentId, [FromQuery] bool? enable, [FromQuery] string? keyword, [FromQuery] bool includeNone = false)
         {
-            var categories = await _categoryService.GetTreeListAsync(parentId);
+            var categories = await _categoryService.GetTreeListAsync(parentId, enable, keyword, writeAndRead: Common.Emums.WriteRoRead.Read, includeNone: includeNone);
             return Ok(categories);
         }
 

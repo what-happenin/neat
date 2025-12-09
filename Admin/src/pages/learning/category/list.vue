@@ -1,23 +1,31 @@
 <template>
 	<div class="mainbody">
 		<dt-location :data="[{title:'教学管理'},{title:'课程分类'}]"></dt-location>
-		<dt-toolbar-box>
+		<dt-toolbar-box style="margin-bottom: 0px;">
 			<template #default>
-				<div class="list-box">
-					<div class="l-list">
-						<el-button-group>
-							<el-button icon="Plus" @click="$common.linkUrl('/learning/category/edit')">新增</el-button>
-							<el-button icon="Delete" @click="deleteCheckAll">删除</el-button>
-						</el-button-group>
+				<!-- 学习分类专用工具栏布局：上方筛选，下方操作按钮 -->
+				<div class="lc-toolbar">
+					<div class="filters-row">
+						<el-input class="w-240" placeholder="输入关键字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
+						<!-- 父级分类筛选 -->
+						<dt-dropdown-select
+							v-model="datas.searchParentId"
+							:data="datas.parentList"
+							:props-options="{label:'name'}"
+							placeholder="父级分类"
+							@change="initData"
+						/>
+						<!-- 启用状态筛选 -->
+						<el-select class="w-160" v-model="datas.searchEnable" placeholder="启用状态" clearable @change="initData">
+							<el-option label="启用" :value="true" />
+							<el-option label="禁用" :value="false" />
+						</el-select>
+						<!-- 独立搜索按钮（紧跟最后一个筛选条件之后） -->
+						<el-button type="primary" icon="Search" @click="initData">搜索</el-button>
 					</div>
-					<div class="r-list">
-						<div class="search-box">
-							<el-input placeholder="输入关健字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable>
-								<template #append>
-									<el-button icon="Search" @click="initData"></el-button>
-								</template>
-							</el-input>
-						</div>
+					<div class="actions-row">
+						<el-button type="primary" icon="Plus" @click="openAddChild(null)">新增</el-button>
+						<el-button type="danger" icon="Delete" @click="deleteCheckAll">删除</el-button>
 					</div>
 				</div>
 			</template>
@@ -49,20 +57,31 @@
 					</el-table-column>
 					<el-table-column fixed="right" label="操作" width="120">
 						<template #default="scope">
-							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/learning/category/edit/${scope.row.id}`)"></el-button>
-							<el-button size="small" icon="Plus" @click="$common.linkUrl('/learning/category/edit', {parentId:scope.row.id})"></el-button>
+							<el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
+							<el-button size="small" icon="Plus" @click="openAddChild(scope.row.id)"></el-button>
 							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
 						</template>
 					</el-table-column>
 				</el-table>
 			</el-card>
 		</div>
+
+		<!-- 分类编辑弹框（复用 edit.vue 页面） -->
+		<EditPage
+			v-model="datas.dialogVisible"
+			:asDialog="true"
+			:id="datas.editId"
+			:parentId="datas.parentId"
+			@saved="handleSaved"
+		/>
 	</div>
-</template>
+</template> 
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
 	import DtToolbarBox from '../../../components/layout/DtToolbarBox.vue'
+	import EditPage from './edit.vue'
+	import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
@@ -74,14 +93,44 @@
 		keyword: '',
 		listData: [],
 		multipleSelection: [],
+		// 弹框相关
+		dialogVisible: false,
+		editId: 0,
+		parentId: null,
+		// 筛选项
+		searchParentId: null,
+		searchEnable: null,
+		parentList: [],
 	})
 	
-	//初始化数据
+	// 加载父级分类（用于筛选）
+	const loadParentList = async() => {
+		await proxy.$api.request({
+			url: `/admin/learning/category?includeNone=true`,
+			success(res) {
+				datas.parentList = res.data || []
+			}
+		})
+	}
+	
+	//初始化数据（带筛选）
 	const initData = async() => {
-		let sendUrl = `/admin/learning/category`
-		if (datas.keyword.length > 0) {
-			sendUrl += `?keyword=${encodeURI(datas.keyword)}`
+		let baseUrl = `/admin/learning/category`
+		const params = []
+		if (datas.keyword && datas.keyword.length > 0) {
+			params.push(`keyword=${encodeURIComponent(datas.keyword)}`)
 		}
+		let parentId = datas.searchParentId
+		if (Array.isArray(parentId)) {
+			parentId = parentId[parentId.length - 1]
+		}
+		if (parentId) {
+			params.push(`parentId=${encodeURIComponent(parentId)}`)
+		}
+		if (datas.searchEnable === true || datas.searchEnable === false) {
+			params.push(`enable=${encodeURIComponent(datas.searchEnable)}`)
+		}
+		const sendUrl = params.length ? `${baseUrl}?${params.join('&')}` : baseUrl
 		//获取列表
 		await proxy.$api.request({
 			url: sendUrl,
@@ -118,8 +167,8 @@
 			proxy.$api.request({
 				method: 'delete',
 				url: `/admin/learning/category?ids=${ids.toString()}`,
-				loading: true,
-				successMsg: '已删除成功',
+	
+				
 				success(res) {
 					tableRef.value.clearSelection() //清除选中状态
 					initData() //重新加载列表
@@ -154,21 +203,32 @@
 			url: `/admin/learning/category/${id}`,
 			data: [{ "op": "replace", "path": path, "value": val }],
 			loading: true,
-			successMsg: '修改成功',
-			success(res) {
-				// 可以在这里添加成功后的处理逻辑
-			},
-			error(err) {
-				// 修改失败时重新加载数据，恢复原始状态
-				initData()
-			}
+			success (res) { }// 可以在这里添加成功后的处理逻辑}
 		})
 	}
 	//选中第几行
 	const handleSelectionChange = (val) => {
 		datas.multipleSelection = val
 	}
+
+	// 打开编辑弹框
+	const openEdit = (id) => {
+		datas.editId = id
+		datas.parentId = null
+		datas.dialogVisible = true
+	}
+	// 打开添加子类弹框
+	const openAddChild = (parentId) => {
+		datas.editId = 0
+		datas.parentId = parentId
+		datas.dialogVisible = true
+	}
+	// 保存回调（刷新列表并保持树形展开体验）
+	const handleSaved = () => {
+		initData()
+	}
 	
 	//执行初始化方法
+	loadParentList()
 	initData()
 </script>

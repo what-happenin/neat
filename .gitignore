@@ -398,3 +398,4 @@ project.nuget.cache
 *.suo
 DocumentLayout.json
 fileList.bin
+/Server/API/wwwroot/upload/

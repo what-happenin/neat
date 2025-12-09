@@ -1,6 +1,6 @@
 <template>
 	<div class="dropdown">
-		<el-dropdown ref="drop" :trigger="trigger" placement="bottom-start">
+		<el-dropdown ref="drop" :trigger="trigger" placement="bottom-start" clearable>
 			<el-button class="select" plain>
 				<span>{{datas.title}}</span>
 				<el-icon class="el-icon--right"><ArrowDown /></el-icon>
@@ -36,7 +36,7 @@
 			default: '请选择..'
 		},
 		modelValue: {
-			type: Number,
+			type: [Number, null],
 			default: 0
 		},
 		disabled: {
@@ -66,6 +66,16 @@
 	
 	//选中回调
 	const handleClick = (item, node, tList) => {
+		// 虚拟节点（无父级）的特殊处理
+		if (item.id === 0) {
+			datas.title = item[props.propsOptions.label]
+			//给父组件传值 null 表示无父级
+			emits('update:modelValue', null)
+			//触发组件的点击事件关闭下拉框
+			drop.value.handleClose()
+			return
+		}
+
 		if (props.disabledId == item.id) {
 			proxy.$message({ type: 'error', message: '不能将自己设为父级' })
 			tree.value.setCurrentKey(props.modelValue)
@@ -89,23 +99,42 @@
 			}
 		})
 	}
+
+	//处理 null 值（无父级）
+	const handleNullValue = () => {
+		if (props.modelValue === null && props.data.length > 0) {
+			const noneNode = props.data.find(item => item.id === 0)
+			if (noneNode) {
+				datas.title = noneNode[props.propsOptions.label]
+				tree.value.setCurrentKey(0)
+			}
+		}
+	}
 	
 	//监视data赋值的方法
 	watch(() => props.data, (newVal, oldVal) => {
-		if (props.modelValue > 0 && newVal.length > 0) {
+		if (newVal.length > 0) {
 			nextTick(() => {
-				initData(newVal)
+				if (props.modelValue === null) {
+					handleNullValue()
+				} else if (props.modelValue > 0) {
+					initData(newVal)
+				}
 			});
 		}
 	})
 	//监视modelValue赋值的方法
 	watch(() => props.modelValue, (newVal, oldVal) => {
-		if (oldVal == 0 && newVal > 0 && props.data.length > 0) {
+		if (newVal === null) {
+			// 处理无父级情况
+			nextTick(() => {
+				handleNullValue()
+			});
+		} else if (oldVal == 0 && newVal > 0 && props.data.length > 0) {
 			nextTick(() => {
 				initData(props.data)
 			});
-		}
-		if(newVal === 0) {
+		} else if(newVal === 0) {
 			datas.title = props.placeholder
 		}
 	})

@@ -16,7 +16,7 @@ namespace IServices.Learning
         /// <param name="parentId">父级ID</param>
         /// <param name="writeAndRead">读写分离</param>
         /// <returns></returns>
-        Task<IEnumerable<CourseCategoryDto>> GetTreeListAsync(long? parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<CourseCategoryDto>> GetTreeListAsync(long? parentId, bool? enable = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read, bool includeNone = false);
 
         /// <summary>
         /// 更新一条数据
