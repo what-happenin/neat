@@ -42,29 +42,51 @@ namespace Services.Learning
             // 1. 选择读/写库上下文（只读查询默认走只读库）
             _context = _contextFactory.CreateContext(writeAndRead);
 
-            // 2. 构建基础 IQueryable，分步骤附加过滤条件，保证 SQL 可组合
-            var query = _context.Set<CourseCategory>().AsQueryable();
+            // 2. 一次性取全量数据到内存（后续在内存完成组合过滤与“补齐祖先”）
+            var allData = await _context.Set<CourseCategory>().ToListAsync();
 
-            // 2.1 按启用状态过滤（可选）
-            if (enable.HasValue)
-            {
-                query = query.Where(c => c.Enable == enable.Value);
-            }
+            // 2.x 组合过滤：构造“种子集合”，最后仅调用一次 CollectSelfAndAncestors
+            List<CourseCategory>? seedList = null;
 
-            // 2.2 关键字过滤（可选）：匹配名称/编码/描述
+            // 2.1 关键字种子
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 var kw = keyword.Trim();
-                query = query.Where(c => (c.Name != null && c.Name.Contains(kw))
-                                       || (c.Code != null && c.Code.Contains(kw))
-                                       || (c.Description != null && c.Description.Contains(kw)));
+                var seedsByKeyword = allData.Where(c => (c.Name != null && c.Name.Contains(kw))
+                                                      || (c.Code != null && c.Code.Contains(kw))
+                                                      || (c.Description != null && c.Description.Contains(kw)))
+                                            .ToList();
+                seedList = seedsByKeyword;
             }
 
-            // 3. 物化结果到内存，随后在内存中按 ParentId 构建树
-            var listData = await query.ToListAsync();
+            // 2.2 启用状态种子（与关键字求交集）
+            if (enable.HasValue)
+            {
+                var seedsByEnable = allData.Where(c => c.Enable == enable.Value).ToList();
+                seedList = seedList == null
+                    ? seedsByEnable
+                    : seedList.Join(seedsByEnable, a => a.Id, b => b.Id, (a, b) => a).ToList();
+            }
+
+            // 2.3 仅调用一次：收集“种子 + 祖先”得到最终包含的 Id 集合
+            HashSet<long>? includeIds = null;
+            if (seedList != null)
+            {
+                includeIds = seedList.Count == 0
+                    ? new HashSet<long>()
+                    : TreeHelper.CollectSelfAndAncestors(allData, seedList, x => x.Id, x => x.ParentId);
+            }
+
+            // 2.4 计算最终参与构树的数据集合
+            var listData = includeIds == null
+                ? allData
+                : includeIds.Count == 0
+                    ? new List<CourseCategory>()
+                    : allData.Where(c => includeIds.Contains(c.Id)).ToList();
 
             // 4. 以 parentId 作为根起点（null 表示所有根）构建树
-            var tree = TreeHelper.BuildTree(listData, parentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
+            var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
+            var tree = TreeHelper.BuildTree(listData, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
 
             // 5. 使用 AutoMapper 将实体树映射为 DTO 树
             var dtoTree = _mapper.Map<List<CourseCategoryDto>>(tree);
@@ -75,7 +97,7 @@ namespace Services.Learning
                 dtoTree.Insert(0, new CourseCategoryDto
                 {
                     Id = 0,
-                    Name = "无父级分类",
+                    Name = "无父级",
                     Description = "选择此项表示该分类为一级分类",
                     ParentId = null,
                     Enable = true,

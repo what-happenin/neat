@@ -43,11 +43,6 @@
                 <el-form-item label="分类描述">
                   <el-input type="textarea" v-model="datas.model.description" placeholder="500个字符内" :rows="4"></el-input>
                 </el-form-item>
-                <el-form-item label="创建时间" v-if="datas.model.id>0">
-                  <div class="create-info">
-                    <span class="create-time">{{ datas.model.createdTime }}</span>
-                  </div>
-                </el-form-item>
               </div>
             </div>
           </el-tab-pane>

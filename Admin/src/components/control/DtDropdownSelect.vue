@@ -1,9 +1,12 @@
 <template>
 	<div class="dropdown">
-		<el-dropdown ref="drop" :trigger="trigger" placement="bottom-start" clearable>
+		<el-dropdown ref="drop" :trigger="trigger" placement="bottom-start">
 			<el-button class="select" plain>
-				<span>{{datas.title}}</span>
-				<el-icon class="el-icon--right"><ArrowDown /></el-icon>
+				<span class="label">{{datas.title}}</span>
+				<span class="icons">
+					<el-icon v-if="props.clearable && hasValue" @click.stop="handleClear"><CircleClose /></el-icon>
+					<el-icon><ArrowDown /></el-icon>
+				</span>
 			</el-button>
 			<template #dropdown>
 				<el-dropdown-menu class="dropdown-menu">
@@ -17,14 +20,14 @@
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance,watch,nextTick } from "vue"
+	import { ref,reactive,getCurrentInstance,watch,nextTick,computed } from "vue"
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	//定义ref
 	const drop = ref(null)
 	const tree = ref(null)
-	const emits = defineEmits(['update:modelValue'])
+	const emits = defineEmits(['update:modelValue','change'])
 	//接收props传值
 	const props = defineProps({
 		trigger: {
@@ -36,7 +39,7 @@
 			default: '请选择..'
 		},
 		modelValue: {
-			type: [Number, null],
+			type: [Number, Object], // 允许 null（typeof null === 'object'）
 			default: 0
 		},
 		disabled: {
@@ -57,12 +60,29 @@
 				label: 'title',
 				children: 'children'
 			}
+		},
+		clearable: {
+			type: Boolean,
+			default: false
 		}
 	})
 	//定义变量
 	const datas = reactive({
-		title: props.placeholder
+		title: props.placeholder,
+		cleared: false
 	})
+
+	// 是否已选择有效值（0 代表占位/未选；null 代表“无父级”也视为已选）
+	const hasValue = computed(() => datas.title !== props.placeholder)
+
+	// 清空选择（恢复占位文案，并通知父组件）
+	const handleClear = () => {
+		datas.title = props.placeholder
+		try { tree.value && tree.value.setCurrentKey(null) } catch {}
+		// 统一将清空态设置为 0（占位），方便父组件识别并不传递查询参数
+		emits('update:modelValue', 0)
+		emits('change', 0)
+	}
 	
 	//选中回调
 	const handleClick = (item, node, tList) => {
@@ -71,6 +91,7 @@
 			datas.title = item[props.propsOptions.label]
 			//给父组件传值 null 表示无父级
 			emits('update:modelValue', null)
+			emits('change', null)
 			//触发组件的点击事件关闭下拉框
 			drop.value.handleClose()
 			return
@@ -84,6 +105,7 @@
 		datas.title = item[props.propsOptions.label]
 		//给父组件传值
 		emits('update:modelValue', item.id)
+		emits('change', item.id)
 		//触发组件的点击事件关闭下拉框
 		drop.value.handleClose()
 	}
@@ -139,3 +161,48 @@
 		}
 	})
 </script>
+
+<style scoped>
+.dropdown .select {
+  /* 设置按钮最小宽度，短文字时也保持合适尺寸 */
+  min-width: 180px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start; /* 文本与内容靠左对齐 */
+  text-align: left;            /* 文本靠左 */
+  /* 为右侧固定图标区域预留空间，避免覆盖文字 */
+  padding-right: 40px;
+}
+
+.dropdown .select .label {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 6px;
+}
+
+/* 右侧图标始终固定在按钮最右侧，避免随文字长度变化而移动 */
+.dropdown .select .icons {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  gap: 6px;
+}
+
+/* 兼容 Element Plus 内部包裹层：强制内容靠左对齐 */
+.dropdown .select :deep(.el-button__content) {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+/* 让文本区域占据可用宽度，进一步保证左对齐与省略号显示 */
+.dropdown .select .label {
+  flex: 1 1 auto;
+  text-align: left;
+}
+</style>

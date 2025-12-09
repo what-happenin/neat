@@ -76,6 +76,41 @@ namespace Common.Helpers
             }
             return list;
         }
+
+        /// <summary>
+        /// 收集“种子节点 + 其所有祖先节点”的 Id 集合
+        /// 用途：关键字搜索命中子节点时，需要将其祖先一并返回，便于以树形展示完整路径。
+        /// </summary>
+        /// <typeparam name="T">节点类型</typeparam>
+        /// <param name="items">全量集合（建议外部缓存）</param>
+        /// <param name="seeds">关键字命中的种子节点集合</param>
+        /// <param name="idSelector">主键选择器</param>
+        /// <param name="parentIdSelector">父键选择器</param>
+        /// <returns>包含种子与其所有祖先的 Id 集合</returns>
+        public static HashSet<long> CollectSelfAndAncestors<T>(
+            IEnumerable<T> items,
+            IEnumerable<T> seeds,
+            Func<T, long> idSelector,
+            Func<T, long?> parentIdSelector)
+        {
+            var dict = items.ToDictionary(idSelector, x => x);
+            var includeIds = new HashSet<long>(seeds.Select(idSelector));
+
+            foreach (var seed in seeds)
+            {
+                var current = seed;
+                while (true)
+                {
+                    var pid = parentIdSelector(current);
+                    if (!pid.HasValue) break;                    // 到达根节点
+                    if (!dict.TryGetValue(pid.Value, out var parent)) break; // 异常数据：父节点不存在
+                    if (!includeIds.Add(idSelector(parent))) break; // 父节点已收集，无需再向上
+                    current = parent;                                // 继续向上追溯
+                }
+            }
+
+            return includeIds;
+        }
     }
 }
 

@@ -13,6 +13,7 @@
 							:data="datas.parentList"
 							:props-options="{label:'name'}"
 							placeholder="父级分类"
+							:clearable="true"
 							@change="initData"
 						/>
 						<!-- 启用状态筛选 -->
@@ -36,9 +37,13 @@
 				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" default-expand-all stripe
 					:tree-props="{children: 'children', hasChildren: 'hasChildren'}" class="table-list" @selection-change="handleSelectionChange">
 					<el-table-column type="selection" width="45"></el-table-column>
+					<el-table-column label="分类序号" width="220">
+						<template #default="scope">
+							<span class="grey">{{scope.row.id}}</span>
+						</template>
+					</el-table-column>
 					<el-table-column label="分类名称" min-width="160">
 						<template #default="scope">
-							<span class="grey">{{scope.row.id}}.</span>
 							<span>{{scope.row.name}}</span>
 						</template>
 					</el-table-column>
@@ -106,7 +111,7 @@
 	// 加载父级分类（用于筛选）
 	const loadParentList = async() => {
 		await proxy.$api.request({
-			url: `/admin/learning/category?includeNone=true`,
+			url: `/admin/learning/category?includeNone=false`,
 			success(res) {
 				datas.parentList = res.data || []
 			}
