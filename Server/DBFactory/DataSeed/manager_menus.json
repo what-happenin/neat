@@ -45,6 +45,36 @@
     "Resource": "Show"
   },
   {
+    "Id": 200,
+    "ParentId": 0,
+    "ChannelId": 0,
+    "Name": "sys_learning",
+    "Title": "教学管理",
+    "SubTitle": "教学",
+    "IconUrl": "iconfont icon-plugin-full",
+    "SortId": 104,
+    "Status": 0,
+    "IsSystem": 0,
+    "Remark": "教学相关功能模块",
+    "Controller": "Learning",
+    "Resource": "Show"
+  },
+  {
+    "Id": 300,
+    "ParentId": 0,
+    "ChannelId": 0,
+    "Name": "sys_testing",
+    "Title": "测评管理",
+    "SubTitle": "测评",
+    "IconUrl": "iconfont icon-list-img",
+    "SortId": 105,
+    "Status": 0,
+    "IsSystem": 0,
+    "Remark": "题库、试卷、考试等测评相关功能模块",
+    "Controller": "Testing",
+    "Resource": "Show"
+  },
+  {
     "Id": 6,
     "ParentId": 0,
     "ChannelId": 0,
@@ -278,6 +308,42 @@
     "LinkUrl": "/member/template/list",
     "SortId": 100,
     "Controller": "NotifyTemplate",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 601,
+    "ParentId": 3,
+    "ChannelId": 0,
+    "Name": "team_manage",
+    "Title": "团队管理",
+    "IconUrl": "iconfont icon-user-full",
+    "SortId": 99,
+    "Status": 0,
+    "IsSystem": 0,
+    "Remark": "团队与成员管理",
+    "Controller": "Team",
+    "Resource": "Show"
+  },
+  {
+    "Id": 602,
+    "ParentId": 601,
+    "ChannelId": 0,
+    "Name": "team_list",
+    "Title": "团队列表",
+    "LinkUrl": "/team/list",
+    "SortId": 99,
+    "Controller": "Team",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 603,
+    "ParentId": 601,
+    "ChannelId": 0,
+    "Name": "team_member_list",
+    "Title": "成员管理",
+    "LinkUrl": "/team/member/list",
+    "SortId": 100,
+    "Controller": "TeamMember",
     "Resource": "Show,View,Add,Edit,Delete"
   },
   {
@@ -787,21 +853,7 @@
     "Controller": "ArticleContribute@5",
     "Resource": "Show,View,Add,Edit,Delete"
   },
-  {
-    "Id": 200,
-    "ParentId": 0,
-    "ChannelId": 0,
-    "Name": "sys_learning",
-    "Title": "教学管理",
-    "SubTitle": "教学",
-    "IconUrl": "iconfont icon-read",
-    "SortId": 104,
-    "Status": 0,
-    "IsSystem": 0,
-    "Remark": "教学相关功能模块",
-    "Controller": "Learning",
-    "Resource": "Show"
-  },
+  
   {
     "Id": 201,
     "ParentId": 200,
@@ -835,5 +887,396 @@
     "SortId": 100,
     "Controller": "CourseCategory",
     "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 210,
+    "ParentId": 200,
+    "ChannelId": 0,
+    "Name": "learning_structure_manage",
+    "Title": "课程结构",
+    "SortId": 100,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "LearningStructure",
+    "Resource": "Show"
+  },
+  {
+    "Id": 211,
+    "ParentId": 210,
+    "ChannelId": 0,
+    "Name": "learning_chapter_list",
+    "Title": "章节列表",
+    "LinkUrl": "/learning/chapter/list",
+    "SortId": 99,
+    "Controller": "Chapter",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 212,
+    "ParentId": 210,
+    "ChannelId": 0,
+    "Name": "learning_content_list",
+    "Title": "章节内容",
+    "LinkUrl": "/learning/content/list",
+    "SortId": 100,
+    "Controller": "Content",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 213,
+    "ParentId": 210,
+    "ChannelId": 0,
+    "Name": "learning_resource_list",
+    "Title": "课程资源",
+    "LinkUrl": "/learning/resource/list",
+    "SortId": 101,
+    "Controller": "Resource",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 220,
+    "ParentId": 200,
+    "ChannelId": 0,
+    "Name": "learning_work_manage",
+    "Title": "作业管理",
+    "SortId": 101,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "Work",
+    "Resource": "Show"
+  },
+  {
+    "Id": 221,
+    "ParentId": 220,
+    "ChannelId": 0,
+    "Name": "learning_worktpl_list",
+    "Title": "作业模板",
+    "LinkUrl": "/learning/worktpl/list",
+    "SortId": 99,
+    "Controller": "WorkTpl",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 222,
+    "ParentId": 220,
+    "ChannelId": 0,
+    "Name": "learning_work_list",
+    "Title": "作业列表",
+    "LinkUrl": "/learning/work/list",
+    "SortId": 100,
+    "Controller": "Work",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  
+  
+  {
+    "Id": 301,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "testing_bank_manage",
+    "Title": "题库管理",
+    "SortId": 99,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "TestingBank",
+    "Resource": "Show"
+  },
+  {
+    "Id": 302,
+    "ParentId": 301,
+    "ChannelId": 0,
+    "Name": "testing_bank_list",
+    "Title": "题库列表",
+    "LinkUrl": "/testing/bank/list",
+    "SortId": 99,
+    "Controller": "TestingBank",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 303,
+    "ParentId": 301,
+    "ChannelId": 0,
+    "Name": "testing_question_category_list",
+    "Title": "题目分类",
+    "LinkUrl": "/testing/question/category/list",
+    "SortId": 100,
+    "Controller": "TestingQuestionCategory",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 304,
+    "ParentId": 301,
+    "ChannelId": 0,
+    "Name": "testing_question_list",
+    "Title": "题目列表",
+    "LinkUrl": "/testing/question/list",
+    "SortId": 101,
+    "Controller": "TestingQuestion",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 305,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "testing_quiz_manage",
+    "Title": "测评任务",
+    "SortId": 100,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "TestingQuiz",
+    "Resource": "Show"
+  },
+  {
+    "Id": 306,
+    "ParentId": 305,
+    "ChannelId": 0,
+    "Name": "testing_paper_list",
+    "Title": "试卷列表",
+    "LinkUrl": "/testing/paper/list",
+    "SortId": 99,
+    "Controller": "TestingPaper",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 307,
+    "ParentId": 305,
+    "ChannelId": 0,
+    "Name": "testing_quiz_list",
+    "Title": "测评列表",
+    "LinkUrl": "/testing/quiz/list",
+    "SortId": 100,
+    "Controller": "TestingQuiz",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 308,
+    "ParentId": 305,
+    "ChannelId": 0,
+    "Name": "testing_score_list",
+    "Title": "成绩与阅卷",
+    "LinkUrl": "/testing/score/list",
+    "SortId": 101,
+    "Controller": "TestingScore",
+    "Resource": "Show,View,Edit,Delete"
+  },
+  {
+    "Id": 309,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "testing_tools_manage",
+    "Title": "题库工具",
+    "SortId": 102,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "TestingTools",
+    "Resource": "Show"
+  },
+  {
+    "Id": 310,
+    "ParentId": 309,
+    "ChannelId": 0,
+    "Name": "testing_import_tool",
+    "Title": "批量导题",
+    "LinkUrl": "/testing/tools/import",
+    "SortId": 99,
+    "Controller": "TestingImport",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 311,
+    "ParentId": 309,
+    "ChannelId": 0,
+    "Name": "testing_convert_tool",
+    "Title": "格式转换",
+    "LinkUrl": "/testing/tools/convert",
+    "SortId": 100,
+    "Controller": "TestingConvert",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+
+  {
+    "Id": 312,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "testing_ai_manage",
+    "Title": "AI 助力",
+    "SortId": 103,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "TestingAI",
+    "Resource": "Show"
+  },
+  {
+    "Id": 313,
+    "ParentId": 312,
+    "ChannelId": 0,
+    "Name": "testing_ai_assemble",
+    "Title": "AI 组卷",
+    "LinkUrl": "/testing/ai/assemble",
+    "SortId": 99,
+    "Controller": "TestingAIAssemble",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 314,
+    "ParentId": 312,
+    "ChannelId": 0,
+    "Name": "testing_ai_grading",
+    "Title": "AI 阅卷",
+    "LinkUrl": "/testing/ai/grading",
+    "SortId": 100,
+    "Controller": "TestingAIGrading",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 315,
+    "ParentId": 312,
+    "ChannelId": 0,
+    "Name": "testing_ai_recommend",
+    "Title": "相似题推荐",
+    "LinkUrl": "/testing/ai/recommend",
+    "SortId": 101,
+    "Controller": "TestingAIRecommend",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+
+  {
+    "Id": 316,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "testing_security_manage",
+    "Title": "考试安全",
+    "SortId": 104,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "TestingSecurity",
+    "Resource": "Show"
+  },
+  {
+    "Id": 317,
+    "ParentId": 316,
+    "ChannelId": 0,
+    "Name": "testing_security_policy",
+    "Title": "安全策略",
+    "LinkUrl": "/testing/security/policy",
+    "SortId": 99,
+    "Controller": "TestingSecurityPolicy",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 318,
+    "ParentId": 316,
+    "ChannelId": 0,
+    "Name": "testing_security_monitor",
+    "Title": "防切屏监控",
+    "LinkUrl": "/testing/security/monitor",
+    "SortId": 100,
+    "Controller": "TestingSecurityMonitor",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 319,
+    "ParentId": 316,
+    "ChannelId": 0,
+    "Name": "testing_security_face",
+    "Title": "人脸识别",
+    "LinkUrl": "/testing/security/face",
+    "SortId": 101,
+    "Controller": "TestingSecurityFace",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 320,
+    "ParentId": 316,
+    "ChannelId": 0,
+    "Name": "testing_security_anomaly",
+    "Title": "异常行为记录",
+    "LinkUrl": "/testing/security/anomaly",
+    "SortId": 102,
+    "Controller": "TestingSecurityAnomaly",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 321,
+    "ParentId": 316,
+    "ChannelId": 0,
+    "Name": "testing_security_recording",
+    "Title": "录屏检测记录",
+    "LinkUrl": "/testing/security/recording",
+    "SortId": 103,
+    "Controller": "TestingSecurityRecording",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  
+  {
+    "Id": 401,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "competition_manage",
+    "Title": "比赛管理",
+    "SubTitle": "比赛",
+    "SortId": 99,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "Competition",
+    "Resource": "Show"
+  },
+  {
+    "Id": 402,
+    "ParentId": 401,
+    "ChannelId": 0,
+    "Name": "competition_list",
+    "Title": "比赛任务",
+    "LinkUrl": "/testing/quiz/list?type=competition",
+    "SortId": 99,
+    "Controller": "TestingQuiz",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 403,
+    "ParentId": 401,
+    "ChannelId": 0,
+    "Name": "competition_track_list",
+    "Title": "赛道管理",
+    "LinkUrl": "/competition/track/list",
+    "SortId": 100,
+    "Controller": "CompetitionTrack",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 501,
+    "ParentId": 300,
+    "ChannelId": 0,
+    "Name": "cert_manage",
+    "Title": "证书管理",
+    "SubTitle": "证书",
+    "SortId": 99,
+    "Status": 0,
+    "IsSystem": 0,
+    "Controller": "Cert",
+    "Resource": "Show"
+  },
+  {
+    "Id": 502,
+    "ParentId": 501,
+    "ChannelId": 0,
+    "Name": "cert_template_list",
+    "Title": "证书模板",
+    "LinkUrl": "/cert/template/list",
+    "SortId": 99,
+    "Controller": "CertTemplate",
+    "Resource": "Show,View,Add,Edit,Delete"
+  },
+  {
+    "Id": 503,
+    "ParentId": 501,
+    "ChannelId": 0,
+    "Name": "cert_issue_list",
+    "Title": "发证记录",
+    "LinkUrl": "/cert/issue/list",
+    "SortId": 100,
+    "Controller": "CertIssue",
+    "Resource": "Show,View,Add,Edit,Delete"
   }
+  
 ]

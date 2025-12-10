@@ -44,8 +44,7 @@ namespace Model.Models.QuestionLibrary
         /// 课程Id
         /// </summary>
         [Display(Name = "所属课程")]
-        [Required]
-        public long CourseId { get; set; }
+        public long? CourseId { get; set; }
 
         /// <summary>
         /// 分类级别（1-一级分类，2-二级分类，以此类推）

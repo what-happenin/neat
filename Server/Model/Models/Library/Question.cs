@@ -23,16 +23,16 @@ namespace Model.Models.QuestionLibrary
         /// 题目标题
         /// </summary>
         [Display(Name = "题目标题")]
-        [Required]
         [StringLength(1000)]
-        public string Title { get; set; } = string.Empty;
+        public string? Title { get; set; }
 
         /// <summary>
         /// 题目内容/描述
         /// </summary>
         [Display(Name = "题目内容")]
         [StringLength(4000)]
-        public string? Content { get; set; }
+        [Required]
+        public string Content { get; set; } = string.Empty;
 
         /// <summary>
         /// 选项内容（JSON格式存储）
@@ -84,16 +84,16 @@ namespace Model.Models.QuestionLibrary
         public long? CategoryId { get; set; }
 
         /// <summary>
-        /// 科目ID
+        /// 课程ID
         /// </summary>
-        [Display(Name = "所属科目")]
+        [Display(Name = "所属课程")]
         [Required]
         public long CourseId { get; set; }
 
         /// <summary>
-        /// 是否在练习中显示
+        /// 是否显示
         /// </summary>
-        [Display(Name = "练习中显示")]
+        [Display(Name = "是否显示")]
         public bool IsVisible { get; set; } = true;
 
         /// <summary>

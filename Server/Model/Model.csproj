@@ -7,7 +7,7 @@
     <!-- 生成XML文档 -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- 关闭XML文档警告 -->
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <NoWarn>$(NoWarn);1591;1570;</NoWarn>
 	<Product>Model</Product>
 	<Company>soft</Company>
 	<Authors>WhatHappenin</Authors>
@@ -49,7 +49,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\Competition\" />
     <Folder Include="Profiles\Article\" />
   </ItemGroup>
 
