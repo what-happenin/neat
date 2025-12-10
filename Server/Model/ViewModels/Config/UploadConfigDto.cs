@@ -102,7 +102,7 @@ namespace Model.ViewModels
         /// <summary>
         /// 水印文字
         /// </summary>
-        public string WatermarkText { get; set; } = "动力启航";
+        public string WatermarkText { get; set; } = "cms";
 
         /// <summary>
         /// 文字字体

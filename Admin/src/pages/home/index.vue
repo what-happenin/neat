@@ -18,11 +18,11 @@
 								<i v-else><Expand /></i>
 							</a>
 						</div>
-						<div class="head-nav-center">
+						<!-- <div class="head-nav-center">
 							<div class="logo">
 								<img src="../../assets/images/logo.png" />
 							</div>
-						</div>
+						</div> -->
 						<ul class="head-nav-right">
 							<li>
 								<div class="avatar">

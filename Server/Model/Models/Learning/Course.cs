@@ -75,7 +75,7 @@ namespace Model.Models
         /// <summary>
         /// 课程状态
         /// </summary>
-        [Display(Name = "课程状态 草稿:0 已发布:1 已归档:2 暂停:3")]
+        [Display(Name = "课程状态 草稿:0 已发布:1 已归档:2 已暂停:3")]
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
 
         /// <summary>
