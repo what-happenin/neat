@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
-using Model.Models.QuestionLibrary.Enums;
 
-namespace Model.Models.QuestionLibrary
+namespace Model.Models.Testing
 {
     /// <summary>
     /// 题目分类
@@ -77,37 +76,6 @@ namespace Model.Models.QuestionLibrary
         /// </summary>
         [Display(Name = "题目数量")]
         public int QuestionCount { get; set; } = 0;
-
-        // --- 导航属性 ---
-
-        /// <summary>
-        /// 所属题库（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(QuestionBankId))]
-        public virtual QuestionBank? QuestionBank { get; set; }
-
-        /// <summary>
-        /// 所属科目（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(CourseId))]
-        public virtual Course? Course { get; set; }
-
-        /// <summary>
-        /// 父分类（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(ParentId))]
-        public virtual QuestionCategory? Parent { get; set; }
-
-        /// <summary>
-        /// 子分类列表（导航属性）
-        /// </summary>
-        [InverseProperty(nameof(Parent))]
-        public virtual ICollection<QuestionCategory> Children { get; set; } = new List<QuestionCategory>();
-
-        /// <summary>
-        /// 该分类下的题目列表（导航属性）
-        /// </summary>
-        [InverseProperty(nameof(Question.Category))]
-        public virtual ICollection<Question> Questions { get; set; } = new List<Question>();
+       
     }
 }

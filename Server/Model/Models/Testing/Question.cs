@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
-using Model.Models.QuestionLibrary.Enums;
+using Model.Models.Testing.Enums;
 
-namespace Model.Models.QuestionLibrary
+namespace Model.Models.Testing
 {
     /// <summary>
     /// 题目实体
@@ -71,17 +71,11 @@ namespace Model.Models.QuestionLibrary
         public decimal? Score { get; set; } = 0;
 
         /// <summary>
-        /// 所属题库ID
-        /// </summary>
-        [Display(Name = "所属题库")]
-        [Required]
-        public long QuestionBankId { get; set; }
-
-        /// <summary>
         /// 题目分类ID
         /// </summary>
         [Display(Name = "题目分类")]
-        public long? CategoryId { get; set; }
+        [Required]
+        public long CategoryId { get; set; }
 
         /// <summary>
         /// 课程ID
@@ -127,25 +121,6 @@ namespace Model.Models.QuestionLibrary
         [Display(Name = "正确率")]
         [Column(TypeName = "decimal(5,4)")]
         public decimal CorrectRate { get; set; } = 0;
-
-        // --- 导航属性 ---
-
-        /// <summary>
-        /// 所属题库（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(QuestionBankId))]
-        public virtual QuestionBank? QuestionBank { get; set; }
-
-        /// <summary>
-        /// 所属分类（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(CategoryId))]
-        public virtual QuestionCategory? Category { get; set; }
-
-        /// <summary>
-        /// 所属科目（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(CourseId))]
-        public virtual Course? Course { get; set; }
+        
     }
 }

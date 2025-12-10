@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Model.Models.QuestionLibrary
+namespace Model.Models.Testing
 {
     /// <summary>
     /// 题库
@@ -64,25 +64,6 @@ namespace Model.Models.QuestionLibrary
         /// </summary>
         [Display(Name = "题目总数")]
         public int QuestionCount { get; set; } = 0;
-
-        // --- 导航属性 ---
-
-        /// <summary>
-        /// 所属科目（导航属性）
-        /// </summary>
-        [ForeignKey(nameof(CourseId))]
-        public virtual Course? Course { get; set; }
-
-        /// <summary>
-        /// 题库中的题目列表（导航属性）
-        /// </summary>
-        [InverseProperty(nameof(Question.QuestionBank))]
-        public virtual ICollection<Question> Questions { get; set; } = new List<Question>();
-
-        /// <summary>
-        /// 题库分类列表（导航属性）
-        /// </summary>
-        [InverseProperty(nameof(QuestionCategory.QuestionBank))]
-        public virtual ICollection<QuestionCategory> Categories { get; set; } = new List<QuestionCategory>();
+        
     }
 }

@@ -108,6 +108,7 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"默认模块" });
     options.SwaggerDoc("admin", new OpenApiInfo { Version = "v1.0", Title = $"后台管理模块" });
     options.SwaggerDoc("learning", new OpenApiInfo { Version = "v1.0", Title = $"学习模块" });
+    options.SwaggerDoc("testing", new OpenApiInfo { Version = "v1.0", Title = $"测评模块" });
     //获取应用程序所在目录(绝对,不受工作目录影响，建议采用此方法获取路径)
     string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? String.Empty;
     //项目属性生成配置的xml文件名
@@ -300,6 +301,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint($"/swagger/v8/swagger.json", $"默认模块");
         c.SwaggerEndpoint($"/swagger/admin/swagger.json", $"后台管理模块");
         c.SwaggerEndpoint($"/swagger/learning/swagger.json", $"学习模块");
+        c.SwaggerEndpoint($"/swagger/testing/swagger.json", $"测评模块");
         //访问路径为 根域名/swagger/index.html
         c.RoutePrefix = "swagger";
         //设置默认收起所有接口文档

@@ -5,6 +5,7 @@ using Model.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Model.Models.Learning;
+using Model.Models.Testing;
 
 namespace DBFactory.Database
 {
@@ -87,9 +88,13 @@ namespace DBFactory.Database
         public DbSet<Links>? app_links { get; private set; }
 
         // 教学模块
-        // 教学模块
         public DbSet<Course>? Course { get; private set; }
         public DbSet<CourseCategory>? CourseCategory { get; private set; }
+
+        // 测评模块（驼峰命名）
+        public DbSet<QuestionBank>? QuestionBanks { get; private set; }
+        public DbSet<QuestionCategory>? QuestionCategories { get; private set; }
+        public DbSet<Question>? Questions { get; private set; }
         
         #endregion
 
@@ -140,6 +145,27 @@ namespace DBFactory.Database
             modelBuilder.Entity<ApplicationUserRole>().ToTable("user_roles");
             modelBuilder.Entity<ApplicationRoleClaim>().ToTable("role_claims");
             modelBuilder.Entity<ApplicationUserToken>().ToTable("user_tokens");
+
+            // 测评模块表名与索引（保留导航属性，但禁用数据库级联）
+            modelBuilder.Entity<QuestionBank>(e =>
+            {
+                e.ToTable("QuestionBanks");
+                e.HasIndex(x => x.CourseId);
+               
+            });
+            modelBuilder.Entity<QuestionCategory>(e =>
+            {
+                e.ToTable("QuestionCategories");
+                e.HasIndex(x => x.QuestionBankId);
+                e.HasIndex(x => x.ParentId);
+                e.HasIndex(x => x.CourseId);
+            });
+            modelBuilder.Entity<Question>(e =>
+            {
+                e.ToTable("Questions");
+                e.HasIndex(x => x.CategoryId);
+                e.HasIndex(x => x.CourseId);
+            });
 
             //添加种子数据
             IList<ApplicationRole>? roleList = JsonHelper.ToJson<IList<ApplicationRole>>(File.ReadAllText(FileHelper.GetCurrPath(@"/DataSeed/roles.json")));

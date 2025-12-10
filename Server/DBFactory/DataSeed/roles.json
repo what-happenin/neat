@@ -22,5 +22,37 @@
     "Title": "超级管理员",
     "RoleType": 2,
     "IsSystem": 1
+  },
+  {
+    "Id": 4,
+    "Name": "SchoolAdmin",
+    "NormalizedName": "SCHOOLADMIN",
+    "Title": "学校管理员",
+    "RoleType": 1,
+    "IsSystem": 1
+  },
+  {
+    "Id": 5,
+    "Name": "Teacher",
+    "NormalizedName": "TEACHER",
+    "Title": "教师",
+    "RoleType": 1,
+    "IsSystem": 1
+  },
+  {
+    "Id": 6,
+    "Name": "AssistantTeacher",
+    "NormalizedName": "ASSISTANTTEACHER",
+    "Title": "助教",
+    "RoleType": 1,
+    "IsSystem": 1
+  },
+  {
+    "Id": 7,
+    "Name": "Student",
+    "NormalizedName": "STUDENT",
+    "Title": "学生",
+    "RoleType": 0,
+    "IsSystem": 1
   }
 ]

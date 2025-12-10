@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Model.Models.QuestionLibrary.Enums
+namespace Model.Models.Testing.Enums
 {
     /// <summary>
     /// 题目类型枚举

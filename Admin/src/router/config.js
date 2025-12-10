@@ -479,6 +479,22 @@ export default {
 					meta: {
 						requiresAuth: true,
 					}
+				},
+				// 测评模块
+				{
+					path: '/testing/bank/list',
+					component: () => import('../pages/testing/bank/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/bank/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/testing/bank/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
 				}
 			]
 		},

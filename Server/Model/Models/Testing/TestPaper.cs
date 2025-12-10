@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
-using Model.Models.QuestionLibrary;
 using Model.Models.Testing.Enums;
 
 namespace Model.Models.Testing
