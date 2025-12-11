@@ -13,17 +13,17 @@
           <el-tab-pane label="基本信息" name="info">
             <div class="tab-content">
               <div class="form-wrapper" style="width:100%">
-                <el-form-item prop="parentId" label="所属父类">
+                <el-form-item prop="parentId" label="所属父类:">
                   <dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" placeholder="请选择"></dt-dropdown-select>
                 </el-form-item>
                 <el-row :gutter="20">
                   <el-col :span="12">
-                    <el-form-item prop="name" label="分类名称">
+                    <el-form-item prop="name" label="分类名称:">
                       <el-input v-model="datas.model.name" placeholder="必填，100字符内"></el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
-                    <el-form-item prop="code" label="分类编码">
+                    <el-form-item prop="code" label="分类编码:">
                       <el-input v-model="datas.model.code" placeholder="50个字符内"></el-input>
                     </el-form-item>
                   </el-col>
@@ -31,16 +31,23 @@
                 <el-row :gutter="20">
                   <el-col :span="12">
                     <el-form-item prop="sortOrder" label="排序数字">
-                      <el-input type="number" v-model="datas.model.sortOrder" placeholder="数字越小越排前"></el-input>
+                      <el-input-number
+                        v-model="datas.model.sortOrder"
+                        :min="0"
+                        :max="99999999"
+                        :step="1"
+                        :precision="0"
+                        placeholder="数字越小越前"
+                      />
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
-                    <el-form-item label="是否启用">
+                    <el-form-item label="是否启用:">
                       <el-switch v-model="datas.model.enable"></el-switch>
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <el-form-item label="分类描述">
+                <el-form-item label="分类描述:">
                   <el-input type="textarea" v-model="datas.model.description" placeholder="500个字符内" :rows="4"></el-input>
                 </el-form-item>
               </div>

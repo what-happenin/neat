@@ -51,7 +51,20 @@
                 <span class="grey">{{ scope.row.id }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="课程名称" prop="name" min-width="200"></el-table-column>
+            <el-table-column label="课程名称" prop="name" min-width="220">
+              <template #default="scope">
+                <!-- 将内联样式替换为类名 -->
+                <div class="name-cell">
+                  <span class="name-ellipsis">{{ scope.row.name }}</span>
+                  <el-tooltip v-if="scope.row.isRecommended" content="推荐课程" placement="top">
+                    <el-icon class="icon-recommend"><Select /></el-icon>
+                  </el-tooltip>
+                  <el-tooltip v-if="scope.row.isHot" content="热门课程" placement="top">
+                    <el-icon class="icon-hot"><Promotion /></el-icon>
+                  </el-tooltip>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="课程封面" min-width="220">
               <template #default="scope">
                 <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)" :preview-src-list="[$api.loadFile(scope.row.cover)]">
@@ -98,7 +111,18 @@
               </template>
             </el-table-column>
           </el-table>
+
+          
         </el-card>
+
+        <!-- 替换 el-pagination 为通用 Pager 组件 -->
+        <Pager
+          :pageIndex="p.pageIndex"
+          :pageSize="p.pageSize"
+          :totalCount="p.totalCount"
+          @update:pageSize="val => handleSizeChange(val)"
+          @update:pageIndex="val => handleCurrentChange(val)"
+        />
       </div>
   
       <!-- 编辑弹窗 -->
@@ -115,10 +139,16 @@
   import { ref, reactive, getCurrentInstance } from 'vue'
   import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
   import EditPage from './edit.vue'
+  // ... 其它 import 保持不变 ...
+  import Pager from '@/components/table/Pager.vue'
+  import { usePagination } from '@/utils/usePagination'
   
   // 获取全局属性
   const { proxy } = getCurrentInstance()
   const tableRef = ref(null)
+
+  // 使用通用分页
+  const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
   
   // 定义属性
   const datas = reactive({
@@ -132,12 +162,18 @@
     // 筛选项
     searchStatus: null, // 0草稿 1发布 2归档 3暂停
     searchActive: null, // true/false
+
+    // 分页
+    totalCount: 0,
+    pageSize: 10,
+    pageIndex: 1,
   })
   
   // 初始化数据（带筛选）
   const initData = async () => {
     let baseUrl = `/admin/learning/course`
-    const params = []
+    const params = attachParams([]) // ← 使用通用分页追加参数
+    // 查询
     if (datas.keyword && datas.keyword.length > 0) {
       params.push(`keyword=${encodeURIComponent(datas.keyword)}`)
     }
@@ -156,6 +192,7 @@
       },
       success(res) {
         datas.listData = res.data || []
+        setFromHeaders(res.headers && res.headers['x-pagination']) // ← 统一解析分页头
       },
       error() {
         datas.listData = []
@@ -224,6 +261,10 @@
       })
     }).catch(() => {})
   }
+
+// 分页事件改用通用封装
+const handleSizeChange = (val) => onSizeChange(val, initData)
+const handleCurrentChange = (val) => onCurrentChange(val, initData)
   
   // 打开新增弹框
   const openAdd = () => {
@@ -265,3 +306,31 @@
   // 执行初始化
   initData()
   </script>
+
+<style scoped>
+  /* 课程名称单元格容器：水平居中对齐并允许内容省略 */
+  .name-cell {
+    display: flex;
+    align-items: center;
+    min-width: 0; /* 允许子元素省略 */
+  }
+  
+  /* 名称文本单行省略 */
+  .name-ellipsis {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  /* 推荐与热门图标样式：颜色与间距 */
+  .icon-recommend {
+    color: #f39c12;
+    margin-left: 6px;
+  }
+  .icon-hot {
+    color: #e74c3c;
+    margin-left: 6px;
+  }
+  </style>

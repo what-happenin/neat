@@ -34,7 +34,7 @@
 		
 		<div class="content-box">
 			<el-card class="table-card">
-				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" default-expand-all stripe
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" :default-expand-all="false" stripe
 					:tree-props="{children: 'children', hasChildren: 'hasChildren'}" class="table-list" @selection-change="handleSelectionChange">
 					<el-table-column type="selection" width="45"></el-table-column>
 					<el-table-column label="分类序号" width="220">

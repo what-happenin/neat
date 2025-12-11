@@ -8,6 +8,7 @@ using IServices.Learning;
 using Microsoft.EntityFrameworkCore;
 using Model.Models;
 using Model.Models.Learning.Enums;
+using Model.ViewModels;
 using Model.ViewModels.Learning;
 using System.Linq.Expressions;
 
@@ -57,6 +58,47 @@ namespace Services.Learning
 
             var list = await query.ToListAsync();
             return _mapper.Map<IEnumerable<CourseDto>>(list);
+        }
+
+         /// <summary>
+        /// 分页获取课程列表（对象化查询参数）
+        /// </summary>
+        public async Task<PaginationList<CourseDto>> GetPageAsync(PageParamater pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        {
+            _context = _contextFactory.CreateContext(writeAndRead);
+            var query = _context.Set<Course>().AsQueryable();
+
+            // 过滤条件（默认排除软删除）
+            query = query.Where(c => !c.IsDeleted);
+
+            if (searchParam.CategoryId.HasValue)
+            {
+                query = query.Where(c => c.CategoryId == searchParam.CategoryId.Value);
+            }
+            if (searchParam.IsActive.HasValue)
+            {
+                query = query.Where(c => c.IsActive == searchParam.IsActive.Value);
+            }
+            if (searchParam.Status.HasValue)
+            {
+                query = query.Where(c => c.Status == searchParam.Status.Value);
+            }
+            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
+            {
+                var kw = searchParam.Keyword!.Trim();
+                query = query.Where(c => (c.Name != null && c.Name.Contains(kw))
+                                       || (c.Code != null && c.Code.Contains(kw))
+                                       || (c.Description != null && c.Description.Contains(kw))
+                                       || (c.Summary != null && c.Summary.Contains(kw)));
+            }
+
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
+            query = LinqExtensions.OrderByBatch<Course>(query, orderBy);
+
+            // 分页（实体分页 -> DTO 映射 -> 重建分页对象，保持元信息）
+            var page = await PaginationList<Course>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
+            var dtoItems = _mapper.Map<List<CourseDto>>(page.Items);
+            return PaginationList<CourseDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);
         }
 
         /// <summary>

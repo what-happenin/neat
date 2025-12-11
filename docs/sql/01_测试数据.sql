@@ -131,3 +131,96 @@ VALUES
 GO
 SET IDENTITY_INSERT [dbo].[Course] OFF;
 GO
+
+
+-- 说明：
+-- 1) 显式指定主键 Id，便于设置层级 ParentId/Path；使用 IDENTITY_INSERT。
+-- 2) 顶级分类：Level=1，Path="/<Id>/"
+--    子级分类：Level=2，Path="/<ParentId>/<Id>/"
+-- 3) TEXT 列 ExtendedProperties 统一置为 NULL，避免类型兼容问题。
+-- 4) 如库中已有同名/同Id数据，请先清理或调整 Id 段。
+
+SET IDENTITY_INSERT [dbo].[CourseCategory] ON;
+
+INSERT INTO [dbo].[CourseCategory]
+([Id],[Color],[ShowInNav],[CourseCount],[Remark],[CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[IsDeleted],[DeletedTime],
+ [Name],[Code],[Description],[ParentId],[Level],[Path],[Icon],[Cover],[Enable],[SortOrder],[ExtendedProperties])
+VALUES
+-- 顶级分类（10条）
+(2001, N'#2E86C1', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'计算机类', N'CS', N'计算机相关课程大类', NULL, 1, N'/2001/', N'icon-computer', N'/upload/course-category/cs.jpg', 1, 100, NULL),
+
+(2002, N'#27AE60', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'数学类', N'MATH', N'数学相关课程大类', NULL, 1, N'/2002/', N'icon-math', N'/upload/course-category/math.jpg', 1, 110, NULL),
+
+(2003, N'#8E44AD', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'物理类', N'PHYS', N'物理相关课程大类', NULL, 1, N'/2003/', N'icon-physics', N'/upload/course-category/physics.jpg', 1, 120, NULL),
+
+(2004, N'#E67E22', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'化学类', N'CHEM', N'化学相关课程大类', NULL, 1, N'/2004/', N'icon-chem', N'/upload/course-category/chem.jpg', 1, 130, NULL),
+
+(2005, N'#16A085', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'外语类', N'LANG', N'外语与语言能力相关课程', NULL, 1, N'/2005/', N'icon-language', N'/upload/course-category/lang.jpg', 1, 140, NULL),
+
+(2006, N'#C0392B', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'经济与管理类', N'ECONMGMT', N'经济学与管理学相关课程', NULL, 1, N'/2006/', N'icon-econ', N'/upload/course-category/econ.jpg', 1, 150, NULL),
+
+(2007, N'#34495E', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'电子与电气类', N'EE', N'电子信息与电气工程相关课程', NULL, 1, N'/2007/', N'icon-ee', N'/upload/course-category/ee.jpg', 1, 160, NULL),
+
+(2008, N'#7F8C8D', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'机械与制造类', N'MECH', N'机械工程与制造相关课程', NULL, 1, N'/2008/', N'icon-mech', N'/upload/course-category/mech.jpg', 1, 170, NULL),
+
+(2009, N'#9B59B6', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'土木与建筑类', N'CIVIL', N'土木工程与建筑相关课程', NULL, 1, N'/2009/', N'icon-civil', N'/upload/course-category/civil.jpg', 1, 180, NULL),
+
+(2010, N'#D35400', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'教育与心理类', N'EDUPSY', N'教育学与心理学相关课程', NULL, 1, N'/2010/', N'icon-edu', N'/upload/course-category/edu.jpg', 1, 190, NULL),
+
+-- 子级分类（15条）
+(2011, N'#5DADE2', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'程序设计', N'CS-PROG', N'程序设计与编程基础', 2001, 2, N'/2001/2011/', N'icon-code', N'/upload/course-category/cs-prog.jpg', 1, 200, NULL),
+
+(2012, N'#48C9B0', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'数据结构', N'CS-DS', N'数据结构与算法基础', 2001, 2, N'/2001/2012/', N'icon-struct', N'/upload/course-category/cs-ds.jpg', 1, 210, NULL),
+
+(2013, N'#85C1E9', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'操作系统', N'CS-OS', N'操作系统原理与实践', 2001, 2, N'/2001/2013/', N'icon-os', N'/upload/course-category/cs-os.jpg', 1, 220, NULL),
+
+(2014, N'#2ECC71', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'高等数学', N'MATH-CAL', N'微积分相关课程', 2002, 2, N'/2002/2014/', N'icon-calc', N'/upload/course-category/math-cal.jpg', 1, 230, NULL),
+
+(2015, N'#58D68D', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'线性代数', N'MATH-LA', N'矩阵与线性空间', 2002, 2, N'/2002/2015/', N'icon-la', N'/upload/course-category/math-la.jpg', 1, 240, NULL),
+
+(2016, N'#52BE80', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'概率统计', N'MATH-PS', N'概率论与数理统计', 2002, 2, N'/2002/2016/', N'icon-stat', N'/upload/course-category/math-ps.jpg', 1, 250, NULL),
+
+(2017, N'#9B59B6', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'力学', N'PHYS-MECH', N'经典力学基础', 2003, 2, N'/2003/2017/', N'icon-mechanics', N'/upload/course-category/phys-mech.jpg', 1, 260, NULL),
+
+(2018, N'#8E44AD', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'电磁学', N'PHYS-EM', N'电磁学基础', 2003, 2, N'/2003/2018/', N'icon-em', N'/upload/course-category/phys-em.jpg', 1, 270, NULL),
+
+(2019, N'#E59866', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'大学化学', N'CHEM-UNI', N'无机/有机/电化学', 2004, 2, N'/2004/2019/', N'icon-chemistry', N'/upload/course-category/chem-uni.jpg', 1, 280, NULL),
+
+(2020, N'#1ABC9C', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'大学英语', N'LANG-UNI', N'大学英语基础能力', 2005, 2, N'/2005/2020/', N'icon-english', N'/upload/course-category/lang-uni.jpg', 1, 290, NULL),
+
+(2021, N'#17A589', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'英语四/六级', N'LANG-CET', N'CET-4/6 备考', 2005, 2, N'/2005/2021/', N'icon-cet', N'/upload/course-category/lang-cet.jpg', 1, 300, NULL),
+
+(2022, N'#E74C3C', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'微观经济学', N'ECON-MICRO', N'微观经济学原理', 2006, 2, N'/2006/2022/', N'icon-micro', N'/upload/course-category/econ-micro.jpg', 1, 310, NULL),
+
+(2023, N'#C0392B', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'管理学', N'MGMT', N'管理学原理与实务', 2006, 2, N'/2006/2023/', N'icon-mgmt', N'/upload/course-category/mgmt.jpg', 1, 320, NULL),
+
+(2024, N'#2C3E50', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'电路分析', N'EE-CIR', N'电路基本定律与分析', 2007, 2, N'/2007/2024/', N'icon-circuit', N'/upload/course-category/ee-cir.jpg', 1, 330, NULL),
+
+(2025, N'#7F8C8D', 1, 0, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL,
+ N'机械制图', N'MECH-DRAW', N'机械制图规范与CAD', 2008, 2, N'/2008/2025/', N'icon-drawing', N'/upload/course-category/mech-draw.jpg', 1, 340, NULL);
+
+SET IDENTITY_INSERT [dbo].[CourseCategory] OFF;

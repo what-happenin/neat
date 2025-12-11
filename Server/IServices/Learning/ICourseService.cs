@@ -1,5 +1,7 @@
 using Common.Emums;
+using Common.Helpers;
 using Model.Models; // Course 实体位于 Model.Models 命名空间
+using Model.ViewModels;
 using Model.ViewModels.Learning;
 using Model.Models.Learning.Enums;
 using System.Linq.Expressions;
@@ -21,6 +23,11 @@ namespace IServices.Learning
         /// <param name="writeAndRead">读写分离，默认只读库</param>
         /// <returns>课程 DTO 集合</returns>
         Task<IEnumerable<CourseDto>> GetListAsync(long? categoryId = null, bool? isActive = null, CourseStatus? status = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read);
+
+        /// <summary>
+        /// 分页获取课程列表（对象化查询参数）
+        /// </summary>
+        Task<PaginationList<CourseDto>> GetPageAsync(PageParamater pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 更新课程（按ID）

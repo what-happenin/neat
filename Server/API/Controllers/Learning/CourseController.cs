@@ -10,6 +10,7 @@ using Model.Models;
 using Model.Models.Learning.Enums;
 using Model.ViewModels.Learning;
 using Common.Helpers;
+using Model.ViewModels;
 
 namespace API.Controllers.Learning
 {
@@ -28,14 +29,32 @@ namespace API.Controllers.Learning
         #region 管理员接口
 
         /// <summary>
-        /// 获取课程列表
-        /// 支持分类（categoryId）、启用状态（isActive）、课程状态（status）与关键字（keyword）筛选
+        /// 获取课程列表（分页 + 对象化查询参数）
+        /// 支持分类（CategoryId）、启用状态（IsActive）、课程状态（Status）、关键字（Keyword）；排序（OrderBy 如：SortOrder,-Id）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] long? categoryId, [FromQuery] bool? isActive, [FromQuery] CourseStatus? status, [FromQuery] string? keyword)
+        public async Task<IActionResult> GetList([FromQuery] CourseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            var list = await _courseService.GetListAsync(categoryId, isActive, status, keyword);
-            return Ok(list);
+            // 校验排序字段
+            if (searchParam.OrderBy != null
+                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<CourseDto>())
+            {
+                throw new ResponseException("请输入正确的排序参数");
+            }
+
+            var page = await _courseService.GetPageAsync(pageParam, searchParam);
+
+            // x-pagination 响应头
+            var paginationMetadata = new
+            {
+                totalCount = page.TotalCount,
+                pageSize = page.PageSize,
+                pageIndex = page.PageIndex,
+                totalPages = page.TotalPages
+            };
+            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+
+            return Ok(page.Items);
         }
 
         /// <summary>
