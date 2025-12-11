@@ -11,39 +11,38 @@
       >
         <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
           <el-tab-pane label="基本信息" name="info">
-            <div class="tab-content">
+            <div class="tab-content course-form">
               <div class="form-wrapper" style="width:100%">
+                <!-- 第一行：课程名称（单独一行，占满宽度） -->
                 <el-row :gutter="20">
-                  <el-col :span="12">
+                  <el-col :span="24">
                     <el-form-item prop="name" label="课程名称">
                       <el-input v-model="datas.model.name" placeholder="必填，200字符内"></el-input>
                     </el-form-item>
                   </el-col>
+                </el-row>
+  
+                <!-- 第二行：课程编码、课程分类 -->
+                <el-row :gutter="20">
                   <el-col :span="12">
                     <el-form-item prop="code" label="课程编码">
                       <el-input v-model="datas.model.code" placeholder="唯一，50字符内"></el-input>
                     </el-form-item>
                   </el-col>
-                </el-row>
-  
-                <el-row :gutter="20">
                   <el-col :span="12">
-                    <el-form-item prop="status" label="课程状态">
-                      <el-select v-model="datas.model.status" placeholder="请选择">
-                        <el-option label="草稿" :value="0" />
-                        <el-option label="已发布" :value="1" />
-                        <el-option label="已归档" :value="2" />
-                        <el-option label="已暂停" :value="3" />
-                      </el-select>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12">
-                    <el-form-item prop="isActive" label="是否启用">
-                      <el-switch v-model="datas.model.isActive"></el-switch>
+                    <el-form-item prop="categoryId" label="课程分类">
+                      <dt-dropdown-select
+                        v-model="datas.model.categoryId"
+                        :data="datas.categoryTree"
+                        :props-options="{label:'name'}"
+                        placeholder="课程分类"
+                        :clearable="true"
+                      />
                     </el-form-item>
                   </el-col>
                 </el-row>
   
+                <!-- 第三行：课程类型、课程难度 -->
                 <el-row :gutter="20">
                   <el-col :span="12">
                     <el-form-item prop="type" label="课程类型">
@@ -65,7 +64,18 @@
                   </el-col>
                 </el-row>
   
+                <!-- 第四行：课程状态、排序数字 -->
                 <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item prop="status" label="课程状态">
+                      <el-select v-model="datas.model.status" placeholder="请选择">
+                        <el-option label="草稿" :value="0" />
+                        <el-option label="已发布" :value="1" />
+                        <el-option label="已归档" :value="2" />
+                        <el-option label="已暂停" :value="3" />
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
                   <el-col :span="12">
                     <el-form-item prop="sortOrder" label="排序数字">
                       <el-input-number
@@ -78,36 +88,33 @@
                       />
                     </el-form-item>
                   </el-col>
-                  <el-col :span="12">
-                    <el-form-item prop="categoryId" label="课程分类">
-                      <!-- 使用分类树选择器；支持选择“无父级分类”即取消分类 -->
-                      <dt-dropdown-select
-                        v-model="datas.model.categoryId"
-                        :data="datas.categoryTree"
-                        :props-options="{label:'name'}"
-                        placeholder="课程分类"
-                        :clearable="true"
-                      />
-                    </el-form-item>
-                  </el-col>
                 </el-row>
   
+                <!-- 第五行：是否启用、是否推荐、是否热门 -->
                 <el-row :gutter="20">
-                  <el-col :span="12">
+                  <el-col :span="8">
+                    <el-form-item prop="isActive" label="是否启用">
+                      <el-switch v-model="datas.model.isActive"></el-switch>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
                     <el-form-item prop="isRecommended" label="是否推荐">
                       <el-switch v-model="datas.model.isRecommended"></el-switch>
                     </el-form-item>
                   </el-col>
-                  <el-col :span="12">
+                  <el-col :span="8">
                     <el-form-item prop="isHot" label="是否热门">
                       <el-switch v-model="datas.model.isHot"></el-switch>
                     </el-form-item>
                   </el-col>
                 </el-row>
   
+                <!-- 第六行：课程封面（单独一行） -->
                 <el-form-item prop="cover" label="课程封面">
                   <dt-upload-image v-model="datas.model.cover" />
                 </el-form-item>
+  
+                <!-- 第七行：课程简介（单独一行） -->
                 <el-form-item label="课程简介">
                   <el-input type="textarea" v-model="datas.model.summary" placeholder="500字符内" :rows="3"></el-input>
                 </el-form-item>
@@ -192,24 +199,28 @@
   
   // 初始化数据
   const initData = async () => {
-    // 加载分类树（含“无父级分类”虚拟节点，便于取消分类）
+    // 编辑时先加载课程详情，确保 categoryId 被正确赋值
+    if (currentId.value) {
+      await proxy.$api.request({
+        url: `/admin/learning/course/${currentId.value}`,
+        loading: true,
+        success(res) {
+          const m = res.data || {}
+          if (Object.prototype.hasOwnProperty.call(m, 'categoryId')) {
+            m.categoryId = m.categoryId === null ? null : Number(m.categoryId)
+          }
+          datas.model = m
+        }
+      })
+    }
+
+    // 再加载分类树，此时 categoryId 已准备好，组件可正确回显
     await proxy.$api.request({
       url: `/admin/learning/category?includeNone=false`,
       success(res) {
         datas.categoryTree = res.data || []
       }
     })
-  
-    // 编辑时加载课程详情
-    if (currentId.value) {
-      await proxy.$api.request({
-        url: `/admin/learning/course/${currentId.value}`,
-        loading: true,
-        success(res) {
-          datas.model = res.data
-        }
-      })
-    }
   }
   
   // 计算当前 Id

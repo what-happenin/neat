@@ -50,3 +50,38 @@ export function usePagination(initialSize = 10) {
   return { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange }
 }
 
+// 通用删除确认工具（依赖全局 $api 与 $confirm）
+// 用法：
+// const { confirmDelete } = useConfirmDelete(proxy)
+// confirmDelete({ url: '/admin/learning/course/1', method: 'delete', successMsg: '已删除成功', onSuccess: initData })
+export function useConfirmDelete(proxy) {
+  const confirmDelete = ({
+    url,
+    method = 'delete',
+    payload = null,
+    title = '提示',
+    message = '确认要删除该记录吗？',
+    successMsg = '已删除成功',
+    onSuccess
+  } = {}) => {
+    return proxy.$confirm(message, title, {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      return proxy.$api.request({
+        method,
+        url,
+        data: payload,
+        loading: true,
+        successMsg,
+        success() {
+          onSuccess && onSuccess()
+        }
+      })
+    }).catch(() => {})
+  }
+
+  return { confirmDelete }
+}
+

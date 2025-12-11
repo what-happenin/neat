@@ -16,6 +16,12 @@ namespace Model.ViewModels.Learning
         public long Id { get; set; }
 
         /// <summary>
+        /// 分类名称（仅显示）
+        /// </summary>
+        [Display(Name = "课程分类")]
+        public string? CategoryName { get; set; }
+
+        /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]

@@ -109,17 +109,21 @@
 		//触发组件的点击事件关闭下拉框
 		drop.value.handleClose()
 	}
-	//迭代遍历树
-	const initData = (obj) => {
-		obj.map((item) => {
-			if (item.id == props.modelValue) {
+	//迭代遍历树，查找指定 ID 的节点
+	const initData = (obj, targetId) => {
+		for (const item of obj) {
+			if (item.id == targetId) {
 				datas.title = item[props.propsOptions.label]
-				tree.value.setCurrentKey(item.id)
-				return false
-			}else if (item.children) {
-				initData(item.children)
+				try { tree.value && tree.value.setCurrentKey(item.id) } catch {}
+				return true
 			}
-		})
+			if (item.children && item.children.length > 0) {
+				if (initData(item.children, targetId)) {
+					return true
+				}
+			}
+		}
+		return false
 	}
 
 	//处理 null 值（无父级）
@@ -128,44 +132,45 @@
 			const noneNode = props.data.find(item => item.id === 0)
 			if (noneNode) {
 				datas.title = noneNode[props.propsOptions.label]
-				tree.value.setCurrentKey(0)
+				try { tree.value && tree.value.setCurrentKey(0) } catch {}
 			}
 		}
 	}
-	
-	//监视data赋值的方法
-	watch(() => props.data, (newVal, oldVal) => {
-		if (newVal.length > 0) {
-			nextTick(() => {
-				if (props.modelValue === null) {
-					handleNullValue()
-				} else if (props.modelValue > 0) {
-					initData(newVal)
-				}
-			});
-		}
-	})
-	//监视modelValue赋值的方法
-	watch(() => props.modelValue, (newVal, oldVal) => {
-		if (newVal === null) {
-			// 处理无父级情况
-			nextTick(() => {
-				handleNullValue()
-			});
-		} else if (oldVal == 0 && newVal > 0 && props.data.length > 0) {
-			nextTick(() => {
-				initData(props.data)
-			});
-		} else if(newVal === 0) {
+
+	// 统一的初始化逻辑：当 data 和 modelValue 都准备好时执行
+	const syncSelection = () => {
+		if (!tree.value || props.data.length === 0) return
+
+		if (props.modelValue === null) {
+			handleNullValue()
+		} else if (props.modelValue > 0) {
+			initData(props.data, props.modelValue)
+		} else if (props.modelValue === 0) {
 			datas.title = props.placeholder
 		}
+	}
+	
+	//监视 data 赋值的方法（分类树加载完成）
+	watch(() => props.data, (newVal) => {
+		if (newVal.length > 0) {
+			nextTick(() => {
+				syncSelection()
+			})
+		}
+	})
+
+	//监视 modelValue 赋值的方法（categoryId 变化）
+	watch(() => props.modelValue, (newVal) => {
+		nextTick(() => {
+			syncSelection()
+		})
 	})
 </script>
 
 <style scoped>
 .dropdown .select {
   /* 设置按钮最小宽度，短文字时也保持合适尺寸 */
-  min-width: 180px;
+  min-width: 214px;
   position: relative;
   display: inline-flex;
   align-items: center;

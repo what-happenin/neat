@@ -51,7 +51,7 @@
           <el-table-column label="题库名称" prop="name" min-width="200"></el-table-column>
           <el-table-column label="封面" min-width="220">
             <template #default="scope">
-              <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)" :preview-src-list="[$api.loadFile(scope.row.cover)]">
+              <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)" :preview-teleported="true" :preview-src-list="[$api.loadFile(scope.row.cover)]">
                 <template #error>
                   <div class="image-slot">
                     <el-icon><Picture /></el-icon>

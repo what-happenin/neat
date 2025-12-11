@@ -9,6 +9,11 @@ namespace Model.ViewModels
     public class CourseParameter : BaseParameter
     {
         /// <summary>
+        /// 限制数量
+        /// </summary>
+        public int Limit { get; set; } = 20;
+
+        /// <summary>
         /// 分类ID（可空）
         /// </summary>
         public long? CategoryId { get; set; }

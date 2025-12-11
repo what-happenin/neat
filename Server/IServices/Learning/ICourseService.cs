@@ -3,8 +3,11 @@ using Common.Helpers;
 using Model.Models; // Course 实体位于 Model.Models 命名空间
 using Model.ViewModels;
 using Model.ViewModels.Learning;
+using Model.ViewModels.Common;
 using Model.Models.Learning.Enums;
 using System.Linq.Expressions;
+
+using System;
 
 namespace IServices.Learning
 {
@@ -13,16 +16,11 @@ namespace IServices.Learning
     /// </summary>
     public interface ICourseService : IBaseService
     {
+
         /// <summary>
-        /// 获取课程列表（可筛选）
+        /// 课程下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        /// <param name="categoryId">按分类ID过滤（可空）</param>
-        /// <param name="isActive">按启用状态过滤（可空）</param>
-        /// <param name="status">按课程状态过滤（可空）</param>
-        /// <param name="keyword">按名称/编码/描述/简介模糊匹配（可空）</param>
-        /// <param name="writeAndRead">读写分离，默认只读库</param>
-        /// <returns>课程 DTO 集合</returns>
-        Task<IEnumerable<CourseDto>> GetListAsync(long? categoryId = null, bool? isActive = null, CourseStatus? status = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 分页获取课程列表（对象化查询参数）

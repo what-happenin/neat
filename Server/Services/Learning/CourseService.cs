@@ -11,6 +11,7 @@ using Model.Models.Learning.Enums;
 using Model.ViewModels;
 using Model.ViewModels.Learning;
 using System.Linq.Expressions;
+using Model.ViewModels.Common;
 
 namespace Services.Learning
 {
@@ -24,40 +25,67 @@ namespace Services.Learning
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
-        /// 获取课程列表（可筛选）
+        /// 统一构建课程查询（抽取公共筛选逻辑）
         /// </summary>
-        public async Task<IEnumerable<CourseDto>> GetListAsync(long? categoryId = null, bool? isActive = null, CourseStatus? status = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read)
+        private IQueryable<Course> BuildCourseQuery(CourseParameter? searchParam)
+        {
+            var q = _context?.Set<Course>().AsQueryable();
+            q = q.Where(c => !c.IsDeleted);
+
+            if (searchParam == null)
+            {
+                return q;
+            }
+
+            if (searchParam.CategoryId.HasValue)
+            {
+                q = q.Where(c => c.CategoryId == searchParam.CategoryId.Value);
+            }
+            if (searchParam.IsActive.HasValue)
+            {
+                q = q.Where(c => c.IsActive == searchParam.IsActive.Value);
+            }
+            if (searchParam.Status.HasValue)
+            {
+                q = q.Where(c => c.Status == searchParam.Status.Value);
+            }
+            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
+            {
+                var kw = searchParam.Keyword!.Trim();
+                q = q.Where(c => (c.Name != null && c.Name.Contains(kw))
+                               || (c.Code != null && c.Code.Contains(kw))
+                               || (c.Description != null && c.Description.Contains(kw))
+                               || (c.Summary != null && c.Summary.Contains(kw)));
+            }
+            return q;
+        }
+
+        /// <summary>
+        /// 课程下拉/选择（轻量，不分页，受 limit 约束）
+        /// </summary>
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
+            var q = BuildCourseQuery(searchParam);
 
-            var query = _context.Set<Course>().AsQueryable();
+            // 排序与数量限制（多取 1 条用于判断 HasMore）
+            q = LinqExtensions.OrderByBatch<Course>(q, "SortOrder,-Id");
+            var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
+            var take = finalLimit + 1;
 
-            // 默认排除软删除
-            query = query.Where(c => !c.IsDeleted);
+            var rows = await q.Select(c => new OptionDto { Id = c.Id, Name = c.Name! })
+                              .Take(take)
+                              .AsNoTracking()
+                              .ToListAsync();
 
-            if (categoryId.HasValue)
-            {
-                query = query.Where(c => c.CategoryId == categoryId.Value);
-            }
-            if (isActive.HasValue)
-            {
-                query = query.Where(c => c.IsActive == isActive.Value);
-            }
-            if (status.HasValue)
-            {
-                query = query.Where(c => c.Status == status.Value);
-            }
-            if (!string.IsNullOrWhiteSpace(keyword))
-            {
-                var kw = keyword.Trim();
-                query = query.Where(c => (c.Name != null && c.Name.Contains(kw))
-                                       || (c.Code != null && c.Code.Contains(kw))
-                                       || (c.Description != null && c.Description.Contains(kw))
-                                       || (c.Summary != null && c.Summary.Contains(kw)));
-            }
+            var hasMore = rows.Count > finalLimit;
+            var items = hasMore ? rows.Take(rows.Count - 1).ToList() : rows;
 
-            var list = await query.ToListAsync();
-            return _mapper.Map<IEnumerable<CourseDto>>(list);
+            return new OptionsResult<OptionDto>
+            {
+                Items = items,
+                HasMore = hasMore
+            };
         }
 
          /// <summary>
@@ -66,31 +94,7 @@ namespace Services.Learning
         public async Task<PaginationList<CourseDto>> GetPageAsync(PageParamater pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
-            var query = _context.Set<Course>().AsQueryable();
-
-            // 过滤条件（默认排除软删除）
-            query = query.Where(c => !c.IsDeleted);
-
-            if (searchParam.CategoryId.HasValue)
-            {
-                query = query.Where(c => c.CategoryId == searchParam.CategoryId.Value);
-            }
-            if (searchParam.IsActive.HasValue)
-            {
-                query = query.Where(c => c.IsActive == searchParam.IsActive.Value);
-            }
-            if (searchParam.Status.HasValue)
-            {
-                query = query.Where(c => c.Status == searchParam.Status.Value);
-            }
-            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
-            {
-                var kw = searchParam.Keyword!.Trim();
-                query = query.Where(c => (c.Name != null && c.Name.Contains(kw))
-                                       || (c.Code != null && c.Code.Contains(kw))
-                                       || (c.Description != null && c.Description.Contains(kw))
-                                       || (c.Summary != null && c.Summary.Contains(kw)));
-            }
+            var query = BuildCourseQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
             query = LinqExtensions.OrderByBatch<Course>(query, orderBy);

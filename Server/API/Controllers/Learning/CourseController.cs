@@ -29,6 +29,21 @@ namespace API.Controllers.Learning
         #region 管理员接口
 
         /// <summary>
+        /// 课程下拉/选择（轻量，不分页，受 limit 约束）
+        /// </summary>
+        [HttpGet("options")]
+        public async Task<IActionResult> Options([FromQuery] CourseParameter query)
+        {
+            // 兜底保护
+            if (query == null) query = new CourseParameter();
+            if (query.Limit <= 0) query.Limit = 20;
+            if (query.Limit > 100) query.Limit = 100;
+
+            var result = await _courseService.GetOptionsAsync(query);
+            return Ok(result);
+        }
+
+        /// <summary>
         /// 获取课程列表（分页 + 对象化查询参数）
         /// 支持分类（CategoryId）、启用状态（IsActive）、课程状态（Status）、关键字（Keyword）；排序（OrderBy 如：SortOrder,-Id）
         /// </summary>
