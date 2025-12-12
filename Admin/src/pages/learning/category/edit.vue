@@ -94,19 +94,22 @@
 
   const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
 
+  // 统一默认模型工厂，避免重复定义
+  const createDefaultModel = (id = 0, parentId = null) => ({
+    id,
+    parentId,
+    name: '',
+    code: '',
+    description: '',
+    sortOrder: 100,
+    enable: true,
+  })
+
   // 定义页面属性
   const datas = reactive({
     loading: false,
     parentList: [], // 父类别列表
-    model: {
-      id: props.id,
-      parentId: null,
-      name: '',
-      code: '',
-      description: '',
-      sortOrder: 100,
-      enable: true,
-    },
+    model: createDefaultModel(props.id, props.parentId != null ? Number(props.parentId) : null),
     rules: {
       name: [
         { required: true, message: '请输入分类名称', trigger: 'blur' },
@@ -127,7 +130,7 @@
   // 加载父类列表（包含虚拟的"无父级"节点）
   const loadParentList = async () => {
     await proxy.$api.request({
-      url: `/admin/learning/category?includeNone=true`,
+      url: `/admin/learning/category?includeNone=false`,
       success(res) {
         datas.parentList = res.data
       }
@@ -160,65 +163,40 @@
     await loadParentList()
   }
 
-  // 提交表单
+  // 提交表单（统一计算一次接口配置，避免重复分支）
   const submitForm = () => {
-    // 调用组件验证表单
     editFormRef.value.form.validate((valid) => {
-      if (valid) {
-        // 如果是数组则取最后一个值
-        if (Array.isArray(datas.model.parentId)) {
-          datas.model.parentId = datas.model.parentId[datas.model.parentId.length - 1]
-        }
-        // 处理虚拟"无父级"节点（id=0 时转换为 null）
-        if (datas.model.parentId === 0) {
-          datas.model.parentId = null
-        }
-        // Id大于0则修改，否则添加
-        if (currentId.value > 0 || (datas.model.id && datas.model.id > 0)) {
-          const targetId = currentId.value || datas.model.id
-          proxy.$api.request({
-            method: 'put',
-            url: `/admin/learning/category/${targetId}`,
-            data: datas.model,
-            successMsg: '修改分类已成功',
-            beforeSend() {
-              datas.loading = true
-            },
-            success(res) {
-              if (props.asDialog) {
-                emits('saved', res.data)
-                closeDialog()
-              } else {
-                proxy.$common.linkUrl('/learning/category/list') // 跳转回列表页
-              }
-            },
-            complete() {
-              datas.loading = false
-            }
-          })
-        } else {
-          proxy.$api.request({
-            method: 'post',
-            url: `/admin/learning/category`,
-            data: datas.model,
-            successMsg: '新增分类已成功',
-            beforeSend() {
-              datas.loading = true
-            },
-            success(res) {
-              if (props.asDialog) {
-                emits('saved', res.data)
-                closeDialog()
-              } else {
-                proxy.$common.linkUrl('/learning/category/list') // 跳转回列表页
-              }
-            },
-            complete() {
-              datas.loading = false
-            }
-          })
-        }
+      if (!valid) return
+
+      const payload = { ...datas.model }
+      // 归一化 parentId：级联取最后一个；0 视为 null
+      if (Array.isArray(payload.parentId)) {
+        payload.parentId = payload.parentId[payload.parentId.length - 1]
       }
+      if (payload.parentId === 0) payload.parentId = null
+
+      const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
+      const targetId = currentId.value || payload.id || 0
+      const method = isEdit ? 'put' : 'post'
+      const url = isEdit ? `/admin/learning/category/${targetId}` : `/admin/learning/category`
+      const successMsg = isEdit ? '修改成功' : '新增成功'
+
+      proxy.$api.request({
+        method,
+        url,
+        data: payload,
+        successMsg,
+        beforeSend() { datas.loading = true },
+        success(res) {
+          if (props.asDialog) {
+            emits('saved', res.data)
+            closeDialog()
+          } else {
+            proxy.$common.linkUrl('/learning/category/list')
+          }
+        },
+        complete() { datas.loading = false }
+      })
     })
   }
 

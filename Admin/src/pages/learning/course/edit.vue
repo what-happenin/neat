@@ -26,7 +26,7 @@
                 <el-row :gutter="20">
                   <el-col :span="12">
                     <el-form-item prop="code" label="课程编码">
-                      <el-input v-model="datas.model.code" placeholder="唯一，50字符内"></el-input>
+                      <el-input v-model="datas.model.code" placeholder="保存后自动生成" :disabled="true"></el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
@@ -35,7 +35,7 @@
                         v-model="datas.model.categoryId"
                         :data="datas.categoryTree"
                         :props-options="{label:'name'}"
-                        placeholder="课程分类"
+                        placeholder="请选择"
                         :clearable="true"
                       />
                     </el-form-item>
@@ -187,7 +187,6 @@
         { max: 200, message: '名称不可超过200字符', trigger: 'blur' },
       ],
       code: [
-        { required: true, message: '请输入课程编码', trigger: 'blur' },
         { max: 50, message: '编码不可超过50字符', trigger: 'blur' },
       ],
       sortOrder: [

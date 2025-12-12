@@ -33,15 +33,11 @@
         <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list"
           @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="45"></el-table-column>
-          <el-table-column label="课程ID" prop="id" width="120">
-            <template #default="scope">
-              <span class="grey">{{ scope.row.id }}</span>
-            </template>
-          </el-table-column>
+          <el-table-column label="序号" type="index" width="100" :index="indexMethod" />
           <el-table-column label="课程名称" prop="name" min-width="220">
             <template #default="scope">
-              <!-- 将内联样式替换为类名 -->
-              <div class="name-cell">
+              <!-- 将内联样式替换为类名  TODO: 后续调整为合适的矢量图图标-->
+              <!-- <div class="name-cell">
                 <span class="name-ellipsis">{{ scope.row.name }}</span>
                 <el-tooltip v-if="scope.row.isRecommended" content="推荐课程" placement="top">
                   <el-icon class="icon-recommend"><Select /></el-icon>
@@ -51,7 +47,7 @@
                     <Promotion />
                   </el-icon>
                 </el-tooltip>
-              </div>
+              </div> -->
             </template>
           </el-table-column>
           <el-table-column label="课程封面" min-width="220">
@@ -68,7 +64,7 @@
               </el-image>
             </template>
           </el-table-column>
-          <el-table-column label="课程编码" prop="code" width="160"></el-table-column>
+          <el-table-column label="课程编码" prop="code" width="220" :show-overflow-tooltip="true"></el-table-column>
           <el-table-column label="状态" prop="status" width="100">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)">{{ statusText(scope.row.status) }}</el-tag>
@@ -115,7 +111,7 @@ import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import EditPage from './edit.vue'
 // ... 其它 import 保持不变 ...
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -125,6 +121,13 @@ const { confirmDelete } = useConfirmDelete(proxy)
 
 // 使用通用分页
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+// 通用列表请求工具
+const { fetchPagedList } = useListHelpers(proxy.$api)
+
+// 计算序号：与分页联动（当前页内 index 从 0 开始）
+const indexMethod = (index) => {
+  return (p.pageIndex - 1) * p.pageSize + index + 1
+}
 
 // 定义属性
 const datas = reactive({
@@ -145,37 +148,25 @@ const datas = reactive({
   pageIndex: 1,
 })
 
-// 初始化数据（带筛选）
+// 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  let baseUrl = `/admin/learning/course`
-  const params = attachParams([]) // ← 使用通用分页追加参数
-  // 查询
-  if (datas.keyword && datas.keyword.length > 0) {
-    params.push(`keyword=${encodeURIComponent(datas.keyword)}`)
+  const baseUrl = `/admin/learning/course`
+  const query = {
+    keyword: datas.keyword,
+    status: datas.searchStatus,
+    isActive: datas.searchActive,
   }
-  if (datas.searchStatus !== null && datas.searchStatus !== undefined) {
-    params.push(`status=${encodeURIComponent(datas.searchStatus)}`)
-  }
-  if (datas.searchActive === true || datas.searchActive === false) {
-    params.push(`isActive=${encodeURIComponent(datas.searchActive)}`)
-  }
-  const sendUrl = params.length ? `${baseUrl}?${params.join('&')}` : baseUrl
-
-  await proxy.$api.request({
-    url: sendUrl,
-    beforeSend () {
-      datas.loading = true
+  await fetchPagedList({
+    url: baseUrl,
+    query,
+    makeBaseParams: () => attachParams([]),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => {
+      datas.listData = items || []
+      setFromHeaders(headers && headers['x-pagination'])
     },
-    success (res) {
-      datas.listData = res.data || []
-      setFromHeaders(res.headers && res.headers['x-pagination']) // ← 统一解析分页头
-    },
-    error () {
-      datas.listData = []
-    },
-    complete () {
-      datas.loading = false
-    }
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false }
   })
 }
 

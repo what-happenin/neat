@@ -41,7 +41,6 @@ namespace Model.ViewModels.Learning
         public string Name { get; set; } = string.Empty;
 
         [Display(Name = "课程编码")]
-        [Required]
         [StringLength(50)]
         public string Code { get; set; } = string.Empty;
 

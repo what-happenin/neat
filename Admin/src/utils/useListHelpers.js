@@ -50,6 +50,79 @@ export function usePagination(initialSize = 10) {
   return { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange }
 }
 
+
+// 通用列表请求：构造查询参数、请求分页数据、透传钩子
+// 使用方式：
+// const { fetchPagedList } = useListHelpers(proxy.$api)
+// await fetchPagedList({
+//   url: '/admin/xxx',
+//   query: { keyword, status, ... },
+//   makeBaseParams: () => attachParams([]),
+//   onBefore: () => { datas.loading = true },
+//   onSuccess: ({ items, headers, raw }) => { datas.listData = items; setFromHeaders(headers['x-pagination']) },
+//   onError: () => { datas.listData = [] },
+//   onFinally: () => { datas.loading = false },
+// })
+export function useListHelpers(api) {
+  // 将对象形式的查询条件转为 ['k=v', ...] 数组（过滤空值，保留 0/false）
+  const buildQueryParams = (query = {}) => {
+    const params = []
+    Object.keys(query || {}).forEach((k) => {
+      const v = query[k]
+      if (v === undefined || v === '' || v === null) return
+      if (Array.isArray(v)) {
+        v.forEach((item) => {
+          if (item === undefined || item === null || item === '') return
+          params.push(`${encodeURIComponent(k)}=${encodeURIComponent(item)}`)
+        })
+      } else {
+        params.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      }
+    })
+    return params
+  }
+
+  // 统一发起列表请求（分页接口），并透传生命周期钩子
+  const fetchPagedList = async ({
+    url,
+    query = {},
+    makeBaseParams, // () => string[] 例如 attachParams([])
+    onBefore,
+    onSuccess, // ({ items, headers, raw }) => void
+    onError,
+    onFinally,
+  }) => {
+    try {
+      const finalParams = []
+      if (typeof makeBaseParams === 'function') {
+        const base = makeBaseParams() || []
+        if (Array.isArray(base) && base.length) finalParams.push(...base)
+      }
+      const extra = buildQueryParams(query)
+      if (extra.length) finalParams.push(...extra)
+
+      const sendUrl = finalParams.length ? `${url}?${finalParams.join('&')}` : url
+
+      await api.request({
+        url: sendUrl,
+        beforeSend() { onBefore && onBefore() },
+        success(res) {
+          const items = res?.data ?? []
+          const headers = res?.headers ?? {}
+          onSuccess && onSuccess({ items, headers, raw: res })
+        },
+        error(err) { onError && onError(err) },
+        complete() { onFinally && onFinally() },
+      })
+    } catch (err) {
+      onError && onError(err)
+      onFinally && onFinally()
+    }
+  }
+
+  return { buildQueryParams, fetchPagedList }
+}
+
 // 通用删除确认工具（依赖全局 $api 与 $confirm）
 // 用法：
 // const { confirmDelete } = useConfirmDelete(proxy)

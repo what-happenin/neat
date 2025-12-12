@@ -96,17 +96,14 @@
         </el-table>
         
       </el-card>
-      <div class="pager-box" style="margin-top:12px;">
-        <el-pagination background
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="datas.pageIndex"
-          :page-sizes="[10,20,50,100]"
-          :page-size="datas.pageSize"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="datas.totalCount">
-        </el-pagination>
-      </div>
+      <!-- 统一使用通用 Pager 组件 -->
+      <Pager
+        :pageIndex="p.pageIndex"
+        :pageSize="p.pageSize"
+        :totalCount="p.totalCount"
+        @update:pageSize="val => handleSizeChange(val)"
+        @update:pageIndex="val => handleCurrentChange(val)"
+      />
     </div>
 
     <!-- 编辑弹窗 -->
@@ -123,10 +120,19 @@
 import { ref, reactive, getCurrentInstance } from 'vue'
 import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import EditPage from './edit.vue'
+// 通用分页与删除封装
+import Pager from '@/components/table/Pager.vue'
+import { usePagination, useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
+// 通用删除确认
+const { confirmDelete } = useConfirmDelete(proxy)
+// 通用分页
+const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+// 通用列表请求工具
+const { fetchPagedList } = useListHelpers(proxy.$api)
 
 // 定义属性
 const datas = reactive({
@@ -148,13 +154,14 @@ const datas = reactive({
   pageIndex: 1,
 })
 
-// 加载课程选项
+// 加载课程选项（改用轻量 options 接口）
 const loadCourseOptions = async () => {
   await proxy.$api.request({
-    url: `/admin/learning/course`,
+    url: `/admin/learning/course/options?limit=100`,
     success(res) {
-      const list = res.data || []
-      datas.courseOptions = list.map(x => ({ id: x.id, name: x.name }))
+      const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
+      // 兼容后端返回 {items, hasMore} 或直接数组
+      datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
     }
   })
 }
@@ -164,46 +171,25 @@ const courseName = (id) => {
   return f ? f.name : '-'
 }
 
-// 初始化数据（带筛选）
+// 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  let baseUrl = `/admin/testing/question-bank`
-  const params = []
-  // 分页参数
-  params.push(`pageSize=${encodeURIComponent(datas.pageSize)}`)
-  params.push(`pageIndex=${encodeURIComponent(datas.pageIndex)}`)
-  // 查询参数
-  if (datas.keyword && datas.keyword.length > 0) {
-    params.push(`keyword=${encodeURIComponent(datas.keyword)}`)
+  const baseUrl = `/admin/testing/question-bank`
+  const query = {
+    keyword: datas.keyword,
+    courseId: datas.searchCourseId,
+    isActive: datas.searchActive,
   }
-  if (datas.searchCourseId) {
-    params.push(`courseId=${encodeURIComponent(datas.searchCourseId)}`)
-  }
-  if (datas.searchActive === true || datas.searchActive === false) {
-    params.push(`isActive=${encodeURIComponent(datas.searchActive)}`)
-  }
-  const sendUrl = `${baseUrl}?${params.join('&')}`
-
-  await proxy.$api.request({
-    url: sendUrl,
-    beforeSend() {
-      datas.loading = true
+  await fetchPagedList({
+    url: baseUrl,
+    query,
+    makeBaseParams: () => attachParams([]),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => {
+      datas.listData = items || []
+      setFromHeaders(headers && headers['x-pagination'])
     },
-    success(res) {
-      datas.listData = res.data || []
-      // 读取分页头
-      try {
-        const pageInfo = JSON.parse(res.headers["x-pagination"]) || {}
-        datas.totalCount = pageInfo.totalCount || 0
-        datas.pageSize = pageInfo.pageSize || datas.pageSize
-        datas.pageIndex = pageInfo.pageIndex || datas.pageIndex
-      } catch(e) { /* 忽略解析错误 */ }
-    },
-    error() {
-      datas.listData = []
-    },
-    complete() {
-      datas.loading = false
-    }
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false }
   })
 }
 
@@ -223,47 +209,26 @@ const handleSelectionChange = (val) => {
   datas.multipleSelection = val
 }
 
-// 删除单项（硬删）
-const deleteItem = (val) => {
-  proxy.$confirm('确认要删除该题库吗？此操作不可撤销', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    proxy.$api.request({
-      method: 'delete',
-      url: `/admin/testing/question-bank/${val}`,
-      loading: true,
-      successMsg: '已删除成功',
-      success() {
-        initData()
-      }
-    })
-  }).catch(() => {})
-}
-
-// 批量删除（硬删）
-const deleteCheckAll = () => {
-  const list = datas.multipleSelection
-  if (!list.length) {
+// 统一删除（单个/批量）
+const deleteByIds = async (ids) => {
+  if (!ids?.length) {
     proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
     return
   }
-  proxy.$confirm('确认要删除选中的题库吗？此操作不可撤销', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    const ids = list.map(obj => obj.id)
-    proxy.$api.request({
-      method: 'delete',
-      url: `/admin/testing/question-bank?ids=${ids.toString()}`,
-      success() {
-        tableRef.value.clearSelection()
-        initData()
-      }
-    })
-  }).catch(() => {})
+  await confirmDelete({
+    url: `/admin/testing/question-bank?ids=${ids.join(',')}`,
+    method: 'delete',
+    successMsg: '已删除成功',
+    onSuccess: () => {
+      tableRef.value?.clearSelection?.()
+      initData()
+    }
+  })
+}
+const deleteItem = (id) => deleteByIds([id])
+const deleteCheckAll = () => {
+  const ids = (datas.multipleSelection || []).map(x => x.id)
+  deleteByIds(ids)
 }
 
 // 打开新增弹框
@@ -283,22 +248,9 @@ const handleSaved = () => {
   initData()
 }
 
-// 分页：每页数量变化
-const handleSizeChange = (val) => {
-  if (datas.pageSize !== val) {
-    datas.pageSize = val
-    datas.pageIndex = 1
-    initData()
-  }
-}
-
-// 分页：页码变化
-const handleCurrentChange = (val) => {
-  if (datas.pageIndex !== val) {
-    datas.pageIndex = val
-    initData()
-  }
-}
+// 分页事件改用通用封装
+const handleSizeChange = (val) => onSizeChange(val, initData)
+const handleCurrentChange = (val) => onCurrentChange(val, initData)
 
 // 执行初始化
 ;(async () => {

@@ -112,6 +112,79 @@ namespace Common.Helpers
             }
             return str;
         }
+
+        /// <summary>
+        /// 生成通用随机编码：{Prefix}{ULID}（时间有序，冲突概率极低）
+        /// 不依赖外部库；超出 maxLength 自动截断
+        /// 例：CRS_01JH8Z7R9M4HK9Y6T2QX6H7
+        /// </summary>
+        /// <param name="prefix">编码前缀，例如：CRS</param>
+        /// <param name="maxLength">最大长度，默认 50</param>
+        public static string GenerateRandomCode(string prefix = "CRS", int maxLength = 8)
+        {
+            var ulid = GenerateUlid();
+            var code = string.IsNullOrWhiteSpace(prefix) ? ulid : ($"{prefix}{ulid}");
+            if (code.Length > maxLength)
+            {
+                code = code.Substring(0, maxLength);
+            }
+            return code;
+        }
+
+        /// <summary>
+        /// 生成 ULID 字符串（Crockford Base32，长度 26）
+        /// 组成：48位毫秒时间戳 + 80位随机数
+        /// </summary>
+        private static string GenerateUlid()
+        {
+            // 48-bit timestamp (milliseconds)
+            long time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var ts = new byte[6];
+            for (int i = 5; i >= 0; i--)
+            {
+                ts[i] = (byte)(time & 0xFF);
+                time >>= 8;
+            }
+
+            // 80-bit randomness
+            var rnd = new byte[10];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(rnd);
+
+            // pack 16 bytes
+            var bytes = new byte[16];
+            Buffer.BlockCopy(ts, 0, bytes, 0, 6);
+            Buffer.BlockCopy(rnd, 0, bytes, 6, 10);
+
+            // encode to Crockford Base32 (26 chars)
+            const string ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // no I, L, O, U
+            var chars = new char[26];
+            int charIndex = 0;
+            int bitBuffer = 0;
+            int bitBufferLen = 0;
+
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                bitBuffer = (bitBuffer << 8) | bytes[i];
+                bitBufferLen += 8;
+                while (bitBufferLen >= 5)
+                {
+                    int idx = (bitBuffer >> (bitBufferLen - 5)) & 0x1F;
+                    chars[charIndex++] = ALPHABET[idx];
+                    bitBufferLen -= 5;
+                    if (charIndex == 26) break;
+                }
+                if (charIndex == 26) break;
+            }
+            if (charIndex < 26 && bitBufferLen > 0)
+            {
+                int idx = (bitBuffer << (5 - bitBufferLen)) & 0x1F;
+                chars[charIndex++] = ALPHABET[idx];
+            }
+            // 如果未满 26，补零位
+            while (charIndex < 26) chars[charIndex++] = '0';
+
+            return new string(chars, 0, 26);
+        }
         #endregion
 
         #region 扩展字段类型转换

@@ -87,10 +87,14 @@
 	import DtToolbarBox from '../../../components/layout/DtToolbarBox.vue'
 	import EditPage from './edit.vue'
 	import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+	import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)
+	// 通用删除与列表请求
+	const { confirmDelete } = useConfirmDelete(proxy)
+	const { fetchPagedList } = useListHelpers(proxy.$api)
 	
 	//定义属性
 	const datas = reactive({
@@ -118,88 +122,45 @@
 		})
 	}
 	
-	//初始化数据（带筛选）
-	const initData = async() => {
-		let baseUrl = `/admin/learning/category`
-		const params = []
-		if (datas.keyword && datas.keyword.length > 0) {
-			params.push(`keyword=${encodeURIComponent(datas.keyword)}`)
-		}
+	// 初始化数据（带筛选；使用通用封装）
+	const initData = async () => {
+		const baseUrl = `/admin/learning/category`
 		let parentId = datas.searchParentId
-		if (Array.isArray(parentId)) {
-			parentId = parentId[parentId.length - 1]
+		if (Array.isArray(parentId)) parentId = parentId[parentId.length - 1]
+		const query = {
+			keyword: datas.keyword,
+			parentId,
+			enable: datas.searchEnable,
 		}
-		if (parentId) {
-			params.push(`parentId=${encodeURIComponent(parentId)}`)
-		}
-		if (datas.searchEnable === true || datas.searchEnable === false) {
-			params.push(`enable=${encodeURIComponent(datas.searchEnable)}`)
-		}
-		const sendUrl = params.length ? `${baseUrl}?${params.join('&')}` : baseUrl
-		//获取列表
-		await proxy.$api.request({
-			url: sendUrl,
-			beforeSend() {
-				datas.loading = true
-			},
-			success(res) {
-				datas.listData = res.data
-			},
-			error(err) {
-				datas.listData = []
-			},
-			complete() {
-				datas.loading = false
-			}
+		await fetchPagedList({
+			url: baseUrl,
+			query,
+			onBefore: () => { datas.loading = true },
+			onSuccess: ({ items }) => { datas.listData = items || [] },
+			onError: () => { datas.listData = [] },
+			onFinally: () => { datas.loading = false }
 		})
 	}
-	//多选删除
-	const deleteCheckAll = () => {
-		//拿到选中的数据
-		let list = datas.multipleSelection
-		//检查是否有选中
-		if (!list.length) {
-			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
-			return false
-		}
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			let ids = list.map(obj => obj.id)
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/learning/category?ids=${ids.toString()}`,
-	
-				
-				success(res) {
-					tableRef.value.clearSelection() //清除选中状态
-					initData() //重新加载列表
-				}
-			})
-		}).catch(() => { })
+	// 统一删除（单个/批量）——对齐课程列表用法
+	const deleteByIds = async (ids) => {
+	if (!ids?.length) {
+		proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
+		return
 	}
-	//单项删除
-	const deleteItem = (val) => {
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/learning/category/${val}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					initData() //重新加载列表
-				}
-			})
-			
-		}).catch(() => { })
+	await confirmDelete({
+		url: `/admin/learning/category?ids=${ids.join(',')}`,
+		method: 'delete',
+		successMsg: '已删除成功',
+		onSuccess: () => {
+		tableRef.value?.clearSelection?.()
+		initData()
+		}
+	})
+	}
+	const deleteItem = (val) => deleteByIds([val])
+	const deleteCheckAll = () => {
+	const ids = (datas.multipleSelection || []).map(x => x.id)
+	deleteByIds(ids)
 	}
 	//修改部分字段
 	const updateField = (id, path, val) => {
