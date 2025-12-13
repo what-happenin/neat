@@ -69,7 +69,7 @@ namespace Model.Models.Learning.Enums
     {
         [Display(Name = "视频")]
         Video = 1,
-        [Display(Name = "文档（也就是知识库类型，富文本里面可以放图文和适配链接）")]
+        [Display(Name = "文档（也就是知识库类型，富文本里面可以放图文和视频链接）")]
         Document = 2,
         [Display(Name = "音频")]
         Audio = 3,

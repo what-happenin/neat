@@ -136,6 +136,13 @@ namespace Model.Models.Learning
         /// </summary>
         [Display(Name = "任务类型")]
         public TaskType? TaskType { get; set; }
+
+        // 导航属性
+
+        /// <summary>
+        /// 章节    
+        /// </summary>
+        public Chapter? Chapter { get; set; }
         
     }
 }

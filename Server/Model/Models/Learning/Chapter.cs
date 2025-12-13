@@ -10,14 +10,14 @@ namespace Model.Models.Learning
     /// <summary>
     /// 课程章节
     /// </summary>
-    public class Chapter:CategoryEntity<long> 
+    public class Chapter : CategoryEntity<long>
     {
         /// <summary>
         /// 所属课程ID
         /// </summary>
         [Display(Name = "课程ID")]
         public long CourseId { get; set; }
-        
+
         /// <summary>
         /// 是否为目录章节（纯结构性章节，不包含具体内容）
         /// </summary>
@@ -47,6 +47,23 @@ namespace Model.Models.Learning
         /// </summary>
         [Display(Name = "难度级别")]
         public DifficultyLevel? DifficultyLevel { get; set; }
+
+        // 导航属性
+        /// <summary>
+        /// 父分类
+        /// </summary>
+        [ForeignKey(nameof(ParentId))]
+        public virtual Chapter? Parent { get; set; }
+
+        /// <summary>
+        /// 子章节
+        /// </summary>
+        public ICollection<Chapter> Children { get; set; } = new List<Chapter>();
+
+        /// <summary>
+        /// 章节内容
+        /// </summary>
+        public ICollection<Content> Contents { get; set; } = new List<Content>();
         
     }
 }

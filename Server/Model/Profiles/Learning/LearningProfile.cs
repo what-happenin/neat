@@ -43,6 +43,25 @@ namespace Model.Profiles.Learning
             CreateMap<ResourceReqDto, Resource>();
             // 课程资源，双向映射（PATCH操作需要）
             CreateMap<Resource, ResourceReqDto>();
+
+            // 章节内容，将源数据（实体）映射到DTO  使用auto里面匹配塑形，简化服务层代码
+            CreateMap<Content, ContentDto>()
+                .ForMember(d => d.ChapterName, opt => opt.MapFrom(src =>
+                    src.Chapter == null ? "" : src.Chapter.Name
+                ));
+            // 章节内容，将DTO映射到源数据（实体）
+            CreateMap<ContentReqDto, Content>();
+            // 章节内容，双向映射（PATCH操作需要）
+            CreateMap<Content, ContentReqDto>();
+
+            // 课程章节，将源数据（实体）映射到DTO
+            CreateMap<Chapter, ChapterDto>();
+            // 课程章节，将DTO映射到源数据（实体）
+            CreateMap<ChapterReqDto, Chapter>();
+            // 课程章节，双向映射（PATCH操作需要）
+            CreateMap<Chapter, ChapterReqDto>();
+            // 课程章节 -> 选项树 DTO（轻量）
+            CreateMap<Chapter, OptionTreeDto>();
         }
     }
 }
