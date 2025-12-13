@@ -915,7 +915,7 @@ ol, ul {
 }
 /* 内页通用.End */
 
-/* ========== 学习分类页面专用：工具栏布局，不影响其它页面 ========== */
+/* ========== 新增页面使用用：工具栏布局，不影响cms自带页面 ========== */
 .toolbar-box {
 	.lc-toolbar {
 		padding: 0px 0 0px;
@@ -949,7 +949,7 @@ ol, ul {
 /* 弹框内部滚动而非整页滚动：限制内容高度并滚动（作用于带 course-form 的编辑页） */
 .el-dialog__body {
 //   padding-right: 30px;
-  .tab-content.course-form {
+  .tab-content.content-form {
     max-height: 65vh;
     overflow-y: auto;
     overflow-x: hidden;

@@ -6,7 +6,7 @@ using Model.Abstractions.Entities;
 using Model.Models.Learning.Enums;
 
 namespace Model.Models.Learning
-{       
+{
     /// <summary>
     /// 课程资源
     /// </summary>
@@ -62,9 +62,14 @@ namespace Model.Models.Learning
         /// 排序号
         /// </summary>
         [Display(Name = "排序号")]
-        
+
         public int SortOrder { get; set; } = 0;
         
+        /// <summary>
+        /// 是否启用
+        /// </summary>
+        [Display(Name = "是否启用")]
+        public bool IsActive { get; set; } = true;
     }
 
 }

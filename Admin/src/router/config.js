@@ -449,7 +449,7 @@ export default {
 						requiresAuth: true,
 					}
 				},
-				// 学习模块
+				// 教学模块
 				{
 					path: '/learning/category/list',
 					component: () => import('../pages/learning/category/list.vue'),
@@ -476,6 +476,21 @@ export default {
 					path: '/learning/course/edit/:id(\\d+)?',
 					props: true,
 					component: () => import('../pages/learning/course/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/learning/resource/list',
+					component: () => import('../pages/learning/resource/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/learning/resource/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/learning/resource/edit.vue'),
 					meta: {
 						requiresAuth: true,
 					}

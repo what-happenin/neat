@@ -136,13 +136,7 @@ namespace Services.Learning
             {
                 return false;
             }
-
-            foreach (var item in list)
-            {
-                item.IsDeleted = true;
-                item.DeletedTime = DateTime.Now;
-            }
-
+            _context.RemoveRange(list);
             var result = await SaveAsync();
             if (result)
             {

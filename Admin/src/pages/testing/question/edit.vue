@@ -12,7 +12,7 @@
     >
       <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
-          <div class="tab-content course-form">
+          <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
 
               <!-- 题目标题（可空）与所属课程（可空） -->

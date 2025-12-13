@@ -36,8 +36,6 @@ namespace API.Controllers.Learning
         {
             // 兜底保护
             if (query == null) query = new CourseParameter();
-            if (query.Limit <= 0) query.Limit = 20;
-            if (query.Limit > 100) query.Limit = 100;
 
             var result = await _courseService.GetOptionsAsync(query);
             return Ok(result);

@@ -11,7 +11,7 @@
       >
         <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
           <el-tab-pane label="基本信息" name="info">
-            <div class="tab-content">
+            <div class="tab-content content-form">
               <div class="form-wrapper" style="width:100%">
                 <el-form-item prop="parentId" label="所属父类:">
                   <dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" placeholder="请选择"></dt-dropdown-select>

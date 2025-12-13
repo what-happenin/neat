@@ -123,6 +123,24 @@ export function useListHelpers(api) {
   return { buildQueryParams, fetchPagedList }
 }
 
+// 通用：从 Element Plus sort-change 事件生成后端 OrderBy 字符串
+// 用法：
+// const orderBy = buildOrderByFromSort({ prop, order }, {
+//   defaultOrderBy: 'SortOrder,-Id',
+//   mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' } // 或 (p) => '...'
+// })
+export function buildOrderByFromSort({ prop, order }, { defaultOrderBy = '', mapField } = {}) {
+  const mapProp = (p) => {
+    if (!mapField) return null
+    if (typeof mapField === 'function') return mapField(p)
+    if (typeof mapField === 'object' && mapField !== null) return mapField[p] || null
+    return null
+  }
+  const field = mapProp(prop)
+  if (!field || !order) return defaultOrderBy || ''
+  return order === 'descending' ? `-${field}` : field
+}
+
 
 // 通用删除确认工具（依赖全局 $api 与 $confirm）
 // 用法：

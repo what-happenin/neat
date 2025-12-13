@@ -52,8 +52,8 @@
           </el-table-column>
           <el-table-column label="课程封面" min-width="220">
             <template #default="scope">
-              <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)"
-                :preview-teleported="true" :preview-src-list="[$api.loadFile(scope.row.cover)]">
+              <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)" :preview-teleported="true"
+                :preview-src-list="[$api.loadFile(scope.row.cover)]">
                 <template #error>
                   <div class="image-slot">
                     <el-icon>

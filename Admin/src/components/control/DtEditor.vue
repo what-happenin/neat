@@ -166,7 +166,7 @@
 			margin: 0;
 			padding: 0;
 			line-height: normal;
-			min-height: 220px; /* 调小默认最小高度，避免撑开产生横向滚动 */
+			min-height: 380px; /* 调小默认最小高度，避免撑开产生横向滚动 */
 			border-radius: 4px;
 			overflow-x: hidden; /* 禁止横向滚动 */
 			overflow-y: auto;
