@@ -129,7 +129,7 @@ const currentId = computed(() => props.id || 0)
 
 const loadCourseOptions = async () => {
   await proxy.$api.request({
-    url: `/admin/learning/course`,
+    url: `/learning/course`,
     success(res) {
       const list = res.data || []
       datas.courseOptions = list.map(x => ({ id: x.id, name: x.name }))
@@ -141,7 +141,7 @@ const initData = async () => {
   await loadCourseOptions()
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/admin/testing/question-bank/${currentId.value}`,
+      url: `/testing/question-bank/${currentId.value}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -158,7 +158,7 @@ const submitForm = () => {
     const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
     const targetId = currentId.value || datas.model.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/admin/testing/question-bank/${targetId}` : `/admin/testing/question-bank`
+    const url = isEdit ? `/testing/question-bank/${targetId}` : `/testing/question-bank`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

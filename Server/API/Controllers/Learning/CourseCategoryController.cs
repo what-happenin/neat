@@ -10,16 +10,17 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
 using Common.Helpers;
+using Model.ViewModels.Common;
 
 namespace API.Controllers.Learning
 {
     /// <summary>
     /// 课程分类管理
     /// </summary>
-    [Route("admin/learning/category")]
+    [Route("learning/category")]
     [ApiController]
     [Authorize(Roles = "SuperAdmin,Admin")]
-    [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于'learning'分组
+    [ApiExplorerSettings(GroupName = "learning")]
     public class CourseCategoryController(ICourseCategoryService categoryService, IMapper mapper) : ControllerBase
     {
         private readonly ICourseCategoryService _categoryService = categoryService;
@@ -28,14 +29,27 @@ namespace API.Controllers.Learning
         #region 管理员接口
 
         /// <summary>
-        /// 获取树形目录列表
-        /// 支持按父级（parentId）与启用状态（enable）可选过滤，均可为空；includeNone 为 true 时返回一个虚拟的“无父级分类”节点，供编辑父级选择使用。
+        /// 获取树形目录列表（用于后台管理表格）
+        /// 支持关键字、启用状态筛选，命中子节点时自动补全祖先节点
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetTreeList([FromQuery] long? parentId, [FromQuery] bool? enable, [FromQuery] string? keyword, [FromQuery] bool includeNone = false)
+        public async Task<IActionResult> GetTreeList([FromQuery] CourseCategoryParameter query)
         {
-            var categories = await _categoryService.GetTreeListAsync(parentId, enable, keyword, writeAndRead: Common.Emums.WriteRoRead.Read, includeNone: includeNone);
+            if (query == null) query = new CourseCategoryParameter();
+            var categories = await _categoryService.GetTreeListAsync(query, writeAndRead: WriteRoRead.Read);
             return Ok(categories);
+        }
+
+        /// <summary>
+        /// 获取轻量级选项树（用于下拉选择器）
+        /// 仅返回必要字段，性能优化，支持关键字过滤和数量限制
+        /// </summary>
+        [HttpGet("options")]
+        public async Task<IActionResult> GetOptions([FromQuery] CourseCategoryParameter query)
+        {
+            if (query == null) query = new CourseCategoryParameter();
+            var options = await _categoryService.GetOptionsAsync(query, writeAndRead: WriteRoRead.Read);
+            return Ok(options);
         }
 
         /// <summary>
@@ -64,7 +78,6 @@ namespace API.Controllers.Learning
             var category = _mapper.Map<CourseCategory>(reqDto);
             var newCategory = await _categoryService.AddAsync(category);
 
-            //映射成DTO再返回，否则出错
             var result = _mapper.Map<CourseCategoryDto>(newCategory);
             return Ok(result);
         }
@@ -114,7 +127,7 @@ namespace API.Controllers.Learning
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
-            await _categoryService.DeleteCascadeAsync(c => c.Id == id);
+            await _categoryService.DeleteAsync(c => c.Id == id);
             return NoContent();
         }
 
@@ -125,27 +138,15 @@ namespace API.Controllers.Learning
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException("参数不符合规范");
-            await _categoryService.DeleteCascadeAsync(c => idList.Contains(c.Id));
+            await _categoryService.DeleteAsync(c => idList.Contains(c.Id));
             return NoContent();
         }
 
         #endregion
 
-        #region 客户端接口
-
-        /// <summary>
-        /// 获取客户端树形目录列表（缓存）
-        /// </summary>
-        [HttpGet("/client/learning/category")]
-        [AllowAnonymous]
-        public async Task<IActionResult> ClientGetTreeList([FromQuery] long? parentId)
-        {
-            var cacheKey = $"{Request.Host}{Request.Path}{Request.QueryString}";
-            var categories = await _categoryService.GetClientTreeListByCacheAsync(cacheKey, parentId);
-            return Ok(categories);
-        }
+        #region 前台接口
+        
 
         #endregion
     }
 }
-

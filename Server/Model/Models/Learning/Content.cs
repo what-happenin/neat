@@ -15,7 +15,7 @@ namespace Model.Models.Learning
         /// 所属章节ID
         /// </summary>
         [Display(Name = "章节ID")]
-        public Guid ChapterId { get; set; }
+        public long ChapterId { get; set; }
 
         /// <summary>
         /// 内容类型
@@ -114,26 +114,13 @@ namespace Model.Models.Learning
         /// 关联的知识库ID（用于管理具体知识库内容）
         /// </summary>
         [Display(Name = "知识库ID")]
-        public Guid? KnowledgeId { get; set; }
+        public long? KnowledgeId { get; set; }
 
         /// <summary>
         /// 任务类型（实训、练习、考试等）
         /// </summary>
         [Display(Name = "任务类型")]
         public TaskType? TaskType { get; set; }
-
-        // --- 导航属性 ---
-
-        /// <summary>
-        /// 所属章节
-        /// </summary>
-        [ForeignKey(nameof(ChapterId))]
-        public virtual Chapter? Chapter { get; set; }
-
-        /// <summary>
-        /// 关联的知识库
-        /// </summary>
-        [ForeignKey(nameof(KnowledgeId))]
-        public virtual Knowledge? Knowledge { get; set; }
+        
     }
 }

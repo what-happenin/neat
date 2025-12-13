@@ -157,7 +157,7 @@ const datas = reactive({
 // 加载课程选项（改用轻量 options 接口）
 const loadCourseOptions = async () => {
   await proxy.$api.request({
-    url: `/admin/learning/course/options?limit=100`,
+    url: `/learning/course/options?limit=100`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       // 兼容后端返回 {items, hasMore} 或直接数组
@@ -173,7 +173,7 @@ const courseName = (id) => {
 
 // 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  const baseUrl = `/admin/testing/question-bank`
+  const baseUrl = `/testing/question-bank`
   const query = {
     keyword: datas.keyword,
     courseId: datas.searchCourseId,
@@ -197,7 +197,7 @@ const initData = async () => {
 const updateField = (id, path, val) => {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/testing/question-bank/${id}`,
+    url: `/testing/question-bank/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success() { /* 提交成功后列表已本地更新，无需刷新 */ }
@@ -216,7 +216,7 @@ const deleteByIds = async (ids) => {
     return
   }
   await confirmDelete({
-    url: `/admin/testing/question-bank?ids=${ids.join(',')}`,
+    url: `/testing/question-bank?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {

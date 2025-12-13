@@ -17,7 +17,7 @@ namespace API.Controllers.Testing
     /// <summary>
     /// 题目管理
     /// </summary>
-    [Route("admin/testing/question")]
+    [Route("testing/question")]
     [ApiController]
     [Authorize(Roles = "SuperAdmin,Admin")]
     [ApiExplorerSettings(GroupName = "testing")] // 指定该控制器属于 'testing' 分组

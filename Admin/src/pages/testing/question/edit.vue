@@ -232,7 +232,7 @@ const currentId = computed(() => props.id || 0)
 const initData = async () => {
   // 课程 options（轻量）
   await proxy.$api.request({
-    url: `/admin/learning/course/options?limit=200`,
+    url: `/learning/course/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -241,14 +241,14 @@ const initData = async () => {
 
   // 分类树（复用学习分类）
   await proxy.$api.request({
-    url: `/admin/learning/category?includeNone=false`,
+    url: `/learning/category?includeNone=false`,
     success(res) { datas.categoryTree = res.data || [] }
   })
 
   // 编辑时加载详情
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/admin/testing/question/${currentId.value}`,
+      url: `/testing/question/${currentId.value}`,
       loading: true,
       success(res) {
         datas.model = res.data || datas.model
@@ -272,7 +272,7 @@ const submitForm = () => {
     const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
     const targetId = currentId.value || payload.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/admin/testing/question/${targetId}` : `/admin/testing/question`
+    const url = isEdit ? `/testing/question/${targetId}` : `/testing/question`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

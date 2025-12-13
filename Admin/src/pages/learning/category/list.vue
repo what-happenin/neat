@@ -12,7 +12,7 @@
 							v-model="datas.searchParentId"
 							:data="datas.parentList"
 							:props-options="{label:'name'}"
-							placeholder="父级分类"
+							placeholder="课程分类"
 							:clearable="true"
 							@change="initData"
 						/>
@@ -84,7 +84,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtToolbarBox from '../../../components/layout/DtToolbarBox.vue'
+	import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 	import EditPage from './edit.vue'
 	import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 	import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
@@ -115,7 +115,10 @@
 	// 加载父级分类（用于筛选）
 	const loadParentList = async() => {
 		await proxy.$api.request({
-			url: `/admin/learning/category?includeNone=false`,
+			url: `/learning/category`,
+			data: {
+				includeNone: false
+			},
 			success(res) {
 				datas.parentList = res.data || []
 			}
@@ -124,13 +127,14 @@
 	
 	// 初始化数据（带筛选；使用通用封装）
 	const initData = async () => {
-		const baseUrl = `/admin/learning/category`
+		const baseUrl = `/learning/category`
 		let parentId = datas.searchParentId
 		if (Array.isArray(parentId)) parentId = parentId[parentId.length - 1]
 		const query = {
 			keyword: datas.keyword,
 			parentId,
 			enable: datas.searchEnable,
+			includeNone: false
 		}
 		await fetchPagedList({
 			url: baseUrl,
@@ -148,7 +152,7 @@
 		return
 	}
 	await confirmDelete({
-		url: `/admin/learning/category?ids=${ids.join(',')}`,
+		url: `/learning/category?ids=${ids.join(',')}`,
 		method: 'delete',
 		successMsg: '已删除成功',
 		onSuccess: () => {
@@ -166,7 +170,7 @@
 	const updateField = (id, path, val) => {
 		proxy.$api.request({
 			method: 'patch',
-			url: `/admin/learning/category/${id}`,
+			url: `/learning/category/${id}`,
 			data: [{ "op": "replace", "path": path, "value": val }],
 			loading: true,
 			success (res) { }// 可以在这里添加成功后的处理逻辑}

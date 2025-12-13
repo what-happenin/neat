@@ -180,16 +180,13 @@ namespace Model.Models.Learning.Enums
     /// </summary>
     public enum DifficultyLevel
     {
-        [Display(Name = "很简单")]
-        VeryEasy = 1,
+        
         [Display(Name = "简单")]
-        Easy = 2,
+        Easy = 1,
         [Display(Name = "中等")]
-        Medium = 3,
+        Medium = 2,
         [Display(Name = "困难")]
-        Hard = 4,
-        [Display(Name = "很困难")]
-        VeryHard = 5
+        Hard = 3,
     }
 
     /// <summary>

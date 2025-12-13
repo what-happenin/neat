@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using Model.Models.Learning.Enums;
 
 namespace Model.ViewModels.Learning
 {
@@ -36,12 +37,12 @@ namespace Model.ViewModels.Learning
     {
         #region 基础信息
         [Display(Name = "课程名称")]
-        [Required]
-        [StringLength(200)]
+        [Required(ErrorMessage = "请输入课程名称")]
+        [StringLength(200, ErrorMessage = "课程名称长度不能超过200个字符")]
         public string Name { get; set; } = string.Empty;
 
         [Display(Name = "课程编码")]
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "课程编码长度不能超过50个字符")]
         public string Code { get; set; } = string.Empty;
 
         [Display(Name = "课程描述")]
@@ -63,10 +64,10 @@ namespace Model.ViewModels.Learning
 
         #region 课程属性
         [Display(Name = "课程类型 公开课程:1 私有课程:2")]
-        public Model.Models.Learning.Enums.CourseType Type { get; set; } = Model.Models.Learning.Enums.CourseType.Public;
+        public CourseType Type { get; set; } = CourseType.Public;
 
         [Display(Name = "课程难度级别 初级:1 中级:2 高级:3 专家级:4")]
-        public Model.Models.Learning.Enums.CourseLevel? Level { get; set; } = Model.Models.Learning.Enums.CourseLevel.Beginner;
+        public CourseLevel? Level { get; set; } = Model.Models.Learning.Enums.CourseLevel.Beginner;
 
         [Display(Name = "课程状态 草稿:0 已发布:1 已归档:2 已暂停:3")]
         public Model.Models.Learning.Enums.CourseStatus Status { get; set; } = Model.Models.Learning.Enums.CourseStatus.Draft;

@@ -201,7 +201,7 @@
     // 编辑时先加载课程详情，确保 categoryId 被正确赋值
     if (currentId.value) {
       await proxy.$api.request({
-        url: `/admin/learning/course/${currentId.value}`,
+        url: `/learning/course/${currentId.value}`,
         loading: true,
         success(res) {
           const m = res.data || {}
@@ -215,7 +215,7 @@
 
     // 再加载分类树，此时 categoryId 已准备好，组件可正确回显
     await proxy.$api.request({
-      url: `/admin/learning/category?includeNone=false`,
+      url: `/learning/category?includeNone=false`,
       success(res) {
         datas.categoryTree = res.data || []
       }
@@ -235,7 +235,7 @@
     const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
     const targetId = currentId.value || datas.model.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/admin/learning/course/${targetId}` : `/admin/learning/course`
+    const url = isEdit ? `/learning/course/${targetId}` : `/learning/course`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

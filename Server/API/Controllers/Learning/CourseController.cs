@@ -17,7 +17,7 @@ namespace API.Controllers.Learning
     /// <summary>
     /// 课程管理
     /// </summary>
-    [Route("admin/learning/course")]
+    [Route("learning/course")]
     [ApiController]
     [Authorize(Roles = "SuperAdmin,Admin")]
     [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于 'learning' 分组

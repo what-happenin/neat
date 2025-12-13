@@ -130,7 +130,7 @@
   // 加载父类列表（包含虚拟的"无父级"节点）
   const loadParentList = async () => {
     await proxy.$api.request({
-      url: `/admin/learning/category?includeNone=false`,
+      url: `/learning/category?includeNone=false`,
       success(res) {
         datas.parentList = res.data
       }
@@ -145,7 +145,7 @@
     // 修改时赋值
     if (currentId.value) {
       await proxy.$api.request({
-        url: `/admin/learning/category/${currentId.value}`,
+        url: `/learning/category/${currentId.value}`,
         loading: true,
         success(res) {
           datas.model = res.data
@@ -178,7 +178,7 @@
       const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
       const targetId = currentId.value || payload.id || 0
       const method = isEdit ? 'put' : 'post'
-      const url = isEdit ? `/admin/learning/category/${targetId}` : `/admin/learning/category`
+      const url = isEdit ? `/learning/category/${targetId}` : `/learning/category`
       const successMsg = isEdit ? '修改成功' : '新增成功'
 
       proxy.$api.request({

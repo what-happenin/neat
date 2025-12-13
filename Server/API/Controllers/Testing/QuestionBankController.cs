@@ -16,7 +16,7 @@ namespace API.Controllers.Testing
     /// <summary>
     /// 题库管理
     /// </summary>
-    [Route("admin/testing/question-bank")]
+    [Route("testing/question-bank")]
     [ApiController]
     [Authorize(Roles = "SuperAdmin,Admin")]
     [ApiExplorerSettings(GroupName = "testing")]

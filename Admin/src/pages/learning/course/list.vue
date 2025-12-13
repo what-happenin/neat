@@ -150,7 +150,7 @@ const datas = reactive({
 
 // 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  const baseUrl = `/admin/learning/course`
+  const baseUrl = `/learning/course`
   const query = {
     keyword: datas.keyword,
     status: datas.searchStatus,
@@ -174,7 +174,7 @@ const initData = async () => {
 const updateField = (id, path, val) => {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/learning/course/${id}`,
+    url: `/learning/course/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success () { /* 提交成功后列表已本地更新，无需刷新 */ }
@@ -193,7 +193,7 @@ const deleteByIds = async (ids) => {
     return
   }
   await confirmDelete({
-    url: `/admin/learning/course?ids=${ids.join(',')}`,
+    url: `/learning/course?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {

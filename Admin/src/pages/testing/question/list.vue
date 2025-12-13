@@ -6,7 +6,7 @@
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">
-            <el-input class="w-240" placeholder="标题/内容/标签" v-model="datas.keyword" @clear="initData"
+            <el-input class="w-240" placeholder="题目内容/标签" v-model="datas.keyword" @clear="initData"
               @keyup.enter.native="initData" clearable />
 
             <!-- 所属课程筛选（轻量 options） -->
@@ -59,13 +59,14 @@
           @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="45"></el-table-column>
           <el-table-column label="序号" type="index" width="90" :index="indexMethod" />
-          <el-table-column label="题目标题/内容" min-width="260">
+          <el-table-column label="题目内容" min-width="260">
             <template #default="scope">
               <div class="name-cell">
                 <span class="name-ellipsis">{{ toPlain(scope.row.content) }}</span>
               </div>
             </template>
           </el-table-column>
+          <el-table-column prop="answer" label="正确答案" width="120" show-overflow-tooltip/>
           <!-- 修改：类型列使用标签 -->
             <el-table-column label="类型" width="110" align="center">
                 <template #default="scope">
@@ -94,13 +95,14 @@
                 @change="updateField(scope.row.id, '/isVisible', scope.row.isVisible)" />
             </template>
           </el-table-column>
-          <el-table-column label="排序" width="120">
+          <el-table-column label="排序" width="120" align="center">
             <template #default="scope">
               <el-input-number size="small" v-model="scope.row.sortOrder"
                 @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
                 :min="-99999999" :max="99999999" />
             </template>
           </el-table-column>
+          <el-table-column prop="score" label="分值" width="80" align="center"/>
           <el-table-column prop="createdTime" label="创建时间" width="160" />
           <el-table-column fixed="right" label="操作" width="120">
             <template #default="scope">
@@ -178,7 +180,7 @@ const datas = reactive({
 // 加载课程选项（轻量 options）
 const loadCourseOptions = async () => {
   await proxy.$api.request({
-    url: `/admin/learning/course/options?limit=100`,
+    url: `/learning/course/options?limit=100`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -188,7 +190,7 @@ const loadCourseOptions = async () => {
 
 // 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  const baseUrl = `/admin/testing/question`
+  const baseUrl = `/testing/question`
   const query = {
     keyword: datas.keyword,
     courseId: datas.searchCourseId,
@@ -215,7 +217,7 @@ const initData = async () => {
 const updateField = (id, path, val) => {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/testing/question/${id}`,
+    url: `/testing/question/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success () { /* 本地已更新，无需刷新 */ }
@@ -232,7 +234,7 @@ const deleteByIds = async (ids) => {
     return
   }
   await confirmDelete({
-    url: `/admin/testing/question?ids=${ids.join(',')}`,
+    url: `/testing/question?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {
@@ -255,29 +257,6 @@ const handleCurrentChange = (val) => onCurrentChange(val, initData)
 const openAdd = () => { datas.editId = 0; datas.dialogVisible = true }
 const openEdit = (id) => { datas.editId = id; datas.dialogVisible = true }
 const handleSaved = () => initData()
-
-// // 文本映射
-// const typeText = (v) => {
-//   switch (v) {
-//     case 1: return '单选题'
-//     case 2: return '多选题'
-//     case 3: return '判断题'
-//     case 4: return '填空题'
-//     case 5: return '计算题'
-//     case 6: return '问答题'
-//     case 7: return 'B型题'
-//     case 8: return '实操题'
-//     default: return '-'
-//   }
-// }
-// const difficultyText = (v) => {
-//   switch (v) {
-//     case 1: return '简单'
-//     case 2: return '中等'
-//     case 3: return '困难'
-//     default: return '-'
-//   }
-// }
 
 ;(async () => {
   await loadCourseOptions()

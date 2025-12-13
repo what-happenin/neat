@@ -63,13 +63,7 @@ namespace Model.Models.Learning
         [Display(Name = "排序号")]
         
         public int SortOrder { get; set; } = 0;
-
-        // 导航属性
-        /// <summary>
-        /// 所属课程
-        /// </summary>
-        [ForeignKey("CourseId")]
-        public virtual Course Course { get; set; } = null!;
+        
     }
 
 }

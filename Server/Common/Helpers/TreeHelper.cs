@@ -111,6 +111,69 @@ namespace Common.Helpers
 
             return includeIds;
         }
+
+        /// <summary>
+        /// 根据节点 ID 快速获取其所有祖先节点（不含自身）
+        /// 用途：生成面包屑导航、显示完整的层级路径等
+        /// </summary>
+        /// <typeparam name="T">节点类型</typeparam>
+        /// <param name="items">全量集合</param>
+        /// <param name="nodeId">目标节点 ID</param>
+        /// <param name="idSelector">主键选择器</param>
+        /// <param name="parentIdSelector">父键选择器</param>
+        /// <returns>从根到该节点的祖先节点列表（不含自身，从根到直接父节点）</returns>
+        public static List<T> GetAncestors<T>(
+            IEnumerable<T> items,
+            long nodeId,
+            Func<T, long> idSelector,
+            Func<T, long?> parentIdSelector)
+        {
+            var dict = items.ToDictionary(idSelector, x => x);
+            var ancestors = new List<T>();
+
+            if (!dict.TryGetValue(nodeId, out var current)) return ancestors;
+
+            while (true)
+            {
+                var pid = parentIdSelector(current);
+                if (!pid.HasValue) break;
+                if (!dict.TryGetValue(pid.Value, out var parent)) break;
+
+                ancestors.Insert(0, parent);
+                current = parent;
+            }
+
+            return ancestors;
+        }
+
+        /// <summary>
+        /// 将树形结构"拍平"为一个带层级深度的列表
+        /// 用途：某些特殊视图中需要展示树形数据但不需要嵌套结构
+        /// </summary>
+        /// <typeparam name="T">节点类型</typeparam>
+        /// <param name="tree">树形结构的根节点集合</param>
+        /// <param name="childrenSelector">获取子集合的委托</param>
+        /// <param name="depth">当前深度（初始调用时传 0）</param>
+        /// <returns>带深度信息的扁平列表</returns>
+        public static List<(T Node, int Depth)> Flatten<T>(
+            IEnumerable<T> tree,
+            Func<T, List<T>> childrenSelector,
+            int depth = 0)
+        {
+            var result = new List<(T, int)>();
+
+            foreach (var node in tree)
+            {
+                result.Add((node, depth));
+                var children = childrenSelector(node);
+                if (children != null && children.Count > 0)
+                {
+                    result.AddRange(Flatten(children, childrenSelector, depth + 1));
+                }
+            }
+
+            return result;
+        }
     }
 }
 

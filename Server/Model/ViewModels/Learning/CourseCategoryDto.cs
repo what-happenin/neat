@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Model.ViewModels;
 
 namespace Model.ViewModels.Learning
 {
@@ -112,5 +113,32 @@ namespace Model.ViewModels.Learning
         /// 子分类列表
         /// </summary>
         public List<CourseCategoryClientDto> Children { get; set; } = new List<CourseCategoryClientDto>();
+    }
+
+    /// <summary>
+    /// 课程分类查询参数
+    /// </summary>
+    public class CourseCategoryParameter : BaseParameter
+    {
+        /// <summary>
+        /// 父级ID
+        /// </summary>
+        public long? ParentId { get; set; }
+
+        /// <summary>
+        /// 启用状态
+        /// </summary>
+        public bool? Enable { get; set; }
+        
+
+        /// <summary>
+        /// 是否包含虚拟节点（"请选择"）
+        /// </summary>
+        public bool IncludeNone { get; set; } = false;
+
+        /// <summary>
+        /// 返回条数上限（用于下拉选择器）
+        /// </summary>
+        public int Limit { get; set; } = 100;
     }
 }

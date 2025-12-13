@@ -86,35 +86,7 @@ namespace Model.Models.Learning
         /// 难度级别
         /// </summary>
         [Display(Name = "难度级别")]
-        public DifficultyLevel DifficultyLevel { get; set; } = DifficultyLevel.Medium;
-
-        // --- 导航属性 ---
-
-        /// <summary>
-        /// 所属课程
-        /// </summary>
-        [ForeignKey(nameof(CourseId))]
-        public virtual Course Course { get; set; } = new Course();
-
-        /// <summary>
-        /// 父章节
-        /// </summary>
-        [ForeignKey(nameof(ParentId))]
-        public virtual Chapter? Parent { get; set; }
-
-        /// <summary>
-        /// 子章节集合
-        /// </summary>
-        public virtual ICollection<Chapter> Children { get; set; } = new List<Chapter>();
-
-        /// <summary>
-        /// 章节内容集合
-        /// </summary>
-        public virtual ICollection<Content> Contents { get; set; } = new List<Content>();
-
-        /// <summary>
-        /// 章节知识库集合（一个章节可以有多个知识库）
-        /// </summary>
-        public virtual ICollection<Knowledge> Knowledges { get; set; } = new List<Knowledge>();
+        public DifficultyLevel? DifficultyLevel { get; set; }
+        
     }
 }
