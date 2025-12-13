@@ -8,6 +8,9 @@
                     <div class="filters-row">
                         <el-input class="w-240" placeholder="资源名称/内容" v-model="datas.keyword" @clear="initData"
                             @keyup.enter.native="initData" clearable />
+                        <el-select class="w-200" v-model="datas.searchCourseId" placeholder="所属课程" clearable filterable @change="initData">
+                            <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
+                        </el-select>
                         <el-select class="w-160" v-model="datas.searchResourceType" placeholder="资源类型" clearable
                             @change="initData">
                             <el-option v-for="opt in resourceTypeOptions" :key="opt.value" :label="opt.label"
@@ -33,10 +36,15 @@
                     class="table-list" @selection-change="handleSelectionChange" @sort-change="onSortChange">
                     <el-table-column type="selection" width="45"></el-table-column>
                     <el-table-column label="序号" type="index" width="100" :index="indexMethod" />
-
                     <el-table-column label="资源名称" prop="name" min-width="220"
-                        :show-overflow-tooltip="true"></el-table-column>
-
+                        :show-overflow-tooltip="true">
+                    </el-table-column>
+                    <el-table-column label="所属课程" prop="courseNames" width="140" :show-overflow-tooltip="true">
+                        <template #default="scope">
+                            <el-tag v-if="scope.row.courseNames" type="primary" size="small" effect="light">{{ scope.row.courseNames }}</el-tag>
+                            <span v-else>-</span>
+                        </template>
+                    </el-table-column>
                     <el-table-column label="资源类型" prop="resourceType" width="120">
                         <template #default="scope">
                             <el-tag :type="getResourceTypeMeta(scope.row.resourceType).tag">
@@ -91,7 +99,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance } from 'vue'
+import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 // 全局注册的 DtLocation 直接使用，无需本地导入
 import EditPage from './edit.vue'
@@ -114,6 +122,17 @@ const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePa
 // 通用列表请求工具
 const { fetchPagedList } = useListHelpers(proxy.$api)
 
+// 课程选项加载（供筛选使用，单选）
+const loadCourseOptions = async () => {
+    await proxy.$api.request({
+        url: `/learning/course/options?limit=200`,
+        success(res) {
+            const items = (res.data?.items) || []
+            datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
+        }
+    })
+}
+
 // 计算序号：与分页联动
 const indexMethod = (index) => {
     return (p.pageIndex - 1) * p.pageSize + index + 1
@@ -129,6 +148,8 @@ const datas = reactive({
     dialogVisible: false,
     editId: 0,
     // 筛选项
+    courseOptions: [],
+    searchCourseId: null, // 单选课程筛选
     searchResourceType: null, // 1=文档 2=视频 3=图片 4=音频 5=压缩包 6=代码 7=其他
     searchActive: null, // true=启用 false=禁用
     // 排序
@@ -140,6 +161,7 @@ const initData = async () => {
     const baseUrl = `/learning/resource`
     const query = {
         keyword: datas.keyword,
+        courseId: datas.searchCourseId,
         resourceType: datas.searchResourceType,
         isActive: datas.searchActive,
         orderBy: datas.orderBy,
@@ -233,44 +255,10 @@ const handleSaved = () => {
 }
 
 // 执行初始化
+loadCourseOptions()
 initData()
 </script>
 
 <style scoped>
-.lc-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-}
 
-.filters-row {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.actions-row {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.w-240 {
-    width: 240px;
-}
-
-.w-160 {
-    width: 160px;
-}
-
-.table-card {
-    margin-bottom: 16px;
-}
-
-.table-list {
-    width: 100%;
-}
 </style>

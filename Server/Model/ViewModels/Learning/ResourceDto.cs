@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 using Model.Models.Learning.Enums;
 
 namespace Model.ViewModels.Learning
@@ -27,6 +28,12 @@ namespace Model.ViewModels.Learning
         /// </summary>
         [Display(Name = "修改时间")]
         public DateTime? ModifiedTime { get; set; }
+
+        /// <summary>
+        /// 所属课程（展示用，逗号样式分隔，如：课程A、课程B）
+        /// </summary>
+        [Display(Name = "所属课程")]
+        public string? CourseNames { get; set; }
     }
 
     /// <summary>
@@ -95,6 +102,11 @@ namespace Model.ViewModels.Learning
         /// </summary>
         [Display(Name = "是否启用")]
         public bool IsActive { get; set; } = true;
+
+        /// <summary>
+        /// 关联课程ID集合（可空，支持多选）
+        /// </summary>
+        public List<long>? CourseIds { get; set; }
     }
 
     /// <summary>
@@ -111,6 +123,11 @@ namespace Model.ViewModels.Learning
         /// 资源类型（可空）
         /// </summary>
         public ResourceType? ResourceType { get; set; }
+
+        /// <summary>
+        /// 指定所属课程（单选筛选，null=全部）
+        /// </summary>
+        public long? CourseId { get; set; }
 
         /// <summary>
         /// 启用状态筛选（true=启用，false=禁用，null=全部）

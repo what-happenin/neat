@@ -70,6 +70,11 @@ namespace Model.Models.Learning
         /// </summary>
         [Display(Name = "是否启用")]
         public bool IsActive { get; set; } = true;
+
+        /// <summary>
+        /// 课程关联集合（仅用于导航，数据库可不创建外键约束）
+        /// </summary>
+        public ICollection<CourseResourceMap> CourseRelations { get; set; } = new List<CourseResourceMap>();
     }
 
 }

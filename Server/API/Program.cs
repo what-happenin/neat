@@ -20,6 +20,8 @@ using API.Handler;
 using Microsoft.AspNetCore.Authorization;
 using NLog;
 using Microsoft.OpenApi;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,6 +104,9 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
 
 //注入资源授权处理Handler，实现IAuthorizationRequirement接口的类
 builder.Services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
+// 禁止迁移创建外键：以工程法覆盖默认 SqlServer Migrations SQL 生成器
+builder.Services.Replace(ServiceDescriptor.Singleton<IMigrationsSqlGenerator, DBFactory.Database.MigrationsSqlGenerator>());
+
 //注入Swagger服务
 builder.Services.AddSwaggerGen(options =>
 {

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Model.Abstractions.Entities;
 using System.ComponentModel.DataAnnotations;
+using Model.Models;
 
 namespace Model.Models.Learning
 {
@@ -20,5 +21,8 @@ namespace Model.Models.Learning
         [Display(Name = "资源ID")]
         public long ResourceId { get; set; }
 
+        // 导航属性（数据库可不创建外键约束，EF 仍可用于 Include 联结）
+        public Course? Course { get; set; }
+        public Resource? Resource { get; set; }
     }
 }

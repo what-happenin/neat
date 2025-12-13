@@ -33,6 +33,16 @@ namespace IServices.Learning
         Task<bool> UpdateAsync(long id, ResourceReqDto reqDto);
 
         /// <summary>
+        /// 新增资源（支持同时维护课程关联）
+        /// </summary>
+        Task<Resource> AddAsync(ResourceReqDto reqDto);
+
+        /// <summary>
+        /// 获取资源已关联的课程ID集合
+        /// </summary>
+        Task<List<long>> GetCourseIdsAsync(long resourceId);
+
+        /// <summary>
         /// 根据条件删除资源（软删）
         /// </summary>
         /// <param name="funcWhere">删除条件</param>

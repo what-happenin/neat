@@ -7,11 +7,18 @@
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
 
-                            <!-- 资源名称 -->
+                            <!-- 关联课程 + 资源名称（同一行，课程在前，多选非必填） -->
                             <el-row :gutter="20">
-                                <el-col :span="24">
+                                <el-col :span="12">
+                                    <el-form-item prop="courseIds" label="关联课程">
+                                        <el-select v-model="datas.model.courseIds" multiple collapse-tags clearable filterable placeholder="可多选，非必填">
+                                            <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="12">
                                     <el-form-item prop="name" label="资源名称">
-                                        <el-input v-model="datas.model.name" placeholder="必填，200字符内"></el-input>
+                                        <el-input v-model="datas.model.name" placeholder="必填，200字符内" />
                                     </el-form-item>
                                 </el-col>
                             </el-row>
@@ -126,6 +133,7 @@ const createDefaultModel = (id = 0) => ({
     pageView: 0,
     isActive: true,
     sortOrder: 100,
+    courseIds: [],
 })
 
 const datas = reactive({
@@ -136,6 +144,7 @@ const datas = reactive({
         // 附件大小上限（KB），如：102400=100MB
         attachSize: 2024000
     },
+    courseOptions: [],
     model: createDefaultModel(props.id),
     rules: {
         name: [
@@ -153,6 +162,17 @@ const datas = reactive({
 
 // 计算当前 Id
 const currentId = computed(() => props.id || 0)
+
+// 课程选项（多选）
+const loadCourseOptions = async () => {
+    await proxy.$api.request({
+        url: `/learning/course/options?limit=200`,
+        success(res) {
+            const items = (res.data?.items) || []
+            datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
+        }
+    })
+}
 
 // 初始化
 const initData = async () => {
@@ -173,6 +193,7 @@ const initData = async () => {
                     pageView: Number(m.pageView || 0),
                     isActive: typeof m.isActive === 'boolean' ? m.isActive : true,
                     sortOrder: Number(m.sortOrder ?? 100),
+                    courseIds: Array.isArray(m.courseIds) ? m.courseIds : [],
                 }
             }
         })
@@ -223,6 +244,7 @@ watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
 })
 
 onMounted(async () => {
+    await loadCourseOptions()
     if (!props.asDialog) {
         await initData()
     }

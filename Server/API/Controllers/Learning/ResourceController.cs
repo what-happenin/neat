@@ -78,6 +78,8 @@ namespace API.Controllers.Learning
             var resource = await _resourceService.QueryAsync<Resource>(r => r.Id == id)
                 ?? throw new ResponseException($"资源[{id}]不存在或已删除");
             var result = _mapper.Map<ResourceDto>(resource);
+            // 补充已关联课程ID
+            result.CourseIds = await _resourceService.GetCourseIdsAsync(id);
             return Ok(result);
         }
 
@@ -92,9 +94,10 @@ namespace API.Controllers.Learning
                 return ValidationProblem(ModelState);
             }
 
-            var entity = _mapper.Map<Resource>(reqDto);
-            var newEntity = await _resourceService.AddAsync(entity);
+            var newEntity = await _resourceService.AddAsync(reqDto);
             var result = _mapper.Map<ResourceDto>(newEntity);
+            // 返回新建的 CourseIds（服务已维护映射，这里同步返回）
+            result.CourseIds = await _resourceService.GetCourseIdsAsync(result.Id);
             return Ok(result);
         }
 
@@ -130,8 +133,8 @@ namespace API.Controllers.Learning
                 return ValidationProblem(ModelState);
             }
 
-            _mapper.Map(dtoToPatch, resource);
-            await _resourceService.UpdateAsync(resource);
+            // 交由服务层统一处理（包含课程关联同步）
+            await _resourceService.UpdateAsync(id, dtoToPatch);
             return NoContent();
         }
 

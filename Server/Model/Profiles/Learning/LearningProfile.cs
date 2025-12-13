@@ -30,8 +30,15 @@ namespace Model.Profiles.Learning
             // 课程，双向映射（PATCH操作需要）
             CreateMap<Model.Models.Course, CourseReqDto>();
 
-            // 课程资源，将源数据（实体）映射到DTO
-            CreateMap<Resource, ResourceDto>();
+            // 课程资源，将源数据（实体）映射到DTO  使用auto里面匹配塑形，简化服务层代码
+            CreateMap<Resource, ResourceDto>()
+                .ForMember(d => d.CourseNames, opt => opt.MapFrom(src =>
+                    string.Join("、",
+                        (src.CourseRelations ?? new List<CourseResourceMap>())
+                            .Select(x => x.Course == null ? "": x.Course.Name)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))!
+                    )
+                ));
             // 课程资源，将DTO映射到源数据（实体）
             CreateMap<ResourceReqDto, Resource>();
             // 课程资源，双向映射（PATCH操作需要）
