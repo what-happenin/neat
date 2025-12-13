@@ -88,8 +88,12 @@ namespace DBFactory.Database
         public DbSet<Links>? app_links { get; private set; }
 
         // 教学模块
-        public DbSet<Course>? Course { get; private set; }
-        public DbSet<CourseCategory>? CourseCategory { get; private set; }
+        public DbSet<Course>? Courses { get; private set; }
+        public DbSet<CourseCategory>? CourseCategories { get; private set; }
+        public DbSet<Chapter>? Chapters { get; private set; }
+        public DbSet<Content>? Contents { get; private set; }
+        public DbSet<Resource>? Resources { get; private set; }
+        public DbSet<CourseResourceMap>? CourseResourceMaps { get; private set; }
 
         // 测评模块（驼峰命名）
         public DbSet<QuestionBank>? QuestionBanks { get; private set; }

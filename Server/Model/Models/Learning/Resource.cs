@@ -13,18 +13,19 @@ namespace Model.Models.Learning
     public class Resource : FullAuditableEntity
     {
         /// <summary>
-        /// 任务ID
-        /// </summary>
-        [Display(Name = "任务ID")]
-        public long CourseId { get; set; }
-
-        /// <summary>
         /// 资源名称
         /// </summary>
         [Display(Name = "资源名称")]
         [Required]
         [StringLength(200)]
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 资源内容
+        /// </summary>
+        [Display(Name = "资源内容")]
+        [Column(TypeName = "nvarchar(max)")]
+        public string? Content { get; set; }
 
         /// <summary>
         /// 资源类型

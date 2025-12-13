@@ -69,7 +69,7 @@ namespace Model.Models.Learning.Enums
     {
         [Display(Name = "视频")]
         Video = 1,
-        [Display(Name = "文档")]
+        [Display(Name = "文档（也就是知识库类型，富文本里面可以放图文和适配链接）")]
         Document = 2,
         [Display(Name = "音频")]
         Audio = 3,
@@ -81,12 +81,7 @@ namespace Model.Models.Learning.Enums
         Assignment = 6,
         [Display(Name = "讨论")]
         Discussion = 7,
-        [Display(Name = "直播")]
-        Live = 8,
-        [Display(Name = "外部链接")]
-        ExternalLink = 9,
-        [Display(Name = "互动练习")]
-        Interactive = 10,
+        
         [Display(Name = "实训任务")]
         Task = 11
   
@@ -99,13 +94,13 @@ namespace Model.Models.Learning.Enums
     {
 
         [Display(Name = "练习")]
-        Exercise = 2,
+        Exercise = 1,
         
         [Display(Name = "操作")]
-        Operation = 4,
+        Operation = 2,
 
-        [Display(Name = "考试+操作")]
-        ExerciseAndOperation = 5
+        [Display(Name = "练习+操作")]
+        ExerciseAndOperation = 3
     }
     
 

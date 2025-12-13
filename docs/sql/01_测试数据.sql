@@ -308,3 +308,1133 @@ VALUES
  N'机械制图', N'MECH-DRAW', N'机械制图规范与CAD', 2008, 2, N'/2008/2025/', N'icon-drawing', N'/upload/course-category/mech-draw.jpg', 1, 340, NULL);
 
 SET IDENTITY_INSERT [dbo].[CourseCategory] OFF;
+
+-- 添加章节测试数据
+SET IDENTITY_INSERT [dbo].[Chapters] ON;
+
+INSERT INTO [dbo].[Chapters] (
+    [Id],[CourseId],[IsDirectory],[IsRequired],[IsActive],[EstimatedMinutes],[DifficultyLevel],
+    [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[IsDeleted],[DeletedTime],
+    [Name],[Code],[Description],[ParentId],[Level],[Path],[Icon],[Cover],[Enable],[SortOrder],[ExtendedProperties]
+)
+VALUES
+-- 根章节（Level=1）
+(50001,1001,1,1,1,0,NULL,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'第1章 绪论',N'CH-1001-01',N'课程简介与学习指南',NULL,1,N',50001,',NULL,NULL,1,10,NULL),
+(50002,1001,1,1,1,0,NULL,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'第2章 计算机组成基础',N'CH-1001-02',N'硬件组成与基本原理',NULL,1,N',50002,',NULL,NULL,1,20,NULL),
+(50003,1001,1,1,1,0,NULL,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'第3章 操作系统入门',N'CH-1001-03',N'操作系统基本概念与功能',NULL,1,N',50003,',NULL,NULL,1,30,NULL),
+(50004,1001,1,1,1,0,NULL,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'第4章 计算机网络基础',N'CH-1001-04',N'网络分层模型与基础协议',NULL,1,N',50004,',NULL,NULL,1,40,NULL),
+(50005,1001,1,1,1,0,NULL,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'第5章 办公应用基础',N'CH-1001-05',N'常用办公软件与文档协作',NULL,1,N',50005,',NULL,NULL,1,50,NULL),
+
+-- 第1章子章节（Level=2）
+(50101,1001,0,1,1,45,1,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'1.1 课程导学',N'CH-1001-01-01',N'课程结构与学习方法',50001,2,N',50001,50101,',NULL,NULL,1,11,NULL),
+(50102,1001,0,1,1,50,1,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'1.2 学习环境准备',N'CH-1001-01-02',N'开发与学习环境搭建',50001,2,N',50001,50102,',NULL,NULL,1,12,NULL),
+(50103,1001,0,1,1,35,1,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'1.3 基本术语',N'CH-1001-01-03',N'计算机基础术语梳理',50001,2,N',50001,50103,',NULL,NULL,1,13,NULL),
+
+-- 第2章子章节（Level=2）
+(50201,1001,0,1,1,60,2,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'2.1 计算机硬件组成',N'CH-1001-02-01',N'CPU、内存、存储与外设概览',50002,2,N',50002,50201,',NULL,NULL,1,21,NULL),
+(50202,1001,0,1,1,55,2,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'2.2 指令与数据',N'CH-1001-02-02',N'指令系统与数据表达',50002,2,N',50002,50202,',NULL,NULL,1,22,NULL),
+(50203,1001,0,1,1,50,2,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'2.3 存储层次结构',N'CH-1001-02-03',N'缓存、主存与外存',50002,2,N',50002,50203,',NULL,NULL,1,23,NULL),
+
+-- 第3章子章节（Level=2）
+(50301,1001,0,1,1,45,2,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'3.1 进程与线程',N'CH-1001-03-01',N'并发基本概念',50003,2,N',50003,50301,',NULL,NULL,1,31,NULL),
+(50302,1001,0,1,1,50,2,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'3.2 内存管理',N'CH-1001-03-02',N'分段、分页与虚拟内存',50003,2,N',50003,50302,',NULL,NULL,1,32,NULL),
+(50303,1001,0,1,1,40,2,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'3.3 文件与I/O',N'CH-1001-03-03',N'文件系统与设备管理',50003,2,N',50003,50303,',NULL,NULL,1,33,NULL),
+
+-- 第4章子章节（Level=2）
+(50401,1001,0,1,1,55,3,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'4.1 网络分层模型',N'CH-1001-04-01',N'OSI与TCP/IP模型',50004,2,N',50004,50401,',NULL,NULL,1,41,NULL),
+(50402,1001,0,1,1,50,3,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'4.2 常见网络协议',N'CH-1001-04-02',N'IP、TCP、UDP、HTTP 概览',50004,2,N',50004,50402,',NULL,NULL,1,42,NULL),
+(50403,1001,0,1,1,45,3,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'4.3 局域网与互联网',N'CH-1001-04-03',N'交换、路由与基本组网',50004,2,N',50004,50403,',NULL,NULL,1,43,NULL),
+
+-- 第5章子章节（Level=2）
+(50501,1001,0,1,1,40,1,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'5.1 文档编辑',N'CH-1001-05-01',N'文字处理与排版技巧',50005,2,N',50005,50501,',NULL,NULL,1,51,NULL),
+(50502,1001,0,1,1,40,1,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'5.2 表格与数据',N'CH-1001-05-02',N'数据录入、函数与图表',50005,2,N',50005,50502,',NULL,NULL,1,52,NULL),
+(50503,1001,0,1,1,35,1,SYSUTCDATETIME(),N'seed',NULL,NULL,0,NULL,
+ N'5.3 演示与协作',N'CH-1001-05-03',N'幻灯片与在线协同',50005,2,N',50005,50503,',NULL,NULL,1,53,NULL);
+
+SET IDENTITY_INSERT [dbo].[Chapters] OFF;
+
+-- 章节内容测试数据
+
+USE [cms8db];
+GO
+
+TRUNCATE TABLE [Contents]
+
+SET IDENTITY_INSERT [dbo].[Contents] ON;
+
+-- 50101
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60001, 50101, 2, N'1.1 导学·文档', N'课程导学文档说明', N'导学文档内容示例……', NULL, NULL, NULL, 1, 0, 1, 30, 1, NULL, NULL, NULL, NULL,
+ NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60002, 50101, 11, N'1.1 导学·实训任务', N'完成导学相关操作练习', NULL, NULL, NULL, N'https://example.com/task/CH-1001-01-01', 2, 0, 1,
+ 45 , 2, N'{"type":"submit","rules":["complete_all_steps"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50102
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60003, 50102, 2, N'1.2 环境准备·文档', N'学习环境搭建指南', N'环境搭建步骤与截图……', NULL, NULL, NULL, 1, 0, 1, 35, 1, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60004, 50102, 11, N'1.2 环境准备·实训任务', N'按步骤完成环境搭建与验证', NULL, NULL, NULL, N'https://example.com/task/CH-1001-01-02', 2,
+ 0  , 1, 50, 2, N'{"type":"checklist","rules":["install_ok","run_demo"]}', 100.00, 60.00, NULL, NULL, 
+ SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+-- 50103
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60005, 50103, 2, N'1.3 基本术语·文档', N'基础术语清单', N'CPU/内存/存储等术语解释……', NULL, NULL, NULL, 1, 0, 1, 25, 1, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60006, 50103, 11, N'1.3 基本术语·实训任务', N'术语配对与概念辨析练习', NULL, NULL, NULL, N'https://example.com/task/CH-1001-01-03', 2, 0,
+ 1  , 40, 2, N'{"type":"quiz","rules":["score>=60"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(), N'seed',
+ NULL, NULL);
+
+-- 50201
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60007, 50201, 2, N'2.1 硬件组成·文档', N'硬件结构综述', N'CPU、内存、外设结构与协作……', NULL, NULL, NULL, 1, 0, 1, 40, 2, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60008, 50201, 11, N'2.1 硬件组成·实训任务', N'组装与识别硬件部件', NULL, NULL, NULL, N'https://example.com/task/CH-1001-02-01', 2, 0,
+ 1  , 60, 2, N'{"type":"practice","rules":["identify_components"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50202
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60009, 50202, 2, N'2.2 指令与数据·文档', N'指令与数据表达', N'机器指令概念与数据编码……', NULL, NULL, NULL, 1, 0, 1, 35, 2, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60010, 50202, 11, N'2.2 指令与数据·实训任务', N'指令解码与数据转换', NULL, NULL, NULL, N'https://example.com/task/CH-1001-02-02', 2, 0,
+ 1  , 55, 2, N'{"type":"coding","rules":["convert_binary_hex"]}', 100.00, 60.00, NULL,  NULL, SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50203
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60011, 50203, 2, N'2.3 存储层次·文档', N'缓存/主存/外存层次', N'多级存储体系与命中率……', NULL, NULL, NULL, 1, 0, 1, 30, 2, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60012, 50203, 11, N'2.3 存储层次·实训任务', N'缓存命中率实验', NULL, NULL, NULL, N'https://example.com/task/CH-1001-02-03', 2, 0, 1,
+ 50 , 2, N'{"type":"experiment","rules":["report_required"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50301
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60013, 50301, 2, N'3.1 进程线程·文档', N'并发基础', N'进程/线程/调度概念……', NULL, NULL, NULL, 1, 0, 1, 35, 2, NULL, NULL, NULL, NULL,
+ NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60014, 50301, 11, N'3.1 进程线程·实训任务', N'线程创建与同步演练', NULL, NULL, NULL, N'https://example.com/task/CH-1001-03-01', 2, 0,
+ 1  , 55, 2, N'{"type":"programming","rules":["no_deadlock"]}', 100.00, 60.00, NULL, NULL, SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50302
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60015, 50302, 2, N'3.2 内存管理·文档', N'段/页/虚拟内存', N'内存管理策略与地址转换……', NULL, NULL, NULL, 1, 0, 1, 40, 2, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60016, 50302, 11, N'3.2 内存管理·实训任务', N'页表模拟与地址换算', NULL, NULL, NULL, N'https://example.com/task/CH-1001-03-02', 2, 0,
+ 1  , 60, 2, N'{"type":"simulation","rules":["page_table_ok"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50303
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60017, 50303, 2, N'3.3 文件与I/O·文档', N'文件系统基础', N'I/O 模型与文件组织……', NULL, NULL, NULL, 1, 0, 1, 30, 2, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60018, 50303, 11, N'3.3 文件与I/O·实训任务', N'文件操作与缓冲实验', NULL, NULL, NULL, N'https://example.com/task/CH-1001-03-03', 2, 0,
+ 1  , 50, 2, N'{"type":"lab","rules":["submit_code_and_report"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50401
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60019, 50401, 2, N'4.1 分层模型·文档', N'OSI 与 TCP/IP 模型', N'层次划分与职责……', NULL, NULL, NULL, 1, 0, 1, 35, 3, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60020, 50401, 11, N'4.1 分层模型·实训任务', N'抓包与协议识别', NULL, NULL, NULL, N'https://example.com/task/CH-1001-04-01', 2, 0, 1,
+ 55 , 3, N'{"type":"wireshark","rules":["identify_protocols"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50402
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60021, 50402, 2, N'4.2 网络协议·文档', N'IP/TCP/UDP/HTTP 概览', N'协议头与交互流程……', NULL, NULL, NULL, 1, 0, 1, 30, 3, NULL, NULL,
+ NULL, NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60022, 50402, 11, N'4.2 网络协议·实训任务', N'TCP 连接与HTTP 请求实验', NULL, NULL, NULL, N'https://example.com/task/CH-1001-04-02',
+ 2  , 0, 1, 50, 3, N'{"type":"network_lab","rules":["tcp_handshake","http_get"]}', 100.00, 60.00, NULL, NULL,
+ SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+-- 50403
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60023, 50403, 2, N'4.3 局域网互联网·文档', N'交换/路由/组网', N'LAN/WAN 与基础组网……', NULL, NULL, NULL, 1, 0, 1, 30, 3, NULL, NULL,
+ NULL, NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60024, 50403, 11, N'4.3 局域网互联网·实训任务', N'子网划分与路由配置', NULL, NULL, NULL, N'https://example.com/task/CH-1001-04-03', 2, 0,
+ 1  , 55, 3, N'{"type":"config","rules":["subnetting_ok","route_ok"]}', 100.00, 60.00, NULL, NULL, 
+ SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+-- 50501
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60025, 50501, 2, N'5.1 文档编辑·文档', N'文档排版技巧', N'段落样式、页眉页脚、目录……', NULL, NULL, NULL, 1, 0, 1, 25, 1, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60026, 50501, 11, N'5.1 文档编辑·实训任务', N'撰写规范技术文档', NULL, NULL, NULL, N'https://example.com/task/CH-1001-05-01', 2, 0, 1,
+ 45 , 1, N'{"type":"assignment","rules":["template_required"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50502
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60027, 50502, 2, N'5.2 表格与数据·文档', N'数据录入与图表', N'公式、透视表与可视化……', NULL, NULL, NULL, 1, 0, 1, 30, 1, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60028, 50502, 11, N'5.2 表格与数据·实训任务', N'制作销售统计报表', NULL, NULL, NULL, N'https://example.com/task/CH-1001-05-02', 2, 0,
+ 1  , 50, 1, N'{"type":"practice","rules":["xlsx_submit"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+-- 50503
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60029, 50503, 2, N'5.3 演示与协作·文档', N'演示设计与协作', N'主题/母版/动画与协作……', NULL, NULL, NULL, 1, 0, 1, 25, 1, NULL, NULL, NULL,
+ NULL, NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+INSERT INTO [dbo].[Contents]
+(
+    [Id],
+    [ChapterId],
+    [ContentType],
+    [Title],
+    [Description],
+    [ContentData],
+    [Attachment],
+    [Video],
+    [ResourceUrl],
+    [SortOrder],
+    [IsOptional],
+    [IsActive],
+    [EstimatedMinutes],
+    [DifficultyLevel],
+    [CompletionCriteria],
+    [TotalScore],
+    [PassScore],
+    [ScorePoints],
+    [ContentId],
+    
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy]
+)
+VALUES
+(60030, 50503, 11, N'5.3 演示与协作·实训任务', N'制作并讲解演示文稿', NULL, NULL, NULL, N'https://example.com/task/CH-1001-05-03', 2, 0,
+ 1  , 45, 1, N'{"type":"presentation","rules":["deliver_talk"]}', 100.00, 60.00, NULL, NULL,  SYSUTCDATETIME(),
+ N'seed', NULL, NULL);
+
+SET IDENTITY_INSERT [dbo].[Contents] OFF;
+
+/****** 
+ * Resources 表测试数据 - 15条课程资源
+ * 
+ * 说明：
+ * - ResourceType: 1=文档 2=视频 3=图片 4=音频 5=压缩包 6=代码 7=其他
+ * - FileSize: 字节数（示例值）
+ * - PageView: 浏览次数（初始值为0）
+ * - SortOrder: 排序权重
+ * - IsDeleted: 0=未删除 1=已删除
+ * - CreatedTime: 使用 SYSUTCDATETIME() 或具体时间
+ * - 所有字段值都符合表结构定义的类型与长度限制
+ ******/
+
+SET IDENTITY_INSERT [dbo].[Resources] ON;
+
+INSERT INTO [dbo].[Resources]
+(
+    [Id],
+    [Name],
+    [Content],
+    [ResourceType],
+    [Url],
+    [FilePath],
+    [FileSize],
+    [PageView],
+    [SortOrder],
+    [CreatedTime],
+    [CreatedBy],
+    [ModifiedTime],
+    [ModifiedBy],
+    [IsDeleted],
+    [DeletedTime]
+)
+VALUES
+-- 1. 计算机基础课程资源
+(1001, N'计算机基础-第1章 绪论讲义', N'计算机基础课程第1章讲义，包含课程简介、学习目标与基本概念', 1, 
+ N'/resources/cs-basic/ch01-intro.pdf', N'D:\Resources\cs-basic\ch01-intro.pdf', 2048576, 0, 100, 
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1002, N'计算机基础-硬件组成演示视频', N'计算机硬件组成部分的详细演示视频，包括CPU、内存、存储等部件的识别与功能说明', 2,
+ N'https://cdn.example.com/videos/cs-basic-hardware.mp4', N'D:\Resources\cs-basic\hardware-demo.mp4', 524288000, 0, 110,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1003, N'计算机基础-操作系统概念图解', N'操作系统基本概念的可视化图解资源，包含进程、线程、内存管理等核心概念的图表', 3,
+ N'/resources/cs-basic/os-concepts.png', N'D:\Resources\cs-basic\os-concepts.png', 3145728, 0, 120,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1004, N'计算机基础-网络协议讲座音频', N'网络协议基础讲座的音频录制，详细讲解TCP/IP模型与常见协议', 4,
+ N'https://cdn.example.com/audio/network-protocols.mp3', N'D:\Resources\cs-basic\network-audio.mp3', 52428800, 0, 130,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1005, N'计算机基础-实验工具包', N'包含网络抓包工具、虚拟机镜像等实验所需工具的压缩包', 5,
+ N'/resources/cs-basic/lab-tools.zip', N'D:\Resources\cs-basic\lab-tools.zip', 1073741824, 0, 140,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+-- 2. 数据结构与算法课程资源
+(1006, N'数据结构-排序算法代码示例', N'包含冒泡排序、快速排序、归并排序等多种排序算法的完整C++实现代码', 6,
+ N'/resources/dsa/sorting-algorithms.cpp', N'D:\Resources\dsa\sorting-algorithms.cpp', 65536, 0, 150,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1007, N'数据结构-二叉树遍历讲义', N'二叉树的前序、中序、后序遍历以及层序遍历的详细讲义与示例', 1,
+ N'/resources/dsa/binary-tree-traversal.pdf', N'D:\Resources\dsa\binary-tree-traversal.pdf', 1572864, 0, 160,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1008, N'数据结构-图论算法演示视频', N'Dijkstra最短路径、BFS、DFS等图论算法的动画演示视频', 2,
+ N'https://cdn.example.com/videos/graph-algorithms.mp4', N'D:\Resources\dsa\graph-demo.mp4', 786432000, 0, 170,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1009, N'数据结构-复杂度分析参考表', N'常见数据结构与算法的时间复杂度、空间复杂度对比表格', 3,
+ N'/resources/dsa/complexity-chart.png', N'D:\Resources\dsa\complexity-chart.png', 2097152, 0, 180,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+-- 3. 高等数学课程资源
+(1010, N'高等数学-微积分基础讲座', N'微积分基础概念讲座音频，包含极限、导数、积分的直观理解', 4,
+ N'https://cdn.example.com/audio/calculus-basics.mp3', N'D:\Resources\calculus\basics-audio.mp3', 104857600, 0, 190,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1011, N'高等数学-泰勒级数展开表', N'常见函数的泰勒级数展开式与收敛域参考表', 3,
+ N'/resources/calculus/taylor-series.png', N'D:\Resources\calculus\taylor-series.png', 1048576, 0, 200,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1012, N'高等数学-积分计算工具包', N'包含数值积分、符号积分等计算工具与示例代码的压缩包', 5,
+ N'/resources/calculus/integration-tools.zip', N'D:\Resources\calculus\integration-tools.zip', 536870912, 0, 210,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+-- 4. 大学物理课程资源
+(1013, N'大学物理-力学实验视频', N'经典力学实验演示视频，包含自由落体、斜面运动等经典实验', 2,
+ N'https://cdn.example.com/videos/physics-mechanics.mp4', N'D:\Resources\physics\mechanics-exp.mp4', 629145600, 0, 220,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1014, N'大学物理-电磁学公式手册', N'电磁学常用公式、定律与推导过程的详细手册', 1,
+ N'/resources/physics/em-formulas.pdf', N'D:\Resources\physics\em-formulas.pdf', 3145728, 0, 230,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL),
+
+(1015, N'大学物理-光学现象图集', N'光学现象的高质量图片集合，包含干涉、衍射、偏振等现象的实拍与示意图', 3,
+ N'/resources/physics/optics-images.zip', N'D:\Resources\physics\optics-images.zip', 314572800, 0, 240,
+ SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL);
+
+SET IDENTITY_INSERT [dbo].[Resources] OFF;

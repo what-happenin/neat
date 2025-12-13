@@ -9,7 +9,7 @@ namespace Model.Models.Learning
     /// <summary>
     /// 章节内容
     /// </summary>
-    public class Content : FullAuditableEntity
+    public class Content : AuditableEntity
     {
         /// <summary>
         /// 所属章节ID
@@ -39,11 +39,26 @@ namespace Model.Models.Learning
         public string? Description { get; set; }
 
         /// <summary>
-        /// 内容数据（JSON格式存储具体内容配置）
+        /// 内容
         /// </summary>
-        [Display(Name = "内容数据")]
+        [Display(Name = "内容")]
         [Column(TypeName = "nvarchar(max)")]
         public string? ContentData { get; set; }
+
+        /// <summary>
+        /// 附件信息（保存视频地址）
+        /// </summary>
+        [Display(Name = "附件信息")]
+        [Column(TypeName = "nvarchar(500)")]
+        public string? Attachment { get; set; }
+
+
+        /// <summary>
+        /// 视频资源路径（保存视频地址）
+        /// </summary>
+        [Display(Name = "视频资源")]
+        [Column(TypeName = "nvarchar(500)")]
+        public string? Video { get; set; }
 
         /// <summary>
         /// 外部资源URL（视频链接、文档链接等）
@@ -80,7 +95,7 @@ namespace Model.Models.Learning
         /// 难度级别
         /// </summary>
         [Display(Name = "难度级别")]
-        public DifficultyLevel DifficultyLevel { get; set; } = DifficultyLevel.Medium;
+        public DifficultyLevel? DifficultyLevel { get; set; }
 
         /// <summary>
         /// 完成条件（JSON格式存储完成规则）
@@ -111,10 +126,10 @@ namespace Model.Models.Learning
         public string? ScorePoints { get; set; }
 
         /// <summary>
-        /// 关联的知识库ID（用于管理具体知识库内容）
+        /// 关联的内容ID（用于管理具体内容）
         /// </summary>
-        [Display(Name = "知识库ID")]
-        public long? KnowledgeId { get; set; }
+        [Display(Name = "关联内容ID")]
+        public long? ContentId { get; set; }
 
         /// <summary>
         /// 任务类型（实训、练习、考试等）
