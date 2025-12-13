@@ -45,9 +45,8 @@ namespace Model.Models.Testing
         /// 正确答案
         /// </summary>
         [Display(Name = "正确答案")]
-        [Required]
         [StringLength(500)]
-        public string Answer { get; set; } = string.Empty;
+        public string? Answer { get; set; }
 
         /// <summary>
         /// 答案解析
@@ -60,8 +59,7 @@ namespace Model.Models.Testing
         /// 题目难度
         /// </summary>
         [Display(Name = "题目难度")]
-        [Required]
-        public QuestionDifficulty Difficulty { get; set; }
+        public QuestionDifficulty? Difficulty { get; set; }
 
         /// <summary>
         /// 题目分值
@@ -81,8 +79,7 @@ namespace Model.Models.Testing
         /// 课程ID
         /// </summary>
         [Display(Name = "所属课程")]
-        [Required]
-        public long CourseId { get; set; }
+        public long? CourseId { get; set; }
 
         /// <summary>
         /// 是否显示

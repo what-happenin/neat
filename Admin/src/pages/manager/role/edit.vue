@@ -19,7 +19,7 @@
 						</el-form-item>
 						<el-form-item label="分配权限" v-if="datas.model.roleType===1">
 							<el-card>
-								<el-tree :data="datas.model.navigation" node-key="id" default-expand-all :expand-on-click-node="false">
+								<el-tree :data="datas.model.navigation" node-key="id" :default-expand-all="false" :expand-on-click-node="false">
 									<template #default="{ node, data }">
 										<div class="tree-node">
 											<span><el-checkbox :label="data.title" @change="(val)=>{handleNodeChange(val,node)}" /></span>

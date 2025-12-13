@@ -39,6 +39,90 @@ VALUES
 
 (N'教育学原理题库', N'面向师范与教育类专业，包含教育基本理论、教学与课程、德育与教育心理结合的常见考点。', 1015, 1, 240, N'/upload/questionbanks/pedagogy.jpg', N'教育学,教学论,课程论', 100, SYSUTCDATETIME(), N'seed', NULL, NULL);
 GO
+
+USE [cms8db];
+GO
+
+/* ================== 题目分类（QuestionCategories）测试数据 ==================
+   说明：
+   - 显式指定主键 Id（3001~3006），便于 Questions 关联 CategoryId。
+   - 顶级分类 Level=1；Path 可选，此处按 "/<Id>/" 生成；QuestionCount 为预估值。
+   - QuestionBankId 请确保已存在（示例使用 1001/1002/1003）；CourseId 允许 NULL，这里按课程示例附上 1001/1002/1003。
+*/
+SET IDENTITY_INSERT [dbo].[QuestionCategories] ON;
+
+INSERT INTO [dbo].[QuestionCategories]
+([Id],[Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],[CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy])
+VALUES
+(3001, N'操作系统基础',    N'进程/线程/内存/文件/设备等基础概念',              NULL, 1001, 1001, 1, N'/3001/', 100, N'icon-os',        8,  SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3002, N'计算机网络基础', N'OSI/TCP-IP分层、IP、路由、HTTP/TLS等',             NULL, 1001, 1001, 1, N'/3002/', 110, N'icon-network',   7,  SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3003, N'数据结构',       N'线性表、栈队列、树、图、哈希等',                    NULL, 1002, 1002, 1, N'/3003/', 120, N'icon-ds',        7,  SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3004, N'算法',           N'排序、查找、递归、动态规划、贪心等',                 NULL, 1002, 1002, 1, N'/3004/', 130, N'icon-alg',       8,  SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3005, N'微积分基础',     N'极限、导数与微分、积分、级数与应用',                  NULL, 1003, 1003, 1, N'/3005/', 140, N'icon-calculus',  6,  SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3006, N'线性代数基础',   N'向量、矩阵、行列式、特征值/向量、相似对角化等',       NULL, 1003, 1003, 1, N'/3006/', 150, N'icon-linear',    6,  SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+SET IDENTITY_INSERT [dbo].[QuestionCategories] OFF;
+GO
+
+/* ================== 题目（Questions）测试数据（30条） ==================
+   说明：
+   - 不指定 Id，使用自增主键。
+   - Type: 1单选 2多选 3判断 4填空 5简答
+   - Difficulty: 1入门 2基础 3中等 4较难 5困难
+   - CategoryId: 关联上面插入的 3001~3006
+   - CourseId: 示例取 1001/1002/1003（请确保存在）
+   - Options/Explanation 为 TEXT 列，使用 ASCII/或为 NULL，避免 NVARCHAR→TEXT 编码问题
+*/
+
+INSERT INTO [dbo].[Questions]
+([Type],[Title],[Content],[Options],[Answer],[Explanation],[Difficulty],[Score],[CategoryId],[CourseId],[IsVisible],[IsActive],[SortOrder],[Tags],[UsageCount],[CorrectRate],[CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy])
+VALUES
+-- 操作系统基础（3001，课程1001）
+(1, N'进程与线程的主要区别是？', N'关于进程与线程，下列说法正确的是：', '{"A":"进程是资源分配单位","B":"线程是CPU调度单位","C":"进程间地址空间隔离","D":"线程共享进程资源"}', N'A,B,C,D', NULL, 2, 2.00, 3001, 1001, 1, 1, 100, N'操作系统,进程,线程', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3, N'用户态与内核态', N'操作系统将 CPU 特权级分为用户态与内核态。对或错？', NULL, N'对', NULL, 1, 1.00, 3001, 1001, 1, 1, 110, N'内核态,用户态', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(1, N'内存管理-分页', N'分页存储管理中，地址转换依赖于：', '{"A":"页表","B":"段表","C":"快表(TLB)","D":"重定位寄存器"}', N'A,C', NULL, 2, 2.00, 3001, 1001, 1, 1, 120, N'内存,分页,TLB', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(4, N'文件系统基本单位', N'Unix 类系统中文件的最小逻辑存储单位是（填写术语）', NULL, N'块', NULL, 2, 2.00, 3001, 1001, 1, 1, 130, N'文件系统,块', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(5, N'死锁产生条件简述', N'请简述死锁产生的必要条件。', NULL, N'互斥、占有且等待、不可抢占、循环等待', NULL, 3, 3.00, 3001, 1001, 1, 1, 140, N'死锁,银行家算法', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+-- 计算机网络基础（3002，课程1001）
+(1, N'OSI 七层模型', N'OSI 七层模型自下而上依次为：', '{"A":"物数网传会表应","B":"物数网传会表应(正确)","C":"物理-数据链路-网络-传输-会话-表示-应用","D":"以上说法都不对"}', N'C', NULL, 1, 1.00, 3002, 1001, 1, 1, 150, N'OSI,模型', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3, N'TCP 与 UDP', N'TCP 为面向连接，UDP 为无连接。', NULL, N'对', NULL, 1, 1.00, 3002, 1001, 1, 1, 160, N'TCP,UDP', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(2, N'HTTP 状态码', N'以下哪些属于 4xx 客户端错误？', '{"A":"200","B":"301","C":"404","D":"403"}', N'C,D', NULL, 2, 2.00, 3002, 1001, 1, 1, 170, N'HTTP,状态码', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(1, N'IP 地址分类', N'以下属于私有地址的是：', '{"A":"10.0.0.0/8","B":"172.16.0.0/12","C":"192.168.0.0/16","D":"8.8.8.0/24"}', N'A,B,C', NULL, 2, 2.00, 3002, 1001, 1, 1, 180, N'IP,私有地址', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+-- 数据结构（3003，课程1002）
+(1, N'栈与队列', N'下列关于栈与队列描述正确的是：', '{"A":"栈先入后出","B":"队列先入先出","C":"队列只能从队尾出","D":"栈只能从栈底入"}', N'A,B', NULL, 1, 1.00, 3003, 1002, 1, 1, 100, N'栈,队列', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3, N'哈希冲突', N'常见的哈希冲突解决策略包括开放定址与链地址。', NULL, N'对', NULL, 2, 2.00, 3003, 1002, 1, 1, 110, N'哈希,冲突', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(4, N'二叉树遍历', N'给定一棵二叉树，若已知中序与先序序列，则可唯一确定二叉树结构（填“对/错”）', NULL, N'对', NULL, 3, 3.00, 3003, 1002, 1, 1, 120, N'二叉树,遍历', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(5, N'图的最短路', N'请简述 Dijkstra 与 Bellman-Ford 的主要差异与适用场景。', NULL, N'单源最短路；前者边权非负，后者允许负权且可检出负环', NULL, 4, 4.00, 3003, 1002, 1, 1, 130, N'最短路,图', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+-- 算法（3004，课程1002）
+(2, N'排序算法稳定性', N'以下稳定的排序算法是：', '{"A":"冒泡排序","B":"选择排序","C":"插入排序","D":"归并排序"}', N'A,C,D', NULL, 2, 2.00, 3004, 1002, 1, 1, 140, N'排序,稳定性', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(1, N'时间复杂度', N'二分查找的时间复杂度为：', '{"A":"O(1)","B":"O(log n)","C":"O(n)","D":"O(n log n)"}', N'B', NULL, 1, 1.00, 3004, 1002, 1, 1, 150, N'二分查找,复杂度', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(4, N'动态规划关键思想', N'动态规划的关键在于最优子结构与重叠子问题。对或错？', NULL, N'对', NULL, 3, 3.00, 3004, 1002, 1, 1, 160, N'DP,最优子结构', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(5, N'贪心与 DP 的差异', N'请举例说明何时应使用贪心，何时应使用动态规划。', NULL, N'贪心用于局部最优能推出全局最优场景；否则考虑 DP', NULL, 3, 3.00, 3004, 1002, 1, 1, 170, N'贪心,DP', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+-- 微积分基础（3005，课程1003）
+(1, N'极限定义', N'函数极限的 ε-δ 定义表述正确的是：', '{"A":"任意ε>0存在δ>0使|x-a|<δ→|f(x)-L|<ε","B":"相反","C":"与导数定义相同","D":"以上都不对"}', N'A', NULL, 2, 2.00, 3005, 1003, 1, 1, 100, N'极限,ε-δ', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(2, N'导数几何意义', N'导数在几何上表示曲线在该点的切线斜率。', NULL, N'对', NULL, 1, 1.00, 3005, 1003, 1, 1, 110, N'导数,几何意义', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(4, N'不定积分与原函数', N'不定积分与原函数的关系为（填空）', NULL, N'不定积分是原函数的全体', NULL, 2, 2.00, 3005, 1003, 1, 1, 120, N'积分,原函数', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(5, N'泰勒展开应用', N'请简述泰勒级数在近似计算中的应用，并举一例。', NULL, N'以多项式逼近函数，如 e^x≈1+x+x^2/2!+…', NULL, 3, 3.00, 3005, 1003, 1, 1, 130, N'泰勒级数,近似', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+-- 线性代数基础（3006，课程1003）
+(1, N'行列式性质', N'下列关于行列式的叙述正确的是：', '{"A":"互换两行行列式变号","B":"某行同乘k行列式同乘k","C":"两行成比例则行列式为0","D":"对角矩阵行列式为对角元乘积"}', N'A,B,C,D', NULL, 2, 2.00, 3006, 1003, 1, 1, 140, N'行列式,性质', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3, N'向量线性无关', N'若向量组仅有零解则线性无关。', NULL, N'对', NULL, 2, 2.00, 3006, 1003, 1, 1, 150, N'线性无关,秩', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(4, N'特征值与相似对角化', N'若矩阵可相似对角化，则必存在一组线性无关特征向量基。', NULL, N'对', NULL, 3, 3.00, 3006, 1003, 1, 1, 160, N'特征值,对角化', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(5, N'最小二乘法思想', N'简述最小二乘法在线性回归中的几何意义。', NULL, N'将样本点正交投影到列空间，残差最小', NULL, 4, 4.00, 3006, 1003, 1, 1, 170, N'最小二乘,回归', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+-- 更多（补足到30条）
+(2, N'分页/分段/段页式', N'下列存储管理机制与其特点匹配正确的是：', '{"A":"分页-离散分配","B":"分段-按逻辑模块","C":"段页式-二级转换","D":"分页-外部碎片多"}', N'A,B,C', NULL, 2, 2.00, 3001, 1001, 1, 1, 190, N'分页,分段,段页式', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(3, N'三次握手/四次挥手', N'TCP 采用三次握手建立连接，四次挥手释放连接。', NULL, N'对', NULL, 1, 1.00, 3002, 1001, 1, 1, 200, N'TCP,握手,挥手', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(1, N'哈夫曼编码', N'哈夫曼编码属于：', '{"A":"前缀码","B":"定长码","C":"变长码","D":"最优前缀码"}', N'A,C,D', NULL, 3, 3.00, 3004, 1002, 1, 1, 210, N'编码,哈夫曼', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(4, N'牛顿迭代法', N'牛顿迭代法可用于近似求解非线性方程零点（对/错）', NULL, N'对', NULL, 3, 3.00, 3005, 1003, 1, 1, 220, N'牛顿迭代,数值', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL),
+(5, N'奇异值分解应用', N'简述 SVD 在降维或推荐系统中的应用。', NULL, N'保留主成分/潜因子分解以降维或预测评分', NULL, 4, 4.00, 3006, 1003, 1, 1, 230, N'SVD,降维,推荐', 0, 0.0000, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+GO
+
 /* 课程表（Course）测试数据 - 共15条
    使 Course.Id 与上方题库的 CourseId 对齐（1001~1015）。
 */

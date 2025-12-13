@@ -1,5 +1,5 @@
 <template>
-	<el-affix :offset="50">
+	<el-affix :offset="46">
 		<div ref="toolbar" class="toolbar-box">
 			<slot name="default"></slot>
 			<div v-if="slotMore" class="more-wrap">

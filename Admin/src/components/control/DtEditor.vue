@@ -149,6 +149,12 @@
 		border: 1px solid #DCDFE6;
 		border-radius: 4px;
 		z-index: 5;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		min-width: 0; /* 允许在 flex 容器内收缩，避免超出 */
+		flex: 1 1 auto; /* 在父级为 flex (.el-form-item__content) 时可收缩 */
+		max-width: 100%;
 		.toolbar-box {
 			margin: 0;
 			padding: 0;
@@ -160,9 +166,19 @@
 			margin: 0;
 			padding: 0;
 			line-height: normal;
-			min-height: 280px;
+			min-height: 220px; /* 调小默认最小高度，避免撑开产生横向滚动 */
 			border-radius: 4px;
-			overflow: hidden;
+			overflow-x: hidden; /* 禁止横向滚动 */
+			overflow-y: auto;
+			max-width: 100%;
+		}
+		/* 防止编辑器内部产生横向滚动条 */
+		:deep(.w-e-text-container) {
+			overflow-x: hidden !important;
+		}
+		:deep(.w-e-text) {
+			word-break: break-word;
+			white-space: pre-wrap;
 		}
 	}
 </style>

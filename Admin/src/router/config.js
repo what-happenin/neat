@@ -495,6 +495,21 @@ export default {
 					meta: {
 						requiresAuth: true,
 					}
+				},
+				{
+					path: '/testing/question/list',
+					component: () => import('../pages/testing/question/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/question/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/testing/question/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
 				}
 			]
 		},

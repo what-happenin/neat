@@ -9,6 +9,7 @@ using Model.ViewModels.Learning;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Common.Helpers;
+using SkiaSharp;
 
 namespace Services.Learning
 {
@@ -279,8 +280,9 @@ namespace Services.Learning
         /// <param name="parentCategory">已更新好 Level/Path 的父节点</param>
         private async Task UpdateChildrenPathAsync(CourseCategory parentCategory)
         {
+            var ctx =_context ?? throw new Exception("_context 未初始化");
             // 1) 查询当前父节点的直接子节点
-            var children = await _context.Set<CourseCategory>().Where(c => c.ParentId == parentCategory.Id).ToListAsync();
+            var children = await ctx.Set<CourseCategory>().Where(c => c.ParentId == parentCategory.Id).ToListAsync();
 
             // 2) 为每个子节点重算 Level/Path，并递归处理其后代
             foreach (var child in children)

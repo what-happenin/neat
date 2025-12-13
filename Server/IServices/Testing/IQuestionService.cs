@@ -1,0 +1,38 @@
+using Common.Emums;
+using Common.Helpers;
+using Model.Models;
+using Model.Models.Testing;
+using Model.ViewModels;
+using Model.ViewModels.Common;
+using Model.ViewModels.Testing;
+using System;
+using System.Linq.Expressions;
+
+namespace IServices.Testing
+{
+    /// <summary>
+    /// 题目服务接口
+    /// </summary>
+    public interface IQuestionService : IBaseService
+    {
+        /// <summary>
+        /// 题目下拉/选择（轻量，不分页，受 limit 约束）
+        /// </summary>
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+
+        /// <summary>
+        /// 分页获取题目列表（对象化查询参数）
+        /// </summary>
+        Task<PaginationList<QuestionDto>> GetPageAsync(PageParamater pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+
+        /// <summary>
+        /// 更新题目（按ID）
+        /// </summary>
+        Task<bool> UpdateAsync(long id, QuestionReqDto reqDto);
+
+        /// <summary>
+        /// 根据条件删除题目（软删）
+        /// </summary>
+        Task<bool> DeleteAsync(Expression<Func<Question, bool>> funcWhere);
+    }
+}

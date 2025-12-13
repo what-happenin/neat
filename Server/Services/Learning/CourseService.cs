@@ -29,7 +29,8 @@ namespace Services.Learning
         /// </summary>
         private IQueryable<Course> BuildCourseQuery(CourseParameter? searchParam)
         {
-            var q = _context?.Set<Course>().AsQueryable();
+            var ctx = _context ?? throw new InvalidOperationException("DbContext 尚未初始化，请先调用 CreateContext。");
+            var q = ctx.Set<Course>().AsQueryable();
             q = q.Where(c => !c.IsDeleted);
 
             if (searchParam == null)
@@ -131,7 +132,7 @@ namespace Services.Learning
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Course>().Where(funcWhere).ToListAsync();
-            if (!list.Any())
+            if (list.Count == 0)
             {
                 return false;
             }

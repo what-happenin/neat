@@ -18,13 +18,7 @@ namespace Model.ViewModels
         /// 是否启用（筛选）
         /// </summary>
         public bool? IsActive { get; set; }
-
-        /// <summary>
-        /// 排序（示例："SortOrder,-Id"）
-        /// 若为空将使用服务层默认排序
-        /// </summary>
-        [StringLength(200)]
-        public string? OrderBy { get; set; }
+        
     }
 }
 

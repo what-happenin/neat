@@ -29,7 +29,7 @@ namespace Common.Integrations.Bailian
         /// 对话消息序列
         /// </summary>
         [Required]
-        public List<AigcMessageDto> Messages { get; set; } = new();
+        public List<AigcMessageDto> Messages { get; set; } = [];
     }
 
     /// <summary>
@@ -39,7 +39,7 @@ namespace Common.Integrations.Bailian
     {
         public string? Id { get; set; }
         public long Created { get; set; }
-        public List<AigcChoiceDto> Choices { get; set; } = new();
+        public List<AigcChoiceDto> Choices { get; set; } = [];
     }
 
     public class AigcChoiceDto
