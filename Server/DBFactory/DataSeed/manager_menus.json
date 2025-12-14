@@ -998,7 +998,7 @@
     "ChannelId": 0,
     "Name": "testing_question_category_list",
     "Title": "题目分类",
-    "LinkUrl": "/testing/question/category/list",
+    "LinkUrl": "/testing/category/list",
     "SortId": 100,
     "Controller": "TestingQuestionCategory",
     "Resource": "Show,View,Add,Edit,Delete"

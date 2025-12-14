@@ -107,6 +107,26 @@ namespace Services.Learning
         }
 
         /// <summary>
+        /// 新增课程
+        /// </summary>
+        public async Task<Course> AddAsync(CourseReqDto reqDto)
+        {
+            var entity = _mapper.Map<Course>(reqDto);
+            // 若前端未传或为空，则由后端自动生成编码（只读展示）
+            if (string.IsNullOrWhiteSpace(entity.Code))
+            {
+                entity.Code = UtilHelper.GenerateRandomCode("CRS", 18);
+            }
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+
+            await _context.Set<Course>().AddAsync(entity);
+            await SaveAsync();
+
+            return entity;
+        }
+
+
+        /// <summary>
         /// 更新课程（按ID）
         /// </summary>
         public async Task<bool> UpdateAsync(long id, CourseReqDto reqDto)

@@ -67,12 +67,6 @@ namespace Model.ViewModels.Learning
         public bool IsRequired { get; set; } = true;
 
         /// <summary>
-        /// 是否启用（章节自身的业务启用）
-        /// </summary>
-        [Display(Name = "是否启用")]
-        public bool IsActive { get; set; } = true;
-
-        /// <summary>
         /// 预计学习时长(分钟)
         /// </summary>
         [Display(Name = "预计学习时长")]

@@ -40,6 +40,262 @@ VALUES
 (N'教育学原理题库', N'面向师范与教育类专业，包含教育基本理论、教学与课程、德育与教育心理结合的常见考点。', 1015, 1, 240, N'/upload/questionbanks/pedagogy.jpg', N'教育学,教学论,课程论', 100, SYSUTCDATETIME(), N'seed', NULL, NULL);
 GO
 
+
+-- 插入题目分类测试数据
+USE [cms8db];
+GO
+SET NOCOUNT ON;
+
+-- 预取题库与课程ID（仅关联两个题库）
+DECLARE @BankCS  bigint = (SELECT TOP (1) Id FROM dbo.QuestionBanks WHERE [Name]=N'计算机基础题库（大专/本科）');
+DECLARE @BankDSA bigint = (SELECT TOP (1) Id FROM dbo.QuestionBanks WHERE [Name]=N'数据结构与算法题库');
+
+-- 兜底（如未找到则按常见自增顺序回退为 1/2）
+IF @BankCS  IS NULL SET @BankCS  = 1;
+IF @BankDSA IS NULL SET @BankDSA = 2;
+
+DECLARE @CourseCS  bigint = (SELECT TOP (1) CourseId FROM dbo.QuestionBanks WHERE Id=@BankCS);
+DECLARE @CourseDSA bigint = (SELECT TOP (1) CourseId FROM dbo.QuestionBanks WHERE Id=@BankDSA);
+
+DECLARE @NowUtc   datetime2(7) = SYSUTCDATETIME();
+DECLARE @CreatedBy nvarchar(100) = N'seed';
+
+-- 插入 20 条，最多 3 级（Path 采用 “,祖先...,自己,” 形式；Level=1/2/3）
+-- 为确保 Path 正确，先插入占位 Path=''，再更新为实际路径
+
+/* -------------------------- 计算机基础题库（@BankCS）共 10 条 -------------------------- */
+-- Root 1: 操作系统
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'操作系统', N'进程、内存、文件等核心模块', NULL, @BankCS, @CourseCS, 1, N'', 100, N'cpu', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-OS', N'/upload/qc/os.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_OS bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories SET [Path] = N',' + CAST(@Cat_OS AS nvarchar(50)) + N',' WHERE Id=@Cat_OS;
+
+-- OS 子类1：进程与线程
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'进程与线程', N'进程状态、调度、线程模型等', @Cat_OS, @BankCS, @CourseCS, 2, N'', 110, N'timer', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-OS-PT', N'/upload/qc/os-pt.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_OS_PT bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_OS) + CAST(@Cat_OS_PT AS nvarchar(50)) + N','
+WHERE Id=@Cat_OS_PT;
+
+-- OS 子类2：内存管理
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'内存管理', N'分页、分段、虚拟内存等', @Cat_OS, @BankCS, @CourseCS, 2, N'', 120, N'memory', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-OS-MM', N'/upload/qc/os-mm.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_OS_MM bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_OS) + CAST(@Cat_OS_MM AS nvarchar(50)) + N','
+WHERE Id=@Cat_OS_MM;
+
+-- OS 孙类：分页与分段
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'分页与分段', N'分页/分段内存管理对比与转换', @Cat_OS_MM, @BankCS, @CourseCS, 3, N'', 130, N'grid', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-OS-PAGE', N'/upload/qc/os-page.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_OS_PAGE bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_OS_MM) + CAST(@Cat_OS_PAGE AS nvarchar(50)) + N','
+WHERE Id=@Cat_OS_PAGE;
+
+-- Root 2: 计算机网络
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'计算机网络', N'网络模型、协议与传输控制', NULL, @BankCS, @CourseCS, 1, N'', 200, N'network', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-NET', N'/upload/qc/net.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_NET bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories SET [Path] = N',' + CAST(@Cat_NET AS nvarchar(50)) + N',' WHERE Id=@Cat_NET;
+
+-- NET 子类1：网络模型
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'网络模型', N'OSI 与 TCP/IP 分层模型', @Cat_NET, @BankCS, @CourseCS, 2, N'', 210, N'layer', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-NET-REF', N'/upload/qc/net-ref.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_NET_REF bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_NET) + CAST(@Cat_NET_REF AS nvarchar(50)) + N','
+WHERE Id=@Cat_NET_REF;
+
+-- NET 子类2：传输控制
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'传输控制', N'TCP/UDP、拥塞控制等', @Cat_NET, @BankCS, @CourseCS, 2, N'', 220, N'tcp', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-NET-TCP', N'/upload/qc/net-tcp.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_NET_TCP bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_NET) + CAST(@Cat_NET_TCP AS nvarchar(50)) + N','
+WHERE Id=@Cat_NET_TCP;
+
+-- NET 孙类：TCP/IP 分层
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'TCP/IP分层', N'链路、网络、传输、应用分层细节', @Cat_NET_REF, @BankCS, @CourseCS, 3, N'', 230, N'tcpip', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-NET-TCPIP', N'/upload/qc/net-tcpip.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_NET_TCPIP bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_NET_REF) + CAST(@Cat_NET_TCPIP AS nvarchar(50)) + N','
+WHERE Id=@Cat_NET_TCPIP;
+
+-- Root 3: 办公软件
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'办公软件', N'常用办公应用与技巧', NULL, @BankCS, @CourseCS, 1, N'', 300, N'office', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-OFFICE', N'/upload/qc/office.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_OFF bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories SET [Path] = N',' + CAST(@Cat_OFF AS nvarchar(50)) + N',' WHERE Id=@Cat_OFF;
+
+-- OFF 子类：Excel
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'Excel', N'数据处理、函数与图表', @Cat_OFF, @BankCS, @CourseCS, 2, N'', 310, N'excel', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-CS-OFF-EXCEL', N'/upload/qc/office-excel.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_OFF_XL bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_OFF) + CAST(@Cat_OFF_XL AS nvarchar(50)) + N','
+WHERE Id=@Cat_OFF_XL;
+
+/* ----------------------- 数据结构与算法题库（@BankDSA）共 10 条 ----------------------- */
+-- Root 4: 线性表
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'线性表', N'顺序表与链表基础', NULL, @BankDSA, @CourseDSA, 1, N'', 400, N'list', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-LIST', N'/upload/qc/dsa-list.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_LIST bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories SET [Path] = N',' + CAST(@Cat_LIST AS nvarchar(50)) + N',' WHERE Id=@Cat_LIST;
+
+-- LIST 子类1：顺序表
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'顺序表', N'数组实现与复杂度分析', @Cat_LIST, @BankDSA, @CourseDSA, 2, N'', 410, N'array', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-LIST-SEQ', N'/upload/qc/dsa-array.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_LIST_SEQ bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_LIST) + CAST(@Cat_LIST_SEQ AS nvarchar(50)) + N','
+WHERE Id=@Cat_LIST_SEQ;
+
+-- LIST 子类2：链表
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'链表', N'单链表、双向链表与操作', @Cat_LIST, @BankDSA, @CourseDSA, 2, N'', 420, N'link', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-LIST-LINK', N'/upload/qc/dsa-list.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_LIST_LINK bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_LIST) + CAST(@Cat_LIST_LINK AS nvarchar(50)) + N','
+WHERE Id=@Cat_LIST_LINK;
+
+-- LIST 孙类：双向链表
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'双向链表', N'前驱/后继与插入删除实现', @Cat_LIST_LINK, @BankDSA, @CourseDSA, 3, N'', 430, N'double', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-LIST-DLINK', N'/upload/qc/dsa-dlist.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_LIST_DLINK bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_LIST_LINK) + CAST(@Cat_LIST_DLINK AS nvarchar(50)) + N','
+WHERE Id=@Cat_LIST_DLINK;
+
+-- Root 5: 树结构
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'树结构', N'遍历、二叉树与平衡树', NULL, @BankDSA, @CourseDSA, 1, N'', 500, N'tree', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-TREE', N'/upload/qc/dsa-tree.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_TREE bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories SET [Path] = N',' + CAST(@Cat_TREE AS nvarchar(50)) + N',' WHERE Id=@Cat_TREE;
+
+-- TREE 子类1：二叉树
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'二叉树', N'遍历/递归与非递归实现', @Cat_TREE, @BankDSA, @CourseDSA, 2, N'', 510, N'btree', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-TREE-BIN', N'/upload/qc/dsa-btree.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_TREE_BIN bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_TREE) + CAST(@Cat_TREE_BIN AS nvarchar(50)) + N','
+WHERE Id=@Cat_TREE_BIN;
+
+-- TREE 子类2：平衡树
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'平衡树', N'AVL/红黑树等平衡机制', @Cat_TREE, @BankDSA, @CourseDSA, 2, N'', 520, N'avl', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-TREE-AVL', N'/upload/qc/dsa-avl.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_TREE_AVL bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_TREE) + CAST(@Cat_TREE_AVL AS nvarchar(50)) + N','
+WHERE Id=@Cat_TREE_AVL;
+
+-- TREE 孙类：AVL 旋转
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'AVL旋转', N'LL/LR/RR/RL 旋转实现', @Cat_TREE_AVL, @BankDSA, @CourseDSA, 3, N'', 530, N'rotate', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-TREE-ROT', N'/upload/qc/dsa-rot.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_TREE_ROT bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_TREE_AVL) + CAST(@Cat_TREE_ROT AS nvarchar(50)) + N','
+WHERE Id=@Cat_TREE_ROT;
+
+-- Root 6: 图论
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'图论', N'图的表示、遍历与最短路径', NULL, @BankDSA, @CourseDSA, 1, N'', 600, N'graph', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-GRAPH', N'/upload/qc/dsa-graph.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_GRAPH bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories SET [Path] = N',' + CAST(@Cat_GRAPH AS nvarchar(50)) + N',' WHERE Id=@Cat_GRAPH;
+
+-- GRAPH 子类：最短路径
+INSERT INTO dbo.QuestionCategories
+([Name],[Description],[ParentId],[QuestionBankId],[CourseId],[Level],[Path],[SortOrder],[Icon],[QuestionCount],
+ [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy],[Code],[Cover],[DeletedTime],[Enable],[ExtendedProperties],[IsActive],[IsDeleted])
+VALUES
+(N'最短路径', N'Dijkstra/Bellman-Ford 等', @Cat_GRAPH, @BankDSA, @CourseDSA, 2, N'', 610, N'shortest', 0,
+ @NowUtc, @CreatedBy, NULL, NULL, N'QC-DSA-GSP', N'/upload/qc/dsa-sp.jpg', NULL, 1, NULL, 1, 0);
+DECLARE @Cat_GRAPH_SP bigint = SCOPE_IDENTITY();
+UPDATE dbo.QuestionCategories
+SET [Path] = (SELECT [Path] FROM dbo.QuestionCategories WHERE Id=@Cat_GRAPH) + CAST(@Cat_GRAPH_SP AS nvarchar(50)) + N','
+WHERE Id=@Cat_GRAPH_SP;
+
+-- 共 20 条插入完成
+GO
+
 USE [cms8db];
 GO
 
@@ -1438,3 +1694,231 @@ VALUES
  SYSUTCDATETIME(), N'seed', NULL, NULL, 0, NULL);
 
 SET IDENTITY_INSERT [dbo].[Resources] OFF;
+
+-- 插入测评表测试数据
+USE [cms8db];
+GO
+SET NOCOUNT ON;
+
+
+DECLARE @NowUtc          datetime2(7) = SYSUTCDATETIME();
+DECLARE @BaseStart       datetime2(7) = DATEADD(DAY, 1, @NowUtc);
+DECLARE @TestPaperId     bigint       = 1;   -- 预设的试卷Id（请根据实际数据调整）
+DECLARE @CreatedBy       nvarchar(100) = N'seed';
+
+INSERT INTO [dbo].[Quizzes] (
+    [Name],[Code],[Description],[Type],[PracticeType],[ContentType],[Status],[CoverUrl],
+    [EnableAutoOperationScore],[IsActive],[SortOrder],[StartTime],[EndTime],[Duration],
+    [IsFlexibleTime],[OnlyVisibleOnExamDay],[PassScore],[ShowScoreAfterSubmit],[AllowViewWrongAnswers],
+    [MaxAttempts],[IsDifferentForEach],[ShuffleQuestions],[ShuffleOptions],[MonitorWindowBlur],
+    [ShowHelp],[AllowViewAnswer],[AllowViewExplanation],[Instructions],[HasHalftime],
+    [HalftimeStartTime],[HalftimeEndTime],[IsJudgeTimeRestricted],[JudgeStartTime],[JudgeEndTime],
+    [IncludeAllTeachers],[CourseId],[TestPaperId],[TestPaperId1],[TestPaperId2],
+    [CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy]
+)
+VALUES
+-- 课程 1001（计算机基础）x3
+(N'计算机基础期末测验A', N'QZ-20251215-001', N'计算机基础课程期末测验（A卷），覆盖计算机组成、操作系统与网络基础。', 1, NULL, 1, 2, N'/upload/quizzes/quiz001.jpg',
+ 0, 1, 100, DATEADD(DAY, 1, @BaseStart), DATEADD(MINUTE, 90, DATEADD(DAY, 1, @BaseStart)), 90,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 0, 0, 1,
+ 0, 0, 0, N'请按考场纪律答题，禁止切屏。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1001, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'计算机基础阶段测验B', N'QZ-20251215-002', N'计算机基础阶段性测验（B卷），偏向操作系统与办公软件。', 2, 3, 1, 2, N'/upload/quizzes/quiz002.jpg',
+ 0, 1, 120, DATEADD(DAY, 2, @BaseStart), DATEADD(MINUTE, 60, DATEADD(DAY, 2, @BaseStart)), 60,
+ 1, 0, 60.00, 1, 1,
+ 2, 0, 1, 1, 1,
+ 0, 0, 0, N'可多次尝试取最高分。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1001, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'计算机网络专项练习C', N'QZ-20251215-003', N'网络基础专项练习，包含常见网络模型、协议与排错场景。', 2, 1, 1, 2, N'/upload/quizzes/quiz003.jpg',
+ 0, 1, 130, DATEADD(DAY, 3, @BaseStart), DATEADD(MINUTE, 45, DATEADD(DAY, 3, @BaseStart)), 45,
+ 1, 0, 60.00, 1, 1,
+ 3, 0, 1, 1, 1,
+ 0, 0, 0, N'练习模式：交卷后可查看错题与解析。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1001, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+-- 课程 1002（数据结构与算法）x3
+(N'数据结构阶段测验I', N'QZ-20251215-004', N'线性表、栈与队列、树基础内容检测。', 1, NULL, 1, 2, N'/upload/quizzes/quiz004.jpg',
+ 0, 1, 110, DATEADD(DAY, 1, @BaseStart), DATEADD(MINUTE, 60, DATEADD(DAY, 1, @BaseStart)), 60,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'答题前请先阅读注意事项。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1002, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'算法设计强化训练II', N'QZ-20251215-005', N'排序、查找、递归与动态规划训练，含多样化题型。', 2, 3, 1, 2, N'/upload/quizzes/quiz005.jpg',
+ 0, 1, 115, DATEADD(DAY, 2, @BaseStart), DATEADD(MINUTE, 75, DATEADD(DAY, 2, @BaseStart)), 75,
+ 1, 0, 70.00, 1, 1,
+ 3, 0, 1, 1, 1,
+ 0, 0, 0, N'强化训练可重复作答，鼓励多练。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1002, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'树与图综合测验III', N'QZ-20251215-006', N'树与图相关综合考察，覆盖遍历与最短路径基础。', 1, NULL, 1, 2, N'/upload/quizzes/quiz006.jpg',
+ 0, 1, 125, DATEADD(DAY, 3, @BaseStart), DATEADD(MINUTE, 90, DATEADD(DAY, 3, @BaseStart)), 90,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'闭卷测验，严禁作弊。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1002, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+-- 课程 1003（高等数学）x3
+(N'高等数学阶段测验I', N'QZ-20251215-007', N'极限与导数、微分基础检测。', 1, NULL, 1, 2, N'/upload/quizzes/quiz007.jpg',
+ 0, 1, 100, DATEADD(DAY, 1, @BaseStart), DATEADD(MINUTE, 60, DATEADD(DAY, 1, @BaseStart)), 60,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'请自备草稿纸，注意演算步骤。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1003, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'积分与多元函数测验II', N'QZ-20251215-008', N'定积分、不定积分与多元函数偏导。', 1, NULL, 1, 2, N'/upload/quizzes/quiz008.jpg',
+ 0, 1, 105, DATEADD(DAY, 2, @BaseStart), DATEADD(MINUTE, 90, DATEADD(DAY, 2, @BaseStart)), 90,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'注意作答规范，书写整洁。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1003, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'微分方程模拟考试III', N'QZ-20251215-009', N'常微分方程基础综合模拟，含典型解法。', 2, 4, 1, 2, N'/upload/quizzes/quiz009.jpg',
+ 0, 1, 110, DATEADD(DAY, 3, @BaseStart), DATEADD(MINUTE, 120, DATEADD(DAY, 3, @BaseStart)), 120,
+ 0, 0, 60.00, 1, 1,
+ 2, 0, 1, 1, 1,
+ 0, 0, 0, N'模拟考试，交卷后可回看错题与解析。', 1,
+ DATEADD(MINUTE, 60, DATEADD(DAY, 3, @BaseStart)), DATEADD(MINUTE, 75, DATEADD(DAY, 3, @BaseStart)), 0, NULL, NULL,
+ 0, 1003, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+-- 课程 1004（大学物理）x3
+(N'大学物理阶段测验I', N'QZ-20251215-010', N'力学与热学基础测验。', 1, NULL, 1, 2, N'/upload/quizzes/quiz010.jpg',
+ 0, 1, 100, DATEADD(DAY, 1, @BaseStart), DATEADD(MINUTE, 60, DATEADD(DAY, 1, @BaseStart)), 60,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'实验相关题仅考查原理理解。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1004, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'电磁学与光学测验II', N'QZ-20251215-011', N'电磁学基础与几何光学、波动光学。', 1, NULL, 1, 2, N'/upload/quizzes/quiz011.jpg',
+ 0, 1, 110, DATEADD(DAY, 2, @BaseStart), DATEADD(MINUTE, 75, DATEADD(DAY, 2, @BaseStart)), 75,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'注意单位换算与有效数字。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1004, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'近代物理综合测验III', N'QZ-20251215-012', N'近代物理入门综合考察。', 1, NULL, 1, 2, N'/upload/quizzes/quiz012.jpg',
+ 0, 1, 120, DATEADD(DAY, 3, @BaseStart), DATEADD(MINUTE, 90, DATEADD(DAY, 3, @BaseStart)), 90,
+ 0, 0, 60.00, 1, 0,
+ 1, 0, 1, 1, 1,
+ 0, 0, 0, N'请独立完成作答，严禁互相讨论。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1004, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+-- 课程 1005（大学英语四/六级）x3
+(N'大学英语四级模拟A', N'QZ-20251215-013', N'四级模拟（A卷），含听力（不计）、阅读、翻译与写作。', 2, 4, 1, 2, N'/upload/quizzes/quiz013.jpg',
+ 0, 1, 100, DATEADD(DAY, 1, @BaseStart), DATEADD(MINUTE, 130, DATEADD(DAY, 1, @BaseStart)), 130,
+ 0, 0, 60.00, 1, 1,
+ 2, 0, 1, 1, 1,
+ 0, 0, 0, N'模拟试卷，交卷后可查看错题。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1005, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'大学英语六级模拟B', N'QZ-20251215-014', N'六级模拟（B卷），提高阅读与写作能力。', 2, 4, 1, 2, N'/upload/quizzes/quiz014.jpg',
+ 0, 1, 110, DATEADD(DAY, 2, @BaseStart), DATEADD(MINUTE, 140, DATEADD(DAY, 2, @BaseStart)), 140,
+ 0, 0, 60.00, 1, 1,
+ 2, 0, 1, 1, 1,
+ 0, 0, 0, N'模拟试卷，建议在安静环境完成。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1005, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL),
+
+(N'大学英语综合训练C', N'QZ-20251215-015', N'词汇与语法强化训练，适配四/六级共同要求。', 2, 3, 1, 2, N'/upload/quizzes/quiz015.jpg',
+ 0, 1, 120, DATEADD(DAY, 3, @BaseStart), DATEADD(MINUTE, 60, DATEADD(DAY, 3, @BaseStart)), 60,
+ 1, 0, 60.00, 1, 1,
+ 3, 0, 1, 1, 1,
+ 0, 0, 0, N'强化训练可多次作答，建议间隔复习。', 0,
+ NULL, NULL, 0, NULL, NULL,
+ 0, 1005, @TestPaperId, @TestPaperId, @TestPaperId,
+ @NowUtc, @CreatedBy, NULL, NULL);
+GO
+
+-- 小贴士：
+-- 1) 若 TestPapers 表中不存在 Id=@TestPaperId 的记录，请先插入对应试卷或调整 @TestPaperId。
+-- 2) 如需将起止时间改为本地时区，可用 SYSDATETIME()/GETDATE() 替换 SYSUTCDATETIME()。
+
+-- 测试试卷数据
+USE [cms8db];
+GO
+SET NOCOUNT ON;
+
+-- 为确保与已插入的 Quizzes(TestPaperId=1) 外键关联成功，这里显式插入 Id=1..15
+SET IDENTITY_INSERT [dbo].[TestPapers] ON;
+
+INSERT INTO [dbo].[TestPapers] (
+    [Id],[Name],[Code],[Description],[Type],[Status],[Difficulty],[Scope],
+    [IsActive],[IsComposed],[SortOrder],[TotalScore],[PassScore],[QuestionCount],
+    [Tags],[QuestionBankId],[CreatedTime],[CreatedBy],[ModifiedTime],[ModifiedBy]
+) VALUES
+(1 ,N'计算机基础试卷A', N'TP-20251215-001', N'覆盖计算机组成、操作系统、网络等核心知识点（A卷）。',
+ 1,2,2,1, 1,1,100, 100.00,60.00,50, N'计算机基础,操作系统,网络', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(2 ,N'计算机基础试卷B', N'TP-20251215-002', N'计算机基础阶段性测评（B卷），偏向操作系统与办公应用。',
+ 1,2,2,1, 1,1,110, 100.00,60.00,45, N'计算机基础,办公软件', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(3 ,N'计算机网络专项试卷C', N'TP-20251215-003', N'网络分层模型、协议与排错场景专项练习（C卷）。',
+ 2,2,2,1, 1,0,120, 100.00,60.00,40, N'网络,协议,模型', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(4 ,N'数据结构阶段试卷I', N'TP-20251215-004', N'线性表、栈队列、树与图基础内容检测（I卷）。',
+ 1,2,2,1, 1,1,100, 100.00,60.00,60, N'数据结构,树,图', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(5 ,N'算法设计强化试卷II', N'TP-20251215-005', N'排序、查找、递归与动态规划综合强化（II卷）。',
+ 2,2,2,1, 1,0,110, 100.00,70.00,55, N'算法,排序,查找,递归,DP', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(6 ,N'树与图综合试卷III', N'TP-20251215-006', N'树与图遍历、最短路径、连通性综合考察（III卷）。',
+ 1,2,3,1, 1,1,120, 100.00,60.00,50, N'树,图,遍历,最短路径', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(7 ,N'高等数学阶段试卷I', N'TP-20251215-007', N'极限、导数与微分基础检测（I卷）。',
+ 1,2,2,1, 1,1,100, 100.00,60.00,50, N'高数,极限,导数,微分', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(8 ,N'积分与多元函数试卷II', N'TP-20251215-008', N'定积分/不定积分与多元函数偏导（II卷）。',
+ 1,2,2,1, 1,1,105, 100.00,60.00,60, N'积分,多元函数,偏导', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(9 ,N'微分方程模拟试卷III', N'TP-20251215-009', N'常微分方程基础综合模拟，含典型解法（III卷）。',
+ 2,2,3,1, 1,0,110, 100.00,60.00,65, N'微分方程,解法,模拟', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(10,N'大学物理阶段试卷I', N'TP-20251215-010', N'力学与热学基础测验（I卷）。',
+ 1,2,2,1, 1,1,100, 100.00,60.00,45, N'力学,热学,基础', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(11,N'电磁学与光学试卷II', N'TP-20251215-011', N'电磁学基础与几何/波动光学综合考察（II卷）。',
+ 1,2,2,1, 1,1,110, 100.00,60.00,55, N'电磁学,光学,综合', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(12,N'近代物理综合试卷III', N'TP-20251215-012', N'近代物理入门综合考察（III卷）。',
+ 1,2,2,1, 1,1,120, 100.00,60.00,50, N'近代物理,综合', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(13,N'大学英语四级模拟A卷', N'TP-20251215-013', N'四级模拟（A卷）：阅读、翻译与写作为主。',
+ 2,2,2,1, 1,0,100, 100.00,60.00,60, N'CET4,阅读,翻译,写作', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(14,N'大学英语六级模拟B卷', N'TP-20251215-014', N'六级模拟（B卷）：词汇与阅读提升。',
+ 2,2,3,1, 1,0,110, 100.00,60.00,65, N'CET6,词汇,阅读', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL),
+
+(15,N'大学英语综合训练C卷', N'TP-20251215-015', N'词汇与语法强化训练，兼顾四/六级要求（C卷）。',
+ 2,2,2,1, 1,0,120, 100.00,60.00,40, N'英语,词汇,语法,强化', NULL, SYSUTCDATETIME(), N'seed', NULL, NULL);
+
+SET IDENTITY_INSERT [dbo].[TestPapers] OFF;
+GO

@@ -542,6 +542,21 @@ export default {
 					}
 				},
 				{
+					path: '/testing/category/list',
+					component: () => import('../pages/testing/category/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/category/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/testing/category/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
 					path: '/testing/question/list',
 					component: () => import('../pages/testing/question/list.vue'),
 					meta: {
@@ -555,7 +570,52 @@ export default {
 					meta: {
 						requiresAuth: true,
 					}
+				},
+				{
+					path: '/testing/paper/list',
+					component: () => import('../pages/testing/paper/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/paper/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/testing/paper/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/quiz/list',
+					component: () => import('../pages/testing/quiz/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/quiz/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/testing/quiz/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
 				}
+				// {
+				// 	path: '/testing/grade/list',
+				// 	component: () => import('../pages/testing/grade/list.vue'),
+				// 	meta: {
+				// 		requiresAuth: true,
+				// 	}
+				// },
+				// {
+				// 	path: '/testing/grade/edit/:id(\\d+)?',
+				// 	props: true,
+				// 	component: () => import('../pages/testing/grade/edit.vue'),
+				// 	meta: {
+				// 		requiresAuth: true,
+				// 	}
+				// }
 			]
 		},
 		{

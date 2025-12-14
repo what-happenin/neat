@@ -29,6 +29,13 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "题目数量")]
         public int QuestionCount { get; set; } = 0;
+
+        /// <summary>
+        /// 父分类
+        /// </summary>
+        [ForeignKey(nameof(ParentId))]
+
+        public List<QuestionCategory> Children { get;set; } = [];
        
     }
 }

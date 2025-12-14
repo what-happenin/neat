@@ -93,13 +93,8 @@ namespace API.Controllers.Learning
                 return ValidationProblem(ModelState);
             }
 
-            var entity = _mapper.Map<Course>(reqDto);
-            // 若前端未传或为空，则由后端自动生成编码（只读展示）
-            if (string.IsNullOrWhiteSpace(entity.Code))
-            {
-                entity.Code = UtilHelper.GenerateRandomCode("CRS", 18);
-            }
-            var newEntity = await _courseService.AddAsync(entity);
+            
+            var newEntity = await _courseService.AddAsync(reqDto);
             var result = _mapper.Map<CourseDto>(newEntity);
             return Ok(result);
         }

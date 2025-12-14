@@ -28,6 +28,13 @@ namespace IServices.Learning
         Task<PaginationList<CourseDto>> GetPageAsync(PageParamater pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
+        /// 新增课程
+        /// </summary>
+        /// <param name="reqDto">请求 DTO</param>
+        /// <returns>新增后的课程实体</returns>
+        Task<Course> AddAsync(CourseReqDto reqDto);
+
+        /// <summary>
         /// 更新课程（按ID）
         /// </summary>
         /// <param name="id">课程ID</param>
