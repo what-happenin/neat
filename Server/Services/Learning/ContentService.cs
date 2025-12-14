@@ -37,10 +37,29 @@ namespace Services.Learning
                 return q;
             }
 
-            // 所属章节筛选
+            // 课程筛选（优先使用内容冗余的 CourseId；兼容历史数据用章节关联回溯）
+            if (searchParam.CourseId.HasValue && searchParam.CourseId > 0)
+            {
+                var courseId = searchParam.CourseId.Value;
+                q = q.Where(c => c.CourseId == courseId || ctx.Set<Chapter>().Any(ch => ch.Id == c.ChapterId && ch.CourseId == courseId));
+            }
+
+            // 所属章节筛选（支持包含子孙）
             if (searchParam.ChapterId.HasValue && searchParam.ChapterId > 0)
             {
-                q = q.Where(c => c.ChapterId == searchParam.ChapterId.Value);
+                var chapterId = searchParam.ChapterId.Value;
+                if (searchParam.IncludeChildren)
+                {
+                    // 基于 Chapter.Path 过滤该节点及其子孙
+                    var ids = ctx.Set<Chapter>()
+                                 .Where(ch => ch.Path.Contains("," + chapterId + ","))
+                                 .Select(ch => ch.Id);
+                    q = q.Where(c => ids.Contains(c.ChapterId));
+                }
+                else
+                {
+                    q = q.Where(c => c.ChapterId == chapterId);
+                }
             }
 
             // 内容类型筛选
@@ -137,6 +156,10 @@ namespace Services.Learning
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
             var entity = _mapper.Map<Content>(reqDto);
+            // 冗余同步 CourseId（依据章节）
+            var ch = await _context.Set<Chapter>().FirstOrDefaultAsync(x => x.Id == entity.ChapterId);
+            entity.CourseId = ch?.CourseId;
+
             await _context.Set<Content>().AddAsync(entity);
             await SaveAsync();
 
@@ -156,6 +179,10 @@ namespace Services.Learning
                         ?? throw new ResponseException($"内容[{id}]不存在或已删除");
 
             _mapper.Map(reqDto, model);
+            // 冗余同步 CourseId（依据章节）
+            var ch = await _context.Set<Chapter>().FirstOrDefaultAsync(x => x.Id == model.ChapterId);
+            model.CourseId = ch?.CourseId;
+
             var result = await SaveAsync();
 
             if (result)

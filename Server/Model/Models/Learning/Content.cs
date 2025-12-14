@@ -18,6 +18,12 @@ namespace Model.Models.Learning
         public long ChapterId { get; set; }
 
         /// <summary>
+        /// 冗余：所属课程ID（由服务层根据章节自动同步，便于查询与编辑）
+        /// </summary>
+        [Display(Name = "课程ID")]
+        public long? CourseId { get; set; }
+
+        /// <summary>
         /// 内容类型
         /// </summary>
         [Display(Name = "内容类型")]

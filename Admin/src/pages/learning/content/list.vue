@@ -60,23 +60,7 @@
                         </template>
                     </el-table-column>
 
-                    <el-table-column label="难度级别" prop="difficultyLevel" width="120">
-                        <template #default="scope">
-                            <el-tag v-if="scope.row.difficultyLevel" :type="getDifficultyLevelMeta(scope.row.difficultyLevel).tag" size="small">
-                                {{ getDifficultyLevelMeta(scope.row.difficultyLevel).label }}
-                            </el-tag>
-                            <span v-else>-</span>
-                        </template>
-                    </el-table-column>
-
                     <el-table-column label="预计时长(分)" prop="estimatedMinutes" width="120" align="center"></el-table-column>
-
-                    <el-table-column label="可选" width="80" align="center">
-                        <template #default="scope">
-                            <el-tag v-if="scope.row.isOptional" type="success" size="small">是</el-tag>
-                            <el-tag v-else type="info" size="small">否</el-tag>
-                        </template>
-                    </el-table-column>
 
                     <el-table-column label="启用" width="80" align="center">
                         <template #default="scope">
@@ -177,10 +161,11 @@ const datas = reactive({
     dialogVisible: false,
     editId: 0,
     // 筛选项
+    courseOptions: [],
+    searchCourseId: null,
     chapterOptions: [],
     searchChapterId: null, // 单选章节筛选
-    searchContentType: null, // 1=视频 2=文档 3=音频 4=图片 5=测验 6=作业 7=讨论 11=实训任务
-    searchDifficultyLevel: null, // 1=简单 2=中等 3=困难
+    searchContentType: null, // 2=文档 11=实训任务
     searchActive: null, // true=启用 false=禁用
     // 排序
     orderBy: 'SortOrder,-Id',
@@ -191,9 +176,10 @@ const initData = async () => {
     const baseUrl = `/learning/content`
     const query = {
         keyword: datas.keyword,
+        courseId: datas.searchCourseId,
         chapterId: datas.searchChapterId,
+        includeChildren: true, // 父章节筛选可包含子孙
         contentType: datas.searchContentType,
-        difficultyLevel: datas.searchDifficultyLevel,
         isActive: datas.searchActive,
         orderBy: datas.orderBy,
     }

@@ -34,6 +34,12 @@ namespace Model.ViewModels.Learning
         /// </summary>
         [Display(Name = "所属章节")]
         public string? ChapterName { get; set; }
+
+        /// <summary>
+        /// 所属课程ID（冗余展示，便于前端编辑预填）
+        /// </summary>
+        [Display(Name = "课程ID")]
+        public long? CourseId { get; set; }
     }
 
     /// <summary>
@@ -180,9 +186,19 @@ namespace Model.ViewModels.Learning
         public int Limit { get; set; } = 20;
 
         /// <summary>
-        /// 所属章节ID（必选，用于筛选特定章节的内容）
+        /// 所属章节ID（可选）。当 IncludeChildren=true 时，表示过滤该节点及其子孙节点。
         /// </summary>
         public long? ChapterId { get; set; }
+
+        /// <summary>
+        /// 是否包含子孙章节（用于章节筛选）。true=包含；false=仅当前章节。
+        /// </summary>
+        public bool IncludeChildren { get; set; } = false;
+
+        /// <summary>
+        /// 课程ID（可选，用于限定章节范围与内容归属）
+        /// </summary>
+        public long? CourseId { get; set; }
 
         /// <summary>
         /// 内容类型（可空）

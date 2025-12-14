@@ -2,7 +2,7 @@
     <div class="dialog-box">
         <el-dialog :title="dialogTitle" class="dt-dialog--padded" top="5vh" width="1200px" v-model="dialogVisible" append-to-body destroy-on-close
             @closed="handleClosed">
-            <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+            <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" >
                 <el-tab-pane label="基本信息" name="info">
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
@@ -10,7 +10,7 @@
                             <!-- 所属课程 + 所属章节（同一行，课程在前，必填） -->
                             <el-row :gutter="20">
                                 <el-col :span="12">
-                                    <el-form-item prop="courseId__virtual" label="所属课程">
+                                    <el-form-item prop="courseId" label="所属课程">
                                         <el-select v-model="datas.courseId" clearable filterable placeholder="请选择" @change="onCourseChanged">
                                             <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                                         </el-select>
@@ -96,36 +96,8 @@
                     </div>
                 </el-tab-pane>
 
-                <!-- 评分相关（仅实训任务显示） -->
-                <el-tab-pane label="评分配置" name="score" v-if="isScorableContent">
-                    <div class="tab-content content-form">
-                        <div class="form-wrapper" style="width:100%">
-
-                            <!-- 总分 + 及格分数（同一行） -->
-                            <el-row :gutter="20">
-                                <el-col :span="12">
-                                    <el-form-item prop="totalScore" label="总分">
-                                        <el-input-number v-model="datas.model.totalScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0" />
-                                    </el-form-item>
-                                </el-col>
-                                <el-col :span="12">
-                                    <el-form-item prop="passScore" label="及格分数">
-                                        <el-input-number v-model="datas.model.passScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0" />
-                                    </el-form-item>
-                                </el-col>
-                            </el-row>
-
-                            <!-- 得分点配置 -->
-                            <el-form-item prop="scorePoints" label="得分点配置">
-                                <el-input v-model="datas.model.scorePoints" type="textarea" :rows="4" placeholder="JSON格式存储得分点详情" />
-                            </el-form-item>
-
-                        </div>
-                    </div>
-                </el-tab-pane>
-
-                <!-- 实训任务配置（仅实训任务显示） -->
-                <el-tab-pane label="实训配置" name="task" v-if="datas.model.contentType === 11">
+                <!-- 任务配置（包含评分）仅实训任务显示 -->
+                <el-tab-pane label="任务配置" name="task" v-if="datas.model.contentType === 11">
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
 
@@ -151,6 +123,28 @@
                                 <el-input v-model="datas.model.completionCriteria" type="textarea" :rows="4" placeholder="JSON格式存储完成规则" />
                             </el-form-item>
 
+                            <!-- 评分配置（合并到本页） -->
+                            <el-divider content-position="left">评分配置</el-divider>
+
+                            <!-- 总分 + 及格分数（同一行） -->
+                            <el-row :gutter="20">
+                                <el-col :span="12">
+                                    <el-form-item prop="totalScore" label="总分">
+                                        <el-input-number v-model="datas.model.totalScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0" />
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="12">
+                                    <el-form-item prop="passScore" label="及格分数">
+                                        <el-input-number v-model="datas.model.passScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0" />
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+
+                            <!-- 得分点配置 -->
+                            <el-form-item prop="scorePoints" label="得分点配置">
+                                <el-input v-model="datas.model.scorePoints" type="textarea" :rows="4" placeholder="JSON格式存储得分点详情" />
+                            </el-form-item>
+
                         </div>
                     </div>
                 </el-tab-pane>
@@ -168,7 +162,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
+import { ref, reactive, getCurrentInstance, computed, watch, onMounted, nextTick } from 'vue'
 import DtFormBox from '@/components/layout/DtFormBox.vue'
 import DtEditor from '@/components/control/DtEditor.vue'
 import DtUploadText from '@/components/upload/DtUploadText.vue'
@@ -198,6 +192,7 @@ const isScorableContent = computed(() => datas.model.contentType === 11)
 // 默认模型工厂
 const createDefaultModel = (id = 0) => ({
     id,
+    courseId:null,
     chapterId: null,
     title: '',
     // 类型仅文档(2)与实训任务(11)
@@ -230,6 +225,7 @@ const datas = reactive({
     chapterTree: [],
     model: createDefaultModel(props.id),
     rules: {
+        // courseId: [ { required: true, message: '请选择所属课程', trigger: 'change' } ],
         chapterId: [ { required: true, message: '请选择所属章节', trigger: 'change' } ],
         title: [ { required: true, message: '请输入标题', trigger: 'blur' }, { max: 200, message: '标题长度不能超过200个字符', trigger: 'blur' } ],
         contentType: [ { required: true, message: '请选择内容类型', trigger: 'change' } ],
@@ -288,8 +284,11 @@ const initData = async () => {
                     contentId: m.contentId ? Number(m.contentId) : null,
                     taskType: m.taskType || null,
                 }
+                // 预填课程并加载章节树
+                datas.courseId = m.courseId ?? null
             }
         })
+        await loadChapterTree()
     }
 }
 
@@ -301,8 +300,31 @@ const onCourseChanged = async () => {
 
 // 提交
 const submitForm = () => {
-    editFormRef.value.form.validate((valid) => {
-        if (!valid) return
+    // 课程必选校验（章节受课程约束）
+    if (!datas.courseId) {
+        proxy.$message.error('请先选择所属课程')
+        // 聚焦到基本信息页签
+        editFormRef.value?.switchTab?.('info')
+        return
+    }
+
+    editFormRef.value.form.validate((valid, fields) => {
+        if (!valid) {
+            // 自动切换到包含第一个错误字段的页签
+            const firstKey = fields ? Object.keys(fields)[0] : null
+            const infoFields = new Set(['chapterId','title','contentType','sortOrder','estimatedMinutes','isActive','contentData','attachment'])
+            const targetTab = firstKey && !infoFields.has(firstKey) ? 'task' : 'info'
+            editFormRef.value?.switchTab?.(targetTab)
+            // 辅助提示
+            const firstMsg = firstKey ? (fields[firstKey]?.[0]?.message || '请完善表单信息') : '请完善表单信息'
+            proxy.$message.error(firstMsg)
+            nextTick(() => {
+                // 简单滚动到顶部，避免看不到错误
+                const root = document.querySelector('.dt-formbox__scroll .el-scrollbar__wrap')
+                root && (root.scrollTop = 0)
+            })
+            return
+        }
 
         const payload = { ...datas.model }
         const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
