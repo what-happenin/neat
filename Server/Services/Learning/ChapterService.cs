@@ -37,7 +37,7 @@ namespace Services.Learning
                 q = q.Where(c => c.CourseId == query.CourseId.Value);
             }
 
-            var allData = await q.ToListAsync();
+            var allData = await q.Take(1000).ToListAsync();
 
             // 构造过滤种子集合（关键字 + 启用状态 + 业务启用状态 的交集）
             var seedList = BuildFilteredSeedList(allData, query.Keyword, query.Enable, query.IsActive);

@@ -7,26 +7,45 @@
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
 
-                            <!-- 所属章节 + 标题（同一行，章节在前，必填） -->
+                            <!-- 所属课程 + 所属章节（同一行，课程在前，必填） -->
                             <el-row :gutter="20">
                                 <el-col :span="12">
-                                    <el-form-item prop="chapterId" label="所属章节">
-                                        <el-select v-model="datas.model.chapterId" clearable filterable placeholder="请选择">
-                                            <el-option v-for="c in datas.chapterOptions" :key="c.id" :label="c.name" :value="c.id" />
+                                    <el-form-item prop="courseId__virtual" label="所属课程">
+                                        <el-select v-model="datas.courseId" clearable filterable placeholder="请选择" @change="onCourseChanged">
+                                            <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                                         </el-select>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="12">
+                                    <el-form-item prop="chapterId" label="所属章节">
+                                        <dt-dropdown-select v-model="datas.model.chapterId" :data="datas.chapterTree" :props-options="{label:'name'}"
+                                            :disabled="!datas.courseId" :clearable="false" placeholder="请选择" />
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+
+                            <!-- 标题（单独成行） -->
+                            <el-row :gutter="20">
+                                <el-col :span="24">
                                     <el-form-item prop="title" label="标题">
                                         <el-input v-model="datas.model.title" placeholder="必填，200字符内" />
                                     </el-form-item>
                                 </el-col>
                             </el-row>
 
-                            <!-- 内容类型 + 难度级别（同一行） -->
+                            <!-- 内容类型（仅保留 文档/实训任务） + 排序号（同一行） -->
                             <el-row :gutter="20">
                                 <el-col :span="12">
                                     <el-form-item prop="contentType" label="内容类型">
+                                        <template #label>
+                                            <span class="label-help">
+                                              <span>内容类型</span>
+                                              <el-tooltip placement="top" effect="dark"
+                                                content="文档类型可在内容中插入图片/视频/超链接。">
+                                                <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                              </el-tooltip>
+                                            </span>
+                                        </template>
                                         <el-select v-model="datas.model.contentType" placeholder="请选择">
                                             <el-option v-for="opt in contentTypeOptions" :key="opt.value"
                                                 :label="opt.label" :value="opt.value" />
@@ -34,36 +53,20 @@
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="12">
-                                    <el-form-item prop="difficultyLevel" label="难度级别">
-                                        <el-select v-model="datas.model.difficultyLevel" clearable placeholder="请选择">
-                                            <el-option v-for="opt in difficultyLevelOptions" :key="opt.value"
-                                                :label="opt.label" :value="opt.value" />
-                                        </el-select>
-                                    </el-form-item>
-                                </el-col>
-                            </el-row>
-
-                            <!-- 排序号 + 预计完成时长（同一行） -->
-                            <el-row :gutter="20">
-                                <el-col :span="12">
                                     <el-form-item prop="sortOrder" label="排序号">
                                         <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999"
                                             :step="1" :precision="0" placeholder="数字越小越前" />
                                     </el-form-item>
-                                </el-col>
-                                <el-col :span="12">
-                                    <el-form-item prop="estimatedMinutes" label="预计完成时长(分钟)">
-                                        <el-input-number v-model="datas.model.estimatedMinutes" :min="0" :max="99999999"
-                                            :step="5" :precision="0" placeholder="0表示不限" />
-                                    </el-form-item>
+
                                 </el-col>
                             </el-row>
 
-                            <!-- 是否可选 + 启用开关（同一行） -->
+                            <!-- 预计完成时长（单独） + 启用开关（同一行） -->
                             <el-row :gutter="20">
                                 <el-col :span="12">
-                                    <el-form-item prop="isOptional" label="是否可选">
-                                        <el-switch v-model="datas.model.isOptional" />
+                                    <el-form-item prop="estimatedMinutes" label="预计时长(分)">
+                                        <el-input-number v-model="datas.model.estimatedMinutes" :min="0" :max="99999999"
+                                            :step="5" :precision="0" placeholder="0表示不限" />
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="12">
@@ -73,38 +76,13 @@
                                 </el-col>
                             </el-row>
 
-                            <!-- 描述 -->
-                            <el-form-item prop="description" label="描述">
-                                <el-input v-model="datas.model.description" type="textarea" :rows="2" placeholder="请输入描述（1000字符内）" />
-                            </el-form-item>
-
-                            <!-- 视频资源（仅视频类型显示） -->
-                            <el-row :gutter="20" v-if="datas.model.contentType === 1">
-                                <el-col :span="24">
-                                    <el-form-item prop="video" label="视频资源">
-                                        <dt-upload-text v-model="datas.model.video" placeholder="支持URL或本地上传"
-                                            :exts="datas.uploadConfig.videoExtension"
-                                            :size="datas.uploadConfig.videoSize" />
-                                    </el-form-item>
-                                </el-col>
-                            </el-row>
-
-                            <!-- 附件上传（单独成行） -->
+                            <!-- 视频资源（仅当需要时可保留；当前不移除，只是可选） -->
                             <el-row :gutter="20">
                                 <el-col :span="24">
                                     <el-form-item prop="attachment" label="附件">
                                         <dt-upload-text v-model="datas.model.attachment" placeholder="支持URL或本地上传"
                                             :exts="datas.uploadConfig.attachExtension"
                                             :size="datas.uploadConfig.attachSize" />
-                                    </el-form-item>
-                                </el-col>
-                            </el-row>
-
-                            <!-- 外部资源URL -->
-                            <el-row :gutter="20">
-                                <el-col :span="24">
-                                    <el-form-item prop="resourceUrl" label="资源链接">
-                                        <el-input v-model="datas.model.resourceUrl" placeholder="https:// 或 /相对路径"></el-input>
                                     </el-form-item>
                                 </el-col>
                             </el-row>
@@ -118,7 +96,7 @@
                     </div>
                 </el-tab-pane>
 
-                <!-- 评分相关（仅测验/作业/实训任务显示） -->
+                <!-- 评分相关（仅实训任务显示） -->
                 <el-tab-pane label="评分配置" name="score" v-if="isScorableContent">
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
@@ -127,12 +105,12 @@
                             <el-row :gutter="20">
                                 <el-col :span="12">
                                     <el-form-item prop="totalScore" label="总分">
-                                        <el-input-number v-model="datas.model.totalScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0表示无分数" />
+                                        <el-input-number v-model="datas.model.totalScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0" />
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="12">
                                     <el-form-item prop="passScore" label="及格分数">
-                                        <el-input-number v-model="datas.model.passScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0表示无及格线" />
+                                        <el-input-number v-model="datas.model.passScore" :min="0" :max="999999" :step="1" :precision="2" placeholder="0" />
                                     </el-form-item>
                                 </el-col>
                             </el-row>
@@ -194,8 +172,9 @@ import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'v
 import DtFormBox from '@/components/layout/DtFormBox.vue'
 import DtEditor from '@/components/control/DtEditor.vue'
 import DtUploadText from '@/components/upload/DtUploadText.vue'
+import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 // 内容模块内的枚举封装（仅本模块使用）
-import { contentTypeMeta, getContentTypeMeta, contentTypeOptions, difficultyLevelOptions, taskTypeOptions } from './data.js'
+import { contentTypeOptions, taskTypeOptions } from './data.js'
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
@@ -213,27 +192,22 @@ const dialogVisible = computed({
 })
 const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
 
-// 判断是否为可评分内容（测验、作业、实训任务）
-const isScorableContent = computed(() => {
-    return [5, 6, 11].includes(datas.model.contentType)
-})
+// 仅当为“实训任务”时展示评分与任务配置
+const isScorableContent = computed(() => datas.model.contentType === 11)
 
 // 默认模型工厂
 const createDefaultModel = (id = 0) => ({
     id,
-    chapterId: 0,
+    chapterId: null,
     title: '',
-    description: '',
-    contentType: 2, // 默认文档
+    // 类型仅文档(2)与实训任务(11)
+    contentType: 2,
     contentData: '',
     attachment: '',
-    video: '',
-    resourceUrl: '',
+    // 已隐藏：resourceUrl/description/difficultyLevel/isOptional
     sortOrder: 100,
-    isOptional: false,
     isActive: true,
-    estimatedMinutes: 0,
-    difficultyLevel: null,
+    estimatedMinutes: 15,
     completionCriteria: '',
     totalScore: null,
     passScore: null,
@@ -245,44 +219,46 @@ const createDefaultModel = (id = 0) => ({
 const datas = reactive({
     loading: false,
     uploadConfig: {
-        // 视频允许的扩展名
-        videoExtension: 'mp4,avi,mov,mkv,flv,wmv,webm',
-        // 视频大小上限（KB），如：1048576=1GB
-        videoSize: 1048576,
         // 附件允许的扩展名：压缩包、Office 文档、PDF、文本及常见视频
         attachExtension: 'zip,rar,7z,doc,docx,xls,xlsx,ppt,pptx,pdf,txt,md,csv,mp4,avi,mov',
         // 附件大小上限（KB），如：102400=100MB
         attachSize: 2024000
     },
-    chapterOptions: [],
+    // 课程与章节树
+    courseOptions: [],
+    courseId: null,
+    chapterTree: [],
     model: createDefaultModel(props.id),
     rules: {
-        chapterId: [
-            { required: true, message: '请选择所属章节', trigger: 'change' },
-        ],
-        title: [
-            { required: true, message: '请输入标题', trigger: 'blur' },
-            { max: 200, message: '标题长度不能超过200个字符', trigger: 'blur' },
-        ],
-        contentType: [
-            { required: true, message: '请选择内容类型', trigger: 'change' },
-        ],
-        sortOrder: [
-            { required: true, message: '请输入排序号', trigger: 'blur' },
-        ],
+        chapterId: [ { required: true, message: '请选择所属章节', trigger: 'change' } ],
+        title: [ { required: true, message: '请输入标题', trigger: 'blur' }, { max: 200, message: '标题长度不能超过200个字符', trigger: 'blur' } ],
+        contentType: [ { required: true, message: '请选择内容类型', trigger: 'change' } ],
+        sortOrder: [ { required: true, message: '请输入排序号', trigger: 'blur' } ],
     },
 })
 
 // 计算当前 Id
 const currentId = computed(() => props.id || 0)
 
-// 章节选项（单选）
-const loadChapterOptions = async () => {
+// 课程选项（供章节树联动）
+const loadCourseOptions = async () => {
     await proxy.$api.request({
-        url: `/learning/chapter/options?limit=200`,
+        url: `/learning/course/options?limit=200`,
         success(res) {
             const items = (res.data?.items) || []
-            datas.chapterOptions = items.map(x => ({ id: x.id, name: x.name }))
+            datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
+        }
+    })
+}
+
+// 章节树（需先选课程）
+const loadChapterTree = async () => {
+    if (!datas.courseId) { datas.chapterTree = []; return }
+    await proxy.$api.request({
+        url: `/learning/chapter/options?courseId=${encodeURIComponent(datas.courseId)}&includeNone=false`,
+        method: 'get',
+        success(res) {
+            datas.chapterTree = (res.data?.items) || []
         }
     })
 }
@@ -297,19 +273,14 @@ const initData = async () => {
                 const m = res.data || {}
                 datas.model = {
                     id: m.id || 0,
-                    chapterId: m.chapterId || 0,
+                    chapterId: m.chapterId ?? null,
                     title: m.title || '',
-                    description: m.description || '',
                     contentType: m.contentType ?? 2,
                     contentData: m.contentData || '',
                     attachment: m.attachment || '',
-                    video: m.video || '',
-                    resourceUrl: m.resourceUrl || '',
                     sortOrder: Number(m.sortOrder ?? 100),
-                    isOptional: typeof m.isOptional === 'boolean' ? m.isOptional : false,
                     isActive: typeof m.isActive === 'boolean' ? m.isActive : true,
                     estimatedMinutes: Number(m.estimatedMinutes || 0),
-                    difficultyLevel: m.difficultyLevel || null,
                     completionCriteria: m.completionCriteria || '',
                     totalScore: m.totalScore ? Number(m.totalScore) : null,
                     passScore: m.passScore ? Number(m.passScore) : null,
@@ -320,6 +291,12 @@ const initData = async () => {
             }
         })
     }
+}
+
+// 课程改变：清空章节并重新加载章节树
+const onCourseChanged = async () => {
+    datas.model.chapterId = null
+    await loadChapterTree()
 }
 
 // 提交
@@ -361,12 +338,14 @@ const handleClosed = () => {
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
     if (props.asDialog && vis) {
         datas.model = createDefaultModel(nid || 0)
+        datas.courseId = null
+        datas.chapterTree = []
         await initData()
     }
 })
 
 onMounted(async () => {
-    await loadChapterOptions()
+    await loadCourseOptions()
     if (!props.asDialog) {
         await initData()
     }
@@ -379,4 +358,3 @@ onMounted(async () => {
     min-height: 450px;
 }
 </style>
-

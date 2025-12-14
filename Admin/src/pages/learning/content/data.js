@@ -27,10 +27,11 @@ export const getContentTypeMeta = (v) => contentTypeMeta[v] || { label: '-', tag
 /**
  * 内容类型选项列表（用于下拉框）
  */
-export const contentTypeOptions = Object.entries(contentTypeMeta).map(([value, meta]) => ({
-  value: Number(value),
-  label: meta.label,
-}))
+// 仅保留“文档(2)”与“实训任务(11)”两类用于下拉选择（其它类型暂不对外暴露）
+export const contentTypeOptions = [
+  { value: 2, label: contentTypeMeta[2].label },
+  { value: 11, label: contentTypeMeta[11].label },
+]
 
 /**
  * 难度级别元数据

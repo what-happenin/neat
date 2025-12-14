@@ -39,7 +39,7 @@
                     <el-table-column label="资源名称" prop="name" min-width="220"
                         :show-overflow-tooltip="true">
                     </el-table-column>
-                    <el-table-column label="所属课程" prop="courseNames" width="140" :show-overflow-tooltip="true">
+                    <el-table-column label="所属课程" prop="courseNames" width="160" align="center" :show-overflow-tooltip="true">
                         <template #default="scope">
                             <el-tag v-if="scope.row.courseNames" type="primary" size="small" effect="light">{{ scope.row.courseNames }}</el-tag>
                             <span v-else>-</span>

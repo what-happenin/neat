@@ -38,7 +38,7 @@ namespace Services.Learning
             }
 
             // 所属章节筛选
-            if (searchParam.ChapterId.HasValue)
+            if (searchParam.ChapterId.HasValue && searchParam.ChapterId > 0)
             {
                 q = q.Where(c => c.ChapterId == searchParam.ChapterId.Value);
             }

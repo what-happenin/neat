@@ -2,7 +2,7 @@
   <div class="dialog-box">
     <el-dialog
       :title="dialogTitle"
-      width="900px"
+      width="1200px"
       v-model="dialogVisible"
       append-to-body
       destroy-on-close
@@ -16,7 +16,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item prop="courseId" label="所属课程:">
-                    <el-select v-model="datas.model.courseId" placeholder="请选择课程" clearable filterable @change="onCourseChanged">
+                    <el-select v-model="datas.model.courseId" placeholder="请选择" clearable filterable @change="onCourseChanged">
                       <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                     </el-select>
                   </el-form-item>
@@ -29,7 +29,8 @@
                       :props-options="{ label: 'name' }"
                       :disabled-id="datas.model.id"
                       :disabled="!datas.model.courseId"
-                      placeholder="请选择父章节"
+                      placeholder="请选择"
+                      :clearable="true"
                     />
                   </el-form-item>
                 </el-col>
@@ -57,7 +58,7 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item prop="estimatedMinutes" label="预计时长(分钟)">
+                  <el-form-item prop="estimatedMinutes" label="预计时长(分)">
                     <el-input-number v-model="datas.model.estimatedMinutes" :min="0" :max="99999999" :step="5" :precision="0" placeholder="0表示不限" />
                   </el-form-item>
                 </el-col>
@@ -77,7 +78,16 @@
               <el-row :gutter="20">
                 
                 <el-col :span="6">
-                  <el-form-item label="目录章节:">
+                  <el-form-item>
+                    <template #label>
+                        <span class="label-help">
+                          <span>目录章节:</span>
+                          <el-tooltip placement="top" effect="dark"
+                            content="纯结构性章节，不包含具体内容">
+                            <el-icon class="qtip"><QuestionFilled /></el-icon>
+                          </el-tooltip>
+                        </span>
+                      </template>
                     <el-switch v-model="datas.model.isDirectory" />
                   </el-form-item>
                 </el-col>
@@ -87,12 +97,7 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="结构启用:">
-                    <el-switch v-model="datas.model.enable" />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="6">
-                  <el-form-item label="业务启用:">
+                  <el-form-item label="启用:">
                     <el-switch v-model="datas.model.isActive" />
                   </el-form-item>
                 </el-col>
@@ -137,7 +142,7 @@ const dialogVisible = computed({
   get: () => props.modelValue,
   set: (val) => emits('update:modelValue', val),
 })
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑章节' : '新增章节'))
+const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
 
 const difficultyOptions = [
   { value: 1, label: '简单' },
@@ -152,13 +157,12 @@ const createDefaultModel = (id = 0, parentId = null, courseId = null) => ({
   code: '',
   description: '',
   sortOrder: 100,
-  enable: true,
   // 章节特有
   courseId: courseId != null ? Number(courseId) : null,
   isDirectory: false,
   isRequired: true,
   isActive: true,
-  estimatedMinutes: 0,
+  estimatedMinutes: 25,
   difficultyLevel: null,
 })
 
@@ -188,11 +192,14 @@ const loadCourseOptions = async () => {
 }
 
 const loadParentList = async () => {
+  console.log("datas.model.courseId",datas.model.courseId)
   if (!datas.model.courseId) { datas.parentList = []; return }
   await proxy.$api.request({
-    url: `/learning/chapter`,
-    data: { courseId: datas.model.courseId, includeNone: false },
-    success(res) { datas.parentList = res.data || [] }
+    // 使用 options 接口，并开启 includeNone，提供“无父级”虚拟节点，便于清空为顶级
+    // 注意：GET 请求不要使用 data 传参，浏览器将忽略 body；改用查询字符串或 params。
+    url: `/learning/chapter/options?courseId=${encodeURIComponent(datas.model.courseId)}&includeNone=false`,
+    method: 'get',
+    success(res) { datas.parentList = (res.data?.items) || [] }
   })
 }
 
@@ -210,7 +217,6 @@ const initData = async () => {
           code: m.code || '',
           description: m.description || '',
           sortOrder: Number(m.sortOrder ?? 100),
-          enable: typeof m.enable === 'boolean' ? m.enable : true,
           courseId: m.courseId ?? null,
           isDirectory: typeof m.isDirectory === 'boolean' ? m.isDirectory : false,
           isRequired: typeof m.isRequired === 'boolean' ? m.isRequired : true,

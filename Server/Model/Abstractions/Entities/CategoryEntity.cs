@@ -68,6 +68,7 @@ namespace Model.Abstractions.Entities
         /// 是否启用
         /// </summary>
         [Display(Name = "是否启用")]
+        [Obsolete("统一使用IsActive字段")]
         public bool Enable { get; set; } = true;
 
         /// <summary>

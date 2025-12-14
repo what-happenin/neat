@@ -6,21 +6,23 @@
             <template #default>
                 <div class="lc-toolbar">
                     <div class="filters-row">
-                        <el-input class="w-240" placeholder="标题/描述" v-model="datas.keyword" @clear="initData"
+                        <el-input class="w-240" placeholder="标题" v-model="datas.keyword" @clear="initData"
                             @keyup.enter.native="initData" clearable />
-                        <el-select class="w-200" v-model="datas.searchChapterId" placeholder="所属章节" clearable filterable @change="initData">
-                            <el-option v-for="c in datas.chapterOptions" :key="c.id" :label="c.name" :value="c.id" />
+
+                        <!-- 课程筛选（必须先选课程） -->
+                        <el-select class="w-200" v-model="datas.searchCourseId" placeholder="所属课程" clearable filterable @change="onCourseChanged">
+                            <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                         </el-select>
-                        <el-select class="w-160" v-model="datas.searchContentType" placeholder="内容类型" clearable
-                            @change="initData">
-                            <el-option v-for="opt in contentTypeOptions" :key="opt.value" :label="opt.label"
-                                :value="opt.value" />
+
+                        <!-- 章节筛选（树，受课程约束） -->
+                        <dt-dropdown-select v-model="datas.searchChapterId" :data="datas.chapterOptions" :props-options="{label:'name'}" :disabled="!datas.searchCourseId" :clearable="true" placeholder="所属章节"
+                            @change="initData" />
+
+                        <!-- 内容类型（仅文档/实训任务） -->
+                        <el-select class="w-160" v-model="datas.searchContentType" placeholder="内容类型" clearable @change="initData">
+                            <el-option v-for="opt in contentTypeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
                         </el-select>
-                        <el-select class="w-160" v-model="datas.searchDifficultyLevel" placeholder="难度级别" clearable
-                            @change="initData">
-                            <el-option v-for="opt in difficultyLevelOptions" :key="opt.value" :label="opt.label"
-                                :value="opt.value" />
-                        </el-select>
+
                         <el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
                             <el-option label="启用" :value="true" />
                             <el-option label="禁用" :value="false" />
@@ -44,9 +46,9 @@
                     <el-table-column label="标题" prop="title" min-width="220"
                         :show-overflow-tooltip="true">
                     </el-table-column>
-                    <el-table-column label="所属章节" prop="chapterName" width="140" :show-overflow-tooltip="true">
+                    <el-table-column label="所属章节" prop="chapterName" width="180" :show-overflow-tooltip="true">
                         <template #default="scope">
-                            <el-tag v-if="scope.row.chapterName" type="primary" size="small" effect="light">{{ scope.row.chapterName }}</el-tag>
+                            <el-tag v-if="scope.row.chapterName" type="info" size="small" effect="light">{{ scope.row.chapterName }}</el-tag>
                             <span v-else>-</span>
                         </template>
                     </el-table-column>
@@ -116,6 +118,7 @@
 <script setup>
 import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 // 全局注册的 DtLocation 直接使用，无需本地导入
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
@@ -136,15 +139,27 @@ const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePa
 // 通用列表请求工具
 const { fetchPagedList } = useListHelpers(proxy.$api)
 
-// 章节选项加载（供筛选使用，单选）
-const loadChapterOptions = async () => {
+// 加载课程选项
+const loadCourseOptions = async () => {
     await proxy.$api.request({
-        url: `/learning/chapter/options?limit=200`,
-        success(res) {
-            const items = (res.data?.items) || []
-            datas.chapterOptions = items.map(x => ({ id: x.id, name: x.name }))
+        url: `/learning/course/options?limit=200`,
+        success (res) {
+            const items = res.data?.items || []
+            datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
         }
     })
+}
+
+// 章节选项加载（供筛选使用，单选）
+const loadChapterOptions = async () => {
+    if (!datas.searchCourseId) { datas.parentList = []; datas.searchParentId = null; return }
+    await proxy.$api.request({
+    // 使用 options 接口，并开启 includeNone，提供“无父级”虚拟节点，便于清空为顶级
+    // 注意：GET 请求不要使用 data 传参，浏览器将忽略 body；改用查询字符串或 params。
+    url: `/learning/chapter/options?courseId=${encodeURIComponent(datas.searchCourseId)}&includeNone=false`,
+    method: 'get',
+    success(res) { datas.chapterOptions = (res.data?.items) || [] }
+  })
 }
 
 // 计算序号：与分页联动
@@ -226,6 +241,12 @@ const handleSelectionChange = (val) => {
     datas.multipleSelection = val
 }
 
+// 课程变化时，刷新父级列表与数据
+const onCourseChanged = async () => {
+    await loadChapterOptions()
+    await initData()
+}
+
 // 统一单个/批量删除
 const deleteByIds = async (ids) => {
     if (!ids?.length) {
@@ -271,7 +292,8 @@ const handleSaved = () => {
 }
 
 // 执行初始化
-loadChapterOptions()
+loadCourseOptions()
+// loadChapterOptions()
 initData()
 </script>
 

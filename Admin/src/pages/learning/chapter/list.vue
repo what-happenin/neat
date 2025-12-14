@@ -7,7 +7,7 @@
                 <!-- 章节管理工具栏：上方筛选，下方操作按钮 -->
                 <div class="lc-toolbar">
                     <div class="filters-row">
-                        <el-input class="w-240" placeholder="输入关键字（章节名/编码/描述）" v-model="datas.keyword" @clear="initData"
+                        <el-input class="w-240" placeholder="章节名/编码/描述" v-model="datas.keyword" @clear="initData"
                             @keyup.enter.native="initData" clearable />
 
                         <!-- 课程筛选（限定章节范围） -->
@@ -18,18 +18,11 @@
 
                         <!-- 父级章节筛选（仅当选择了课程后可选） -->
                         <dt-dropdown-select v-model="datas.searchParentId" :data="datas.parentList"
-                            :props-options="{ label: 'name' }" placeholder="父级章节" :disabled="!datas.searchCourseId"
+                            :props-options="{ label: 'name' }" placeholder="所属章节" :disabled="!datas.searchCourseId"
                             :clearable="true" @change="initData" />
 
-                        <!-- 启用状态（结构启用Enable） -->
-                        <el-select class="w-160" v-model="datas.searchEnable" placeholder="结构启用" clearable
-                            @change="initData">
-                            <el-option label="启用" :value="true" />
-                            <el-option label="禁用" :value="false" />
-                        </el-select>
-
                         <!-- 业务启用（章节IsActive） -->
-                        <el-select class="w-160" v-model="datas.searchIsActive" placeholder="业务启用" clearable
+                        <el-select class="w-160" v-model="datas.searchIsActive" placeholder="启用状态" clearable
                             @change="initData">
                             <el-option label="启用" :value="true" />
                             <el-option label="禁用" :value="false" />
@@ -46,9 +39,19 @@
         </dt-toolbar-box>
 
         <div class="content-box">
-            <el-card class="table-card">
+            <!-- 未选择课程：展示引导占位 -->
+            <el-card v-if="!datas.searchCourseId" class="table-card" shadow="never">
+                <el-empty description="请选择上方课程后加载该课程的章节数据">
+                    <template #extra>
+                        <el-text type="info">选择“所属课程”将自动加载对应的章节树数据</el-text>
+                    </template>
+                </el-empty>
+            </el-card>
+
+            <!-- 已选择课程：展示章节树 -->
+            <el-card v-else class="table-card">
                 <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id"
-                    :default-expand-all="false" stripe
+                    :default-expand-all="true" stripe
                     :tree-props="{ children: 'children', hasChildren: 'hasChildren' }" class="table-list"
                     @selection-change="handleSelectionChange">
                     <el-table-column type="selection" width="45"></el-table-column>
@@ -75,14 +78,7 @@
                         </template>
                     </el-table-column>
 
-                    <el-table-column label="结构启用" width="100" align="center">
-                        <template #default="scope">
-                            <el-switch :active-value="true" :inactive-value="false" v-model="scope.row.enable"
-                                @change="updateField(scope.row.id, '/enable', scope.row.enable)"></el-switch>
-                        </template>
-                    </el-table-column>
-
-                    <el-table-column label="业务启用" width="100" align="center">
+                    <el-table-column label="启用" width="100" align="center">
                         <template #default="scope">
                             <el-switch :active-value="true" :inactive-value="false" v-model="scope.row.isActive"
                                 @change="updateField(scope.row.id, '/isActive', scope.row.isActive)"></el-switch>
@@ -92,7 +88,7 @@
                     <el-table-column fixed="right" label="操作" width="160">
                         <template #default="scope">
                             <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
-                            <el-button size="small" icon="Plus" @click="openAddChild(scope.row.id)"></el-button>
+                            <el-button size="small" icon="Plus" @click="openAddChild(scope.row)"></el-button>
                             <el-button size="small" type="danger" icon="Delete"
                                 @click="deleteItem(scope.row.id)"></el-button>
                         </template>
@@ -103,7 +99,7 @@
 
         <!-- 编辑弹框 -->
         <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" :parentId="datas.parentId"
-            :courseId="datas.searchCourseId" @saved="handleSaved" />
+            :courseId="datas.dialogCourseId || datas.searchCourseId" @saved="handleSaved" />
     </div>
 </template>
 
@@ -131,11 +127,11 @@ const datas = reactive({
     dialogVisible: false,
     editId: 0,
     parentId: null,
+    dialogCourseId: null, // 弹窗使用的课程ID（行内新增时透传父节点的课程ID）
     // 筛选项
     courseOptions: [],
     searchCourseId: null,
     searchParentId: null,
-    searchEnable: null,
     searchIsActive: null,
     parentList: [],
 })
@@ -170,7 +166,6 @@ const initData = async () => {
         keyword: datas.keyword,
         courseId: datas.searchCourseId,
         parentId,
-        enable: datas.searchEnable,
         isActive: datas.searchIsActive,
         includeNone: false
     }
@@ -220,7 +215,7 @@ const updateField = (id, path, val) => {
         url: `/learning/chapter/${id}`,
         data: [{ op: 'replace', path, value: val }],
         loading: true,
-        success () { /* 成功后本地已更新 */ }
+        success () { initData()/* 成功后本地已更新 */ }
     })
 }
 
@@ -228,14 +223,22 @@ const handleSelectionChange = (val) => { datas.multipleSelection = val }
 
 // 打开编辑弹框
 const openEdit = (id) => {
+    // 编辑模式不透传课程，保持以记录自身为准
     datas.editId = id
     datas.parentId = null
+    datas.dialogCourseId = null
     datas.dialogVisible = true
 }
-// 打开添加子章节弹框
-const openAddChild = (parentId) => {
+// 打开添加子章节弹框（支持行对象或父ID）
+const openAddChild = (rowOrId) => {
+    const isObj = rowOrId && typeof rowOrId === 'object'
+    const parentId = isObj ? rowOrId.id : rowOrId
+    // 优先使用当前行的课程ID；若无，则退化到筛选课程ID；再退化到 null（需用户选择）
+    const inferredCourseId = isObj ? (rowOrId.courseId ?? datas.searchCourseId ?? null) : (datas.searchCourseId ?? null)
+
     datas.editId = 0
-    datas.parentId = parentId
+    datas.parentId = parentId ?? null
+    datas.dialogCourseId = inferredCourseId
     datas.dialogVisible = true
 }
 
