@@ -63,6 +63,12 @@ namespace Model.ViewModels
         public bool Enable { get; set; } = true;
 
         /// <summary>
+        /// 是否启用
+        /// </summary>
+        [Display(Name = "是否启用")]
+        public bool IsActive { get; set; } = true;
+
+        /// <summary>
         /// 扩展属性
         /// </summary>
         [Display(Name = "扩展属性")]

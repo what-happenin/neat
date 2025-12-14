@@ -207,7 +207,7 @@ namespace Services.Learning
         }
 
         /// <summary>
-        /// 根据条件删除内容（软删）
+        /// 根据条件删除内容
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Content, bool>> funcWhere)
         {

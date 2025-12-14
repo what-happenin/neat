@@ -47,6 +47,11 @@ namespace Model.Models.Testing.Enums
         /// B型题
         /// </summary>
         [Description("B型题")]
-        TypeB = 7
+        TypeB = 7,
+        /// <summary>
+        /// 实操题
+        /// </summary>
+        [Description("实操题")]
+        Practical = 8
     }
 }

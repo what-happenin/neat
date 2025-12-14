@@ -1018,131 +1018,181 @@ namespace DBFactory.Migrations
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<long?>("CategoryId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("课程分类ID");
 
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("课程编码 - 唯一标识");
 
                     b.Property<long?>("CourseCategoryId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Cover")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("课程封面图片URL");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<int>("CurrentStudents")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程当前学员数量");
 
                     b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("课程描述");
 
                     b.Property<DateTime?>("EndTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("课程结束时间");
 
                     b.Property<int?>("EstimatedHours")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程预计学习时长（小时）");
 
                     b.Property<int>("FavoriteCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程收藏次数");
 
                     b.Property<long?>("InstructorId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("课程主讲师ID");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("课程是否启用");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
 
                     b.Property<bool>("IsFree")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("课程是否免费");
 
                     b.Property<bool>("IsHot")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("课程是否热门");
 
                     b.Property<bool>("IsRecommended")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("课程是否推荐");
 
                     b.Property<int?>("Level")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程难度级别 1=初级 2=中级 3=高级 4=专家级");
 
                     b.Property<int?>("MaxStudents")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程最大学员数量");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("课程名称");
 
                     b.Property<long?>("OrganizationId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("课程所属机构ID");
 
                     b.Property<decimal?>("OriginalPrice")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("课程原价");
 
                     b.Property<decimal?>("Price")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("课程价格");
 
                     b.Property<decimal?>("Rating")
-                        .HasColumnType("decimal(3,2)");
+                        .HasColumnType("decimal(3,2)")
+                        .HasComment("课程评分");
 
                     b.Property<DateTime?>("RegistrationDeadline")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("课程报名截止时间");
 
                     b.Property<int>("ReviewCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程评价数量");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程排序");
 
                     b.Property<DateTime?>("StartTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("课程开始时间");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程状态 0=草稿 1=已发布 2=已归档 3=已暂停");
 
                     b.Property<string>("Summary")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("课程简介");
 
                     b.Property<string>("Tags")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("课程标签（JSON格式）");
 
                     b.Property<int>("Type")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程类型 1=公开 2=私有");
 
                     b.Property<int>("ViewCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("课程浏览次数");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CourseCategoryId");
 
-                    b.ToTable("Courses");
+                    b.HasIndex(new[] { "CategoryId" }, "IX_Course_CategoryId");
+
+                    b.HasIndex(new[] { "Code" }, "IX_Course_Code_Unique")
+                        .IsUnique();
+
+                    b.HasIndex(new[] { "Status", "IsActive" }, "IX_Course_Status_IsActive");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("Courses", t =>
+                        {
+                            t.HasComment("课程表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Feedbacks", b =>
@@ -1188,55 +1238,66 @@ namespace DBFactory.Migrations
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Code")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("分类编码");
 
                     b.Property<long>("CourseId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Cover")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("分类封面图片");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类描述");
 
                     b.Property<int?>("DifficultyLevel")
                         .HasColumnType("int");
 
                     b.Property<bool>("Enable")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用（已过时）");
 
                     b.Property<int>("EstimatedMinutes")
                         .HasColumnType("int");
 
                     b.Property<string>("ExtendedProperties")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("扩展属性");
 
                     b.Property<string>("Icon")
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类图标");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
 
                     b.Property<bool>("IsDirectory")
                         .HasColumnType("bit");
@@ -1245,40 +1306,57 @@ namespace DBFactory.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int>("Level")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("分类层级");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类名称");
 
                     b.Property<long?>("ParentId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("父分类ID");
 
                     b.Property<string>("Path")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类路径");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序值");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Chapters");
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("Chapters", t =>
+                        {
+                            t.HasComment("分类实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Learning.Content", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
@@ -1300,11 +1378,16 @@ namespace DBFactory.Migrations
                     b.Property<int>("ContentType")
                         .HasColumnType("int");
 
+                    b.Property<long?>("CourseId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
@@ -1323,10 +1406,12 @@ namespace DBFactory.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<decimal?>("PassScore")
                         .HasColumnType("decimal(18,2)");
@@ -1357,102 +1442,145 @@ namespace DBFactory.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Contents");
+                    b.HasIndex("ChapterId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("Contents", t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Learning.CourseCategory", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Code")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("分类编码");
 
                     b.Property<string>("Color")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("分类颜色");
 
                     b.Property<int>("CourseCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("分类下的课程数量");
 
                     b.Property<string>("Cover")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("分类封面图片");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类描述");
 
                     b.Property<bool>("Enable")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用（已过时）");
 
                     b.Property<string>("ExtendedProperties")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("扩展属性");
 
                     b.Property<string>("Icon")
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类图标");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
 
                     b.Property<int>("Level")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("分类层级");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类名称");
 
                     b.Property<long?>("ParentId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("父分类ID");
 
                     b.Property<string>("Path")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类路径");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("分类备注");
 
                     b.Property<bool>("ShowInNav")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否显示在导航中");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序值");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ParentId");
+                    b.HasIndex(new[] { "IsActive", "SortOrder" }, "IX_CourseCategory_IsActive_SortOrder");
 
-                    b.ToTable("CourseCategories");
+                    b.HasIndex(new[] { "ParentId" }, "IX_CourseCategory_ParentId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("CourseCategories", t =>
+                        {
+                            t.HasComment("课程分类表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Learning.CourseResourceMap", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
@@ -1460,16 +1588,20 @@ namespace DBFactory.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<long>("ResourceId")
                         .HasColumnType("bigint");
@@ -1480,14 +1612,20 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("ResourceId");
 
-                    b.ToTable("CourseResourceMaps");
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("CourseResourceMaps", t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Learning.Resource", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
@@ -1495,13 +1633,16 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
 
                     b.Property<string>("FilePath")
                         .HasMaxLength(500)
@@ -1514,13 +1655,16 @@ namespace DBFactory.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1542,7 +1686,14 @@ namespace DBFactory.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Resources");
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("Resources", t =>
+                        {
+                            t.HasComment("完整审计实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Links", b =>
@@ -1818,7 +1969,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 1,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(5944),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(512),
                             ChannelId = 0,
                             Controller = "Site",
                             IconUrl = "iconfont icon-home-full",
@@ -1835,7 +1986,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 2,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(6241),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(866),
                             ChannelId = 0,
                             Controller = "Plugin",
                             IconUrl = "iconfont icon-plugin-full",
@@ -1852,7 +2003,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 3,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(6432),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1044),
                             ChannelId = 0,
                             Controller = "Member",
                             IconUrl = "iconfont icon-user-full",
@@ -1869,7 +2020,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 200,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(6625),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1222),
                             ChannelId = 0,
                             Controller = "Learning",
                             IconUrl = "iconfont icon-plugin-full",
@@ -1886,7 +2037,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 300,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(6806),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1403),
                             ChannelId = 0,
                             Controller = "Testing",
                             IconUrl = "iconfont icon-list-img",
@@ -1903,7 +2054,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 6,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(6977),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1574),
                             ChannelId = 0,
                             Controller = "Setting",
                             IconUrl = "iconfont icon-setting-full",
@@ -1920,7 +2071,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 10,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7156),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1749),
                             ChannelId = 0,
                             Controller = "Channel",
                             IsSystem = (byte)0,
@@ -1934,7 +2085,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 20,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7296),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1881),
                             ChannelId = 0,
                             Controller = "Link",
                             IsSystem = (byte)0,
@@ -1948,7 +2099,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 21,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7424),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(1996),
                             ChannelId = 0,
                             Controller = "Link",
                             IsSystem = (byte)0,
@@ -1963,7 +2114,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 23,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7554),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2111),
                             ChannelId = 0,
                             Controller = "Feedback",
                             IsSystem = (byte)0,
@@ -1977,7 +2128,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 24,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7711),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2234),
                             ChannelId = 0,
                             Controller = "Feedback",
                             IsSystem = (byte)0,
@@ -1992,7 +2143,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 25,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7860),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2355),
                             ChannelId = 0,
                             Controller = "Advert",
                             IsSystem = (byte)0,
@@ -2006,7 +2157,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 26,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(7991),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2471),
                             ChannelId = 0,
                             Controller = "Advert",
                             IsSystem = (byte)0,
@@ -2021,7 +2172,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 27,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8110),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2574),
                             ChannelId = 0,
                             Controller = "AdvertBanner",
                             IsSystem = (byte)0,
@@ -2036,7 +2187,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 50,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8239),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2679),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -2050,7 +2201,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 51,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8352),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2771),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -2065,7 +2216,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 52,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8470),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2870),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -2080,7 +2231,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 53,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8600),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(2973),
                             ChannelId = 0,
                             Controller = "MemberGroup",
                             IsSystem = (byte)0,
@@ -2095,7 +2246,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 60,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8729),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3087),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -2109,7 +2260,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 61,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8837),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3178),
                             ChannelId = 0,
                             Controller = "MemberMessage",
                             IsSystem = (byte)0,
@@ -2124,7 +2275,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 62,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(8962),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3279),
                             ChannelId = 0,
                             Controller = "MemberRecharge",
                             IsSystem = (byte)0,
@@ -2139,7 +2290,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 63,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9093),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3384),
                             ChannelId = 0,
                             Controller = "MemberBalance",
                             IsSystem = (byte)0,
@@ -2154,7 +2305,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 64,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9224),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3490),
                             ChannelId = 0,
                             Controller = "MemberPoint",
                             IsSystem = (byte)0,
@@ -2169,7 +2320,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 70,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9343),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3596),
                             ChannelId = 0,
                             Controller = "Member",
                             IsSystem = (byte)0,
@@ -2183,7 +2334,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 71,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9447),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3686),
                             ChannelId = 0,
                             Controller = "Setting@MemberConfig",
                             IsSystem = (byte)0,
@@ -2198,7 +2349,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 72,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9569),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3787),
                             ChannelId = 0,
                             Controller = "NotifyTemplate",
                             IsSystem = (byte)0,
@@ -2213,7 +2364,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 601,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9689),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(3890),
                             ChannelId = 0,
                             Controller = "Team",
                             IconUrl = "iconfont icon-user-full",
@@ -2229,7 +2380,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 602,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9867),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4020),
                             ChannelId = 0,
                             Controller = "Team",
                             IsSystem = (byte)0,
@@ -2244,7 +2395,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 603,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 197, DateTimeKind.Local).AddTicks(9987),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4121),
                             ChannelId = 0,
                             Controller = "TeamMember",
                             IsSystem = (byte)0,
@@ -2259,7 +2410,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 130,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(116),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4224),
                             ChannelId = 0,
                             Controller = "Setting",
                             IsSystem = (byte)0,
@@ -2273,7 +2424,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 131,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(237),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4350),
                             ChannelId = 0,
                             Controller = "Setting@SysConfig",
                             IsSystem = (byte)0,
@@ -2288,7 +2439,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 132,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(375),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4463),
                             ChannelId = 0,
                             Controller = "Site",
                             IsSystem = (byte)0,
@@ -2303,7 +2454,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 133,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(508),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4565),
                             ChannelId = 0,
                             Controller = "Channel",
                             IsSystem = (byte)0,
@@ -2318,7 +2469,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 140,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(642),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4668),
                             ChannelId = 0,
                             Controller = "Setting",
                             IsSystem = (byte)0,
@@ -2332,7 +2483,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 141,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(750),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4761),
                             ChannelId = 0,
                             Controller = "Area",
                             IsSystem = (byte)0,
@@ -2347,7 +2498,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 142,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(873),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4865),
                             ChannelId = 0,
                             Controller = "Payment",
                             IsSystem = (byte)0,
@@ -2362,7 +2513,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 143,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(993),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(4967),
                             ChannelId = 0,
                             Controller = "OAuth",
                             IsSystem = (byte)0,
@@ -2377,7 +2528,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 144,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1111),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5067),
                             ChannelId = 0,
                             Controller = "SiteMenu",
                             IsSystem = (byte)0,
@@ -2392,7 +2543,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 145,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1234),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5168),
                             ChannelId = 0,
                             Controller = "ManagerMenu",
                             IsSystem = (byte)0,
@@ -2407,7 +2558,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 150,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1365),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5271),
                             ChannelId = 0,
                             Controller = "Manager",
                             IsSystem = (byte)0,
@@ -2421,7 +2572,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 151,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1475),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5361),
                             ChannelId = 0,
                             Controller = "Manager",
                             IsSystem = (byte)0,
@@ -2436,7 +2587,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 152,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1602),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5461),
                             ChannelId = 0,
                             Controller = "ManagerRole",
                             IsSystem = (byte)0,
@@ -2451,7 +2602,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 153,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1732),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5562),
                             ChannelId = 0,
                             Controller = "ManagerLog",
                             IsSystem = (byte)0,
@@ -2466,7 +2617,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 154,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1866),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5667),
                             ChannelId = 1,
                             Controller = "Article@1",
                             IsSystem = (byte)1,
@@ -2480,7 +2631,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 155,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(1994),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5776),
                             ChannelId = 1,
                             Controller = "Article@1",
                             IsSystem = (byte)1,
@@ -2495,7 +2646,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 156,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(2146),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(5895),
                             ChannelId = 1,
                             Controller = "ArticleCategory@1",
                             IsSystem = (byte)1,
@@ -2510,7 +2661,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 157,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(2295),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6019),
                             ChannelId = 1,
                             Controller = "ArticleLabel@1",
                             IsSystem = (byte)1,
@@ -2525,7 +2676,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 158,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(2456),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6146),
                             ChannelId = 1,
                             Controller = "ArticleComment@1",
                             IsSystem = (byte)1,
@@ -2540,7 +2691,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 159,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(2596),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6263),
                             ChannelId = 1,
                             Controller = "ArticleContribute@1",
                             IsSystem = (byte)1,
@@ -2555,7 +2706,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 160,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(2778),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6441),
                             ChannelId = 2,
                             Controller = "Article@2",
                             IsSystem = (byte)1,
@@ -2569,7 +2720,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 161,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(2921),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6553),
                             ChannelId = 2,
                             Controller = "Article@2",
                             IsSystem = (byte)1,
@@ -2584,7 +2735,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 162,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3062),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6670),
                             ChannelId = 2,
                             Controller = "ArticleCategory@2",
                             IsSystem = (byte)1,
@@ -2599,7 +2750,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 163,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3214),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6789),
                             ChannelId = 2,
                             Controller = "ArticleLabel@2",
                             IsSystem = (byte)1,
@@ -2614,7 +2765,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 164,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3363),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(6910),
                             ChannelId = 2,
                             Controller = "ArticleComment@2",
                             IsSystem = (byte)1,
@@ -2629,7 +2780,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 165,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3515),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7031),
                             ChannelId = 2,
                             Controller = "ArticleContribute@2",
                             IsSystem = (byte)1,
@@ -2644,7 +2795,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 166,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3664),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7153),
                             ChannelId = 3,
                             Controller = "Article@3",
                             IsSystem = (byte)1,
@@ -2658,7 +2809,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 167,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3796),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7254),
                             ChannelId = 3,
                             Controller = "Article@3",
                             IsSystem = (byte)1,
@@ -2673,7 +2824,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 168,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(3948),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7378),
                             ChannelId = 3,
                             Controller = "ArticleCategory@3",
                             IsSystem = (byte)1,
@@ -2688,7 +2839,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 169,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(4098),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7501),
                             ChannelId = 3,
                             Controller = "ArticleLabel@3",
                             IsSystem = (byte)1,
@@ -2703,7 +2854,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 170,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(4245),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7622),
                             ChannelId = 3,
                             Controller = "ArticleComment@3",
                             IsSystem = (byte)1,
@@ -2718,7 +2869,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 171,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(4404),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7741),
                             ChannelId = 3,
                             Controller = "ArticleContribute@3",
                             IsSystem = (byte)1,
@@ -2733,7 +2884,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 172,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(4556),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7864),
                             ChannelId = 4,
                             Controller = "Article@4",
                             IsSystem = (byte)1,
@@ -2747,7 +2898,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 173,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(4690),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(7968),
                             ChannelId = 4,
                             Controller = "Article@4",
                             IsSystem = (byte)1,
@@ -2762,7 +2913,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 174,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(4835),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(8088),
                             ChannelId = 4,
                             Controller = "ArticleCategory@4",
                             IsSystem = (byte)1,
@@ -2777,7 +2928,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 175,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5038),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(9553),
                             ChannelId = 4,
                             Controller = "ArticleLabel@4",
                             IsSystem = (byte)1,
@@ -2792,7 +2943,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 176,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5183),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(9752),
                             ChannelId = 4,
                             Controller = "ArticleComment@4",
                             IsSystem = (byte)1,
@@ -2807,7 +2958,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 177,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5326),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(9873),
                             ChannelId = 4,
                             Controller = "ArticleContribute@4",
                             IsSystem = (byte)1,
@@ -2822,7 +2973,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 178,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5471),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 667, DateTimeKind.Local).AddTicks(9998),
                             ChannelId = 5,
                             Controller = "Article@5",
                             IsSystem = (byte)1,
@@ -2836,7 +2987,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 179,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5595),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(100),
                             ChannelId = 5,
                             Controller = "Article@5",
                             IsSystem = (byte)1,
@@ -2851,7 +3002,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 180,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5735),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(219),
                             ChannelId = 5,
                             Controller = "ArticleCategory@5",
                             IsSystem = (byte)1,
@@ -2866,7 +3017,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 181,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(5877),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(342),
                             ChannelId = 5,
                             Controller = "ArticleLabel@5",
                             IsSystem = (byte)1,
@@ -2881,7 +3032,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 182,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6018),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(460),
                             ChannelId = 5,
                             Controller = "ArticleComment@5",
                             IsSystem = (byte)1,
@@ -2896,7 +3047,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 183,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6155),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(576),
                             ChannelId = 5,
                             Controller = "ArticleContribute@5",
                             IsSystem = (byte)1,
@@ -2911,7 +3062,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 201,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6298),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(697),
                             ChannelId = 0,
                             Controller = "Course",
                             IsSystem = (byte)0,
@@ -2925,7 +3076,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 202,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6436),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(815),
                             ChannelId = 0,
                             Controller = "Course",
                             IsSystem = (byte)0,
@@ -2940,7 +3091,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 203,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6559),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(921),
                             ChannelId = 0,
                             Controller = "CourseCategory",
                             IsSystem = (byte)0,
@@ -2955,7 +3106,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 210,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6688),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1026),
                             ChannelId = 0,
                             Controller = "LearningStructure",
                             IsSystem = (byte)0,
@@ -2969,7 +3120,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 211,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6836),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1146),
                             ChannelId = 0,
                             Controller = "Chapter",
                             IsSystem = (byte)0,
@@ -2984,7 +3135,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 212,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(6961),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1255),
                             ChannelId = 0,
                             Controller = "Content",
                             IsSystem = (byte)0,
@@ -2999,7 +3150,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 213,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7091),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1362),
                             ChannelId = 0,
                             Controller = "Resource",
                             IsSystem = (byte)0,
@@ -3014,7 +3165,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 220,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7217),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1466),
                             ChannelId = 0,
                             Controller = "Work",
                             IsSystem = (byte)0,
@@ -3028,7 +3179,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 221,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7361),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1615),
                             ChannelId = 0,
                             Controller = "WorkTpl",
                             IsSystem = (byte)0,
@@ -3043,7 +3194,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 222,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7499),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1723),
                             ChannelId = 0,
                             Controller = "Work",
                             IsSystem = (byte)0,
@@ -3058,7 +3209,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 301,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7631),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1826),
                             ChannelId = 0,
                             Controller = "TestingBank",
                             IsSystem = (byte)0,
@@ -3072,7 +3223,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 302,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7775),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(1940),
                             ChannelId = 0,
                             Controller = "TestingBank",
                             IsSystem = (byte)0,
@@ -3087,7 +3238,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 303,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(7986),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2048),
                             ChannelId = 0,
                             Controller = "TestingQuestionCategory",
                             IsSystem = (byte)0,
@@ -3102,7 +3253,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 304,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8121),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2157),
                             ChannelId = 0,
                             Controller = "TestingQuestion",
                             IsSystem = (byte)0,
@@ -3117,7 +3268,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 305,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8254),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2264),
                             ChannelId = 0,
                             Controller = "TestingQuiz",
                             IsSystem = (byte)0,
@@ -3131,7 +3282,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 306,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8399),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2381),
                             ChannelId = 0,
                             Controller = "TestingPaper",
                             IsSystem = (byte)0,
@@ -3146,7 +3297,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 307,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8529),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2524),
                             ChannelId = 0,
                             Controller = "TestingQuiz",
                             IsSystem = (byte)0,
@@ -3161,7 +3312,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 308,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8665),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2659),
                             ChannelId = 0,
                             Controller = "TestingScore",
                             IsSystem = (byte)0,
@@ -3176,7 +3327,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 309,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8798),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2761),
                             ChannelId = 0,
                             Controller = "TestingTools",
                             IsSystem = (byte)0,
@@ -3190,7 +3341,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 310,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(8946),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2879),
                             ChannelId = 0,
                             Controller = "TestingImport",
                             IsSystem = (byte)0,
@@ -3205,7 +3356,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 311,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9075),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(2989),
                             ChannelId = 0,
                             Controller = "TestingConvert",
                             IsSystem = (byte)0,
@@ -3220,7 +3371,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 312,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9205),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3095),
                             ChannelId = 0,
                             Controller = "TestingAI",
                             IsSystem = (byte)0,
@@ -3234,7 +3385,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 313,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9356),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3216),
                             ChannelId = 0,
                             Controller = "TestingAIAssemble",
                             IsSystem = (byte)0,
@@ -3249,7 +3400,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 314,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9489),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3321),
                             ChannelId = 0,
                             Controller = "TestingAIGrading",
                             IsSystem = (byte)0,
@@ -3264,7 +3415,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 315,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9627),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3426),
                             ChannelId = 0,
                             Controller = "TestingAIRecommend",
                             IsSystem = (byte)0,
@@ -3279,7 +3430,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 316,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9760),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3530),
                             ChannelId = 0,
                             Controller = "TestingSecurity",
                             IsSystem = (byte)0,
@@ -3293,7 +3444,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 317,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 198, DateTimeKind.Local).AddTicks(9914),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3688),
                             ChannelId = 0,
                             Controller = "TestingSecurityPolicy",
                             IsSystem = (byte)0,
@@ -3308,7 +3459,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 318,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(46),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3790),
                             ChannelId = 0,
                             Controller = "TestingSecurityMonitor",
                             IsSystem = (byte)0,
@@ -3323,7 +3474,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 319,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(177),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3894),
                             ChannelId = 0,
                             Controller = "TestingSecurityFace",
                             IsSystem = (byte)0,
@@ -3338,7 +3489,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 320,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(366),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(3999),
                             ChannelId = 0,
                             Controller = "TestingSecurityAnomaly",
                             IsSystem = (byte)0,
@@ -3353,7 +3504,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 321,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(498),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4105),
                             ChannelId = 0,
                             Controller = "TestingSecurityRecording",
                             IsSystem = (byte)0,
@@ -3368,7 +3519,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 401,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(625),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4209),
                             ChannelId = 0,
                             Controller = "Competition",
                             IsSystem = (byte)0,
@@ -3383,7 +3534,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 402,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(780),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4337),
                             ChannelId = 0,
                             Controller = "TestingQuiz",
                             IsSystem = (byte)0,
@@ -3398,7 +3549,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 403,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(917),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4440),
                             ChannelId = 0,
                             Controller = "CompetitionTrack",
                             IsSystem = (byte)0,
@@ -3413,7 +3564,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 501,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(1051),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4545),
                             ChannelId = 0,
                             Controller = "Cert",
                             IsSystem = (byte)0,
@@ -3428,7 +3579,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 502,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(1199),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4666),
                             ChannelId = 0,
                             Controller = "CertTemplate",
                             IsSystem = (byte)0,
@@ -3443,7 +3594,7 @@ namespace DBFactory.Migrations
                         new
                         {
                             Id = 503,
-                            AddTime = new DateTime(2025, 12, 13, 23, 33, 8, 199, DateTimeKind.Local).AddTicks(1330),
+                            AddTime = new DateTime(2025, 12, 14, 23, 17, 5, 668, DateTimeKind.Local).AddTicks(4767),
                             ChannelId = 0,
                             Controller = "CertIssue",
                             IsSystem = (byte)0,
@@ -4646,78 +4797,380 @@ namespace DBFactory.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Model.Models.Testing.AnswerSheet", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AbnormalBehaviors")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasComment("异常行为记录");
+
+                    b.Property<int>("ActualDurationSeconds")
+                        .HasColumnType("int")
+                        .HasComment("实际答题时长");
+
+                    b.Property<string>("ClientIpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("客户端IP地址");
+
+                    b.Property<int>("CopyCount")
+                        .HasColumnType("int")
+                        .HasComment("复制次数");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<int>("DeviceType")
+                        .HasColumnType("int")
+                        .HasComment("设备类型");
+
+                    b.Property<DateTime?>("FinalScoredAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("最终评分时间");
+
+                    b.Property<bool?>("IsPassed")
+                        .HasColumnType("bit")
+                        .HasComment("是否及格");
+
+                    b.Property<bool>("IsSubmitted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已交卷");
+
+                    b.Property<DateTime?>("LastActivityAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后活动时间");
+
+                    b.Property<long>("MainTestPaperId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MemberAgent")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("会员代理信息");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("int")
+                        .HasComment("关联会员Id");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<decimal?>("ObjectiveScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("客观题得分");
+
+                    b.Property<DateTime?>("ObjectiveScoredAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("客观题评分时间");
+
+                    b.Property<decimal?>("OperationAutoScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("实操题自动评分");
+
+                    b.Property<DateTime?>("OperationAutoScoredAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("实操题自动评分时间");
+
+                    b.Property<decimal?>("OperationManualScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("实操题人工评分");
+
+                    b.Property<DateTime?>("OperationManualScoredAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("实操题人工评分时间");
+
+                    b.Property<int>("PasteCount")
+                        .HasColumnType("int")
+                        .HasComment("粘贴次数");
+
+                    b.Property<int>("QuizDurationSeconds")
+                        .HasColumnType("int")
+                        .HasComment("测验总时长");
+
+                    b.Property<long>("QuizId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联测验Id");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("开始答题时间");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasComment("答卷状态");
+
+                    b.Property<decimal?>("SubjectiveScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("主观题得分");
+
+                    b.Property<DateTime?>("SubjectiveScoredAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("主观题人工评分时间");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("交卷时间");
+
+                    b.Property<long>("TestPaperId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联试卷Id");
+
+                    b.Property<decimal?>("TotalScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("总成绩");
+
+                    b.Property<int>("WindowBlurCount")
+                        .HasColumnType("int")
+                        .HasComment("切屏次数");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("QuizId");
+
+                    b.HasIndex("TestPaperId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("AnswerSheets", null, t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.AnswerSheetItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AnswerSheetId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联答卷Id");
+
+                    b.Property<int>("AnswerType")
+                        .HasColumnType("int")
+                        .HasComment("答案类型");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("bit")
+                        .HasComment("是否正确");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MemberAnswer")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("MemberAnswer")
+                        .HasComment("会员答案");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<decimal?>("ObjectiveScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("OperationAutoScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("OperationManualScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("OperationResultData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("OperationScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("OperationTaskId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<long>("QuestionId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联题目Id");
+
+                    b.Property<int>("ScoreStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SyncMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("SyncStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TestPaperId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联试卷Id");
+
+                    b.Property<long>("TestPaperQuestionId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联试卷题目Id");
+
+                    b.Property<long>("TestPaperQuestionId1")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("TotalScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnswerSheetId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("TestPaperId");
+
+                    b.HasIndex("TestPaperQuestionId");
+
+                    b.HasIndex("TestPaperQuestionId1");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("AnswerSheetItems", null, t =>
+                        {
+                            t.HasComment("完整审计实体基类");
+                        });
+                });
+
             modelBuilder.Entity("Model.Models.Testing.Question", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Answer")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("正确答案");
 
                     b.Property<long>("CategoryId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("题目分类ID");
 
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("nvarchar(4000)")
+                        .HasComment("题目内容");
 
                     b.Property<decimal>("CorrectRate")
-                        .HasColumnType("decimal(5,4)");
+                        .HasColumnType("decimal(5,4)")
+                        .HasComment("正确率");
 
                     b.Property<long?>("CourseId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属课程ID");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<int?>("Difficulty")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("题目难度");
 
                     b.Property<string>("Explanation")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("答案解析");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
 
                     b.Property<bool>("IsVisible")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否显示");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Options")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("选项内容（JSON）");
 
                     b.Property<decimal?>("Score")
-                        .HasColumnType("decimal(5,2)");
+                        .HasColumnType("decimal(5,2)")
+                        .HasComment("题目分值");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序");
 
                     b.Property<string>("Tags")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("题目标签");
 
                     b.Property<string>("Title")
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("题目标题");
 
                     b.Property<int>("Type")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("题目类型");
 
                     b.Property<int>("UsageCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("使用次数");
 
                     b.HasKey("Id");
 
@@ -4725,110 +5178,175 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("Questions", (string)null);
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("Questions", null, t =>
+                        {
+                            t.HasComment("题目表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Testing.QuestionBank", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<long>("CourseId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属课程ID");
 
                     b.Property<string>("Cover")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("题库封面图片");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("题库描述");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("题库名称");
 
                     b.Property<int>("QuestionCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("题目总数");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序");
 
                     b.Property<string>("Tags")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("题库标签");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("QuestionBanks", (string)null);
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("QuestionBanks", null, t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.Testing.QuestionCategory", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("分类编码");
 
                     b.Property<long?>("CourseId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Cover")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("分类封面图片");
+
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类描述");
+
+                    b.Property<bool>("Enable")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用（已过时）");
+
+                    b.Property<string>("ExtendedProperties")
+                        .HasColumnType("text")
+                        .HasComment("扩展属性");
 
                     b.Property<string>("Icon")
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类图标");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
 
                     b.Property<int>("Level")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("分类层级");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
 
                     b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类名称");
 
                     b.Property<long?>("ParentId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("父分类ID");
 
                     b.Property<string>("Path")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类路径");
 
                     b.Property<long>("QuestionBankId")
                         .HasColumnType("bigint");
@@ -4837,7 +5355,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序值");
 
                     b.HasKey("Id");
 
@@ -4847,7 +5366,658 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("QuestionBankId");
 
-                    b.ToTable("QuestionCategories", (string)null);
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("QuestionCategories", null, t =>
+                        {
+                            t.HasComment("分类实体基类");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.Quiz", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AllowViewAnswer")
+                        .HasColumnType("bit")
+                        .HasComment("允许查看答案");
+
+                    b.Property<bool>("AllowViewExplanation")
+                        .HasColumnType("bit")
+                        .HasComment("允许查看解析");
+
+                    b.Property<bool>("AllowViewWrongAnswers")
+                        .HasColumnType("bit")
+                        .HasComment("允许查看错题");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("测验编码");
+
+                    b.Property<int>("ContentType")
+                        .HasColumnType("int")
+                        .HasComment("测验内容类型：理论/实操/混合");
+
+                    b.Property<long?>("CourseId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联课程Id");
+
+                    b.Property<string>("CoverUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("封面图片");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("测验描述");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int")
+                        .HasComment("时长");
+
+                    b.Property<bool>("EnableAutoOperationScore")
+                        .HasColumnType("bit")
+                        .HasComment("启用自动实操评分");
+
+                    b.Property<DateTime?>("EndTime")
+                        .IsRequired()
+                        .HasColumnType("datetime2")
+                        .HasComment("结束时间");
+
+                    b.Property<DateTime?>("HalftimeEndTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("中场休息结束时间");
+
+                    b.Property<DateTime?>("HalftimeStartTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("中场休息开始时间");
+
+                    b.Property<bool>("HasHalftime")
+                        .HasColumnType("bit")
+                        .HasComment("中场休息");
+
+                    b.Property<bool>("IncludeAllTeachers")
+                        .HasColumnType("bit")
+                        .HasComment("是否包含全校老师可以评卷");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasComment("考试说明");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsDifferentForEach")
+                        .HasColumnType("bit")
+                        .HasComment("每人题目不同");
+
+                    b.Property<bool>("IsFlexibleTime")
+                        .HasColumnType("bit")
+                        .HasComment("随到随考");
+
+                    b.Property<bool>("IsJudgeTimeRestricted")
+                        .HasColumnType("bit")
+                        .HasComment("限制评卷时间");
+
+                    b.Property<DateTime?>("JudgeEndTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("评卷结束时间");
+
+                    b.Property<DateTime?>("JudgeStartTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("评卷开始时间");
+
+                    b.Property<int>("MaxAttempts")
+                        .HasColumnType("int")
+                        .HasComment("最大考试次数");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<bool>("MonitorWindowBlur")
+                        .HasColumnType("bit")
+                        .HasComment("监控切屏");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("测验名称");
+
+                    b.Property<bool>("OnlyVisibleOnExamDay")
+                        .HasColumnType("bit")
+                        .HasComment("仅考试当天可见");
+
+                    b.Property<decimal>("PassScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("及格分数");
+
+                    b.Property<int?>("PracticeType")
+                        .HasColumnType("int")
+                        .HasComment("练习类型，仅当测验类型=练习(Practice)时有效");
+
+                    b.Property<bool>("ShowHelp")
+                        .HasColumnType("bit")
+                        .HasComment("显示帮助");
+
+                    b.Property<bool>("ShowScoreAfterSubmit")
+                        .HasColumnType("bit")
+                        .HasComment("显示成绩");
+
+                    b.Property<bool>("ShuffleOptions")
+                        .HasColumnType("bit")
+                        .HasComment("打乱选项顺序");
+
+                    b.Property<bool>("ShuffleQuestions")
+                        .HasColumnType("bit")
+                        .HasComment("打乱题目顺序");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasComment("排序");
+
+                    b.Property<DateTime?>("StartTime")
+                        .IsRequired()
+                        .HasColumnType("datetime2")
+                        .HasComment("开始时间");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasComment("测验状态");
+
+                    b.Property<long>("TestPaperId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联试卷Id");
+
+                    b.Property<long>("TestPaperId1")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TestPaperId2")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int")
+                        .HasComment("测验类型");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("TestPaperId");
+
+                    b.HasIndex("TestPaperId1");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("Quizzes", null, t =>
+                        {
+                            t.HasComment("测验(包括:考试/作业/练习/比赛等所有类型的测验)");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaper", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("试卷编码");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("试卷描述");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int")
+                        .HasComment("难度级别");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsComposed")
+                        .HasColumnType("bit")
+                        .HasComment("是否已组卷");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("试卷名称");
+
+                    b.Property<decimal>("PassScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("及格分数");
+
+                    b.Property<long?>("QuestionBankId")
+                        .HasColumnType("bigint")
+                        .HasComment("关联题库ID");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("int")
+                        .HasComment("题目总数");
+
+                    b.Property<int>("Scope")
+                        .HasColumnType("int")
+                        .HasComment("适用范围");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasComment("排序");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasComment("试卷状态");
+
+                    b.Property<string>("Tags")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("试卷标签");
+
+                    b.Property<decimal>("TotalScore")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("总分");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int")
+                        .HasComment("试卷类型");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code");
+
+                    b.HasIndex("QuestionBankId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("TestPapers", null, t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperQuestion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AllowPartialScore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowSkip")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<int>("DisplayMode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("MinScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<long>("QuestionCategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("QuestionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("QuestionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("Score")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long?>("SectionId")
+                        .IsRequired()
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("ShowScore")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SourceType")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TestPaperId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionCategoryId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("TestPaperId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("TestPaperQuestions", null, t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperSection", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("ActualQuestionCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("AllowPartialScore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowSkip")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<bool>("IsPaginated")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsTimeRestricted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long?>("QuestionCategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("QuestionsPerPage")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("ScorePerQuestion")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ScoringMethod")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ShowCountdown")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowQuestionNumber")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowScore")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TestPaperId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TimeLimit")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestPaperId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.ToTable("TestPaperSection", t =>
+                        {
+                            t.HasComment("完整审计实体基类");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperStrategy", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("DrawStrategy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EasyCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("EasyScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("HardCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("HardScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MediumCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MediumScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long?>("QuestionCategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("QuestionType")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ScoreByDifficulty")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("ScorePerQuestion")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long?>("SectionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StrategyType")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TestPaperId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("TotalScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("UnlimitedDifficultyCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionCategoryId");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("TestPaperId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.ToTable("TestPaperStrategies", t =>
+                        {
+                            t.HasComment("可审计实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.AdvertBanners", b =>
@@ -5092,6 +6262,26 @@ namespace DBFactory.Migrations
                         .HasForeignKey("CourseCategoryId");
                 });
 
+            modelBuilder.Entity("Model.Models.Learning.Chapter", b =>
+                {
+                    b.HasOne("Model.Models.Learning.Chapter", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId");
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("Model.Models.Learning.Content", b =>
+                {
+                    b.HasOne("Model.Models.Learning.Chapter", "Chapter")
+                        .WithMany("Contents")
+                        .HasForeignKey("ChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chapter");
+                });
+
             modelBuilder.Entity("Model.Models.Learning.CourseCategory", b =>
                 {
                     b.HasOne("Model.Models.Learning.CourseCategory", "Parent")
@@ -5318,6 +6508,142 @@ namespace DBFactory.Migrations
                     b.Navigation("Site");
                 });
 
+            modelBuilder.Entity("Model.Models.Testing.AnswerSheet", b =>
+                {
+                    b.HasOne("Model.Models.Members", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Model.Models.Testing.Quiz", "Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+
+                    b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.AnswerSheetItem", b =>
+                {
+                    b.HasOne("Model.Models.Testing.AnswerSheet", "AnswerSheet")
+                        .WithMany()
+                        .HasForeignKey("AnswerSheetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Model.Models.Testing.Question", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Model.Models.Testing.TestPaper", null)
+                        .WithMany()
+                        .HasForeignKey("TestPaperId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Model.Models.Testing.TestPaperQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("TestPaperQuestionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Model.Models.Testing.TestPaperQuestion", "TestPaperQuestion")
+                        .WithMany()
+                        .HasForeignKey("TestPaperQuestionId1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AnswerSheet");
+
+                    b.Navigation("TestPaperQuestion");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.Quiz", b =>
+                {
+                    b.HasOne("Model.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId");
+
+                    b.HasOne("Model.Models.Testing.TestPaper", null)
+                        .WithMany("Quizzes")
+                        .HasForeignKey("TestPaperId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Model.Models.Testing.TestPaper", "TestPaper")
+                        .WithMany()
+                        .HasForeignKey("TestPaperId1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("TestPaper");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaper", b =>
+                {
+                    b.HasOne("Model.Models.Testing.QuestionBank", "QuestionBank")
+                        .WithMany()
+                        .HasForeignKey("QuestionBankId");
+
+                    b.Navigation("QuestionBank");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperQuestion", b =>
+                {
+                    b.HasOne("Model.Models.Testing.Question", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Model.Models.Testing.TestPaper", null)
+                        .WithMany()
+                        .HasForeignKey("TestPaperId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperSection", b =>
+                {
+                    b.HasOne("Model.Models.Testing.TestPaper", "TestPaper")
+                        .WithMany()
+                        .HasForeignKey("TestPaperId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TestPaper");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperStrategy", b =>
+                {
+                    b.HasOne("Model.Models.Testing.QuestionCategory", "QuestionCategory")
+                        .WithMany()
+                        .HasForeignKey("QuestionCategoryId");
+
+                    b.HasOne("Model.Models.Testing.TestPaperSection", "Section")
+                        .WithMany("Strategies")
+                        .HasForeignKey("SectionId");
+
+                    b.HasOne("Model.Models.Testing.TestPaper", "TestPaper")
+                        .WithMany()
+                        .HasForeignKey("TestPaperId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("QuestionCategory");
+
+                    b.Navigation("Section");
+
+                    b.Navigation("TestPaper");
+                });
+
             modelBuilder.Entity("Model.Models.Adverts", b =>
                 {
                     b.Navigation("Banners");
@@ -5377,6 +6703,13 @@ namespace DBFactory.Migrations
                     b.Navigation("LabelRelations");
                 });
 
+            modelBuilder.Entity("Model.Models.Learning.Chapter", b =>
+                {
+                    b.Navigation("Children");
+
+                    b.Navigation("Contents");
+                });
+
             modelBuilder.Entity("Model.Models.Learning.CourseCategory", b =>
                 {
                     b.Navigation("Children");
@@ -5402,6 +6735,16 @@ namespace DBFactory.Migrations
             modelBuilder.Entity("Model.Models.Sites", b =>
                 {
                     b.Navigation("Domains");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaper", b =>
+                {
+                    b.Navigation("Quizzes");
+                });
+
+            modelBuilder.Entity("Model.Models.Testing.TestPaperSection", b =>
+                {
+                    b.Navigation("Strategies");
                 });
 #pragma warning restore 612, 618
         }

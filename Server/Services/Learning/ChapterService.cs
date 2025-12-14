@@ -86,11 +86,6 @@ namespace Services.Learning
                               || (c.Code != null && c.Code.Contains(kw)));
             }
 
-            if (param.Enable.HasValue)
-            {
-                q = q.Where(c => c.Enable == param.Enable.Value);
-            }
-
             if (param.IsActive.HasValue)
             {
                 q = q.Where(c => c.IsActive == param.IsActive.Value);
@@ -261,14 +256,6 @@ namespace Services.Learning
                                            || (c.Code != null && c.Code.Contains(kw))
                                            || (c.Description != null && c.Description.Contains(kw)))
                                   .ToList();
-            }
-
-            if (enable.HasValue)
-            {
-                var seedsByEnable = allData.Where(c => c.Enable == enable.Value).ToList();
-                seedList = seedList == null
-                    ? seedsByEnable
-                    : seedList.Join(seedsByEnable, a => a.Id, b => b.Id, (a, b) => a).ToList();
             }
 
             if (isActive.HasValue)

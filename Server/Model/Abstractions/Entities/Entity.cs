@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Abstractions.Entities
 {
     /// <summary>
     /// 基础实体抽象类
     /// </summary>
+    [Comment("基础实体类")]
     public abstract class Entity : IEntity
     {
         /// <summary>
@@ -13,6 +15,7 @@ namespace Model.Abstractions.Entities
         /// </summary>
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Comment("主键ID")]
         public virtual long Id { get; set; }
 
         /// <summary>

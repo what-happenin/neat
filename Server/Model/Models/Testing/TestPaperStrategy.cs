@@ -9,7 +9,7 @@ namespace Model.Models.Testing
     /// <summary>
     /// 组卷策略配置
     /// </summary>
-    public class TestPaperStrategy : FullAuditableEntity
+    public class TestPaperStrategy : AuditableEntity
     {
         #region 基本信息
         /// <summary>
@@ -73,25 +73,11 @@ namespace Model.Models.Testing
         public long? QuestionCategoryId { get; set; }
 
         /// <summary>
-        /// 知识点ID（可为空，表示不限知识点）
-        /// </summary>
-        [Display(Name = "知识点")]
-        public long? KnowledgePointId { get; set; }
-        #endregion
-
-        #region 题型配置
-        /// <summary>
         /// 题型（可为空，表示不限题型）
         /// </summary>
         [Display(Name = "题型")]
-        public int? QuestionType { get; set; }
-
-        /// <summary>
-        /// 题型名称
-        /// </summary>
-        [Display(Name = "题型名称")]
-        [StringLength(100)]
-        public string? QuestionTypeName { get; set; }
+        public QuestionType? QuestionType { get; set; }
+        
         #endregion
 
         #region 难度配置
@@ -118,12 +104,7 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "困难题数量")]
         public int HardCount { get; set; } = 0;
-
-        /// <summary>
-        /// 专家级题数量
-        /// </summary>
-        [Display(Name = "专家级题数量")]
-        public int ExpertCount { get; set; } = 0;
+        
         #endregion
 
         #region 分数配置
@@ -167,57 +148,9 @@ namespace Model.Models.Testing
         [Display(Name = "困难题分数")]
         [Column(TypeName = "decimal(18,2)")]
         public decimal? HardScore { get; set; }
-
-        /// <summary>
-        /// 专家级题分数
-        /// </summary>
-        [Display(Name = "专家级题分数")]
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal? ExpertScore { get; set; }
+       
         #endregion
-
-        #region 高级配置
-        /// <summary>
-        /// 是否允许重复题目
-        /// </summary>
-        [Display(Name = "允许重复题目")]
-        public bool AllowDuplicateQuestions { get; set; } = false;
-
-        /// <summary>
-        /// 最小题目质量分数
-        /// </summary>
-        [Display(Name = "最小题目质量分数")]
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal? MinQualityScore { get; set; }
-
-        /// <summary>
-        /// 是否优先选择高质量题目
-        /// </summary>
-        [Display(Name = "优先高质量题目")]
-        public bool PreferHighQuality { get; set; } = true;
-
-        /// <summary>
-        /// 题目池大小限制
-        /// </summary>
-        [Display(Name = "题目池大小限制")]
-        public int? QuestionPoolLimit { get; set; }
-        #endregion
-
-        #region 扩展配置
-        /// <summary>
-        /// 自定义配置（JSON格式）
-        /// </summary>
-        [Display(Name = "自定义配置")]
-        [StringLength(2000)]
-        public string? CustomConfig { get; set; }
-
-        /// <summary>
-        /// 备注信息
-        /// </summary>
-        [Display(Name = "备注信息")]
-        [StringLength(500)]
-        public string? Remarks { get; set; }
-        #endregion
+       
 
         #region 导航属性
         /// <summary>
@@ -244,7 +177,7 @@ namespace Model.Models.Testing
         /// 总题目数量
         /// </summary>
         [NotMapped]
-        public int TotalQuestionCount => UnlimitedDifficultyCount + EasyCount + MediumCount + HardCount + ExpertCount;
+        public int TotalQuestionCount => UnlimitedDifficultyCount + EasyCount + MediumCount + HardCount;
 
         /// <summary>
         /// 是否有效配置

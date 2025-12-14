@@ -43,7 +43,7 @@
                   </el-col>
                   <el-col :span="12">
                     <el-form-item label="是否启用:">
-                      <el-switch v-model="datas.model.enable"></el-switch>
+                      <el-switch v-model="datas.model.isActive"></el-switch>
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -102,7 +102,7 @@
     code: '',
     description: '',
     sortOrder: 100,
-    enable: true,
+    isActive: true,
   })
 
   // 定义页面属性
@@ -220,7 +220,7 @@
           code: '',
           description: '',
           sortOrder: 100,
-          enable: true,
+          isActive: true,
         }
         await initData()
       }

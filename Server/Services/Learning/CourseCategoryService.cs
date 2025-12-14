@@ -37,7 +37,7 @@ namespace Services.Learning
             var allData = await _context.Set<CourseCategory>().ToListAsync();
 
             // 构造过滤种子集合（关键字 + 启用状态的交集）
-            var seedList = BuildFilteredSeedList(allData, query.Keyword, query.Enable);
+            var seedList = BuildFilteredSeedList(allData, query.Keyword, query.IsActive);
 
             // 收集种子节点及其所有祖先，确保树形完整
             var includeIds = seedList == null
@@ -237,7 +237,7 @@ namespace Services.Learning
         /// <summary>
         /// 构造过滤种子集合（关键字 + 启用状态的交集）
         /// </summary>
-        private List<CourseCategory>? BuildFilteredSeedList(List<CourseCategory> allData, string? keyword, bool? enable)
+        private List<CourseCategory>? BuildFilteredSeedList(List<CourseCategory> allData, string? keyword, bool? isActive)
         {
             List<CourseCategory>? seedList = null;
 
@@ -252,9 +252,9 @@ namespace Services.Learning
             }
 
             // 启用状态过滤（与关键字求交集）
-            if (enable.HasValue)
+            if (isActive.HasValue)
             {
-                var seedsByEnable = allData.Where(c => c.Enable == enable.Value).ToList();
+                var seedsByEnable = allData.Where(c => c.IsActive == isActive.Value).ToList();
                 seedList = seedList == null
                     ? seedsByEnable
                     : seedList.Join(seedsByEnable, a => a.Id, b => b.Id, (a, b) => a).ToList();

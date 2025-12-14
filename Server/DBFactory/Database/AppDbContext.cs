@@ -99,6 +99,12 @@ namespace DBFactory.Database
         public DbSet<QuestionBank>? QuestionBanks { get; private set; }
         public DbSet<QuestionCategory>? QuestionCategories { get; private set; }
         public DbSet<Question>? Questions { get; private set; }
+        public DbSet<TestPaper>? TestPapers { get; private set; }
+        public DbSet<TestPaperQuestion>? TestPaperQuestions { get; private set; }
+        public DbSet<TestPaperStrategy>? TestPaperStrategies { get; private set; }
+        public DbSet<Quiz>? Quizzes { get; private set; }
+        public DbSet<AnswerSheet>? AnswerSheets { get; private set; }
+        public DbSet<AnswerSheetItem>? AnswerSheetItems { get; private set; }
         
         #endregion
 
@@ -169,6 +175,99 @@ namespace DBFactory.Database
                 e.ToTable("Questions");
                 e.HasIndex(x => x.CategoryId);
                 e.HasIndex(x => x.CourseId);
+            });
+
+            // 测评模块其他实体与关系配置（避免 SQL Server 多重级联路径）
+            modelBuilder.Entity<TestPaper>(e =>
+            {
+                e.ToTable("TestPapers");
+                e.HasIndex(x => x.QuestionBankId);
+                e.HasIndex(x => x.Code);
+            });
+
+            modelBuilder.Entity<TestPaperQuestion>(e =>
+            {
+                e.ToTable("TestPaperQuestions");
+                e.HasIndex(x => x.TestPaperId);
+                e.HasIndex(x => x.SectionId);
+                e.HasIndex(x => x.QuestionId);
+                e.HasIndex(x => x.QuestionCategoryId);
+
+                // TestPaperQuestion -> TestPaper（可级联删除大题目）
+                e.HasOne<TestPaper>()
+                 .WithMany()
+                 .HasForeignKey(x => x.TestPaperId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                // TestPaperQuestion -> Question（不级联，避免多级联路径）
+                e.HasOne<Question>()
+                 .WithMany()
+                 .HasForeignKey(x => x.QuestionId)
+                 .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<Quiz>(e =>
+            {
+                e.ToTable("Quizzes");
+                e.HasIndex(x => x.TestPaperId);
+                e.HasIndex(x => x.CourseId);
+
+                // Quiz -> TestPaper（不级联，避免从 TestPaper 触发多路径级联）
+                e.HasOne<TestPaper>()
+                 .WithMany(tp => tp.Quizzes)
+                 .HasForeignKey(x => x.TestPaperId)
+                 .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<AnswerSheet>(e =>
+            {
+                e.ToTable("AnswerSheets");
+                e.HasIndex(x => x.TestPaperId);
+                e.HasIndex(x => x.QuizId);
+                e.HasIndex(x => x.MemberId);
+
+                // AnswerSheet -> Quiz（不级联）
+                e.HasOne<Quiz>(x => x.Quiz)
+                 .WithMany()
+                 .HasForeignKey(x => x.QuizId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                // AnswerSheet -> Members（不级联）
+                e.HasOne<Members>(x => x.Member)
+                 .WithMany()
+                 .HasForeignKey(x => x.MemberId)
+                 .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<AnswerSheetItem>(e =>
+            {
+                e.ToTable("AnswerSheetItems");
+                e.HasIndex(x => x.AnswerSheetId);
+                e.HasIndex(x => x.TestPaperId);
+                e.HasIndex(x => x.TestPaperQuestionId);
+                e.HasIndex(x => x.QuestionId);
+
+                // AnswerSheetItem -> AnswerSheet（允许父删子随删）
+                e.HasOne<AnswerSheet>(x => x.AnswerSheet)
+                 .WithMany()
+                 .HasForeignKey(x => x.AnswerSheetId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                // 以下关系均不级联，避免从 TestPaper 产生多条路径到 AnswerSheetItem
+                e.HasOne<TestPaper>()
+                 .WithMany()
+                 .HasForeignKey(x => x.TestPaperId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne<TestPaperQuestion>()
+                 .WithMany()
+                 .HasForeignKey(x => x.TestPaperQuestionId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne<Question>()
+                 .WithMany()
+                 .HasForeignKey(x => x.QuestionId)
+                 .OnDelete(DeleteBehavior.NoAction);
             });
 
             //添加种子数据

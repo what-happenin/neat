@@ -9,7 +9,7 @@ namespace Model.Models.Testing
     /// <summary>
     /// 试卷题目
     /// </summary>
-    public class TestPaperQuestion : FullAuditableEntity
+    public class TestPaperQuestion : AuditableEntity
     {
         #region 基本信息
         /// <summary>
@@ -18,19 +18,6 @@ namespace Model.Models.Testing
         [Display(Name = "题目编号")]
         [Required]
         public int QuestionNumber { get; set; }
-
-        /// <summary>
-        /// 题目标题（可覆盖原题目标题）
-        /// </summary>
-        [Display(Name = "题目标题")]
-        [StringLength(500)]
-        public string? Title { get; set; }
-
-        /// <summary>
-        /// 题目状态
-        /// </summary>
-        [Display(Name = "题目状态")]
-        public TestPaperQuestionStatus Status { get; set; } = TestPaperQuestionStatus.Normal;
 
         /// <summary>
         /// 题目来源类型
@@ -100,35 +87,7 @@ namespace Model.Models.Testing
         public bool AllowSkip { get; set; } = false;
         #endregion
 
-        #region 自定义内容
-        /// <summary>
-        /// 自定义题目内容（覆盖原题目内容）
-        /// </summary>
-        [Display(Name = "自定义题目内容")]
-        [StringLength(4000)]
-        public string? CustomContent { get; set; }
-
-        /// <summary>
-        /// 自定义选项（JSON格式，覆盖原题目选项）
-        /// </summary>
-        [Display(Name = "自定义选项")]
-        [StringLength(2000)]
-        public string? CustomOptions { get; set; }
-
-        /// <summary>
-        /// 自定义答案（覆盖原题目答案）
-        /// </summary>
-        [Display(Name = "自定义答案")]
-        [StringLength(1000)]
-        public string? CustomAnswer { get; set; }
-
-        /// <summary>
-        /// 自定义解析（覆盖原题目解析）
-        /// </summary>
-        [Display(Name = "自定义解析")]
-        [StringLength(2000)]
-        public string? CustomExplanation { get; set; }
-        #endregion
+        
 
         #region 备注信息
         /// <summary>
@@ -159,7 +118,7 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "关联大题")]
         [Required]
-        public long SectionId { get; set; }
+        public long? SectionId { get; set; }
 
         /// <summary>
         /// 题目ID（可为空，表示试卷可以没有具体题目）
@@ -171,33 +130,11 @@ namespace Model.Models.Testing
         /// 题目分类ID
         /// </summary>
         [Display(Name = "题目分类")]
-        public long? QuestionCategoryId { get; set; }
+        public long QuestionCategoryId { get; set; }
         #endregion
 
         #region 导航属性
-        /// <summary>
-        /// 关联的试卷
-        /// </summary>
-        [ForeignKey(nameof(TestPaperId))]
-        public virtual TestPaper TestPaper { get; set; } = null!;
-
-        /// <summary>
-        /// 关联的试卷大题
-        /// </summary>
-        [ForeignKey(nameof(SectionId))]
-        public virtual TestPaperSection Section { get; set; } = null!;
-
-        /// <summary>
-        /// 关联的题目（可为空）
-        /// </summary>
-        [ForeignKey(nameof(QuestionId))]
-        public virtual Question? Question { get; set; }
-
-        /// <summary>
-        /// 关联的题目分类
-        /// </summary>
-        [ForeignKey(nameof(QuestionCategoryId))]
-        public virtual QuestionCategory? QuestionCategory { get; set; }
+        
         #endregion
     }
 }

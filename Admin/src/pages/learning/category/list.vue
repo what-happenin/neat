@@ -17,7 +17,7 @@
 							@change="initData"
 						/>
 						<!-- 启用状态筛选 -->
-						<el-select class="w-160" v-model="datas.searchEnable" placeholder="启用状态" clearable @change="initData">
+						<el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
 							<el-option label="启用" :value="true" />
 							<el-option label="禁用" :value="false" />
 						</el-select>
@@ -34,7 +34,7 @@
 		
 		<div class="content-box">
 			<el-card class="table-card">
-				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" :default-expand-all="false" stripe
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" :default-expand-all="true" stripe
 					:tree-props="{children: 'children', hasChildren: 'hasChildren'}" class="table-list" @selection-change="handleSelectionChange">
 					<el-table-column type="selection" width="45"></el-table-column>
 					<el-table-column label="分类序号" width="220">
@@ -56,8 +56,8 @@
 					</el-table-column>
 					<el-table-column label="启用" width="80" align="center">
 						<template #default="scope">
-							<el-switch :active-value="true" :inactive-value="false" v-model="scope.row.enable"
-								@change="updateField(scope.row.id, '/enable', scope.row.enable)"></el-switch>
+							<el-switch :active-value="true" :inactive-value="false" v-model="scope.row.isActive"
+								@change="updateField(scope.row.id, '/isActive', scope.row.isActive)"></el-switch>
 						</template>
 					</el-table-column>
 					<el-table-column fixed="right" label="操作" width="120">
@@ -108,7 +108,7 @@
 		parentId: null,
 		// 筛选项
 		searchParentId: null,
-		searchEnable: null,
+		searchActive: null,
 		parentList: [],
 	})
 	
@@ -133,7 +133,7 @@
 		const query = {
 			keyword: datas.keyword,
 			parentId,
-			enable: datas.searchEnable,
+			isactive: datas.searchActive,
 			includeNone: false
 		}
 		await fetchPagedList({
@@ -173,7 +173,7 @@
 			url: `/learning/category/${id}`,
 			data: [{ "op": "replace", "path": path, "value": val }],
 			loading: true,
-			success (res) { }// 可以在这里添加成功后的处理逻辑}
+			success (res) { initData() }// 可以在这里添加成功后的处理逻辑}
 		})
 	}
 	//选中第几行

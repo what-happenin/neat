@@ -7,12 +7,12 @@ using Model.Models.Testing.Enums;
 namespace Model.Models.Testing
 {
     /// <summary>
-    /// 试卷评委
+    /// 测验评委
     /// </summary>
     /// <remarks>
-    /// 评卷人只有关联了试卷才能改卷（默认只有超管能改卷）
+    /// 评卷人只有关联了测验才能改卷（默认只有超管能改卷）
     /// </remarks>
-    public class TestPaperJudge : FullAuditableEntity
+    public class QuizJudge : FullAuditableEntity
     {
         #region 基本信息
         /// <summary>
@@ -42,7 +42,7 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "评卷人")]
         [Required]
-        public long JudgeUserId { get; set; }
+        public int JudgeUserId { get; set; }
 
        
         #endregion

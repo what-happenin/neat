@@ -32,7 +32,7 @@ dotnet tool install --global dotnet-ef
 3. **执行迁移命令**：运行以下命令来创建一个新的迁移。请将 `YourMigrationName` 替换为一个有意义的名称，例如 `AddCourseAndCategory`。
 
     ```bash
-    dotnet ef migrations add AddResourceMap1 --project Server/DBFactory/DBFactory.csproj --startup-project Server/API/API.csproj
+    dotnet ef migrations add AddQuiz251214 --project Server/DBFactory/DBFactory.csproj --startup-project Server/API/API.csproj
 
     dotnet ef database drop --force --project Server/DBFactory/DBFactory.csproj --startup-project Server/API/API.csproj
 

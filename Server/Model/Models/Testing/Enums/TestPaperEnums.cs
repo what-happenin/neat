@@ -340,12 +340,6 @@ namespace Model.Models.Testing.Enums
         ByCategory = 3,
 
         /// <summary>
-        /// 按知识点组卷
-        /// </summary>
-        [Description("按知识点组卷")]
-        ByKnowledgePoint = 4,
-
-        /// <summary>
         /// 混合策略组卷
         /// </summary>
         [Description("混合策略组卷")]

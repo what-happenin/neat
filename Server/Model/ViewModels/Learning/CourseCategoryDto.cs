@@ -128,8 +128,11 @@ namespace Model.ViewModels.Learning
         /// <summary>
         /// 启用状态
         /// </summary>
+        [Obsolete("使用IsActive替代")]
         public bool? Enable { get; set; }
-        
+
+        public bool? IsActive { get; set; }
+
 
         /// <summary>
         /// 是否包含虚拟节点（"请选择"）

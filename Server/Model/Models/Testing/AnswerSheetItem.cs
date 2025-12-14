@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
 using Model.Models.Testing.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Models.Testing
 {
@@ -16,6 +17,7 @@ namespace Model.Models.Testing
         /// 答卷ID
         /// </summary>
         [Display(Name = "答卷")]
+        [Comment("关联答卷Id")]
         [Required]
         public long AnswerSheetId { get; set; }
 
@@ -24,6 +26,7 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "试卷")]
         [Required]
+        [Comment("关联试卷Id")]
         public long TestPaperId { get; set; }
 
         /// <summary>
@@ -31,6 +34,7 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "试卷题目")]
         [Required]
+        [Comment("关联试卷题目Id")]
         public long TestPaperQuestionId { get; set; }
 
         /// <summary>
@@ -38,45 +42,33 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "题目")]
         [Required]
+        [Comment("关联题目Id")]
         public long QuestionId { get; set; }
         #endregion
 
         #region 答题内容
         /// <summary>
-        /// 学员答案
+        /// 会员答案
         /// </summary>
-        [Display(Name = "学员答案")]
-        public string? StudentAnswer { get; set; }
+        [Display(Name = "会员答案")]
+        [Comment("会员答案")]
+        [Column("MemberAnswer")] // 兼容数据库旧列名
+        public string? MemberAnswer { get; set; }
 
         /// <summary>
         /// 答案类型
         /// </summary>
         [Display(Name = "答案类型")]
+        [Comment("答案类型")]
         public AnswerType AnswerType { get; set; } = AnswerType.Text;
 
         /// <summary>
         /// 是否正确
         /// </summary>
         [Display(Name = "是否正确")]
+        [Comment("是否正确")]
         public bool? IsCorrect { get; set; }
-
-        /// <summary>
-        /// 答题时长（秒）
-        /// </summary>
-        [Display(Name = "答题时长")]
-        public int AnswerDurationSeconds { get; set; } = 0;
-
-        /// <summary>
-        /// 答题开始时间
-        /// </summary>
-        [Display(Name = "答题开始时间")]
-        public DateTime? StartedAt { get; set; }
-
-        /// <summary>
-        /// 答题完成时间
-        /// </summary>
-        [Display(Name = "答题完成时间")]
-        public DateTime? CompletedAt { get; set; }
+       
         #endregion
 
         #region 评分信息
@@ -88,11 +80,11 @@ namespace Model.Models.Testing
         public decimal? ObjectiveScore { get; set; }
 
         /// <summary>
-        /// 主观题得分
+        /// 实操题得分
         /// </summary>
-        [Display(Name = "主观题得分")]
+        [Display(Name = "实操题得分")]
         [Column(TypeName = "decimal(18,2)")]
-        public decimal? SubjectiveScore { get; set; }
+        public decimal? OperationScore { get; set; }
 
         /// <summary>
         /// 实操题自动评分
@@ -155,21 +147,7 @@ namespace Model.Models.Testing
         [Display(Name = "同步状态")]
         public SyncStatus SyncStatus { get; set; } = SyncStatus.Success;
         #endregion
-
-        #region 扩展信息
-        /// <summary>
-        /// 答题轨迹（JSON格式）
-        /// </summary>
-        [Display(Name = "答题轨迹")]
-        public string? AnswerTrace { get; set; }
-
-        /// <summary>
-        /// 备注信息
-        /// </summary>
-        [Display(Name = "备注信息")]
-        [StringLength(500)]
-        public string? Remarks { get; set; }
-        #endregion
+        
 
         #region 导航属性
         /// <summary>
@@ -190,21 +168,14 @@ namespace Model.Models.Testing
         /// 是否已答题
         /// </summary>
         [NotMapped]
-        public bool IsAnswered => !string.IsNullOrEmpty(StudentAnswer);
+        public bool IsAnswered => !string.IsNullOrEmpty(MemberAnswer);
 
         /// <summary>
         /// 是否已评分
         /// </summary>
         [NotMapped]
         public bool IsScored => TotalScore.HasValue;
-
-        /// <summary>
-        /// 答题效率（分/秒）
-        /// </summary>
-        [NotMapped]
-        public decimal? AnswerEfficiency => AnswerDurationSeconds > 0 && TotalScore.HasValue 
-            ? Math.Round(TotalScore.Value / AnswerDurationSeconds, 4) 
-            : null;
+        
         #endregion
     }
 }

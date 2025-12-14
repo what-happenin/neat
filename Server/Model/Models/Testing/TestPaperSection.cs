@@ -201,11 +201,7 @@ namespace Model.Models.Testing
         [ForeignKey(nameof(TestPaperId))]
         public virtual TestPaper TestPaper { get; set; } = null!;
 
-        /// <summary>
-        /// 大题包含的题目
-        /// </summary>
-        [InverseProperty(nameof(TestPaperQuestion.Section))]
-        public virtual ICollection<TestPaperQuestion> Questions { get; set; } = new List<TestPaperQuestion>();
+        
 
         /// <summary>
         /// 随机大题抽题策略
