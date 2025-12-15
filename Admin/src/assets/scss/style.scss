@@ -941,6 +941,7 @@ ol, ul {
 		/* 控制筛选项宽度，避免关键词过宽挤占空间 */
 		.w-240 { width: 240px !important; }
 		.w-160 { width: 160px !important; }
+		.w-380 { width: 380px !important;}
 	}
 }
 /* ========== 学习分类页面专用.End ========== */
@@ -970,7 +971,7 @@ ol, ul {
 /* ========== 全局滚动条优化 START ========== */
 /* 1) 统一弹框内滚动：让 .el-dialog__body 成为唯一滚动容器 */
 .el-dialog__body {
-  max-height: 72vh; /* 可按需调整全局弹框内容高度 */
+  max-height: 70vh; /* 可按需调整全局弹框内容高度 */
   overflow-y: auto;
   overflow-x: hidden;
   /* Firefox 细滚动条 */

@@ -31,23 +31,11 @@
     <div class="content-box">
       <el-card class="table-card">
         <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list"
-          @selection-change="handleSelectionChange">
+          @selection-change="handleSelectionChange" @sort-change="onSortChange">
           <el-table-column type="selection" width="45"></el-table-column>
           <el-table-column label="序号" type="index" width="100" :index="indexMethod" />
           <el-table-column label="课程名称" prop="name" min-width="220">
             <template #default="scope">
-              <!-- 将内联样式替换为类名  TODO: 后续调整为合适的矢量图图标-->
-              <!-- <div class="name-cell">
-                <span class="name-ellipsis">{{ scope.row.name }}</span>
-                <el-tooltip v-if="scope.row.isRecommended" content="推荐课程" placement="top">
-                  <el-icon class="icon-recommend"><Select /></el-icon>
-                </el-tooltip>
-                <el-tooltip v-if="scope.row.isHot" content="热门课程" placement="top">
-                  <el-icon class="icon-hot">
-                    <Promotion />
-                  </el-icon>
-                </el-tooltip>
-              </div> -->
             </template>
           </el-table-column>
           <el-table-column label="课程封面" min-width="220">
@@ -76,14 +64,14 @@
                 @change="updateField(scope.row.id, '/isActive', scope.row.isActive)"></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="排序" width="120">
+          <el-table-column label="排序" width="120" prop="sortOrder" :sortable="'custom'">
             <template #default="scope">
               <el-input-number size="small" v-model="scope.row.sortOrder"
                 @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)" :min="0"
                 :max="99999999"></el-input-number>
             </template>
           </el-table-column>
-          <el-table-column prop="createdTime" label="创建时间" width="160"></el-table-column>
+          <el-table-column prop="createdTime" label="创建时间" width="160" :sortable="'custom'"></el-table-column>
           <el-table-column fixed="right" label="操作" width="120">
             <template #default="scope">
               <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
@@ -111,7 +99,7 @@ import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import EditPage from './edit.vue'
 // ... 其它 import 保持不变 ...
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -146,6 +134,7 @@ const datas = reactive({
   totalCount: 0,
   pageSize: 10,
   pageIndex: 1,
+  orderBy: '-CreatedTime', // 默认按创建时间倒序
 })
 
 // 初始化数据（带筛选；使用通用封装）
@@ -155,6 +144,7 @@ const initData = async () => {
     keyword: datas.keyword,
     status: datas.searchStatus,
     isActive: datas.searchActive,
+    orderBy: datas.orderBy, // 关键：把前端排序传给后端
   }
   await fetchPagedList({
     url: baseUrl,
@@ -168,6 +158,20 @@ const initData = async () => {
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false }
   })
+}
+
+// 表头排序（Element Plus 自定义排序）
+const onSortChange = ({ prop, order }) => {
+    const orderBy = buildOrderByFromSort(
+        { prop, order },
+        {
+            defaultOrderBy: 'SortOrder,-Id',
+            mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' },
+        }
+    )
+    datas.orderBy = orderBy || 'SortOrder,-Id'
+    p.pageIndex = 1
+    initData()
 }
 
 // 修改部分字段（JSON Patch）
