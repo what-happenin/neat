@@ -3,6 +3,7 @@ using Common.Helpers;
 using Model.Models.Testing;
 using Model.ViewModels;
 using Model.ViewModels.Testing;
+using Model.ViewModels.Common;
 using System.Linq.Expressions;
 
 namespace IServices.Testing
@@ -26,6 +27,11 @@ namespace IServices.Testing
         /// 分页获取题库列表（对象化查询参数）
         /// </summary>
         Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParamater pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+
+        /// <summary>
+        /// 题库下拉/选择（轻量，不分页，受 limit 约束）
+        /// </summary>
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 按ID更新题库

@@ -37,7 +37,7 @@ namespace Services.Testing
             var allData = await _context.Set<QuestionCategory>().ToListAsync();
 
             // 构造过滤种子集合（关键字 + 启用状态的交集）
-            var seedList = BuildFilteredSeedList(allData, query.Keyword, query.IsActive);
+            var seedList = BuildFilteredSeedList(allData,query.QuestionBankId, query.Keyword, query.IsActive);
 
             // 收集种子节点及其所有祖先，确保树形完整
             var includeIds = seedList == null
@@ -95,6 +95,11 @@ namespace Services.Testing
                               || (c.Code != null && c.Code.Contains(kw)));
             }
 
+            if(param.QuestionBankId.HasValue)
+            {
+                q = q.Where(c => c.QuestionBankId == param.QuestionBankId.Value);
+            }
+
             var finalLimit = Math.Min(Math.Max(param.Limit, 1), 500);
             var take = finalLimit + 1; // 多取 1 条用于判断 HasMore
             var pulled = await q.Take(take).ToListAsync();
@@ -129,7 +134,7 @@ namespace Services.Testing
 
         /// <summary>
         /// 新增分类
-        /// 自动初始化 Level 和 Path 字段
+        /// 自动初始化 Level、Path 和 Code 字段
         /// </summary>
         public async Task<QuestionCategory> AddAsync(QuestionCategory category)
         {
@@ -149,6 +154,12 @@ namespace Services.Testing
             // 2) 先确定 Level，再保存获取自增 Id
             category.Level = (parent?.Level ?? 0) + 1;
             // Path 依赖 Id，需待保存后再计算
+            
+            // 若前端未传或为空，则由后端自动生成编码（只读展示）
+            if (string.IsNullOrWhiteSpace(category.Code))
+            {
+                category.Code = UtilHelper.GenerateRandomCode("QC", 18);
+            }
 
             await _context.Set<QuestionCategory>().AddAsync(category);
             await SaveAsync(); // 保存后 EF 会为 Id 赋值
@@ -237,9 +248,14 @@ namespace Services.Testing
         /// <summary>
         /// 构造过滤种子集合（关键字 + 启用状态的交集）
         /// </summary>
-        private List<QuestionCategory>? BuildFilteredSeedList(List<QuestionCategory> allData, string? keyword, bool? isActive)
+        private List<QuestionCategory>? BuildFilteredSeedList(List<QuestionCategory> allData,long? questionBankId, string? keyword, bool? isActive)
         {
             List<QuestionCategory>? seedList = null;
+
+            if(questionBankId.HasValue)
+            {
+                seedList = allData.Where(c => c.QuestionBankId == questionBankId.Value).ToList();
+            }
 
             // 关键字过滤
             if (!string.IsNullOrWhiteSpace(keyword))

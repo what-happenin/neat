@@ -6,12 +6,17 @@
 				<div class="lc-toolbar">
 					<div class="filters-row">
 						<el-input class="w-240" placeholder="输入关键字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
-						<!-- 父级分类筛选 -->
+						<!-- 题库筛选 -->
+						<el-select class="w-220" v-model="datas.searchBankId" placeholder="所属题库" clearable filterable @change="onBankChanged">
+							<el-option v-for="b in datas.bankOptions" :key="b.id" :label="b.name" :value="b.id" />
+						</el-select>
+						<!-- 父级分类筛选（仅当选择了题库后可选） -->
 						<dt-dropdown-select
 							v-model="datas.searchParentId"
 							:data="datas.parentList"
 							:props-options="{label:'name'}"
-							placeholder="题目分类"
+							placeholder="所属分类"
+							:disabled="!datas.searchBankId"
 							:clearable="true"
 							@change="initData"
 						/>
@@ -31,7 +36,17 @@
 		</dt-toolbar-box>
 		
 		<div class="content-box">
-			<el-card class="table-card">
+			<!-- 未选择题库：展示引导占位 -->
+			<el-card v-if="!datas.searchBankId" class="table-card" shadow="never">
+				<el-empty description="请选择上方题库后加载该题库的分类数据">
+					<template #extra>
+						<el-text type="info">选择"所属题库"将自动加载对应的分类树数据</el-text>
+					</template>
+				</el-empty>
+			</el-card>
+
+			<!-- 已选择题库：展示分类树 -->
+			<el-card v-else class="table-card">
 				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" :default-expand-all="true" stripe
 					:tree-props="{children: 'children', hasChildren: 'hasChildren'}" class="table-list" @selection-change="handleSelectionChange">
 					<el-table-column type="selection" width="45"></el-table-column>
@@ -100,24 +115,52 @@
 		dialogVisible: false,
 		editId: 0,
 		parentId: null,
+		searchBankId: null,
 		searchParentId: null,
 		searchActive: null,
+		bankOptions: [],
 		parentList: [],
 	})
 	
-	const loadParentList = async() => {
+	const loadBankOptions = async() => {
 		await proxy.$api.request({
-			url: `/testing/question-category`,
-			data: { includeNone: false },
-			success(res) { datas.parentList = res.data || [] }
+			url: `/testing/question-bank/options?limit=500`,
+			success(res) {
+				const items = res.data?.items || res.data || []
+				datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
+			}
+		})
+	}
+
+	const loadParentList = async() => {
+		if (!datas.searchBankId) {
+			datas.parentList = []
+			return
+		}
+		await proxy.$api.request({
+		url: `/testing/question-category/options?questionBankId=${datas.searchBankId}&includeNone=false`,
+		success(res) {
+			datas.parentList = res.data.items || []
+		}
 		})
 	}
 	
+	const onBankChanged = async() => {
+		datas.searchParentId = null
+		await loadParentList()
+		await initData()
+	}
+	
 	const initData = async () => {
+		if (!datas.searchBankId) {
+			datas.listData = []
+			return
+		}
 		const baseUrl = `/testing/question-category`
 		let parentId = datas.searchParentId
 		if (Array.isArray(parentId)) parentId = parentId[parentId.length - 1]
 		const query = {
+			questionBankId: datas.searchBankId,
 			keyword: datas.keyword,
 			parentId,
 			isactive: datas.searchActive,
@@ -178,6 +221,7 @@
 	}
 	const handleSaved = () => { initData() }
 	
+	loadBankOptions()
 	loadParentList()
 	initData()
 </script>

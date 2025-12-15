@@ -12,14 +12,23 @@
         <el-tab-pane label="基本信息" name="info">
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
-              <el-form-item prop="questionBankId" label="所属题库:">
-                <el-select v-model="datas.model.questionBankId" placeholder="请选择题库" filterable class="w-300">
-                  <el-option v-for="b in datas.bankOptions" :key="b.id" :label="b.name" :value="b.id" />
-                </el-select>
-              </el-form-item>
-              <el-form-item prop="parentId" label="所属父类:">
-                <dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" placeholder="请选择"></dt-dropdown-select>
-              </el-form-item>
+              <!-- 第一行：题库和父类（联动） -->
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  <el-form-item prop="questionBankId" label="所属题库:">
+                    <el-select v-model="datas.model.questionBankId" placeholder="请选择题库" filterable class="w-100" @change="onBankChanged">
+                      <el-option v-for="b in datas.bankOptions" :key="b.id" :label="b.name" :value="b.id" />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item prop="parentId" label="所属父类:">
+                    <dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" :disabled="!datas.model.questionBankId" :clearable="true" placeholder="请选择"></dt-dropdown-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+
+              <!-- 第二行：分类名称 -->
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item prop="name" label="分类名称:">
@@ -28,7 +37,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="code" label="分类编码:">
-                    <el-input v-model="datas.model.code" placeholder="50个字符内"></el-input>
+                    <el-input v-model="datas.model.code" placeholder="保存后自动生成" :disabled="true"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -126,14 +135,6 @@
 
   const currentId = computed(() => props.id || 0)
 
-  const loadParentList = async () => {
-    await proxy.$api.request({
-      url: `/testing/question-category?includeNone=false`,
-      success(res) {
-        datas.parentList = res.data
-      }
-    })
-  }
   const loadBankOptions = async () => {
     await proxy.$api.request({
       url: `/testing/question-bank/options?limit=500`,
@@ -142,6 +143,24 @@
         datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
       }
     })
+  }
+
+  const loadParentList = async () => {
+    if (!datas.model.questionBankId) {
+      datas.parentList = []
+      return
+    }
+    await proxy.$api.request({
+      url: `/testing/question-category/options?questionBankId=${datas.model.questionBankId}&includeNone=false`,
+      success(res) {
+        datas.parentList = res.data.items || []
+      }
+    })
+  }
+
+  const onBankChanged = async () => {
+    datas.model.parentId = null
+    await loadParentList()
   }
 
   const initData = async () => {
@@ -165,7 +184,10 @@
     }
 
     await loadBankOptions()
-    await loadParentList()
+    // 仅当选择了题库时才加载父类列表
+    if (datas.model.questionBankId) {
+      await loadParentList()
+    }
   }
 
   const submitForm = () => {

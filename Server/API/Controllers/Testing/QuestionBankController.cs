@@ -10,6 +10,7 @@ using Model.Models;
 using Model.Models.Testing;
 using Model.ViewModels.Testing;
 using Common.Helpers;
+using Model.ViewModels;
 
 namespace API.Controllers.Testing
 {
@@ -28,11 +29,24 @@ namespace API.Controllers.Testing
         #region 管理员接口
 
         /// <summary>
+        /// 课程下拉/选择（轻量，不分页，受 limit 约束）
+        /// </summary>
+        [HttpGet("options")]
+        public async Task<IActionResult> Options([FromQuery] QuestionBankParameter query)
+        {
+            // 兜底保护
+            if (query == null) query = new QuestionBankParameter();
+
+            var result = await _questionBankService.GetOptionsAsync(query);
+            return Ok(result);
+        }
+
+        /// <summary>
         /// 获取题库列表（分页 + 对象化查询参数）
         /// 支持课程（CourseId）、启用状态（IsActive）、关键字（Keyword）；可自定义排序（OrderBy 如："SortOrder,-Id"）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] Model.ViewModels.QuestionBankParameter searchParam, [FromQuery] Model.ViewModels.PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] QuestionBankParameter searchParam, [FromQuery] Model.ViewModels.PageParamater pageParam)
         {
             // 参数校验（排序字段）
             if (searchParam.OrderBy != null

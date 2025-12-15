@@ -79,6 +79,14 @@ namespace Model.Models.Testing
         public decimal? Score { get; set; } = 0;
 
         /// <summary>
+        /// 题库ID
+        /// </summary>
+        [Display(Name = "所属题库")]
+        [Comment("所属题库ID")]
+        [Required]
+        public long QuestionBankId { get; set; }
+
+        /// <summary>
         /// 题目分类ID
         /// </summary>
         [Display(Name = "题目分类")]
@@ -87,7 +95,7 @@ namespace Model.Models.Testing
         public long CategoryId { get; set; }
 
         /// <summary>
-        /// 课程ID
+        /// 课程ID（可空，兼容历史）
         /// </summary>
         [Display(Name = "所属课程")]
         [Comment("所属课程ID")]

@@ -18,6 +18,11 @@ namespace Model.ViewModels.Testing
         /// 创建时间
         /// </summary>
         public DateTime CreatedTime { get; set; }
+
+        /// <summary>
+        /// 分类完整路径（显示用，如：一级/二级/三级）
+        /// </summary>
+        public string? CategoryFullPath { get; set; }
     }
 
     /// <summary>
@@ -71,6 +76,13 @@ namespace Model.ViewModels.Testing
         public decimal? Score { get; set; } = 0;
 
         /// <summary>
+        /// 题库ID（必选）
+        /// </summary>
+        [Required(ErrorMessage = "请选择题库")]
+        [Range(1, long.MaxValue, ErrorMessage = "请选择有效的题库")]
+        public long? QuestionBankId { get; set; }
+
+        /// <summary>
         /// 分类ID（必选）
         /// </summary>
         [Required(ErrorMessage = "请选择题目分类")]
@@ -78,7 +90,7 @@ namespace Model.ViewModels.Testing
         public long? CategoryId { get; set; }
 
         /// <summary>
-        /// 课程ID
+        /// 课程ID（可空，已废弃前端筛选）
         /// </summary>
         public long? CourseId { get; set; }
 
@@ -120,14 +132,19 @@ namespace Model.ViewModels.Testing
     public class QuestionParameter : BaseParameter
     {
         /// <summary>
-        /// 课程ID（可空）
+        /// 题库ID（可空）
         /// </summary>
-        public long? CourseId { get; set; }
+        public long? QuestionBankId { get; set; }
 
         /// <summary>
         /// 分类ID（可空）
         /// </summary>
         public long? CategoryId { get; set; }
+
+        /// <summary>
+        /// 课程ID（可空，兼容历史数据，不再用于前端筛选）
+        /// </summary>
+        public long? CourseId { get; set; }
 
         /// <summary>
         /// 题目类型（可空）

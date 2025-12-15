@@ -34,8 +34,7 @@ namespace Model.Models.Testing
         /// </summary>
         [Display(Name = "所属课程")]
         [Comment("所属课程ID")]
-        [Required]
-        public long CourseId { get; set; }
+        public long? CourseId { get; set; }
 
         /// <summary>
         /// 是否启用

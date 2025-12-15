@@ -15,18 +15,25 @@
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
 
-              <!-- 题目标题（可空）与所属课程（可空） -->
+              <!-- 第一行：题库 + 题目分类（联动） -->
               <el-row :gutter="20">
-                <!-- <el-col :span="14">
-                  <el-form-item prop="title" label="题目标题">
-                    <el-input v-model="datas.model.title" placeholder="1000字符内，可留空（使用内容代替）" />
-                  </el-form-item>
-                </el-col> -->
-                <el-col :span="10">
-                  <el-form-item prop="courseId" label="所属课程">
-                    <el-select v-model="datas.model.courseId" placeholder="可不选（独立题目）" clearable filterable>
-                      <el-option v-for="c in datas.courseOptions" :key="c.id" :value="c.id" :label="c.name" />
+                <el-col :span="12">
+                  <el-form-item prop="questionBankId" label="所属题库">
+                    <el-select v-model="datas.model.questionBankId" placeholder="请选择题库" clearable filterable @change="onBankChanged">
+                      <el-option v-for="b in datas.bankOptions" :key="b.id" :label="b.name" :value="b.id" />
                     </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item prop="categoryId" label="题目分类">
+                    <dt-dropdown-select
+                      v-model="datas.model.categoryId"
+                      :data="datas.categoryTree"
+                      :props-options="{label:'name'}"
+                      placeholder="请选择"
+                      :disabled="!datas.model.questionBankId"
+                      :clearable="true"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -144,8 +151,17 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item prop="tags" label="题目标签">
-                    <el-input v-model="datas.model.tags" placeholder="多个用英文逗号分隔" />
+                  <el-form-item prop="tags">
+                    <template #label>
+                      <span class="label-help">
+                        <span>标签</span>
+                        <el-tooltip placement="top" effect="dark"
+                          content="输入标签后按 Enter 或逗号添加，支持多个标签；点击标签右侧 × 可删除。">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
+                    <TagInput v-model="datas.model.tags" />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -174,7 +190,9 @@ import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'v
 import DtFormBox from '@/components/layout/DtFormBox.vue'
 import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 import DtEditor from '@/components/control/DtEditor.vue'
+import TagInput from '@/components/control/TagInput.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
@@ -203,8 +221,8 @@ const createDefaultModel = (id = 0) => ({
   explanation: '',
   difficulty: null,
   score: 0.00,
+  questionBankId: null,
   categoryId: null,
-  courseId: null,
   isVisible: true,
   isActive: true,
   sortOrder: 0,
@@ -213,12 +231,13 @@ const createDefaultModel = (id = 0) => ({
 
 const datas = reactive({
   loading: false,
+  bankOptions: [],
   categoryTree: [],
-  courseOptions: [],
   model: createDefaultModel(props.id),
   rules: {
-    type: [{ required: true, message: '请选择题目类型', trigger: 'change' }],
+    questionBankId: [{ required: true, message: '请选择所属题库', trigger: 'change' }],
     categoryId: [{ required: true, message: '请选择题目分类', trigger: 'change' }],
+    type: [{ required: true, message: '请选择题目类型', trigger: 'change' }],
     content: [ { required: true, message: '请输入题目内容', trigger: 'blur' }, { max: 4000, message: '内容不可超过4000字符', trigger: 'blur' } ],
     answer: [ { required: false, message: '请输入正确答案', trigger: 'blur' }, { max: 500, message: '答案不可超过500字符', trigger: 'blur' } ],
     title: [ { max: 1000, message: '标题不可超过1000字符', trigger: 'blur' } ],
@@ -228,22 +247,37 @@ const datas = reactive({
 
 const currentId = computed(() => props.id || 0)
 
-// 初始化：课程 options + 分类树 + 详情
-const initData = async () => {
-  // 课程 options（轻量）
+// 加载题库 options（轻量）
+const loadBankOptions = async () => {
   await proxy.$api.request({
-    url: `/learning/course/options?limit=200`,
+    url: `/testing/question-bank/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
-      datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
+      datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
     }
   })
+}
 
-  // 分类树（复用学习分类）
+// 根据题库加载分类 options tree（轻量）
+const loadCategoryOptions = async () => {
+  if (!datas.model.questionBankId) { datas.categoryTree = []; return }
   await proxy.$api.request({
-    url: `/learning/category?includeNone=false`,
-    success(res) { datas.categoryTree = res.data || [] }
+    url: `/testing/question-category/options?questionBankId=${datas.model.questionBankId}&includeNone=false&limit=500`,
+    success(res) {
+      const items = res.data?.items || res.data || []
+      datas.categoryTree = items
+    }
   })
+}
+
+const onBankChanged = async () => {
+  datas.model.categoryId = null
+  await loadCategoryOptions()
+}
+
+// 初始化：题库 options + 分类树 + 详情
+const initData = async () => {
+  await loadBankOptions()
 
   // 编辑时加载详情
   if (currentId.value) {
@@ -255,6 +289,9 @@ const initData = async () => {
       }
     })
   }
+
+  // 根据当前题库加载分类树
+  await loadCategoryOptions()
 }
 
 // 提交

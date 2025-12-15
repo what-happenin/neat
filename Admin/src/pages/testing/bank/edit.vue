@@ -20,8 +20,17 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item prop="courseId" label="所属课程">
-                    <el-select v-model="datas.model.courseId" placeholder="请选择课程">
+                  <el-form-item prop="courseId">
+                    <template #label>
+                      <span class="label-help">
+                        <span>所属课程</span>
+                        <el-tooltip placement="top" effect="dark"
+                          content="可选项。关联课程后，该题库可被课程引用；不关联课程则为独立题库。">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
+                    <el-select v-model="datas.model.courseId" placeholder="请选择" clearable filterable>
                       <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                     </el-select>
                   </el-form-item>
@@ -55,10 +64,19 @@
               <el-form-item prop="description" label="题库描述">
                 <el-input type="textarea" v-model="datas.model.description" placeholder="1000字符内" :rows="3"></el-input>
               </el-form-item>
-
-              <el-form-item prop="tags" label="标签">
-                <el-input v-model="datas.model.tags" placeholder="逗号分隔"></el-input>
+              <el-form-item prop="tags">
+                <template #label>
+                  <span class="label-help">
+                    <span>标签</span>
+                    <el-tooltip placement="top" effect="dark"
+                      content="输入标签后按 Enter 或逗号添加，支持多个标签；点击标签右侧 × 可删除。">
+                      <el-icon class="qtip"><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </span>
+                </template>
+                <TagInput v-model="datas.model.tags" />
               </el-form-item>
+              
             </div>
           </div>
         </el-tab-pane>
@@ -78,6 +96,8 @@
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
 import DtFormBox from '@/components/layout/DtFormBox.vue'
 import DtUploadImage from '@/components/upload/DtUploadImage.vue'
+import TagInput from '@/components/control/TagInput.vue'
+import { QuestionFilled } from '@element-plus/icons-vue'
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
@@ -114,9 +134,6 @@ const datas = reactive({
     name: [
       { required: true, message: '请输入题库名称', trigger: 'blur' },
       { max: 200, message: '名称不可超过200字符', trigger: 'blur' },
-    ],
-    courseId: [
-      { required: true, message: '请选择所属课程', trigger: 'change' },
     ],
     sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },

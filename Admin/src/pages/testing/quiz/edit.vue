@@ -1,6 +1,6 @@
 <template>
   <div class="dialog-box">
-    <el-dialog :title="dialogTitle" top="5vh" width="980px" v-model="dialogVisible" append-to-body destroy-on-close @closed="handleClosed">
+    <el-dialog :title="dialogTitle" top="5vh" width="1280px" v-model="dialogVisible" append-to-body destroy-on-close @closed="handleClosed">
       <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="basic">
         <!-- 基本信息（必填优先） -->
         <el-tab-pane label="基本信息" name="basic">

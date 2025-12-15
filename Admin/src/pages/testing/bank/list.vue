@@ -41,6 +41,7 @@
           stripe
           class="table-list"
           @selection-change="handleSelectionChange"
+          @sort-change="onSortChange"
         >
           <el-table-column type="selection" width="45"></el-table-column>
           <el-table-column label="题库ID" prop="id" width="120">
@@ -75,7 +76,7 @@
               ></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="排序" width="120">
+          <el-table-column label="排序" width="120" prop="sortOrder" :sortable="'custom'">
             <template #default="scope">
               <el-input-number
                 size="small"
@@ -86,7 +87,7 @@
               ></el-input-number>
             </template>
           </el-table-column>
-          <el-table-column prop="createdTime" label="创建时间" width="160"></el-table-column>
+          <el-table-column prop="createdTime" label="创建时间" width="160" :sortable="'custom'"></el-table-column>
           <el-table-column fixed="right" label="操作" width="120">
             <template #default="scope">
               <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
@@ -122,7 +123,7 @@ import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import EditPage from './edit.vue'
 // 通用分页与删除封装
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -152,6 +153,8 @@ const datas = reactive({
   totalCount: 0,
   pageSize: 10,
   pageIndex: 1,
+  // 排序
+  orderBy: '-CreatedTime', // 默认按创建时间倒序
 })
 
 // 加载课程选项（改用轻量 options 接口）
@@ -178,6 +181,7 @@ const initData = async () => {
     keyword: datas.keyword,
     courseId: datas.searchCourseId,
     isActive: datas.searchActive,
+    orderBy: datas.orderBy, // 关键：把前端排序传给后端
   }
   await fetchPagedList({
     url: baseUrl,
@@ -191,6 +195,20 @@ const initData = async () => {
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false }
   })
+}
+
+// 表头排序（Element Plus 自定义排序）
+const onSortChange = ({ prop, order }) => {
+  const orderBy = buildOrderByFromSort(
+    { prop, order },
+    {
+      defaultOrderBy: 'SortOrder,-Id',
+      mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' },
+    }
+  )
+  datas.orderBy = orderBy || 'SortOrder,-Id'
+  p.pageIndex = 1
+  initData()
 }
 
 // 修改部分字段（JSON Patch）

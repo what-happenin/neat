@@ -26,6 +26,11 @@ namespace IServices.Testing
         Task<PaginationList<QuestionDto>> GetPageAsync(PageParamater pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
+        /// 新增题目
+        /// </summary>
+        Task<Question> AddAsync(QuestionReqDto reqDto);
+
+        /// <summary>
         /// 更新题目（按ID）
         /// </summary>
         Task<bool> UpdateAsync(long id, QuestionReqDto reqDto);

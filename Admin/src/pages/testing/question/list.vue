@@ -9,10 +9,21 @@
             <el-input class="w-240" placeholder="题目内容/标签" v-model="datas.keyword" @clear="initData"
               @keyup.enter.native="initData" clearable />
 
-            <!-- 所属课程筛选（轻量 options） -->
-            <el-select class="w-200" v-model="datas.searchCourseId" placeholder="所属课程" clearable @change="initData">
-              <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
+            <!-- 题库筛选（轻量 options） -->
+            <el-select class="w-200" v-model="datas.searchBankId" placeholder="所属题库" clearable filterable @change="onBankChanged">
+              <el-option v-for="b in datas.bankOptions" :key="b.id" :label="b.name" :value="b.id" />
             </el-select>
+
+            <!-- 题库分类筛选（依赖题库） -->
+            <dt-dropdown-select
+              v-model="datas.searchCategoryId"
+              :data="datas.categoryTree"
+              :props-options="{ label: 'name' }"
+              placeholder="题目分类"
+              :disabled="!datas.searchBankId"
+              :clearable="true"
+              @change="initData"
+            />
 
             <!-- 题目类型（与后端枚举保持一致） -->
             <el-select class="w-160" v-model="datas.searchType" placeholder="题目类型" clearable @change="initData">
@@ -56,7 +67,7 @@
     <div class="content-box">
       <el-card class="table-card">
         <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list"
-          @selection-change="handleSelectionChange">
+          @selection-change="handleSelectionChange" @sort-change="onSortChange">
           <el-table-column type="selection" width="45"></el-table-column>
           <el-table-column label="序号" type="index" width="90" :index="indexMethod" />
           <el-table-column label="题目内容" min-width="260">
@@ -95,7 +106,7 @@
                 @change="updateField(scope.row.id, '/isVisible', scope.row.isVisible)" />
             </template>
           </el-table-column>
-          <el-table-column label="排序" width="120" align="center">
+          <el-table-column label="排序" width="120" align="center" prop="sortOrder" :sortable="'custom'">
             <template #default="scope">
               <el-input-number size="small" v-model="scope.row.sortOrder"
                 @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
@@ -103,7 +114,7 @@
             </template>
           </el-table-column>
           <el-table-column prop="score" label="分值" width="80" align="center"/>
-          <el-table-column prop="createdTime" label="创建时间" width="160" />
+          <el-table-column prop="createdTime" label="创建时间" width="160" :sortable="'custom'"></el-table-column>
           <el-table-column fixed="right" label="操作" width="120">
             <template #default="scope">
               <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)" />
@@ -125,9 +136,10 @@
 <script setup>
 import { ref, reactive, getCurrentInstance } from 'vue'
 import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
 import { toPlain } from '@/utils/stringUtils'
 
 const { proxy } = getCurrentInstance()
@@ -168,24 +180,46 @@ const datas = reactive({
   dialogVisible: false,
   editId: 0,
   // 筛选项
-  searchCourseId: null,
+  searchBankId: null,
+  searchCategoryId: null,
   searchType: null,
   searchDifficulty: null,
   searchActive: null,
   searchVisible: null,
-  // 课程下拉
-  courseOptions: [],
+  // 下拉数据
+  bankOptions: [],
+  categoryTree: [],
+  // 排序
+  orderBy: '-CreatedTime', // 默认按创建时间倒序
 })
 
-// 加载课程选项（轻量 options）
-const loadCourseOptions = async () => {
+// 加载题库选项（轻量 options）
+const loadBankOptions = async () => {
   await proxy.$api.request({
-    url: `/learning/course/options?limit=100`,
+    url: `/testing/question-bank/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
-      datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
+      datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
     }
   })
+}
+
+// 根据题库加载分类树（轻量 options tree）
+const loadCategoryOptions = async () => {
+  if (!datas.searchBankId) { datas.categoryTree = []; return }
+  await proxy.$api.request({
+    url: `/testing/question-category/options?questionBankId=${datas.searchBankId}&includeNone=false&limit=500`,
+    success(res) {
+      const items = res.data?.items || []
+      datas.categoryTree = items
+    }
+  })
+}
+
+const onBankChanged = async () => {
+  datas.searchCategoryId = null
+  await loadCategoryOptions()
+  await initData()
 }
 
 // 初始化数据（带筛选；使用通用封装）
@@ -193,11 +227,13 @@ const initData = async () => {
   const baseUrl = `/testing/question`
   const query = {
     keyword: datas.keyword,
-    courseId: datas.searchCourseId,
+    questionBankId: datas.searchBankId,
+    categoryId: Array.isArray(datas.searchCategoryId) ? datas.searchCategoryId[datas.searchCategoryId.length - 1] : datas.searchCategoryId,
     type: datas.searchType,
     difficulty: datas.searchDifficulty,
     isActive: datas.searchActive,
     isVisible: datas.searchVisible,
+    orderBy: datas.orderBy, // 关键：把前端排序传给后端
   }
   await fetchPagedList({
     url: baseUrl,
@@ -211,6 +247,20 @@ const initData = async () => {
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false }
   })
+}
+
+// 表头排序（Element Plus 自定义排序）
+const onSortChange = ({ prop, order }) => {
+  const orderBy = buildOrderByFromSort(
+    { prop, order },
+    {
+      defaultOrderBy: 'SortOrder,-Id',
+      mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' },
+    }
+  )
+  datas.orderBy = orderBy || 'SortOrder,-Id'
+  p.pageIndex = 1
+  initData()
 }
 
 // 局部更新字段（JSON Patch）
@@ -259,7 +309,8 @@ const openEdit = (id) => { datas.editId = id; datas.dialogVisible = true }
 const handleSaved = () => initData()
 
 ;(async () => {
-  await loadCourseOptions()
+  await loadBankOptions()
+  await loadCategoryOptions()
   await initData()
 })()
 </script>

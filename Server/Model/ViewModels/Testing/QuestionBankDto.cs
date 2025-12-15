@@ -44,8 +44,7 @@ namespace Model.ViewModels.Testing
         public string? Description { get; set; }
 
         [Display(Name = "所属课程")]
-        [Required]
-        public long CourseId { get; set; }
+        public long? CourseId { get; set; }
 
         [Display(Name = "是否启用")]
         public bool IsActive { get; set; } = true;
@@ -60,5 +59,26 @@ namespace Model.ViewModels.Testing
         [Display(Name = "题库标签")]
         [StringLength(500)]
         public string? Tags { get; set; }
+    }
+
+    /// <summary>
+    /// 题库查询参数
+    /// 说明：对象化查询参数，支持与分页参数组合使用。
+    /// </summary>
+    public class QuestionBankParameter : BaseParameter
+    {
+        /// <summary>
+        /// 课程ID（筛选）
+        /// </summary>
+        public long? CourseId { get; set; }
+
+        /// <summary>
+        /// 是否启用（筛选）
+        /// </summary>
+        public bool? IsActive { get; set; }
+
+        public int Limit { get; set; } = 1000;
+
+
     }
 }

@@ -35,11 +35,15 @@ namespace Services.Testing
             if (searchParam == null)
                 return q;
 
+            if (searchParam.QuestionBankId.HasValue && searchParam.QuestionBankId > 0)
+                q = q.Where(x => x.QuestionBankId == searchParam.QuestionBankId.Value);
+
+            if (searchParam.CategoryId.HasValue && searchParam.CategoryId > 0)
+                q = q.Where(x => x.CategoryId == searchParam.CategoryId.Value);
+
+            // 兼容历史：如仍传 CourseId 则附加筛选（非必须）
             if (searchParam.CourseId.HasValue)
                 q = q.Where(x => x.CourseId == searchParam.CourseId.Value);
-
-            if (searchParam.CategoryId.HasValue)
-                q = q.Where(x => x.CategoryId == searchParam.CategoryId.Value);
 
             if (searchParam.Type.HasValue)
                 q = q.Where(x => x.Type == searchParam.Type.Value);
@@ -112,6 +116,19 @@ namespace Services.Testing
             var page = await PaginationList<Question>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<QuestionDto>>(page.Items);
             return PaginationList<QuestionDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);
+        }
+
+        /// <summary>
+        /// 新增题目
+        /// </summary>
+        public async Task<Question> AddAsync(QuestionReqDto reqDto)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var entity = _mapper.Map<Question>(reqDto);
+            await _context.Set<Question>().AddAsync(entity);
+            await SaveAsync();
+            await RemoveCacheAsync<Question>(true);
+            return entity;
         }
 
         /// <summary>

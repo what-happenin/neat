@@ -33,7 +33,16 @@
               <!-- 第三行：课程类型、课程难度 -->
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item prop="type" label="课程类型">
+                  <el-form-item prop="type">
+                    <template #label>
+                      <span class="label-help">
+                        <span>课程类型</span>
+                        <el-tooltip placement="top" effect="dark"
+                          content="公开课程：对所有用户开放；私有课程：仅特定用户可访问。">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
                     <el-select v-model="datas.model.type" placeholder="请选择">
                       <el-option label="公开课程" :value="1" />
                       <el-option label="私有课程" :value="2" />
@@ -55,7 +64,16 @@
               <!-- 第四行：课程状态、排序数字 -->
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item prop="status" label="课程状态">
+                  <el-form-item prop="status">
+                    <template #label>
+                      <span class="label-help">
+                        <span>课程状态</span>
+                        <el-tooltip placement="top" effect="dark"
+                          content="草稿：编辑中；已发布：对用户可见；已归档：不再使用；已暂停：临时停用。">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
                     <el-select v-model="datas.model.status" placeholder="请选择">
                       <el-option label="草稿" :value="0" />
                       <el-option label="已发布" :value="1" />
@@ -120,6 +138,7 @@ import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'v
 import DtFormBox from '@/components/layout/DtFormBox.vue'
 import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 import DtUploadImage from '@/components/upload/DtUploadImage.vue'
+import { QuestionFilled } from '@element-plus/icons-vue'
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
