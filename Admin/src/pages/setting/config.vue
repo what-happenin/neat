@@ -2,7 +2,7 @@
 	<div class="mainbody">
 		<dt-location :data="[{title:'系统管理'},{title:'系统设置'}]"></dt-location>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="computedRules" v-model:activeName="datas.activeTab">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="webName" label="主站名称">
@@ -42,6 +42,7 @@
 							<el-input type="textarea" :rows="3" v-model="datas.model.webCloseReason" maxlength="512" show-word-limit></el-input>
 						</el-form-item>
 					</div>
+
 				</el-tab-pane>
 				<el-tab-pane label="短信平台" name="sms">
 					<div class="tab-content">
@@ -75,6 +76,7 @@
 							</div>
 						</el-form-item>
 					</div>
+
 				</el-tab-pane>
 				<el-tab-pane label="邮箱设置" name="email">
 					<div class="tab-content">
@@ -100,6 +102,7 @@
 							<el-input v-model="datas.model.emailNickname" placeholder="邮件里显示的昵称"></el-input>
 						</el-form-item>
 					</div>
+
 				</el-tab-pane>
 				<el-tab-pane label="上传设置" name="upload">
 					<div class="tab-content">
@@ -119,8 +122,8 @@
 						</el-form-item>
 						<el-form-item label="编辑器图片">
 							<el-radio-group v-model="datas.model.fileRemote">
-								<el-radio-button label="0">禁止下载</el-radio-button>
-								<el-radio-button label="1">自动下载</el-radio-button>
+								<el-radio-button :label="0">禁止下载</el-radio-button>
+								<el-radio-button :label="1">自动下载</el-radio-button>
 							</el-radio-group>
 						</el-form-item>
 						<el-form-item prop="fileExtension" label="文件上传类型">
@@ -186,9 +189,9 @@
 						</el-form-item>
 						<el-form-item prop="watermarkType" label="图片水印类型">
 							<el-radio-group v-model="datas.model.watermarkType">
-								<el-radio-button label="0">不启用</el-radio-button>
-								<el-radio-button label="1">文字水印</el-radio-button>
-								<el-radio-button label="2">图片水印</el-radio-button>
+								<el-radio-button :label="0">不启用</el-radio-button>
+								<el-radio-button :label="1">文字水印</el-radio-button>
+								<el-radio-button :label="2">图片水印</el-radio-button>
 							</el-radio-group>
 						</el-form-item>
 						<el-form-item prop="watermarkPosition" label="图片水印位置">
@@ -238,13 +241,14 @@
 							</el-input>
 						</el-form-item>
 					</div>
+
 				</el-tab-pane>
 			</dt-form-box>
 		</div>
 		
 		<div class="footer-box">
 			<div class="footer-btn">
-				<el-button type="primary" :loading="datas.loading" @click="submitForm">确认保存</el-button>
+				<el-button type="primary" :loading="datas.loading" @click="saveTab(datas.activeTab)">确认保存</el-button>
 				<el-button plain @click="$common.back()">返回上一页</el-button>
 			</div>
 		</div>
@@ -279,17 +283,99 @@
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../components/layout/DtFormBox.vue'
-	import DtUploadText from '../../components/upload/DtUploadText.vue'
+	import { ref,reactive,getCurrentInstance, computed } from "vue"
+	import DtFormBox from '@/components/layout/DtFormBox.vue'
+	import DtUploadText from '@/components/upload/DtUploadText.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const editFormRef = ref(null)
 	const sendFormRef = ref(null)
 	
+	// 统一schema定义：字段分组 + 校验规则 + 数值字段标记 + 初始值
+	const schema = {
+		info: [
+			{ key: 'webName', value: null, rules: [ { required: true, message: '请填写主站的名称', trigger: 'blur' } ] },
+			{ key: 'webUrl', value: null, rules: [ { required: true, message: '请填写主站的域名', trigger: 'blur' } ] },
+			{ key: 'webLogo', value: null },
+			{ key: 'webVersion', value: null, rules: [ { required: true, message: '请填写系统版本号', trigger: 'blur' } ] },
+			{ key: 'webCompany', value: null },
+			{ key: 'webAddress', value: null },
+			{ key: 'webTel', value: null },
+			{ key: 'webFax', value: null },
+			{ key: 'webMail', value: null },
+			{ key: 'webCrod', value: null },
+			{ key: 'webStatus', value: 0, number: true },
+			{ key: 'webCloseReason', value: null },
+		],
+		sms: [
+			{ key: 'smsProvider', value: null, number: true },
+			{ key: 'smsSecretId', value: null, rules: [ { required: true, message: '请填写服务商的AccessKey ID', trigger: 'blur' } ] },
+			{ key: 'smsSecretKey', value: null, rules: [ { required: true, message: '请填写服务商的AccessKey Secret', trigger: 'blur' } ] },
+			{ key: 'smsAppId', value: null, rules: [ { required: true, message: '请填写服务商的SdkAppId', trigger: 'blur' } ] },
+			{ key: 'smsSignTxt', value: null, rules: [ { required: true, message: '请填写已报备的短信签名', trigger: 'blur' } ] },
+		],
+		email: [
+			{ key: 'emailSSL', value: 0, number: true },
+			{ key: 'emailSmtp', value: null, rules: [ { required: true, message: '请填写邮箱SMTP服务器地址', trigger: 'blur' } ] },
+			{ key: 'emailPort', value: 0, number: true, rules: [ { required: true, message: '请填写邮箱SMTP服务器端口', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'emailFrom', value: null, rules: [ { required: true, message: '请填写邮箱发件人地址', trigger: 'blur' } ] },
+			{ key: 'emailUserName', value: null, rules: [ { required: true, message: '请填写邮箱账号', trigger: 'blur' } ] },
+			{ key: 'emailPassword', value: null, rules: [ { required: true, message: '请填写邮箱密码', trigger: 'blur' } ] },
+			{ key: 'emailNickname', value: null, rules: [ { required: true, message: '请填写发件人昵称', trigger: 'blur' } ] },
+		],
+		upload: [
+			{ key: 'fileServer', value: null, rules: [ { required: true, message: '请选择文件存储服务器', trigger: 'change' } ] },
+			{ key: 'filePath', value: null, rules: [ { required: true, message: '请填写上传目录名', trigger: 'blur' } ] },
+			{ key: 'fileSave', value: 0, number: true, rules: [ { required: true, message: '请选择文件保存方式', trigger: 'change' } ] },
+			{ key: 'fileRemote', value: 0, number: true },
+			{ key: 'fileExtension', value: null, rules: [ { required: true, message: '请填写允许文件上传扩展名', trigger: 'blur' } ] },
+			{ key: 'videoExtension', value: null, rules: [ { required: true, message: '请填写允许视频上传扩展名', trigger: 'blur' } ] },
+			{ key: 'attachSize', value: 0, number: true, rules: [ { required: true, message: '请填写附件上传大小KB', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'videoSize', value: 0, number: true, rules: [ { required: true, message: '请填写视频上传大小KB', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'imgSize', value: 0, number: true, rules: [ { required: true, message: '请填写图片上传大小KB', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'imgMaxHeight', value: 0, number: true, rules: [ { required: true, message: '请填写图片最大高度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'imgMaxWidth', value: 0, number: true, rules: [ { required: true, message: '请填写图片最大宽度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'thumbnailHeight', value: 0, number: true, rules: [ { required: true, message: '请填写缩略图片高度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'thumbnailWidth', value: 0, number: true, rules: [ { required: true, message: '请填写缩略图片宽度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
+			{ key: 'thumbnailMode', value: null, rules: [ { required: true, message: '请选择缩略图生成方式', trigger: 'change' } ] },
+			{ key: 'watermarkType', value: 0, number: true, rules: [ { required: true, message: '请选择图片水印类型', trigger: 'change' } ] },
+			{ key: 'watermarkPosition', value: 0, number: true, rules: [ { required: true, message: '请选择图片水印位置', trigger: 'change' } ] },
+			{ key: 'watermarkImgQuality', value: 0, number: true },
+			{ key: 'watermarkPic', value: null, rules: [ { required: true, message: '请填写图片水印文件路径', trigger: 'blur' } ] },
+			{ key: 'watermarkTransparency', value: 0, number: true },
+			{ key: 'watermarkText', value: null, rules: [ { required: true, message: '请填写文字水印内容', trigger: 'blur' } ] },
+			{ key: 'watermarkFont', value: null, rules: [ { required: true, message: '请选择水印字体', trigger: 'change' } ] },
+			{ key: 'watermarkFontSize', value: 0, number: true, rules: [ { required: true, message: '请填写水印的文字大小', trigger: 'blur' } ] },
+		],
+	}
+	
+	// 从 schema 构建辅助数据结构
+	const buildTabFields = (schema) => Object.fromEntries(Object.entries(schema).map(([tab, arr]) => [tab, arr.map(f => f.key)]))
+	const buildRules = (schema) => {
+		const r = {}
+		Object.values(schema).forEach(arr => arr.forEach(f => { if (f.rules) r[f.key] = f.rules }))
+		return r
+	}
+	const buildNumberKeys = (schema) => {
+		const set = new Set()
+		Object.values(schema).forEach(arr => arr.forEach(f => { if (f.number) set.add(f.key) }))
+		return set
+	}
+	const buildModelInitial = (schema) => {
+		const model = {}
+		Object.values(schema).forEach(arr => arr.forEach(f => { model[f.key] = f.value }))
+		return model
+	}
+	
+	const tabFields = buildTabFields(schema)
+	const numberKeys = buildNumberKeys(schema)
+	const computedRules = computed(() => buildRules(schema))
+	const modelInitial = buildModelInitial(schema)
+	
 	//定义表单属性
 	const datas = reactive({
+		activeTab: "info",
 		loading: false,
 		smsloading: false,
 		smsShowDialog: false,
@@ -309,164 +395,7 @@
 				{ required: true, message: '请填写短信模板变量', trigger: 'blur' }
 			],
 		},
-		model: {
-			webName: null,
-			webUrl: null,
-			webLogo: null,
-			webVersion: null,
-			webCompany: null,
-			webAddress: null,
-			webTel: null,
-			webFax: null,
-			webMail: null,
-			webCrod: null,
-			webStatus: 0,
-			webCloseReason: null,
-			smsProvider: null,
-			smsSecretId: null,
-			smsSecretKey: null,
-			smsSignTxt: null,
-			smsAppId: null,
-			emailSmtp: null,
-			emailSSL: 0,
-			emailPort: 0,
-			emailFrom: null,
-			emailUserName: null,
-			emailPassword: null,
-			emailNickname: null,
-			filePath: null,
-			fileSave: 0,
-			fileRemote: 0,
-			fileExtension: null,
-			videoExtension: null,
-			attachSize: 0,
-			videoSize: 0,
-			imgSize: 0,
-			imgMaxHeight: 0,
-			imgMaxWidth: 0,
-			thumbnailHeight: 0,
-			thumbnailWidth: 0,
-			thumbnailMode: null,
-			watermarkType: 0,
-			watermarkPosition: 0,
-			watermarkImgQuality: 0,
-			watermarkPic: null,
-			watermarkTransparency: 0,
-			watermarkText: null,
-			watermarkFont: null,
-			watermarkFontSize: 0,
-			fileServer: null,
-		},
-		rules: {
-			webName: [
-				{ required: true, message: '请填写主站的名称', trigger: 'blur' }
-			],
-			webUrl: [
-				{ required: true, message: '请填写主站的域名', trigger: 'blur' }
-			],
-			webVersion: [
-				{ required: true, message: '请填写系统版本号', trigger: 'blur' }
-			],
-			smsSecretId: [
-				{ required: true, message: '请填写服务商的AccessKey ID', trigger: 'blur' }
-			],
-			smsSecretKey: [
-				{ required: true, message: '请填写服务商的AccessKey Secret', trigger: 'blur' }
-			],
-			smsAppId: [
-				{ required: true, message: '请填写服务商的SdkAppId', trigger: 'blur' }
-			],
-			smsSignTxt: [
-				{ required: true, message: '请填写已报备的短信签名', trigger: 'blur' }
-			],
-			emailSmtp: [
-				{ required: true, message: '请填写邮箱SMTP服务器地址', trigger: 'blur' }
-			],
-			emailPort: [
-				{ required: true, message: '请填写邮箱SMTP服务器端口', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			emailFrom: [
-				{ required: true, message: '请填写邮箱发件人地址', trigger: 'blur' }
-			],
-			emailUserName: [
-				{ required: true, message: '请填写邮箱账号', trigger: 'blur' }
-			],
-			emailPassword: [
-				{ required: true, message: '请填写邮箱密码', trigger: 'blur' }
-			],
-			emailNickname: [
-				{ required: true, message: '请填写发件人昵称', trigger: 'blur' }
-			],
-			filePath: [
-				{ required: true, message: '请填写上传目录名', trigger: 'blur' }
-			],
-			fileSave: [
-				{ required: true, message: '请选择文件保存方式', trigger: 'change' }
-			],
-			fileExtension: [
-				{ required: true, message: '请填写允许文件上传扩展名', trigger: 'blur' }
-			],
-			videoExtension: [
-				{ required: true, message: '请填写允许视频上传扩展名', trigger: 'blur' }
-			],
-			attachSize: [
-				{ required: true, message: '请填写附件上传大小KB', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			videoSize: [
-				{ required: true, message: '请填写视频上传大小KB', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			imgSize: [
-				{ required: true, message: '请填写图片上传大小KB', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			imgMaxWidth: [
-				{ required: true, message: '请填写图片最大宽度', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			imgMaxHeight: [
-				{ required: true, message: '请填写图片最大高度', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			thumbnailWidth: [
-				{ required: true, message: '请填写缩略图片宽度', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			thumbnailHeight: [
-				{ required: true, message: '请填写缩略图片高度', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			thumbnailMode: [
-				{ required: true, message: '请选择缩略图生成方式', trigger: 'change' }
-			],
-			watermarkType: [
-				{ required: true, message: '请选择图片水印类型', trigger: 'change' }
-			],
-			watermarkPosition: [
-				{ required: true, message: '请选择图片水印位置', trigger: 'change' }
-			],
-			watermarkPic: [
-				{ required: true, message: '请填写图片水印文件路径', trigger: 'blur' }
-			],
-			watermarkText: [
-				{ required: true, message: '请填写文字水印内容', trigger: 'blur' }
-			],
-			watermarkFont: [
-				{ required: true, message: '请选择水印字体', trigger: 'change' }
-			],
-			watermarkFontSize: [
-				{ required: true, message: '请填写水印的文字大小', trigger: 'blur' }
-			],
-			imageSize: [
-				{ required: true, message: '请填写尺寸大小', trigger: 'blur' },
-				{ pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' }
-			],
-			fileServer: [
-				{ required: true, message: '请选择文件存储服务器', trigger: 'change' }
-			],
-		}
+		model: modelInitial
 	})
 	
 	//初始化数据
@@ -479,31 +408,63 @@
 		    }
 		});
 	}
-	//提交表单
-	const submitForm = () => {
-		editFormRef.value.form.validate((valid) => {
-			if (valid) {
-				proxy.$api.request({
-					method: 'put',
-					url: '/admin/setting/sysconfig',
-					data: datas.model,
-					successMsg: '系统设置已成功修改',
-					beforeSend() {
-						datas.loading = true
-					},
-					success(res) {
-						//可写回调处理
-					},
-					complete() {
-						datas.loading = false
-					}
-				})
-			} else {
-				proxy.$message({ type: 'warning', message: '表单验证失败，请检查后重试' })
-				return false
+	
+	// 构造 JSON Patch 操作
+	const buildPatchOps = (keys) => {
+		const ops = []
+		keys.forEach(k => {
+			if (!(k in datas.model)) return
+			let v = datas.model[k]
+			if (numberKeys.has(k)) {
+				if (v === '' || v === null || v === undefined) {
+					v = null
+				} else {
+					v = Number(v)
+				}
+			}
+			ops.push({ op: 'replace', path: `/${k}`, value: v })
+		})
+		return ops
+	}
+	
+	// 仅保存当前Tab
+	const saveTab = async (tabName) => {
+		const fields = tabFields[tabName] || []
+		
+		// 局部校验当前Tab字段
+		if (editFormRef.value && editFormRef.value.form) {
+			try {
+				// 使用 validate 方法并传入字段数组进行部分验证
+				await editFormRef.value.form.validateField(fields)
+			} catch (e) {
+				proxy.$message({ type: 'warning', message: '当前页表单校验不通过，请检查后重试' })
+				return
+			}
+		}
+		
+		const patchOps = buildPatchOps(fields)
+		if (!patchOps.length) {
+			proxy.$message({ type: 'info', message: '当前页无可保存内容' })
+			return
+		}
+		
+		proxy.$api.request({
+			method: 'patch',
+			url: '/admin/setting/sysconfig',
+			data: patchOps,
+			successMsg: '当前页已保存',
+			beforeSend() {
+				datas.loading = true
+			},
+			success(res) {
+				// 可写保存后的处理
+			},
+			complete() {
+				datas.loading = false
 			}
 		})
 	}
+	
 	//发送测试短信
 	const sendSmsMessage = () => {
 		if (!sendFormRef.value.form) return

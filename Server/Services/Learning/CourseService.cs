@@ -46,9 +46,9 @@ namespace Services.Learning
             {
                 q = q.Where(c => c.IsActive == searchParam.IsActive.Value);
             }
-            if (searchParam.Status.HasValue)
+            if (searchParam.Status > 0)
             {
-                q = q.Where(c => c.Status == searchParam.Status.Value);
+                q = q.Where(c => c.Status == (CourseStatus)searchParam.Status);
             }
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {

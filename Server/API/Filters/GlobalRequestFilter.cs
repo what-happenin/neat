@@ -25,7 +25,6 @@ namespace API.Filters
 
             //记录日志，只记录管理员接口请求
             if (!string.IsNullOrEmpty(path)
-                && path.ToLower().StartsWith("/admin/")
                 && userName != null
                 && (method.ToLower().Equals("post")
                 || method.ToLower().Equals("put")

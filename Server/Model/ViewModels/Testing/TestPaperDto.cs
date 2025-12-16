@@ -85,11 +85,11 @@ namespace Model.ViewModels.Testing
         public TestPaperDifficulty? Difficulty { get; set; }
         public long? QuestionBankId { get; set; }
 
-        /// <summary>
-        /// 试卷状态
-        /// </summary>
-        [Display(Name = "试卷状态")]
-        public new TestPaperStatus? Status { get; set; }
+        // /// <summary>
+        // /// 试卷状态
+        // /// </summary>
+        // [Display(Name = "试卷状态")]
+        // public new TestPaperStatus? Status { get; set; }
 
         public int Limit { get; set; } = 1000;
     }

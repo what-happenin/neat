@@ -126,7 +126,7 @@ namespace Model.ViewModels.Testing
         public long? TestPaperId { get; set; }
         public int? MemberId { get; set; }
         public bool? IsSubmitted { get; set; }
-        public new ExamPaperStatus? Status { get; set; }
+        // public new ExamPaperStatus? Status { get; set; }
         public DeviceType? DeviceType { get; set; }
         public DateTime? StartedAtFrom { get; set; }
         public DateTime? StartedAtTo { get; set; }

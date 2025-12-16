@@ -207,7 +207,7 @@
 	//定义属性
 	const datas = reactive({
 		loading: false,
-		showImgList: true, //显示图片列表
+		showImgList: false, //显示图片列表
 		iconImgList: 'iconfont icon-list-txt',//切换按钮图标
 		checkAll: false, //是否已全选
 		categoryId: 0,

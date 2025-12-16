@@ -164,7 +164,7 @@ namespace Model.ViewModels.Testing
         public long? CourseId { get; set; }
         public long? TestPaperId { get; set; }
 
-        public new QuizStatus? Status { get; set; } = QuizStatus.Published;
+        // public new QuizStatus? Status { get; set; } = QuizStatus.Published;
         public int Limit { get; set; } = 1000;
     }
 }

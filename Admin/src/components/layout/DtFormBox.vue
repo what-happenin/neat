@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-	import { ref,reactive,nextTick,onMounted } from "vue"
+	import { ref,reactive,nextTick,onMounted, watch } from "vue"
 	//定义REF
 	const formRef = ref(null)
 	const divRef = ref(null)
@@ -32,10 +32,19 @@
 			default: null,
 		}
 	})
+	const emit = defineEmits(['update:activeName'])
 	//定义组件属性
 	const datas = reactive({
 		activeName: props.activeName,
 		position: 'right'
+	})
+	
+	// 同步父子 activeName
+	watch(() => props.activeName, (val) => {
+		if (val !== datas.activeName) datas.activeName = val
+	})
+	watch(() => datas.activeName, (val) => {
+		emit('update:activeName', val)
 	})
 	
 	//暴露组件方法

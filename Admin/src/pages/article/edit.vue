@@ -150,6 +150,7 @@
 			</dt-form-box>
 		</div>
 		
+		<!-- 公共底部操作区：按钮居中，随内容滚动到页面底部后吸附。样式见 style.scss 的 .footer-box/.footer-btn 注释 -->
 		<div class="footer-box">
 			<div class="footer-btn">
 				<el-button type="primary" :loading="datas.loading" @click="submitForm">确认保存</el-button>

@@ -7,6 +7,7 @@ using IServices;
 using IServices.Testing;
 using Microsoft.EntityFrameworkCore;
 using Model.Models.Testing;
+using Model.Models.Testing.Enums;
 using Model.ViewModels;
 using Model.ViewModels.Common;
 using Model.ViewModels.Testing;
@@ -41,9 +42,9 @@ namespace Services.Testing
             {
                 q = q.Where(c => c.Type == searchParam.Type.Value);
             }
-            if (searchParam.Status.HasValue)
+            if (searchParam.Status > 0)
             {
-                q = q.Where(c => c.Status == searchParam.Status.Value);
+                q = q.Where(c => c.Status == (QuizStatus)searchParam.Status);
             }
             if (searchParam.IsActive.HasValue)
             {

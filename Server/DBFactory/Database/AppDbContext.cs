@@ -35,57 +35,57 @@ namespace DBFactory.Database
 
         #region 实体到表的映射===========================
         //系统
-        public DbSet<SysConfig>? sysconfig { get; private set; }
-        public DbSet<Sites>? sites { get; private set; }
-        public DbSet<SiteDomains>? site_domains { get; private set; }
-        public DbSet<SiteChannels>? site_channels { get; private set; }
-        public DbSet<SiteChannelFields>? site_channel_fields { get; private set; }
-        public DbSet<SitePayments>? site_payments { get; private set; }
-        public DbSet<SiteMenus>? site_menus { get; private set; }
-        public DbSet<SiteOAuths>? site_oauths { get; private set; }
-        public DbSet<SiteOAuthLogins>? site_oauth_logins { get; private set; }
-        public DbSet<Areas>? areas { get; private set; }
-        public DbSet<Payments>? payments { get; private set; }
-        public DbSet<NotifyTemplates>? notify_templates { get; private set; }
+        public DbSet<SysConfig>? SysConfigs { get; private set; }
+        public DbSet<Sites>? Sites { get; private set; }
+        public DbSet<SiteDomains>? SiteDomains { get; private set; }
+        public DbSet<SiteChannels>? SiteChannels { get; private set; }
+        public DbSet<SiteChannelFields>? SiteChannelFields { get; private set; }
+        public DbSet<SitePayments>? SitePayments { get; private set; }
+        public DbSet<SiteMenus>? SiteMenus { get; private set; }
+        public DbSet<SiteOAuths>? SiteOAuths { get; private set; }
+        public DbSet<SiteOAuthLogins>? SiteOAuthLogins { get; private set; }
+        public DbSet<Areas>? Areas { get; private set; }
+        public DbSet<Payments>? Payments { get; private set; }
+        public DbSet<NotifyTemplates>? NotifyTemplates { get; private set; }
 
         //管理员
-        public DbSet<Managers>? managers { get; private set; }
-        public DbSet<ManagerLogs>? manager_logs { get; private set; }
-        public DbSet<ManagerMenus>? manager_menus { get; private set; }
-        public DbSet<ManagerMenuModels>? manager_menu_models { get; private set; }
+        public DbSet<Managers>? Managers { get; private set; }
+        public DbSet<ManagerLogs>? ManagerLogs { get; private set; }
+        public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
+        public DbSet<ManagerMenuModels>? ManagerMenuModels { get; private set; }
         
         //文章
-        public DbSet<Articles>? articles { get; private set; }
-        public DbSet<ArticleGroups>? article_groups { get; private set; }
-        public DbSet<ArticleCategorys>? article_categorys { get; private set; }
-        public DbSet<ArticleCategoryRelations>? article_category_relations { get; private set; }
-        public DbSet<ArticleLabels>? article_labels { get; private set; }
-        public DbSet<ArticleLabelRelations>? article_label_relations { get; private set; }
-        public DbSet<ArticleAlbums>? article_albums { get; private set; }
-        public DbSet<ArticleAttachs>? article_attachs { get; private set; }
-        public DbSet<ArticleLikes>? article_likes { get; private set; }
-        public DbSet<ArticleContributes>? article_contributes { get; private set; }
-        public DbSet<ArticleFieldValues>? article_field_values { get; private set; }
-        public DbSet<ArticleComments>? article_comments { get; private set; }
-        public DbSet<ArticleCommentLikes>? article_comment_likes { get; private set; }
+        public DbSet<Articles>? Articles { get; private set; }
+        public DbSet<ArticleGroups>? ArticleGroups { get; private set; }
+        public DbSet<ArticleCategorys>? ArticleCategorys { get; private set; }
+        public DbSet<ArticleCategoryRelations>? ArticleCategoryRelations { get; private set; }
+        public DbSet<ArticleLabels>? ArticleLabels { get; private set; }
+        public DbSet<ArticleLabelRelations>? ArticleLabelRelations { get; private set; }
+        public DbSet<ArticleAlbums>? ArticleAlbums { get; private set; }
+        public DbSet<ArticleAttachs>? ArticleAttachs { get; private set; }
+        public DbSet<ArticleLikes>? ArticleLikes { get; private set; }
+        public DbSet<ArticleContributes>? ArticleContributes { get; private set; }
+        public DbSet<ArticleFieldValues>? ArticleFieldValues { get; private set; }
+        public DbSet<ArticleComments>? ArticleComments { get; private set; }
+        public DbSet<ArticleCommentLikes>? ArticleCommentLikes { get; private set; }
         
         //会员
-        public DbSet<Members>? members { get; private set; }
-        public DbSet<MemberGroups>? member_groups { get; private set; }
-        public DbSet<MemberRecharges>? member_recharges { get; private set; }
-        public DbSet<MemberAttachRecords>? member_attach_records { get; private set; }
-        public DbSet<MemberPointRecords>? member_point_records { get; private set; }
-        public DbSet<MemberBalanceRecords>? member_balance_records { get; private set; }
-        public DbSet<MemberMessages>? member_messages { get; private set; }
+        public DbSet<Members>? Members { get; private set; }
+        public DbSet<MemberGroups>? MemberGroups { get; private set; }
+        public DbSet<MemberRecharges>? MemberRecharges { get; private set; }
+        public DbSet<MemberAttachRecords>? MemberAttachRecords { get; private set; }
+        public DbSet<MemberPointRecords>? MemberPointRecords { get; private set; }
+        public DbSet<MemberBalanceRecords>? MemberBalanceRecords { get; private set; }
+        public DbSet<MemberMessages>? MemberMessages { get; private set; }
 
         //订单
-        public DbSet<OrderPayments>? order_payments { get; private set; }
+        public DbSet<OrderPayments>? OrderPayments { get; private set; }
 
         //应用
-        public DbSet<Adverts>? app_adverts { get; private set; }
-        public DbSet<AdvertBanners>? app_advert_banners { get; private set; }
-        public DbSet<Feedbacks>? app_feedbacks { get; private set; }
-        public DbSet<Links>? app_links { get; private set; }
+        public DbSet<Adverts>? Adverts { get; private set; }
+        public DbSet<AdvertBanners>? AdvertBanners { get; private set; }
+        public DbSet<Feedbacks>? Feedbacks { get; private set; }
+        public DbSet<Links>? Links { get; private set; }
 
         // 教学模块
         public DbSet<Course>? Courses { get; private set; }
@@ -148,13 +148,13 @@ namespace DBFactory.Database
             });
 
             //配置实体类型映射到的表名
-            modelBuilder.Entity<ApplicationUser>().ToTable("users");
-            modelBuilder.Entity<ApplicationRole>().ToTable("roles");
-            modelBuilder.Entity<ApplicationUserLogin>().ToTable("user_logins");
-            modelBuilder.Entity<ApplicationUserClaim>().ToTable("user_claims");
-            modelBuilder.Entity<ApplicationUserRole>().ToTable("user_roles");
-            modelBuilder.Entity<ApplicationRoleClaim>().ToTable("role_claims");
-            modelBuilder.Entity<ApplicationUserToken>().ToTable("user_tokens");
+            modelBuilder.Entity<ApplicationUser>().ToTable("Users");
+            modelBuilder.Entity<ApplicationRole>().ToTable("Roles");
+            modelBuilder.Entity<ApplicationUserLogin>().ToTable("UserLogins");
+            modelBuilder.Entity<ApplicationUserClaim>().ToTable("UserClaims");
+            modelBuilder.Entity<ApplicationUserRole>().ToTable("UserRoles");
+            modelBuilder.Entity<ApplicationRoleClaim>().ToTable("RoleClaims");
+            modelBuilder.Entity<ApplicationUserToken>().ToTable("UserTokens");
 
             // 测评模块表名与索引（保留导航属性，但禁用数据库级联）
             modelBuilder.Entity<QuestionBank>(e =>
