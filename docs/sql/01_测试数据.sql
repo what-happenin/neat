@@ -1,4 +1,4 @@
-USE [cms8db];
+USE [EDUA];
 GO
 
 /* 题库表（QuestionBanks）测试数据 - 共15条
@@ -42,7 +42,7 @@ GO
 
 
 -- 插入题目分类测试数据
-USE [cms8db];
+USE [EDUA];
 GO
 SET NOCOUNT ON;
 
@@ -296,7 +296,7 @@ WHERE Id=@Cat_GRAPH_SP;
 -- 共 20 条插入完成
 GO
 
-USE [cms8db];
+USE [EDUA];
 GO
 
 /* ================== 题目分类（QuestionCategories）测试数据 ==================
@@ -630,7 +630,7 @@ SET IDENTITY_INSERT [dbo].[Chapters] OFF;
 
 -- 章节内容测试数据
 
-USE [cms8db];
+USE [EDUA];
 GO
 
 TRUNCATE TABLE [Contents]
@@ -1696,7 +1696,7 @@ VALUES
 SET IDENTITY_INSERT [dbo].[Resources] OFF;
 
 -- 插入测评表测试数据
-USE [cms8db];
+USE [EDUA];
 GO
 SET NOCOUNT ON;
 
@@ -1863,7 +1863,7 @@ GO
 -- 2) 如需将起止时间改为本地时区，可用 SYSDATETIME()/GETDATE() 替换 SYSUTCDATETIME()。
 
 -- 测试试卷数据
-USE [cms8db];
+USE [EDUA];
 GO
 SET NOCOUNT ON;
 

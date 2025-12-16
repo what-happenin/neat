@@ -2,7 +2,7 @@
   {
     "Id": 1,
     "Type": "SysConfig",
-    "JsonData": "{\"WebName\":\"cms内容管理系统\",\"WebCompany\":\"xxx软件有限公司\",\"WebAddress\":\"广东xxx街道\"}"
+    "JsonData": "{\"WebName\":\"edua教学助手管理系统\",\"WebCompany\":\"xxx软件有限公司\",\"WebAddress\":\"广东xxx街道\"}"
   },
   {
     "Id": 2,
