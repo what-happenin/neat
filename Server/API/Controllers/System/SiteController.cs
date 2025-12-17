@@ -29,7 +29,7 @@ namespace API.Controllers
         /// 示例：/admin/site/1
         /// </summary>
         [HttpGet("{siteId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int siteId, [FromQuery] BaseParameter param)
         {
@@ -53,7 +53,7 @@ namespace API.Controllers
         /// 示例：/admin/site/view/count
         /// </summary>
         [HttpGet("view/count")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
@@ -67,7 +67,7 @@ namespace API.Controllers
         /// 示例：/admin/site/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -99,7 +99,7 @@ namespace API.Controllers
         /// 示例：/admin/site?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -141,7 +141,7 @@ namespace API.Controllers
         /// 示例：/admin/site/
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] SitesEditDto modelDto)
         {
@@ -155,7 +155,7 @@ namespace API.Controllers
         /// 示例：/admin/site/1
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SitesEditDto modelDto)
         {
@@ -169,7 +169,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitesEditDto> patchDocument)
         {
@@ -201,7 +201,7 @@ namespace API.Controllers
         /// 示例：/admin/site/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -219,7 +219,7 @@ namespace API.Controllers
         /// 示例：/admin/site?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Site", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

@@ -32,7 +32,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -55,7 +55,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge/view/count
         /// </summary>
         [HttpGet("view/count")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.View)]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
@@ -69,7 +69,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge/view/amount
         /// </summary>
         [HttpGet("view/amount")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.View)]
         public async Task<IActionResult> GetAmount([FromQuery] ReportParameter searchParam)
         {
@@ -89,7 +89,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -132,7 +132,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] MemberRechargesEditDto modelDto)
         {
@@ -152,7 +152,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -171,7 +171,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -193,7 +193,7 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge?ids=1,2,3
         /// </summary>
         [HttpPut]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberRecharge", ActionType.Complete)]
         public async Task<IActionResult> Complete([FromQuery] string Ids)
         {

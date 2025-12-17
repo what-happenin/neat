@@ -28,7 +28,7 @@ namespace API.Controllers.Application
         /// Ê¾Àý£º/admin/site/oauth/login?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -72,7 +72,7 @@ namespace API.Controllers.Application
         /// Ê¾Àý£º/admin/site/oauth/login/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -90,7 +90,7 @@ namespace API.Controllers.Application
         /// Ê¾Àý£º/admin/site/oauth/login?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

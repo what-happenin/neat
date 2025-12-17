@@ -19,7 +19,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/question-category")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "testing")]
     public class QuestionCategoryController(IQuestionCategoryService categoryService, IMapper mapper) : ControllerBase
     {

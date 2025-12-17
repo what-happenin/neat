@@ -28,7 +28,7 @@ namespace API.Controllers
         /// 示例：/admin/setting/sysconfig
         /// </summary>
         [HttpGet("{type}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Setting", ActionType.View, "type")]
         public async Task<IActionResult> Get([FromRoute] ConfigType type)
         {
@@ -50,7 +50,7 @@ namespace API.Controllers
         /// 示例：/admin/setting/sysconfig
         /// </summary>
         [HttpPut("sysconfig")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
         public async Task<IActionResult> Update([FromBody] SysConfigDto modelDto)
         {
@@ -81,7 +81,7 @@ namespace API.Controllers
         /// - 我们仅使用 replace 操作，避免 remove/move/copy 等高风险操作（可在服务端限制）。
         /// </summary>
         [HttpPatch("sysconfig")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
         public async Task<IActionResult> PatchSysConfig([FromBody] JsonPatchDocument<SysConfigDto> patchDocument)
         {
@@ -143,7 +143,7 @@ namespace API.Controllers
         /// 示例：/admin/setting/memberconfig
         /// </summary>
         [HttpPut("memberconfig")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Setting", ActionType.Edit, "MemberConfig")]
         public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
         {
@@ -165,7 +165,7 @@ namespace API.Controllers
         /// 示例：/admin/setting/center/config
         /// </summary>
         [HttpGet("center/config")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         public async Task<IActionResult> AdminGetSysConfig()
         {
             var model = await _configService.QueryByTypeAsync($"Admin-{ConfigType.SysConfig}", ConfigType.SysConfig)
@@ -179,7 +179,7 @@ namespace API.Controllers
         /// 示例：/admin/setting/sms/account/test
         /// </summary>
         [HttpPost("sms/account/test")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
         public async Task<IActionResult> SmsSend([FromBody] SmsMessageDto modelDto)
         {

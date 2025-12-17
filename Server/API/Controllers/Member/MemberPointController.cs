@@ -29,7 +29,7 @@ namespace API.Controllers
         /// 示例：/admin/member/point/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberPoint", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -52,7 +52,7 @@ namespace API.Controllers
         /// 示例：/admin/member/point?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberPoint", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -96,7 +96,7 @@ namespace API.Controllers
         /// 示例：/admin/member/point
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberPoint", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] MemberPointRecordsEditDto modelDto)
         {
@@ -123,7 +123,7 @@ namespace API.Controllers
         /// 示例：/admin/member/point/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberPoint", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -142,7 +142,7 @@ namespace API.Controllers
         /// 示例：/admin/member/point?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberPoint", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

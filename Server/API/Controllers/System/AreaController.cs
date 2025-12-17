@@ -28,7 +28,7 @@ namespace API.Controllers
         /// 示例：/admin/area/1
         /// </summary>
         [HttpGet("{areaId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
@@ -54,7 +54,7 @@ namespace API.Controllers
         /// 示例：/admin/area/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -91,7 +91,7 @@ namespace API.Controllers
         /// 示例：/admin/area/
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
@@ -121,7 +121,7 @@ namespace API.Controllers
         /// 示例：/admin/area/
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
@@ -139,7 +139,7 @@ namespace API.Controllers
         /// 示例：/admin/area/1
         /// </summary>
         [HttpPut("{areaId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
@@ -163,7 +163,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{areaId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] JsonPatchDocument<AreasEditDto> patchDocument)
         {
@@ -198,7 +198,7 @@ namespace API.Controllers
         /// 示例：/admin/area/1
         /// </summary>
         [HttpDelete("{areaId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int areaId)
         {
@@ -216,7 +216,7 @@ namespace API.Controllers
         /// 示例：/admin/area?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -241,7 +241,7 @@ namespace API.Controllers
         /// 示例：/admin/area/import
         /// </summary>
         [HttpPost("import")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Area", ActionType.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {

@@ -19,7 +19,7 @@ namespace API.Controllers.Learning
     /// </summary>
     [Route("learning/chapter")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于 'learning' 分组
     public class ChapterController(IChapterService chapterService, IMapper mapper) : ControllerBase
     {

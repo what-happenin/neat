@@ -18,7 +18,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/quiz")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "testing")]
     public class QuizController(IQuizService quizService, IMapper mapper) : ControllerBase
     {

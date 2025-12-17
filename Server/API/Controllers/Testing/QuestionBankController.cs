@@ -19,7 +19,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/question-bank")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "testing")]
     public class QuestionBankController(IQuestionBankService questionBankService, IMapper mapper) : ControllerBase
     {

@@ -18,7 +18,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/answer-sheet-item")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "testing")]
     public class AnswerSheetItemController(IAnswerSheetItemService answerSheetItemService, IMapper mapper) : ControllerBase
     {

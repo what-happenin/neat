@@ -19,7 +19,7 @@ namespace API.Controllers.Learning
     /// </summary>
     [Route("learning/category")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "learning")]
     public class CourseCategoryController(ICourseCategoryService categoryService, IMapper mapper) : ControllerBase
     {

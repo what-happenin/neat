@@ -19,7 +19,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/question")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "testing")] // 指定该控制器属于 'testing' 分组
     public class QuestionController(IQuestionService questionService, IMapper mapper) : ControllerBase
     {

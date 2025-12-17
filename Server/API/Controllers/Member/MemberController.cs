@@ -35,7 +35,7 @@ namespace API.Controllers
         /// 示例：/admin/member/1
         /// </summary>
         [HttpGet("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] MemberParameter param)
         {
@@ -59,7 +59,7 @@ namespace API.Controllers
         /// 示例：/admin/member/view/count
         /// </summary>
         [HttpGet("view/count")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.View)]
         public async Task<IActionResult> GetCount([FromQuery] MemberParameter searchParam)
         {
@@ -73,7 +73,7 @@ namespace API.Controllers
         /// 示例：/admin/member/view/report
         /// </summary>
         [HttpGet("view/report")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.View)]
         public async Task<IActionResult> GetMemberRegister([FromQuery] MemberParameter searchParam)
         {
@@ -96,7 +96,7 @@ namespace API.Controllers
         /// 示例：/admin/member?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] MemberParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -147,7 +147,7 @@ namespace API.Controllers
         /// 示例：/admin/member
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] MembersEditDto modelDto)
         {
@@ -161,7 +161,7 @@ namespace API.Controllers
         /// 示例：/admin/member/1
         /// </summary>
         [HttpPut("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] MembersEditDto modelDto)
         {
@@ -175,7 +175,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<MembersEditDto> patchDocument)
         {
@@ -200,7 +200,7 @@ namespace API.Controllers
         /// 示例：/admin/member/1
         /// </summary>
         [HttpDelete("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int userId)
         {
@@ -219,7 +219,7 @@ namespace API.Controllers
         /// 示例：/admin/member?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -244,7 +244,7 @@ namespace API.Controllers
         /// 示例：/admin/member
         /// </summary>
         [HttpPut("/admin/member")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Member", ActionType.Audit)]
         public async Task<IActionResult> Audit([FromQuery] string Ids)
         {

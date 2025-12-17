@@ -29,7 +29,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -52,7 +52,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -94,7 +94,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] FeedbacksEditDto modelDto)
         {
@@ -115,7 +115,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback/1
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] FeedbacksEditDto modelDto)
         {
@@ -148,7 +148,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<FeedbacksEditDto> patchDocument)
         {
@@ -180,7 +180,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback?ids=1,2,3
         /// </summary>
         [HttpPut]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
@@ -221,7 +221,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -239,7 +239,7 @@ namespace API.Controllers
         /// 示例：/admin/feedback?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Feedback", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

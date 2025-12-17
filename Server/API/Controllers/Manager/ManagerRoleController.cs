@@ -30,7 +30,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role/menu
         /// </summary>
         [HttpGet("menu")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetNavigation()
         {
@@ -48,7 +48,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -75,7 +75,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -110,7 +110,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -156,7 +156,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagerRolesEditDto modelDto)
         {
@@ -169,7 +169,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagerRolesEditDto modelDto)
         {
@@ -182,7 +182,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -200,7 +200,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/role?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

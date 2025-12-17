@@ -27,7 +27,7 @@ namespace API.Controllers
         /// Ê¾Àý£º/admin/manager/log?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerLog", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -72,7 +72,7 @@ namespace API.Controllers
         /// Ê¾Àý£º/admin/manager/log
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerLog", ActionType.Delete)]
         public async Task<IActionResult> Delete()
         {

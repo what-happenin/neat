@@ -30,7 +30,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -53,7 +53,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -84,7 +84,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -128,7 +128,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] MemberMessagesEditDto modelDto)
         {
@@ -152,7 +152,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message/1
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] MemberMessagesEditDto modelDto)
         {
@@ -172,7 +172,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<MemberMessagesEditDto> patchDocument)
         {
@@ -198,7 +198,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -216,7 +216,7 @@ namespace API.Controllers
         /// 示例：/admin/member/message?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("MemberMessage", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

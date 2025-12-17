@@ -30,7 +30,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -53,7 +53,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -84,7 +84,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -127,7 +127,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth/
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] SiteOAuthsEditDto modelDto)
         {
@@ -148,7 +148,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteOAuthsEditDto modelDto)
         {
@@ -175,7 +175,7 @@ namespace API.Controllers.Application
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteOAuthsEditDto> patchDocument)
         {
@@ -207,7 +207,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -225,7 +225,7 @@ namespace API.Controllers.Application
         /// 示例：/admin/site/oauth?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("OAuth", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

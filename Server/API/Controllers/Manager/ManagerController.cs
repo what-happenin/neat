@@ -39,7 +39,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpGet("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] BaseParameter param)
         {
@@ -62,7 +62,7 @@ namespace API.Controllers
         /// 示例：/admin/manager?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -117,7 +117,7 @@ namespace API.Controllers
         /// 示例：/admin/manager
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagersEditDto modelDto)
         {
@@ -173,7 +173,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpPut("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] ManagersEditDto modelDto)
         {
@@ -223,7 +223,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<ManagersDto> patchDocument)
         {
@@ -248,7 +248,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpDelete("{userId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int userId)
         {
@@ -267,7 +267,7 @@ namespace API.Controllers
         /// 示例：/admin/manager?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Manager", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -434,7 +434,7 @@ namespace API.Controllers
         /// 示例：/account/manager/info
         /// </summary>
         [HttpGet("/account/manager/info")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         public async Task<IActionResult> GetInfo([FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -457,7 +457,7 @@ namespace API.Controllers
         /// 示例：/account/manager/password
         /// </summary>
         [HttpPut("/account/manager/password")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         public async Task<IActionResult> UpdatePassword([FromBody] PasswordDto modelDto)
         {
             await _userService.UpdatePasswordAsync(modelDto);

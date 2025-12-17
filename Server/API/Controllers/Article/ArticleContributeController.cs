@@ -31,7 +31,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -52,7 +52,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1/1/view
         /// </summary>
         [HttpGet("{channelId}/{id}/view")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetByIdView([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -73,7 +73,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/view/count
         /// </summary>
         [HttpGet("view/count")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.View)]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
@@ -87,7 +87,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -119,7 +119,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam, [FromRoute] long channelId)
         {
@@ -164,7 +164,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1
         /// </summary>
         [HttpPost("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.Add, "channelId")]
         public async Task<IActionResult> Add([FromBody] ArticleContributesAddDto modelDto)
         {
@@ -214,7 +214,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleContributesEditDto modelDto)
         {
@@ -241,7 +241,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleContributesEditDto> patchDocument)
         {
@@ -267,7 +267,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.Delete, "channelId")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -285,7 +285,7 @@ namespace API.Controllers
         /// 示例：/admin/article/contribute/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleContribute", ActionType.Delete, "channelId")]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

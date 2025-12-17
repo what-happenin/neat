@@ -18,7 +18,7 @@ namespace API.Controllers.Learning
     /// </summary>
     [Route("learning/resource")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于 'learning' 分组
     public class ResourceController(IResourceService resourceService, IMapper mapper) : ControllerBase
     {

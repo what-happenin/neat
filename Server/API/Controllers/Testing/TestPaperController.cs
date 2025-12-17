@@ -18,7 +18,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/paper")]
     [ApiController]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    
     [ApiExplorerSettings(GroupName = "testing")]
     public class TestPaperController(ITestPaperService testPaperService, IMapper mapper) : ControllerBase
     {

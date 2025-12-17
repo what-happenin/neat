@@ -32,7 +32,7 @@ namespace API.Controllers
         /// 示例：/admin/article/comment/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -55,7 +55,7 @@ namespace API.Controllers
         /// 示例：/admin/article/comment/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
@@ -98,7 +98,7 @@ namespace API.Controllers
         /// 示例：/ArticleComment/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleComment", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCommentsEditDto modelDto)
         {
@@ -117,7 +117,7 @@ namespace API.Controllers
         /// 示例：/admin/article/comment/1?ids=1,2,3
         /// </summary>
         [HttpPut("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleComment", ActionType.Audit, "channelId")]
         public async Task<IActionResult> Updates([FromRoute] int channelId, [FromQuery] string ids)
         {
@@ -144,7 +144,7 @@ namespace API.Controllers
         /// 示例：/admin/article/comment/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleComment", ActionType.Delete, "channelId")]
         public async Task<IActionResult> Delete([FromRoute] int id, [FromRoute] int channelId)
         {
@@ -162,7 +162,7 @@ namespace API.Controllers
         /// 示例：/admin/article/comment/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleComment", ActionType.Delete, "channelId")]
         public async Task<IActionResult> DeleteByIds([FromRoute] int channelId, [FromQuery] string Ids)
         {

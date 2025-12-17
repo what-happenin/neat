@@ -29,7 +29,7 @@ namespace API.Controllers
         /// 示例：/admin/site/menu/1
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -54,7 +54,7 @@ namespace API.Controllers
         /// 示例：/admin/site/menu
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
@@ -85,7 +85,7 @@ namespace API.Controllers
         /// 示例：/admin/site/menu
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] SiteMenusEditDto modelDto)
         {
@@ -106,7 +106,7 @@ namespace API.Controllers
         /// 示例：/admin/site/menu/1
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteMenusEditDto modelDto)
         {
@@ -130,7 +130,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
         {
@@ -159,7 +159,7 @@ namespace API.Controllers
         /// 示例：/admin/site/menu/1
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
@@ -177,7 +177,7 @@ namespace API.Controllers
         /// 示例：/admin/site/menu?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("SiteMenu", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

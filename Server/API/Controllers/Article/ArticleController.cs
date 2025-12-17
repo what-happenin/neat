@@ -33,7 +33,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
@@ -63,7 +63,7 @@ namespace API.Controllers
         /// 示例：/admin/article/view/1/10
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -97,7 +97,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromQuery] ArticleParameter searchParam, [FromQuery] PageParamater pageParam, [FromRoute] int channelId)
         {
@@ -145,7 +145,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1
         /// </summary>
         [HttpPost("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.Add, "channelId")]
         public async Task<IActionResult> Add([FromBody] ArticlesAddDto modelDto)
         {
@@ -191,7 +191,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1/15
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] ArticlesEditDto modelDto)
         {
@@ -247,7 +247,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<ArticlesEditDto> patchDocument)
         {
@@ -280,7 +280,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1?ids=1,2,3
         /// </summary>
         [HttpPut("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.Audit, "channelId")]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
@@ -318,7 +318,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.Delete, "channelId")]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
@@ -336,7 +336,7 @@ namespace API.Controllers
         /// 示例：/admin/article/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("Article", ActionType.Delete, "channelId")]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -357,7 +357,7 @@ namespace API.Controllers
         /// 示例：/admin/article/view/count
         /// </summary>
         [HttpGet("view/count")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         public async Task<IActionResult> GetCount([FromQuery] ArticleParameter searchParam)
         {
             var result = await _articleService.CountAsync<Articles>(

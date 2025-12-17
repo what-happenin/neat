@@ -26,7 +26,7 @@
 		<div class="content-box">
 			<el-card class="table-card">
 				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
-					<el-table-column type="selection" width="45"></el-table-column>
+					<el-table-column type="selection" width="45" :selectable="selectableRow"></el-table-column>
 					<el-table-column prop="name" label="角色标识" min-width="120"></el-table-column>
 					<el-table-column prop="title" label="角色名称" min-width="150"></el-table-column>
 					<el-table-column prop="roleType" label="角色类型" width="120">
@@ -42,10 +42,15 @@
 							<el-icon v-else><Minus /></el-icon>
 						</template>
 					</el-table-column>
-					<el-table-column fixed="right" label="操作" width="90">
+					<el-table-column fixed="right" label="操作" width="120">
 						<template #default="scope">
 							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/role/edit/${scope.row.id}`)"></el-button>
-							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+							<template v-if="scope.row.isSystem==1">
+								<el-tooltip content="系统默认角色不可删除" placement="top">
+									<el-button size="small" type="danger" icon="Delete" :disabled="true"></el-button>
+								</el-tooltip>
+							</template>
+							<el-button v-else size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
 						</template>
 					</el-table-column>
 				</el-table>
@@ -89,7 +94,7 @@
 	const initData = async() => {
 		let sendUrl = `/admin/manager/role?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
 		if (datas.keyword.length > 0) {
-			sendUrl += `&keyword=${encodeURI(datas.keyword)}`
+			sendUrl += `&keyword=${encodeURIComponent(datas.keyword)}`
 		}
 		//获取分页列表
 		await proxy.$api.request({
@@ -112,6 +117,10 @@
 			}
 		})
 	}
+	// 控制哪些行可被多选框选中：系统默认角色不可选
+	const selectableRow = (row, index) => {
+		return row.isSystem != 1
+	}
 	//多选删除
 	const deleteCheckAll = () => {
 		//拿到选中的数据
@@ -121,13 +130,22 @@
 			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
 			return false;
 		}
+		// 过滤系统默认角色
+		const deletables = list.filter(x => x.isSystem != 1)
+		if (!deletables.length) {
+			proxy.$message({ type: 'warning', message: '系统默认角色不可删除' })
+			return
+		}
+		if (deletables.length < list.length) {
+			proxy.$message({ type: 'info', message: '已自动排除系统默认角色' })
+		}
 		//执行删除操作
 		proxy.$confirm('确认要删除该记录吗？', '提示', {
 			confirmButtonText: '确定',
 			cancelButtonText: '取消',
 			type: 'warning'
 		}).then(() => {
-			let ids = list.map(obj => obj.id)
+			let ids = deletables.map(obj => obj.id)
 			proxy.$api.request({
 				method: 'delete',
 				url: `/admin/manager/role?ids=${ids.toString()}`,
@@ -142,6 +160,12 @@
 	}
 	//单项删除
 	const deleteItem = (val) => {
+		// 兜底：防止误删系统默认角色
+		const target = datas.listData.find(x => x.id === val)
+		if (target && target.isSystem == 1) {
+			proxy.$message({ type: 'warning', message: '系统默认角色不可删除' })
+			return
+		}
 		//执行删除操作
 		proxy.$confirm('确认要删除该记录吗？', '提示', {
 			confirmButtonText: '确定',

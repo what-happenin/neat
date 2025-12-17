@@ -29,7 +29,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -52,7 +52,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/view/1/1/0
         /// </summary>
         [HttpGet("view/{channelId}/{parentId}/{top}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int parentId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -75,7 +75,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpGet("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param, [FromRoute] int channelId)
         {
@@ -98,7 +98,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/1
         /// </summary>
         [HttpPost("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.Add, "channelId")]
         public async Task<IActionResult> Add([FromBody] ArticleCategorysEditDto modelDto)
         {
@@ -132,7 +132,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCategorysEditDto modelDto)
         {
@@ -155,7 +155,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleCategorysEditDto> patchDocument)
         {
@@ -188,7 +188,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.Delete, "channelId")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -206,7 +206,7 @@ namespace API.Controllers
         /// 示例：/admin/article/category/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ArticleCategory", ActionType.Delete, "channelId")]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

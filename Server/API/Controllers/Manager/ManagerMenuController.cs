@@ -29,7 +29,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
@@ -63,7 +63,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpGet("{navId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int navId, [FromQuery] BaseParameter param)
         {
@@ -85,7 +85,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpPost]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagerMenusEditDto modelDto)
         {
@@ -111,7 +111,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpPut("{navId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] ManagerMenusEditDto modelDto)
         {
@@ -137,7 +137,7 @@ namespace API.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{navId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] JsonPatchDocument<ManagerMenusEditDto> patchDocument)
         {
@@ -166,7 +166,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpDelete("{navId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int navId)
         {
@@ -184,7 +184,7 @@ namespace API.Controllers
         /// 示例：/admin/manager/menu?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         [AuthorizeFilter("ManagerMenu", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -211,7 +211,7 @@ namespace API.Controllers
         /// 示例：/account/manager/menu
         /// </summary>
         [HttpGet("/account/manager/menu")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        
         public async Task<IActionResult> GetNavList([FromQuery] BaseParameter param)
         {
             //检测参数是否合法
