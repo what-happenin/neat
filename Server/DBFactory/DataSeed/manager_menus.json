@@ -455,6 +455,49 @@
     "Resource": "Show,View,Add,Edit,Delete"
   },
   {
+    "Id": 146,
+    "ParentId": 6,
+    "ChannelId": 0,
+    "Name": "devtools_manage",
+    "Title": "开发工具",
+    "SortId": 110,
+    "Controller": "DevTools",
+    "Resource": "Show"
+  },
+  {
+    "Id": 147,
+    "ParentId": 146,
+    "ChannelId": 0,
+    "Name": "devtools_components",
+    "Title": "常用组件",
+    "LinkUrl": "/devtool/components",
+    "SortId": 99,
+    "Controller": "DevTools",
+    "Resource": "Show,View"
+  },
+  {
+    "Id": 148,
+    "ParentId": 146,
+    "ChannelId": 0,
+    "Name": "devtools_swagger",
+    "Title": "接口调试",
+    "LinkUrl": "/devtool/swagger",
+    "SortId": 100,
+    "Controller": "DevTools",
+    "Resource": "Show,View"
+  },
+  {
+    "Id": 149,
+    "ParentId": 146,
+    "ChannelId": 0,
+    "Name": "devtools_hangfire",
+    "Title": "定时任务",
+    "LinkUrl": "/devtool/hangfire",
+    "SortId": 101,
+    "Controller": "DevTools",
+    "Resource": "Show,View"
+  },
+  {
     "Id": 150,
     "ParentId": 6,
     "ChannelId": 0,

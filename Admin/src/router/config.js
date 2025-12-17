@@ -388,6 +388,22 @@ export default {
 						requiresAuth: true,
 					}
 				},
+				// 开发工具
+				{
+					path: '/devtool/components',
+					component: () => import('../pages/devtool/components.vue'),
+					meta: { requiresAuth: true }
+				},
+				{
+					path: '/devtool/swagger',
+					component: () => import('../pages/devtool/swagger.vue'),
+					meta: { requiresAuth: true }
+				},
+				{
+					path: '/devtool/hangfire',
+					component: () => import('../pages/devtool/hangfire.vue'),
+					meta: { requiresAuth: true }
+				},
 				//应用
 				{
 					path: '/apply/link/list',

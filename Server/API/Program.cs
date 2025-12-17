@@ -353,10 +353,10 @@ app.UseAuthentication();
 //授权服务
 app.UseAuthorization();
 
-// 挂载 Hangfire Dashboard（仅 SuperAdmin 可访问），路径：/admin/hangfire
+// 挂载 Hangfire Dashboard（JWT 鉴权 + 仅 SuperAdmin 放行），路径：/admin/hangfire
 app.UseHangfireDashboard("/admin/hangfire", new DashboardOptions
 {
-    Authorization = new[] { new HangfireDashboardAuthorizationFilter() }
+    Authorization = new[] { new HangfireDashboardAuthorizationFilter(app.Configuration, app.Environment) }
 });
 
 // 应用启动时注册周期性任务

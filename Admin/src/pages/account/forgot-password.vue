@@ -176,12 +176,7 @@ watch(() => route.query, () => { hydrateFromQuery() })
 </script>
 
 <style lang="scss" scoped>
-.account-body{min-height:100vh;background:linear-gradient(135deg,#0e73dc 0%,#0f78e5 60%,#0a58b5 100%);display:flex;align-items:center;justify-content:center;position:relative;text-align:center;overflow:hidden;}
-.bg-blur{position:absolute;left:10%;top:18%;width:360px;height:360px;border-radius:50%;filter:blur(140px);opacity:.5;background:#fff;}
-.box{width:420px;max-width:92vw;opacity:.98;}
-.title{margin:-20px -20px 20px;height:56px;line-height:56px;color:#136fbe;font-size:20px;font-weight:600;letter-spacing:.5px;text-shadow:0 1px #fff;background:#f8fbff;box-shadow:0 1px 4px rgba(0,0,0,.06),0 0 60px rgba(0,0,0,.01) inset;border-bottom:1px solid #eef3f9;}
-.tips{font-size:12px;color:#666;text-align:left;margin-top:-8px;}
-.mb8{margin-bottom:8px;}
-.clickable{cursor:pointer;}
+  @use '../../styles/modules/account.scss' as *;
+
 </style>
 

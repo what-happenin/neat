@@ -12,6 +12,7 @@ import './assets/scss/style.scss'
 import App from './App.vue'
 import DtLocation from "./components/layout/DtLocation.vue"
 
+
 const app = createApp(App)
 app.use(store)
 app.use(router)
