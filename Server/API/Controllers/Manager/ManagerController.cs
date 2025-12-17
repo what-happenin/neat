@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using System.Net;
 
 namespace API.Controllers
 {
@@ -19,11 +21,17 @@ namespace API.Controllers
     [Route("admin/manager")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")] // 指定该控制器属于'admin'分组
-    public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper) : ControllerBase
+    public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper
+        , RoleManager<ApplicationRole> roleManager
+        , UserManager<ApplicationUser> userManager
+        , IConfigService configService) : ControllerBase
     {
         private readonly IManagerService _managerService = managerService;
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
+        private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly UserManager<ApplicationUser> _userManager = userManager;
+        private readonly IConfigService _configService = configService;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -277,6 +285,147 @@ namespace API.Controllers
             }
             return NoContent();
         }
+        #endregion
+
+        #region 公开接口：注册/找回密码 ========================
+
+        /// <summary>
+        /// 管理员注册（当前阶段仅注册教师角色）
+        /// 示例：POST /account/manager/register
+        /// Body: { "userName":"teacher01", "password":"P@ssw0rd!" }
+        /// </summary>
+        [HttpPost("/account/manager/register")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Register([FromBody] ManagerRegisterDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+            // 用户名预校验（Identity 也会校验，但先给出更友好提示）
+            if (await _managerService.ExistsAsync<ApplicationUser>(x => x.UserName == dto.UserName))
+            {
+                throw new ResponseException("用户名已存在，请更换");
+            }
+
+            // 查找 Teacher 角色（优先 Name，其次 Title 兜底）
+            var role = await _roleManager.FindByNameAsync("Teacher");
+            role ??= await _managerService.QueryAsync<ApplicationRole>(x => x.Title == "教师");
+            if (role == null)
+            {
+                throw new ResponseException("教师角色未初始化，请联系管理员");
+            }
+
+            // 复用既有 AddAsync（通过 RoleId 指定教师角色）
+            var modelDto = new ManagersEditDto
+            {
+                UserName = dto.UserName,
+                Password = dto.Password,
+                RoleId = role.Id,
+                Status = 0
+            };
+            var result = await _managerService.AddAsync(modelDto);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 通过邮箱发起找回密码（不暴露邮箱是否存在）
+        /// 示例：POST /account/manager/forgot-password
+        /// </summary>
+        [HttpPost("/account/manager/forgot-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            // 统一返回信息，避免邮箱枚举
+            var genericOk = Ok(new { message = "如果邮箱存在，将发送重置邮件" });
+
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                return genericOk;
+            }
+
+            // 生成 Token
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            // 读取系统邮件配置，构造邮件
+            var sysJson = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
+            if (sysJson == null)
+            {
+                return genericOk; // 配置缺失时不暴露内部错误
+            }
+            var sysConfig = JsonHelper.ToJson<SysConfigDto>(sysJson.JsonData);
+            if (sysConfig == null)
+            {
+                return genericOk;
+            }
+
+            // 生成重置链接（可按前端路由调整）
+            var resetLink = $"{sysConfig.WebUrl?.TrimEnd('/')}/account/reset-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
+
+            // 邮件标题与内容（可后续切换模板）
+            var subject = "重置密码";
+            var body = $@"
+                <p>您好，您正在申请重置密码。</p>
+                <p>请在有效期内点击以下链接完成重置：</p>
+                <p><a href='{resetLink}' target='_blank'>{resetLink}</a></p>
+                <p>如果非本人操作，请忽略此邮件。</p>";
+
+            try
+            {
+                MailHelper.Send(sysConfig.EmailSmtp,
+                    sysConfig.EmailPort.GetValueOrDefault(),
+                    sysConfig.EmailSSL > 0,
+                    sysConfig.EmailUserName,
+                    sysConfig.EmailPassword,
+                    sysConfig.EmailNickname,
+                    sysConfig.EmailFrom,
+                    dto.Email,
+                    subject,
+                    body);
+            }
+            catch
+            {
+                // 不暴露内部错误，返回统一提示
+                return genericOk;
+            }
+
+            return genericOk;
+        }
+
+        /// <summary>
+        /// 通过邮箱Token重置密码
+        /// 示例：PUT /account/manager/reset-password
+        /// </summary>
+        [HttpPut("/account/manager/reset-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordByEmailDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                // 同样避免邮箱枚举
+                return NoContent();
+            }
+            var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
+            if (!result.Succeeded)
+            {
+                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "重置密码失败");
+            }
+            // 可选：使刷新令牌失效/登出所有会话（后续补充）
+            return NoContent();
+        }
+
         #endregion
 
         #region 当前账户调用接口========================

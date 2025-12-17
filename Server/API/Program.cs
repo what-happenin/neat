@@ -22,6 +22,9 @@ using NLog;
 using Microsoft.OpenApi;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Hangfire;
+using Hangfire.SqlServer;
+using Services.BackgroundJobs.Scheduling;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -269,6 +272,29 @@ builder.Services.AddCors(options =>
 });
 
 
+// Hangfire 定时任务注册：使用与业务相同的 DefaultConnection（无需单独数据库）
+builder.Services.AddHangfire(cfg =>
+{
+    cfg.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+       .UseSimpleAssemblyNameTypeSerializer()
+       .UseRecommendedSerializerSettings()
+       .UseSqlServerStorage(builder.Configuration.GetConnectionString("WriteConnection"), new SqlServerStorageOptions
+       {
+           QueuePollInterval = TimeSpan.FromSeconds(15),
+           SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+           CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+           UseRecommendedIsolationLevel = true,
+           UsePageLocksOnDequeue = true,
+           DisableGlobalLocks = true
+       });
+});
+// 启动 Hangfire Server（可按需配置队列与并发工作线程数）
+builder.Services.AddHangfireServer(options =>
+{
+    options.WorkerCount = Environment.ProcessorCount;
+    options.Queues = new[] { "default" };
+});
+
 var app = builder.Build();
 
 // 记录程序启动日志
@@ -326,6 +352,20 @@ app.UseCors("cors");
 app.UseAuthentication();
 //授权服务
 app.UseAuthorization();
+
+// 挂载 Hangfire Dashboard（仅 SuperAdmin 可访问），路径：/admin/hangfire
+app.UseHangfireDashboard("/admin/hangfire", new DashboardOptions
+{
+    Authorization = new[] { new HangfireDashboardAuthorizationFilter() }
+});
+
+// 应用启动时注册周期性任务
+using (var scope = app.Services.CreateScope())
+{
+    var recurring = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+    HangfireJobRegistrar.RegisterRecurringJobs(recurring);
+}
+
 //映射路由
 app.MapControllers();
 

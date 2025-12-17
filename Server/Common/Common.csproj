@@ -31,6 +31,8 @@
     <PackageReference Include="SkiaSharp" Version="2.88.6" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
     <PackageReference Include="TencentCloudSDK.Sms" Version="3.0.996" />
+    <!-- Hangfire 核心包（仅用于公共层 CronHelper 等编译） -->
+    <PackageReference Include="Hangfire.Core" Version="1.8.15" />
   </ItemGroup>
 
 </Project>
