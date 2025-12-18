@@ -117,7 +117,7 @@ const onSend = () => {
       url: '/account/manager/forgot-password',
       data: { email: emailModel.email },
       success() {
-        proxy.$message.success('如果邮箱存在，将发送重置邮件，请注意查收')
+        proxy.$message.success('重置密码邮件已发送，请查收。')
         startCountdown(60)
       },
       complete(){ sending.value = false }

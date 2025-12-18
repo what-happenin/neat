@@ -9,7 +9,7 @@
             <el-input type="text" v-model="datas.model.username" placeholder="请输入账户名" prefix-icon="User"></el-input>
           </el-form-item>
           <el-form-item prop="password">
-            <el-input type="password" v-model="datas.model.password" placeholder="请输入密码" prefix-icon="Lock"></el-input>
+            <el-input type="password" show-password v-model="datas.model.password" placeholder="请输入密码" prefix-icon="Lock"></el-input>
           </el-form-item>
           <el-form-item prop="codeValue">
             <el-input type="text" v-model="datas.model.codeValue" placeholder="请输入验证码" prefix-icon="Postcard">

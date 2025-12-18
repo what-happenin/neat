@@ -6,10 +6,10 @@
         <div class="title">账号注册</div>
         <el-form ref="formRef" :model="model" :rules="rules" @submit.native.prevent autocomplete="off">
           <el-form-item prop="userName">
-            <el-input v-model="model.userName" placeholder="请输入用户名" prefix-icon="User" />
+            <el-input v-model="model.userName" placeholder="请输入用户名" prefix-icon="User" autocomplete="off" />
           </el-form-item>
           <el-form-item prop="password">
-            <el-input v-model="model.password" type="password" placeholder="请设置密码（至少8位，含大小写、数字和符号）" prefix-icon="Lock" />
+            <el-input v-model="model.password" show-password type="password" placeholder="请设置密码（至少8位，含大小写、数字和符号）" prefix-icon="Lock" autocomplete="new-password" />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :loading="loading" @click="onSubmit">注 册</el-button>

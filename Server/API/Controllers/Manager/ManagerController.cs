@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using System.Net;
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
 
 namespace API.Controllers
 {
@@ -24,7 +26,9 @@ namespace API.Controllers
     public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper
         , RoleManager<ApplicationRole> roleManager
         , UserManager<ApplicationUser> userManager
-        , IConfigService configService) : ControllerBase
+        , IConfigService configService
+        , INotifyTemplateService notifyTemplateService
+        , ILogger<ManagerController> logger) : ControllerBase
     {
         private readonly IManagerService _managerService = managerService;
         private readonly IUserService _userService = userService;
@@ -32,6 +36,8 @@ namespace API.Controllers
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly IConfigService _configService = configService;
+        private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
+        private readonly ILogger<ManagerController> _logger = logger;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -329,7 +335,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// 通过邮箱发起找回密码（不暴露邮箱是否存在）
+        /// 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）
         /// 示例：POST /account/manager/forgot-password
         /// </summary>
         [HttpPost("/account/manager/forgot-password")]
@@ -341,13 +347,10 @@ namespace API.Controllers
                 return ValidationProblem(ModelState);
             }
 
-            // 统一返回信息，避免邮箱枚举
-            var genericOk = Ok(new { message = "如果邮箱存在，将发送重置邮件" });
-
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
             {
-                return genericOk;
+                return NotFound(new { message = "该邮箱未注册或不存在，请检查后重试。" });
             }
 
             // 生成 Token
@@ -357,24 +360,70 @@ namespace API.Controllers
             var sysJson = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (sysJson == null)
             {
-                return genericOk; // 配置缺失时不暴露内部错误
+                return BadRequest(new { message = "系统邮件配置缺失，请联系管理员。" });
             }
             var sysConfig = JsonHelper.ToJson<SysConfigDto>(sysJson.JsonData);
             if (sysConfig == null)
             {
-                return genericOk;
+                return BadRequest(new { message = "系统邮件配置不完整，请联系管理员。" });
             }
 
             // 生成重置链接（可按前端路由调整）
-            var resetLink = $"{sysConfig.WebUrl?.TrimEnd('/')}/account/reset-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
+            var resetLink = $"{sysConfig.WebUrl?.TrimEnd('/')}/#/account/forgot-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
 
-            // 邮件标题与内容（可后续切换模板）
-            var subject = "重置密码";
-            var body = $@"
-                <p>您好，您正在申请重置密码。</p>
-                <p>请在有效期内点击以下链接完成重置：</p>
-                <p><a href='{resetLink}' target='_blank'>{resetLink}</a></p>
-                <p>如果非本人操作，请忽略此邮件。</p>";
+            // 从通知模板读取（Type=1 邮件，CallIndex=manager_forgot_password），支持占位符
+            string subject;
+            string body;
+            try
+            {
+                // bugfix:EF Core 无法将 string.Equals 的 StringComparison 重载（如 Equals(..., StringComparison.CurrentCultureIgnoreCase)）翻译为 SQL，因此出现“could not be translated”错误
+                var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(
+                    x => x.Type == 1
+                         && x.CallIndex != null
+                         && EF.Functions.Like(x.CallIndex, "manager_forgot_password"),
+                    null,
+                    WriteRoRead.Write
+                );
+
+                var tokens = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase)
+                {
+                    ["ResetLink"] = resetLink,
+                    ["Email"] = dto.Email,
+                    ["UserName"] = user.UserName ?? dto.Email
+                };
+                static string ReplaceTokens(string? text, IDictionary<string, string> tks)
+                {
+                    if (string.IsNullOrEmpty(text)) return string.Empty;
+                    foreach (var kv in tks)
+                    {
+                        text = text.Replace("{" + kv.Key + "}", kv.Value, StringComparison.InvariantCulture);
+                    }
+                    return text;
+                }
+
+                if (template != null)
+                {
+                    subject = ReplaceTokens(template.Title, tokens);
+                    body = ReplaceTokens(template.Content, tokens);
+                    if (string.IsNullOrWhiteSpace(subject))
+                        subject = "重置密码";
+                }
+                else
+                {
+                    // 模板缺失兜底
+                    subject = "重置密码";
+                    body = $@"
+<p>您好，{user.UserName ?? dto.Email}（{dto.Email}），您正在申请重置密码。</p>
+<p>请在有效期内点击以下链接完成重置：</p>
+<p><a href='{resetLink}' target='_blank'>{resetLink}</a></p>
+<p>如果非本人操作，请忽略此邮件。</p>";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "读取找回密码邮件模板失败");
+                return BadRequest(new { message = "读取邮件模板失败，请稍后重试或联系管理员。" });
+            }
 
             try
             {
@@ -389,13 +438,14 @@ namespace API.Controllers
                     subject,
                     body);
             }
-            catch
+            catch (Exception ex)
             {
-                // 不暴露内部错误，返回统一提示
-                return genericOk;
+                // 友好提示 + 记录详细异常
+                _logger.LogError(ex, "发送重置密码邮件失败，收件人：{Email}", dto.Email);
+                return BadRequest(new { message = "邮件发送失败，请稍后重试或联系管理员。" });
             }
 
-            return genericOk;
+            return Ok(new { message = "重置密码邮件已发送，请查收。" });
         }
 
         /// <summary>

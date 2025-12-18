@@ -21,7 +21,7 @@ namespace Common.Helpers
         /// <param name="toAddress">收件人邮箱地址</param>
         /// <param name="toTitle">邮件标题</param>
         /// <param name="toBody">邮件内容</param>
-        public static void Send(string? host, 
+        public static void Send(string? host,
             int port,
             bool useSsl,
             string? fromUserName,
@@ -34,26 +34,35 @@ namespace Common.Helpers
         {
             if (host == null || fromUserName == null || fromAddress == null)
             {
-                return;
+                throw new Exception("邮件发送配置不完整：host/fromUserName/fromAddress 为空");
             }
-            var message = new MimeMessage();
-            message.From.Add(new MailboxAddress(fromName, fromAddress));
-            message.To.Add(new MailboxAddress(null, toAddress));
-            message.Subject = toTitle;
-            var bodyBuilder = new BodyBuilder
+
+            try
             {
-                HtmlBody = toBody
-            };
-            message.Body = bodyBuilder.ToMessageBody();
+                var message = new MimeMessage();
+                message.From.Add(new MailboxAddress(fromName, fromAddress));
+                message.To.Add(new MailboxAddress(null, toAddress));
+                message.Subject = toTitle;
+                var bodyBuilder = new BodyBuilder
+                {
+                    HtmlBody = toBody
+                };
+                message.Body = bodyBuilder.ToMessageBody();
 
-            using var client = new SmtpClient();
-            client.ServerCertificateValidationCallback = (s, c, h, e) => true;
-            client.Connect(host, port, useSsl);
-            client.AuthenticationMechanisms.Remove("XOAUTH2");
-            client.Authenticate(fromUserName, fromPassword);
-            client.Send(message);
-            client.Disconnect(true);
+                using var client = new SmtpClient();
+                client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+                client.Connect(host, port, useSsl);
+                client.AuthenticationMechanisms.Remove("XOAUTH2");
+                client.Authenticate(fromUserName, fromPassword);
+                client.Send(message);
+                client.Disconnect(true);
+            }
+            catch (Exception ex)
+            {
+                // 4) 明确的异常信息，避免泄露敏感信息（不包含密码）
+                var contextInfo = $"host={host}, port={port}, user={fromUserName}, from={fromAddress}, to={toAddress}";
+                throw new Exception($"邮件发送失败（{contextInfo}）：{ex.Message}", ex);
+            }
         }
-
     }
 }
