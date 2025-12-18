@@ -59,8 +59,8 @@ namespace API.Controllers
         /// Ê¾Àý£º/admin/member/view/count
         /// </summary>
         [HttpGet("view/count")]
-        
-        [AuthorizeFilter("Member", ActionType.View)]
+
+        [Authorize]
         public async Task<IActionResult> GetCount([FromQuery] MemberParameter searchParam)
         {
             var result = await _memberService.QueryCountAsync(x => searchParam.Status < 0 || (x.User != null && x.User.Status == searchParam.Status));
@@ -74,7 +74,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/report")]
         
-        [AuthorizeFilter("Member", ActionType.View)]
+        [Authorize]
         public async Task<IActionResult> GetMemberRegister([FromQuery] MemberParameter searchParam)
         {
             if (searchParam.StartTime == null)

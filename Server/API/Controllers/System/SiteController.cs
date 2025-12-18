@@ -53,8 +53,8 @@ namespace API.Controllers
         /// Ê¾Àý£º/admin/site/view/count
         /// </summary>
         [HttpGet("view/count")]
-        
-        [AuthorizeFilter("Site", ActionType.View)]
+
+        [Authorize]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
             var result = await _siteService.CountAsync<Sites>(x => searchParam.Status < 0 || x.Status == searchParam.Status);

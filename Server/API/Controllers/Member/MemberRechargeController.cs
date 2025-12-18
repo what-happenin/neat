@@ -55,8 +55,8 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge/view/count
         /// </summary>
         [HttpGet("view/count")]
-        
-        [AuthorizeFilter("MemberRecharge", ActionType.View)]
+
+        [Authorize]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
             var result = await _memberRechargeService.CountAsync<MemberRecharges>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
@@ -69,8 +69,8 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge/view/amount
         /// </summary>
         [HttpGet("view/amount")]
-        
-        [AuthorizeFilter("MemberRecharge", ActionType.View)]
+
+        [Authorize]
         public async Task<IActionResult> GetAmount([FromQuery] ReportParameter searchParam)
         {
             if (searchParam.StartTime == null)
@@ -193,8 +193,8 @@ namespace API.Controllers
         /// 示例：/admin/member/recharge?ids=1,2,3
         /// </summary>
         [HttpPut]
-        
-        [AuthorizeFilter("MemberRecharge", ActionType.Complete)]
+
+        [Authorize]
         public async Task<IActionResult> Complete([FromQuery] string Ids)
         {
             //检查参数是否为空

@@ -73,8 +73,8 @@ namespace API.Controllers
         /// Ê¾Àý£º/admin/article/contribute/view/count
         /// </summary>
         [HttpGet("view/count")]
-        
-        [AuthorizeFilter("ArticleContribute", ActionType.View)]
+
+        [Authorize]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
             var result = await _articleContributeService.CountAsync<ArticleContributes>(x => searchParam.Status < 0 || x.Status == searchParam.Status);

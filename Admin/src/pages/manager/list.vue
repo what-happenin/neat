@@ -42,8 +42,8 @@
 					<el-table-column prop="addTime" label="创建时间" width="160"></el-table-column>
 					<el-table-column fixed="right" label="操作" width="90">
 						<template #default="scope">
-							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/edit/${scope.row.id}`)"></el-button>
-							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/edit/${scope.row.userId}`)"></el-button>
+							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.userId)"></el-button>
 						</template>
 					</el-table-column>
 				</el-table>
@@ -125,7 +125,7 @@
 			cancelButtonText: '取消',
 			type: 'warning'
 		}).then(() => {
-			let ids = list.map(obj => obj.id)
+			let ids = list.map(obj => obj.userId)
 			proxy.$api.request({
 				method: 'delete',
 				url: `/admin/manager?ids=${ids.toString()}`,

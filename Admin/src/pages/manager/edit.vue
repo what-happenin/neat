@@ -155,7 +155,7 @@
 				if (datas.model.id > 0) {
 					proxy.$api.request({
 						method: 'put',
-						url: `/admin/manager/${datas.model.id}`,
+						url: `/admin/manager/${datas.model.userId}`,
 						data: datas.model,
 						successMsg: '修改管理员已成功',
 						beforeSend() {
