@@ -4,6 +4,7 @@ using Common.Helpers;
 using DBFactory.Database;
 using IServices;
 using Microsoft.EntityFrameworkCore;
+using Model.Abstractions.Entities;
 using System.Linq.Expressions;
 
 namespace Services
@@ -17,6 +18,10 @@ namespace Services
         protected DbContext? _context { get; set; } //DbContext对象
         protected IDbContextFactory _contextFactory { get; private set; } = contextFactory; //依赖注入工厂
         protected ICacheService _cacheService { get; private set; } = cacheService; //缓存对象
+        
+        // 可选依赖：用于数据权限控制（子类可通过属性注入）
+        protected IUserService? _userService { get; set; }
+        protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
 
         /// <summary>
         /// 检查记录是否存在
@@ -185,6 +190,17 @@ namespace Services
         public virtual async Task<T> AddAsync<T>(T t) where T : class
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            
+            // 自动设置数据权限字段（如果实体实现了 IDataScoped）
+            if (t is IDataScoped dataScopedEntity && _userService != null && _dataPermissionGuard != null)
+            {
+                var currentUserId = _userService.GetUserId();
+                var currentUserName = _userService.GetUserName();
+                var isSuperAdmin = await _userService.IsSuperAdminAsync();
+                
+                _dataPermissionGuard.SetOwnershipOnCreate(dataScopedEntity, currentUserId, currentUserName, isSuperAdmin);
+            }
+            
             await _context.Set<T>().AddAsync(t);
             await this.SaveAsync();
 
@@ -200,6 +216,23 @@ namespace Services
         public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList) where T : class
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            
+            // 自动设置数据权限字段（如果实体实现了 IDataScoped）
+            if (_userService != null && _dataPermissionGuard != null)
+            {
+                var currentUserId = _userService.GetUserId();
+                var currentUserName = _userService.GetUserName();
+                var isSuperAdmin = await _userService.IsSuperAdminAsync();
+                
+                foreach (var item in tList)
+                {
+                    if (item is IDataScoped dataScopedEntity)
+                    {
+                        _dataPermissionGuard.SetOwnershipOnCreate(dataScopedEntity, currentUserId, currentUserName, isSuperAdmin);
+                    }
+                }
+            }
+            
             await _context.Set<T>().AddRangeAsync(tList);
             await this.SaveAsync();
 
@@ -220,6 +253,29 @@ namespace Services
             {
                 throw new ResponseException("数据不能为NULL");
             }
+
+            // 数据权限守卫 + 审计字段
+            if (_userService != null)
+            {
+                var currentUserId = _userService.GetUserId();
+                var currentUserName = _userService.GetUserName();
+                var isSuperAdmin = await _userService.IsSuperAdminAsync();
+
+                if (t is IDataScoped dataScoped && _dataPermissionGuard != null)
+                {
+                    _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScoped, currentUserId, isSuperAdmin);
+                }
+                if (t is IAuditableEntity auditable)
+                {
+                    auditable.ModifiedBy = currentUserName;
+                }
+            }
+            // 无论是否登录，均更新时间戳
+            if (t is IAuditableEntity auditableOnly)
+            {
+                auditableOnly.ModifiedTime = System.DateTime.Now;
+            }
+
             _context.Set<T>().Attach(t);
             _context.Entry<T>(t).State = EntityState.Modified;
             var result = await this.SaveAsync();
@@ -237,11 +293,37 @@ namespace Services
         {
             //注意：如果已经连接则不需再连接数据库
             _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
-            foreach (var t in tList)
+
+            if (_userService != null)
             {
-                _context.Set<T>().Attach(t);
-                _context.Entry<T>(t).State = EntityState.Modified;
+                var currentUserId = _userService.GetUserId();
+                var currentUserName = _userService.GetUserName();
+                var isSuperAdmin = await _userService.IsSuperAdminAsync();
+
+                foreach (var t in tList)
+                {
+                    if (t is IDataScoped dataScoped && _dataPermissionGuard != null)
+                    {
+                        _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScoped, currentUserId, isSuperAdmin);
+                    }
+                    if (t is IAuditableEntity auditable)
+                    {
+                        auditable.ModifiedBy = currentUserName;
+                        auditable.ModifiedTime = System.DateTime.Now;
+                    }
+                    _context.Set<T>().Attach(t);
+                    _context.Entry<T>(t).State = EntityState.Modified;
+                }
             }
+            else
+            {
+                foreach (var t in tList)
+                {
+                    _context.Set<T>().Attach(t);
+                    _context.Entry<T>(t).State = EntityState.Modified;
+                }
+            }
+
             var result = await this.SaveAsync();
 
             //删除缓存(列表和详情)

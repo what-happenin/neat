@@ -93,8 +93,7 @@ namespace API.Controllers.Testing
                 return ValidationProblem(ModelState);
             }
 
-            var entity = _mapper.Map<QuestionBank>(reqDto);
-            var newEntity = await _questionBankService.AddAsync(entity);
+            var newEntity = await _questionBankService.AddAsync(reqDto);
             var result = _mapper.Map<QuestionBankDto>(newEntity);
             return Ok(result);
         }

@@ -69,7 +69,8 @@ namespace Services.Learning
                     Name = "请选择",
                     Description = "选择此项表示该分类为一级分类",
                     ParentId = null,
-                    Enable = true,
+                    //Enable = true,
+                    IsActive = true,
                     Children = new List<CourseCategoryDto>()
                 });
             }

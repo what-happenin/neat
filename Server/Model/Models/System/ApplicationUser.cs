@@ -50,6 +50,7 @@ namespace Model.Models
         /// 0普通会员
         /// 1普通管理员
         /// 2超级管理员
+        /// 3普通用户
         /// </summary>
         [Display(Name = "角色类型")]
         [Range(0, 9)]

@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Model.Models.Learning;
 using Model.Models.Testing;
+using Model.Abstractions.Entities;
+using System.Reflection;
 
 namespace DBFactory.Database
 {
@@ -14,6 +16,43 @@ namespace DBFactory.Database
     {
         private readonly DBType _dbType;
         private readonly string _connectionString = string.Empty;
+
+        #region 数据权限上下文属性
+
+        /// <summary>
+        /// 当前登录用户ID（用于数据权限过滤）
+        /// </summary>
+        /// <remarks>
+        /// 由请求作用域在进入查询前进行赋值
+        /// </remarks>
+        public int CurrentUserId { get; set; }
+
+        /// <summary>
+        /// 当前用户是否为超级管理员（用于数据权限过滤）
+        /// </summary>
+        /// <remarks>
+        /// 超级管理员不应用数据范围过滤，可访问所有数据
+        /// </remarks>
+        public bool IsSuperAdmin { get; set; }
+
+        /// <summary>
+        /// 当前用户组织ID（预留字段）
+        /// </summary>
+        /// <remarks>
+        /// 预留：未来扩展组织级数据权限控制
+        /// </remarks>
+        public int? CurrentOrgId { get; set; }
+
+        /// <summary>
+        /// 数据范围模式（预留字段）
+        /// </summary>
+        /// <remarks>
+        /// 预留：未来扩展不同级别的数据范围控制
+        /// V1 版本固定为 OnlySelf（仅自己的数据）
+        /// </remarks>
+        public DataScopeMode ScopeMode { get; set; } = DataScopeMode.OnlySelf;
+
+        #endregion
 
         /// <summary>
         /// 默认连接写数据库
@@ -132,6 +171,9 @@ namespace DBFactory.Database
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // 配置数据权限全局查询过滤器
+            ConfigureDataScopeFilters(modelBuilder);
 
             //用户导航属性与外链关系
             modelBuilder.Entity<ApplicationUser>(b =>
@@ -349,5 +391,62 @@ namespace DBFactory.Database
                 modelBuilder.Entity<MemberGroups>().HasData(groupList);
             }
         }
+
+        #region 数据权限过滤器配置
+
+        /// <summary>
+        /// 配置数据权限全局查询过滤器
+        /// </summary>
+        /// <param name="modelBuilder">模型构建器</param>
+        /// <remarks>
+        /// 针对实现了 IDataScoped 的所有实体，统一应用行级过滤
+        /// V1 版本：仅使用 CreateId 做过滤；IsSuperAdmin=true 时不过滤
+        /// 未来：可根据 ScopeMode/CurrentOrgId 扩展组织范围（不影响现有调用）
+        /// </remarks>
+        private void ConfigureDataScopeFilters(ModelBuilder modelBuilder)
+        {
+            // 遍历所有实现了 IDataScoped 接口的实体类型
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(IDataScoped).IsAssignableFrom(entityType.ClrType))
+                {
+                    // 使用反射调用泛型方法 SetDataScopeFilter
+                    var method = typeof(AppDbContext)
+                        .GetMethod(nameof(SetDataScopeFilter), BindingFlags.NonPublic | BindingFlags.Instance)!
+                        .MakeGenericMethod(entityType.ClrType);
+                    method.Invoke(this, new object[] { modelBuilder });
+                }
+            }
+        }
+
+        /// <summary>
+        /// 为指定实体设置数据范围过滤器
+        /// </summary>
+        /// <typeparam name="TEntity">实现 IDataScoped 的实体类型</typeparam>
+        /// <param name="modelBuilder">模型构建器</param>
+        /// <remarks>
+        /// V1：仅使用 CreateId 做过滤；IsSuperAdmin=true 时不过滤
+        /// 未来：可根据 ScopeMode/CurrentOrgId 扩展组织范围（不影响现有调用）
+        /// 
+        /// 过滤逻辑：
+        /// 1. 超级管理员（IsSuperAdmin = true）：不应用任何过滤，可访问所有数据
+        /// 2. 普通用户：只能访问 CreateId = CurrentUserId 的数据
+        /// 
+        /// 预留扩展（暂不启用）：
+        /// - 组织范围：ScopeMode == DataScopeMode.Org && e.OrgId == CurrentOrgId
+        /// - 组织及子组织：ScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId)
+        /// </remarks>
+        private void SetDataScopeFilter<TEntity>(ModelBuilder modelBuilder) where TEntity : class, IDataScoped
+        {
+            modelBuilder.Entity<TEntity>().HasQueryFilter(e =>
+                IsSuperAdmin
+                || e.CreateId == CurrentUserId
+                // 预留扩展（暂不启用）：
+                // || (ScopeMode == DataScopeMode.Org && e.OrgId != null && e.OrgId == CurrentOrgId)
+                // || (ScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId))
+            );
+        }
+
+        #endregion
     }
 }

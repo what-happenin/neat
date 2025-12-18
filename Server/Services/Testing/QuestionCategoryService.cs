@@ -136,9 +136,11 @@ namespace Services.Testing
         /// 新增分类
         /// 自动初始化 Level、Path 和 Code 字段
         /// </summary>
-        public async Task<QuestionCategory> AddAsync(QuestionCategory category)
+        public async Task<QuestionCategory> AddAsync(QuestionCategoryReqDto reqDto)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
+
+            var category = _mapper.Map<QuestionCategory>(reqDto);
 
             // 1) 读取父级并校验
             QuestionCategory? parent = null;
@@ -161,10 +163,10 @@ namespace Services.Testing
                 category.Code = UtilHelper.GenerateRandomCode("QC", 18);
             }
 
-            await _context.Set<QuestionCategory>().AddAsync(category);
-            await SaveAsync(); // 保存后 EF 会为 Id 赋值
+            // 通过基类，统一设置 CreateId/CreatedBy 等审计与权限字段
+            await base.AddAsync(category);
 
-            // 3) 计算 Path 并二次保存
+            // 3) 计算 Path 并二次保存（直接保存即可）
             category.Path = parent != null ? $"{parent.Path}{category.Id}," : $",{category.Id},";
             await SaveAsync();
 
@@ -193,12 +195,8 @@ namespace Services.Testing
                 await UpdateNodePathAsync(model, reqDto.ParentId);
             }
 
-            var result = await SaveAsync();
-            if (result)
-            {
-                await RemoveCacheAsync<QuestionCategory>(true);
-            }
-            return result;
+            // 通过基类方法，统一做数据权限与审计处理（包含缓存清理）
+            return await base.UpdateAsync(model);
         }
 
         /// <summary>

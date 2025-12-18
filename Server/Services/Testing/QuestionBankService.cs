@@ -20,10 +20,16 @@ namespace Services.Testing
     /// - 支持按课程/启用状态/关键字查询；
     /// - 遵循 BaseService 的缓存与读写分离模式。
     /// </summary>
-    public class QuestionBankService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IQuestionBankService
+    public class QuestionBankService : BaseService, IQuestionBankService
     {
-        private readonly IMapper _mapper = mapper;
+        private readonly IMapper _mapper;
+        public QuestionBankService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard)
+            : base(contextFactory, cacheService)
+        {
+            _mapper = mapper;
+            _userService = userService;
+            _dataPermissionGuard = dataPermissionGuard;
+        }
 
         /// <summary>
         /// 统一构建题库查询（抽取公共筛选逻辑）
@@ -126,6 +132,16 @@ namespace Services.Testing
         }
 
         /// <summary>
+        /// 新增题库
+        /// </summary>
+        public async Task<QuestionBank> AddAsync(QuestionBankReqDto reqDto)
+        {
+            var entity = _mapper.Map<QuestionBank>(reqDto);
+            // 通过基类方法，统一设置 CreateId/CreatedBy 等审计与权限字段
+            return await base.AddAsync(entity);
+        }
+
+        /// <summary>
         /// 按ID更新题库
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuestionBankReqDto reqDto)
@@ -136,12 +152,8 @@ namespace Services.Testing
                         ?? throw new ResponseException($"题库[{id}]不存在或已删除");
 
             _mapper.Map(reqDto, model);
-            var result = await SaveAsync();
-            if (result)
-            {
-                await RemoveCacheAsync<QuestionBank>(true);
-            }
-            return result;
+            // 通过基类方法，统一做数据权限与审计处理
+            return await base.UpdateAsync(model);
         }
 
         /// <summary>

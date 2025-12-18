@@ -75,9 +75,7 @@ namespace API.Controllers.Testing
                 return ValidationProblem(ModelState);
             }
 
-            var category = _mapper.Map<QuestionCategory>(reqDto);
-            var newCategory = await _categoryService.AddAsync(category);
-
+            var newCategory = await _categoryService.AddAsync(reqDto);
             var result = _mapper.Map<QuestionCategoryDto>(newCategory);
             return Ok(result);
         }

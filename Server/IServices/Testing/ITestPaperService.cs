@@ -5,7 +5,6 @@ using Model.ViewModels.Testing;
 using Model.ViewModels;
 using System.Linq.Expressions;
 using Common.Helpers;
-using Model.ViewModels;
 
 namespace IServices.Testing
 {

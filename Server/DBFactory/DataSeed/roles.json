@@ -54,5 +54,13 @@
     "Title": "学生",
     "RoleType": 0,
     "IsSystem": 1
+  },
+  {
+    "Id": 8,
+    "Name": "User",
+    "NormalizedName": "User",
+    "Title": "普通用户",
+    "RoleType": 3,
+    "IsSystem": 1
   }
 ]

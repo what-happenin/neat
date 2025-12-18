@@ -18,10 +18,16 @@ namespace Services.Testing
     /// <summary>
     /// 题目服务实现
     /// </summary>
-    public class QuestionService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IQuestionService
+    public class QuestionService : BaseService, IQuestionService
     {
-        private readonly IMapper _mapper = mapper;
+        private readonly IMapper _mapper;
+
+        public QuestionService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService)
+            : base(contextFactory, cacheService)
+        {
+            _mapper = mapper;
+            _userService = userService;
+        }
 
         /// <summary>
         /// 统一构建题目查询（抽取公共筛选逻辑）
@@ -123,12 +129,9 @@ namespace Services.Testing
         /// </summary>
         public async Task<Question> AddAsync(QuestionReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = _mapper.Map<Question>(reqDto);
-            await _context.Set<Question>().AddAsync(entity);
-            await SaveAsync();
-            await RemoveCacheAsync<Question>(true);
-            return entity;
+            // 使用 BaseService 的 AddAsync，自动设置 CreateId/CreatedBy
+            return await base.AddAsync(entity);
         }
 
         /// <summary>
@@ -141,12 +144,8 @@ namespace Services.Testing
                         ?? throw new ResponseException($"题目[{id}]不存在或已删除");
 
             _mapper.Map(reqDto, model);
-            var result = await SaveAsync();
-            if (result)
-            {
-                await RemoveCacheAsync<Question>(true);
-            }
-            return result;
+            // 改为调用基类，统一做数据权限和审计处理
+            return await base.UpdateAsync(model);
         }
 
         /// <summary>

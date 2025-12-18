@@ -34,9 +34,9 @@ namespace IServices.Testing
         /// 新增分类
         /// 自动初始化 Level 和 Path 字段
         /// </summary>
-        /// <param name="category">分类实体</param>
+        /// <param name="reqDto">新增分类请求</param>
         /// <returns>新增后的分类实体</returns>
-        Task<QuestionCategory> AddAsync(QuestionCategory category);
+        Task<QuestionCategory> AddAsync(QuestionCategoryReqDto reqDto);
 
         /// <summary>
         /// 更新一条分类记录

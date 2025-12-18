@@ -34,6 +34,11 @@ namespace IServices.Testing
         Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
+        /// 新增题库
+        /// </summary>
+        Task<QuestionBank> AddAsync(QuestionBankReqDto reqDto);
+
+        /// <summary>
         /// 按ID更新题库
         /// </summary>
         Task<bool> UpdateAsync(long id, QuestionBankReqDto reqDto);

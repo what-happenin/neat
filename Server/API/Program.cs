@@ -25,6 +25,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Hangfire;
 using Hangfire.SqlServer;
 using Services.BackgroundJobs.Scheduling;
+using API.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +70,11 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
         .Where(t => (t.FullName != null && t.FullName.EndsWith("Service")) && !t.IsAbstract)
         .AsImplementedInterfaces()
         .InstancePerDependency(); //生命周期
+
+    // 显式注册未以 "Service" 结尾但需要用到的服务 //TODO： 后续DataPermissionGuard改成以Service结尾的类
+    builder.RegisterType<Services.DataPermissionGuard>()
+           .As<IServices.IDataPermissionGuard>()
+           .InstancePerLifetimeScope();
 });
 
 //配置缓存服务器
@@ -87,6 +93,8 @@ if (cacheSetting != null && cacheSetting.Enabled)
 //其它帮助类注入
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHttpClient();
+// 注入 HttpContextAccessor 以便在 DbContextFactory 中读取请求上下文
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new Appsettings(builder.Environment.ContentRootPath));//配置文件读写帮助类注入
 builder.Services.AddSingleton(new FileHelper(builder.Environment.ContentRootPath));//文件帮助类注入
 builder.Services.AddTransient<IDbContextFactory, DbContextFactory>();//注册数据库连接服务
@@ -284,7 +292,7 @@ builder.Services.AddHangfire(cfg =>
            SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
            CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
            UseRecommendedIsolationLevel = true,
-           UsePageLocksOnDequeue = true,
+           //UsePageLocksOnDequeue = true,
            DisableGlobalLocks = true
        });
 });
@@ -350,6 +358,10 @@ app.UseRouting();
 app.UseCors("cors");
 //启用认证
 app.UseAuthentication();
+
+// 注入数据权限上下文（需在认证之后、授权之前）
+app.UseDataScopeMiddleware();
+
 //授权服务
 app.UseAuthorization();
 
