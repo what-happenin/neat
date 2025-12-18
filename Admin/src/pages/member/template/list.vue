@@ -34,7 +34,7 @@
 							<el-tag size="small" type="success" effect="dark" v-else-if="scope.row.type==3">微信模板</el-tag>
 						</template>
 					</el-table-column>
-					<el-table-column prop="callIndex" label="调用名称" width="120"></el-table-column>
+					<el-table-column prop="callIndex" label="调用名称" width="260"></el-table-column>
 					<el-table-column prop="title" label="标题" min-width="120"></el-table-column>
 					<el-table-column fixed="right" label="操作" width="90">
 						<template #default="scope">

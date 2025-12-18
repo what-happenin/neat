@@ -31,7 +31,7 @@ namespace Model.Models.System
         /// 实训跳转地址类型
         /// </summary>
         [Display(Name = "跳转地址类型")]
-        public UrlType UrlType { get; set; } = UrlType.Custom;
+        public UrlEnums UrlType { get; set; } = UrlEnums.Custom;
 
         /// <summary>
         /// 实训跳转链接（绝对域名）
@@ -51,7 +51,7 @@ namespace Model.Models.System
         /// Token传值方式
         /// </summary>
         [Display(Name = "Token传值方式")]
-        public CookieTokenType TokenType { get; set; } = CookieTokenType.NewUrlToken;
+        public CookieTokenEnums TokenType { get; set; } = CookieTokenEnums.NewUrlToken;
 
         /// <summary>
         /// Cookie名称

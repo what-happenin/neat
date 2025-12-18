@@ -1922,3 +1922,244 @@ INSERT INTO [dbo].[TestPapers] (
 
 SET IDENTITY_INSERT [dbo].[TestPapers] OFF;
 GO
+
+
+SET NOCOUNT ON;
+
+-- ========================================
+-- 插入 Jobs 表测试数据（5条）
+-- ========================================
+SET IDENTITY_INSERT [dbo].[Jobs] ON;
+
+INSERT INTO [dbo].[Jobs] (
+    [Id],[JobCategory],[Status],[Total],[Succeeded],[Failed],[Progress],
+    [StartedAt],[FinishedAt],[MetaJson],
+    [CreatedTime],[CreatedBy],[CreateId],[ModifiedTime],[ModifiedBy],
+    [OrgId],[IsDeleted],[DeletedTime]
+) VALUES
+(1, N'QO', 2, 10, 10, 0, 100, 
+ DATEADD(HOUR, -2, SYSUTCDATETIME()), DATEADD(HOUR, -1, SYSUTCDATETIME()), 
+ N'{"source":"batch_import","batchNo":"B20251218001","priority":"high"}',
+ SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(2, N'QO', 1, 20, 8, 2, 50, 
+ DATEADD(MINUTE, -30, SYSUTCDATETIME()), NULL, 
+ N'{"source":"manual_create","category":"question_ocr","fileType":"pdf"}',
+ SYSUTCDATETIME(), N'teacher_zhang', 1002, NULL, NULL, 1, 0, NULL),
+
+(3, N'DataSync', 4, 50, 45, 5, 100, 
+ DATEADD(HOUR, -5, SYSUTCDATETIME()), DATEADD(HOUR, -4, SYSUTCDATETIME()), 
+ N'{"source":"scheduled_task","syncType":"incremental","targetSystem":"backup"}',
+ SYSUTCDATETIME(), N'system', 1000, SYSUTCDATETIME(), N'system', 1, 0, NULL),
+
+(4, N'Export', 0, 100, 0, 0, 0, 
+ NULL, NULL, 
+ N'{"source":"user_request","exportFormat":"excel","includeImages":true}',
+ SYSUTCDATETIME(), N'teacher_li', 1003, NULL, NULL, 2, 0, NULL),
+
+(5, N'QO', 3, 15, 0, 15, 100, 
+ DATEADD(HOUR, -3, SYSUTCDATETIME()), DATEADD(HOUR, -2, SYSUTCDATETIME()), 
+ N'{"source":"api_call","errorCode":"TIMEOUT","retryCount":3}',
+ SYSUTCDATETIME(), N'api_user', 1004, SYSUTCDATETIME(), N'admin', 1, 0, NULL);
+
+SET IDENTITY_INSERT [dbo].[Jobs] OFF;
+GO
+
+-- ========================================
+-- 插入 JobItems 表测试数据（10条，全部关联到 JobId=1）
+-- ========================================
+SET IDENTITY_INSERT [dbo].[JobItems] ON;
+
+INSERT INTO [dbo].[JobItems] (
+    [Id],[JobId],[Status],[PayloadJson],[ResultJson],[IssuesJson],
+    [FinishedTime],[CreatedTime],[CreatedBy],[CreateId],
+    [ModifiedTime],[ModifiedBy],[OrgId],[IsDeleted],[DeletedTime]
+) VALUES
+(1, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":1,"segmentId":"seg_001"}',
+ N'{"questionId":10001,"questionType":"SingleChoice","extractedText":"1+1=?"}',
+ NULL,
+ DATEADD(MINUTE, -90, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(2, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":1,"segmentId":"seg_002"}',
+ N'{"questionId":10002,"questionType":"MultipleChoice","extractedText":"选择所有质数"}',
+ NULL,
+ DATEADD(MINUTE, -88, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(3, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":2,"segmentId":"seg_003"}',
+ N'{"questionId":10003,"questionType":"TrueFalse","extractedText":"圆周率是无理数"}',
+ NULL,
+ DATEADD(MINUTE, -85, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(4, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":2,"segmentId":"seg_004"}',
+ N'{"questionId":10004,"questionType":"FillBlank","extractedText":"勾股定理公式为___"}',
+ NULL,
+ DATEADD(MINUTE, -82, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(5, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":3,"segmentId":"seg_005"}',
+ N'{"questionId":10005,"questionType":"ShortAnswer","extractedText":"解释微积分基本定理"}',
+ NULL,
+ DATEADD(MINUTE, -78, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(6, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":3,"segmentId":"seg_006"}',
+ N'{"questionId":10006,"questionType":"SingleChoice","extractedText":"函数的导数表示什么"}',
+ NULL,
+ DATEADD(MINUTE, -75, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(7, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":4,"segmentId":"seg_007"}',
+ N'{"questionId":10007,"questionType":"Calculation","extractedText":"计算定积分∫(0,1)x²dx"}',
+ NULL,
+ DATEADD(MINUTE, -72, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(8, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":4,"segmentId":"seg_008"}',
+ N'{"questionId":10008,"questionType":"Proof","extractedText":"证明根号2是无理数"}',
+ NULL,
+ DATEADD(MINUTE, -68, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(9, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":5,"segmentId":"seg_009"}',
+ N'{"questionId":10009,"questionType":"Application","extractedText":"应用题：火车速度问题"}',
+ NULL,
+ DATEADD(MINUTE, -65, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL),
+
+(10, 1, 2, 
+ N'{"fileName":"math_chapter1.pdf","pageNo":5,"segmentId":"seg_010"}',
+ N'{"questionId":10010,"questionType":"Comprehensive","extractedText":"综合题：函数与几何结合"}',
+ NULL,
+ DATEADD(MINUTE, -62, SYSUTCDATETIME()), SYSUTCDATETIME(), N'admin', 1001, NULL, NULL, 1, 0, NULL);
+
+SET IDENTITY_INSERT [dbo].[JobItems] OFF;
+GO
+SET NOCOUNT ON;
+
+-- ==========================================
+-- JSET NOCOUNT ON;
+
+-- ==========================================
+-- Jobs 表测试数据 (5条)
+-- ==========================================
+SET IDENTITY_INSERT [dbo].[Jobs] ON;
+
+INSERT INTO [dbo].[Jobs] (
+    [Id],[JobCategory],[Status],[Total],[Succeeded],[Failed],[Progress],
+    [StartedAt],[FinishedAt],[MetaJson],
+    [CreatedTime],[CreatedBy],[CreateId],[ModifiedTime],[ModifiedBy],
+    [OrgId],[IsDeleted],[DeletedTime]
+) VALUES
+(1, N'QO', 2, 10, 10, 0, 100,
+ DATEADD(HOUR, -2, SYSUTCDATETIME()), DATEADD(HOUR, -1, SYSUTCDATETIME()),
+ N'{"source":"batch_import","fileId":1001,"fileName":"questions_batch_001.xlsx","totalRows":10}',
+ SYSUTCDATETIME(), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(2, N'QO', 1, 20, 15, 2, 85,
+ DATEADD(MINUTE, -30, SYSUTCDATETIME()), NULL,
+ N'{"source":"ai_generation","model":"gpt-4","subject":"数据结构","difficulty":"medium"}',
+ SYSUTCDATETIME(), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(3, N'QO', 4, 15, 12, 3, 100,
+ DATEADD(HOUR, -5, SYSUTCDATETIME()), DATEADD(HOUR, -4, SYSUTCDATETIME()),
+ N'{"source":"manual_input","category":"算法题","tags":["排序","查找"]}',
+ SYSUTCDATETIME(), N'teacher01', 2, NULL, NULL, NULL, 0, NULL),
+
+(4, N'QO', 0, 50, 0, 0, 0,
+ NULL, NULL,
+ N'{"source":"scheduled_task","scheduledTime":"2025-12-19T00:00:00Z","priority":"low"}',
+ SYSUTCDATETIME(), N'system', 1, NULL, NULL, NULL, 0, NULL),
+
+(5, N'QO', 3, 8, 0, 8, 100,
+ DATEADD(HOUR, -3, SYSUTCDATETIME()), DATEADD(HOUR, -2, SYSUTCDATETIME()),
+ N'{"source":"api_import","apiEndpoint":"https://api.example.com/questions","errorCode":"TIMEOUT"}',
+ SYSUTCDATETIME(), N'admin', 1, NULL, NULL, NULL, 0, NULL);
+
+SET IDENTITY_INSERT [dbo].[Jobs] OFF;
+GO
+
+-- ==========================================
+-- JobItems 表测试数据 (10条, 全部关联到JobId=1)
+-- ==========================================
+SET IDENTITY_INSERT [dbo].[JobItems] ON;
+
+INSERT INTO [dbo].[JobItems] (
+    [Id],[JobId],[Status],[PayloadJson],[ResultJson],[IssuesJson],[FinishedTime],
+    [CreatedTime],[CreatedBy],[CreateId],[ModifiedTime],[ModifiedBy],
+    [OrgId],[IsDeleted],[DeletedTime]
+) VALUES
+(1, 1, 2, 
+ N'{"rowIndex":1,"questionText":"什么是数据结构?","type":"SingleChoice","difficulty":1}',
+ N'{"questionId":5001,"createdAt":"2025-12-18T13:30:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -90, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(2, 1, 2,
+ N'{"rowIndex":2,"questionText":"栈的特点是什么?","type":"MultipleChoice","difficulty":2}',
+ N'{"questionId":5002,"createdAt":"2025-12-18T13:32:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -88, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(3, 1, 2,
+ N'{"rowIndex":3,"questionText":"请描述快速排序算法","type":"Essay","difficulty":3}',
+ N'{"questionId":5003,"createdAt":"2025-12-18T13:35:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -85, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(4, 1, 2,
+ N'{"rowIndex":4,"questionText":"二叉树的遍历方式有哪些?","type":"SingleChoice","difficulty":2}',
+ N'{"questionId":5004,"createdAt":"2025-12-18T13:38:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -82, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(5, 1, 2,
+ N'{"rowIndex":5,"questionText":"哈希表的冲突解决方法","type":"MultipleChoice","difficulty":2}',
+ N'{"questionId":5005,"createdAt":"2025-12-18T13:40:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -80, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(6, 1, 2,
+ N'{"rowIndex":6,"questionText":"链表和数组的区别","type":"Essay","difficulty":2}',
+ N'{"questionId":5006,"createdAt":"2025-12-18T13:43:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -77, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(7, 1, 2,
+ N'{"rowIndex":7,"questionText":"图的深度优先遍历","type":"SingleChoice","difficulty":3}',
+ N'{"questionId":5007,"createdAt":"2025-12-18T13:45:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -75, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(8, 1, 2,
+ N'{"rowIndex":8,"questionText":"堆排序的时间复杂度","type":"SingleChoice","difficulty":2}',
+ N'{"questionId":5008,"createdAt":"2025-12-18T13:48:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -72, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(9, 1, 2,
+ N'{"rowIndex":9,"questionText":"动态规划的基本思想","type":"Essay","difficulty":3}',
+ N'{"questionId":5009,"createdAt":"2025-12-18T13:50:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -70, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL),
+
+(10, 1, 2,
+ N'{"rowIndex":10,"questionText":"红黑树的特性","type":"MultipleChoice","difficulty":3}',
+ N'{"questionId":5010,"createdAt":"2025-12-18T13:52:00Z","validationPassed":true}',
+ NULL,
+ DATEADD(MINUTE, -68, SYSUTCDATETIME()),
+ DATEADD(MINUTE, -120, SYSUTCDATETIME()), N'admin', 1, NULL, NULL, NULL, 0, NULL);
+
+SET IDENTITY_INSERT [dbo].[JobItems] OFF;
+GO

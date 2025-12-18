@@ -17,7 +17,7 @@ namespace Model.Models.System
         /// </summary>
         [Display(Name = "地址类型")]
         [Required]
-        public AddressType AddressType { get; set; }
+        public AddressEnums AddressType { get; set; }
 
         /// <summary>
         /// 地址名称

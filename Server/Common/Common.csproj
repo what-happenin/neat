@@ -15,6 +15,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Infrastructure\AI\Bailian\BailianClient33.cs" />
+    <Compile Remove="Infrastructure\AI\Bailian\IAigcClient.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AlibabaCloud.SDK.Dysmsapi20170525" Version="2.0.24" />
     <PackageReference Include="Aliyun.OSS.SDK.NetCore" Version="2.13.0" />
     <PackageReference Include="FluentFTP" Version="50.0.1" />
@@ -33,6 +38,9 @@
     <PackageReference Include="TencentCloudSDK.Sms" Version="3.0.996" />
     <!-- Hangfire 核心包（仅用于公共层 CronHelper 等编译） -->
     <PackageReference Include="Hangfire.Core" Version="1.8.15" />
+    <!-- 文档解析与Excel导出（通用层） -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.0.2" />
+    <PackageReference Include="NPOI" Version="2.6.2" />
   </ItemGroup>
 
 </Project>

@@ -5,7 +5,7 @@ namespace Model.Models.System.Enums
     /// <summary>
     /// Cookie Token传值方式枚举
     /// </summary>
-    public enum CookieTokenType
+    public enum CookieTokenEnums
     {
         /// <summary>
         /// 使用旧版Cookie

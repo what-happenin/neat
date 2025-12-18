@@ -75,6 +75,18 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<Services.DataPermissionGuard>()
            .As<IServices.IDataPermissionGuard>()
            .InstancePerLifetimeScope();
+
+    // 基础设施注册：文件存储、百炼客户端、Excel导出（MVP）
+    builder.RegisterType<Common.Infrastructure.Storage.LocalFileStorage>()
+           .As<Common.Infrastructure.Storage.IFileStorage>()
+           .SingleInstance();
+    //// 通过 Typed HttpClient 注册的 BailianClient 在 MS.DI 中，Autofac 仅做接口映射
+    //builder.Register(c => c.Resolve<Common.Infrastructure.Bailian.BailianClient>())
+    //       .As<Common.Infrastructure.AI.Bailian.IBailianClient>()
+    //       .SingleInstance();
+    builder.RegisterType<Common.Infrastructure.IO.Excel.NpoiExcelExporter>()
+           .As<Common.Infrastructure.IO.Excel.IExcelExporter>()
+           .SingleInstance();
 });
 
 //配置缓存服务器

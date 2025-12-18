@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using Model.Models.System.Enums;
+
+namespace Model.ViewModels.System
+{
+    /// <summary>
+    /// 创建QO任务请求
+    /// </summary>
+    public class CreateQoJobDto
+    {
+        /// <summary>
+        /// 参与处理的文件资产ID列表
+        /// </summary>
+        public List<long> FileAssetIds { get; set; } = new();
+    }
+
+    /// <summary>
+    /// 任务创建结果
+    /// </summary>
+    public class QoJobCreatedDto
+    {
+        public long JobId { get; set; }
+        public int Total { get; set; }
+    }
+
+    /// <summary>
+    /// 任务进度返回
+    /// </summary>
+    public class QoProgressDto
+    {
+        public long JobId { get; set; }
+        public JobStatus Status { get; set; }
+        public int Total { get; set; }
+        public int Succeeded { get; set; }
+        public int Failed { get; set; }
+        /// <summary>
+        /// 0-100
+        /// </summary>
+        public int Progress { get; set; }
+    }
+}
+

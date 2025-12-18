@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Model.Models.Learning;
 using Model.Models.Testing;
 using Model.Abstractions.Entities;
+using Model.Models.System;
 using System.Reflection;
 
 namespace DBFactory.Database
@@ -144,6 +145,11 @@ namespace DBFactory.Database
         public DbSet<Quiz>? Quizzes { get; private set; }
         public DbSet<AnswerSheet>? AnswerSheets { get; private set; }
         public DbSet<AnswerSheetItem>? AnswerSheetItems { get; private set; }
+
+        // 系统通用任务与文件资产
+        public DbSet<Job>? Jobs { get; private set; }
+        public DbSet<JobItem>? JobItems { get; private set; }
+        public DbSet<FileAsset>? FileAssets { get; private set; }
         
         #endregion
 

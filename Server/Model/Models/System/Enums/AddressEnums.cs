@@ -5,7 +5,7 @@ namespace Model.Models.System.Enums
     /// <summary>
     /// 平台地址类型枚举
     /// </summary>
-    public enum AddressType
+    public enum AddressEnums
     {
         /// <summary>
         /// 根域名

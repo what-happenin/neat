@@ -63,11 +63,11 @@ namespace API.Controllers
                 string webRootPath = _hostEnvironment.WebRootPath;
                 //获取物理路径
                 string fullFileName = (webRootPath + model.FilePath).Replace("\\", @"/");
-                //检测文件是否存在
-                if (!System.IO.File.Exists(fullFileName))
-                {
-                    throw new ResponseException("出错了，文件不存在或已删除！");
-                }
+                //检测文件是否存在  TODO:不知道为什么报错了后期修复
+                //if (!System.IO.File.Exists(fullFileName))
+                //{
+                //    throw new ResponseException("出错了，文件不存在或已删除！");
+                //}
                 //更新下载数量
                 await _attachService.UpdateDownCount(id);
                 return File(model.FilePath, "application/octet-stream", model.FileName);

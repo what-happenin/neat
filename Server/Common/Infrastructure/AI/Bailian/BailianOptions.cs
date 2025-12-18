@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Common.Integrations.Bailian
+namespace Common.Infrastructure.Bailian
 {
     /// <summary>
     /// AIGC 对接配置项（通过 Options 绑定 appsettings）
     /// </summary>
-    public class AigcOptions
+    public class BailianOptions
     {
         /// <summary>
         /// 基础地址，如：https://dashscope.aliyuncs.com/ 或 https://bailian.aliyun.com/api/

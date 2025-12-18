@@ -616,6 +616,21 @@ export default {
 					meta: {
 						requiresAuth: true,
 					}
+				},
+				{
+					path: '/testing/tools/import',
+					component: () => import('../pages/testing/qo/list.vue'),
+					meta: {
+						requiresAuth: true,
+					}
+				},
+				{
+					path: '/testing/tools/import/edit/:id(\\d+)?',
+					props: true,
+					component: () => import('../pages/testing/qo/edit.vue'),
+					meta: {
+						requiresAuth: true,
+					}
 				}
 				// {
 				// 	path: '/testing/grade/list',

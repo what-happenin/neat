@@ -5,7 +5,7 @@ namespace Model.Models.System.Enums
     /// <summary>
     /// 实训跳转地址类型枚举
     /// </summary>
-    public enum UrlType
+    public enum UrlEnums
     {
         /// <summary>
         /// 完全自定义
