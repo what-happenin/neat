@@ -1,6 +1,8 @@
 using Common.Emums;
 using Common.Helpers;
 using Microsoft.AspNetCore.Http;
+using Common.Security;
+using System.Collections.Generic;
 
 namespace DBFactory.Database
 {
@@ -9,18 +11,21 @@ namespace DBFactory.Database
         private AppDbContext? content;
         private readonly DbContextOption? options;
         private readonly IHttpContextAccessor? _httpContextAccessor;
+        private readonly IDataScopeContextAccessor? _dataScopeAccessor; // 新增：Ambient 数据权限上下文访问器（无 HttpContext 时回退）
 
         private static int _iSeed = 0;
         private static bool _isSet = true;
         private static readonly object _ObjectisSet_Look = new();
 
         /// <summary>
-        /// 构造函数（支持可选的 HttpContextAccessor 注入）
+        /// 构造函数：支持请求态(HttpContext)与非请求态(Ambient DataScope)两种注入来源
         /// </summary>
-        /// <param name="httpContextAccessor">HTTP 上下文访问器（可选，用于数据权限）</param>
-        public DbContextFactory(IHttpContextAccessor? httpContextAccessor = null)
+        /// <param name="httpContextAccessor">HTTP 上下文访问器（请求态注入数据权限）</param>
+        /// <param name="dataScopeAccessor">Ambient 数据权限访问器（后台作业/控制台等无 HttpContext 时回退）</param>
+        public DbContextFactory(IHttpContextAccessor? httpContextAccessor, IDataScopeContextAccessor? dataScopeAccessor)
         {
             _httpContextAccessor = httpContextAccessor;
+            _dataScopeAccessor = dataScopeAccessor;
 
             //读取配置文件数据库连接字符串
             options = Appsettings.ToObject<DbContextOption>(new string[] { "ConnectionStrings" });
@@ -74,34 +79,58 @@ namespace DBFactory.Database
         /// </remarks>
         private void InjectDataScopeContext(AppDbContext dbContext)
         {
-            // 如果没有 HttpContextAccessor 或当前没有 HttpContext，则跳过
-            if (_httpContextAccessor?.HttpContext == null)
+            // 优先：请求态（有 HttpContext）从 Items 注入
+            if (_httpContextAccessor?.HttpContext != null)
             {
+                var httpContext = _httpContextAccessor.HttpContext;
+
+                if (httpContext.Items.TryGetValue("CurrentUserId", out var userIdObj) && userIdObj is int userId)
+                {
+                    dbContext.CurrentUserId = userId;
+                }
+                if (httpContext.Items.TryGetValue("IsSuperAdmin", out var isSuperAdminObj) && isSuperAdminObj is bool isSuperAdmin)
+                {
+                    dbContext.IsSuperAdmin = isSuperAdmin;
+                }
+                if (httpContext.Items.TryGetValue("CurrentUserName", out var userNameObj) && userNameObj is string userName)
+                {
+                    dbContext.CurrentUserName = userName;
+                }
+                if (httpContext.Items.TryGetValue("CurrentRoles", out var rolesObj) && rolesObj is List<string> roles)
+                {
+                    dbContext.CurrentRoles = roles;
+                }
+                if (httpContext.Items.TryGetValue("CurrentRoleClaims", out var roleClaimsObj) && roleClaimsObj is List<string> roleClaims)
+                {
+                    dbContext.CurrentRoleClaims = roleClaims;
+                }
+                // 预留：未来扩展组织/范围
+                // if (httpContext.Items.TryGetValue("CurrentOrgId", out var orgIdObj) && orgIdObj is int orgId)
+                //     dbContext.CurrentOrgId = orgId;
+                // if (httpContext.Items.TryGetValue("ScopeMode", out var scopeModeObj) && scopeModeObj is DataScopeMode scopeMode)
+                //     dbContext.ScopeMode = scopeMode;
+
+                // 请求态默认不绕过全局过滤
+                dbContext.BypassQueryFilters = false;
                 return;
             }
 
-            var httpContext = _httpContextAccessor.HttpContext;
-
-            // 从 HttpContext.Items 读取用户上下文信息
-            if (httpContext.Items.TryGetValue("CurrentUserId", out var userIdObj) && userIdObj is int userId)
+            // 回退：无 HttpContext（如 Hangfire/控制台）使用 Ambient DataScope 注入
+            var ambient = _dataScopeAccessor?.Current;
+            if (ambient != null)
             {
-                dbContext.CurrentUserId = userId;
+                if (ambient.UserId.HasValue) dbContext.CurrentUserId = ambient.UserId.Value;
+                dbContext.IsSuperAdmin = ambient.IsSuperAdmin;
+                dbContext.CurrentOrgId = ambient.OrgId;
+                dbContext.BypassQueryFilters = ambient.BypassQueryFilters;
+                if (!string.IsNullOrWhiteSpace(ambient.UserName)) dbContext.CurrentUserName = ambient.UserName;
+                if (ambient.Roles != null) dbContext.CurrentRoles = ambient.Roles;
+                if (ambient.RoleClaims != null) dbContext.CurrentRoleClaims = ambient.RoleClaims;
+                return;
             }
 
-            if (httpContext.Items.TryGetValue("IsSuperAdmin", out var isSuperAdminObj) && isSuperAdminObj is bool isSuperAdmin)
-            {
-                dbContext.IsSuperAdmin = isSuperAdmin;
-            }
-
-            // 预留：未来扩展组织信息
-            // if (httpContext.Items.TryGetValue("CurrentOrgId", out var orgIdObj) && orgIdObj is int orgId)
-            // {
-            //     dbContext.CurrentOrgId = orgId;
-            // }
-            // if (httpContext.Items.TryGetValue("ScopeMode", out var scopeModeObj) && scopeModeObj is DataScopeMode scopeMode)
-            // {
-            //     dbContext.ScopeMode = scopeMode;
-            // }
+            // 双缺省：既无 HttpContext 也无 Ambient，保持最小权限（不绕过）
+            dbContext.BypassQueryFilters = false;
         }
 
         #region 私有辅助函数

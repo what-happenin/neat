@@ -69,7 +69,6 @@ namespace Services
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var item = await _context.Set<JobItem>()
-                                      .IgnoreQueryFilters()
                                       .FirstOrDefaultAsync(x => x.Id == itemId)
                        ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             if (resultJson != null) item.ResultJson = resultJson;
@@ -174,7 +173,6 @@ namespace Services
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             // 后台作业环境无 HttpContext/数据权限上下文，需绕过全局查询过滤器（租户/数据权限）
             var job = await _context.Set<Job>()
-                                     .IgnoreQueryFilters()
                                      .FirstOrDefaultAsync(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Status = status;
@@ -187,7 +185,6 @@ namespace Services
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var job = await _context.Set<Job>()
-                                     .IgnoreQueryFilters()
                                      .FirstOrDefaultAsync(x => x.Id == jobId) 
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Succeeded = succeeded;
@@ -215,7 +212,6 @@ namespace Services
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var item = await _context.Set<JobItem>()
-                                     .IgnoreQueryFilters()
                                      .FirstOrDefaultAsync(x => x.Id == itemId) 
                       ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             item.Status = status;
@@ -245,7 +241,6 @@ namespace Services
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var job = await _context.Set<Job>()
-                                     .IgnoreQueryFilters()
                                      .FirstOrDefaultAsync(x => x.Id == jobId) 
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Total = total;

@@ -35,13 +35,19 @@ namespace API.Middlewares
             // 获取当前用户信息
             var userId = userService.GetUserId();
             var isSuperAdmin = await userService.IsSuperAdminAsync();
+            var userName = userService.GetUserName();
+
+            // 角色名集合（从 Claims 直接提取）
+            var roleClaims = context.User?.Claims?.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).ToList() ?? new List<System.Security.Claims.Claim>();
+            var roles = roleClaims.Select(c => c.Value).Distinct().ToList();
 
             // 为当前请求作用域内的所有 DbContext 实例注入用户上下文
-            // 注意：由于 DbContextFactory 每次调用 CreateContext 都会创建新实例
-            // 我们需要在创建后立即设置这些属性
             // 这里我们通过在 HttpContext.Items 中存储用户上下文，供后续使用
             context.Items["CurrentUserId"] = userId;
             context.Items["IsSuperAdmin"] = isSuperAdmin;
+            context.Items["CurrentUserName"] = userName;
+            context.Items["CurrentRoles"] = roles;
+            context.Items["CurrentRoleClaims"] = roleClaims.Select(c => $"{c.Type}:{c.Value}").ToList();
 
             // 预留：未来可扩展组织信息
             // context.Items["CurrentOrgId"] = currentOrgId;

@@ -37,12 +37,32 @@ namespace DBFactory.Database
         public bool IsSuperAdmin { get; set; }
 
         /// <summary>
+        /// 当前用户名（用于审计友好显示）
+        /// </summary>
+        public string? CurrentUserName { get; set; }
+
+        /// <summary>
+        /// 当前用户所拥有的角色名集合（请求/作业态注入，未来可用于细粒度过滤）
+        /// </summary>
+        public List<string>? CurrentRoles { get; set; } = new();
+
+        /// <summary>
+        /// 当前用户的角色Claims（可选，type:value 形式或其他约定，供扩展使用）
+        /// </summary>
+        public List<string>? CurrentRoleClaims { get; set; } = new();
+
+        /// <summary>
         /// 当前用户组织ID（预留字段）
         /// </summary>
         /// <remarks>
         /// 预留：未来扩展组织级数据权限控制
         /// </remarks>
         public int? CurrentOrgId { get; set; }
+
+        /// <summary>
+        /// 是否集中绕过全局查询过滤器（用于后台作业等无请求态场景）
+        /// </summary>
+        public bool BypassQueryFilters { get; set; }
 
         /// <summary>
         /// 数据范围模式（预留字段）
@@ -169,6 +189,67 @@ namespace DBFactory.Database
                     optionsBuilder.UseSqlServer(_connectionString, o => o.UseCompatibilityLevel(120));
                     break;
             }
+        }
+
+        /// <summary>
+        /// 全局保存前统一处理审计与数据归属
+        /// </summary>
+        private void ApplyAuditAndOwnership()
+        {
+            var now = DateTime.Now;
+            var entries = ChangeTracker.Entries().Where(e =>
+                e.State == EntityState.Added || e.State == EntityState.Modified);
+
+            foreach (var entry in entries)
+            {
+                var entity = entry.Entity;
+
+                // 1) 统一审计字段（IAuditableEntity）
+                if (entity is IAuditableEntity aud)
+                {
+                    if (entry.State == EntityState.Added)
+                    {
+                        // 创建时间/人（若为空则填充）
+                        if (aud.CreatedTime == default)
+                            aud.CreatedTime = now;
+                        // 尽力填充 CreatedBy（如无法获得用户名，可用 uid:xx 兜底或保持 null）
+                        if (string.IsNullOrWhiteSpace(aud.CreatedBy))
+                            aud.CreatedBy = !string.IsNullOrWhiteSpace(CurrentUserName) ? CurrentUserName : (CurrentUserId > 0 ? $"uid:{CurrentUserId}" : aud.CreatedBy);
+
+                        // 新增时也同步设置修改时间
+                        aud.ModifiedTime = now;
+                        if (string.IsNullOrWhiteSpace(aud.ModifiedBy))
+                            aud.ModifiedBy = !string.IsNullOrWhiteSpace(CurrentUserName) ? CurrentUserName : (CurrentUserId > 0 ? $"uid:{CurrentUserId}" : aud.ModifiedBy);
+                    }
+                    else if (entry.State == EntityState.Modified)
+                    {
+                        aud.ModifiedTime = now;
+                        if (CurrentUserId > 0)
+                            aud.ModifiedBy = $"uid:{CurrentUserId}";
+                    }
+                }
+
+                // 2) 数据范围归属（IDataScoped）
+                if (entity is IDataScoped scoped && entry.State == EntityState.Added)
+                {
+                    // 当 CreateId 尚未正确赋值时，自动按当前上下文用户填充
+                    if (scoped.CreateId <= 0 && CurrentUserId > 0)
+                        scoped.CreateId = CurrentUserId;
+                    // 未来可在此填充 OrgId：if (scoped.OrgId == null) scoped.OrgId = CurrentOrgId;
+                }
+            }
+        }
+
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            ApplyAuditAndOwnership();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            ApplyAuditAndOwnership();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
         /// <summary>
@@ -445,7 +526,8 @@ namespace DBFactory.Database
         private void SetDataScopeFilter<TEntity>(ModelBuilder modelBuilder) where TEntity : class, IDataScoped
         {
             modelBuilder.Entity<TEntity>().HasQueryFilter(e =>
-                IsSuperAdmin
+                BypassQueryFilters
+                || IsSuperAdmin
                 || e.CreateId == CurrentUserId
                 // 预留扩展（暂不启用）：
                 // || (ScopeMode == DataScopeMode.Org && e.OrgId != null && e.OrgId == CurrentOrgId)

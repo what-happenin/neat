@@ -26,6 +26,7 @@ using Hangfire;
 using Hangfire.SqlServer;
 using Services.BackgroundJobs.Scheduling;
 using API.Middlewares;
+using Common.Infrastructure.BackgroundJobs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -127,6 +128,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new Appsettings(builder.Environment.ContentRootPath));//配置文件读写帮助类注入
 builder.Services.AddSingleton(new FileHelper(builder.Environment.ContentRootPath));//文件帮助类注入
 builder.Services.AddTransient<IDbContextFactory, DbContextFactory>();//注册数据库连接服务
+
+// 注册 Ambient 数据权限上下文访问器（后台作业/控制台等无 HttpContext 时生效）
+builder.Services.AddSingleton<Common.Security.IDataScopeContextAccessor, Common.Security.DataScopeContextAccessor>();
 
 //IdentityUser配置
 builder.Services.Configure<IdentityOptions>(options =>
@@ -333,6 +337,9 @@ builder.Services.AddHangfireServer(options =>
 });
 
 var app = builder.Build();
+
+// 注册 Hangfire 全局过滤器：后台作业统一注入数据权限作用域（Bypass 行级过滤）
+GlobalJobFilters.Filters.Add(new API.Filters.BackgroundDataScopeFilter(app.Services));
 
 // 记录程序启动日志
 try
