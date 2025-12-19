@@ -80,13 +80,14 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<Common.Infrastructure.Storage.LocalFileStorage>()
            .As<Common.Infrastructure.Storage.IFileStorage>()
            .SingleInstance();
-    //// 通过 Typed HttpClient 注册的 BailianClient 在 MS.DI 中，Autofac 仅做接口映射
-    //builder.Register(c => c.Resolve<Common.Infrastructure.Bailian.BailianClient>())
-    //       .As<Common.Infrastructure.AI.Bailian.IBailianClient>()
-    //       .SingleInstance();
+    // 百炼客户端由 MS.DI 的 AddHttpClient 注册，并已通过桥接集成到 Autofac；无需在此重复映射
     builder.RegisterType<Common.Infrastructure.IO.Excel.NpoiExcelExporter>()
            .As<Common.Infrastructure.IO.Excel.IExcelExporter>()
            .SingleInstance();
+    // 注册 Docx 解析器
+    builder.RegisterType<Common.Infrastructure.Parsing.DocxParser>()
+           .As<Common.Infrastructure.Parsing.IDocxParser>()
+           .InstancePerLifetimeScope();
 });
 
 //配置缓存服务器
@@ -105,6 +106,22 @@ if (cacheSetting != null && cacheSetting.Enabled)
 //其它帮助类注入
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHttpClient();
+
+// 绑定百炼配置（appsettings.json => IOptions<BailianOptions>）
+builder.Services.Configure<Common.Infrastructure.AI.Bailian.BailianOptions>(
+    builder.Configuration.GetSection("Bailian"));
+
+// 注册百炼客户端（Typed HttpClient 模式）
+builder.Services.AddHttpClient<Common.Infrastructure.AI.Bailian.BailianClient>()
+    .ConfigureHttpClient((sp, client) =>
+    {
+        // HttpClient 超时配置在 BailianClient 构造函数中设置
+        client.Timeout = TimeSpan.FromHours(1);
+    });
+// 注册接口映射（让 MS.DI 和 Autofac 都能通过接口解析）
+builder.Services.AddScoped<Common.Infrastructure.AI.Bailian.IBailianClient>(sp =>
+    sp.GetRequiredService<Common.Infrastructure.AI.Bailian.BailianClient>());
+
 // 注入 HttpContextAccessor 以便在 DbContextFactory 中读取请求上下文
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new Appsettings(builder.Environment.ContentRootPath));//配置文件读写帮助类注入

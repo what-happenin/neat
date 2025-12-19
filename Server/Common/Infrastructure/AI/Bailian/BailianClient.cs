@@ -3,14 +3,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Infrastructure.Bailian;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
+
+
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -26,9 +28,9 @@ namespace Common.Infrastructure.AI.Bailian
     /// 4. 支持流式（SSE）和非流式两种调用模式
     /// 
     /// 配置项（appsettings.json）：
-    /// - Bailian:ProxyBaseUrl   示例：http://192.168.31.34:8100（代理服务基地址）
-    /// - Bailian:Authorization  示例：Bearer sk-xxx（认证令牌）
-    /// - Bailian:DefaultModel   示例：qwen-max（默认模型）
+    /// - Bailian:BaseUrl       示例：https://dashscope.aliyuncs.com（北京）或 https://dashscope-intl.aliyuncs.com（新加坡）
+    /// - Bailian:ApiKey        示例：sk-xxx（从百炼控制台获取）
+    /// - Bailian:DefaultModel  示例：qwen-max（默认模型）
     /// 
     /// 端点说明：
     /// - 文本生成：/proxy/llm/services/aigc/text-generation/generation
@@ -79,34 +81,30 @@ namespace Common.Infrastructure.AI.Bailian
 
         private readonly HttpClient _httpClient;
         private readonly ILogger<BailianClient> _logger;
-        private readonly IConfiguration _configuration;
-        private readonly string _proxyBaseUrl;
-        private readonly string _authorization;
+        private readonly string _baseUrl;
+        private readonly string _apiKey;
         private readonly string _defaultModel;
 
         public BailianClient(
             HttpClient httpClient,
-            IConfiguration configuration,
+            IOptions<BailianOptions> options,
             ILogger<BailianClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _configuration = configuration;
+
+            var opt = options?.Value ?? new BailianOptions();
 
             // 从配置读取设置
-            _proxyBaseUrl = configuration["Bailian:ProxyBaseUrl"]
-                             ?? configuration["AigcProxyBaseUrl"]
-                             ?? "http://192.168.31.34:8100";
-            _authorization = configuration["Bailian:Authorization"]
-                              ?? configuration["AigcProxyAuth"]
-                              ?? string.Empty;
-            _defaultModel = configuration["Bailian:DefaultModel"] ?? ModelQwenMax;
+            _baseUrl = string.IsNullOrWhiteSpace(opt.BaseUrl) ? "https://dashscope.aliyuncs.com" : opt.BaseUrl;
+            _apiKey = opt.ApiKey ?? string.Empty;
+            _defaultModel = string.IsNullOrWhiteSpace(opt.DefaultModel) ? ModelQwenMax : opt.DefaultModel;
 
             // 配置 HttpClient 超时（1小时，适配长时间 AI 处理）
             _httpClient.Timeout = TimeSpan.FromHours(1);
 
-            _logger.LogInformation("百炼客户端初始化完成，代理地址：{BaseUrl}，默认模型：{Model}", 
-                _proxyBaseUrl, _defaultModel);
+            _logger.LogInformation("百炼客户端初始化完成，基础地址：{BaseUrl}，默认模型：{Model}", 
+                _baseUrl, _defaultModel);
         }
 
         #endregion
@@ -139,7 +137,7 @@ namespace Common.Infrastructure.AI.Bailian
                 };
 
                 // 调用非流式通用方法
-                var url = CombineUrl(_proxyBaseUrl, OpenAICompatiblePath);
+                var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
                 var responseJson = await RequestJsonAsync(url, payload, null, ct);
 
                 _logger.LogDebug("百炼非流式响应：{Response}", 
@@ -188,7 +186,7 @@ namespace Common.Infrastructure.AI.Bailian
                 stream = true // 启用流式
             };
 
-            var url = CombineUrl(_proxyBaseUrl, OpenAICompatiblePath);
+            var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
 
             // 流式调用
             await foreach (var line in StreamSseAsync(url, payload, null, ct))
@@ -201,6 +199,11 @@ namespace Common.Infrastructure.AI.Bailian
         }
 
         #endregion
+
+        private string GetAuthHeaderValue()
+        {
+            return string.IsNullOrWhiteSpace(_apiKey) ? string.Empty : $"Bearer {_apiKey}";
+        }
 
         #region 核心方法：非流式请求
 
@@ -241,11 +244,14 @@ namespace Common.Infrastructure.AI.Bailian
                     Content = content
                 };
 
-                // 添加认证头
-                if (!string.IsNullOrWhiteSpace(_authorization))
+                // 添加认证头（Bearer sk-xxx）
+                var auth = GetAuthHeaderValue();
+                if (!string.IsNullOrWhiteSpace(auth))
                 {
-                    requestMessage.Headers.TryAddWithoutValidation("Authorization", _authorization);
+                    requestMessage.Headers.Authorization = AuthenticationHeaderValue.Parse(auth);
                 }
+                // 接受返回 JSON
+                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
                 // 添加额外请求头
                 if (extraHeaders != null)
@@ -333,16 +339,19 @@ namespace Common.Infrastructure.AI.Bailian
                     Content = content
                 };
 
-                // 添加认证头
-                if (!string.IsNullOrWhiteSpace(_authorization))
+                // Authorization 头（Bearer sk-xxx）
+                var auth = GetAuthHeaderValue();
+                if (!string.IsNullOrWhiteSpace(auth))
                 {
-                    requestMessage.Headers.TryAddWithoutValidation("Authorization", _authorization);
+                    requestMessage.Headers.Authorization = AuthenticationHeaderValue.Parse(auth);
                 }
-
-                // 添加 SSE 开关头（默认启用）
+                // SSE 推荐 Accept: text/event-stream
+                requestMessage.Headers.Accept.Clear();
+                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+                // DashScope 也支持 x-dashscope-sse: enable
                 requestMessage.Headers.TryAddWithoutValidation("x-dashscope-sse", "enable");
 
-                // 添加额外请求头（可覆盖 x-dashscope-sse）
+                // 添加额外请求头（可覆盖）
                 if (extraHeaders != null)
                 {
                     foreach (var kv in extraHeaders)

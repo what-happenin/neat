@@ -68,7 +68,9 @@ namespace Services
         public async Task UpdateJobItemPartialAsync(long itemId, string? resultJson, string? issuesJson)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var item = await _context.Set<JobItem>().FirstOrDefaultAsync(x => x.Id == itemId)
+            var item = await _context.Set<JobItem>()
+                                      .IgnoreQueryFilters()
+                                      .FirstOrDefaultAsync(x => x.Id == itemId)
                        ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             if (resultJson != null) item.ResultJson = resultJson;
             if (issuesJson != null) item.IssuesJson = issuesJson;
@@ -170,7 +172,11 @@ namespace Services
         public async Task UpdateJobStatusAsync(long jobId, JobStatus status, DateTime? startedAt = null, DateTime? finishedAt = null)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId) ?? throw new ResponseException($"任务[{jobId}]不存在");
+            // 后台作业环境无 HttpContext/数据权限上下文，需绕过全局查询过滤器（租户/数据权限）
+            var job = await _context.Set<Job>()
+                                     .IgnoreQueryFilters()
+                                     .FirstOrDefaultAsync(x => x.Id == jobId)
+                      ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Status = status;
             if (startedAt.HasValue) job.StartedAt = startedAt;
             if (finishedAt.HasValue) job.FinishedAt = finishedAt;
@@ -180,7 +186,10 @@ namespace Services
         public async Task UpdateJobProgressAsync(long jobId, int succeeded, int failed, int progress)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId) ?? throw new ResponseException($"任务[{jobId}]不存在");
+            var job = await _context.Set<Job>()
+                                     .IgnoreQueryFilters()
+                                     .FirstOrDefaultAsync(x => x.Id == jobId) 
+                      ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Succeeded = succeeded;
             job.Failed = failed;
             job.Progress = Math.Min(Math.Max(progress, 0), 100);
@@ -205,7 +214,10 @@ namespace Services
         public async Task UpdateJobItemAsync(long itemId, JobItemStatus status, string? resultJson = null, string? issuesJson = null, DateTime? finishedTime = null)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var item = await _context.Set<JobItem>().FirstOrDefaultAsync(x => x.Id == itemId) ?? throw new ResponseException($"任务明细[{itemId}]不存在");
+            var item = await _context.Set<JobItem>()
+                                     .IgnoreQueryFilters()
+                                     .FirstOrDefaultAsync(x => x.Id == itemId) 
+                      ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             item.Status = status;
             if (resultJson != null) item.ResultJson = resultJson;
             if (issuesJson != null) item.IssuesJson = issuesJson;
@@ -232,7 +244,10 @@ namespace Services
         public async Task SetJobTotalAsync(long jobId, int total)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId) ?? throw new ResponseException($"任务[{jobId}]不存在");
+            var job = await _context.Set<Job>()
+                                     .IgnoreQueryFilters()
+                                     .FirstOrDefaultAsync(x => x.Id == jobId) 
+                      ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Total = total;
             await SaveAsync();
         }

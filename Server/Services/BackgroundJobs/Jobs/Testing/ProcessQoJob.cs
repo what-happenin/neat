@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using Common.Infrastructure.AI.Bailian;
 using Common.Infrastructure.Bailian;
 using Common.Infrastructure.BackgroundJobs;
@@ -288,41 +289,105 @@ namespace Services.BackgroundJobs.Jobs.Testing
         }
 
         /// <summary>
-        /// 从 AI 响应中提取 JSON（处理可能包含 markdown 代码块的情况）
+        /// 从 AI 响应中提取 JSON（兼容 markdown 代码块、带前后缀说明、嵌套大括号）
         /// </summary>
         private string ExtractJsonFromResponse(string content)
         {
-            // 尝试直接解析
+            if (string.IsNullOrWhiteSpace(content))
+                throw new Exception("AI 返回内容为空");
+
+            // 1) 快速路径：去除首尾空白后直接判断是否为 JSON 文本
+            var trimmed = content.Trim();
+            if (trimmed.StartsWith("{") || trimmed.StartsWith("["))
+            {
+                TryEnsureJson(trimmed, out var okJson);
+                return okJson; // 如果失败会抛异常
+            }
+
+            // 2) 提取 ```json ... ``` 或 ``` ... ``` 代码块
+            var codeBlock = Regex.Match(trimmed, "```(?:json)?\\s*([\\s\\S]*?)```", RegexOptions.IgnoreCase);
+            if (codeBlock.Success)
+            {
+                var jsonBlock = codeBlock.Groups[1].Value.Trim();
+                // 某些情况下代码块内仍可能带说明行，尝试从代码块内再做一次提取
+                var maybe = TryExtractBalancedJson(jsonBlock) ?? jsonBlock;
+                TryEnsureJson(maybe, out var okJson);
+                return okJson;
+            }
+
+            // 3) 在全文中寻找首个平衡的大括号/方括号块
+            var balanced = TryExtractBalancedJson(trimmed);
+            if (!string.IsNullOrEmpty(balanced))
+            {
+                TryEnsureJson(balanced!, out var okJson);
+                return okJson;
+            }
+
+            throw new Exception("无法从 AI 响应中提取有效 JSON");
+        }
+
+        /// <summary>
+        /// 尝试解析 JSON，若成功返回压缩后的 JSON 字符串
+        /// </summary>
+        private static void TryEnsureJson(string jsonText, out string normalized)
+        {
             try
             {
-                var jo = JObject.Parse(content);
-                return content;
+                var token = JToken.Parse(jsonText);
+                normalized = token.ToString(Formatting.None);
             }
-            catch
+            catch (Exception ex)
             {
-                //// 尝试提取 ```json ... ``` 中的内容
-                //var jsonMatch = System.Text.RegularExpressions.Regex.Match(
-                //    content,
-                //    @"```(?:json)?\s*(\{[\s\S]*?\})\s*```",
-                //    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
-                //if (jsonMatch.Success)
-                //{
-                //    return jsonMatch.Groups[1].Value.Trim();
-                //}
-
-                //// 尝试提取第一个 { ... } 块
-                //var braceMatch = System.Text.RegularExpressions.Regex.Match(
-                //    content,
-                //    @"\{[\s\S]*?\}");
-
-                //if (braceMatch.Success)
-                //{
-                //    return braceMatch.Value;
-                //}
-
-                throw new Exception("无法从 AI 响应中提取有效 JSON");
+                throw new Exception($"JSON 解析失败：{ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// 扫描文本，提取首个平衡的 { ... } 或 [ ... ] 片段（支持嵌套）
+        /// </summary>
+        private static string? TryExtractBalancedJson(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return null;
+
+            // 先找对象 { ... }
+            var obj = ExtractBalancedByDelimiters(text, '{', '}');
+            if (!string.IsNullOrEmpty(obj)) return obj;
+
+            // 再找数组 [ ... ]
+            var arr = ExtractBalancedByDelimiters(text, '[', ']');
+            return arr;
+        }
+
+        private static string? ExtractBalancedByDelimiters(string text, char open, char close)
+        {
+            int depth = 0;
+            int start = -1;
+            for (int i = 0; i < text.Length; i++)
+            {
+                var ch = text[i];
+                if (ch == open)
+                {
+                    if (depth == 0) start = i;
+                    depth++;
+                }
+                else if (ch == close)
+                {
+                    if (depth > 0)
+                    {
+                        depth--;
+                        if (depth == 0 && start >= 0)
+                        {
+                            var candidate = text.Substring(start, i - start + 1).Trim();
+                            // 粗略过滤，必须以 open 开头、以 close 结尾
+                            if (candidate.Length >= 2 && candidate[0] == open && candidate[^1] == close)
+                            {
+                                return candidate;
+                            }
+                        }
+                    }
+                }
+            }
+            return null;
         }
     }
 }

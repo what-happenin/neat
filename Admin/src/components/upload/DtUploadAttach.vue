@@ -112,6 +112,8 @@
 	 * size 上传大小 单位KB 默认5MB
 	 * exts 允许上传的类型 多个类型用逗号分开，例如 jpg,png,gif
 	 * action 上传地址
+	 * showPointDialog 是否显示积分设置弹框 默认true
+	 * defaultPoint 默认积分值 默认0
 	 */
 	const props = defineProps({
 		modelValue: {
@@ -137,6 +139,14 @@
 		exts: {
 			type: String,
 			default: 'rar,zip,7z,doc,docx,xls,xlsx,jpg,jpeg,png,gif,webp,bmp',
+		},
+		showPointDialog: {
+			type: Boolean,
+			default: true,
+		},
+		defaultPoint: {
+			type: Number,
+			default: 0,
 		}
 	})
 	//定义组件属性
@@ -186,8 +196,14 @@
 	}
 	//选取文件后
 	const handleChange = (file) => {
-		//打开设置Dialog
-		datas.showUploadDialog = true
+		//如果不显示积分弹框，则使用默认积分值并直接上传
+		if (!props.showPointDialog) {
+			datas.options.allPoint = props.defaultPoint
+			uploadRef.value.submit()
+		} else {
+			//打开设置Dialog
+			datas.showUploadDialog = true
+		}
 	}
 	//提交上传
 	const handleSubmit = () => {
