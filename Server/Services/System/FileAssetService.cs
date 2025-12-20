@@ -3,6 +3,8 @@ using DBFactory.Database;
 using IServices;
 using Microsoft.EntityFrameworkCore;
 using Model.Models.System;
+using System.Collections.Concurrent;
+using System.Threading;
 
 namespace Services
 {
@@ -12,14 +14,16 @@ namespace Services
     public class FileAssetService(IDbContextFactory contextFactory, ICacheService cacheService)
         : BaseService(contextFactory, cacheService), IFileAssetService
     {
+        private static readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
+
         /// <summary>
         /// 按ID集合获取当前用户的文件资产
         /// </summary>
-        public async Task<List<FileAsset>> GetByIdsAsync(IEnumerable<long> ids, int ownerUserId)
+        public async Task<List<FileAsset>> GetByIdsAsync(IEnumerable<long> ids, int CreateId)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var set = _context.Set<FileAsset>();
-            var list = await set.Where(x => ids.Contains(x.Id) && x.OwnerUserId == ownerUserId).ToListAsync();
+            var list = await set.Where(x => ids.Contains(x.Id) && x.CreateId == CreateId).ToListAsync();
             return list;
         }
 
@@ -42,6 +46,47 @@ namespace Services
             await set.AddAsync(fileAsset);
             await _context.SaveChangesAsync();
             return fileAsset.Id;
+        }
+
+        /// <summary>
+        /// 幂等创建文件资产：按 (CreateId + Sha256) 优先匹配，其次按 (CreateId + Path) 匹配。
+        /// 使用每键信号量做并发防抖，避免并发重复创建。
+        /// </summary>
+        public async Task<FileAsset> AddOrGetAsync(FileAsset input)
+        {
+            var keyBase = $"{input.CreateId}:{(string.IsNullOrWhiteSpace(input.Sha256) ? input.Path : input.Sha256)}".ToLowerInvariant();
+            var gate = _locks.GetOrAdd(keyBase, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync();
+            try
+            {
+                // 先查：hash 优先
+                _context = _contextFactory.CreateContext(WriteRoRead.Read);
+                var setRead = _context.Set<FileAsset>();
+                FileAsset? exists = null;
+                if (!string.IsNullOrWhiteSpace(input.Sha256))
+                {
+                    exists = await setRead.FirstOrDefaultAsync(x => x.CreateId == input.CreateId && x.Sha256 == input.Sha256);
+                }
+                if (exists == null && !string.IsNullOrWhiteSpace(input.Path))
+                {
+                    exists = await setRead.FirstOrDefaultAsync(x => x.CreateId == input.CreateId && x.Path == input.Path);
+                }
+                if (exists != null)
+                {
+                    return exists;
+                }
+
+                // 写：真正创建
+                _context = _contextFactory.CreateContext(WriteRoRead.Write);
+                var setWrite = _context.Set<FileAsset>();
+                await setWrite.AddAsync(input);
+                await _context.SaveChangesAsync();
+                return input;
+            }
+            finally
+            {
+                gate.Release();
+            }
         }
     }
 }

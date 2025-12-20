@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Model.Models.System;
 using Model.Models.System.Enums;
 using Newtonsoft.Json;
+using Model.ViewModels.System;
 
 namespace API.Controllers.System
 {
@@ -25,16 +26,14 @@ namespace API.Controllers.System
         }
 
         /// <summary>
-        /// 分页查询任务列表
+        /// 分页查询任务列表（对象化查询参数）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetJobs([FromQuery] string? category, [FromQuery] string? keyword,
-            [FromQuery] JobStatus? status, [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
-            [FromQuery] string? orderBy = null)
+        public async Task<IActionResult> GetJobs([FromQuery] JobParameter searchParam, [FromQuery] Model.ViewModels.PageParamater pageParam)
         {
-            var (items, total) = await _jobService.QueryJobsAsync(category, keyword, status, pageIndex, pageSize, orderBy);
-            WritePaginationHeader(total, pageIndex, pageSize);
-            return Ok(items);
+            var page = await _jobService.QueryJobsAsync(pageParam, searchParam);
+            WritePaginationHeader(page.TotalCount, pageParam.PageIndex, pageParam.PageSize, page.TotalPages);
+            return Ok(page.Items);
         }
 
         /// <summary>
@@ -52,12 +51,12 @@ namespace API.Controllers.System
         /// 任务明细分页
         /// </summary>
         [HttpGet("{id:long}/items")]
-        public async Task<IActionResult> GetJobItems([FromRoute] long id, [FromQuery] JobItemStatus? status,
-            [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10, [FromQuery] string? orderBy = null)
+        public async Task<IActionResult> GetJobItems([FromRoute] long id, [FromQuery] Model.ViewModels.System.JobItemParameter searchParam,
+            [FromQuery] Model.ViewModels.PageParamater pageParam)
         {
-            var (items, total) = await _jobService.QueryJobItemsAsync(id, status, pageIndex, pageSize, orderBy);
-            WritePaginationHeader(total, pageIndex, pageSize);
-            return Ok(items);
+            var page = await _jobService.QueryJobItemsAsync(id, pageParam, searchParam);
+            WritePaginationHeader(page.TotalCount, pageParam.PageIndex, pageParam.PageSize, page.TotalPages);
+            return Ok(page.Items);
         }
 
         public class UpdateJobItemPartialDto
@@ -76,9 +75,9 @@ namespace API.Controllers.System
             return NoContent();
         }
 
-        private void WritePaginationHeader(int total, int pageIndex, int pageSize)
+        private void WritePaginationHeader(int total, int pageIndex, int pageSize, int totalPages)
         {
-            var payload = new { totalCount = total, pageIndex, pageSize };
+            var payload = new { totalCount = total, pageIndex, pageSize, totalPages };
             Response.Headers["X-Pagination"] = JsonConvert.SerializeObject(payload);
         }
     }

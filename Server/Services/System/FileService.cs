@@ -157,10 +157,24 @@ namespace Services
                 fileDto.ThumbPath = new List<string>() { newThumbnailPath };
             }
 
-            //返回成功信息
+            //返回成功信息（扩展：内容类型、存储提供者、SHA256）
             fileDto.FileName = file.FileName;
             fileDto.FileSize = file.Length;
             fileDto.FileExt = fileExt;
+            fileDto.ContentType = string.IsNullOrWhiteSpace(file.ContentType) ? null : file.ContentType;
+            fileDto.StorageProvider = "Local";
+            try
+            {
+                var savedPath = Path.Combine(fullUpLoadPath, newFileName);
+                if (System.IO.File.Exists(savedPath))
+                {
+                    using var fs = System.IO.File.OpenRead(savedPath);
+                    using var sha = System.Security.Cryptography.SHA256.Create();
+                    var hash = await sha.ComputeHashAsync(fs);
+                    fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+                }
+            }
+            catch { /* 忽略哈希计算异常，不阻断上传 */ }
             return fileDto;
         }
 

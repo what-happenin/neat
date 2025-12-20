@@ -180,87 +180,44 @@
     datas.createDialogVisible = true
   }
   
-  // 创建QO任务
+  // 创建QO任务（已改为直接使用上传返回的 assetId 列表）
   const createQoJob = async () => {
     if (datas.uploadedFiles.length === 0) {
       ElMessage.warning('请至少上传一个文件')
       return
     }
-    
     if (datas.uploadedFiles.length > 3) {
       ElMessage.warning('最多只能上传 3 个文件')
       return
     }
-    
+
+    // 从上传返回结果中直接提取 assetId
+    const fileAssetIds = (datas.uploadedFiles || [])
+      .map(f => f.assetId)
+      .filter(id => !!id)
+
+    if (fileAssetIds.length === 0) {
+      ElMessage.error('未获取到上传文件的资产ID，请重新上传后重试')
+      return
+    }
+
     try {
       datas.creating = true
-      
-      // 步骤1: 将上传的文件注册为 FileAsset
-      // 注意：这里需要后端提供一个接口来创建 FileAsset 记录
-      // 接口示例: POST /system/file-assets
-      // 请求体: { filePath, fileName, fileSize, contentType, sha256 }
-      // 返回: { id, ... }
-      const fileAssetIds = []
-      
-      for (const file of datas.uploadedFiles) {
-        try {
-          const newId = await new Promise((resolve, reject) => {
-            proxy.$api.request({
-              method: 'post',
-              url: '/system/file-assets',
-              data: {
-                path: file.filePath,
-                fileName: file.fileName,
-                size: file.fileSize,
-                contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                storageProvider: 'Local'
-              },
-              success(res) {
-                console.log('文件资产创建结果:', res)
-                resolve(res && res.data && res.data.id)
-              },
-              error(err) { reject(err) }
-            })
-          })
-          if (newId) {
-            fileAssetIds.push(newId)
-          } else {
-            ElMessage.error(`文件 ${file.fileName} 注册失败`)
-            return
-          }
-        } catch (err) {
-          console.error('创建文件资产失败:', err)
-          ElMessage.error(`文件 ${file.fileName} 注册失败`)
-          return
-        }
-      }
-      
-      if (fileAssetIds.length === 0) {
-        ElMessage.error('文件资产注册失败，请重试')
-        return
-      }
-      
-      // 步骤2: 调用创建任务接口
+      // 直接创建任务
       const jobRes = await new Promise((resolve, reject) => {
         proxy.$api.request({
           method: 'post',
           url: '/testing/qo/jobs',
-          data: {
-            fileAssetIds: fileAssetIds
-          },
-          success (res) {
-            console.log('调用创建任务接口结果:', res)
-            resolve(res)
-          },
+          data: { fileAssetIds },
+          success(res) { resolve(res) },
           error(err) { reject(err) }
         })
       })
-      
+
       if (jobRes && jobRes.data) {
         ElMessage.success(`任务创建成功！任务ID: ${jobRes.data.jobId}`)
         datas.createDialogVisible = false
         datas.uploadedFiles = []
-        // 刷新列表
         initData()
       }
     } catch (error) {

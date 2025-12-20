@@ -7,6 +7,8 @@ using Common.Helpers;
 using Common.Emums;
 using Model.Models.System.Enums;
 using System.Linq.Expressions;
+using Common.Extensions;
+using Model.ViewModels;
 
 namespace Services
 {
@@ -17,52 +19,47 @@ namespace Services
         : BaseService(contextFactory, cacheService), IJobService
     {
 
-         public async Task<(IList<Job> Items, int Total)> QueryJobsAsync(string? category, string? keyword, JobStatus? status,
-            int pageIndex, int pageSize, string? orderBy)
+         public async Task<PaginationList<Job>> QueryJobsAsync(PageParamater pageParam, JobParameter searchParam)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<Job>().AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(category))
-                q = q.Where(x => x.JobCategory == category);
+            if (!string.IsNullOrWhiteSpace(searchParam.Category))
+                q = q.Where(x => x.JobCategory == searchParam.Category);
 
-            if (!string.IsNullOrWhiteSpace(keyword))
+            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = keyword.Trim();
-                q = q.Where(x =>
-                    (x.JobCategory != null && x.JobCategory.Contains(kw)) ||
-                    (x.MetaJson != null && x.MetaJson.Contains(kw)));
+                var kw = searchParam.Keyword.Trim();
+                q = q.Where(x => (x.JobCategory != null && x.JobCategory.Contains(kw)) ||
+                                 (x.MetaJson != null && x.MetaJson.Contains(kw)));
             }
 
-            if (status.HasValue)
-                q = q.Where(x => x.Status == status.Value);
+            if (searchParam.Status > 0)
+                q = q.Where(x => x.Status == (JobStatus)searchParam.Status);
 
-            // 排序
-            q = ApplyOrderBy(q, orderBy, fallback: "-CreatedTime");
+            // 排序（使用批量排序扩展）
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy! : "-CreatedTime";
+            q = LinqExtensions.OrderByBatch(q, orderBy);
 
-            var total = await q.CountAsync();
-            var items = await q.Skip((pageIndex - 1) * pageSize)
-                               .Take(pageSize)
-                               .ToListAsync();
-            return (items, total);
+            // 分页
+            var page = await PaginationList<Job>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, q);
+            return page;
         }
 
-        public async Task<(IList<JobItem> Items, int Total)> QueryJobItemsAsync(long jobId, JobItemStatus? status, int pageIndex, int pageSize, string? orderBy)
+        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Model.ViewModels.PageParamater pageParam, JobItemParameter searchParam)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<JobItem>().Where(x => x.JobId == jobId);
 
-            if (status.HasValue)
-                q = q.Where(x => x.Status == status.Value);
+            if (searchParam.Status > 0)
+                q = q.Where(x => x.Status == (JobItemStatus)searchParam.Status);
 
-            // 排序
-            q = ApplyOrderBy(q, orderBy, fallback: "Id");
+            // 排序（默认按 Id 升序）
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy! : "Id";
+            q = LinqExtensions.OrderByBatch(q, orderBy);
 
-            var total = await q.CountAsync();
-            var items = await q.Skip((pageIndex - 1) * pageSize)
-                               .Take(pageSize)
-                               .ToListAsync();
-            return (items, total);
+            var page = await PaginationList<JobItem>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, q);
+            return page;
         }
 
         public async Task UpdateJobItemPartialAsync(long itemId, string? resultJson, string? issuesJson)
@@ -76,35 +73,7 @@ namespace Services
             await SaveAsync();
         }
 
-        private static IQueryable<T> ApplyOrderBy<T>(IQueryable<T> q, string? orderBy, string fallback)
-        {
-            var exprs = (orderBy ?? fallback).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            IOrderedQueryable<T>? ordered = null;
 
-            foreach (var x in exprs)
-            {
-                var desc = x.StartsWith("-");
-                var name = desc ? x.Substring(1) : x;
-
-                // 支持的字段映射（Job/JobItem 常用）
-                var param = Expression.Parameter(typeof(T), "e");
-                var prop = Expression.PropertyOrField(param, name);
-                var lambda = Expression.Lambda(prop, param);
-
-                string method;
-                if (ordered == null)
-                    method = desc ? "OrderByDescending" : "OrderBy";
-                else
-                    method = desc ? "ThenByDescending" : "ThenBy";
-
-                var call = Expression.Call(typeof(Queryable), method,
-                    new Type[] { typeof(T), prop.Type },
-                    ordered == null ? q.Expression : ordered.Expression, Expression.Quote(lambda));
-
-                ordered = (IOrderedQueryable<T>)q.Provider.CreateQuery<T>(call);
-            }
-            return ordered ?? q;
-        }
         /// <summary>
         /// 创建任务（最小化：仅创建记录，不做调度）
         /// </summary>

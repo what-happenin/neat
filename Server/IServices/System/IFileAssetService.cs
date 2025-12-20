@@ -21,6 +21,12 @@ namespace IServices
         /// 创建文件资产记录
         /// </summary>
         Task<long> AddAsync(FileAsset fileAsset);
+
+        /// <summary>
+        /// 幂等创建或返回已存在的文件资产（优先按 Sha256 匹配，其次按路径），带并发防抖。
+        /// </summary>
+        Task<FileAsset> AddOrGetAsync(FileAsset fileAsset);
+
     }
 }
 

@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Model.Models.System.Enums;
 using Services.Testing.Qo;
+using Model.ViewModels.Testing;
 
 namespace Services.BackgroundJobs.Jobs.Testing
 {
@@ -200,7 +201,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
         }
 
         /// <summary>
-        /// AI 识别题目（调用百炼）
+        /// AI 识别题目（调用百炼），返回“规范化后的对象 JSON”
         /// </summary>
         private async Task<string> RecognizeQuestionAsync(string segment)
         {
@@ -208,46 +209,43 @@ namespace Services.BackgroundJobs.Jobs.Testing
             {
                 var request = new BailianRequestDto
                 {
-                    Model = "qwen-max", // 使用高性能模型
+                    Model = "qwen-max",
                     Messages = new List<BailianMessageDto>
                     {
-                        new BailianMessageDto
-                        {
-                            Role = "system",
-                            Content = BuildSystemPrompt()
-                        },
-                        new BailianMessageDto
-                        {
-                            Role = "user",
-                            Content = $"请识别以下题目：\n\n{segment}"
-                        }
+                        new BailianMessageDto { Role = "system", Content = BuildSystemPrompt() },
+                        new BailianMessageDto { Role = "user",   Content = $"请识别以下题目：\n\n{segment}" }
                     }
                 };
 
                 var response = await _bailianClient.ChatAsync(request);
 
-                // 提取识别结果
                 var content = response.Choices?.FirstOrDefault()?.Message?.Content;
                 if (string.IsNullOrWhiteSpace(content))
-                {
                     throw new Exception("AI 返回内容为空");
-                }
 
-                // 尝试解析 JSON（AI 应返回 JSON 格式）
-                var result = ExtractJsonFromResponse(content);
-                return result;
+                // 1) 提取 JSON（容错）→ 2) 标准化对象 → 3) 序列化为规范 JSON
+                var extracted = ExtractJsonFromResponse(content);
+                var normalized = RecognizedQuestionNormalizer.Normalize(extracted, rawText: segment);
+                var resultJson = RecognizedQuestionNormalizer.ToNormalizedJson(normalized);
+                return resultJson;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "AI 识别失败，段落：{Segment}", segment.Substring(0, Math.Min(100, segment.Length)));
-                // 返回失败标记的 JSON
-                return JsonConvert.SerializeObject(new
+                // 返回与前端同构的“失败占位”结构
+                var fallback = new QoRecognizedQuestionDto
                 {
                     type = "",
                     stem = segment,
+                    options = null,
                     answer = "",
-                    error = ex.Message
-                });
+                    analysis = null,
+                    difficulty = null,
+                    knowledgePoints = null,
+                    score = null,
+                    meta = new QoRecognizedMeta { schemaVersion = "qo.v1", rawText = segment }
+                };
+                return JsonConvert.SerializeObject(fallback);
             }
         }
 

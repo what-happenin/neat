@@ -1,6 +1,8 @@
 using Model.Models.System;
 using Model.Models.System.Enums;
 using Model.ViewModels.System;
+using Common.Helpers;
+using Model.ViewModels;
 
 namespace IServices
 {
@@ -32,13 +34,12 @@ namespace IServices
         /// <summary>
         /// 分页查询任务列表（系统管理）
         /// </summary>
-        Task<(IList<Job> Items, int Total)> QueryJobsAsync(string? category, string? keyword, JobStatus? status,
-            int pageIndex, int pageSize, string? orderBy);
+        Task<PaginationList<Job>> QueryJobsAsync(PageParamater pageParam, JobParameter searchParam);
 
         /// <summary>
         /// 分页查询任务明细列表
         /// </summary>
-        Task<(IList<JobItem> Items, int Total)> QueryJobItemsAsync(long jobId, JobItemStatus? status, int pageIndex, int pageSize, string? orderBy);
+        Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, PageParamater pageParam, JobItemParameter searchParam);
 
         /// <summary>
         /// 更新任务状态

@@ -40,6 +40,8 @@ namespace Common.Infrastructure.AI.Bailian
     /// 流式与非流式：
     /// - 流式：添加 x-dashscope-sse=enable 请求头，逐行读取 SSE 数据流
     /// - 非流式：不添加 SSE 头，一次性返回完整 JSON 响应
+    /// 
+    /// 端点路径 + 载荷结构 + 是否流式 + 鉴权/头部
     /// </summary>
     public class BailianClient : IBailianClient
     {
@@ -108,6 +110,55 @@ namespace Common.Infrastructure.AI.Bailian
         }
 
         #endregion
+
+        private static string Truncate(string? text, int max = 2000)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            return text.Length <= max ? text : text.Substring(0, max);
+        }
+
+        private HttpRequestMessage BuildRequestMessage(string url, string jsonBody, bool stream, Dictionary<string, string>? extraHeaders)
+        {
+            var content = new StringContent(jsonBody ?? "{}", Encoding.UTF8, "application/json");
+            var requestMessage = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = content
+            };
+
+            // Authorization
+            var auth = GetAuthHeaderValue();
+            if (!string.IsNullOrWhiteSpace(auth))
+            {
+                requestMessage.Headers.Authorization = AuthenticationHeaderValue.Parse(auth);
+            }
+
+            // Accept & SSE
+            requestMessage.Headers.Accept.Clear();
+            if (stream)
+            {
+                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+                requestMessage.Headers.TryAddWithoutValidation("x-dashscope-sse", "enable");
+            }
+            else
+            {
+                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            }
+
+            // Extra headers (override)
+            if (extraHeaders != null)
+            {
+                foreach (var kv in extraHeaders)
+                {
+                    if (!string.IsNullOrEmpty(kv.Key) && kv.Value != null)
+                    {
+                        requestMessage.Headers.Remove(kv.Key);
+                        requestMessage.Headers.TryAddWithoutValidation(kv.Key, kv.Value);
+                    }
+                }
+            }
+
+            return requestMessage;
+        }
 
         #region IBailianClient 实现
 
@@ -236,36 +287,10 @@ namespace Common.Infrastructure.AI.Bailian
             {
                 // 序列化请求体
                 var json = JsonConvert.SerializeObject(payload ?? new { });
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var requestId = Guid.NewGuid().ToString("N");
+                var requestMessage = BuildRequestMessage(url, json, stream: false, extraHeaders);
 
-                // 创建请求消息
-                var requestMessage = new HttpRequestMessage(HttpMethod.Post, url)
-                {
-                    Content = content
-                };
-
-                // 添加认证头（Bearer sk-xxx）
-                var auth = GetAuthHeaderValue();
-                if (!string.IsNullOrWhiteSpace(auth))
-                {
-                    requestMessage.Headers.Authorization = AuthenticationHeaderValue.Parse(auth);
-                }
-                // 接受返回 JSON
-                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-                // 添加额外请求头
-                if (extraHeaders != null)
-                {
-                    foreach (var kv in extraHeaders)
-                    {
-                        if (!string.IsNullOrEmpty(kv.Key) && kv.Value != null)
-                        {
-                            requestMessage.Headers.TryAddWithoutValidation(kv.Key, kv.Value);
-                        }
-                    }
-                }
-
-                _logger.LogDebug("发送非流式请求：{Url}，请求体长度：{Length}", url, json.Length);
+                _logger.LogDebug("[Bailian][{ReqId}] 发送非流式请求：{Url}，请求体长度：{Length}", requestId, url, json.Length);
 
                 // 发送请求
                 var response = await _httpClient.SendAsync(requestMessage, ct);
@@ -276,11 +301,12 @@ namespace Common.Infrastructure.AI.Bailian
                 // 检查状态码
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError("百炼请求失败，状态码：{StatusCode}，响应：{Response}",
-                        response.StatusCode, responseJson);
-                    throw new HttpRequestException($"百炼请求失败：{response.StatusCode}，{responseJson}");
+                    _logger.LogError("[Bailian][{ReqId}] 请求失败，状态码：{StatusCode}，响应片段：{Response}",
+                        requestId, response.StatusCode, Truncate(responseJson));
+                    throw new HttpRequestException($"百炼请求失败：{response.StatusCode}，{Truncate(responseJson)}");
                 }
 
+                _logger.LogDebug("[Bailian][{ReqId}] 非流式响应片段：{Response}", requestId, Truncate(responseJson));
                 return responseJson;
             }
             catch (Exception ex)
@@ -331,40 +357,10 @@ namespace Common.Infrastructure.AI.Bailian
             {
                 // 序列化请求体
                 var json = JsonConvert.SerializeObject(payload ?? new { });
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var requestId = Guid.NewGuid().ToString("N");
+                var requestMessage = BuildRequestMessage(url, json, stream: true, extraHeaders);
 
-                // 创建请求消息
-                var requestMessage = new HttpRequestMessage(HttpMethod.Post, url)
-                {
-                    Content = content
-                };
-
-                // Authorization 头（Bearer sk-xxx）
-                var auth = GetAuthHeaderValue();
-                if (!string.IsNullOrWhiteSpace(auth))
-                {
-                    requestMessage.Headers.Authorization = AuthenticationHeaderValue.Parse(auth);
-                }
-                // SSE 推荐 Accept: text/event-stream
-                requestMessage.Headers.Accept.Clear();
-                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
-                // DashScope 也支持 x-dashscope-sse: enable
-                requestMessage.Headers.TryAddWithoutValidation("x-dashscope-sse", "enable");
-
-                // 添加额外请求头（可覆盖）
-                if (extraHeaders != null)
-                {
-                    foreach (var kv in extraHeaders)
-                    {
-                        if (!string.IsNullOrEmpty(kv.Key) && kv.Value != null)
-                        {
-                            requestMessage.Headers.Remove(kv.Key); // 先移除再添加，确保覆盖
-                            requestMessage.Headers.TryAddWithoutValidation(kv.Key, kv.Value);
-                        }
-                    }
-                }
-
-                _logger.LogDebug("发送流式请求：{Url}，请求体长度：{Length}", url, json.Length);
+                _logger.LogDebug("[Bailian][{ReqId}] 发送流式请求：{Url}，请求体长度：{Length}", requestId, url, json.Length);
 
                 // 发送请求（使用 ResponseHeadersRead 以支持流式读取）
                 response = await _httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -380,7 +376,7 @@ namespace Common.Infrastructure.AI.Bailian
                 {
                     if (ct.IsCancellationRequested)
                     {
-                        _logger.LogWarning("流式请求被取消：{Url}", url);
+                        _logger.LogWarning("[Bailian][{ReqId}] 流式请求被取消：{Url}", requestId, url);
                         yield break;
                     }
 
@@ -389,37 +385,28 @@ namespace Common.Infrastructure.AI.Bailian
                         continue; // 跳过空行
                     }
 
-                    // 处理 SSE 数据行
-                    // 格式可能是：
-                    // 1. data: {...}
-                    // 2. {...}（某些网关可能不带 data: 前缀）
-                    var dataLine = line;
-                    if (line.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
-                    {
-                        dataLine = line.Substring(5).TrimStart();
-                    }
+                    // 处理 SSE 数据行（可能带 data: 前缀）
+                    var dataLine = line.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                        ? line.Substring(5).TrimStart()
+                        : line;
 
-                    // 检查是否为结束标记
+                    // 结束标记
                     if (dataLine.Trim() == "[DONE]")
                     {
-                        _logger.LogDebug("流式请求结束：{Url}", url);
+                        _logger.LogDebug("[Bailian][{ReqId}] 流式请求结束：{Url}", requestId, url);
                         yield break;
                     }
 
-                    //// 返回数据行
-                    //if (!string.IsNullOrWhiteSpace(dataLine))
-                    //{
-                    //    yield return dataLine;
-                    //}
+                    // 返回数据行（保持上游原样，调用方可自行解析 delta/content）
+                    if (!string.IsNullOrWhiteSpace(dataLine))
+                    {
+                        // C# 迭代器/IAsyncEnumerable 方法中，不能在包含 catch 子句的 try 块体内使用 yield return。规范要求：yield 只能出现在 try-finally（无 catch）或方法体外层，出现 try-catch 会触发编译错误“无法在包含 catch 子句的 Try 块体中生成值”。
+
+                        yield return dataLine;
+                    }
                 }
 
-                _logger.LogDebug("流式请求完成：{Url}", url);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "流式请求异常：{Url}", url);
-                // 注意：catch 块中不能使用 yield return，需要在外部处理错误
-                throw;
+                _logger.LogDebug("[Bailian][{ReqId}] 流式请求完成：{Url}", requestId, url);
             }
             finally
             {

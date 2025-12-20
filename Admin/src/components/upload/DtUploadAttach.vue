@@ -257,13 +257,19 @@
 	const handleProcess = (event, item) => {
 		item.progressPercent = Math.abs((event.loaded / event.total * 100).toFixed(0))
 	}
-	//上传成功
+	//上传成功（后端已返回 FileAsset 资产信息，直接写入 assetId 等字段）
 	const handleSuccess = (data, item) => {
-		item.url = proxy.$api.loadFile(data[0].filePath)
-		item.fileName = data[0].fileName
-		item.filePath = data[0].filePath
-		item.fileSize = data[0].fileSize
-		item.fileExt = data[0].fileExt
+		const d = Array.isArray(data) ? data[0] : data
+		item.url = proxy.$api.loadFile(d.filePath)
+		item.fileName = d.fileName
+		item.filePath = d.filePath
+		item.fileSize = d.fileSize
+		item.fileExt = d.fileExt
+		// 新增：资产与元信息（供后续直接使用）
+		item.assetId = d.assetId
+		item.sha256 = d.sha256
+		item.contentType = d.contentType
+		item.storageProvider = d.storageProvider
 		//通知更新
 		emit('update:modelValue', datas.listData)
 	}

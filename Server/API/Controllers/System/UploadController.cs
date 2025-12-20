@@ -3,6 +3,7 @@ using IServices;
 using Model.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Model.Models.System;
 using System.Net;
 
 namespace API.Controllers
@@ -12,10 +13,12 @@ namespace API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService) : ControllerBase
+    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService, IFileAssetService fileAssetService, IUserService userService) : ControllerBase
     {
         private readonly IWebHostEnvironment _hostEnvironment = hostEnvironment;
         private readonly IFileService _fileService = fileService;
+        private readonly IFileAssetService _fileAssetService = fileAssetService;
+        private readonly IUserService _userService = userService;
 
         /// <summary>
         /// 文件上传
@@ -29,6 +32,9 @@ namespace API.Controllers
             {
                 throw new ResponseException("请选择要上传文件");
             }
+            var userId = _userService.GetUserId();
+            if (userId <= 0) { throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Emums.ErrorCode.TokenExpired); }
+
             List<FileDto> listFileDto = [];
             //创建MIME类型映射的提供程序
             var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
@@ -46,9 +52,25 @@ namespace API.Controllers
                     fileExt = dic.Key;
                 }
 
-                listFileDto.Add(await _fileService.SaveAsync(file, fileExt, param.Thumb > 0, param.Water > 0, param.TWidth, param.THeight));
+                // 1) 保存文件并获取文件信息（含 contentType/sha256/storageProvider 等）
+                var dto = await _fileService.SaveAsync(file, fileExt, param.Thumb > 0, param.Water > 0, param.TWidth, param.THeight);
+
+                // 2) 登记或复用文件资产（幂等 + 并发防抖）
+                var asset = await _fileAssetService.AddOrGetAsync(new FileAsset
+                {
+                    OwnerUserId = userId,
+                    StorageProvider = dto.StorageProvider ?? "Local",
+                    Path = dto.FilePath ?? string.Empty,
+                    Sha256 = dto.Sha256,
+                    Size = dto.FileSize,
+                    ContentType = dto.ContentType,
+                    MetaJson = null
+                });
+                dto.AssetId = asset.Id;
+
+                listFileDto.Add(dto);
             }
-            //返回文件上传地址
+            //返回文件上传地址（含资产信息）
             return Ok(listFileDto);
         }
 

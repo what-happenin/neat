@@ -38,5 +38,26 @@ namespace Model.ViewModels.System
         /// </summary>
         public int Progress { get; set; }
     }
+
+    /// <summary>
+    /// 任务查询参数（对象化）
+    /// 继承 BaseParameter 提供 Keyword/OrderBy 等通用字段
+    /// </summary>
+    public class JobParameter : BaseParameter
+    {
+        /// <summary>
+        /// 任务类别（如：QO）
+        /// </summary>
+        public string? Category { get; set; }
+        
+    }
+
+    /// <summary>
+    /// 任务明细查询参数（对象化）
+    /// </summary>
+    public class JobItemParameter : BaseParameter
+    {
+        
+    }
 }
 

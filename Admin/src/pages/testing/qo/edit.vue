@@ -37,7 +37,7 @@
           <el-table-column label="选项" min-width="100" :show-overflow-tooltip="true">
             <template #default="scope">{{ questionOptionsText(scope.row) || '-' }}</template>
           </el-table-column>
-          <el-table-column label="答案" width="100">
+          <el-table-column label="答案" width="100" :show-overflow-tooltip="true">
             <template #default="scope">{{ questionAnswer(scope.row) || '-' }}</template>
           </el-table-column>
           <el-table-column label="难度" width="90">
@@ -116,9 +116,11 @@
     startedAt: '', finishedAt: '', createdTime: ''
   })
   
-  const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+  const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
   const items = ref([])
   const loadingItems = ref(false)
+  
+  const { fetchPagedList } = useListHelpers(proxy.$api)
   
   const currentId = computed(() => props.id || job.id || 0)
   
@@ -135,20 +137,19 @@
   
   const initItems = async () => {
     if (!currentId.value) return
-    loadingItems.value = true
-    await proxy.$api.request({
-      url: `/system/jobs/${currentId.value}/items`,
-      params: { pageIndex: p.pageIndex, pageSize: p.pageSize },
-      success(res, headers) {
-        items.value = res.data || []
-        const metaHeader = (headers && (headers['x-pagination'] || headers['X-Pagination']))
+    const baseUrl = `/system/jobs/${currentId.value}/items`
+    await fetchPagedList({
+      url: baseUrl,
+      query: {},
+      makeBaseParams: () => attachParams([]),
+      onBefore: () => { loadingItems.value = true },
+      onSuccess: ({ items: list, headers }) => {
+        items.value = list || []
+        const metaHeader = headers && (headers['x-pagination'] || headers['X-Pagination'])
         setFromHeaders(metaHeader)
-        if (!p.totalCount || isNaN(Number(p.totalCount))) {
-          const totalHeader = headers && (headers['x-total-count'] || headers['X-Total-Count'])
-          p.totalCount = totalHeader ? Number(totalHeader) : (Array.isArray(items.value) ? items.value.length : 0)
-        }
       },
-      complete() { loadingItems.value = false }
+      onError: () => { items.value = [] },
+      onFinally: () => { loadingItems.value = false }
     })
   }
   

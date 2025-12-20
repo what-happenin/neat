@@ -11,7 +11,7 @@
         <el-input type="textarea" v-model="state.stem" :rows="3" placeholder="请输入题目内容" />
       </el-form-item>
 
-      <el-form-item label="选项" required>
+      <el-form-item v-if="state.type==='单选' || state.type==='多选'" label="选项" required>
         <div class="options-list">
           <div v-for="(opt, idx) in state.options" :key="idx" class="option-item">
             <span class="opt-label">{{ letter(idx) }}.</span>
@@ -34,6 +34,17 @@
         <el-checkbox-group v-model="answerMulti">
           <el-checkbox v-for="(opt, idx) in state.options" :key="idx" :label="letter(idx)">{{ letter(idx) }}</el-checkbox>
         </el-checkbox-group>
+      </el-form-item>
+
+      <el-form-item v-else-if="state.type==='判断'" label="答案" prop="answerJudge">
+        <el-radio-group v-model="answerJudge">
+          <el-radio label="对">对</el-radio>
+          <el-radio label="错">错</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <el-form-item v-else label="答案" prop="answerText">
+        <el-input type="textarea" v-model="answerText" :rows="2" placeholder="请输入答案" />
       </el-form-item>
 
       <el-form-item label="难度" prop="difficulty">

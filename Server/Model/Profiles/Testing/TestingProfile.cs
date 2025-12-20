@@ -1,6 +1,9 @@
 using AutoMapper;
 using Model.Models.Testing;
 using Model.ViewModels.Testing;
+using Model.Models.Testing.Enums;
+using Newtonsoft.Json;
+using System;
 
 namespace Model.Profiles.Testing
 {
@@ -54,6 +57,46 @@ namespace Model.Profiles.Testing
             CreateMap<AnswerSheetItem, AnswerSheetItemDto>();
             CreateMap<AnswerSheetItemReqDto, AnswerSheetItem>();
             CreateMap<AnswerSheetItem, AnswerSheetItemReqDto>();
+
+            // QoRecognizedQuestionDto -> QuestionReqDto（用于入库映射）
+            CreateMap<QoRecognizedQuestionDto, QuestionReqDto>()
+                .ForMember(d => d.Type, opt => opt.MapFrom(s => MapQuestionType(s.type)))
+                .ForMember(d => d.Title, opt => opt.MapFrom(s => (string?)null))
+                .ForMember(d => d.Content, opt => opt.MapFrom(s => s.stem ?? string.Empty))
+                .ForMember(d => d.Options, opt => opt.MapFrom(s => s.options != null ? JsonConvert.SerializeObject(s.options) : null))
+                .ForMember(d => d.Answer, opt => opt.MapFrom(s => s.answer ?? string.Empty))
+                .ForMember(d => d.Explanation, opt => opt.MapFrom(s => s.analysis))
+                .ForMember(d => d.Difficulty, opt => opt.MapFrom(s => MapDifficulty(s.difficulty)))
+                .ForMember(d => d.Score, opt => opt.MapFrom(s => s.score))
+                .ForMember(d => d.Tags, opt => opt.MapFrom(s => s.knowledgePoints))
+                // 其余由上层填写（题库、分类、可见性等）
+                ;
+        }
+
+        private static QuestionType MapQuestionType(string? type)
+        {
+            var t = (type ?? string.Empty).Trim();
+            return t switch
+            {
+                "单选" => QuestionType.SingleChoice,
+                "多选" => QuestionType.MultipleChoice,
+                "判断" => QuestionType.TrueFalse,
+                "填空" => QuestionType.FillInBlank,
+                "简答" => QuestionType.Essay,
+                _ => QuestionType.SingleChoice
+            };
+        }
+
+        private static QuestionDifficulty? MapDifficulty(string? difficulty)
+        {
+            var d = (difficulty ?? string.Empty).Trim();
+            return d switch
+            {
+                "简单" => QuestionDifficulty.Easy,
+                "中等" => QuestionDifficulty.Medium,
+                "困难" => QuestionDifficulty.Hard,
+                _ => null
+            };
         }
     }
 }

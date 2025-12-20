@@ -3,7 +3,7 @@ using System;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// 文件上传返回的实体
+    /// 文件上传返回的实体（扩展：带资产信息）
     /// </summary>
     public class FileDto
     {
@@ -27,5 +27,23 @@ namespace Model.ViewModels
         /// 文件扩展名
         /// </summary>
         public string? FileExt { get; set; }
+
+        // ===== 资产扩展字段 =====
+        /// <summary>
+        /// 文件内容哈希（SHA-256，十六进制小写）
+        /// </summary>
+        public string? Sha256 { get; set; }
+        /// <summary>
+        /// 内容类型（MIME）
+        /// </summary>
+        public string? ContentType { get; set; }
+        /// <summary>
+        /// 存储提供者（如 Local / Oss）
+        /// </summary>
+        public string? StorageProvider { get; set; }
+        /// <summary>
+        /// 资产ID（上传即登记 FileAsset 后返回）
+        /// </summary>
+        public long? AssetId { get; set; }
     }
 }
