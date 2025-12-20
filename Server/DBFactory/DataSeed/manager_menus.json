@@ -1119,8 +1119,8 @@
     "ParentId": 309,
     "ChannelId": 0,
     "Name": "testing_import_tool",
-    "Title": "批量导题",
-    "LinkUrl": "/testing/tools/import",
+    "Title": "整理题目",
+    "LinkUrl": "/testing/qo/list",
     "SortId": 99,
     "Controller": "TestingImport",
     "Resource": "Show,View,Add,Edit,Delete"

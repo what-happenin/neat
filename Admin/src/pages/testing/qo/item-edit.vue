@@ -81,7 +81,7 @@
 <script setup>
 import { ref, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { questionTypeOptions, difficultyOptions } from '../data.js'
+import { questionTypeOptions, difficultyOptions } from './data.js'
 
 const emits = defineEmits(['update:modelValue'])
 const props = defineProps({

@@ -51,7 +51,7 @@ namespace API.Controllers.System
         /// 任务明细分页
         /// </summary>
         [HttpGet("{id:long}/items")]
-        public async Task<IActionResult> GetJobItems([FromRoute] long id, [FromQuery] Model.ViewModels.System.JobItemParameter searchParam,
+        public async Task<IActionResult> GetJobItems([FromRoute] long id, [FromQuery] JobItemParameter searchParam,
             [FromQuery] Model.ViewModels.PageParamater pageParam)
         {
             var page = await _jobService.QueryJobItemsAsync(id, pageParam, searchParam);

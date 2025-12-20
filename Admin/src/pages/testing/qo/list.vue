@@ -1,14 +1,13 @@
 <template>
     <div class="mainbody">
-      <dt-location :data="[{ title: '系统管理' }, { title: '任务管理' }]"></dt-location>
+      <dt-location :data="[{ title: '题库工具' }, { title: '题目整理' }]"></dt-location>
   
       <dt-toolbar-box style="margin-bottom: 0px;">
         <template #default>
           <div class="lc-toolbar">
             <div class="filters-row">
-              <el-input class="w-240" placeholder="关键字（类别/元数据）" v-model="datas.keyword" @clear="initData"
-                        @keyup.enter.native="initData" clearable />
-              <el-input class="w-160" placeholder="任务类别（如 QO）" v-model="datas.category" @keyup.enter.native="initData" clearable />
+              <!-- <el-input class="w-240" placeholder="关键字（类别/元数据）" v-model="datas.keyword" @clear="initData"
+                        @keyup.enter.native="initData" clearable /> -->
               <el-select class="w-160" v-model="datas.searchStatus" placeholder="任务状态" clearable @change="initData">
                 <el-option v-for="opt in jobStatusOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
               </el-select>
@@ -27,7 +26,11 @@
           <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list"
                     @sort-change="onSortChange">
             <el-table-column label="ID" prop="id" width="100" sortable="custom" />
-            <el-table-column label="类别" prop="jobCategory" />
+            <el-table-column label="类别" prop="jobCategory" >
+              <template #default="scope">
+                <el-tag >题目整理</el-tag>
+              </template>
+            </el-table-column>
             <el-table-column label="状态" prop="status" width="140">
               <template #default="scope">
                 <el-tag :type="getJobStatusTagType(scope.row.status)">{{ getJobStatusText(scope.row.status) }}</el-tag>
@@ -41,7 +44,7 @@
             <el-table-column label="完成时间" prop="finishedAt" width="170" sortable="custom" />
             <el-table-column fixed="right" label="操作" width="120">
               <template #default="scope">
-                <el-button size="small" icon="View" @click="openDetail(scope.row.id)">详情</el-button>
+                <el-button size="small" icon="View" @click="openDetail(scope.row.id)">任务明细</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -52,8 +55,6 @@
                @update:pageIndex="val => handleCurrentChange(val)" />
       </div>
   
-      <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
-
       <!-- 创建整理任务对话框 -->
       <el-dialog v-model="datas.createDialogVisible" title="创建整理任务" width="560px" append-to-body>
         <div class="create-job-tip">
@@ -81,7 +82,6 @@
   import { ref, reactive, getCurrentInstance, computed } from 'vue'
   import { ElMessage } from 'element-plus'
   import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
-  import EditPage from './edit.vue'
   import Pager from '@/components/table/Pager.vue'
   import DtUploadAttach from '@/components/upload/DtUploadAttach.vue'
   import { usePagination, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
@@ -97,11 +97,9 @@
   const datas = reactive({
     loading: false,
     listData: [],
-    dialogVisible: false,
-    editId: 0,
     // 筛选项
     keyword: '',
-    category: '',
+    category: 'qo', // 固定题目整理列表。这个列表任务就给题目整理使用。
     searchStatus: null,
     orderBy: '-CreatedTime',
     // 创建任务相关
@@ -158,21 +156,13 @@
   }
   
   const openDetail = (id) => {
-    datas.editId = id
-    datas.dialogVisible = true
-  }
-  
-  const handleSaved = () => {
-    initData()
+    proxy.$common.linkUrl(`/testing/tools/import/edit/${id}`)
   }
   
   const handleSizeChange = (val) => onSizeChange(val, initData)
   const handleCurrentChange = (val) => onCurrentChange(val, initData)
   
   initData()
-  
-  // 任务状态相关方法已从 data.js 导入
-  // getJobStatusText, getJobStatusTagType, jobStatusOptions
   
   // 打开创建任务对话框
   const openCreateDialog = () => {

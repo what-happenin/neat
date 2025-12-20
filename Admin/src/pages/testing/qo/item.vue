@@ -1,13 +1,14 @@
 <template>
-  <div class="dialog-box">
-    <el-dialog :title="dialogTitle" top="5vh" width="1580px" v-model="dialogVisible" append-to-body destroy-on-close
-      @closed="handleClosed">
-      <div class="detail-header">
+  <div class="mainbody">
+    <dt-location :data="[{ title: '题库工具' }, { title: '题目整理' }, { title: `任务 #${currentId}` }]" />
+
+    <div class="content-box">
+      <el-card class="mb-10">
         <el-descriptions title="任务信息" :column="5" border size="small">
           <el-descriptions-item label="ID">{{ job.id }}</el-descriptions-item>
           <el-descriptions-item label="类别">{{ job.jobCategory }}</el-descriptions-item>
           <el-descriptions-item label="状态">
-            <el-tag :type="getJobStatusTagType(job.status)">{{ getJobStatusText(job.status) }}</el-tag>
+            <el-tag :type="getJobItemStatusTagType(job.status)">{{ getJobItemStatusText(job.status) }}</el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="总数">{{ job.total }}</el-descriptions-item>
           <el-descriptions-item label="成功">{{ job.succeeded }}</el-descriptions-item>
@@ -17,68 +18,91 @@
           <el-descriptions-item label="完成时间">{{ job.finishedAt }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">{{ job.createdTime }}</el-descriptions-item>
         </el-descriptions>
-      </div>
+      </el-card>
 
-      <el-divider>任务明细</el-divider>
+      <dt-toolbar-box style="margin: 0 0px 8px 0px;">
+        <template #default>
+          <div class="lc-toolbar">
+            <div class="filters-row">
+              <el-select class="w-160" v-model="filters.status" placeholder="明细状态" clearable @change="onFiltersChanged">
+                <el-option v-for="opt in jobItemStatusOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+              </el-select>
+              <div class="ctrl">
+                <el-date-picker
+                  class="block"
+                  v-model="filters.finishedRange"
+                  type="datetimerange"
+                  range-separator="~"
+                  start-placeholder="开始时间"
+                  end-placeholder="结束时间"
+                  @change="onFiltersChanged"
+                />
+              </div>
+              <el-button type="primary" icon="Search" @click="initItems">搜索</el-button>
+            </div>
+            <div class="actions-row">
+              <el-button type="primary" icon="MagicStick" @click="openImportDialog" :disabled="!currentId">导入题库</el-button>
+              <!-- <el-button icon="Refresh" @click="initItems">刷新</el-button> -->
+              <el-button plain icon="ArrowLeft" @click="$common.back()">返回</el-button>
+            </div>
+          </div>
+        </template>
+      </dt-toolbar-box>
 
-      <!-- 一键入库工具条（最简版：手动输入题库ID与分类ID） -->
-      <div class="toolbar mb-10">
-        <el-button type="primary" @click="openImportDialog" :disabled="!currentId">一键入库</el-button>
-      </div>
+      <el-card>
+        <el-table v-loading="loadingItems" :data="items" row-key="id" stripe>
+          <el-table-column label="ID" prop="id" width="80" />
+          <el-table-column label="状态" prop="status" width="80">
+            <template #default="scope">
+              <el-tag :type="getJobItemStatusTagType(scope.row.status)">{{ getJobItemStatusText(scope.row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="题型" width="80">
+            <template #default="scope">{{ questionType(scope.row) || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="题干" min-width="260" :show-overflow-tooltip="true">
+            <template #default="scope">{{ questionStem(scope.row) || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="选项" min-width="100" :show-overflow-tooltip="true">
+            <template #default="scope">{{ questionOptionsText(scope.row) || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="答案" width="100" :show-overflow-tooltip="true">
+            <template #default="scope">{{ questionAnswer(scope.row) || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="难度" width="90">
+            <template #default="scope">{{ questionDifficulty(scope.row) || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="分值" width="80">
+            <template #default="scope">{{ questionScore(scope.row) ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="问题(Issues)" min-width="140" :show-overflow-tooltip="true">
+            <template #default="scope">
+              <span class="mono">{{ truncate(scope.row.issuesJson) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="完成时间" prop="finishedTime" width="170" />
+          <el-table-column fixed="right" label="操作" width="140">
+            <template #default="scope">
+              <el-button size="small" icon="Edit" @click="openEditItem(scope.row)"></el-button>
+              <el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row)"></el-button>
+            </template>
+          </el-table-column>
+        </el-table>
 
-      <el-table v-loading="loadingItems" :data="items" row-key="id" stripe>
-        <el-table-column label="ID" prop="id" width="80" />
-        <el-table-column label="状态" prop="status" width="80">
-          <template #default="scope">
-            <el-tag :type="getJobItemStatusTagType(scope.row.status)">{{ getJobItemStatusText(scope.row.status)
-              }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="题型" width="80">
-          <template #default="scope">{{ questionType(scope.row) || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="题干" min-width="260" :show-overflow-tooltip="true">
-          <template #default="scope">{{ questionStem(scope.row) || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="选项" min-width="100" :show-overflow-tooltip="true">
-          <template #default="scope">{{ questionOptionsText(scope.row) || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="答案" width="100" :show-overflow-tooltip="true">
-          <template #default="scope">{{ questionAnswer(scope.row) || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="难度" width="90">
-          <template #default="scope">{{ questionDifficulty(scope.row) || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="分值" width="80">
-          <template #default="scope">{{ questionScore(scope.row) ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="问题(Issues)" min-width="140" :show-overflow-tooltip="true">
-          <template #default="scope">
-            <span class="mono">{{ truncate(scope.row.issuesJson) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="完成时间" prop="finishedTime" width="170" />
-        <el-table-column fixed="right" label="操作" width="140">
-          <template #default="scope">
-            <el-button size="small" icon="Edit" @click="openEditItem(scope.row)"></el-button>
-            <el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row)"></el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="mt-10">
-        <Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
-          @update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
-      </div>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="closeDialog">关 闭</el-button>
+        <div class="mt-10">
+          <Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
+            @update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
         </div>
-      </template>
-    </el-dialog>
+      </el-card>
+    </div>
 
-    <!-- 明细修正对话框 -->
+    <!-- <div class="footer-box">
+      <div class="footer-btn">
+        <el-button plain @click="$common.back()">返回上一页</el-button>
+      </div>
+    </div> -->
+
+    <!-- 明细修正对话框：仅作为页面内弹窗，不再嵌套在详情弹窗里 -->
     <el-dialog title="编辑明细" top="5vh" width="1380px" v-model="editItemVisible" append-to-body destroy-on-close>
       <QuestionForm v-model="questionModel" :issues="issuesArray" :key="editForm.itemId" ref="qfRef" />
       <template #footer>
@@ -87,51 +111,59 @@
       </template>
     </el-dialog>
 
-    <!-- 一键入库对话框（题库/分类下拉选择） -->
-    <el-dialog title="一键入库" width="520px" v-model="importVisible" append-to-body destroy-on-close>
-      <el-form :model="importForm" label-width="100px">
-        <el-form-item required prop="questionBankId" label="所属题库">
-          <el-select v-model="importForm.questionBankId" placeholder="请选择题库" clearable filterable
-            @change="onImportBankChanged">
-            <el-option v-for="b in importBankOptions" :key="b.id" :label="b.name" :value="b.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item required prop="categoryId" label="题目分类">
-          <dt-dropdown-select v-model="importForm.categoryId" :data="importCategoryTree" :props-options="{ label: 'name' }"
-            placeholder="请选择" :disabled="!importForm.questionBankId" :clearable="true" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="importVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="importing" @click="confirmImport">确 定</el-button>
-      </template>
-    </el-dialog>
+    <!-- 导入题库对话框（题库/分类下拉选择） -->
+  <el-dialog title="导入题库" width="460px" v-model="importVisible" append-to-body destroy-on-close>
+    <!-- 新增：导入说明（轻提示） -->
+    <el-alert
+      class="mb-10"
+      type="info"
+      show-icon
+      :closable="false"
+      description="说明：将当前任务中“状态为【已成功】”的明细，批量导入到所选题库的指定分类。重复题目会自动跳过，完成后会提示新增/跳过/失败数量。"
+    />
+    <!-- 紧凑表单：更舒适的观感 -->
+    <el-form :model="importForm" label-width="88px" size="small" label-position="left">
+      <el-form-item required prop="questionBankId" label="题库">
+        <el-select v-model="importForm.questionBankId" placeholder="请选择题库" clearable filterable
+                  @change="onImportBankChanged">
+          <el-option v-for="b in importBankOptions" :key="b.id" :label="b.name" :value="b.id" />
+        </el-select>
+      </el-form-item>
+      <el-form-item required prop="categoryId" label="题目分类">
+        <dt-dropdown-select
+          v-model="importForm.categoryId"
+          :data="importCategoryTree"
+          :props-options="{ label: 'name' }"
+          placeholder="请选择"
+          :disabled="!importForm.questionBankId"
+          :clearable="true"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="importVisible = false">取 消</el-button>
+      <el-button type="primary" :loading="importing" @click="confirmImport">确 定</el-button>
+    </template>
+  </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance, computed, watch } from 'vue'
+import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
 import Pager from '@/components/table/Pager.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue' // 引入下拉树选择，与题目编辑页一致
+import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import { usePagination, useListHelpers } from '@/utils/useListHelpers'
-import { getJobStatusText, getJobStatusTagType, getJobItemStatusText, getJobItemStatusTagType } from './data.js'
-import QuestionForm from './components/QuestionForm.vue'
+import { getJobStatusText, getJobStatusTagType, getJobItemStatusText, getJobItemStatusTagType, jobItemStatusOptions } from './data.js'
+import QuestionForm from './item-edit.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const { proxy } = getCurrentInstance()
 
+// 路由参数传入的 id
 const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  asDialog: { type: Boolean, default: true },
   id: { type: Number, default: 0 }
 })
-const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
-
-const dialogVisible = computed({
-  get: () => props.modelValue,
-  set: (val) => emits('update:modelValue', val),
-})
-const dialogTitle = computed(() => `任务详情 #${props.id}`)
 
 const job = reactive({
   id: 0, jobCategory: '', status: 0, total: 0, succeeded: 0, failed: 0, progress: 0,
@@ -142,16 +174,36 @@ const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePa
 const items = ref([])
 const loadingItems = ref(false)
 
+const filters = reactive({ status: null, finishedRange: [] })
+
 const { fetchPagedList } = useListHelpers(proxy.$api)
 
 const currentId = computed(() => props.id || job.id || 0)
+
+const onFiltersChanged = () => {
+  p.pageIndex = 1
+  initItems()
+}
+
+const buildQuery = () => {
+  const query = {}
+  if (filters.status !== null && filters.status !== undefined && filters.status !== '') {
+    query.status = filters.status
+  }
+  if (Array.isArray(filters.finishedRange) && filters.finishedRange.length === 2) {
+    const [start, end] = filters.finishedRange || []
+    if (start) query.FinishedTimeStart = new Date(start).toISOString()
+    if (end) query.FinishedTimeEnd = new Date(end).toISOString()
+  }
+  return query
+}
 
 const initJob = async () => {
   if (!currentId.value) return
   await proxy.$api.request({
     url: `/system/jobs/${currentId.value}`,
     loading: true,
-    success (res) {
+    success(res) {
       Object.assign(job, res.data || {})
     }
   })
@@ -162,7 +214,7 @@ const initItems = async () => {
   const baseUrl = `/system/jobs/${currentId.value}/items`
   await fetchPagedList({
     url: baseUrl,
-    query: {},
+    query: buildQuery(),
     makeBaseParams: () => attachParams([]),
     onBefore: () => { loadingItems.value = true },
     onSuccess: ({ items: list, headers }) => {
@@ -201,19 +253,6 @@ const questionScore = (row) => {
   const sc = getQuestionFromRow(row)?.score
   return typeof sc === 'number' ? sc : ''
 }
-
-const closeDialog = () => {
-  emits('update:modelValue', false)
-}
-const handleClosed = () => emits('closed')
-
-watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
-  if (props.asDialog && vis) {
-    p.pageIndex = 1
-    await initJob()
-    await initItems()
-  }
-})
 
 const handleSizeChange = (val) => onSizeChange(val, initItems)
 const handleCurrentChange = (val) => onCurrentChange(val, initItems)
@@ -265,12 +304,11 @@ const saveItem = async () => {
     url: `/system/jobs/items/${editForm.itemId}`,
     data: { resultJson, issuesJson },
     successMsg: '已保存',
-    success () {
+    success() {
       editItemVisible.value = false
       initItems()
-      emits('saved')
     },
-    complete () { saving.value = false }
+    complete() { saving.value = false }
   })
 }
 
@@ -311,7 +349,7 @@ const importCategoryTree = ref([])    // 分类树下拉
 const loadImportBankOptions = async () => {
   await proxy.$api.request({
     url: `/testing/question-bank/options?limit=200`,
-    success (res) {
+    success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       importBankOptions.value = items.map(x => ({ id: x.id, name: x.name }))
     }
@@ -322,7 +360,7 @@ const loadImportCategoryOptions = async () => {
   if (!importForm.questionBankId) { importCategoryTree.value = []; return }
   await proxy.$api.request({
     url: `/testing/question-category/options?questionBankId=${importForm.questionBankId}&includeNone=false&limit=500`,
-    success (res) {
+    success(res) {
       const items = res.data?.items || res.data || []
       importCategoryTree.value = items
     }
@@ -368,13 +406,24 @@ const confirmImport = async () => {
     importVisible.value = false
     // 可选：刷新任务明细或进度
     await initItems()
-    emits('saved')
   } catch (e) {
     // 统一错误提示由拦截器处理
   } finally {
     importing.value = false
   }
 }
+
+onMounted(async () => {
+  p.pageIndex = 1
+  await initJob()
+  await initItems()
+})
+
+watch(() => props.id, async () => {
+  p.pageIndex = 1
+  await initJob()
+  await initItems()
+})
 </script>
 
 <style scoped>
@@ -382,17 +431,17 @@ const confirmImport = async () => {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
-.mt-10 {
-  margin-top: 10px;
-}
-
-.mb-10 {
-  margin-bottom: 10px;
-}
+.mt-10 { margin-top: 10px; }
+.mb-10 { margin-bottom: 10px; }
 
 .toolbar {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+/* 覆盖全局样式 */
+:deep(.toolbar-box){
+  margin: 0 0px 8px 0px;
 }
 </style>

@@ -627,7 +627,7 @@ export default {
 				{
 					path: '/testing/tools/import/edit/:id(\\d+)?',
 					props: true,
-					component: () => import('../pages/testing/qo/edit.vue'),
+					component: () => import('../pages/testing/qo/item.vue'),
 					meta: {
 						requiresAuth: true,
 					}

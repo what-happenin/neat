@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Model.Models.System.Enums;
 
@@ -57,7 +58,14 @@ namespace Model.ViewModels.System
     /// </summary>
     public class JobItemParameter : BaseParameter
     {
-        
+        /// <summary>
+        /// 完成时间-开始（含）
+        /// </summary>
+        public DateTime? FinishedTimeStart { get; set; }
+        /// <summary>
+        /// 完成时间-结束（含）
+        /// </summary>
+        public DateTime? FinishedTimeEnd { get; set; }
     }
 }
 

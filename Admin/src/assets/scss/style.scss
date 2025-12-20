@@ -61,52 +61,64 @@ ol, ul {
 /* 全局样式.End */
 
 /* 内页通用============================ */
-/*工具栏*/
+/* 工具栏：页面顶部的搜索与操作区域容器 */
 .toolbar-box {
-	position: relative;
-	margin: 0 20px 8px 20px;
+	position: relative;            /* 作为“更多”按钮的定位参照 */
+	margin: 0 20px 8px 20px;      /* 与内容区左右保持 20px 的一致留白 */
 	padding: 0;
-	background: #f5f5f5;
+	background: #f5f5f5;          /* 与主体背景一致，弱化工具栏存在感 */
+
+	/* 左右两侧布局容器：左边放按钮，右边放搜索/更多 */
 	.list-box {
 		width: 100%;
-		margin-bottom: -10px;
+		margin-bottom: -10px;     /* 抵消内部子项的 margin-bottom，让视觉更紧凑 */
 		display: flex;
-		flex-flow: row wrap;
+		flex-flow: row wrap;      /* 小屏下自动换行 */
 		justify-content: space-between;
+
+		/* 左侧按钮集合（新增/删除等） */
 		.l-list {
 			display: flex;
 			flex-flow: row wrap;
-			margin: 0 10px 10px 0;
+			margin: 0 10px 10px 0; /* 与右侧保持 10px 间距 */
 		}
+
+		/* 右侧：搜索框 + 右侧按钮区（刷新/导出等） */
 		.r-list {
 			margin-bottom: 10px;
 			display: flex;
 			flex-direction: row;
-			justify-content: space-between;
-			flex-grow: 1;
+			justify-content: space-between; /* 搜索占左，按钮在右 */
+			flex-grow: 1;                   /* 占据剩余宽度 */
+
+			/* 右侧按钮容器（可选） */
 			.btn-box {
 				margin-left: 10px;
-				.el-button {
-					padding: 0 10px;
-				}
+				.el-button { padding: 0 10px; }
 			}
+
+			/* 搜索容器：flex-grow 使其可伸缩，min-width 保证最小宽度 */
 			.search-box {
 				width: 96px;
 				min-width: 96px;
-				-webkit-flex-grow: 1;
-				flex-grow: 1;
-				flex-basis: 0;
+				-webkit-flex-grow: 1; /* 兼容旧 WebKit */
+				flex-grow: 1;          /* 占据剩余空间 */
+				flex-basis: 0;         /* 让 grow 真正生效 */
 			}
 		}
 	}
+
+	/* 可展开的“更多筛选”区域 */
 	.more-wrap {
 		position: relative;
+
+		/* 中间悬浮的小圆角按钮：控制更多筛选显示/隐藏 */
 		.more-btn {
 			display: flex;
 			justify-content: center;
 			align-items: center;
 			position: absolute;
-			bottom: -20px;
+			bottom: -20px;          /* 悬停在容器底部外 */
 			left: 50%;
 			transform: translate(-50%);
 			color: #666;
@@ -114,20 +126,20 @@ ol, ul {
 			width: 20px;
 			height: 20px;
 			border-radius: 4px;
-			box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.05);
+			box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05);
 			cursor: pointer;
 			z-index: 2;
-			&:hover {
-				color: #0e70d5;
-			}
+			&:hover { color: #0e70d5; }
 		}
+
+		/* 展开的更多筛选面板：白底、阴影、圆角 */
 		.more-box {
 			display: flex;
 			flex-flow: row wrap;
 			margin: 10px 0 0;
 			padding: 10px 10px 0;
 			background: #fff;
-			box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.05);
+			box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05);
 			border-radius: 4px;
 			dl {
 				display: flex;
@@ -138,7 +150,7 @@ ol, ul {
 				dt {
 					margin-right: 10px;
 					line-height: 32px;
-					color: #909399;
+					color: #909399;   /* 标签灰色 */
 					font-size: 13px;
 				}
 			}

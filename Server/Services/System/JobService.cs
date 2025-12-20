@@ -54,6 +54,12 @@ namespace Services
             if (searchParam.Status > 0)
                 q = q.Where(x => x.Status == (JobItemStatus)searchParam.Status);
 
+            // 完成时间范围筛选
+            if (searchParam.FinishedTimeStart.HasValue)
+                q = q.Where(x => x.FinishedTime >= searchParam.FinishedTimeStart);
+            if (searchParam.FinishedTimeEnd.HasValue)
+                q = q.Where(x => x.FinishedTime <= searchParam.FinishedTimeEnd);
+
             // 排序（默认按 Id 升序）
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy! : "Id";
             q = LinqExtensions.OrderByBatch(q, orderBy);
