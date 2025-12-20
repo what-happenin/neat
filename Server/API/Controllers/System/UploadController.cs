@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.Models.System;
 using System.Net;
+using Common.Infrastructure.Urls;
 
 namespace API.Controllers
 {
@@ -13,12 +14,13 @@ namespace API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService, IFileAssetService fileAssetService, IUserService userService) : ControllerBase
+    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider) : ControllerBase
     {
         private readonly IWebHostEnvironment _hostEnvironment = hostEnvironment;
         private readonly IFileService _fileService = fileService;
         private readonly IFileAssetService _fileAssetService = fileAssetService;
         private readonly IUserService _userService = userService;
+        private readonly IFileUrlProvider _urlProvider = urlProvider;
 
         /// <summary>
         /// 文件上传
@@ -55,7 +57,7 @@ namespace API.Controllers
                 // 1) 保存文件并获取文件信息（含 contentType/sha256/storageProvider 等）
                 var dto = await _fileService.SaveAsync(file, fileExt, param.Thumb > 0, param.Water > 0, param.TWidth, param.THeight);
 
-                // 2) 登记或复用文件资产（幂等 + 并发防抖）
+                // 2) 登记或复用文件资产（幂等 + 并发防抖）  TODO:这里可以优化。是文件上传了才做幂等判断吗？不是没有意义了
                 var asset = await _fileAssetService.AddOrGetAsync(new FileAsset
                 {
                     OwnerUserId = userId,
@@ -67,6 +69,9 @@ namespace API.Controllers
                     MetaJson = null
                 });
                 dto.AssetId = asset.Id;
+
+                // 3) 为前端展示提供可访问URL（根据当前Provider拼接/签名），但入库仍仅保存相对路径
+                dto.FilePath = _urlProvider.ToPublicUrl(dto.FilePath, HttpContext);
 
                 listFileDto.Add(dto);
             }

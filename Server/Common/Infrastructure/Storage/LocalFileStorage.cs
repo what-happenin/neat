@@ -5,47 +5,40 @@ namespace Common.Infrastructure.Storage
 {
     /// <summary>
     /// 本地文件存储实现（默认）。
-    /// 说明：配合现有 UploadController 可逐步平滑切换；返回相对路径，便于静态文件中间件访问。
+    /// 使用传入的 objectKey 作为 wwwroot 下的相对路径保存并返回对象键。
     /// </summary>
     public class LocalFileStorage : IFileStorage
     {
-        private readonly string _baseDir;
+        private static string NormalizeKey(string key) => key.Trim().TrimStart('/').Replace('\\', '/');
 
-        public LocalFileStorage()
+        public async Task<string> SaveAsync(Stream stream, string objectKey, string contentType)
         {
-            // 默认保存到 wwwroot/upload/qo/ 目录
-            _baseDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "upload", "qo");
-        }
-
-        public async Task<string> SaveAsync(Stream stream, string fileName, string contentType)
-        {
-            if (!Directory.Exists(_baseDir)) Directory.CreateDirectory(_baseDir);
-
-            var ext = Path.GetExtension(fileName);
-            var newName = $"{System.Guid.NewGuid():N}{ext}";
-            var fullPath = Path.Combine(_baseDir, newName);
+            var key = NormalizeKey(objectKey);
+            var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", key.Replace('/', Path.DirectorySeparatorChar));
+            var dir = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
             using (var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 await stream.CopyToAsync(fs);
             }
-
-            // 返回相对路径（供前端或后续下载使用）
-            var rel = $"/upload/qo/{newName}";
-            return rel;
+            // 返回对象键
+            return key;
         }
 
-        public Task<Stream?> GetAsync(string path)
+        public Task<Stream?> GetAsync(string objectKey)
         {
-            var full = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", path.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+            var key = NormalizeKey(objectKey);
+            var full = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", key.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(full)) return Task.FromResult<Stream?>(null);
             Stream fs = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.Read);
             return Task.FromResult<Stream?>(fs);
         }
 
-        public Task<bool> DeleteAsync(string path)
+        public Task<bool> DeleteAsync(string objectKey)
         {
-            var full = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", path.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+            var key = NormalizeKey(objectKey);
+            var full = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", key.Replace('/', Path.DirectorySeparatorChar));
             if (File.Exists(full))
             {
                 File.Delete(full);
@@ -55,4 +48,3 @@ namespace Common.Infrastructure.Storage
         }
     }
 }
-

@@ -4,6 +4,7 @@ using Model.ViewModels.Testing;
 using Model.Models.Testing.Enums;
 using Newtonsoft.Json;
 using System;
+using Model.Profiles.Resolvers;
 
 namespace Model.Profiles.Testing
 {
@@ -14,17 +15,20 @@ namespace Model.Profiles.Testing
     {
         public TestingProfile()
         {   
-            // QuestionBank -> DTO
-            CreateMap<QuestionBank, QuestionBankDto>();
+            // QuestionBank -> DTO（封面出库转URL）
+            CreateMap<QuestionBank, QuestionBankDto>()
+                .ForMember(d => d.Cover, opt => opt.MapFrom<UrlFromPathResolver<QuestionBank, QuestionBankDto>, string?>(src => src.Cover));
             // DTO -> QuestionBank
             CreateMap<QuestionBankReqDto, QuestionBank>();
             // 双向映射（用于 Patch 等场景）
             CreateMap<QuestionBank, QuestionBankReqDto>();
 
             // 实体 -> DTO（显示）
-            CreateMap<Question, QuestionDto>();
-            // DTO（新增/编辑） -> 实体
-            CreateMap<QuestionReqDto, Question>();
+            CreateMap<Question, QuestionDto>()
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Question, QuestionDto>, string?>(src => src.Content));
+            // DTO（新增/编辑） -> 实体（富文本入库归一化）
+            CreateMap<QuestionReqDto, Question>()
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<QuestionReqDto, Question>, string?>(src => src.Content));
             CreateMap<Question, QuestionReqDto>();
 
             // 题目分类 -> 树/选项树/客户端

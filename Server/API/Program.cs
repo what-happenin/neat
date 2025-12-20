@@ -27,6 +27,10 @@ using Hangfire.SqlServer;
 using Services.BackgroundJobs.Scheduling;
 using API.Middlewares;
 using Common.Infrastructure.BackgroundJobs;
+using Common.Infrastructure.Parsing;
+using Common.Infrastructure.IO.Excel;
+using Common.Infrastructure.Storage;
+using Common.Infrastructure.Urls;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +63,14 @@ builder.Logging.AddNLog("nlog.config");
 // 获取NLog Logger用于程序启动日志
 var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
 
+// 单活文件存储配置读取（用于 Autofac 注册时选择 Local 或 AliyunOss）
+var fileServerProvider = (builder.Configuration["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
+var ossEndpoint = builder.Configuration["Oss:Endpoint"];
+var ossBucket = builder.Configuration["Oss:Bucket"];
+var ossAccessKeyId = builder.Configuration["Oss:AccessKeyId"];
+var ossAccessKeySecret = builder.Configuration["Oss:AccessKeySecret"];
+var ossPublicDomain = builder.Configuration["Oss:PublicDomain"];
+
 //Autofac注入
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
@@ -78,16 +90,46 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
            .InstancePerLifetimeScope();
 
     // 基础设施注册：文件存储、百炼客户端、Excel导出（MVP）
-    builder.RegisterType<Common.Infrastructure.Storage.LocalFileStorage>()
-           .As<Common.Infrastructure.Storage.IFileStorage>()
+    switch (fileServerProvider)
+    {
+        case "aliyun-oss":
+            if (string.IsNullOrWhiteSpace(ossEndpoint) ||
+                string.IsNullOrWhiteSpace(ossBucket) ||
+                string.IsNullOrWhiteSpace(ossAccessKeyId) ||
+                string.IsNullOrWhiteSpace(ossAccessKeySecret))
+            {
+                logger.Warn("OSS参数不完整，回退到本地存储: Endpoint={Endpoint}, Bucket={Bucket}", ossEndpoint, ossBucket);
+                builder.RegisterType<LocalFileStorage>()
+                       .As<IFileStorage>()
+                       .SingleInstance();
+            }
+            else
+            {
+                builder.Register<IFileStorage>(ctx =>
+                    new AliyunOssFileStorage(
+                        ossEndpoint!, ossBucket!, ossAccessKeyId!, ossAccessKeySecret!, ossPublicDomain))
+                       .SingleInstance();
+            }
+            break;
+        case "localhost":
+        default:
+            builder.RegisterType<LocalFileStorage>()
+                   .As<IFileStorage>()
+                   .SingleInstance();
+            break;
+    }
+    // URL 解析提供者（用于将相对路径生成可访问URL）
+    builder.RegisterType<FileUrlProvider>()
+           .As<IFileUrlProvider>()
            .SingleInstance();
+
     // 百炼客户端由 MS.DI 的 AddHttpClient 注册，并已通过桥接集成到 Autofac；无需在此重复映射
-    builder.RegisterType<Common.Infrastructure.IO.Excel.NpoiExcelExporter>()
-           .As<Common.Infrastructure.IO.Excel.IExcelExporter>()
+    builder.RegisterType<NpoiExcelExporter>()
+           .As<IExcelExporter>()
            .SingleInstance();
     // 注册 Docx 解析器
-    builder.RegisterType<Common.Infrastructure.Parsing.DocxParser>()
-           .As<Common.Infrastructure.Parsing.IDocxParser>()
+    builder.RegisterType<DocxParser>()
+           .As<IDocxParser>()
            .InstancePerLifetimeScope();
 });
 

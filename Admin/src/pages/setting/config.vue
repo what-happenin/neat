@@ -106,11 +106,37 @@
 				</el-tab-pane>
 				<el-tab-pane label="上传设置" name="upload">
 					<div class="tab-content">
-						<el-form-item prop="fileServer" label="文件服务器">
+						<!-- <el-form-item prop="fileServer" label="文件服务器">
 							<el-radio-group v-model="datas.model.fileServer">
 								<el-radio-button label="localhost">本地存储</el-radio-button>
+								<el-radio-button label="aliyun-oss">阿里云 OSS</el-radio-button>
 							</el-radio-group>
-						</el-form-item>
+						</el-form-item> -->
+
+						<!-- OSS 配置，仅在选择阿里云 OSS 时显示 -->
+						 <!-- 建议：移除整段文件服务器与OSS配置编辑UI，因为服务端已由appsettings控制 -->
+						<!-- <template v-if="datas.model.fileServer==='aliyun-oss'">
+							<el-form-item prop="ossEndpoint" label="OSS Endpoint">
+								<el-input v-model="datas.model.ossEndpoint" placeholder="如：oss-cn-hangzhou.aliyuncs.com"></el-input>
+							</el-form-item>
+							<el-form-item prop="ossBucket" label="Bucket 名称">
+								<el-input v-model="datas.model.ossBucket" placeholder="Bucket"></el-input>
+							</el-form-item>
+							<el-form-item prop="ossPublicDomain" label="访问域名">
+								<el-input v-model="datas.model.ossPublicDomain" placeholder="建议配置CDN/自定义域名，示例：https://static.xxx.com"></el-input>
+							</el-form-item>
+							<el-form-item prop="ossLifecycleDays" label="生命周期(天)">
+								<el-input v-model="datas.model.ossLifecycleDays" placeholder="为空表示不启用">
+									<template #append>天</template>
+								</el-input>
+							</el-form-item>
+							<el-form-item prop="ossAccessKeyId" label="AccessKeyId">
+								<el-input v-model="datas.model.ossAccessKeyId" placeholder="仅服务端使用"></el-input>
+							</el-form-item>
+							<el-form-item prop="ossAccessKeySecret" label="AccessKeySecret">
+								<el-input show-password v-model="datas.model.ossAccessKeySecret" placeholder="仅服务端使用"></el-input>
+							</el-form-item>
+						</template> -->
 						<el-form-item prop="filePath" label="上传目录名">
 							<el-input v-model="datas.model.filePath" placeholder="文件夹目录名称"></el-input>
 						</el-form-item>
@@ -347,6 +373,14 @@
 			{ key: 'watermarkText', value: null, rules: [ { required: true, message: '请填写文字水印内容', trigger: 'blur' } ] },
 			{ key: 'watermarkFont', value: null, rules: [ { required: true, message: '请选择水印字体', trigger: 'change' } ] },
 			{ key: 'watermarkFontSize', value: 0, number: true, rules: [ { required: true, message: '请填写水印的文字大小', trigger: 'blur' } ] },
+
+			// // OSS 相关配置（可选）
+			// { key: 'ossEndpoint', value: null },
+			// { key: 'ossBucket', value: null },
+			// { key: 'ossPublicDomain', value: null },
+			// { key: 'ossLifecycleDays', value: 0, number: true },
+			// { key: 'ossAccessKeyId', value: null },
+			// { key: 'ossAccessKeySecret', value: null },
 		],
 	}
 	

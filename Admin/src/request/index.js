@@ -100,11 +100,18 @@ export default{
 	setToken,
 	//删除Token
 	removeToken,
-	//转换成绝对地址
+	//转换成绝对地址（支持本地/OSS 单活）
 	loadFile: (url) => {
-		if (!url) return
-		if (!url.startsWith('/')) return url
-		return httpConfig.baseApi + url
+		if (!url) return ''
+		const u = String(url).trim()
+		// 1) 绝对地址/浏览器源直通
+		if (/^(https?:)?\/\//i.test(u) || /^blob:|^data:/i.test(u)) return u
+		// 2) 根路径相对地址：拼接后端 baseApi（静态与API同源时可直接返回 u）
+		if (u.startsWith('/')) {
+			return httpConfig.baseApi + u
+		}
+		// 3) 其他相对地址：保持不变
+		return u
 	},
 	//将编辑器图片视频转换成绝对地址
 	loadEditor: (val) => {

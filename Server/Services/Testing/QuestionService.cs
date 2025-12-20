@@ -166,5 +166,21 @@ namespace Services.Testing
             }
             return result;
         }
+
+        /// <summary>
+        /// 简单存在性判断：同题库与分类下，题干（规范化后）与答案一致视为重复。
+        /// </summary>
+        public async Task<bool> ExistsAsync(long questionBankId, long categoryId, string stem, string? answer)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var normStem = (stem ?? string.Empty).Trim();
+            var normAnswer = (answer ?? string.Empty).Trim();
+            return await _context.Set<Question>()
+                .AsNoTracking()
+                .AnyAsync(q => q.QuestionBankId == questionBankId
+                            && q.CategoryId == categoryId
+                            && (q.Content ?? "").Trim() == normStem
+                            && ((q.Answer ?? "").Trim() == normAnswer));
+        }
     }
 }

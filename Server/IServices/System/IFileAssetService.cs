@@ -27,6 +27,10 @@ namespace IServices
         /// </summary>
         Task<FileAsset> AddOrGetAsync(FileAsset fileAsset);
 
+        /// <summary>
+        /// 按ID删除文件资产记录（幂等）。
+        /// 不存在亦返回 true。
+        /// </summary>
+        Task<bool> DeleteAsync(long id);
     }
 }
-

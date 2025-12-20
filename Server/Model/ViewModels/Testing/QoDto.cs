@@ -100,4 +100,17 @@ namespace Model.ViewModels.Testing
         /// </summary>
         public int? segmentIndex { get; set; }
     }
+
+    public class QoImportRequest
+    {
+        public long QuestionBankId { get; set; }
+        public long CategoryId { get; set; }
+    }
+
+    public class QoImportResultDto
+    {
+        public int Imported { get; set; }
+        public int Skipped { get; set; }
+        public int Failed { get; set; }
+    }
 }

@@ -7,22 +7,39 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.Tokens;
 using System.Collections;
 using System.Net;
+using Common.Infrastructure.Storage;
+using System.Security.Cryptography;
 
 namespace Services
 {
     /// <summary>
-    /// 文件上传接口实现
+    /// 文件上传接口实现（单活Provider：通过DI注入IFileStorage）
     /// </summary>
-    public class FileService(IConfigService configService) : IFileService
+    public class FileService : IFileService
     {
         private const int ChunkSize = 4 * 1024 * 1024; // 每个分片的大小
         private const int ImageMaxSize = 28 * 1024 * 1024; // 缩略图和水印最大值
         private readonly SemaphoreSlim _semaphore = new(1, 10); // 初始化信号量为1，表示只允许一个线程进入
-        private readonly IConfigService _configService = configService;
+        private readonly IConfigService _configService;
+        private readonly IFileStorage _storage; // 运行期仅注入一个实现：本地或OSS
+
+        public FileService(IConfigService configService, IFileStorage storage)
+        {
+            _configService = configService;
+            _storage = storage;
+        }
+
+        private static string BuildObjectKey(SysConfigDto config, string fileName)
+        {
+            // 与本地一致的目录结构：/FilePath/yyyyMM/dd/ 或 yyyyMMdd/
+            string prefix = config.FilePath?.Trim('/') ?? "upload";
+            string folder = config.FileSave == 1 ? DateTime.Now.ToString("yyyyMMdd") : (DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd"));
+            return $"{prefix}/{folder}/{fileName}";
+        }
 
         #region 公开的方法
         /// <summary>
-        /// 文件分片上传方法
+        /// 文件分片上传方法（返回的FilePath为"/"+objectKey，数据库不存域名）
         /// </summary>
         /// <param name="file">IFormFile</param>
         /// <param name="fileExt">文件扩展名</param>
@@ -60,13 +77,12 @@ namespace Services
             string newFileName = $"{newGuidName}.{fileExt}"; // 生成新的文件名
             string newThumbnailFileName = $"{newGuidName}_thumb.{fileExt}"; // 生成缩略图文件名
 
-            string upLoadPath = GetUpLoadPath(config); // 本地上传目录相对路径
-            string fullUpLoadPath = FileHelper.GetWebPath(upLoadPath); // 本地上传目录的物理路径
-            string newFilePath = $"{upLoadPath}{newFileName}"; // 本地上传后的路径
-            string newThumbnailPath = $"{upLoadPath}{newThumbnailFileName}"; // 本地上传后的缩略图路径
+            // 预构造对象键（与本地目录结构一致，无前导斜杠）
+            string mainObjectKey = BuildObjectKey(config, newFileName);
+            string thumbObjectKey = BuildObjectKey(config, newThumbnailFileName);
+
             FileDto fileDto = new(); // 返回的文件信息对象
-            byte[]? fileData = null; // 要存储的文件流
-            fileDto.ThumbPath = [newFilePath]; // 预先赋值原图
+            byte[]? fileData = null; // 要存储的文件流（可能为压缩/水印后的图片数据）
             byte[]? thumbData = null; // 缩略图的文件流
 
             // 如果是图片且在28M以内则需要检查缩略图和水印
@@ -113,68 +129,62 @@ namespace Services
                 }
                 finally
                 {
-                    //释放信号量，允许其他线程进入
                     _semaphore.Release();
                 }
             }
 
-            //检查本地上传的物理路径是否存在，不存在则创建
-            if (!Directory.Exists(fullUpLoadPath))
-            {
-                Directory.CreateDirectory(fullUpLoadPath);
-            }
             // 保存主文件
+            string savedMainKey;
             if (fileData != null)
             {
-                // 普通上传
-                FileHelper.SaveFile(fileData, fullUpLoadPath + newFileName);
+                using var ms = new MemoryStream(fileData);
+                savedMainKey = await _storage.SaveAsync(ms, mainObjectKey, file.ContentType);
             }
             else
             {
-                // 分片上传
-                using var fileStream = file.OpenReadStream();
-                //计算分片数量及缓冲区
-                int totalChunks = (int)Math.Ceiling((double)fileStream.Length / ChunkSize);
-                byte[] buffer = new byte[ChunkSize];
-                string[] chunkPaths = new string[totalChunks];
-                //开始读取文件
-                for (int i = 0; i < totalChunks; i++)
-                {
-                    int bytesRead = await fileStream.ReadAsync(buffer.AsMemory(0, ChunkSize));
-                    string chunkFilePath = await FileHelper.UploadChunk(buffer, bytesRead, i, fullUpLoadPath, newGuidName);
-                    chunkPaths[i] = chunkFilePath;
-                }
-                string mergedFilePath = Path.Combine(fullUpLoadPath, newFileName);
-                await FileHelper.MergeChunks(chunkPaths, mergedFilePath);
+                using var input = file.OpenReadStream();
+                savedMainKey = await _storage.SaveAsync(input, mainObjectKey, file.ContentType);
             }
-            // 赋值文件路径
-            fileDto.FilePath = newFilePath;
-            // 保存缩略图文件
+            // 数据层统一存相对路径（带前导/以兼容历史调用）
+            fileDto.FilePath = "/" + savedMainKey;
+
+            // 保存缩略图
             if (thumbData != null)
             {
-                FileHelper.SaveFile(thumbData, fullUpLoadPath + newThumbnailFileName);
-                // 赋值缩略图路径
-                fileDto.ThumbPath = new List<string>() { newThumbnailPath };
+                using var tms = new MemoryStream(thumbData);
+                var savedThumbKey = await _storage.SaveAsync(tms, thumbObjectKey, file.ContentType);
+                fileDto.ThumbPath = new List<string> { "/" + savedThumbKey };
+            }
+            else
+            {
+                fileDto.ThumbPath = new List<string>();
             }
 
-            //返回成功信息（扩展：内容类型、存储提供者、SHA256）
+            // 附加信息
             fileDto.FileName = file.FileName;
             fileDto.FileSize = file.Length;
             fileDto.FileExt = fileExt;
             fileDto.ContentType = string.IsNullOrWhiteSpace(file.ContentType) ? null : file.ContentType;
-            fileDto.StorageProvider = "Local";
+            fileDto.StorageProvider = _storage.GetType().Name.Contains("Aliyun", StringComparison.OrdinalIgnoreCase) ? "AliyunOss" : "Local";
+
             try
             {
-                var savedPath = Path.Combine(fullUpLoadPath, newFileName);
-                if (System.IO.File.Exists(savedPath))
+                if (fileData != null)
                 {
-                    using var fs = System.IO.File.OpenRead(savedPath);
-                    using var sha = System.Security.Cryptography.SHA256.Create();
-                    var hash = await sha.ComputeHashAsync(fs);
+                    using var sha = SHA256.Create();
+                    var hash = sha.ComputeHash(fileData);
+                    fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+                }
+                else
+                {
+                    using var s = file.OpenReadStream();
+                    using var sha = SHA256.Create();
+                    var hash = await sha.ComputeHashAsync(s);
                     fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
                 }
             }
-            catch { /* 忽略哈希计算异常，不阻断上传 */ }
+            catch { }
+
             return fileDto;
         }
 
@@ -219,8 +229,6 @@ namespace Services
         /// <summary>
         /// 保存远程图片到本地
         /// </summary>
-        /// <param name="sourceUri">URI地址</param>
-        /// <returns>上传后的文件信息</returns>
         public async Task<FileDto> RemoteAsync(string sourceUri)
         {
             if (!IsExternalIPAddress(sourceUri))
@@ -246,23 +254,22 @@ namespace Services
         }
 
         /// <summary>
-        /// 删除文件
+        /// 删除文件（兼容绝对URL与相对路径）
         /// </summary>
         public async Task<bool> DeleteAsync(string fileUri)
         {
-            //取得站点配置信息
-            var sysConfig = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
-            if (sysConfig == null)
+            // 解析 objectKey 或相对路径
+            string keyOrPath;
+            if (fileUri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || fileUri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                throw new ResponseException("站点配置信息不存在");
+                var u = new Uri(fileUri);
+                keyOrPath = u.AbsolutePath.TrimStart('/');
             }
-            var config = JsonHelper.ToJson<SysConfigDto>(sysConfig.JsonData);
-            if (config == null)
+            else
             {
-                throw new ResponseException("站点配置信息格式有误");
+                keyOrPath = fileUri.TrimStart('/');
             }
-            bool result = FileHelper.DeleteFile(FileHelper.GetWebPath(fileUri));
-            return result;
+            return await _storage.DeleteAsync(keyOrPath);
         }
         #endregion
 
@@ -280,17 +287,14 @@ namespace Services
             {
                 throw new ResponseException($"该文件不是图片");
             }
-            //检查文件扩展名是否合法
             if (!CheckFileExt(config, fileExt))
             {
                 throw new ResponseException($"不允许上传{fileExt}类型的文件");
             }
-            //检查文件大小是否合法
             if (!CheckFileSize(config, fileExt, byteData.Length))
             {
                 throw new ResponseException($"文件超过限制的大小");
             }
-            //如果超出最大尺寸，是则裁剪
             if (config.ImgMaxHeight > 0 || config.ImgMaxWidth > 0)
             {
                 var thumbData = ImageHelper.MakeThumbnail(byteData, fileExt, config.ImgMaxWidth, config.ImgMaxHeight);
@@ -300,24 +304,28 @@ namespace Services
                 }
             }
             string newFileName = Guid.NewGuid() + "." + fileExt; // 随机生成新的文件名
-            string upLoadPath = GetUpLoadPath(config); // 本地上传目录相对路径
-            string fullUpLoadPath = FileHelper.GetWebPath(upLoadPath); // 本地上传目录的物理路径
-            string newFilePath = upLoadPath + newFileName; // 本地上传后的路径
+            string objectKey = BuildObjectKey(config, newFileName);
 
-            // 检查本地上传的物理路径是否存在，不存在则创建
-            if (!Directory.Exists(fullUpLoadPath))
+            // 保存文件（返回对象键）
+            using (var ms = new MemoryStream(byteData))
             {
-                Directory.CreateDirectory(fullUpLoadPath);
+                var savedKey = await _storage.SaveAsync(ms, objectKey, $"image/{fileExt}");
+                fileDto.FilePath = "/" + savedKey; // 库里存相对路径
             }
-            // 保存主文件
-            FileHelper.SaveFile(byteData, fullUpLoadPath + newFileName);
-            // 赋值文件路径
-            fileDto.FilePath = newFilePath;
 
             //返回成功信息
             fileDto.FileName = fileName;
             fileDto.FileSize = byteData.Length;
             fileDto.FileExt = fileExt;
+            fileDto.ContentType = $"image/{fileExt}";
+            fileDto.StorageProvider = _storage.GetType().Name.Contains("Aliyun", StringComparison.OrdinalIgnoreCase) ? "AliyunOss" : "Local";
+            try
+            {
+                using var sha = SHA256.Create();
+                var hash = sha.ComputeHash(byteData);
+                fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+            }
+            catch { }
             return fileDto;
         }
 
@@ -326,7 +334,6 @@ namespace Services
         /// </summary>
         private async Task<SysConfigDto> GetConfigAsync()
         {
-            // 取得站点配置信息
             var sysConfig = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (sysConfig == null)
             {
@@ -340,9 +347,6 @@ namespace Services
             return config;
         }
 
-        /// <summary>
-        /// 获取上传目录相对路径
-        /// </summary>
         private string GetUpLoadPath(SysConfigDto config)
         {
             string path = $"/{config.FilePath}/";
@@ -358,10 +362,6 @@ namespace Services
             return path + "/";
         }
 
-        /// <summary>
-        /// 是否为图片文件
-        /// </summary>
-        /// <param name="fileExt">文件扩展名，不含“.”</param>
         private bool IsImage(string? fileExt)
         {
             if (string.IsNullOrWhiteSpace(fileExt))
@@ -382,9 +382,6 @@ namespace Services
             return false;
         }
 
-        /// <summary>
-        /// 检查是否为合法的上传文件
-        /// </summary>
         private bool CheckFileExt(SysConfigDto config, string fileExt)
         {
             //检查危险文件
@@ -408,17 +405,10 @@ namespace Services
             return false;
         }
 
-        /// <summary>
-        /// 检查文件大小是否合法
-        /// </summary>
-        /// <param name="fileExt">文件扩展名，不含“.”</param>
-        /// <param name="fileSize">文件大小(B)</param>
         private bool CheckFileSize(SysConfigDto config, string fileExt, long fileSize)
         {
             if (config.VideoExtension == null) return false;
-            //将视频扩展名转换成ArrayList
             ArrayList lsVideoExt = new(config.VideoExtension.ToLower().Split(','));
-            //判断是否为图片文件
             if (IsImage(fileExt))
             {
                 if (config.ImgSize > 0 && fileSize > config.ImgSize * 1024)
@@ -443,10 +433,6 @@ namespace Services
             return true;
         }
 
-        /// <summary>
-        /// 检查文件地址是否文件服务器地址
-        /// </summary>
-        /// <param name="url">文件地址</param>
         private bool IsExternalIPAddress(string url)
         {
             var uri = new Uri(url);
@@ -473,32 +459,24 @@ namespace Services
             return false;
         }
 
-        /// <summary>
-        /// 检查IP地址是否本地服务器地址
-        /// </summary>
-        /// <param name="myIPAddress">IP地址</param>
         private bool IsPrivateIP(IPAddress myIPAddress)
         {
             if (IPAddress.IsLoopback(myIPAddress)) return true;
             if (myIPAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
             {
                 byte[] ipBytes = myIPAddress.GetAddressBytes();
-                // 10.0.0.0/24 
                 if (ipBytes[0] == 10)
                 {
                     return true;
                 }
-                // 172.16.0.0/16
                 else if (ipBytes[0] == 172 && ipBytes[1] == 16)
                 {
                     return true;
                 }
-                // 192.168.0.0/16
                 else if (ipBytes[0] == 192 && ipBytes[1] == 168)
                 {
                     return true;
                 }
-                // 169.254.0.0/16
                 else if (ipBytes[0] == 169 && ipBytes[1] == 254)
                 {
                     return true;

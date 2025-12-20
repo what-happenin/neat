@@ -2,9 +2,12 @@ using Common.Helpers;
 using Common.Infrastructure.IO.Excel;
 using Hangfire;
 using IServices;
+using IServices.Testing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
 using Model.ViewModels.System;
+using Model.ViewModels.Testing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Services.BackgroundJobs.Jobs.Testing;
@@ -12,7 +15,7 @@ using Services.BackgroundJobs.Jobs.Testing;
 namespace API.Controllers.Testing
 {
     /// <summary>
-    /// 题目整理（QO）任务接口（MVP：创建任务、查询进度、导出Excel）
+    /// 题目整理（QO）任务接口（MVP：创建任务、查询进度、导出Excel、批量入库）
     /// </summary>
     [ApiController]
     [Route("testing/qo")]
@@ -25,19 +28,25 @@ namespace API.Controllers.Testing
         private readonly IUserService _userService;
         private readonly IExcelExporter _excelExporter;
         private readonly IBackgroundJobClient _backgroundJobClient;
+        private readonly IQuestionService _questionService;
+        private readonly IMapper _mapper;
 
         public QoController(
             IJobService jobService, 
             IFileAssetService fileAssetService, 
             IUserService userService, 
             IExcelExporter excelExporter,
-            IBackgroundJobClient backgroundJobClient)
+            IBackgroundJobClient backgroundJobClient,
+            IQuestionService questionService,
+            IMapper mapper)
         {
             _jobService = jobService;
             _fileAssetService = fileAssetService;
             _userService = userService;
             _excelExporter = excelExporter;
             _backgroundJobClient = backgroundJobClient;
+            _questionService = questionService;
+            _mapper = mapper;
         }
 
         /// <summary>
@@ -62,6 +71,14 @@ namespace API.Controllers.Testing
             {
                 throw new ResponseException("存在无权限的文件或文件不存在");
             }
+
+            // TODO[P1]: 全局/用户级配额与并发限制（最简MVP：仅做单次文件数上限校验；后续可接入配置与排队机制）
+            const int MAX_FILES_PER_JOB = 20; // 最简阈值，占位可提到配置
+            if (assets.Count > MAX_FILES_PER_JOB)
+            {
+                throw new ResponseException($"单次最多支持 {MAX_FILES_PER_JOB} 个文件（可分批提交）");
+            }
+            // TODO[P1]: 可接入 JobService 查询当前用户进行中的任务数并限流/排队（如超过N则返回友好提示）
 
             // 先以文件数作为总数，后续任务运行时再细分段落与条目
             var job = await _jobService.CreateJobAsync("QO", userId, assets.Count, metaJson: null);
@@ -112,6 +129,74 @@ namespace API.Controllers.Testing
             var stream = await _excelExporter.ExportAsync(rows);
             var fileName = $"qo-job-{id}-{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+        }
+
+        /// <summary>
+        /// 一键导入题库库（仅导入通过项）：把当前任务的识别结果批量入库题库
+        /// </summary>
+        [HttpPost("jobs/{id:long}/import")]
+        public async Task<ActionResult<QoImportResultDto>> Import([FromRoute] long id, [FromBody] QoImportRequest req)
+        {
+            if (req == null || req.QuestionBankId <= 0 || req.CategoryId <= 0)
+            {
+                throw new ResponseException("请先选择题库与分类");
+            }
+            var userId = _userService.GetUserId();
+            if (userId <= 0)
+            {
+                throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Emums.ErrorCode.TokenExpired);
+            }
+
+            // 权限校验
+            var job = await _jobService.GetAsync(id) ?? throw new ResponseException($"任务[{id}]不存在或无权限");
+
+            var items = await _jobService.GetItemsAsync(id);
+            // 仅导入“通过项”：最简策略——过滤掉空 ResultJson（JobItemStatus 依赖省略，后续可按状态枚举过滤）
+            var okItems = items.Where(x => !string.IsNullOrWhiteSpace(x.ResultJson)).ToList();
+
+            int imported = 0, skipped = 0, failed = 0;
+            var batchKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var it in okItems)
+            {
+                try
+                {
+                    var qo = JsonConvert.DeserializeObject<QoRecognizedQuestionDto>(it.ResultJson!);
+                    if (qo == null || string.IsNullOrWhiteSpace(qo.stem)) { skipped++; continue; }
+
+                    // 通过 AutoMapper 标准化为系统题目结构
+                    var reqDto = _mapper.Map<QuestionReqDto>(qo);
+                    reqDto.QuestionBankId = req.QuestionBankId;
+                    reqDto.CategoryId = req.CategoryId;
+                    // 最简：缺省值兜底
+                    reqDto.IsActive = true;
+                    reqDto.IsVisible = true;
+                    if (reqDto.Score == null) reqDto.Score = 0;
+
+                    var stem = reqDto.Content ?? string.Empty;
+                    var answer = reqDto.Answer ?? string.Empty;
+                    var key = ($"{stem}\u001f{answer}").Trim();
+                    if (batchKeys.Contains(key)) { skipped++; continue; }
+                    batchKeys.Add(key);
+
+                    // DB存在性检查（题库+分类+题干+答案）
+                    if (await _questionService.ExistsAsync(req.QuestionBankId, req.CategoryId, stem, answer))
+                    {
+                        skipped++;
+                        continue;
+                    }
+
+                    await _questionService.AddAsync(reqDto);
+                    imported++;
+                }
+                catch
+                {
+                    failed++;
+                }
+            }
+
+            // TODO[P2]: 更强去重与指纹字段（如内容哈希/规范化Key），并给出重复详情
+            return Ok(new QoImportResultDto { Imported = imported, Skipped = skipped, Failed = failed });
         }
 
         private static IDictionary<string, object?> TryParseResult(string? resultJson)
@@ -174,5 +259,6 @@ namespace API.Controllers.Testing
             return dict;
         }
     }
-}
 
+    
+}

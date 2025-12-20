@@ -3,6 +3,7 @@ using Model.Models;
 using Model.ViewModels;
 using Common.Helpers;
 using Common.Extensions;
+using Model.Profiles.Resolvers;
 
 namespace Model.Profiles
 {
@@ -39,7 +40,9 @@ namespace Model.Profiles
                     {
                         opt.MapFrom(src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
                     }
-                );
+                )
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(src => src.VideoUrl));
             CreateMap<Articles, ArticlesClientListDto>()
                 .ForMember(
                     dest => dest.CategoryTitle,
@@ -65,13 +68,34 @@ namespace Model.Profiles
                     {
                         opt.MapFrom(src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
                     }
-                );
-            CreateMap<Articles, ArticlesDto>();
-            CreateMap<Articles, ArticlesClientDto>();
-            CreateMap<Articles, ArticlesEditDto>();
-            //文章，将DTO映射到源数据
-            CreateMap<ArticlesAddDto, Articles>();
-            CreateMap<ArticlesEditDto, Articles>();
+                )
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(src => src.VideoUrl));
+            CreateMap<Articles, ArticlesDto>()
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesDto>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesDto>, string?>(src => src.VideoUrl))
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesDto>, string?>(src => src.Content));
+
+            CreateMap<Articles, ArticlesClientDto>()
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientDto>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientDto>, string?>(src => src.VideoUrl))
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesClientDto>, string?>(src => src.Content));
+
+            CreateMap<Articles, ArticlesEditDto>()
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(src => src.VideoUrl))
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesEditDto>, string?>(src => src.Content));
+
+            //文章，将DTO映射到源数据（入库归一化）
+            CreateMap<ArticlesAddDto, Articles>()
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(src => src.VideoUrl))
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesAddDto, Articles>, string?>(src => src.Content));
+
+            CreateMap<ArticlesEditDto, Articles>()
+                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(src => src.ImgUrl))
+                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(src => src.VideoUrl))
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesEditDto, Articles>, string?>(src => src.Content));
 
             //扩展字段，源数据映射到DTO
             CreateMap<ArticleFieldValues, ArticleFieldValuesDto>();

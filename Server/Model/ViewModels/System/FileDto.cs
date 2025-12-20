@@ -12,7 +12,7 @@ namespace Model.ViewModels
         /// </summary>
         public string? FileName { get; set; }
         /// <summary>
-        /// 文件路径
+        /// 文件路径 文件可访问URL（由后端按当前Provider拼接或签名，供前端直接展示）
         /// </summary>
         public string? FilePath { get; set; }
         /// <summary>

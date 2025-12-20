@@ -13,6 +13,7 @@ namespace Model.Models.System
     public class FileAsset : FullAuditableEntity
     {
         [Comment("所有者用户ID（冗余以便查询）")] 
+        [Obsolete("统一改为使用FullAuditableEntity 中的 CreateId")]
         public int OwnerUserId { get; set; }
 
         [Required]

@@ -249,10 +249,41 @@ namespace Model.ViewModels
         #endregion
 
         #region 存储设置======================================
-        /// <summary>
-        /// 文件服务器(本地localhost)
-        /// </summary>
-        public string FileServer { get; set; } = "localhost";
+        // 已废弃：文件存储Provider改由appsettings.json控制
+        // /// <summary>
+        // /// 文件服务器类型：localhost | aliyun-oss
+        // /// </summary>
+        // public string FileServer { get; set; } = "localhost";
+
+        // /// <summary>
+        // /// 阿里云OSS Endpoint（如：oss-cn-hangzhou.aliyuncs.com）
+        // /// </summary>
+        // public string? OssEndpoint { get; set; }
+
+        // /// <summary>
+        // /// 阿里云OSS Bucket 名称
+        // /// </summary>
+        // public string? OssBucket { get; set; }
+
+        // /// <summary>
+        // /// 阿里云 AccessKeyId（敏感信息，建议服务端保护）
+        // /// </summary>
+        // public string? OssAccessKeyId { get; set; }
+
+        // /// <summary>
+        // /// 阿里云 AccessKeySecret（敏感信息，建议服务端保护）
+        // /// </summary>
+        // public string? OssAccessKeySecret { get; set; }
+
+        // /// <summary>
+        // /// 公网访问域名（可选，CDN或自定义域名，用于拼接外链）
+        // /// </summary>
+        // public string? OssPublicDomain { get; set; }
+
+        // /// <summary>
+        // /// 生命周期（天），用于系统侧清理策略（可选）
+        // /// </summary>
+        // public int? OssLifecycleDays { get; set; }
         #endregion
     }
 

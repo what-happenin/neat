@@ -39,5 +39,10 @@ namespace IServices.Testing
         /// 根据条件删除题目（软删）
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<Question, bool>> funcWhere);
+
+        /// <summary>
+        /// 简单存在性判断：同题库与分类下，题干（规范化后）与答案一致视为重复。
+        /// </summary>
+        Task<bool> ExistsAsync(long questionBankId, long categoryId, string stem, string? answer);
     }
 }

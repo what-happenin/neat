@@ -15,6 +15,7 @@ using Newtonsoft.Json.Linq;
 using Model.Models.System.Enums;
 using Services.Testing.Qo;
 using Model.ViewModels.Testing;
+using Common.Infrastructure.Urls;
 
 namespace Services.BackgroundJobs.Jobs.Testing
 {
@@ -66,6 +67,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
                 try
                 {
                     // 2. 读取并解析所有文件
+                    // TODO[P1]: 并发与速率限制（MVP：串行处理；后续可引入 SemaphoreSlim 限制并发、或在OSS端施加QPS阈值并加指数退避重试）
                     foreach (var assetId in fileAssetIds)
                     {
                         try
@@ -169,6 +171,26 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
                     _logger.LogInformation("任务 {JobId} 处理完成，成功：{Succeeded}，失败：{Failed}，状态：{Status}",
                         jobId, succeeded, failed, finalStatus);
+
+                    // 7. 清理源文件与资产记录（最简策略：任务结束即删除）
+                    foreach (var assetId in fileAssetIds)
+                    {
+                        try
+                        {
+                            var asset = await _fileAssetService.GetByIdAsync(assetId);
+                            if (asset == null) continue;
+                            // 解析对象键（兼容绝对URL），按对象键删除存储文件
+                            var key = PathKeyHelper.ToObjectKey(asset.Path);
+                            await _fileStorage.DeleteAsync(key);
+                            // 删除资产记录（幂等）
+                            await _fileAssetService.DeleteAsync(asset.Id);
+                            _logger.LogInformation("任务 {JobId} 已清理资产 {AssetId}（{Key}）", jobId, assetId, key);
+                        }
+                        catch (Exception cleanEx)
+                        {
+                            _logger.LogWarning(cleanEx, "任务 {JobId} 清理资产 {AssetId} 失败，稍后可人工处理", jobId, assetId);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -187,8 +209,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
         {
             var asset = await _fileAssetService.GetByIdAsync(fileAssetId) 
                 ?? throw new Exception($"文件资产 {fileAssetId} 不存在");
-
-            // 读取文件流
+            
             var stream = await _fileStorage.GetAsync(asset.Path);
             if (stream == null)
             {
@@ -202,6 +223,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
         /// <summary>
         /// AI 识别题目（调用百炼），返回“规范化后的对象 JSON”
+        /// TODO: [P3] 提示词优化：强约束仅输出纯 JSON、必填字段（type/answer），减少代码块与说明文本 
         /// </summary>
         private async Task<string> RecognizeQuestionAsync(string segment)
         {
@@ -326,6 +348,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
         /// <summary>
         /// 尝试解析 JSON，若成功返回压缩后的 JSON 字符串
+        /// TODO:简化一下json识别方法 或者封装为通用的帮助类。
         /// </summary>
         private static void TryEnsureJson(string jsonText, out string normalized)
         {

@@ -88,6 +88,20 @@ namespace Services
                 gate.Release();
             }
         }
+
+        /// <summary>
+        /// 按ID删除文件资产记录（幂等）。不存在亦返回 true。
+        /// </summary>
+        public async Task<bool> DeleteAsync(long id)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var set = _context.Set<FileAsset>();
+            var entity = await set.FirstOrDefaultAsync(x => x.Id == id);
+            if (entity == null) return true;
+            set.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }
 
