@@ -1,0 +1,24 @@
+# ---- Reduce build context size ----
+# dotnet build artifacts
+**/bin/
+**/obj/
+
+# node artifacts
+Admin/node_modules/
+Web/node_modules/
+
+# VCS
+.git/
+.gitignore
+
+# logs & temp
+deploy/logs/
+*.log
+
+# docs (not needed in runtime image)
+docs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
