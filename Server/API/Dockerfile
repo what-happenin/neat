@@ -29,6 +29,15 @@ RUN dotnet restore Server/API/API.csproj \
 # 仅包含 ASP.NET Core 运行时的官方镜像，体积更小
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 
+# === 为 SkiaSharp 安装系统字体依赖 ===
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        libfontconfig1 \
+        libfreetype6 \
+        libpng16-16 \
+        libuuid1 \
+ && rm -rf /var/lib/apt/lists/*
+
 # 工作目录 /app —— 与发布输出保持一致
 WORKDIR /app
 
