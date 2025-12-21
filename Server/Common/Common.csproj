@@ -45,7 +45,8 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.11.57" />
 
     <!-- 为 Linux 运行时注入原生 so 文件 -->
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.6" />
+    <!-- 静态链接版本，已自带依赖，无需系统级字体库 -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.6" />
   </ItemGroup>
 
 </Project>
