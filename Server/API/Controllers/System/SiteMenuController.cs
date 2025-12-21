@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// Õ¾µã²Ëµ¥
+    /// ç«™ç‚¹èœå•
     /// </summary>
     [Route("admin/site/menu")]
     [ApiController]
@@ -23,111 +23,111 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/site/menu/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/site/menu/1
         /// </summary>
         [HttpGet("{id}")]
         
         [AuthorizeFilter("SiteMenu", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SiteMenusDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write);
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<SiteMenusDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ê÷Ä¿Â¼ÁĞ±í
-        /// Ê¾Àı£º/admin/site/menu
+        /// è·å–æ ‘ç›®å½•åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/site/menu
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("SiteMenu", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SiteMenusDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //Èç¹ûÓĞ²éÑ¯¹Ø½¡×Ö
-            int parentId = 0; //¸¸½ÚµãID
+            //å¦‚æœæœ‰æŸ¥è¯¢å…³å¥å­—
+            int parentId = 0; //çˆ¶èŠ‚ç‚¹ID
             if (param.SiteId > 0 || !string.IsNullOrWhiteSpace(param.Keyword))
             {
                 var model = await _siteMenuService.QueryAsync<SiteMenus>(x => 
                     string.IsNullOrWhiteSpace(param.Keyword) || (x.Title != null && x.Title.Contains(param.Keyword)))
-                    ?? throw new ResponseException("ÔİÎŞ²éÑ¯¼ÇÂ¼");
+                    ?? throw new ResponseException("æš‚æ— æŸ¥è¯¢è®°å½•");
                 parentId = model.Id;
             }
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _siteMenuService.QueryListAsync(parentId);
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/menu
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/menu
         /// </summary>
         [HttpPost]
         
         [AuthorizeFilter("SiteMenu", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] SiteMenusEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<SiteMenus>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _siteMenuService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<SiteMenusDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/menu/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/menu/1
         /// </summary>
         [HttpPut("{id}")]
         
         [AuthorizeFilter("SiteMenu", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteMenusEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _siteMenuService.SaveAsync();
 
-            //ÊÖ¶¯É¾³ı»º´æ
+            //æ‰‹åŠ¨åˆ é™¤ç¼“å­˜
             await _siteMenuService.RemoveCacheAsync<SiteMenus>(true);
 
             return NoContent();
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/menu/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/menu/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
         
@@ -135,28 +135,28 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
         {
             var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<SiteMenusEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             await _siteMenuService.SaveAsync();
 
-            //ÊÖ¶¯É¾³ı»º´æ
+            //æ‰‹åŠ¨åˆ é™¤ç¼“å­˜
             await _siteMenuService.RemoveCacheAsync<SiteMenus>(true);
 
             return NoContent();
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/menu/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/menu/1
         /// </summary>
         [HttpDelete("{id}")]
         
@@ -165,7 +165,7 @@ namespace API.Controllers
         {
             if (!await _siteMenuService.ExistsAsync<SiteMenus>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _siteMenuService.DeleteAsync(x => x.Id == id);
 
@@ -173,8 +173,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/site/menu?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/site/menu?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -183,42 +183,42 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var arrIds = Ids.ToIEnumerable<int>();
             if (arrIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _siteMenuService.DeleteAsync(x => arrIds.Contains(x.Id));
 
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡Ê÷Ä¿Â¼ÁĞ±í
-        /// Ê¾Àı£º/client/site/menu/1
+        /// è·å–æ ‘ç›®å½•åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/client/site/menu/1
         /// </summary>
         [HttpGet("/client/site/menu/{parentId}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int parentId, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SiteMenusDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
             
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _siteMenuService.QueryListAsync(cacheKey, parentId);
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
         #endregion

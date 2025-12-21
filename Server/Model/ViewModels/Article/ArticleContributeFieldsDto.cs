@@ -3,27 +3,27 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂÍ¶¸åÀ©Õ¹×Ö¶Î(ÏÔÊ¾)
+    /// æ–‡ç« æŠ•ç¨¿æ‰©å±•å­—æ®µ(æ˜¾ç¤º)
     /// </summary>
     public class ArticleContributeFieldsDto
     {
         /// <summary>
-        /// ËùÊô×Ö¶ÎID
+        /// æ‰€å±å­—æ®µID
         /// </summary>
-        [Display(Name = "ËùÊô×Ö¶Î")]
+        [Display(Name = "æ‰€å±å­—æ®µ")]
         public int FieldId { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÃû
+        /// å­—æ®µå
         /// </summary>
-        [Display(Name = "×Ö¶ÎÃû")]
+        [Display(Name = "å­—æ®µå")]
         [StringLength(128)]
         public string? FieldName { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÖµ
+        /// å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "×Ö¶ÎÖµ")]
+        [Display(Name = "å­—æ®µå€¼")]
         public string? FieldValue { get; set; }
 
     }

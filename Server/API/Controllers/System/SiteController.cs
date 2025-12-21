@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// Õ¾µã½Ó¿Ú
+    /// ç«™ç‚¹æ¥å£
     /// </summary>
     [Route("admin/site")]
     [ApiController]
@@ -23,34 +23,34 @@ namespace API.Controllers
         private readonly ISiteService _siteService = siteService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Õ¾µã
-        /// Ê¾Àı£º/admin/site/1
+        /// æ ¹æ®IDè·å–ç«™ç‚¹
+        /// ç¤ºä¾‹ï¼š/admin/site/1
         /// </summary>
         [HttpGet("{siteId}")]
         
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int siteId, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _siteService.QueryAsync<Sites>(x => x.Id == siteId,
                 query => query.Include(s => s.Domains), WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{siteId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{siteId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<SitesDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡×Ü¼ÇÂ¼ÊıÁ¿
-        /// Ê¾Àı£º/admin/site/view/count
+        /// è·å–æ€»è®°å½•æ•°é‡
+        /// ç¤ºä¾‹ï¼š/admin/site/view/count
         /// </summary>
         [HttpGet("view/count")]
 
@@ -58,62 +58,62 @@ namespace API.Controllers
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
             var result = await _siteService.CountAsync<Sites>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/admin/site/view/0
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/site/view/0
         /// </summary>
         [HttpGet("view/{top}")]
         
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _siteService.QueryListAsync<Sites>(top,
                 x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(s => s.Domains),
                 searchParam.OrderBy ?? "SortId,Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<SitesDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡Õ¾µãÁĞ±í
-        /// Ê¾Àı£º/admin/site?pageSize=10&amp;pageIndex=1
+        /// è·å–ç«™ç‚¹åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/site?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("Site", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _siteService.QueryPageAsync<Sites>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -131,14 +131,14 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<SitesDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/
         /// </summary>
         [HttpPost]
         
@@ -151,8 +151,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/1
         /// </summary>
         [HttpPut("{id}")]
         
@@ -164,41 +164,41 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
         
         [AuthorizeFilter("Site", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitesEditDto> patchDocument)
         {
-            //×¢Òâ£ºÒªÊ¹ÓÃĞ´µÄÊı¾İ¿â½øĞĞ²éÑ¯£¬²ÅÄÜÕıÈ·Ğ´ÈëÊı¾İÖ÷¿â
+            //æ³¨æ„ï¼šè¦ä½¿ç”¨å†™çš„æ•°æ®åº“è¿›è¡ŒæŸ¥è¯¢ï¼Œæ‰èƒ½æ­£ç¡®å†™å…¥æ•°æ®ä¸»åº“
             var model = await _siteService.QueryAsync<Sites>(x => x.Id == id,
                 query => query.Include(s => s.Domains),
-                WriteRoRead.Write) ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                WriteRoRead.Write) ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<SitesEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
 
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             await _siteService.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await _siteService.RemoveCacheAsync<Sites>(true);
 
             return NoContent();
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/site/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/site/1
         /// </summary>
         [HttpDelete("{id}")]
         
@@ -207,7 +207,7 @@ namespace API.Controllers
         {
             if(!await _siteService.ExistsAsync<Sites>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
 
             await _siteService.DeleteAsync(x => x.Id == id);
@@ -215,8 +215,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/site?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/site?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -225,32 +225,32 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
 
-            //Ö´ĞĞÉ¾³ı²Ù×÷
+            //æ‰§è¡Œåˆ é™¤æ“ä½œ
             var result = await _siteService.DeleteAsync(x => arrIds.Contains(x.Id));
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// ¸ù¾İID»òÃû³Æ»ñÈ¡Õ¾µãĞÅÏ¢(»º´æ)
-        /// Ê¾Àı£º/client/site/1
+        /// æ ¹æ®IDæˆ–åç§°è·å–ç«™ç‚¹ä¿¡æ¯(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/site/1
         /// </summary>
         [HttpGet("/client/site/{siteKey}")]
         public async Task<IActionResult> GetClientById([FromRoute] string siteKey, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             Sites? model = null;
             if (int.TryParse(siteKey, out int siteId))
             {
@@ -264,73 +264,73 @@ namespace API.Controllers
                     x => x.Name == siteKey,
                     query => query.Include(s => s.Domains));
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ{siteKey}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{siteKey}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModel
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<SitesDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// ¸ù¾İÓòÃû»ñÈ¡Õ¾µãĞÅÏ¢(»º´æ)
-        /// Ê¾Àı£º/client/site/domain?host=ÓòÃû
+        /// æ ¹æ®åŸŸåè·å–ç«™ç‚¹ä¿¡æ¯(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/site/domain?host=åŸŸå
         /// </summary>
         [HttpGet("/client/site/domain")]
         public async Task<IActionResult> GetClientByDomain([FromQuery] string host, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             Sites? model = await _siteService.QueryAsync<Sites>(host,
                     x => x.Domains.Any(d => d.Domain != null && d.Domain.Equals(host)) || x.IsDefault == 1,
                     query => query.Include(s => s.Domains));
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             if (model == null)
             {
-                throw new ResponseException($"Õ¾µã{host}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"ç«™ç‚¹{host}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<SitesDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/site/view/0
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/site/view/0
         /// </summary>
         [HttpGet("/client/site/view/{top}")]
         public async Task<IActionResult> GetClientList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SitesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _siteService.QueryListAsync<Sites>(cacheKey, top,
                 x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(s => s.Domains),
                 searchParam.OrderBy ?? "SortId,Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<SitesDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
         #endregion

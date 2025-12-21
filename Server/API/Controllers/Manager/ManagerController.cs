@@ -18,11 +18,11 @@ using Microsoft.Extensions.Logging;
 namespace API.Controllers
 {
     /// <summary>
-    /// ¹ÜÀíÔ±
+    /// ç®¡ç†å‘˜
     /// </summary>
     [Route("admin/manager")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "admin")] // Ö¸¶¨¸Ã¿ØÖÆÆ÷ÊôÓÚ'admin'·Ö×é
+    [ApiExplorerSettings(GroupName = "admin")] // æŒ‡å®šè¯¥æ§åˆ¶å™¨å±äº'admin'åˆ†ç»„
     public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper
         , RoleManager<ApplicationRole> roleManager
         , UserManager<ApplicationUser> userManager
@@ -39,56 +39,56 @@ namespace API.Controllers
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly ILogger<ManagerController> _logger = logger;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İÓÃ»§ID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/manager/1
+        /// æ ¹æ®ç”¨æˆ·IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/manager/1
         /// </summary>
         [HttpGet("{userId}")]
-        
+
         [AuthorizeFilter("Manager", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ManagersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
-                ?? throw new ResponseException($"ÓÃ»§{userId}²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"ç”¨æˆ·{userId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ManagersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/manager?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/manager?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [AuthorizeFilter("Manager", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ManagersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ManagersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //»ñÈ¡µ±Ç°ÓÃ»§ÊÇ·ñ³¬¹Ü
-            byte roleType = 1; //ÏµÍ³¹ÜÀíÔ±
+            //è·å–å½“å‰ç”¨æˆ·æ˜¯å¦è¶…ç®¡
+            byte roleType = 1; //ç³»ç»Ÿç®¡ç†å‘˜
             if (await _userService.IsSuperAdminAsync())
             {
-                roleType = 2; //³¬¼¶¹ÜÀíÔ±
+                roleType = 2; //è¶…çº§ç®¡ç†å‘˜
             }
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _managerService.QueryPageAsync<Managers>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -113,110 +113,110 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<ManagersDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager
         /// </summary>
         [HttpPost]
-        
+
         [AuthorizeFilter("Manager", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagersEditDto modelDto)
         {
-            //ÅĞ¶ÏÓÃ»§ÃûÓÊÏäÊÖ»úÊÇ·ñÎª¿Õ
-            if (string.IsNullOrWhiteSpace(modelDto.UserName) 
+            //åˆ¤æ–­ç”¨æˆ·åé‚®ç®±æ‰‹æœºæ˜¯å¦ä¸ºç©º
+            if (string.IsNullOrWhiteSpace(modelDto.UserName)
                 && string.IsNullOrWhiteSpace(modelDto.Email) && string.IsNullOrWhiteSpace(modelDto.Phone))
             {
-                throw new ResponseException("ÓÃ»§Ãû¡¢ÓÊÏä¡¢ÊÖ»úÖÁÉÙÌîĞ´Ò»Ïî");
+                throw new ResponseException("ç”¨æˆ·åã€é‚®ç®±ã€æ‰‹æœºè‡³å°‘å¡«å†™ä¸€é¡¹");
             }
-            //ÅĞ¶ÏÃÜÂëÊÇ·ñÎª¿Õ
+            //åˆ¤æ–­å¯†ç æ˜¯å¦ä¸ºç©º
             if (string.IsNullOrWhiteSpace(modelDto.Password))
             {
-                throw new ResponseException("ÇëÊäÈëµÇÂ¼ÃÜÂë");
+                throw new ResponseException("è¯·è¾“å…¥ç™»å½•å¯†ç ");
             }
-            //Èç¹ûÓÃ»§ÃûÎª¿Õ£¬Ôò×Ô¶¯Éú³ÉÓÃ»§Ãû
+            //å¦‚æœç”¨æˆ·åä¸ºç©ºï¼Œåˆ™è‡ªåŠ¨ç”Ÿæˆç”¨æˆ·å
             if (string.IsNullOrWhiteSpace(modelDto.UserName))
             {
                 modelDto.UserName = UtilConvert.GetGuidToString();
             }
-            //ÅĞ¶ÏÓÃ»§ÃûÊÇ·ñÖØ¸´
+            //åˆ¤æ–­ç”¨æˆ·åæ˜¯å¦é‡å¤
             if(await _managerService.ExistsAsync<ApplicationUser>(x => x.UserName == modelDto.UserName))
             {
-                throw new ResponseException("ÓÃ»§ÃûÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("ç”¨æˆ·åå·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //ÅĞ¶ÏÓÊÏäÊÇ·ñÖØ¸´
-            if(!string.IsNullOrWhiteSpace(modelDto.Email) 
+            //åˆ¤æ–­é‚®ç®±æ˜¯å¦é‡å¤
+            if(!string.IsNullOrWhiteSpace(modelDto.Email)
                 && await _managerService.ExistsAsync<ApplicationUser>(x => x.Email == modelDto.Email))
             {
-                throw new ResponseException("ÓÊÏäµØÖ·ÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("é‚®ç®±åœ°å€å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //ÅĞ¶ÏÊÖ»úºÅÊÇ·ñÖØ¸´
+            //åˆ¤æ–­æ‰‹æœºå·æ˜¯å¦é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.Phone)
                 && await _managerService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == modelDto.Phone))
             {
-                throw new ResponseException("ÊÖ»úºÅÂëÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("æ‰‹æœºå·ç å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
             var roleModel = await _managerService.QueryAsync<ApplicationRole>(x => x.Id == modelDto.RoleId);
             if (roleModel == null)
             {
-                throw new ResponseException("¹ÜÀí½ÇÉ«²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ç®¡ç†è§’è‰²ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //³¬¹Ü²ÅÄÜÌí¼Ó³¬¼¶¹ÜÀíÔ±
+            //è¶…ç®¡æ‰èƒ½æ·»åŠ è¶…çº§ç®¡ç†å‘˜
             if (roleModel.RoleType == (byte)RoleType.SuperAdmin && !await _userService.IsSuperAdminAsync())
             {
-                throw new ResponseException("Ã»ÓĞÈ¨ÏŞÌí¼Ó³¬¼¶¹ÜÀíÔ±");
+                throw new ResponseException("æ²¡æœ‰æƒé™æ·»åŠ è¶…çº§ç®¡ç†å‘˜");
             }
             var result = await _managerService.AddAsync(modelDto);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/1
         /// </summary>
         [HttpPut("{userId}")]
-        
+
         [AuthorizeFilter("Manager", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] ManagersEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId);
             if (model == null)
             {
-                throw new ResponseException($"¹ÜÀíÔ±{userId}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"ç®¡ç†å‘˜{userId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Èç¹ûÓÃ»§Ãû·¢Éú¸Ä±ä£¬Ôò¼ì²éÖØ¸´
+            //å¦‚æœç”¨æˆ·åå‘ç”Ÿæ”¹å˜ï¼Œåˆ™æ£€æŸ¥é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.UserName)
                 && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.UserName == modelDto.UserName))
             {
-                throw new ResponseException("ÓÃ»§ÃûÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("ç”¨æˆ·åå·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //Èç¹ûÓÊÏä·¢Éú¸Ä±ä£¬Ôò¼ì²éÖØ¸´
+            //å¦‚æœé‚®ç®±å‘ç”Ÿæ”¹å˜ï¼Œåˆ™æ£€æŸ¥é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.Email)
                 && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.Email == modelDto.Email))
             {
-                throw new ResponseException("ÓÊÏäµØÖ·ÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("é‚®ç®±åœ°å€å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //Èç¹ûÊÖ»úºÅ·¢Éú¸Ä±ä£¬¸Õ¼ì²éÖØ¸´
+            //å¦‚æœæ‰‹æœºå·å‘ç”Ÿæ”¹å˜ï¼Œåˆšæ£€æŸ¥é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.Phone)
                 && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.PhoneNumber == modelDto.Phone))
             {
-                throw new ResponseException("ÊÖ»úºÅÂëÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("æ‰‹æœºå·ç å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //Èç¹û½ÇÉ«·¢Éú¸Ä±ä£¬Ôò¼ì²éÊÇ·ñÓĞÈ¨ÏŞ
+            //å¦‚æœè§’è‰²å‘ç”Ÿæ”¹å˜ï¼Œåˆ™æ£€æŸ¥æ˜¯å¦æœ‰æƒé™
             var roleModel = await _managerService.QueryAsync<ApplicationRole>(x => x.Id == modelDto.RoleId);
             if (roleModel == null)
             {
-                throw new ResponseException("¹ÜÀí½ÇÉ«²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ç®¡ç†è§’è‰²ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //³¬¹Ü²ÅÄÜÌí¼Ó³¬¼¶¹ÜÀíÔ±
+            //è¶…ç®¡æ‰èƒ½æ·»åŠ è¶…çº§ç®¡ç†å‘˜
             if (roleModel.RoleType == (byte)RoleType.SuperAdmin && !await _userService.IsSuperAdminAsync())
             {
-                throw new ResponseException("Ã»ÓĞÈ¨ÏŞÌí¼Ó³¬¼¶¹ÜÀíÔ±");
+                throw new ResponseException("æ²¡æœ‰æƒé™æ·»åŠ è¶…çº§ç®¡ç†å‘˜");
             }
 
             var result = await _managerService.UpdateAsync(userId, modelDto);
@@ -224,44 +224,44 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{userId}")]
-        
+
         [AuthorizeFilter("Manager", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<ManagersDto> patchDocument)
         {
             var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{userId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{userId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<ManagersDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             await _managerService.SaveAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/1
         /// </summary>
         [HttpDelete("{userId}")]
-        
+
         [AuthorizeFilter("Manager", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int userId)
         {
-            //ÏµÍ³Ä¬ÈÏ²»ÔÊĞíÉ¾³ı
+            //ç³»ç»Ÿé»˜è®¤ä¸å…è®¸åˆ é™¤
             if (!await _managerService.ExistsAsync<Managers>(x => x.UserId == userId))
             {
-                throw new ResponseException($"Êı¾İ[{userId}]²»´æÔÚ»òÎŞÈ¨É¾³ı");
+                throw new ResponseException($"æ•°æ®[{userId}]ä¸å­˜åœ¨æˆ–æ— æƒåˆ é™¤");
             }
             var result = await _managerService.DeleteAsync(userId);
 
@@ -269,22 +269,22 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/manager?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/manager?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [AuthorizeFilter("Manager", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var listIds = Ids.ToIEnumerable<int>()
-                ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+                ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             foreach (var userId in listIds)
             {
                 await _managerService.DeleteAsync(userId);
@@ -293,11 +293,11 @@ namespace API.Controllers
         }
         #endregion
 
-        #region ¹«¿ª½Ó¿Ú£º×¢²á/ÕÒ»ØÃÜÂë ========================
+        #region å…¬å¼€æ¥å£ï¼šæ³¨å†Œ/æ‰¾å›å¯†ç  ========================
 
         /// <summary>
-        /// ¹ÜÀíÔ±×¢²á£¨µ±Ç°½×¶Î½ö×¢²á½ÌÊ¦½ÇÉ«£©
-        /// Ê¾Àı£ºPOST /account/manager/register
+        /// ç®¡ç†å‘˜æ³¨å†Œï¼ˆå½“å‰é˜¶æ®µä»…æ³¨å†Œæ•™å¸ˆè§’è‰²ï¼‰
+        /// ç¤ºä¾‹ï¼šPOST /account/manager/register
         /// Body: { "userName":"teacher01", "password":"P@ssw0rd!" }
         /// </summary>
         [HttpPost("/account/manager/register")]
@@ -308,21 +308,21 @@ namespace API.Controllers
             {
                 return ValidationProblem(ModelState);
             }
-            // ÓÃ»§ÃûÔ¤Ğ£Ñé£¨Identity Ò²»áĞ£Ñé£¬µ«ÏÈ¸ø³ö¸üÓÑºÃÌáÊ¾£©
+            // ç”¨æˆ·åé¢„æ ¡éªŒï¼ˆIdentity ä¹Ÿä¼šæ ¡éªŒï¼Œä½†å…ˆç»™å‡ºæ›´å‹å¥½æç¤ºï¼‰
             if (await _managerService.ExistsAsync<ApplicationUser>(x => x.UserName == dto.UserName))
             {
-                throw new ResponseException("ÓÃ»§ÃûÒÑ´æÔÚ£¬Çë¸ü»»");
+                throw new ResponseException("ç”¨æˆ·åå·²å­˜åœ¨ï¼Œè¯·æ›´æ¢");
             }
 
-            // ²éÕÒ Teacher ½ÇÉ«£¨ÓÅÏÈ Name£¬Æä´Î Title ¶µµ×£©
+            // æŸ¥æ‰¾ Teacher è§’è‰²ï¼ˆä¼˜å…ˆ Nameï¼Œå…¶æ¬¡ Title å…œåº•ï¼‰
             var role = await _roleManager.FindByNameAsync("Teacher");
-            role ??= await _managerService.QueryAsync<ApplicationRole>(x => x.Title == "½ÌÊ¦");
+            role ??= await _managerService.QueryAsync<ApplicationRole>(x => x.Title == "æ•™å¸ˆ");
             if (role == null)
             {
-                throw new ResponseException("½ÌÊ¦½ÇÉ«Î´³õÊ¼»¯£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("æ•™å¸ˆè§’è‰²æœªåˆå§‹åŒ–ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
 
-            // ¸´ÓÃ¼ÈÓĞ AddAsync£¨Í¨¹ı RoleId Ö¸¶¨½ÌÊ¦½ÇÉ«£©
+            // å¤ç”¨æ—¢æœ‰ AddAsyncï¼ˆé€šè¿‡ RoleId æŒ‡å®šæ•™å¸ˆè§’è‰²ï¼‰
             var modelDto = new ManagersEditDto
             {
                 UserName = dto.UserName,
@@ -335,8 +335,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// Í¨¹ıÓÊÏä·¢ÆğÕÒ»ØÃÜÂë£¨Ö±½ÓÌáÊ¾ÓÊÏäÊÇ·ñ´æÔÚ£¬Ê¹ÓÃÄ£°å·¢ËÍ£©
-        /// Ê¾Àı£ºPOST /account/manager/forgot-password
+        /// é€šè¿‡é‚®ç®±å‘èµ·æ‰¾å›å¯†ç ï¼ˆç›´æ¥æç¤ºé‚®ç®±æ˜¯å¦å­˜åœ¨ï¼Œä½¿ç”¨æ¨¡æ¿å‘é€ï¼‰
+        /// ç¤ºä¾‹ï¼šPOST /account/manager/forgot-password
         /// </summary>
         [HttpPost("/account/manager/forgot-password")]
         [AllowAnonymous]
@@ -350,33 +350,33 @@ namespace API.Controllers
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
             {
-                return NotFound(new { message = "¸ÃÓÊÏäÎ´×¢²á»ò²»´æÔÚ£¬Çë¼ì²éºóÖØÊÔ¡£" });
+                return NotFound(new { message = "è¯¥é‚®ç®±æœªæ³¨å†Œæˆ–ä¸å­˜åœ¨ï¼Œè¯·æ£€æŸ¥åé‡è¯•ã€‚" });
             }
 
-            // Éú³É Token
+            // ç”Ÿæˆ Token
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-            // ¶ÁÈ¡ÏµÍ³ÓÊ¼şÅäÖÃ£¬¹¹ÔìÓÊ¼ş
+            // è¯»å–ç³»ç»Ÿé‚®ä»¶é…ç½®ï¼Œæ„é€ é‚®ä»¶
             var sysJson = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (sysJson == null)
             {
-                return BadRequest(new { message = "ÏµÍ³ÓÊ¼şÅäÖÃÈ±Ê§£¬ÇëÁªÏµ¹ÜÀíÔ±¡£" });
+                return BadRequest(new { message = "ç³»ç»Ÿé‚®ä»¶é…ç½®ç¼ºå¤±ï¼Œè¯·è”ç³»ç®¡ç†å‘˜ã€‚" });
             }
             var sysConfig = JsonHelper.ToJson<SysConfigDto>(sysJson.JsonData);
             if (sysConfig == null)
             {
-                return BadRequest(new { message = "ÏµÍ³ÓÊ¼şÅäÖÃ²»ÍêÕû£¬ÇëÁªÏµ¹ÜÀíÔ±¡£" });
+                return BadRequest(new { message = "ç³»ç»Ÿé‚®ä»¶é…ç½®ä¸å®Œæ•´ï¼Œè¯·è”ç³»ç®¡ç†å‘˜ã€‚" });
             }
 
-            // Éú³ÉÖØÖÃÁ´½Ó£¨¿É°´Ç°¶ËÂ·ÓÉµ÷Õû£©
+            // ç”Ÿæˆé‡ç½®é“¾æ¥ï¼ˆå¯æŒ‰å‰ç«¯è·¯ç”±è°ƒæ•´ï¼‰
             var resetLink = $"{sysConfig.WebUrl?.TrimEnd('/')}/#/account/forgot-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
 
-            // ´ÓÍ¨ÖªÄ£°å¶ÁÈ¡£¨Type=1 ÓÊ¼ş£¬CallIndex=manager_forgot_password£©£¬Ö§³ÖÕ¼Î»·û
+            // ä»é€šçŸ¥æ¨¡æ¿è¯»å–ï¼ˆType=1 é‚®ä»¶ï¼ŒCallIndex=manager_forgot_passwordï¼‰ï¼Œæ”¯æŒå ä½ç¬¦
             string subject;
             string body;
             try
             {
-                // bugfix:EF Core ÎŞ·¨½« string.Equals µÄ StringComparison ÖØÔØ£¨Èç Equals(..., StringComparison.CurrentCultureIgnoreCase)£©·­ÒëÎª SQL£¬Òò´Ë³öÏÖ¡°could not be translated¡±´íÎó
+                // bugfix:EF Core æ— æ³•å°† string.Equals çš„ StringComparison é‡è½½ï¼ˆå¦‚ Equals(..., StringComparison.CurrentCultureIgnoreCase)ï¼‰ç¿»è¯‘ä¸º SQLï¼Œå› æ­¤å‡ºç°â€œcould not be translatedâ€é”™è¯¯
                 var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(
                     x => x.Type == 1
                          && x.CallIndex != null
@@ -406,23 +406,23 @@ namespace API.Controllers
                     subject = ReplaceTokens(template.Title, tokens);
                     body = ReplaceTokens(template.Content, tokens);
                     if (string.IsNullOrWhiteSpace(subject))
-                        subject = "ÖØÖÃÃÜÂë";
+                        subject = "é‡ç½®å¯†ç ";
                 }
                 else
                 {
-                    // Ä£°åÈ±Ê§¶µµ×
-                    subject = "ÖØÖÃÃÜÂë";
+                    // æ¨¡æ¿ç¼ºå¤±å…œåº•
+                    subject = "é‡ç½®å¯†ç ";
                     body = $@"
-<p>ÄúºÃ£¬{user.UserName ?? dto.Email}£¨{dto.Email}£©£¬ÄúÕıÔÚÉêÇëÖØÖÃÃÜÂë¡£</p>
-<p>ÇëÔÚÓĞĞ§ÆÚÄÚµã»÷ÒÔÏÂÁ´½ÓÍê³ÉÖØÖÃ£º</p>
+<p>æ‚¨å¥½ï¼Œ{user.UserName ?? dto.Email}ï¼ˆ{dto.Email}ï¼‰ï¼Œæ‚¨æ­£åœ¨ç”³è¯·é‡ç½®å¯†ç ã€‚</p>
+<p>è¯·åœ¨æœ‰æ•ˆæœŸå†…ç‚¹å‡»ä»¥ä¸‹é“¾æ¥å®Œæˆé‡ç½®ï¼š</p>
 <p><a href='{resetLink}' target='_blank'>{resetLink}</a></p>
-<p>Èç¹û·Ç±¾ÈË²Ù×÷£¬ÇëºöÂÔ´ËÓÊ¼ş¡£</p>";
+<p>å¦‚æœéæœ¬äººæ“ä½œï¼Œè¯·å¿½ç•¥æ­¤é‚®ä»¶ã€‚</p>";
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "¶ÁÈ¡ÕÒ»ØÃÜÂëÓÊ¼şÄ£°åÊ§°Ü");
-                return BadRequest(new { message = "¶ÁÈ¡ÓÊ¼şÄ£°åÊ§°Ü£¬ÇëÉÔºóÖØÊÔ»òÁªÏµ¹ÜÀíÔ±¡£" });
+                _logger.LogError(ex, "è¯»å–æ‰¾å›å¯†ç é‚®ä»¶æ¨¡æ¿å¤±è´¥");
+                return BadRequest(new { message = "è¯»å–é‚®ä»¶æ¨¡æ¿å¤±è´¥ï¼Œè¯·ç¨åé‡è¯•æˆ–è”ç³»ç®¡ç†å‘˜ã€‚" });
             }
 
             try
@@ -440,17 +440,17 @@ namespace API.Controllers
             }
             catch (Exception ex)
             {
-                // ÓÑºÃÌáÊ¾ + ¼ÇÂ¼ÏêÏ¸Òì³£
-                _logger.LogError(ex, "·¢ËÍÖØÖÃÃÜÂëÓÊ¼şÊ§°Ü£¬ÊÕ¼şÈË£º{Email}", dto.Email);
-                return BadRequest(new { message = "ÓÊ¼ş·¢ËÍÊ§°Ü£¬ÇëÉÔºóÖØÊÔ»òÁªÏµ¹ÜÀíÔ±¡£" });
+                // å‹å¥½æç¤º + è®°å½•è¯¦ç»†å¼‚å¸¸
+                _logger.LogError(ex, "å‘é€é‡ç½®å¯†ç é‚®ä»¶å¤±è´¥ï¼Œæ”¶ä»¶äººï¼š{Email}", dto.Email);
+                return BadRequest(new { message = "é‚®ä»¶å‘é€å¤±è´¥ï¼Œè¯·ç¨åé‡è¯•æˆ–è”ç³»ç®¡ç†å‘˜ã€‚" });
             }
 
-            return Ok(new { message = "ÖØÖÃÃÜÂëÓÊ¼şÒÑ·¢ËÍ£¬Çë²éÊÕ¡£" });
+            return Ok(new { message = "é‡ç½®å¯†ç é‚®ä»¶å·²å‘é€ï¼Œè¯·æŸ¥æ”¶ã€‚" });
         }
 
         /// <summary>
-        /// Í¨¹ıÓÊÏäTokenÖØÖÃÃÜÂë
-        /// Ê¾Àı£ºPUT /account/manager/reset-password
+        /// é€šè¿‡é‚®ç®±Tokené‡ç½®å¯†ç 
+        /// ç¤ºä¾‹ï¼šPUT /account/manager/reset-password
         /// </summary>
         [HttpPut("/account/manager/reset-password")]
         [AllowAnonymous]
@@ -464,50 +464,50 @@ namespace API.Controllers
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
             {
-                // Í¬Ñù±ÜÃâÓÊÏäÃ¶¾Ù
+                // åŒæ ·é¿å…é‚®ç®±æšä¸¾
                 return NoContent();
             }
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
             if (!result.Succeeded)
             {
-                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "ÖØÖÃÃÜÂëÊ§°Ü");
+                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "é‡ç½®å¯†ç å¤±è´¥");
             }
-            // ¿ÉÑ¡£ºÊ¹Ë¢ĞÂÁîÅÆÊ§Ğ§/µÇ³öËùÓĞ»á»°£¨ºóĞø²¹³ä£©
+            // å¯é€‰ï¼šä½¿åˆ·æ–°ä»¤ç‰Œå¤±æ•ˆ/ç™»å‡ºæ‰€æœ‰ä¼šè¯ï¼ˆåç»­è¡¥å……ï¼‰
             return NoContent();
         }
 
         #endregion
 
-        #region µ±Ç°ÕË»§µ÷ÓÃ½Ó¿Ú========================
+        #region å½“å‰è´¦æˆ·è°ƒç”¨æ¥å£========================
         /// <summary>
-        /// »ñÈ¡µ±Ç°¹ÜÀíÔ±ĞÅÏ¢
-        /// Ê¾Àı£º/account/manager/info
+        /// è·å–å½“å‰ç®¡ç†å‘˜ä¿¡æ¯
+        /// ç¤ºä¾‹ï¼š/account/manager/info
         /// </summary>
         [HttpGet("/account/manager/info")]
-        
+
         public async Task<IActionResult> GetInfo([FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ManagersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             int userId = _userService.GetUserId();
             var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
-                ?? throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı£¬ÇëÖØÊÔ");
+                ?? throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤ï¼Œè¯·é‡è¯•");
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ManagersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// µ±Ç°¹ÜÀíÔ±ĞŞ¸ÄÃÜÂë
-        /// Ê¾Àı£º/account/manager/password
+        /// å½“å‰ç®¡ç†å‘˜ä¿®æ”¹å¯†ç 
+        /// ç¤ºä¾‹ï¼š/account/manager/password
         /// </summary>
         [HttpPut("/account/manager/password")]
-        
+
         public async Task<IActionResult> UpdatePassword([FromBody] PasswordDto modelDto)
         {
             await _userService.UpdatePasswordAsync(modelDto);

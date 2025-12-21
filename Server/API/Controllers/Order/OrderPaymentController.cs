@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// ¶©µ¥ÊÕ¿î
+    /// è®¢å•æ”¶æ¬¾
     /// </summary>
     [Route("admin/order/payment")]
     [ApiController]
@@ -23,85 +23,85 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/order/payment/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/order/payment/1
         /// </summary>
         [HttpGet("{id}")]
         
         [AuthorizeFilter("OrderPayment", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<OrderPaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.Id == id,
                 query => query.Include(x => x.User), 
                 WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<OrderPaymentsDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/admin/order/payment/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/order/payment/view/10
         /// </summary>
         [HttpGet("view/{top}")]
         
         [AuthorizeFilter("OrderPayment", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<OrderPaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<OrderPaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var list = await _orderPaymentService.QueryListAsync<OrderPayments>(top,
                 x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.TradeNo != null && x.TradeNo.Contains(searchParam.Keyword))),
                 null,
                 searchParam.OrderBy ?? "-AddTime,-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<OrderPaymentsDto>>(list).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/order/payment?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/order/payment?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("OrderPayment", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<OrderPaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<OrderPaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _orderPaymentService.QueryPageAsync<OrderPayments>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -119,14 +119,14 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<OrderPaymentsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/order/payment/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/order/payment/1
         /// </summary>
         [HttpDelete("{id}")]
         
@@ -135,7 +135,7 @@ namespace API.Controllers
         {
             if (!await _orderPaymentService.ExistsAsync<OrderPayments>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _orderPaymentService.DeleteAsync(x => x.Id == id);
 
@@ -143,8 +143,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/order/payment?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/order/payment?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -153,82 +153,82 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _orderPaymentService.DeleteAsync(x => arrIds.Contains(x.Id));
 
             return NoContent();
         }
         #endregion
 
-        #region µ±Ç°ÕË»§µ÷ÓÃ½Ó¿Ú========================
+        #region å½“å‰è´¦æˆ·è°ƒç”¨æ¥å£========================
         /// <summary>
-        /// ¸ù¾İ½»Ò×ºÅ»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/account/order/payment/RN2021031...
+        /// æ ¹æ®äº¤æ˜“å·è·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/account/order/payment/RN2021031...
         /// </summary>
         [HttpGet("/account/order/payment/{tradeNo}")]
         [Authorize]
         public async Task<IActionResult> AccountGetByNo([FromRoute] string tradeNo, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<OrderPaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄËÜĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å¡‘æ€§å‚æ•°");
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
 
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(
                 x => x.UserId == userId
                 && x.TradeNo == tradeNo,
                 null, WriteRoRead.Write)
-                ?? throw new ResponseException($"ÊÕ¿îµ¥[{tradeNo}]Î´¿ªÊ¼»òÒÑÊ§Ğ§");
+                ?? throw new ResponseException($"æ”¶æ¬¾å•[{tradeNo}]æœªå¼€å§‹æˆ–å·²å¤±æ•ˆ");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<OrderPaymentsDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// È¡Ïû¸¶¿î
-        /// Ê¾Àı£º/account/order/payment/cancel/RN2021031...
+        /// å–æ¶ˆä»˜æ¬¾
+        /// ç¤ºä¾‹ï¼š/account/order/payment/cancel/RN2021031...
         /// </summary>
         [HttpPut("/account/order/payment/cancel/{tradeNo}")]
         [Authorize]
         public async Task<IActionResult> AccountCancel([FromRoute] string tradeNo)
         {
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
-            //±£´æÊı¾İ
+            //ä¿å­˜æ•°æ®
             var result = await _orderPaymentService.CancelAsync(x => x.UserId == userId && x.TradeNo == tradeNo);
             if (result)
             {
                 return NoContent();
             }
-            throw new ResponseException("±£´æ¹ı³ÌÖĞ·¢ÉúÁË´íÎó");
+            throw new ResponseException("ä¿å­˜è¿‡ç¨‹ä¸­å‘ç”Ÿäº†é”™è¯¯");
         }
 
         /// <summary>
-        /// Ìá½»¸ü¸ÄÖ§¸¶·½Ê½(¿Í»§)
-        /// Ê¾Àı£º/account/order/payment/edit
+        /// æäº¤æ›´æ”¹æ”¯ä»˜æ–¹å¼(å®¢æˆ·)
+        /// ç¤ºä¾‹ï¼š/account/order/payment/edit
         /// </summary>
         [HttpPut("/account/order/payment/edit")]
         [Authorize]
         public async Task<IActionResult> AccountPayment([FromBody] OrderPaymentsEditDto modelDto)
         {
-            //»ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§
+            //è·å–å½“å‰ç™»å½•ç”¨æˆ·
             modelDto.UserId = _userService.GetUserId();
             var model = await _orderPaymentService.PayAsync(modelDto);
             var result = _mapper.Map<OrderPaymentsDto>(model);

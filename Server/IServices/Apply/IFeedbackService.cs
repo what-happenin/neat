@@ -5,7 +5,7 @@ using System.Text;
 namespace IServices
 {
     /// <summary>
-    /// 留言反馈接口
+    /// 脕么脩脭路麓脌隆陆脫驴脷
     /// </summary>
     public interface IFeedbackService : IBaseService { }
 }

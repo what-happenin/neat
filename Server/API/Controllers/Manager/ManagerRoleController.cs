@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ¹ÜÀí½ÇÉ«
+    /// ç®¡ç†è§’è‰²
     /// </summary>
     [Route("admin/manager/role")]
     [ApiController]
@@ -24,110 +24,110 @@ namespace API.Controllers
         private readonly IManagerMenuService _managerMenuService = managerMenuService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/manager/role/menu
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/manager/role/menu
         /// </summary>
         [HttpGet("menu")]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetNavigation()
         {
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var result = await _managerMenuService.QueryListByRoleIdAsync(0, WriteRoRead.Write);
             if (result == null)
             {
-                throw new ResponseException("²Ëµ¥µ¼º½²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("èœå•å¯¼èˆªä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             return Ok(result);
         }
 
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/manager/role/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/manager/role/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ManagerRolesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //¼ì²éµ±Ç°ÓÃ»§ÊÇ·ñ³¬¼¶¹ÜÀíÔ±
+            //æ£€æŸ¥å½“å‰ç”¨æˆ·æ˜¯å¦è¶…çº§ç®¡ç†å‘˜
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _managerRoleService.QueryAsync(x => x.Id == id && (isSuperAdmin || x.RoleType == 1), WriteRoRead.Write);
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = model.ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/admin/manager/role/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/manager/role/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ManagerRolesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ManagerRolesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //¼ì²éµ±Ç°ÓÃ»§ÊÇ·ñ³¬¼¶¹ÜÀíÔ±
+            //æ£€æŸ¥å½“å‰ç”¨æˆ·æ˜¯å¦è¶…çº§ç®¡ç†å‘˜
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _managerRoleService.QueryListAsync(top,
                 x => x.Name != null
                 && (isSuperAdmin || x.RoleType == 1) && x.RoleType > 0
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || x.Name.Contains(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 searchParam.OrderBy ?? "-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ManagerRolesDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/manager/role?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/manager/role?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ManagerRolesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ManagerRolesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //¼ì²éµ±Ç°ÓÃ»§ÊÇ·ñ³¬¼¶¹ÜÀíÔ±
+            //æ£€æŸ¥å½“å‰ç”¨æˆ·æ˜¯å¦è¶…çº§ç®¡ç†å‘˜
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _managerRoleService.QueryPageAsync(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -146,17 +146,17 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ManagerRolesDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/role
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/role
         /// </summary>
         [HttpPost]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagerRolesEditDto modelDto)
         {
@@ -165,11 +165,11 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/role/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/role/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagerRolesEditDto modelDto)
         {
@@ -178,17 +178,17 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/role/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/role/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _managerRoleService.ExistsAsync<ApplicationRole>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _managerRoleService.DeleteAsync(x => x.Id == id);
 
@@ -196,25 +196,25 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/role?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/role?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var arrIds = Ids.ToIEnumerable<int>();
             if (arrIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _managerRoleService.DeleteAsync(x => arrIds.Contains(x.Id));
 
             return NoContent();

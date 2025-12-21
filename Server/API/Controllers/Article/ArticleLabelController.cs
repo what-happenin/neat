@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÎÄÕÂ±êÇ©
+    /// æ–‡ç« æ ‡ç­¾
     /// </summary>
     [Route("admin/article/label")]
     [ApiController]
@@ -24,96 +24,96 @@ namespace API.Controllers
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<ArticleLabelController> _logger = logger;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/article/label/1/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
         [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            // NLogÈÕÖ¾²âÊÔ - ²»Í¬¼¶±ğµÄÈÕÖ¾¼ÇÂ¼
-            _logger.LogTrace("Trace¼¶±ğÈÕÖ¾£º·½·¨GetById±»µ÷ÓÃ£¬ID={Id}", id);
-            _logger.LogDebug("Debug¼¶±ğÈÕÖ¾£º¿ªÊ¼´¦Àí»ñÈ¡ÎÄÕÂ±êÇ©ÇëÇó£¬²ÎÊıÑéÖ¤ÖĞ...");
-            _logger.LogInformation("Information¼¶±ğÈÕÖ¾£ºÓÃ»§ÇëÇó»ñÈ¡ÎÄÕÂ±êÇ©£¬ID={Id}£¬ÓÃ»§={User}", id, User?.Identity?.Name ?? "ÄäÃû");
-            _logger.LogWarning("Warning¼¶±ğÈÕÖ¾£ºÕâÊÇÒ»¸ö¾¯¸æÊ¾Àı");
-            _logger.LogError("Error¼¶±ğÈÕÖ¾£ºÕâÊÇÒ»¸ö´íÎóÊ¾Àı");
-            _logger.LogCritical("Critical¼¶±ğÈÕÖ¾£ºÕâÊÇÒ»¸öÑÏÖØ´íÎóÊ¾Àı");
+            // NLogæ—¥å¿—æµ‹è¯• - ä¸åŒçº§åˆ«çš„æ—¥å¿—è®°å½•
+            _logger.LogTrace("Traceçº§åˆ«æ—¥å¿—ï¼šæ–¹æ³•GetByIdè¢«è°ƒç”¨ï¼ŒID={Id}", id);
+            _logger.LogDebug("Debugçº§åˆ«æ—¥å¿—ï¼šå¼€å§‹å¤„ç†è·å–æ–‡ç« æ ‡ç­¾è¯·æ±‚ï¼Œå‚æ•°éªŒè¯ä¸­...");
+            _logger.LogInformation("Informationçº§åˆ«æ—¥å¿—ï¼šç”¨æˆ·è¯·æ±‚è·å–æ–‡ç« æ ‡ç­¾ï¼ŒID={Id}ï¼Œç”¨æˆ·={User}", id, User?.Identity?.Name ?? "åŒ¿å");
+            _logger.LogWarning("Warningçº§åˆ«æ—¥å¿—ï¼šè¿™æ˜¯ä¸€ä¸ªè­¦å‘Šç¤ºä¾‹");
+            _logger.LogError("Errorçº§åˆ«æ—¥å¿—ï¼šè¿™æ˜¯ä¸€ä¸ªé”™è¯¯ç¤ºä¾‹");
+            _logger.LogCritical("Criticalçº§åˆ«æ—¥å¿—ï¼šè¿™æ˜¯ä¸€ä¸ªä¸¥é‡é”™è¯¯ç¤ºä¾‹");
             
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ArticleLabelsDto>())
             {
-                _logger.LogError("²ÎÊıÑéÖ¤Ê§°Ü£ºFields²ÎÊı²»ºÏ·¨£¬Fields={Fields}", param.Fields);
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                _logger.LogError("å‚æ•°éªŒè¯å¤±è´¥ï¼šFieldså‚æ•°ä¸åˆæ³•ï¼ŒFields={Fields}", param.Fields);
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            _logger.LogInformation("³É¹¦»ñÈ¡ÎÄÕÂ±êÇ©Êı¾İ£¬ID={Id}£¬±êÌâ={Title}", id, model.Title);
+            _logger.LogInformation("æˆåŠŸè·å–æ–‡ç« æ ‡ç­¾æ•°æ®ï¼ŒID={Id}ï¼Œæ ‡é¢˜={Title}", id, model.Title);
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ArticleLabelsDto>(model).ShapeData(param.Fields);
             
-            _logger.LogDebug("Êı¾İ×ª»»Íê³É£¬·µ»Ø½á¹û");
+            _logger.LogDebug("æ•°æ®è½¬æ¢å®Œæˆï¼Œè¿”å›ç»“æœ");
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/admin/article/label/view/1/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/article/label/view/1/10
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
         
         [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleLabelsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleLabelsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _articleLabelService.QueryListAsync<ArticleLabels>(top,
                 x => x.Status == searchParam.Status && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleLabelsDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/article/label/1?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
         
         [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleLabelsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleLabelsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _articleLabelService.QueryPageAsync<ArticleLabels>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -131,50 +131,50 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleLabelsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/label/1
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1
         /// </summary>
         [HttpPost("{channelId}")]
         
         [AuthorizeFilter("ArticleLabel", ActionType.Add, "channelId")]
         public async Task<IActionResult> Add([FromBody] ArticleLabelsEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<ArticleLabels>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _articleLabelService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<ArticleLabelsDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/label/1/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
         [AuthorizeFilter("ArticleLabel", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleLabelsEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _articleLabelService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _articleLabelService.RemoveCacheAsync<ArticleLabels>(true);
@@ -184,9 +184,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/label/1/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
@@ -194,20 +194,20 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleLabelsEditDto> patchDocument)
         {
             var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<ArticleLabelsEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             var result = await _articleLabelService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _articleLabelService.RemoveCacheAsync<ArticleLabels>(true);
@@ -217,8 +217,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/label/1/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
@@ -227,7 +227,7 @@ namespace API.Controllers
         {
             if (!await _articleLabelService.ExistsAsync<ArticleLabels>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _articleLabelService.DeleteAsync<ArticleLabels>(x => x.Id == id);
 
@@ -235,8 +235,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/article/label/1?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/article/label/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
         
@@ -245,51 +245,51 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var arrIds = Ids.ToIEnumerable<int>();
             if (arrIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _articleLabelService.DeleteAsync<ArticleLabels>(x => arrIds.Contains(x.Id));
 
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/article/label/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/article/label/view/10
         /// </summary>
         [HttpGet("/client/article/label/view/{top}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleLabelsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleLabelsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _articleLabelService.QueryListAsync<ArticleLabels>(cacheKey, top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleLabelsDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
         #endregion

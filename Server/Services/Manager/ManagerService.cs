@@ -19,19 +19,19 @@ namespace Services
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
         /// <summary>
-        /// Ìí¼Ó¹ÜÀíÔ±
+        /// æ·»åŠ ç®¡ç†å‘˜
         /// </summary>
         public async Task<ManagersDto> AddAsync(ManagersEditDto modelDto)
         {
-            //¼ì²é½ÇÉ«ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥è§’è‰²æ˜¯å¦å­˜åœ¨
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                ?? throw new ResponseException("Ö¸¶¨µÄ½ÇÉ«²»´æÔÚ");
+                ?? throw new ResponseException("æŒ‡å®šçš„è§’è‰²ä¸å­˜åœ¨");
             if (string.IsNullOrWhiteSpace(modelDto.Password))
             {
-                throw new ResponseException("ÃÜÂë²»ÄÜÎª¿Õ");
+                throw new ResponseException("å¯†ç ä¸èƒ½ä¸ºç©º");
             }
 
-            //´´½¨ÓÃ»§¶ÔÏó
+            //åˆ›å»ºç”¨æˆ·å¯¹è±¡
             var user = new ApplicationUser()
             {
                 UserName = modelDto.UserName,
@@ -39,7 +39,7 @@ namespace Services
                 PhoneNumber = modelDto.Phone,
                 Status = modelDto.Status
             };
-            //½«ÓÃ»§Óë½ÇÉ«¹ØÁª
+            //å°†ç”¨æˆ·ä¸è§’è‰²å…³è”
             user.UserRoles = new List<ApplicationUserRole>()
             {
                 new()
@@ -48,10 +48,10 @@ namespace Services
                     UserId=user.Id
                 }
             };
-            //½«ÓÃ»§¹ÜÀíÔ±ĞÅÏ¢¹ØÁª
+            //å°†ç”¨æˆ·ç®¡ç†å‘˜ä¿¡æ¯å…³è”
             if (role.RoleType > 0)
             {
-                //·ñÔòĞÂÔö¹ÜÀíÔ±ĞÅÏ¢±í
+                //å¦åˆ™æ–°å¢ç®¡ç†å‘˜ä¿¡æ¯è¡¨
                 user.Manager = new Managers()
                 {
                     UserId = user.Id,
@@ -61,31 +61,31 @@ namespace Services
                     AddTime = DateTime.Now
                 };
             }
-            //HASHÃÜÂë£¬±£´æÓÃ»§
+            //HASHå¯†ç ï¼Œä¿å­˜ç”¨æˆ·
             var result = await _userManager.CreateAsync(user, modelDto.Password);
             if (!result.Succeeded)
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             return _mapper.Map<ManagersDto>(user.Manager);
         }
 
         /// <summary>
-        /// ĞŞ¸Ä¹ÜÀíÔ±
+        /// ä¿®æ”¹ç®¡ç†å‘˜
         /// </summary>
         public async Task<bool> UpdateAsync(int userId, ManagersEditDto modelDto)
         {
-            //¼ì²é¹ÜÀíÔ±ĞÅÏ¢ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç®¡ç†å‘˜ä¿¡æ¯æ˜¯å¦å­˜åœ¨
             var manager = await this.QueryAsync<Managers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
-                ?? throw new ResponseException("¹ÜÀíÔ±²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ç®¡ç†å‘˜ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             var user = await _userManager.FindByIdAsync(userId.ToString())
-                ?? throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı");
-            //¼ì²é½ÇÉ«ÊÇ·ñ´æÔÚ
+                ?? throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //æ£€æŸ¥è§’è‰²æ˜¯å¦å­˜åœ¨
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                ?? throw new ResponseException("Ö¸¶¨µÄ½ÇÉ«²»´æÔÚ");
+                ?? throw new ResponseException("æŒ‡å®šçš„è§’è‰²ä¸å­˜åœ¨");
 
-            //ÓÃ»§ĞÅÏ¢
+            //ç”¨æˆ·ä¿¡æ¯
             if (!string.IsNullOrWhiteSpace(modelDto.UserName))
             {
                 user.UserName = modelDto.UserName;
@@ -93,7 +93,7 @@ namespace Services
             user.Email = modelDto.Email;
             user.PhoneNumber = modelDto.Phone;
             user.Status = modelDto.Status;
-            //¹ÜÀíÔ±ĞÅÏ¢
+            //ç®¡ç†å‘˜ä¿¡æ¯
             user.Manager = new Managers()
             {
                 Id = manager.Id,
@@ -104,39 +104,39 @@ namespace Services
                 AddTime = manager.AddTime
             };
             var result = await _userManager.UpdateAsync(user);
-            //Òì³£´íÎóÌáÊ¾
+            //å¼‚å¸¸é”™è¯¯æç¤º
             if (!result.Succeeded)
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
-            //½ÇÉ«ĞÅÏ¢¸üĞÂ£¬²éÕÒ¸ÃÓÃ»§ÓµÓĞµÄ½ÇÉ«É¾³ı
+            //è§’è‰²ä¿¡æ¯æ›´æ–°ï¼ŒæŸ¥æ‰¾è¯¥ç”¨æˆ·æ‹¥æœ‰çš„è§’è‰²åˆ é™¤
             var userRoles = await _userManager.GetRolesAsync(user);
             await _userManager.RemoveFromRolesAsync(user, userRoles);
-            //Ìí¼ÓĞÂ½ÇÉ«
+            //æ·»åŠ æ–°è§’è‰²
             await _userManager.AddToRoleAsync(user, role.Name ?? string.Empty);
-            //Èç¹ûÃÜÂë²»Îª¿Õ£¬ÔòÖØÖÃÃÜÂë
+            //å¦‚æœå¯†ç ä¸ä¸ºç©ºï¼Œåˆ™é‡ç½®å¯†ç 
             if (!string.IsNullOrWhiteSpace(modelDto.Password))
             {
-                //Éú³Étoken£¬ÓÃÓÚÖØÖÃÃÜÂë
+                //ç”Ÿæˆtokenï¼Œç”¨äºé‡ç½®å¯†ç 
                 string token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                //ÖØÖÃÃÜÂë
+                //é‡ç½®å¯†ç 
                 await _userManager.ResetPasswordAsync(user, token, modelDto.Password);
             }
             return true;
         }
 
         /// <summary>
-        /// É¾³ı¹ÜÀíÔ±
+        /// åˆ é™¤ç®¡ç†å‘˜
         /// </summary>
         public async Task<bool> DeleteAsync(int userId)
         {
-            //¼ì²é¹ÜÀíÔ±ĞÅÏ¢ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç®¡ç†å‘˜ä¿¡æ¯æ˜¯å¦å­˜åœ¨
             var user = await _userManager.FindByIdAsync(userId.ToString());
             if (user == null)
             {
                 return false;
             }
-            //É¾³ı¹ÜÀíÔ±,½ÇÉ«,ÓÃ»§
+            //åˆ é™¤ç®¡ç†å‘˜,è§’è‰²,ç”¨æˆ·
             var result = await _userManager.DeleteAsync(user);
             if (result.Succeeded)
             {

@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// ¹ã¸æÎ»
+    /// å¹¿å‘Šä½
     /// </summary>
     [Route("admin/advert")]
     [ApiController]
@@ -25,83 +25,83 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/advert/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/advert/1
         /// </summary>
         [HttpGet("{id}")]
         
         [AuthorizeFilter("Advert", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<AdvertsDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/admin/advert/view/0
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/advert/view/0
         /// </summary>
         [HttpGet("view/{top}")]
         
         [AuthorizeFilter("Advert", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var list = await _advertService.QueryListAsync<Adverts>(top,
                 x => (string.IsNullOrEmpty(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<AdvertsDto>>(list).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡Êı¾İÁĞ±í
-        /// Ê¾Àı£º/admin/advert?pageSize=10&amp;pageIndex=1
+        /// è·å–æ•°æ®åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/advert?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("Advert", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _advertService.QueryPageAsync<Adverts>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -119,50 +119,50 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<AdvertsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert
         /// </summary>
         [HttpPost]
         
         [AuthorizeFilter("Advert", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] AdvertsEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<Adverts>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _advertService.AddAsync<Adverts>(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<AdvertsDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/1
         /// </summary>
         [HttpPut("{id}")]
         
         [AuthorizeFilter("Advert", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] AdvertsEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _advertService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _advertService.RemoveCacheAsync<Adverts>(true);
@@ -172,9 +172,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
         
@@ -182,20 +182,20 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<AdvertsEditDto> patchDocument)
         {
             var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<AdvertsEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             var result = await _advertService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _advertService.RemoveCacheAsync<Adverts>(true);
@@ -205,8 +205,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/1
         /// </summary>
         [HttpDelete("{id}")]
         
@@ -215,7 +215,7 @@ namespace API.Controllers
         {
             if (!await _advertService.ExistsAsync<Adverts>(x => x.Id == id, WriteRoRead.Write))
             {
-                throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _advertService.DeleteAsync<Adverts>(x => x.Id == id);
 
@@ -223,8 +223,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/advert?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/advert?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -233,35 +233,35 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var ids = Ids.ToIEnumerable<int>();
             if (ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _advertService.DeleteAsync<Adverts>(x => ids.Contains(x.Id));
 
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// ¸ù¾İID»ò±êÊ¶»ñÈ¡Êı¾İ(»º´æ)
-        /// Ê¾Àı£º/client/advert/1
+        /// æ ¹æ®IDæˆ–æ ‡è¯†è·å–æ•°æ®(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/advert/1
         /// </summary>
         [HttpGet("/client/advert/{indexKey}")]
         public async Task<IActionResult> ClientGetById([FromRoute] string indexKey, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             Adverts? model = null;
             if (int.TryParse(indexKey, out int advertId))
             {
@@ -285,36 +285,36 @@ namespace API.Controllers
             }
             if (model == null)
             {
-                throw new ResponseException("¹ã¸æÒÑÊ§Ğ§»ò²»´æÔÚ", ErrorCode.NotFound);
+                throw new ResponseException("å¹¿å‘Šå·²å¤±æ•ˆæˆ–ä¸å­˜åœ¨", ErrorCode.NotFound);
             }
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<AdvertsDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/advert/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/advert/view/10
         /// </summary>
         [HttpGet("/client/advert/view/{top}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<AdvertsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _advertService.QueryListAsync<Adverts>(cacheKey, top,
-                //ÅĞ¶ÏÌõ¼ş
+                //åˆ¤æ–­æ¡ä»¶
                 x => (x.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (string.IsNullOrEmpty(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)))
                 && x.Banners.Any(b => b.Status == 1
@@ -322,13 +322,13 @@ namespace API.Controllers
                 && b.EndTime != null
                 && DateTime.Compare(b.StartTime.Value, DateTime.Now) <= 0
                 && DateTime.Compare(b.EndTime.Value, DateTime.Now) >= 0),
-                //¼ÓÔØ×Ó¼¯ºÏ
+                //åŠ è½½å­é›†åˆ
                 query => query.Include(x => x.Banners),
                 searchParam.OrderBy ?? "SortId,-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<AdvertsDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
         #endregion

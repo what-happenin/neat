@@ -12,7 +12,7 @@ namespace DBFactory.Database
         private AppDbContext? content;
         private readonly IOptions<DbContextOption> _dbOptions;
         private readonly IHttpContextAccessor? _httpContextAccessor;
-        private readonly IDataScopeContextAccessor? _dataScopeAccessor; // ĞÂÔö£ºAmbient Êı¾İÈ¨ÏŞÉÏÏÂÎÄ·ÃÎÊÆ÷£¨ÎŞ HttpContext Ê±»ØÍË£©
+        private readonly IDataScopeContextAccessor? _dataScopeAccessor; // æ–°å¢ï¼šAmbient æ•°æ®æƒé™ä¸Šä¸‹æ–‡è®¿é—®å™¨ï¼ˆæ—  HttpContext æ—¶å›é€€ï¼‰
         
         private DbContextOption Options => _dbOptions.Value;
 
@@ -21,11 +21,11 @@ namespace DBFactory.Database
         private static readonly object _ObjectisSet_Look = new();
 
         /// <summary>
-        /// ¹¹Ôìº¯Êı£ºÖ§³ÖÇëÇóÌ¬(HttpContext)Óë·ÇÇëÇóÌ¬(Ambient DataScope)Á½ÖÖ×¢ÈëÀ´Ô´
+        /// æ„é€ å‡½æ•°ï¼šæ”¯æŒè¯·æ±‚æ€(HttpContext)ä¸éè¯·æ±‚æ€(Ambient DataScope)ä¸¤ç§æ³¨å…¥æ¥æº
         /// </summary>
-        /// <param name="dbOptions">Êı¾İ¿âÅäÖÃÑ¡Ïî£¨×Ô¶¯°ó¶¨ appsettings£©</param>
-        /// <param name="httpContextAccessor">HTTP ÉÏÏÂÎÄ·ÃÎÊÆ÷£¨ÇëÇóÌ¬×¢ÈëÊı¾İÈ¨ÏŞ£©</param>
-        /// <param name="dataScopeAccessor">Ambient Êı¾İÈ¨ÏŞ·ÃÎÊÆ÷£¨ºóÌ¨×÷Òµ/¿ØÖÆÌ¨µÈÎŞ HttpContext Ê±»ØÍË£©</param>
+        /// <param name="dbOptions">æ•°æ®åº“é…ç½®é€‰é¡¹ï¼ˆè‡ªåŠ¨ç»‘å®š appsettingsï¼‰</param>
+        /// <param name="httpContextAccessor">HTTP ä¸Šä¸‹æ–‡è®¿é—®å™¨ï¼ˆè¯·æ±‚æ€æ³¨å…¥æ•°æ®æƒé™ï¼‰</param>
+        /// <param name="dataScopeAccessor">Ambient æ•°æ®æƒé™è®¿é—®å™¨ï¼ˆåå°ä½œä¸š/æ§åˆ¶å°ç­‰æ—  HttpContext æ—¶å›é€€ï¼‰</param>
         public DbContextFactory(
             IOptions<DbContextOption> dbOptions,
             IHttpContextAccessor? httpContextAccessor, 
@@ -35,7 +35,7 @@ namespace DBFactory.Database
             _httpContextAccessor = httpContextAccessor;
             _dataScopeAccessor = dataScopeAccessor;
 
-            //±£Ö¤µÚÒ»´Î³õÊ¼»¯Ê±¶ÔÆä¸³Öµ
+            //ä¿è¯ç¬¬ä¸€æ¬¡åˆå§‹åŒ–æ—¶å¯¹å…¶èµ‹å€¼
             if (_isSet)
             {
                 lock (_ObjectisSet_Look)
@@ -53,14 +53,14 @@ namespace DBFactory.Database
         {
             switch (writeRoRead)
             {
-                ///Ğ´Êı¾İ
+                ///å†™æ•°æ®
                 case WriteRoRead.Write:
                     content = new AppDbContext(Options?.DBType, Options?.WriteConnection);
                     break;
-                //¶ÁÊı¾İ
+                //è¯»æ•°æ®
                 case WriteRoRead.Read:
                     content = new AppDbContext(Options?.DBType, QueryStrategy());
-                    //Èç¹ûÊÇ¶ÁÔò²»×Ù£¬ÓÅ»¯ĞÔÄÜ
+                    //å¦‚æœæ˜¯è¯»åˆ™ä¸è¸ªï¼Œä¼˜åŒ–æ€§èƒ½
                     content.ChangeTracker.QueryTrackingBehavior = Microsoft.EntityFrameworkCore.QueryTrackingBehavior.NoTracking;
                     break;
             }
@@ -69,23 +69,23 @@ namespace DBFactory.Database
                 throw new InvalidOperationException();
             }
 
-            // ×¢ÈëÊı¾İÈ¨ÏŞÉÏÏÂÎÄ£¨´Ó HttpContext.Items ¶ÁÈ¡£©
+            // æ³¨å…¥æ•°æ®æƒé™ä¸Šä¸‹æ–‡ï¼ˆä» HttpContext.Items è¯»å–ï¼‰
             InjectDataScopeContext(content);
 
             return content;
         }
 
         /// <summary>
-        /// Îª DbContext ×¢ÈëÊı¾İÈ¨ÏŞÉÏÏÂÎÄ
+        /// ä¸º DbContext æ³¨å…¥æ•°æ®æƒé™ä¸Šä¸‹æ–‡
         /// </summary>
-        /// <param name="dbContext">Êı¾İ¿âÉÏÏÂÎÄ</param>
+        /// <param name="dbContext">æ•°æ®åº“ä¸Šä¸‹æ–‡</param>
         /// <remarks>
-        /// ´Ó HttpContext.Items ¶ÁÈ¡ÓÉ DataScopeMiddleware ÉèÖÃµÄÓÃ»§ÉÏÏÂÎÄĞÅÏ¢
-        /// ²¢×¢Èëµ½ DbContext µÄÊı¾İÈ¨ÏŞÊôĞÔÖĞ£¬Ê¹È«¾Ö²éÑ¯¹ıÂËÆ÷ÉúĞ§
+        /// ä» HttpContext.Items è¯»å–ç”± DataScopeMiddleware è®¾ç½®çš„ç”¨æˆ·ä¸Šä¸‹æ–‡ä¿¡æ¯
+        /// å¹¶æ³¨å…¥åˆ° DbContext çš„æ•°æ®æƒé™å±æ€§ä¸­ï¼Œä½¿å…¨å±€æŸ¥è¯¢è¿‡æ»¤å™¨ç”Ÿæ•ˆ
         /// </remarks>
         private void InjectDataScopeContext(AppDbContext dbContext)
         {
-            // ÓÅÏÈ£ºÇëÇóÌ¬£¨ÓĞ HttpContext£©´Ó Items ×¢Èë
+            // ä¼˜å…ˆï¼šè¯·æ±‚æ€ï¼ˆæœ‰ HttpContextï¼‰ä» Items æ³¨å…¥
             if (_httpContextAccessor?.HttpContext != null)
             {
                 var httpContext = _httpContextAccessor.HttpContext;
@@ -110,18 +110,18 @@ namespace DBFactory.Database
                 {
                     dbContext.CurrentRoleClaims = roleClaims;
                 }
-                // Ô¤Áô£ºÎ´À´À©Õ¹×éÖ¯/·¶Î§
+                // é¢„ç•™ï¼šæœªæ¥æ‰©å±•ç»„ç»‡/èŒƒå›´
                 // if (httpContext.Items.TryGetValue("CurrentOrgId", out var orgIdObj) && orgIdObj is int orgId)
                 //     dbContext.CurrentOrgId = orgId;
                 // if (httpContext.Items.TryGetValue("ScopeMode", out var scopeModeObj) && scopeModeObj is DataScopeMode scopeMode)
                 //     dbContext.ScopeMode = scopeMode;
 
-                // ÇëÇóÌ¬Ä¬ÈÏ²»ÈÆ¹ıÈ«¾Ö¹ıÂË
+                // è¯·æ±‚æ€é»˜è®¤ä¸ç»•è¿‡å…¨å±€è¿‡æ»¤
                 dbContext.BypassQueryFilters = false;
                 return;
             }
 
-            // »ØÍË£ºÎŞ HttpContext£¨Èç Hangfire/¿ØÖÆÌ¨£©Ê¹ÓÃ Ambient DataScope ×¢Èë
+            // å›é€€ï¼šæ—  HttpContextï¼ˆå¦‚ Hangfire/æ§åˆ¶å°ï¼‰ä½¿ç”¨ Ambient DataScope æ³¨å…¥
             var ambient = _dataScopeAccessor?.Current;
             if (ambient != null)
             {
@@ -135,31 +135,31 @@ namespace DBFactory.Database
                 return;
             }
 
-            // Ë«È±Ê¡£º¼ÈÎŞ HttpContext Ò²ÎŞ Ambient£¬±£³Ö×îĞ¡È¨ÏŞ£¨²»ÈÆ¹ı£©
+            // åŒç¼ºçœï¼šæ—¢æ—  HttpContext ä¹Ÿæ—  Ambientï¼Œä¿æŒæœ€å°æƒé™ï¼ˆä¸ç»•è¿‡ï¼‰
             dbContext.BypassQueryFilters = false;
         }
 
-        #region Ë½ÓĞ¸¨Öúº¯Êı
+        #region ç§æœ‰è¾…åŠ©å‡½æ•°
         /// <summary>
-        /// Ñ¡Ôñ²ßÂÔ
+        /// é€‰æ‹©ç­–ç•¥
         /// </summary>
         private string QueryStrategy()
         {
             switch (Options?.Strategy)
             {
                 case DBStrategy.Polling:
-                    //ÂÖÑ­²ßÂÔ
+                    //è½®å¾ªç­–ç•¥
                     return Polling();
                 case DBStrategy.Random:
-                    //Ëæ»ú²ßÂÔ
+                    //éšæœºç­–ç•¥
                     return Random();
                 default:
-                    throw new Exception("·Ö¿â²éÑ¯²ßÂÔ²»´æÔÚ");
+                    throw new Exception("åˆ†åº“æŸ¥è¯¢ç­–ç•¥ä¸å­˜åœ¨");
             }
         }
 
         /// <summary>
-        /// Ëæ»ú²ßÂÔ
+        /// éšæœºç­–ç•¥
         /// </summary>
         private string Random()
         {
@@ -168,7 +168,7 @@ namespace DBFactory.Database
         }
 
         /// <summary>
-        /// ÂÖÑ­²ßÂÔ
+        /// è½®å¾ªç­–ç•¥
         /// </summary>
         /// <returns></returns>
         private string Polling()

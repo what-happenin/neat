@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å
+    /// æ–‡ç« æŠ•ç¨¿
     /// </summary>
     [Route("admin/article/contribute")]
     [ApiController]
@@ -25,52 +25,52 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/article/contribute/1/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
-            var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id, null) ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
+            var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id, null) ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ArticleContributesDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/article/contribute/1/1/view
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1/1/view
         /// </summary>
         [HttpGet("{channelId}/{id}/view")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetByIdView([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
-            var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id) ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
+            var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id) ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ArticleContributesViewDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡×Ü¼ÇÂ¼ÊıÁ¿
-        /// Ê¾Àı£º/admin/article/contribute/view/count
+        /// è·å–æ€»è®°å½•æ•°é‡
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/view/count
         /// </summary>
         [HttpGet("view/count")]
 
@@ -78,63 +78,63 @@ namespace API.Controllers
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
             var result = await _articleContributeService.CountAsync<ArticleContributes>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/admin/article/contribute/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/view/10
         /// </summary>
         [HttpGet("view/{top}")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _articleContributeService.QueryListAsync<ArticleContributes>(top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "Status,-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleContributesDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/article/contribute/1?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam, [FromRoute] long channelId)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _articleContributeService.QueryPageAsync<ArticleContributes>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -154,79 +154,79 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleContributesDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/contribute/1
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1
         /// </summary>
         [HttpPost("{channelId}")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.Add, "channelId")]
         public async Task<IActionResult> Add([FromBody] ArticleContributesAddDto modelDto)
         {
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelDto))
             {
                 return ValidationProblem(ModelState);
             }
             var siteChannel = await _articleContributeService.QueryAsync<SiteChannels>(x => x.Id == modelDto.ChannelId);
-            //¼ì²éÆµµÀÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥é¢‘é“æ˜¯å¦å­˜åœ¨
             if (siteChannel == null)
             {
-                throw new ResponseException("ÆµµÀ²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("é¢‘é“ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //¼ì²éÊÇ·ñ¿ÉÒÔÍ¶¸å
+            //æ£€æŸ¥æ˜¯å¦å¯ä»¥æŠ•ç¨¿
             if (siteChannel.IsContribute == 0)
             {
-                throw new ResponseException("¸ÃÆµµÀ²»ÔÊĞíÍ¶¸å");
+                throw new ResponseException("è¯¥é¢‘é“ä¸å…è®¸æŠ•ç¨¿");
             }
-            //¼ì²éÕ¾µãÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç«™ç‚¹æ˜¯å¦å­˜åœ¨
             modelDto.SiteId = siteChannel.SiteId;
             if (!await _articleContributeService.ExistsAsync<Sites>(x => x.Id == modelDto.SiteId))
             {
-                throw new ResponseException("Õ¾µã²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ç«™ç‚¹ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
 
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<ArticleContributes>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.UserId = _userService.GetUserId();
             model.UserName = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //ÄÚÈİÕªÒªÌáÈ¡ÄÚÈİÇ°255¸ö×Ö·û
+            //å†…å®¹æ‘˜è¦æå–å†…å®¹å‰255ä¸ªå­—ç¬¦
             if (!string.IsNullOrWhiteSpace(model.Content))
             {
                 model.Zhaiyao = HtmlHelper.CutString(model.Content, 250);
             }
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             var mapModel = await _articleContributeService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<ArticleContributesDto>(mapModel);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/contribute/1/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleContributesEditDto modelDto)
         {
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelDto))
             {
                 return ValidationProblem(ModelState);
             }
-            var user = await _userService.GetUserAsync() ?? throw new ResponseException("ÓÃ»§Î´µÇÂ¼»òÒÑ³¬Ê±");
+            var user = await _userService.GetUserAsync() ?? throw new ResponseException("ç”¨æˆ·æœªç™»å½•æˆ–å·²è¶…æ—¶");
             modelDto.UpdateBy = user.UserName;
             modelDto.UpdateTime = DateTime.Now;
-            //ÄÚÈİÕªÒªÌáÈ¡ÄÚÈİÇ°255¸ö×Ö·û
+            //å†…å®¹æ‘˜è¦æå–å†…å®¹å‰255ä¸ªå­—ç¬¦
             if (!string.IsNullOrWhiteSpace(modelDto.Content))
             {
                 modelDto.Zhaiyao = HtmlHelper.CutString(modelDto.Content, 250);
@@ -236,9 +236,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/contribute/1/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
@@ -246,16 +246,16 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleContributesEditDto> patchDocument)
         {
             var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<ArticleContributesEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             await _articleContributeService.SaveAsync();
 
@@ -263,8 +263,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/contribute/1/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
@@ -273,7 +273,7 @@ namespace API.Controllers
         {
             if (!await _articleContributeService.ExistsAsync<ArticleContributes>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ{id}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{id}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _articleContributeService.DeleteAsync<ArticleContributes>(x => x.Id == id);
 
@@ -281,8 +281,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/contribute/1?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/contribute/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
         
@@ -291,101 +291,101 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var arrIds = Ids.ToIEnumerable<int>();
             if (arrIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _articleContributeService.DeleteAsync<ArticleContributes>(x => arrIds.Contains(x.Id));
 
             return NoContent();
         }
         #endregion
 
-        #region ÆÕÍ¨ÕË»§µ÷ÓÃ½Ó¿Ú========================
+        #region æ™®é€šè´¦æˆ·è°ƒç”¨æ¥å£========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/account/article/contribute/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/account/article/contribute/1
         /// </summary>
         [HttpGet("/account/article/contribute/{id}")]
         [Authorize]
         public async Task<IActionResult> ClientGetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
             var userId = _userService.GetUserId();
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id && x.UserId == userId);
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ArticleContributesDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/account/article/contribute/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/account/article/contribute/view/10
         /// </summary>
         [HttpGet("/account/article/contribute/view/{top}")]
         [Authorize]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
             var userId = _userService.GetUserId();
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _articleContributeService.QueryListAsync<ArticleContributes>(top,
                 x => x.UserId == userId
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
                 searchParam.OrderBy ?? "Status,-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleContributesDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/account/article/contribute?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/account/article/contribute?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/account/article/contribute")]
         [Authorize]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleContributesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
             var userId = _userService.GetUserId();
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _articleContributeService.QueryPageAsync<ArticleContributes>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -404,81 +404,81 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<ArticleContributesDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/account/article/contribute
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/article/contribute
         /// </summary>
         [HttpPost("/account/article/contribute")]
         [Authorize]
         public async Task<IActionResult> ClientAdd([FromBody] ArticleContributesAddDto modelDto)
         {
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelDto))
             {
                 return ValidationProblem(ModelState);
             }
             var siteChannel = await _articleContributeService.QueryAsync<SiteChannels>(x => x.Id == modelDto.ChannelId);
-            //¼ì²éÆµµÀÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥é¢‘é“æ˜¯å¦å­˜åœ¨
             if (siteChannel == null)
             {
-                throw new ResponseException("ÆµµÀ²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("é¢‘é“ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //¼ì²éÊÇ·ñ¿ÉÒÔÍ¶¸å
+            //æ£€æŸ¥æ˜¯å¦å¯ä»¥æŠ•ç¨¿
             if (siteChannel.IsContribute == 0)
             {
-                throw new ResponseException("¸ÃÆµµÀ²»ÔÊĞíÍ¶¸å");
+                throw new ResponseException("è¯¥é¢‘é“ä¸å…è®¸æŠ•ç¨¿");
             }
-            //¼ì²éÕ¾µãÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç«™ç‚¹æ˜¯å¦å­˜åœ¨
             modelDto.SiteId = siteChannel.SiteId;
             if (!await _articleContributeService.ExistsAsync<Sites>(x => x.Id == modelDto.SiteId))
             {
-                throw new ResponseException("Õ¾µã²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ç«™ç‚¹ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
 
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<ArticleContributes>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.UserId = _userService.GetUserId();
             model.UserName = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //ÄÚÈİÕªÒªÌáÈ¡ÄÚÈİÇ°255¸ö×Ö·û
+            //å†…å®¹æ‘˜è¦æå–å†…å®¹å‰255ä¸ªå­—ç¬¦
             if (!string.IsNullOrWhiteSpace(model.Content))
             {
                 model.Zhaiyao = HtmlHelper.CutString(model.Content, 250);
             }
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             var mapModel = await _articleContributeService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<ArticleContributesDto>(mapModel);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/account/article/contribute/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/article/contribute/1
         /// </summary>
         [HttpPut("/account/article/contribute/{id}")]
         [Authorize]
         public async Task<IActionResult> ClientUpdate([FromRoute] int id, [FromBody] ArticleContributesEditDto modelDto)
         {
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelDto))
             {
                 return ValidationProblem(ModelState);
             }
             var user = await _userService.GetUserAsync()
-                ?? throw new ResponseException($"ÓÃ»§Î´µÇÂ¼»òÒÑ³¬Ê±");
+                ?? throw new ResponseException($"ç”¨æˆ·æœªç™»å½•æˆ–å·²è¶…æ—¶");
             
 
             modelDto.UserId = user.Id;
             modelDto.UserName = user.UserName;
             modelDto.UpdateBy = user.UserName;
-            //ÄÚÈİÕªÒªÌáÈ¡ÄÚÈİÇ°250¸ö×Ö·û
+            //å†…å®¹æ‘˜è¦æå–å†…å®¹å‰250ä¸ªå­—ç¬¦
             if (!string.IsNullOrWhiteSpace(modelDto.Content))
             {
                 modelDto.Zhaiyao = HtmlHelper.CutString(modelDto.Content, 250);
@@ -488,17 +488,17 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/account/article/contribute/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/article/contribute/1
         /// </summary>
         [HttpDelete("/account/article/contribute/{id}")]
         [Authorize]
         public async Task<IActionResult> ClientDelete([FromRoute] int id)
         {
-            var userId = _userService.GetUserId(); //»ñÈ¡µ±Ç°ÓÃ»§ID
+            var userId = _userService.GetUserId(); //è·å–å½“å‰ç”¨æˆ·ID
             if (!await _articleContributeService.ExistsAsync<ArticleContributes>(x => x.Id == id && x.UserId == userId))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
 
             await _articleContributeService.DeleteAsync<ArticleContributes>(x => x.Id == id);
@@ -506,8 +506,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º/account/article/contribute?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/article/contribute?ids=1,2,3
         /// </summary>
         [HttpDelete("/account/article/contribute")]
         [Authorize]
@@ -515,12 +515,12 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            var userId = _userService.GetUserId();//»ñÈ¡µ±Ç°ÓÃ»§ID
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            var userId = _userService.GetUserId();//è·å–å½“å‰ç”¨æˆ·ID
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _articleContributeService.DeleteAsync<ArticleContributes>(x => arrIds.Contains(x.Id) && x.UserId == userId);
             return NoContent();
         }

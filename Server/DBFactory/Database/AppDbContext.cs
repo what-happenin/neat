@@ -19,65 +19,65 @@ namespace DBFactory.Database
         private readonly DBType _dbType;
         private readonly string _connectionString = string.Empty;
 
-        #region Êı¾İÈ¨ÏŞÉÏÏÂÎÄÊôĞÔ
+        #region æ•°æ®æƒé™ä¸Šä¸‹æ–‡å±æ€§
 
         /// <summary>
-        /// µ±Ç°µÇÂ¼ÓÃ»§ID£¨ÓÃÓÚÊı¾İÈ¨ÏŞ¹ıÂË£©
+        /// å½“å‰ç™»å½•ç”¨æˆ·IDï¼ˆç”¨äºæ•°æ®æƒé™è¿‡æ»¤ï¼‰
         /// </summary>
         /// <remarks>
-        /// ÓÉÇëÇó×÷ÓÃÓòÔÚ½øÈë²éÑ¯Ç°½øĞĞ¸³Öµ
+        /// ç”±è¯·æ±‚ä½œç”¨åŸŸåœ¨è¿›å…¥æŸ¥è¯¢å‰è¿›è¡Œèµ‹å€¼
         /// </remarks>
         public int CurrentUserId { get; set; }
 
         /// <summary>
-        /// µ±Ç°ÓÃ»§ÊÇ·ñÎª³¬¼¶¹ÜÀíÔ±£¨ÓÃÓÚÊı¾İÈ¨ÏŞ¹ıÂË£©
+        /// å½“å‰ç”¨æˆ·æ˜¯å¦ä¸ºè¶…çº§ç®¡ç†å‘˜ï¼ˆç”¨äºæ•°æ®æƒé™è¿‡æ»¤ï¼‰
         /// </summary>
         /// <remarks>
-        /// ³¬¼¶¹ÜÀíÔ±²»Ó¦ÓÃÊı¾İ·¶Î§¹ıÂË£¬¿É·ÃÎÊËùÓĞÊı¾İ
+        /// è¶…çº§ç®¡ç†å‘˜ä¸åº”ç”¨æ•°æ®èŒƒå›´è¿‡æ»¤ï¼Œå¯è®¿é—®æ‰€æœ‰æ•°æ®
         /// </remarks>
         public bool IsSuperAdmin { get; set; }
 
         /// <summary>
-        /// µ±Ç°ÓÃ»§Ãû£¨ÓÃÓÚÉó¼ÆÓÑºÃÏÔÊ¾£©
+        /// å½“å‰ç”¨æˆ·åï¼ˆç”¨äºå®¡è®¡å‹å¥½æ˜¾ç¤ºï¼‰
         /// </summary>
         public string? CurrentUserName { get; set; }
 
         /// <summary>
-        /// µ±Ç°ÓÃ»§ËùÓµÓĞµÄ½ÇÉ«Ãû¼¯ºÏ£¨ÇëÇó/×÷ÒµÌ¬×¢Èë£¬Î´À´¿ÉÓÃÓÚÏ¸Á£¶È¹ıÂË£©
+        /// å½“å‰ç”¨æˆ·æ‰€æ‹¥æœ‰çš„è§’è‰²åé›†åˆï¼ˆè¯·æ±‚/ä½œä¸šæ€æ³¨å…¥ï¼Œæœªæ¥å¯ç”¨äºç»†ç²’åº¦è¿‡æ»¤ï¼‰
         /// </summary>
         public List<string>? CurrentRoles { get; set; } = new();
 
         /// <summary>
-        /// µ±Ç°ÓÃ»§µÄ½ÇÉ«Claims£¨¿ÉÑ¡£¬type:value ĞÎÊ½»òÆäËûÔ¼¶¨£¬¹©À©Õ¹Ê¹ÓÃ£©
+        /// å½“å‰ç”¨æˆ·çš„è§’è‰²Claimsï¼ˆå¯é€‰ï¼Œtype:value å½¢å¼æˆ–å…¶ä»–çº¦å®šï¼Œä¾›æ‰©å±•ä½¿ç”¨ï¼‰
         /// </summary>
         public List<string>? CurrentRoleClaims { get; set; } = new();
 
         /// <summary>
-        /// µ±Ç°ÓÃ»§×éÖ¯ID£¨Ô¤Áô×Ö¶Î£©
+        /// å½“å‰ç”¨æˆ·ç»„ç»‡IDï¼ˆé¢„ç•™å­—æ®µï¼‰
         /// </summary>
         /// <remarks>
-        /// Ô¤Áô£ºÎ´À´À©Õ¹×éÖ¯¼¶Êı¾İÈ¨ÏŞ¿ØÖÆ
+        /// é¢„ç•™ï¼šæœªæ¥æ‰©å±•ç»„ç»‡çº§æ•°æ®æƒé™æ§åˆ¶
         /// </remarks>
         public int? CurrentOrgId { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñ¼¯ÖĞÈÆ¹ıÈ«¾Ö²éÑ¯¹ıÂËÆ÷£¨ÓÃÓÚºóÌ¨×÷ÒµµÈÎŞÇëÇóÌ¬³¡¾°£©
+        /// æ˜¯å¦é›†ä¸­ç»•è¿‡å…¨å±€æŸ¥è¯¢è¿‡æ»¤å™¨ï¼ˆç”¨äºåå°ä½œä¸šç­‰æ— è¯·æ±‚æ€åœºæ™¯ï¼‰
         /// </summary>
         public bool BypassQueryFilters { get; set; }
 
         /// <summary>
-        /// Êı¾İ·¶Î§Ä£Ê½£¨Ô¤Áô×Ö¶Î£©
+        /// æ•°æ®èŒƒå›´æ¨¡å¼ï¼ˆé¢„ç•™å­—æ®µï¼‰
         /// </summary>
         /// <remarks>
-        /// Ô¤Áô£ºÎ´À´À©Õ¹²»Í¬¼¶±ğµÄÊı¾İ·¶Î§¿ØÖÆ
-        /// V1 °æ±¾¹Ì¶¨Îª OnlySelf£¨½ö×Ô¼ºµÄÊı¾İ£©
+        /// é¢„ç•™ï¼šæœªæ¥æ‰©å±•ä¸åŒçº§åˆ«çš„æ•°æ®èŒƒå›´æ§åˆ¶
+        /// V1 ç‰ˆæœ¬å›ºå®šä¸º OnlySelfï¼ˆä»…è‡ªå·±çš„æ•°æ®ï¼‰
         /// </remarks>
         public DataScopeMode ScopeMode { get; set; } = DataScopeMode.OnlySelf;
 
         #endregion
 
         /// <summary>
-        /// Ä¬ÈÏÁ¬½ÓĞ´Êı¾İ¿â
+        /// é»˜è®¤è¿æ¥å†™æ•°æ®åº“
         /// </summary>
         public AppDbContext(DbContextOptions<AppDbContext> options, IOptions<DbContextOption> dbOptions) : base(options)
         {
@@ -87,16 +87,16 @@ namespace DBFactory.Database
         }
 
         /// <summary>
-        /// Ö¸¶¨¶ÁĞ´·ÖÀëÄ£Ê½Á¬½Ó
+        /// æŒ‡å®šè¯»å†™åˆ†ç¦»æ¨¡å¼è¿æ¥
         /// </summary>
         public AppDbContext(DBType? dbType, string? connectionString)
         {
-            _dbType = dbType ?? DBType.SqlServer; //Êı¾İ¿âÀàĞÍ
-            _connectionString = connectionString ?? String.Empty; //Á¬½Ó×Ö·û´®
+            _dbType = dbType ?? DBType.SqlServer; //æ•°æ®åº“ç±»å‹
+            _connectionString = connectionString ?? String.Empty; //è¿æ¥å­—ç¬¦ä¸²
         }
 
-        #region ÊµÌåµ½±íµÄÓ³Éä===========================
-        //ÏµÍ³
+        #region å®ä½“åˆ°è¡¨çš„æ˜ å°„===========================
+        //ç³»ç»Ÿ
         public DbSet<SysConfig>? SysConfigs { get; private set; }
         public DbSet<Sites>? Sites { get; private set; }
         public DbSet<SiteDomains>? SiteDomains { get; private set; }
@@ -110,13 +110,13 @@ namespace DBFactory.Database
         public DbSet<Payments>? Payments { get; private set; }
         public DbSet<NotifyTemplates>? NotifyTemplates { get; private set; }
 
-        //¹ÜÀíÔ±
+        //ç®¡ç†å‘˜
         public DbSet<Managers>? Managers { get; private set; }
         public DbSet<ManagerLogs>? ManagerLogs { get; private set; }
         public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
         public DbSet<ManagerMenuModels>? ManagerMenuModels { get; private set; }
         
-        //ÎÄÕÂ
+        //æ–‡ç« 
         public DbSet<Articles>? Articles { get; private set; }
         public DbSet<ArticleGroups>? ArticleGroups { get; private set; }
         public DbSet<ArticleCategorys>? ArticleCategorys { get; private set; }
@@ -131,7 +131,7 @@ namespace DBFactory.Database
         public DbSet<ArticleComments>? ArticleComments { get; private set; }
         public DbSet<ArticleCommentLikes>? ArticleCommentLikes { get; private set; }
         
-        //»áÔ±
+        //ä¼šå‘˜
         public DbSet<Members>? Members { get; private set; }
         public DbSet<MemberGroups>? MemberGroups { get; private set; }
         public DbSet<MemberRecharges>? MemberRecharges { get; private set; }
@@ -140,16 +140,16 @@ namespace DBFactory.Database
         public DbSet<MemberBalanceRecords>? MemberBalanceRecords { get; private set; }
         public DbSet<MemberMessages>? MemberMessages { get; private set; }
 
-        //¶©µ¥
+        //è®¢å•
         public DbSet<OrderPayments>? OrderPayments { get; private set; }
 
-        //Ó¦ÓÃ
+        //åº”ç”¨
         public DbSet<Adverts>? Adverts { get; private set; }
         public DbSet<AdvertBanners>? AdvertBanners { get; private set; }
         public DbSet<Feedbacks>? Feedbacks { get; private set; }
         public DbSet<Links>? Links { get; private set; }
 
-        // ½ÌÑ§Ä£¿é
+        // æ•™å­¦æ¨¡å—
         public DbSet<Course>? Courses { get; private set; }
         public DbSet<CourseCategory>? CourseCategories { get; private set; }
         public DbSet<Chapter>? Chapters { get; private set; }
@@ -157,7 +157,7 @@ namespace DBFactory.Database
         public DbSet<Resource>? Resources { get; private set; }
         public DbSet<CourseResourceMap>? CourseResourceMaps { get; private set; }
 
-        // ²âÆÀÄ£¿é£¨ÍÕ·åÃüÃû£©
+        // æµ‹è¯„æ¨¡å—ï¼ˆé©¼å³°å‘½åï¼‰
         public DbSet<QuestionBank>? QuestionBanks { get; private set; }
         public DbSet<QuestionCategory>? QuestionCategories { get; private set; }
         public DbSet<Question>? Questions { get; private set; }
@@ -168,7 +168,7 @@ namespace DBFactory.Database
         public DbSet<AnswerSheet>? AnswerSheets { get; private set; }
         public DbSet<AnswerSheetItem>? AnswerSheetItems { get; private set; }
 
-        // ÏµÍ³Í¨ÓÃÈÎÎñÓëÎÄ¼ş×Ê²ú
+        // ç³»ç»Ÿé€šç”¨ä»»åŠ¡ä¸æ–‡ä»¶èµ„äº§
         public DbSet<Job>? Jobs { get; private set; }
         public DbSet<JobItem>? JobItems { get; private set; }
         public DbSet<FileAsset>? FileAssets { get; private set; }
@@ -177,7 +177,7 @@ namespace DBFactory.Database
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            //Ä¬ÈÏÖ»Ğ´ÁËÈıÖÖÊı¾İ¿â£¬ÓĞĞèÒª×ÔĞĞ¼Ó
+            //é»˜è®¤åªå†™äº†ä¸‰ç§æ•°æ®åº“ï¼Œæœ‰éœ€è¦è‡ªè¡ŒåŠ 
             switch (_dbType)
             {
                 case DBType.MySql:
@@ -187,14 +187,14 @@ namespace DBFactory.Database
                     optionsBuilder.UseOracle(_connectionString);
                     break;
                 default:
-                    //µÍÓÚSQL Server 2016ĞèÒªÌí¼Ó¼æÈİÅäÖÃ£¬·ñÔò³ö´í
+                    //ä½äºSQL Server 2016éœ€è¦æ·»åŠ å…¼å®¹é…ç½®ï¼Œå¦åˆ™å‡ºé”™
                     optionsBuilder.UseSqlServer(_connectionString, o => o.UseCompatibilityLevel(120));
                     break;
             }
         }
 
         /// <summary>
-        /// È«¾Ö±£´æÇ°Í³Ò»´¦ÀíÉó¼ÆÓëÊı¾İ¹éÊô
+        /// å…¨å±€ä¿å­˜å‰ç»Ÿä¸€å¤„ç†å®¡è®¡ä¸æ•°æ®å½’å±
         /// </summary>
         private void ApplyAuditAndOwnership()
         {
@@ -206,19 +206,19 @@ namespace DBFactory.Database
             {
                 var entity = entry.Entity;
 
-                // 1) Í³Ò»Éó¼Æ×Ö¶Î£¨IAuditableEntity£©
+                // 1) ç»Ÿä¸€å®¡è®¡å­—æ®µï¼ˆIAuditableEntityï¼‰
                 if (entity is IAuditableEntity aud)
                 {
                     if (entry.State == EntityState.Added)
                     {
-                        // ´´½¨Ê±¼ä/ÈË£¨ÈôÎª¿ÕÔòÌî³ä£©
+                        // åˆ›å»ºæ—¶é—´/äººï¼ˆè‹¥ä¸ºç©ºåˆ™å¡«å……ï¼‰
                         if (aud.CreatedTime == default)
                             aud.CreatedTime = now;
-                        // ¾¡Á¦Ìî³ä CreatedBy£¨ÈçÎŞ·¨»ñµÃÓÃ»§Ãû£¬¿ÉÓÃ uid:xx ¶µµ×»ò±£³Ö null£©
+                        // å°½åŠ›å¡«å…… CreatedByï¼ˆå¦‚æ— æ³•è·å¾—ç”¨æˆ·åï¼Œå¯ç”¨ uid:xx å…œåº•æˆ–ä¿æŒ nullï¼‰
                         if (string.IsNullOrWhiteSpace(aud.CreatedBy))
                             aud.CreatedBy = !string.IsNullOrWhiteSpace(CurrentUserName) ? CurrentUserName : (CurrentUserId > 0 ? $"uid:{CurrentUserId}" : aud.CreatedBy);
 
-                        // ĞÂÔöÊ±Ò²Í¬²½ÉèÖÃĞŞ¸ÄÊ±¼ä
+                        // æ–°å¢æ—¶ä¹ŸåŒæ­¥è®¾ç½®ä¿®æ”¹æ—¶é—´
                         aud.ModifiedTime = now;
                         if (string.IsNullOrWhiteSpace(aud.ModifiedBy))
                             aud.ModifiedBy = !string.IsNullOrWhiteSpace(CurrentUserName) ? CurrentUserName : (CurrentUserId > 0 ? $"uid:{CurrentUserId}" : aud.ModifiedBy);
@@ -231,13 +231,13 @@ namespace DBFactory.Database
                     }
                 }
 
-                // 2) Êı¾İ·¶Î§¹éÊô£¨IDataScoped£©
+                // 2) æ•°æ®èŒƒå›´å½’å±ï¼ˆIDataScopedï¼‰
                 if (entity is IDataScoped scoped && entry.State == EntityState.Added)
                 {
-                    // µ± CreateId ÉĞÎ´ÕıÈ·¸³ÖµÊ±£¬×Ô¶¯°´µ±Ç°ÉÏÏÂÎÄÓÃ»§Ìî³ä
+                    // å½“ CreateId å°šæœªæ­£ç¡®èµ‹å€¼æ—¶ï¼Œè‡ªåŠ¨æŒ‰å½“å‰ä¸Šä¸‹æ–‡ç”¨æˆ·å¡«å……
                     if (scoped.CreateId <= 0 && CurrentUserId > 0)
                         scoped.CreateId = CurrentUserId;
-                    // Î´À´¿ÉÔÚ´ËÌî³ä OrgId£ºif (scoped.OrgId == null) scoped.OrgId = CurrentOrgId;
+                    // æœªæ¥å¯åœ¨æ­¤å¡«å…… OrgIdï¼šif (scoped.OrgId == null) scoped.OrgId = CurrentOrgId;
                 }
             }
         }
@@ -255,16 +255,16 @@ namespace DBFactory.Database
         }
 
         /// <summary>
-        /// Ä£ĞÍ¹¹½¨Æ÷
+        /// æ¨¡å‹æ„å»ºå™¨
         /// </summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // ÅäÖÃÊı¾İÈ¨ÏŞÈ«¾Ö²éÑ¯¹ıÂËÆ÷
+            // é…ç½®æ•°æ®æƒé™å…¨å±€æŸ¥è¯¢è¿‡æ»¤å™¨
             ConfigureDataScopeFilters(modelBuilder);
 
-            //ÓÃ»§µ¼º½ÊôĞÔÓëÍâÁ´¹ØÏµ
+            //ç”¨æˆ·å¯¼èˆªå±æ€§ä¸å¤–é“¾å…³ç³»
             modelBuilder.Entity<ApplicationUser>(b =>
             {
                 b.HasMany(e => e.Claims).WithOne(e => e.User).HasForeignKey(uc => uc.UserId).IsRequired();
@@ -278,7 +278,7 @@ namespace DBFactory.Database
                 b.HasMany(e => e.RoleClaims).WithOne(e => e.Role).HasForeignKey(rc => rc.RoleId).IsRequired();
             });
 
-            //ÅäÖÃÊµÌåÀàĞÍÓ³Éäµ½µÄ±íÃû
+            //é…ç½®å®ä½“ç±»å‹æ˜ å°„åˆ°çš„è¡¨å
             modelBuilder.Entity<ApplicationUser>().ToTable("Users");
             modelBuilder.Entity<ApplicationRole>().ToTable("Roles");
             modelBuilder.Entity<ApplicationUserLogin>().ToTable("UserLogins");
@@ -287,7 +287,7 @@ namespace DBFactory.Database
             modelBuilder.Entity<ApplicationRoleClaim>().ToTable("RoleClaims");
             modelBuilder.Entity<ApplicationUserToken>().ToTable("UserTokens");
 
-            // ²âÆÀÄ£¿é±íÃûÓëË÷Òı£¨±£Áôµ¼º½ÊôĞÔ£¬µ«½ûÓÃÊı¾İ¿â¼¶Áª£©
+            // æµ‹è¯„æ¨¡å—è¡¨åä¸ç´¢å¼•ï¼ˆä¿ç•™å¯¼èˆªå±æ€§ï¼Œä½†ç¦ç”¨æ•°æ®åº“çº§è”ï¼‰
             modelBuilder.Entity<QuestionBank>(e =>
             {
                 e.ToTable("QuestionBanks");
@@ -308,7 +308,7 @@ namespace DBFactory.Database
                 e.HasIndex(x => x.CourseId);
             });
 
-            // ²âÆÀÄ£¿éÆäËûÊµÌåÓë¹ØÏµÅäÖÃ£¨±ÜÃâ SQL Server ¶àÖØ¼¶ÁªÂ·¾¶£©
+            // æµ‹è¯„æ¨¡å—å…¶ä»–å®ä½“ä¸å…³ç³»é…ç½®ï¼ˆé¿å… SQL Server å¤šé‡çº§è”è·¯å¾„ï¼‰
             modelBuilder.Entity<TestPaper>(e =>
             {
                 e.ToTable("TestPapers");
@@ -324,13 +324,13 @@ namespace DBFactory.Database
                 e.HasIndex(x => x.QuestionId);
                 e.HasIndex(x => x.QuestionCategoryId);
 
-                // TestPaperQuestion -> TestPaper£¨¿É¼¶ÁªÉ¾³ı´óÌâÄ¿£©
+                // TestPaperQuestion -> TestPaperï¼ˆå¯çº§è”åˆ é™¤å¤§é¢˜ç›®ï¼‰
                 e.HasOne<TestPaper>()
                  .WithMany()
                  .HasForeignKey(x => x.TestPaperId)
                  .OnDelete(DeleteBehavior.NoAction);
 
-                // TestPaperQuestion -> Question£¨²»¼¶Áª£¬±ÜÃâ¶à¼¶ÁªÂ·¾¶£©
+                // TestPaperQuestion -> Questionï¼ˆä¸çº§è”ï¼Œé¿å…å¤šçº§è”è·¯å¾„ï¼‰
                 e.HasOne<Question>()
                  .WithMany()
                  .HasForeignKey(x => x.QuestionId)
@@ -343,7 +343,7 @@ namespace DBFactory.Database
                 e.HasIndex(x => x.TestPaperId);
                 e.HasIndex(x => x.CourseId);
 
-                // Quiz -> TestPaper£¨²»¼¶Áª£¬±ÜÃâ´Ó TestPaper ´¥·¢¶àÂ·¾¶¼¶Áª£©
+                // Quiz -> TestPaperï¼ˆä¸çº§è”ï¼Œé¿å…ä» TestPaper è§¦å‘å¤šè·¯å¾„çº§è”ï¼‰
                 e.HasOne<TestPaper>()
                  .WithMany(tp => tp.Quizzes)
                  .HasForeignKey(x => x.TestPaperId)
@@ -357,13 +357,13 @@ namespace DBFactory.Database
                 e.HasIndex(x => x.QuizId);
                 e.HasIndex(x => x.MemberId);
 
-                // AnswerSheet -> Quiz£¨²»¼¶Áª£©
+                // AnswerSheet -> Quizï¼ˆä¸çº§è”ï¼‰
                 e.HasOne<Quiz>(x => x.Quiz)
                  .WithMany()
                  .HasForeignKey(x => x.QuizId)
                  .OnDelete(DeleteBehavior.NoAction);
 
-                // AnswerSheet -> Members£¨²»¼¶Áª£©
+                // AnswerSheet -> Membersï¼ˆä¸çº§è”ï¼‰
                 e.HasOne<Members>(x => x.Member)
                  .WithMany()
                  .HasForeignKey(x => x.MemberId)
@@ -378,13 +378,13 @@ namespace DBFactory.Database
                 e.HasIndex(x => x.TestPaperQuestionId);
                 e.HasIndex(x => x.QuestionId);
 
-                // AnswerSheetItem -> AnswerSheet£¨ÔÊĞí¸¸É¾×ÓËæÉ¾£©
+                // AnswerSheetItem -> AnswerSheetï¼ˆå…è®¸çˆ¶åˆ å­éšåˆ ï¼‰
                 e.HasOne<AnswerSheet>(x => x.AnswerSheet)
                  .WithMany()
                  .HasForeignKey(x => x.AnswerSheetId)
                  .OnDelete(DeleteBehavior.NoAction);
 
-                // ÒÔÏÂ¹ØÏµ¾ù²»¼¶Áª£¬±ÜÃâ´Ó TestPaper ²úÉú¶àÌõÂ·¾¶µ½ AnswerSheetItem
+                // ä»¥ä¸‹å…³ç³»å‡ä¸çº§è”ï¼Œé¿å…ä» TestPaper äº§ç”Ÿå¤šæ¡è·¯å¾„åˆ° AnswerSheetItem
                 e.HasOne<TestPaper>()
                  .WithMany()
                  .HasForeignKey(x => x.TestPaperId)
@@ -401,7 +401,7 @@ namespace DBFactory.Database
                  .OnDelete(DeleteBehavior.NoAction);
             });
 
-            //Ìí¼ÓÖÖ×ÓÊı¾İ
+            //æ·»åŠ ç§å­æ•°æ®
             IList<ApplicationRole>? roleList = JsonHelper.ToJson<IList<ApplicationRole>>(File.ReadAllText(FileHelper.GetCurrPath(@"/DataSeed/roles.json")));
             if (roleList != null)
             {
@@ -481,25 +481,25 @@ namespace DBFactory.Database
             }
         }
 
-        #region Êı¾İÈ¨ÏŞ¹ıÂËÆ÷ÅäÖÃ
+        #region æ•°æ®æƒé™è¿‡æ»¤å™¨é…ç½®
 
         /// <summary>
-        /// ÅäÖÃÊı¾İÈ¨ÏŞÈ«¾Ö²éÑ¯¹ıÂËÆ÷
+        /// é…ç½®æ•°æ®æƒé™å…¨å±€æŸ¥è¯¢è¿‡æ»¤å™¨
         /// </summary>
-        /// <param name="modelBuilder">Ä£ĞÍ¹¹½¨Æ÷</param>
+        /// <param name="modelBuilder">æ¨¡å‹æ„å»ºå™¨</param>
         /// <remarks>
-        /// Õë¶ÔÊµÏÖÁË IDataScoped µÄËùÓĞÊµÌå£¬Í³Ò»Ó¦ÓÃĞĞ¼¶¹ıÂË
-        /// V1 °æ±¾£º½öÊ¹ÓÃ CreateId ×ö¹ıÂË£»IsSuperAdmin=true Ê±²»¹ıÂË
-        /// Î´À´£º¿É¸ù¾İ ScopeMode/CurrentOrgId À©Õ¹×éÖ¯·¶Î§£¨²»Ó°ÏìÏÖÓĞµ÷ÓÃ£©
+        /// é’ˆå¯¹å®ç°äº† IDataScoped çš„æ‰€æœ‰å®ä½“ï¼Œç»Ÿä¸€åº”ç”¨è¡Œçº§è¿‡æ»¤
+        /// V1 ç‰ˆæœ¬ï¼šä»…ä½¿ç”¨ CreateId åšè¿‡æ»¤ï¼›IsSuperAdmin=true æ—¶ä¸è¿‡æ»¤
+        /// æœªæ¥ï¼šå¯æ ¹æ® ScopeMode/CurrentOrgId æ‰©å±•ç»„ç»‡èŒƒå›´ï¼ˆä¸å½±å“ç°æœ‰è°ƒç”¨ï¼‰
         /// </remarks>
         private void ConfigureDataScopeFilters(ModelBuilder modelBuilder)
         {
-            // ±éÀúËùÓĞÊµÏÖÁË IDataScoped ½Ó¿ÚµÄÊµÌåÀàĞÍ
+            // éå†æ‰€æœ‰å®ç°äº† IDataScoped æ¥å£çš„å®ä½“ç±»å‹
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
                 if (typeof(IDataScoped).IsAssignableFrom(entityType.ClrType))
                 {
-                    // Ê¹ÓÃ·´Éäµ÷ÓÃ·ºĞÍ·½·¨ SetDataScopeFilter
+                    // ä½¿ç”¨åå°„è°ƒç”¨æ³›å‹æ–¹æ³• SetDataScopeFilter
                     var method = typeof(AppDbContext)
                         .GetMethod(nameof(SetDataScopeFilter), BindingFlags.NonPublic | BindingFlags.Instance)!
                         .MakeGenericMethod(entityType.ClrType);
@@ -509,21 +509,21 @@ namespace DBFactory.Database
         }
 
         /// <summary>
-        /// ÎªÖ¸¶¨ÊµÌåÉèÖÃÊı¾İ·¶Î§¹ıÂËÆ÷
+        /// ä¸ºæŒ‡å®šå®ä½“è®¾ç½®æ•°æ®èŒƒå›´è¿‡æ»¤å™¨
         /// </summary>
-        /// <typeparam name="TEntity">ÊµÏÖ IDataScoped µÄÊµÌåÀàĞÍ</typeparam>
-        /// <param name="modelBuilder">Ä£ĞÍ¹¹½¨Æ÷</param>
+        /// <typeparam name="TEntity">å®ç° IDataScoped çš„å®ä½“ç±»å‹</typeparam>
+        /// <param name="modelBuilder">æ¨¡å‹æ„å»ºå™¨</param>
         /// <remarks>
-        /// V1£º½öÊ¹ÓÃ CreateId ×ö¹ıÂË£»IsSuperAdmin=true Ê±²»¹ıÂË
-        /// Î´À´£º¿É¸ù¾İ ScopeMode/CurrentOrgId À©Õ¹×éÖ¯·¶Î§£¨²»Ó°ÏìÏÖÓĞµ÷ÓÃ£©
+        /// V1ï¼šä»…ä½¿ç”¨ CreateId åšè¿‡æ»¤ï¼›IsSuperAdmin=true æ—¶ä¸è¿‡æ»¤
+        /// æœªæ¥ï¼šå¯æ ¹æ® ScopeMode/CurrentOrgId æ‰©å±•ç»„ç»‡èŒƒå›´ï¼ˆä¸å½±å“ç°æœ‰è°ƒç”¨ï¼‰
         /// 
-        /// ¹ıÂËÂß¼­£º
-        /// 1. ³¬¼¶¹ÜÀíÔ±£¨IsSuperAdmin = true£©£º²»Ó¦ÓÃÈÎºÎ¹ıÂË£¬¿É·ÃÎÊËùÓĞÊı¾İ
-        /// 2. ÆÕÍ¨ÓÃ»§£ºÖ»ÄÜ·ÃÎÊ CreateId = CurrentUserId µÄÊı¾İ
+        /// è¿‡æ»¤é€»è¾‘ï¼š
+        /// 1. è¶…çº§ç®¡ç†å‘˜ï¼ˆIsSuperAdmin = trueï¼‰ï¼šä¸åº”ç”¨ä»»ä½•è¿‡æ»¤ï¼Œå¯è®¿é—®æ‰€æœ‰æ•°æ®
+        /// 2. æ™®é€šç”¨æˆ·ï¼šåªèƒ½è®¿é—® CreateId = CurrentUserId çš„æ•°æ®
         /// 
-        /// Ô¤ÁôÀ©Õ¹£¨Ôİ²»ÆôÓÃ£©£º
-        /// - ×éÖ¯·¶Î§£ºScopeMode == DataScopeMode.Org && e.OrgId == CurrentOrgId
-        /// - ×éÖ¯¼°×Ó×éÖ¯£ºScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId)
+        /// é¢„ç•™æ‰©å±•ï¼ˆæš‚ä¸å¯ç”¨ï¼‰ï¼š
+        /// - ç»„ç»‡èŒƒå›´ï¼šScopeMode == DataScopeMode.Org && e.OrgId == CurrentOrgId
+        /// - ç»„ç»‡åŠå­ç»„ç»‡ï¼šScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId)
         /// </remarks>
         private void SetDataScopeFilter<TEntity>(ModelBuilder modelBuilder) where TEntity : class, IDataScoped
         {
@@ -531,7 +531,7 @@ namespace DBFactory.Database
                 BypassQueryFilters
                 || IsSuperAdmin
                 || e.CreateId == CurrentUserId
-                // Ô¤ÁôÀ©Õ¹£¨Ôİ²»ÆôÓÃ£©£º
+                // é¢„ç•™æ‰©å±•ï¼ˆæš‚ä¸å¯ç”¨ï¼‰ï¼š
                 // || (ScopeMode == DataScopeMode.Org && e.OrgId != null && e.OrgId == CurrentOrgId)
                 // || (ScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId))
             );

@@ -18,7 +18,7 @@ using System.Text;
 namespace Services
 {
     /// <summary>
-    /// JWT·şÎñÊµÏÖ
+    /// JWTæœåŠ¡å®ç°
     /// </summary>
     public class JwtTokenService(IDbContextFactory contentFactory,
         IConfiguration configuration,
@@ -33,126 +33,126 @@ namespace Services
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
 
         /// <summary>
-        /// ÓÃ»§ÃûÃÜÂëµÇÂ¼
+        /// ç”¨æˆ·åå¯†ç ç™»å½•
         /// </summary>
         public async Task<Tokens> LoginAsync(LoginDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //¼ì²éÑéÖ¤Âë
-            var code = MemoryHelper.Get(loginDto.CodeKey) ?? throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØÊÔ");
+            //æ£€æŸ¥éªŒè¯ç 
+            var code = MemoryHelper.Get(loginDto.CodeKey) ?? throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡è¯•");
             if (code.ToString()?.ToLower() != loginDto.CodeValue?.ToLower())
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
-            //ÑéÖ¤Íê±Ï£¬É¾³ıÑéÖ¤Âë
+            //éªŒè¯å®Œæ¯•ï¼Œåˆ é™¤éªŒè¯ç 
             MemoryHelper.Remove(loginDto.CodeKey);
 
-            //²éÕÒÓÃ»§£¬AsNoTracking·Ç¸ú×Ù²éÑ¯
+            //æŸ¥æ‰¾ç”¨æˆ·ï¼ŒAsNoTrackingéè·Ÿè¸ªæŸ¥è¯¢
             var user = await _context.Set<ApplicationUser>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.UserName == loginDto.UserName || x.Email == loginDto.UserName || x.PhoneNumber == loginDto.UserName)
-                ?? throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             if (user.Status == 1)
             {
-                throw new ResponseException("ÕË»§Î´ÑéÖ¤£¬ÇëÑéÖ¤Í¨¹ıºóµÇÂ¼");
+                throw new ResponseException("è´¦æˆ·æœªéªŒè¯ï¼Œè¯·éªŒè¯é€šè¿‡åç™»å½•");
             }
             if (user.Status == 2)
             {
-                throw new ResponseException("ÕË»§´ıÉóºË£¬ÇëµÈ´ıÉóºËºóµÇÂ¼");
+                throw new ResponseException("è´¦æˆ·å¾…å®¡æ ¸ï¼Œè¯·ç­‰å¾…å®¡æ ¸åç™»å½•");
             }
             if (user.Status == 3)
             {
-                throw new ResponseException("ÕË»§Òì³££¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("è´¦æˆ·å¼‚å¸¸ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
-            //ÑéÖ¤ÓÃ»§ÃûÃÜÂë
+            //éªŒè¯ç”¨æˆ·åå¯†ç 
             var loginResult = await _signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, false);
             if (!loginResult.Succeeded)
             {
-                throw new ResponseException("ÓÃ»§Ãû»òÃÜÂë²»ÕıÈ·");
+                throw new ResponseException("ç”¨æˆ·åæˆ–å¯†ç ä¸æ­£ç¡®");
             }
-            //Éú³ÉToken
+            //ç”ŸæˆToken
             return await CreateTokenAsync(user.Id);
         }
 
         /// <summary>
-        /// ÊÖ»úÑéÖ¤ÂëµÇÂ¼
+        /// æ‰‹æœºéªŒè¯ç ç™»å½•
         /// </summary>
         public async Task<Tokens> PhoneAsync(LoginPhoneDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //¼ì²éÑéÖ¤Âë
-            var cacheObj = MemoryHelper.Get(modelDto.CodeKey) ?? throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØÊÔ");
+            //æ£€æŸ¥éªŒè¯ç 
+            var cacheObj = MemoryHelper.Get(modelDto.CodeKey) ?? throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡è¯•");
             var cacheValue = cacheObj.ToString();
             var codeSecret = MD5Helper.MD5Encrypt32(modelDto.Phone + modelDto.CodeValue);
             if (codeSecret != cacheValue)
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØĞÂ»ñÈ¡");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡æ–°è·å–");
             }
-            //ÑéÖ¤Íê±Ï£¬É¾³ıÑéÖ¤Âë
+            //éªŒè¯å®Œæ¯•ï¼Œåˆ é™¤éªŒè¯ç 
             MemoryHelper.Remove(modelDto.CodeKey);
-            //²éÕÒÓÃ»§£¬AsNoTracking·Ç¸ú×Ù²éÑ¯
+            //æŸ¥æ‰¾ç”¨æˆ·ï¼ŒAsNoTrackingéè·Ÿè¸ªæŸ¥è¯¢
             var user = await _context.Set<ApplicationUser>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.PhoneNumber == modelDto.Phone)
-                ?? throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             if (user.Status == 1)
             {
-                throw new ResponseException("ÕË»§Î´ÑéÖ¤£¬ÇëÑéÖ¤Í¨¹ıºóµÇÂ¼");
+                throw new ResponseException("è´¦æˆ·æœªéªŒè¯ï¼Œè¯·éªŒè¯é€šè¿‡åç™»å½•");
             }
             if (user.Status == 2)
             {
-                throw new ResponseException("ÕË»§´ıÉóºË£¬ÇëµÈ´ıÉóºËºóµÇÂ¼");
+                throw new ResponseException("è´¦æˆ·å¾…å®¡æ ¸ï¼Œè¯·ç­‰å¾…å®¡æ ¸åç™»å½•");
             }
             if (user.Status == 3)
             {
-                throw new ResponseException("ÕË»§Òì³££¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("è´¦æˆ·å¼‚å¸¸ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
-            //Éú³ÉToken
+            //ç”ŸæˆToken
             return await CreateTokenAsync(user.Id);
         }
 
         /// <summary>
-        /// µÚÈı·½ÊÚÈ¨µÇÂ¼
+        /// ç¬¬ä¸‰æ–¹æˆæƒç™»å½•
         /// </summary>
         public async Task<Tokens> OAuthAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //²éÕÒÓÃ»§£¬AsNoTracking·Ç¸ú×Ù²éÑ¯
+            //æŸ¥æ‰¾ç”¨æˆ·ï¼ŒAsNoTrackingéè·Ÿè¸ªæŸ¥è¯¢
             var user = await _context.Set<ApplicationUser>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.Id == userId)
-                ?? throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             if (user.Status == 1)
             {
-                throw new ResponseException("ÕË»§Î´ÑéÖ¤£¬ÇëÑéÖ¤Í¨¹ıºóµÇÂ¼");
+                throw new ResponseException("è´¦æˆ·æœªéªŒè¯ï¼Œè¯·éªŒè¯é€šè¿‡åç™»å½•");
             }
             if (user.Status == 2)
             {
-                throw new ResponseException("ÕË»§´ıÉóºË£¬ÇëµÈ´ıÉóºËºóµÇÂ¼");
+                throw new ResponseException("è´¦æˆ·å¾…å®¡æ ¸ï¼Œè¯·ç­‰å¾…å®¡æ ¸åç™»å½•");
             }
             if (user.Status == 3)
             {
-                throw new ResponseException("ÕË»§Òì³££¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("è´¦æˆ·å¼‚å¸¸ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
-            //Éú³ÉToken
+            //ç”ŸæˆToken
             return await CreateTokenAsync(user.Id);
         }
 
         /// <summary>
-        /// ÖØÉèÃÜÂë
+        /// é‡è®¾å¯†ç 
         /// </summary>
         public async Task<bool> ResetAsync(PasswordResetDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //¼ì²éÑéÖ¤ÂëÊÇ·ñÕıÈ·
+            //æ£€æŸ¥éªŒè¯ç æ˜¯å¦æ­£ç¡®
             var cacheObj = MemoryHelper.Get(modelDto.CodeKey);
             if (cacheObj == null)
             {
-                throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØĞÂ»ñÈ¡");
+                throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡æ–°è·å–");
             }
             var cacheValue = cacheObj.ToString();
             var codeSecret = string.Empty;
@@ -160,7 +160,7 @@ namespace Services
             {
                 if (!modelDto.Phone.IsNotNullOrEmpty())
                 {
-                    throw new ResponseException("ÇëÌîĞ´ÊÖ»úºÅÂë");
+                    throw new ResponseException("è¯·å¡«å†™æ‰‹æœºå·ç ");
                 }
                 codeSecret = MD5Helper.MD5Encrypt32(modelDto.Phone + modelDto.CodeValue);
             }
@@ -168,31 +168,31 @@ namespace Services
             {
                 if (!modelDto.Email.IsNotNullOrEmpty())
                 {
-                    throw new ResponseException("ÇëÌîĞ´ÓÊÏäµØÖ·");
+                    throw new ResponseException("è¯·å¡«å†™é‚®ç®±åœ°å€");
                 }
                 codeSecret = MD5Helper.MD5Encrypt32(modelDto.Email + modelDto.CodeValue);
             }
             else
             {
-                throw new ResponseException("ÇëÑ¡ÔñÈ¡»Ø·½Ê½");
+                throw new ResponseException("è¯·é€‰æ‹©å–å›æ–¹å¼");
             }
             if (string.IsNullOrWhiteSpace(modelDto.NewPassword))
             {
-                throw new ResponseException("ĞÂÃÜÂë²»ÄÜÎª¿Õ");
+                throw new ResponseException("æ–°å¯†ç ä¸èƒ½ä¸ºç©º");
             }
-            //ÑéÖ¤Íê±Ï£¬É¾³ıÑéÖ¤Âë
+            //éªŒè¯å®Œæ¯•ï¼Œåˆ é™¤éªŒè¯ç 
             MemoryHelper.Remove(modelDto.CodeKey);
 
-            //²éÕÒÓÃ»§
+            //æŸ¥æ‰¾ç”¨æˆ·
             var user = await _userManager.Users
                 .FirstOrDefaultAsync(x => (modelDto.Method == 1 && x.PhoneNumber == modelDto.Phone) || (modelDto.Method == 2 && x.Email == modelDto.Email));
             if (user == null)
             {
-                throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Éú³Étoken£¬ÓÃÓÚÖØÖÃÃÜÂë
+            //ç”Ÿæˆtokenï¼Œç”¨äºé‡ç½®å¯†ç 
             string token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            //ÖØÖÃÃÜÂë
+            //é‡ç½®å¯†ç 
             var result = await _userManager.ResetPasswordAsync(user, token, modelDto.NewPassword);
             if (!result.Succeeded)
             {
@@ -202,20 +202,20 @@ namespace Services
         }
 
         /// <summary>
-        /// Ë¢ĞÂToken
+        /// åˆ·æ–°Token
         /// </summary>
         public async Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //²éÕÒÓÃ»§
+            //æŸ¥æ‰¾ç”¨æˆ·
             var user = await _context.Set<ApplicationUser>()
                 .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken)
-                ?? throw new ResponseException("ÈÏÖ¤Ê§Ğ§£¬ÇëÖØĞÂµÇÂ¼", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
+                ?? throw new ResponseException("è®¤è¯å¤±æ•ˆï¼Œè¯·é‡æ–°ç™»å½•", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
 
             if (DateTime.Compare(user.LastTime.GetValueOrDefault(), DateTime.Now) > new TimeSpan(30, 0, 0, 0).Ticks)
             {
-                throw new ResponseException("ÈÏÖ¤¹ıÆÚ£¬ÇëÖØĞÂµÇÂ¼", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
+                throw new ResponseException("è®¤è¯è¿‡æœŸï¼Œè¯·é‡æ–°ç™»å½•", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
             }
 
             Tokens tokens = await CreateTokenAsync(user.Id);
@@ -224,24 +224,24 @@ namespace Services
         }
 
         /// <summary>
-        /// Éú³ÉTokenÒÔ¼°¸üĞÂÓÃ»§ĞÅÏ¢
+        /// ç”ŸæˆTokenä»¥åŠæ›´æ–°ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         private async Task<Tokens> CreateTokenAsync(int userId)
         {
             if (_context == null)
             {
-                throw new ResponseException("ÇëÏÈÁ¬½ÓÊı¾İ¿â");
+                throw new ResponseException("è¯·å…ˆè¿æ¥æ•°æ®åº“");
             }
 
-            //²éÕÒÓÃ»§
+            //æŸ¥æ‰¾ç”¨æˆ·
             var user = await _context.Set<ApplicationUser>()
                 .Include(x => x.Member)
                 .Include(x => x.Manager)
                 .FirstOrDefaultAsync(x => x.Id == userId)
-                ?? throw new ResponseException("ÓÃ»§²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ç”¨æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //ÅĞ¶Ï¹ÜÀíÔ±»ò»áÔ±£¬ÓÃÓÚÈ¨ÏŞÑéÖ¤Çø·Ö
-            //ÉèÖÃClaim
+            //åˆ¤æ–­ç®¡ç†å‘˜æˆ–ä¼šå‘˜ï¼Œç”¨äºæƒé™éªŒè¯åŒºåˆ†
+            //è®¾ç½®Claim
             List<Claim> claims =
             [
                 new Claim(JwtRegisteredClaimNames.Nbf,
@@ -257,41 +257,41 @@ namespace Services
                 var roleClaim = new Claim(ClaimTypes.Role, roleName);
                 claims.Add(roleClaim);
             }
-            //Ç©ÃûSigniture
+            //ç­¾åSigniture
             var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Authentication:SecretKey"] ?? string.Empty));
             var token = new JwtSecurityToken(
-                    //°ä·¢Õß
+                    //é¢å‘è€…
                     issuer: _configuration["Authentication:Issuer"],
-                    //½ÓÊÕÕß
+                    //æ¥æ”¶è€…
                     audience: _configuration["Authentication:Audience"],
-                    //¹ıÆÚÊ±¼ä
+                    //è¿‡æœŸæ—¶é—´
                     expires: DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["Authentication:Expired"])),
-                    //Ç©ÃûÖ¤Êé
+                    //ç­¾åè¯ä¹¦
                     signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
-                    //×Ô¶¨Òå²ÎÊı
+                    //è‡ªå®šä¹‰å‚æ•°
                     claims: claims
                     );
-            //Éú³ÉToken
+            //ç”ŸæˆToken
             string accessToken = new JwtSecurityTokenHandler().WriteToken(token);
             string refreshToken = GenerateToken();
 
-            //¸üĞÂÓÃ»§ĞÅÏ¢
+            //æ›´æ–°ç”¨æˆ·ä¿¡æ¯
             user.RefreshToken = refreshToken;
             user.LastIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress.ToString();
             user.LastTime = DateTime.Now;
             _context.Set<ApplicationUser>().Update(user);
             var result = await this.SaveAsync();
-            //Òì³£´íÎóÌáÊ¾
+            //å¼‚å¸¸é”™è¯¯æç¤º
             if (!result)
             {
-                throw new ResponseException("»ñÈ¡TokenÊ±·¢Éú´íÎó");
+                throw new ResponseException("è·å–Tokenæ—¶å‘ç”Ÿé”™è¯¯");
             }
-            //·µ»ØToken
+            //è¿”å›Token
             return new Tokens(accessToken, refreshToken);
         }
 
         /// <summary>
-        /// Éú³ÉRefreshToken
+        /// ç”ŸæˆRefreshToken
         /// </summary>
         private static string GenerateToken(int size = 32)
         {

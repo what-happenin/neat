@@ -14,38 +14,38 @@ namespace Services
         private readonly SemaphoreSlim _lock = new(1, 1);
 
         /// <summary>
-        /// ¶ÁÈ¡»òĞ´Èë»º´æ
+        /// è¯»å–æˆ–å†™å…¥ç¼“å­˜
         /// </summary>
-        /// <typeparam name="T">T¶ÔÏó</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="retrieveFunc">»Øµ÷º¯Êı</param>
-        /// <param name="expiry">¹ıÆÚÊ±¼ä</param>
+        /// <typeparam name="T">Tå¯¹è±¡</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="retrieveFunc">å›è°ƒå‡½æ•°</param>
+        /// <param name="expiry">è¿‡æœŸæ—¶é—´</param>
         public async Task<T?> GetOrSetAsync<T>(string cacheKey, Func<Task<T?>> retrieveFunc, TimeSpan? expiry = null)
         {
             if (_cacheConfig.Enabled != true)
             {
-                // Èç¹ûÃ»ÓĞÆôÓÃ»º´æ£¬Ö±½Ó¼ìË÷Êı¾İ
+                // å¦‚æœæ²¡æœ‰å¯ç”¨ç¼“å­˜ï¼Œç›´æ¥æ£€ç´¢æ•°æ®
                 return await retrieveFunc();
             }
 
-            // ³¢ÊÔ´Ó»º´æÖĞ»ñÈ¡Êı¾İ
+            // å°è¯•ä»ç¼“å­˜ä¸­è·å–æ•°æ®
             var cachedData = await _cache.GetStringAsync(cacheKey);
             if (!string.IsNullOrEmpty(cachedData))
             {
                 return JsonHelper.ToJson<T>(cachedData);
             }
 
-            await _lock.WaitAsync();  //µÈ´ıËø
+            await _lock.WaitAsync();  //ç­‰å¾…é”
             try
             {
-                //Ë«ÖØ¼ì²é£¬·ÀÖ¹»º´æ»÷´©
+                //åŒé‡æ£€æŸ¥ï¼Œé˜²æ­¢ç¼“å­˜å‡»ç©¿
                 cachedData = await _cache.GetStringAsync(cacheKey);
                 if (!string.IsNullOrEmpty(cachedData))
                 {
                     return JsonHelper.ToJson<T>(cachedData);
                 }
 
-                // ´ÓÔ´»ñÈ¡Êı¾İ
+                // ä»æºè·å–æ•°æ®
                 var data = await retrieveFunc();
                 if (data == null || (data is ICollection list && list.Count == 0))
                 {
@@ -55,30 +55,30 @@ namespace Services
                 var cacheEntryOptions = new DistributedCacheEntryOptions();
                 if (expiry.HasValue)
                 {
-                    cacheEntryOptions.AbsoluteExpirationRelativeToNow = expiry; //ÉèÖÃ»º´æµÄ¹ıÆÚÊ±¼ä
+                    cacheEntryOptions.AbsoluteExpirationRelativeToNow = expiry; //è®¾ç½®ç¼“å­˜çš„è¿‡æœŸæ—¶é—´
                 }
                 else
                 {
-                    cacheEntryOptions.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1); //Ä¬ÈÏÉèÖÃ1Ìì
+                    cacheEntryOptions.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1); //é»˜è®¤è®¾ç½®1å¤©
                 }
-                //Èç¹û expiry Îª null£¬²»ÉèÖÃ AbsoluteExpirationRelativeToNow£¬»º´æÏî½«ÓÀ²»¹ıÆÚ
+                //å¦‚æœ expiry ä¸º nullï¼Œä¸è®¾ç½® AbsoluteExpirationRelativeToNowï¼Œç¼“å­˜é¡¹å°†æ°¸ä¸è¿‡æœŸ
                 await _cache.SetStringAsync(cacheKey, serializedData, cacheEntryOptions);
 
                 return data;
             }
             finally
             {
-                _lock.Release();  //ÊÍ·ÅËø
+                _lock.Release();  //é‡Šæ”¾é”
             }
         }
 
         /// <summary>
-        /// ¸üĞÂ»º´æ
+        /// æ›´æ–°ç¼“å­˜
         /// </summary>
-        /// <typeparam name="T">T¶ÔÏó</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="data">T¶ÔÏó</param>
-        /// <param name="expiry">¹ıÆÚÊ±¼ä</param>
+        /// <typeparam name="T">Tå¯¹è±¡</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="data">Tå¯¹è±¡</param>
+        /// <param name="expiry">è¿‡æœŸæ—¶é—´</param>
         public async Task SetAsync<T>(string cacheKey, T data, TimeSpan? expiry = null)
         {
             if (data == null) return;
@@ -90,16 +90,16 @@ namespace Services
             }
             else
             {
-                cacheEntryOptions.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1); //Ä¬ÈÏÉèÖÃ1Ìì
+                cacheEntryOptions.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1); //é»˜è®¤è®¾ç½®1å¤©
             }
-            // Èç¹û expiry Îª null£¬²»ÉèÖÃ AbsoluteExpirationRelativeToNow£¬»º´æÏî½«ÓÀ²»¹ıÆÚ
+            // å¦‚æœ expiry ä¸º nullï¼Œä¸è®¾ç½® AbsoluteExpirationRelativeToNowï¼Œç¼“å­˜é¡¹å°†æ°¸ä¸è¿‡æœŸ
             await _cache.SetStringAsync(cacheKey, serializedData, cacheEntryOptions);
         }
 
         /// <summary>
-        /// É¾³ı»º´æ
+        /// åˆ é™¤ç¼“å­˜
         /// </summary>
-        /// <param name="cacheKey">»º´æKey</param>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
         public async Task RemoveAsync(string cacheKey)
         {
             if (_cacheConfig.Enabled != true) return;
@@ -107,9 +107,9 @@ namespace Services
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ı»º´æ
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤ç¼“å­˜
         /// </summary>
-        /// <param name="pattern">±í´ïÊ½Èç:"Article:List:*"</param>
+        /// <param name="pattern">è¡¨è¾¾å¼å¦‚:"Article:List:*"</param>
         public async Task RemovePatternAsync(string pattern)
         {
             if (!_cacheConfig.Enabled) return;

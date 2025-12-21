@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// Óà¶îÖ§¸¶½Ó¿Ú
+    /// ä½™é¢æ”¯ä»˜æ¥å£
     /// </summary>
     [Route("[controller]")]
     [ApiController]
@@ -18,50 +18,50 @@ namespace API.Controllers
         private readonly IOrderPaymentService _orderPaymentService = orderPaymentService;
 
         /// <summary>
-        /// Óà¶îÖ§¸¶Í³Ò»ÏÂµ¥
-        /// Ê¾Àı£º/balancepay
+        /// ä½™é¢æ”¯ä»˜ç»Ÿä¸€ä¸‹å•
+        /// ç¤ºä¾‹ï¼š/balancepay
         /// </summary>
         [HttpPost]
         public async Task<IActionResult> Pay(BalancePayDto modelDto)
         {
             if (modelDto.OutTradeNo == null)
             {
-                throw new ResponseException("¶©µ¥½»Ò×ºÅ²»ÔÊĞíÎª¿Õ");
+                throw new ResponseException("è®¢å•äº¤æ˜“å·ä¸å…è®¸ä¸ºç©º");
             }
-            //²éÑ¯¶©µ¥×´Ì¬
+            //æŸ¥è¯¢è®¢å•çŠ¶æ€
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write);
             if (model == null)
             {
-                throw new ResponseException("¶©µ¥½»Ò×ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("è®¢å•äº¤æ˜“å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
             if (model.TradeType == 1)
             {
-                throw new ResponseException("Óà¶îÖ§¸¶²»ÔÊĞí³äÖµ");
+                throw new ResponseException("ä½™é¢æ”¯ä»˜ä¸å…è®¸å……å€¼");
             }
             if (model.Status == 2)
             {
-                throw new ResponseException("¶©µ¥ÒÑÖ§¸¶£¬ÇëÎğÖØ¸´¸¶¿î");
+                throw new ResponseException("è®¢å•å·²æ”¯ä»˜ï¼Œè¯·å‹¿é‡å¤ä»˜æ¬¾");
             }
             if (model.Status == 3)
             {
-                throw new ResponseException("¶©µ¥ÒÑÈ¡Ïû£¬ÎŞ·¨ÔÙ´Î¸¶¿î");
+                throw new ResponseException("è®¢å•å·²å–æ¶ˆï¼Œæ— æ³•å†æ¬¡ä»˜æ¬¾");
             }
             if (model.PaymentAmount <= 0)
             {
-                throw new ResponseException("Ö§¸¶½ğ¶î±ØĞë´óÓÚÁã");
+                throw new ResponseException("æ”¯ä»˜é‡‘é¢å¿…é¡»å¤§äºé›¶");
             }
 
-            //ÅĞ¶ÏÖ§¸¶½Ó¿ÚÀàĞÍ
+            //åˆ¤æ–­æ”¯ä»˜æ¥å£ç±»å‹
             var pay = await _orderPaymentService.QueryAsync<SitePayments>(x => x.Id == model.PaymentId && x.Type == "balance");
             if (pay == null)
             {
-                throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
-            //ĞŞ¸Ä¶©µ¥×´Ì¬
+            //ä¿®æ”¹è®¢å•çŠ¶æ€
             var result = await _orderPaymentService.ConfirmAsync(modelDto.OutTradeNo);
             if (!result)
             {
-                throw new ResponseException("È·ÈÏÓà¶îÖ§¸¶Ê§°Ü£¬ÇëÖØÊÔ");
+                throw new ResponseException("ç¡®è®¤ä½™é¢æ”¯ä»˜å¤±è´¥ï¼Œè¯·é‡è¯•");
             }
             return NoContent();
         }

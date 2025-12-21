@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers.Application
 {
     /// <summary>
-    /// ÊÚÈ¨¼ÇÂ¼
+    /// æˆæƒè®°å½•
     /// </summary>
     [Route("admin/site/oauth/login")]
     [ApiController]
@@ -22,28 +22,28 @@ namespace API.Controllers.Application
         private readonly ISiteOAuthLoginService _siteOAuthLoginService = siteOAuthLoginService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/site/oauth/login?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/site/oauth/login?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("OAuth", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy!=null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<SiteOAuthLoginsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SiteOAuthLoginsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _siteOAuthLoginService.QueryPageAsync<SiteOAuthLogins>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -62,14 +62,14 @@ namespace API.Controllers.Application
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<SiteOAuthLoginsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/oauth/login/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/oauth/login/1
         /// </summary>
         [HttpDelete("{id}")]
         
@@ -78,7 +78,7 @@ namespace API.Controllers.Application
         {
             if (!await _siteOAuthLoginService.ExistsAsync<SiteOAuthLogins>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ{id}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{id}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _siteOAuthLoginService.DeleteAsync<SiteOAuthLogins>(x => x.Id == id);
 
@@ -86,8 +86,8 @@ namespace API.Controllers.Application
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/site/oauth/login?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/site/oauth/login?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -96,11 +96,11 @@ namespace API.Controllers.Application
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _siteOAuthLoginService.DeleteAsync<SiteOAuthLogins>(x => listIds.Contains(x.Id));
 
             return NoContent();

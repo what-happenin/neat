@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// ¹ã¸æÄÚÈİ
+    /// å¹¿å‘Šå†…å®¹
     /// </summary>
     [Route("admin/advert/banner")]
     [ApiController]
@@ -24,53 +24,53 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/advert/banner/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<AdvertBannersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id,
                 query => query.Include(a => a.Advert),
                 WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModel
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<AdvertBannersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡Êı¾İÁĞ±í
-        /// Ê¾Àı£º/admin/advert/banner?pageSize=10&amp;pageIndex=1
+        /// è·å–æ•°æ®åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam, [FromQuery] int parentId = 0)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<AdvertBannersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<AdvertBannersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _advertBannersService.QueryPageAsync<AdvertBanners>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -89,53 +89,53 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<AdvertBannersDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/banner
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner
         /// </summary>
         [HttpPost]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] AdvertBannersEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<AdvertBanners>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _advertBannersService.AddAsync<AdvertBanners>(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<AdvertBannersDto>(model);
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             await _advertBannersService.RemoveCacheAsync<Adverts>(true);
 
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/banner/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] AdvertBannersEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _advertBannersService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _advertBannersService.RemoveCacheAsync<Adverts>(true);
@@ -145,30 +145,30 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/banner/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<AdvertBannersEditDto> patchDocument)
         {
             var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<AdvertBannersEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             var result = await _advertBannersService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _advertBannersService.RemoveCacheAsync<AdvertBanners>(true);
@@ -178,17 +178,17 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/advert/banner/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _advertBannersService.ExistsAsync<AdvertBanners>(x => x.Id == id, WriteRoRead.Write))
             {
-                throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _advertBannersService.DeleteAsync<AdvertBanners>(x => x.Id == id);
 
@@ -196,25 +196,25 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/advert/banner?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/advert/banner?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [AuthorizeFilter("AdvertBanner", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var ids = Ids.ToIEnumerable<int>();
             if (ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _advertBannersService.DeleteAsync<AdvertBanners>(x => ids.Contains(x.Id));
 
             return NoContent();

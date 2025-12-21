@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÔÚÏßÁôÑÔ
+    /// åœ¨çº¿ç•™è¨€
     /// </summary>
     [Route("admin/feedback")]
     [ApiController]
@@ -23,50 +23,50 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/feedback/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/feedback/1
         /// </summary>
         [HttpGet("{id}")]
         
         [AuthorizeFilter("Feedback", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _feedbackService.QueryAsync<Feedbacks>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ{id}²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®{id}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<FeedbacksDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡ÁôÑÔÁĞ±í
-        /// Ê¾Àı£º/admin/feedback?pageSize=10&amp;pageIndex=1
+        /// è·å–ç•™è¨€åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/feedback?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("Feedback", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _feedbackService.QueryPageAsync<Feedbacks>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -84,48 +84,48 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<FeedbacksDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/feedback
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/feedback
         /// </summary>
         [HttpPost]
         
         [AuthorizeFilter("Feedback", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] FeedbacksEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<Feedbacks>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _feedbackService.AddAsync<Feedbacks>(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<FeedbacksDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/feedback/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/feedback/1
         /// </summary>
         [HttpPut("{id}")]
         
         [AuthorizeFilter("Feedback", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] FeedbacksEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _feedbackService.QueryAsync<Feedbacks>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
-            //Èç¹ûÒÑ´ğ¸´,Ôò¸üĞÂ´ğ¸´Ê±¼ä
+            //å¦‚æœå·²ç­”å¤,åˆ™æ›´æ–°ç­”å¤æ—¶é—´
             if (model.ReplyContent != null)
             {
                 model.ReplyBy = _userService.GetUserName();
@@ -133,7 +133,7 @@ namespace API.Controllers
             }
             var result = await _feedbackService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _feedbackService.RemoveCacheAsync<Feedbacks>(true);
@@ -143,9 +143,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/feedback/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/feedback/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
         
@@ -153,20 +153,20 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<FeedbacksEditDto> patchDocument)
         {
             var model = await _feedbackService.QueryAsync<Feedbacks>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ{id}²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®{id}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<FeedbacksEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             var result = await _feedbackService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _feedbackService.RemoveCacheAsync<Feedbacks>(true);
@@ -176,8 +176,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿ÉóºË¼ÇÂ¼
-        /// Ê¾Àı£º/admin/feedback?ids=1,2,3
+        /// æ‰¹é‡å®¡æ ¸è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/feedback?ids=1,2,3
         /// </summary>
         [HttpPut]
         
@@ -186,28 +186,28 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var arrIds = Ids.ToIEnumerable<int>();
             if (arrIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //ÕÒ³ö·ûºÏÌõ¼şµÄ¼ÇÂ¼
+            //æ‰¾å‡ºç¬¦åˆæ¡ä»¶çš„è®°å½•
             var list = await _feedbackService.QueryListAsync<Feedbacks>(1000, x => x.Status == 0 && arrIds.Contains(x.Id), null, null, WriteRoRead.Write);
             if (list == null || list.Count() == 0)
             {
-                throw new ResponseException("ÔİÎŞĞèÒªÉóºËµÄ¼ÇÂ¼");
+                throw new ResponseException("æš‚æ— éœ€è¦å®¡æ ¸çš„è®°å½•");
             }
             foreach (var item in list)
             {
                 item.Status = 1;
             }
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             var result = await _feedbackService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _feedbackService.RemoveCacheAsync<Feedbacks>(true);
@@ -217,8 +217,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/feedback/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/feedback/1
         /// </summary>
         [HttpDelete("{id}")]
         
@@ -227,7 +227,7 @@ namespace API.Controllers
         {
             if (!await _feedbackService.ExistsAsync<Feedbacks>(x => x.Id == id, WriteRoRead.Write))
             {
-                throw new ResponseException($"¼ÇÂ¼[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"è®°å½•[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _feedbackService.DeleteAsync<Feedbacks>(x => x.Id == id);
 
@@ -235,8 +235,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/feedback?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/feedback?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -245,39 +245,39 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var ids = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var ids = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _feedbackService.DeleteAsync<Feedbacks>(x => ids.Contains(x.Id));
 
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/feedback/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/feedback/view/10
         /// </summary>
         [HttpGet("/client/feedback/view/{top}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _feedbackService.QueryListAsync<Feedbacks>(cacheKey, top,
                 x => x.Status == 1
                 && (searchParam.SiteId < 0 || x.SiteId == searchParam.SiteId)
@@ -285,33 +285,33 @@ namespace API.Controllers
                 null,
                 searchParam.OrderBy ?? "-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<FeedbacksDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/feedback?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/feedback?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/feedback")]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<FeedbacksDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡ËùÓĞµÄÁĞ±í
+            //è·å–æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _feedbackService.QueryPageAsync<Feedbacks>(
                 cacheKey,
                 pageParam.PageSize,
@@ -332,38 +332,38 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<FeedbacksDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/client/feedback
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/client/feedback
         /// </summary>
         [HttpPost("/client/feedback")]
         public async Task<IActionResult> ClientAdd([FromBody] FeedbacksClientDto modelDto)
         {
-            //¼ì²éÑéÖ¤Âë
+            //æ£€æŸ¥éªŒè¯ç 
             var code = MemoryHelper.Get(modelDto.CodeKey);
             if (code == null)
             {
-                throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØÊÔ");
+                throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡è¯•");
             }
             if (code?.ToString()?.ToLower() != modelDto?.CodeValue?.ToLower())
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
-            //ÑéÖ¤Íê±Ï£¬É¾³ıÑéÖ¤Âë
+            //éªŒè¯å®Œæ¯•ï¼Œåˆ é™¤éªŒè¯ç 
             MemoryHelper.Remove(modelDto?.CodeKey);
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<Feedbacks>(modelDto);
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _feedbackService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<FeedbacksDto>(model);
             return Ok(result);
         }

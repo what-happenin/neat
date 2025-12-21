@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ·ÖÒ³°ïÖúÀà
+    /// âˆ‘Ã·â€œâ‰¥âˆÃ”Ã·Ë™Â¿â€¡
     /// </summary>
     public class PaginationList<T>
     {

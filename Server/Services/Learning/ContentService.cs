@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;

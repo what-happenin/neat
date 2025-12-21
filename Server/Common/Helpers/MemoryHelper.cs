@@ -6,16 +6,16 @@ using System.Text.RegularExpressions;
 namespace Common.Helpers
 {
     /// <summary>
-    /// »º´æ°ïÖúÀà
+    /// ç¼“å­˜å¸®åŠ©ç±»
     /// </summary>
     public class MemoryHelper
     {
         private static readonly MemoryCache Cache = new(new MemoryCacheOptions());
 
         /// <summary>
-        /// ÑéÖ¤»º´æÏîÊÇ·ñ´æÔÚ
+        /// éªŒè¯ç¼“å­˜é¡¹æ˜¯å¦å­˜åœ¨
         /// </summary>
-        /// <param name="key">»º´æKey</param>
+        /// <param name="key">ç¼“å­˜Key</param>
         /// <returns></returns>
         public static bool Exists(string? key)
         {
@@ -24,12 +24,12 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Ìí¼Ó»º´æ
+        /// æ·»åŠ ç¼“å­˜
         /// </summary>
-        /// <param name="key">»º´æKey</param>
-        /// <param name="value">»º´æValue</param>
-        /// <param name="expiresSliding">»¬¶¯¹ıÆÚÊ±³¤£¨Èç¹ûÔÚ¹ıÆÚÊ±¼äÄÚÓĞ²Ù×÷£¬ÔòÒÔµ±Ç°Ê±¼äµãÑÓ³¤¹ıÆÚÊ±¼ä£©</param>
-        /// <param name="expiressAbsoulte">¾ø¶Ô¹ıÆÚÊ±³¤</param>
+        /// <param name="key">ç¼“å­˜Key</param>
+        /// <param name="value">ç¼“å­˜Value</param>
+        /// <param name="expiresSliding">æ»‘åŠ¨è¿‡æœŸæ—¶é•¿ï¼ˆå¦‚æœåœ¨è¿‡æœŸæ—¶é—´å†…æœ‰æ“ä½œï¼Œåˆ™ä»¥å½“å‰æ—¶é—´ç‚¹å»¶é•¿è¿‡æœŸæ—¶é—´ï¼‰</param>
+        /// <param name="expiressAbsoulte">ç»å¯¹è¿‡æœŸæ—¶é•¿</param>
         /// <returns></returns>
         public static bool Set(string? key, object? value, TimeSpan expiresSliding, TimeSpan expiressAbsoulte)
         {
@@ -43,12 +43,12 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Ìí¼Ó»º´æ
+        /// æ·»åŠ ç¼“å­˜
         /// </summary>
-        /// <param name="key">»º´æKey</param>
-        /// <param name="value">»º´æValue</param>
-        /// <param name="expiresIn">»º´æÊ±³¤</param>
-        /// <param name="isSliding">ÊÇ·ñ»¬¶¯¹ıÆÚ£¨Èç¹ûÔÚ¹ıÆÚÊ±¼äÄÚÓĞ²Ù×÷£¬ÔòÒÔµ±Ç°Ê±¼äµãÑÓ³¤¹ıÆÚÊ±¼ä£©</param>
+        /// <param name="key">ç¼“å­˜Key</param>
+        /// <param name="value">ç¼“å­˜Value</param>
+        /// <param name="expiresIn">ç¼“å­˜æ—¶é•¿</param>
+        /// <param name="isSliding">æ˜¯å¦æ»‘åŠ¨è¿‡æœŸï¼ˆå¦‚æœåœ¨è¿‡æœŸæ—¶é—´å†…æœ‰æ“ä½œï¼Œåˆ™ä»¥å½“å‰æ—¶é—´ç‚¹å»¶é•¿è¿‡æœŸæ—¶é—´ï¼‰</param>
         /// <returns></returns>
         public static bool Set(string? key, object? value, TimeSpan expiresIn, bool isSliding = false)
         {
@@ -64,9 +64,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ı»º´æ
+        /// åˆ é™¤ç¼“å­˜
         /// </summary>
-        /// <param name="key">»º´æKey</param>
+        /// <param name="key">ç¼“å­˜Key</param>
         /// <returns></returns>
         public static void Remove(string? key)
         {
@@ -76,7 +76,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı»º´æ
+        /// æ‰¹é‡åˆ é™¤ç¼“å­˜
         /// </summary>
         /// <returns></returns>
         public static void RemoveAll(IEnumerable<string>? keys)
@@ -87,9 +87,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// »ñÈ¡»º´æ
+        /// è·å–ç¼“å­˜
         /// </summary>
-        /// <param name="key">»º´æKey</param>
+        /// <param name="key">ç¼“å­˜Key</param>
         /// <returns></returns>
         public static T? Get<T>(string? key) where T : class
         {
@@ -98,9 +98,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// »ñÈ¡»º´æ
+        /// è·å–ç¼“å­˜
         /// </summary>
-        /// <param name="key">»º´æKey</param>
+        /// <param name="key">ç¼“å­˜Key</param>
         /// <returns></returns>
         public static object? Get(string? key)
         {
@@ -110,9 +110,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// »ñÈ¡»º´æ¼¯ºÏ
+        /// è·å–ç¼“å­˜é›†åˆ
         /// </summary>
-        /// <param name="keys">»º´æKey¼¯ºÏ</param>
+        /// <param name="keys">ç¼“å­˜Keyé›†åˆ</param>
         /// <returns></returns>
         public static IDictionary<string, object?> GetAll(IEnumerable<string>? keys)
         {
@@ -124,7 +124,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ıËùÓĞ»º´æ
+        /// åˆ é™¤æ‰€æœ‰ç¼“å­˜
         /// </summary>
         public static void RemoveCacheAll()
         {
@@ -139,7 +139,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ıÆ¥Åäµ½µÄ»º´æ
+        /// åˆ é™¤åŒ¹é…åˆ°çš„ç¼“å­˜
         /// </summary>
         public static void RemoveCacheRegex(string pattern)
         {
@@ -154,7 +154,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ËÑË÷Æ¥Åäµ½µÄ»º´æ
+        /// æœç´¢åŒ¹é…åˆ°çš„ç¼“å­˜
         /// </summary>
         public static IList<string>? SearchCacheRegex(string pattern)
         {
@@ -164,7 +164,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// »ñÈ¡ËùÓĞ»º´æ¼ü
+        /// è·å–æ‰€æœ‰ç¼“å­˜é”®
         /// </summary>
         public static List<string>? GetCacheKeys()
         {

@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÎÄÕÂÆÀÂÛ
+    /// æ–‡ç« è¯„è®º
     /// </summary>
     [Route("admin/article/comment")]
     [ApiController]
@@ -26,51 +26,51 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/article/comment/1/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/article/comment/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
         [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _commentService.QueryAsync<ArticleComments>(x => x.Id == id, query => query.Include(c => c.User).ThenInclude(x => x!.Member))
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ArticleCommentsDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/article/comment/1?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/article/comment/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
         
         [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy!=null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _commentService.QueryPageAsync(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -88,33 +88,33 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = list.Items.AsEnumerable().ShapeData(searchParam.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/ArticleComment/1/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/ArticleComment/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
         [AuthorizeFilter("ArticleComment", ActionType.Edit, "channelId")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCommentsEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _commentService.QueryAsync<ArticleComments>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _commentService.SaveAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// ÅúÁ¿ÉóºË
-        /// Ê¾Àı£º/admin/article/comment/1?ids=1,2,3
+        /// æ‰¹é‡å®¡æ ¸
+        /// ç¤ºä¾‹ï¼š/admin/article/comment/1?ids=1,2,3
         /// </summary>
         [HttpPut("{channelId}")]
         
@@ -123,13 +123,13 @@ namespace API.Controllers
         {
             if (ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var idList = ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //²éÕÒ¼ÇÂ¼
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var idList = ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æŸ¥æ‰¾è®°å½•
             var list = await _commentService.QueryListAsync<ArticleComments>(0, x => x.ChannelId == channelId && idList.Contains(x.Id))
-                ?? throw new ResponseException("Ã»ÓĞÒªÉóºËµÄÆÀÂÛ");
+                ?? throw new ResponseException("æ²¡æœ‰è¦å®¡æ ¸çš„è¯„è®º");
 
             foreach (var item in list)
             {
@@ -140,8 +140,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/article/comment/1/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/article/comment/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
@@ -150,7 +150,7 @@ namespace API.Controllers
         {
             if (!await _commentService.ExistsAsync<ArticleComments>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ{id}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{id}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _commentService.DeleteAsync<ArticleComments>(x => x.ChannelId == channelId && (x.Id == id || x.RootId == id));
 
@@ -158,8 +158,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/article/comment/1?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/article/comment/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
         
@@ -168,46 +168,46 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var idList = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var idList = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _commentService.DeleteAsync<ArticleComments>(x => x.ChannelId == channelId && (idList.Contains(x.Id) || idList.Contains(x.RootId)));
 
             return NoContent();
         }
         #endregion
 
-        #region ÆÕÍ¨ÕË»§µ÷ÓÃ½Ó¿Ú========================
+        #region æ™®é€šè´¦æˆ·è°ƒç”¨æ¥å£========================
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/account/article/comment/add
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/article/comment/add
         /// </summary>
         [Authorize]
         [HttpPost("/account/article/comment/add")]
         public async Task<IActionResult> Add([FromBody] ArticleCommentsEditDto modelDto)
         {
-            //»ñÈ¡ÎÄÕÂÊµÌå
+            //è·å–æ–‡ç« å®ä½“
             var articleModel = await _articleService.QueryAsync<Articles>(t => t.Id == modelDto.ArticleId, query => query.Include(x => x.SiteChannel))
-                ?? throw new ResponseException("ÎÄÕÂ²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("æ–‡ç« ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //ÅĞ¶ÏÊÇ·ñ¹Ø±ÕÆÀÂÛ
+            //åˆ¤æ–­æ˜¯å¦å…³é—­è¯„è®º
             if (articleModel.IsComment == 0 || articleModel.SiteChannel?.IsComment == 0)
             {
-                throw new ResponseException("¸ÃÎÄÕÂÒÑ¹Ø±ÕÆÀÂÛ");
+                throw new ResponseException("è¯¥æ–‡ç« å·²å…³é—­è¯„è®º");
             }
 
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             var model = await _commentService.AddAsync(modelDto);
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<ArticleCommentsDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ¸üĞÂµãÔŞÁ¿
-        /// Ê¾Àı£º/account/article/comment/like/1
+        /// æ›´æ–°ç‚¹èµé‡
+        /// ç¤ºä¾‹ï¼š/account/article/comment/like/1
         /// </summary>
         [Authorize]
         [HttpPut("/account/article/comment/like/{commentId}")]
@@ -219,65 +219,65 @@ namespace API.Controllers
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÎÄÕÂÆÀ¼Û×ÜÊı
-        /// Ê¾Àı£º/client/article/comment/count/1
+        /// è·å–æŒ‡å®šæ–‡ç« è¯„ä»·æ€»æ•°
+        /// ç¤ºä¾‹ï¼š/client/article/comment/count/1
         /// </summary>
         [HttpGet("/client/article/comment/count/{articleId}")]
         public async Task<IActionResult> GetByArticleCount([FromRoute] int articleId, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var result = await _commentService.CountAsync<ArticleComments>(
                 x => x.Status == 0
                 && x.ArticleId == articleId
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Content != null && x.Content.Contains(searchParam.Keyword))));
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡ÎÄÕÂÇ°¼¸ÌõÆÀÂÛÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/article/comment/view/1/10
+        /// è·å–æ–‡ç« å‰å‡ æ¡è¯„è®ºåˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/article/comment/view/1/10
         /// </summary>
         [HttpGet("/client/article/comment/view/{articleId}/{top}")]
         public async Task<IActionResult> GetByArticleList([FromRoute] int articleId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var list = await _commentService.QueryListByCacheAsync(cacheKey, top,
                 x => x.Status == 0
                 && x.ArticleId == articleId
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Content != null && x.Content.Contains(searchParam.Keyword))),
                 searchParam.OrderBy ?? "Id");
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = list.AsEnumerable().ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡ÎÄÕÂÆÀÂÛ·ÖÒ³ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/article/comment/1?pageSize=10&amp;pageIndex=1
+        /// è·å–æ–‡ç« è¯„è®ºåˆ†é¡µåˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/article/comment/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/article/comment/{articleId}")]
         public async Task<IActionResult> GetByArticlePageList([FromRoute] int articleId, [FromQuery] BaseParameter param, [FromQuery] PageParamater pageParam)
@@ -285,20 +285,20 @@ namespace API.Controllers
             param.Fields = "Id,ParentId,RootId,UserName,UserAvatar,AtUserName," +
                 "Content,LikeCount,DateDescription,Children";
 
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (param.OrderBy != null
                 && !param.OrderBy.Replace("-", "").IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!param.Fields.IsPropertyExists<ArticleCommentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _commentService.QueryPageByCacheAsync(cacheKey,
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -317,7 +317,7 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = list.Items.AsEnumerable().ShapeData(param.Fields);
             return Ok(resultDto);
         }

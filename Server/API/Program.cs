@@ -34,18 +34,18 @@ using Common.Infrastructure.Urls;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//ÉÏ´«ÎÄ¼şÅäÖÃ
+//ä¸Šä¼ æ–‡ä»¶é…ç½®
 builder.WebHost.ConfigureKestrel(options =>
 {
-    //HTTP ÇëÇóĞĞµÄ×î´óÔÊĞí´óĞ¡¡£ Ä¬ÈÏÎª 8kb
+    //HTTP è¯·æ±‚è¡Œçš„æœ€å¤§å…è®¸å¤§å°ã€‚ é»˜è®¤ä¸º 8kb
     options.Limits.MaxRequestLineSize = int.MaxValue;
-    //ÇëÇó»º³åÇøµÄ×î´ó´óĞ¡¡£ Ä¬ÈÏÎª 1M
+    //è¯·æ±‚ç¼“å†²åŒºçš„æœ€å¤§å¤§å°ã€‚ é»˜è®¤ä¸º 1M
     options.Limits.MaxRequestBufferSize = int.MaxValue;
-    //ÈÎºÎÇëÇóÕıÎÄµÄ×î´óÔÊĞí´óĞ¡£¨ÒÔ×Ö½ÚÎªµ¥Î»£©,Ä¬ÈÏ 30,000,000 ×Ö½Ú£¬´óÔ¼Îª 28.6MB
-    options.Limits.MaxRequestBodySize = int.MaxValue;//ÏŞÖÆÇëÇó³¤¶È
+    //ä»»ä½•è¯·æ±‚æ­£æ–‡çš„æœ€å¤§å…è®¸å¤§å°ï¼ˆä»¥å­—èŠ‚ä¸ºå•ä½ï¼‰,é»˜è®¤ 30,000,000 å­—èŠ‚ï¼Œå¤§çº¦ä¸º 28.6MB
+    options.Limits.MaxRequestBodySize = int.MaxValue;//é™åˆ¶è¯·æ±‚é•¿åº¦
 
 });
-//ÉèÖÃ½ÓÊÕÎÄ¼ş³¤¶ÈµÄ×î´óÖµ¡£
+//è®¾ç½®æ¥æ”¶æ–‡ä»¶é•¿åº¦çš„æœ€å¤§å€¼ã€‚
 builder.Services.Configure<FormOptions>(opt =>
 {
     opt.ValueLengthLimit = int.MaxValue;
@@ -57,13 +57,13 @@ builder.Services.Configure<IISServerOptions>(opt =>
     opt.MaxRequestBodySize = int.MaxValue;
 });
 
-//×¢ÈëNLog¼ÇÂ¼ÈÕÖ¾
+//æ³¨å…¥NLogè®°å½•æ—¥å¿—
 builder.Logging.AddNLog("nlog.config");
 
-// »ñÈ¡NLog LoggerÓÃÓÚ³ÌĞòÆô¶¯ÈÕÖ¾
+// è·å–NLog Loggerç”¨äºç¨‹åºå¯åŠ¨æ—¥å¿—
 var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
 
-// µ¥»îÎÄ¼ş´æ´¢ÅäÖÃ¶ÁÈ¡£¨ÓÃÓÚ Autofac ×¢²áÊ±Ñ¡Ôñ Local »ò AliyunOss£©
+// å•æ´»æ–‡ä»¶å­˜å‚¨é…ç½®è¯»å–ï¼ˆç”¨äº Autofac æ³¨å†Œæ—¶é€‰æ‹© Local æˆ– AliyunOssï¼‰
 var fileServerProvider = (builder.Configuration["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
 var ossEndpoint = builder.Configuration["Oss:Endpoint"];
 var ossBucket = builder.Configuration["Oss:Bucket"];
@@ -71,25 +71,25 @@ var ossAccessKeyId = builder.Configuration["Oss:AccessKeyId"];
 var ossAccessKeySecret = builder.Configuration["Oss:AccessKeySecret"];
 var ossPublicDomain = builder.Configuration["Oss:PublicDomain"];
 
-//Autofac×¢Èë
+//Autofacæ³¨å…¥
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
 {
-    //×Ô¶¯×¢²á·şÎñ¼°ÔÊĞíAOPÀ¹½Ø
+    //è‡ªåŠ¨æ³¨å†ŒæœåŠ¡åŠå…è®¸AOPæ‹¦æˆª
     Assembly service = Assembly.Load("Services");
     Assembly iservice = Assembly.Load("IServices");
-    //ÀàÃûÒÔservice½áÎ²£¬ÇÒÀàĞÍ²»ÄÜÊÇ³éÏóµÄ
+    //ç±»åä»¥serviceç»“å°¾ï¼Œä¸”ç±»å‹ä¸èƒ½æ˜¯æŠ½è±¡çš„
     builder.RegisterAssemblyTypes(service, iservice)
         .Where(t => (t.FullName != null && t.FullName.EndsWith("Service")) && !t.IsAbstract)
         .AsImplementedInterfaces()
-        .InstancePerDependency(); //ÉúÃüÖÜÆÚ
+        .InstancePerDependency(); //ç”Ÿå‘½å‘¨æœŸ
 
-    // ÏÔÊ½×¢²áÎ´ÒÔ "Service" ½áÎ²µ«ĞèÒªÓÃµ½µÄ·şÎñ //TODO£º ºóĞøDataPermissionGuard¸Ä³ÉÒÔService½áÎ²µÄÀà
+    // æ˜¾å¼æ³¨å†Œæœªä»¥ "Service" ç»“å°¾ä½†éœ€è¦ç”¨åˆ°çš„æœåŠ¡ //TODOï¼š åç»­DataPermissionGuardæ”¹æˆä»¥Serviceç»“å°¾çš„ç±»
     builder.RegisterType<Services.DataPermissionGuard>()
            .As<IServices.IDataPermissionGuard>()
            .InstancePerLifetimeScope();
 
-    // »ù´¡ÉèÊ©×¢²á£ºÎÄ¼ş´æ´¢¡¢°ÙÁ¶¿Í»§¶Ë¡¢Excelµ¼³ö£¨MVP£©
+    // åŸºç¡€è®¾æ–½æ³¨å†Œï¼šæ–‡ä»¶å­˜å‚¨ã€ç™¾ç‚¼å®¢æˆ·ç«¯ã€Excelå¯¼å‡ºï¼ˆMVPï¼‰
     switch (fileServerProvider)
     {
         case "aliyun-oss":
@@ -98,7 +98,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
                 string.IsNullOrWhiteSpace(ossAccessKeyId) ||
                 string.IsNullOrWhiteSpace(ossAccessKeySecret))
             {
-                logger.Warn("OSS²ÎÊı²»ÍêÕû£¬»ØÍËµ½±¾µØ´æ´¢: Endpoint={Endpoint}, Bucket={Bucket}", ossEndpoint, ossBucket);
+                logger.Warn("OSSå‚æ•°ä¸å®Œæ•´ï¼Œå›é€€åˆ°æœ¬åœ°å­˜å‚¨: Endpoint={Endpoint}, Bucket={Bucket}", ossEndpoint, ossBucket);
                 builder.RegisterType<LocalFileStorage>()
                        .As<IFileStorage>()
                        .SingleInstance();
@@ -118,22 +118,22 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
                    .SingleInstance();
             break;
     }
-    // URL ½âÎöÌá¹©Õß£¨ÓÃÓÚ½«Ïà¶ÔÂ·¾¶Éú³É¿É·ÃÎÊURL£©
+    // URL è§£ææä¾›è€…ï¼ˆç”¨äºå°†ç›¸å¯¹è·¯å¾„ç”Ÿæˆå¯è®¿é—®URLï¼‰
     builder.RegisterType<FileUrlProvider>()
            .As<IFileUrlProvider>()
            .SingleInstance();
 
-    // °ÙÁ¶¿Í»§¶ËÓÉ MS.DI µÄ AddHttpClient ×¢²á£¬²¢ÒÑÍ¨¹ıÇÅ½Ó¼¯³Éµ½ Autofac£»ÎŞĞèÔÚ´ËÖØ¸´Ó³Éä
+    // ç™¾ç‚¼å®¢æˆ·ç«¯ç”± MS.DI çš„ AddHttpClient æ³¨å†Œï¼Œå¹¶å·²é€šè¿‡æ¡¥æ¥é›†æˆåˆ° Autofacï¼›æ— éœ€åœ¨æ­¤é‡å¤æ˜ å°„
     builder.RegisterType<NpoiExcelExporter>()
            .As<IExcelExporter>()
            .SingleInstance();
-    // ×¢²á Docx ½âÎöÆ÷
+    // æ³¨å†Œ Docx è§£æå™¨
     builder.RegisterType<DocxParser>()
            .As<IDocxParser>()
            .InstancePerLifetimeScope();
 });
 
-//ÅäÖÃ»º´æ·şÎñÆ÷
+//é…ç½®ç¼“å­˜æœåŠ¡å™¨
 builder.Services.Configure<CacheSettingsDto>(builder.Configuration.GetSection("CacheSettings"));
 var cacheSetting = builder.Configuration.GetSection("CacheSettings").Get<CacheSettingsDto>();
 if (cacheSetting != null && cacheSetting.Enabled)
@@ -146,84 +146,84 @@ if (cacheSetting != null && cacheSetting.Enabled)
     }
 }
 
-//ÆäËü°ïÖúÀà×¢Èë
+//å…¶å®ƒå¸®åŠ©ç±»æ³¨å…¥
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHttpClient();
 
-// °ó¶¨°ÙÁ¶ÅäÖÃ£¨appsettings.json => IOptions<BailianOptions>£©
+// ç»‘å®šç™¾ç‚¼é…ç½®ï¼ˆappsettings.json => IOptions<BailianOptions>ï¼‰
 builder.Services.Configure<Common.Infrastructure.AI.Bailian.BailianOptions>(
     builder.Configuration.GetSection("Bailian"));
 
-// ×¢²á°ÙÁ¶¿Í»§¶Ë£¨Typed HttpClient Ä£Ê½£©
+// æ³¨å†Œç™¾ç‚¼å®¢æˆ·ç«¯ï¼ˆTyped HttpClient æ¨¡å¼ï¼‰
 builder.Services.AddHttpClient<Common.Infrastructure.AI.Bailian.BailianClient>()
     .ConfigureHttpClient((sp, client) =>
     {
-        // HttpClient ³¬Ê±ÅäÖÃÔÚ BailianClient ¹¹Ôìº¯ÊıÖĞÉèÖÃ
+        // HttpClient è¶…æ—¶é…ç½®åœ¨ BailianClient æ„é€ å‡½æ•°ä¸­è®¾ç½®
         client.Timeout = TimeSpan.FromHours(1);
     });
-// ×¢²á½Ó¿ÚÓ³Éä£¨ÈÃ MS.DI ºÍ Autofac ¶¼ÄÜÍ¨¹ı½Ó¿Ú½âÎö£©
+// æ³¨å†Œæ¥å£æ˜ å°„ï¼ˆè®© MS.DI å’Œ Autofac éƒ½èƒ½é€šè¿‡æ¥å£è§£æï¼‰
 builder.Services.AddScoped<Common.Infrastructure.AI.Bailian.IBailianClient>(sp =>
     sp.GetRequiredService<Common.Infrastructure.AI.Bailian.BailianClient>());
 
-// ×¢Èë HttpContextAccessor ÒÔ±ãÔÚ DbContextFactory ÖĞ¶ÁÈ¡ÇëÇóÉÏÏÂÎÄ
+// æ³¨å…¥ HttpContextAccessor ä»¥ä¾¿åœ¨ DbContextFactory ä¸­è¯»å–è¯·æ±‚ä¸Šä¸‹æ–‡
 builder.Services.AddHttpContextAccessor();
 
-// °ó¶¨Êı¾İ¿âÅäÖÃµ½Ç¿ÀàĞÍ¶ÔÏó£¨×Ô¶¯Ö§³Ö»·¾³ÇĞ»»£©
+// ç»‘å®šæ•°æ®åº“é…ç½®åˆ°å¼ºç±»å‹å¯¹è±¡ï¼ˆè‡ªåŠ¨æ”¯æŒç¯å¢ƒåˆ‡æ¢ï¼‰
 builder.Services.Configure<DbContextOption>(builder.Configuration.GetSection("ConnectionStrings"));
 
-// FileHelper ¾²Ì¬³õÊ¼»¯£¨Common ²ã²»ÒÀÀµ ASP.NET Core£©
+// FileHelper é™æ€åˆå§‹åŒ–ï¼ˆCommon å±‚ä¸ä¾èµ– ASP.NET Coreï¼‰
 FileHelper.Initialize(builder.Environment.ContentRootPath);
 builder.Services.AddSingleton(new FileHelper(builder.Environment.ContentRootPath));
 
-builder.Services.AddTransient<IDbContextFactory, DbContextFactory>();//×¢²áÊı¾İ¿âÁ¬½Ó·şÎñ
+builder.Services.AddTransient<IDbContextFactory, DbContextFactory>();//æ³¨å†Œæ•°æ®åº“è¿æ¥æœåŠ¡
 
-// ×¢²á Ambient Êı¾İÈ¨ÏŞÉÏÏÂÎÄ·ÃÎÊÆ÷£¨ºóÌ¨×÷Òµ/¿ØÖÆÌ¨µÈÎŞ HttpContext Ê±ÉúĞ§£©
+// æ³¨å†Œ Ambient æ•°æ®æƒé™ä¸Šä¸‹æ–‡è®¿é—®å™¨ï¼ˆåå°ä½œä¸š/æ§åˆ¶å°ç­‰æ—  HttpContext æ—¶ç”Ÿæ•ˆï¼‰
 builder.Services.AddSingleton<Common.Security.IDataScopeContextAccessor, Common.Security.DataScopeContextAccessor>();
 
-//IdentityUserÅäÖÃ
+//IdentityUseré…ç½®
 builder.Services.Configure<IdentityOptions>(options =>
 {
-    options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ÖĞÎÄ"; //ÔÊĞíÖĞÎÄ×¢²á
-    options.Password.RequiredLength = 6;//ÃÜÂë×îĞ¡³¤¶È
-    options.Password.RequireNonAlphanumeric = false;//ÃÜÂë±ØĞë°üº¬×ÖÄ¸¹Ø±Õ
-    options.Password.RequireUppercase = false;//ÃÜÂë±ØĞë°üº¬´óĞ´¹Ø±Õ
-    options.Password.RequireLowercase = false;//ÃÜÂë±ØĞë°üº¬Ğ¡Ğ´¹Ø±Õ
+    options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ä¸­æ–‡"; //å…è®¸ä¸­æ–‡æ³¨å†Œ
+    options.Password.RequiredLength = 6;//å¯†ç æœ€å°é•¿åº¦
+    options.Password.RequireNonAlphanumeric = false;//å¯†ç å¿…é¡»åŒ…å«å­—æ¯å…³é—­
+    options.Password.RequireUppercase = false;//å¯†ç å¿…é¡»åŒ…å«å¤§å†™å…³é—­
+    options.Password.RequireLowercase = false;//å¯†ç å¿…é¡»åŒ…å«å°å†™å…³é—­
 });
-builder.Services.AddDbContext<AppDbContext>(); //IdentityUserÊı¾İÉÏÏÂÎÄ
+builder.Services.AddDbContext<AppDbContext>(); //IdentityUseræ•°æ®ä¸Šä¸‹æ–‡
 builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders(); //Ê¹ÓÃIdentityUserÄ£ĞÍ
+    .AddDefaultTokenProviders(); //ä½¿ç”¨IdentityUseræ¨¡å‹
 
-//×¢Èë×ÊÔ´ÊÚÈ¨´¦ÀíHandler£¬ÊµÏÖIAuthorizationRequirement½Ó¿ÚµÄÀà
+//æ³¨å…¥èµ„æºæˆæƒå¤„ç†Handlerï¼Œå®ç°IAuthorizationRequirementæ¥å£çš„ç±»
 builder.Services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
-// ½ûÖ¹Ç¨ÒÆ´´½¨Íâ¼ü£ºÒÔ¹¤³Ì·¨¸²¸ÇÄ¬ÈÏ SqlServer Migrations SQL Éú³ÉÆ÷
+// ç¦æ­¢è¿ç§»åˆ›å»ºå¤–é”®ï¼šä»¥å·¥ç¨‹æ³•è¦†ç›–é»˜è®¤ SqlServer Migrations SQL ç”Ÿæˆå™¨
 builder.Services.Replace(ServiceDescriptor.Singleton<IMigrationsSqlGenerator, DBFactory.Database.MigrationsSqlGenerator>());
 
-//×¢ÈëSwagger·şÎñ
+//æ³¨å…¥SwaggeræœåŠ¡
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"Ä¬ÈÏÄ£¿é" });
-    options.SwaggerDoc("admin", new OpenApiInfo { Version = "v1.0", Title = $"ºóÌ¨¹ÜÀíÄ£¿é" });
-    options.SwaggerDoc("learning", new OpenApiInfo { Version = "v1.0", Title = $"Ñ§Ï°Ä£¿é" });
-    options.SwaggerDoc("testing", new OpenApiInfo { Version = "v1.0", Title = $"²âÆÀÄ£¿é" });
-    //»ñÈ¡Ó¦ÓÃ³ÌĞòËùÔÚÄ¿Â¼(¾ø¶Ô,²»ÊÜ¹¤×÷Ä¿Â¼Ó°Ïì£¬½¨Òé²ÉÓÃ´Ë·½·¨»ñÈ¡Â·¾¶)
+    options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"é»˜è®¤æ¨¡å—" });
+    options.SwaggerDoc("admin", new OpenApiInfo { Version = "v1.0", Title = $"åå°ç®¡ç†æ¨¡å—" });
+    options.SwaggerDoc("learning", new OpenApiInfo { Version = "v1.0", Title = $"å­¦ä¹ æ¨¡å—" });
+    options.SwaggerDoc("testing", new OpenApiInfo { Version = "v1.0", Title = $"æµ‹è¯„æ¨¡å—" });
+    //è·å–åº”ç”¨ç¨‹åºæ‰€åœ¨ç›®å½•(ç»å¯¹,ä¸å—å·¥ä½œç›®å½•å½±å“ï¼Œå»ºè®®é‡‡ç”¨æ­¤æ–¹æ³•è·å–è·¯å¾„)
     string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? String.Empty;
-    //ÏîÄ¿ÊôĞÔÉú³ÉÅäÖÃµÄxmlÎÄ¼şÃû
+    //é¡¹ç›®å±æ€§ç”Ÿæˆé…ç½®çš„xmlæ–‡ä»¶å
     var xmlFileName = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    // ¼ÓÔØAPI²ãµÄ×¢ÊÍÎÄ¼ş
+    // åŠ è½½APIå±‚çš„æ³¨é‡Šæ–‡ä»¶
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFileName));
 
-    // ¼ÓÔØModel²ãµÄ×¢ÊÍÎÄ¼ş£¬ÓÃÓÚÏÔÊ¾DTOµÄ×¢ÊÍ
+    // åŠ è½½Modelå±‚çš„æ³¨é‡Šæ–‡ä»¶ï¼Œç”¨äºæ˜¾ç¤ºDTOçš„æ³¨é‡Š
     var modelXmlPath = Path.Combine(AppContext.BaseDirectory, "Model.xml");
     if (File.Exists(modelXmlPath))
     {
         options.IncludeXmlComments(modelXmlPath);
     }
 
-    // Ìí¼Ó JWT Bearer ÈÏÖ¤
+    // æ·»åŠ  JWT Bearer è®¤è¯
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "ÇëÊäÈëToken,¸ñÊ½Îª: Bearer {Token}",
+        Description = "è¯·è¾“å…¥Token,æ ¼å¼ä¸º: Bearer {Token}",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http,
@@ -244,26 +244,26 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 
-    // API·Ö×éÉ¸Ñ¡
+    // APIåˆ†ç»„ç­›é€‰
     options.DocInclusionPredicate((docName, apiDesc) =>
     {
-        // Èç¹ûÊÇÄ¬ÈÏÄ£¿é(v8)£¬Ôò°üº¬ËùÓĞÎ´Ã÷È··Ö×éµÄ½Ó¿Ú
+        // å¦‚æœæ˜¯é»˜è®¤æ¨¡å—(v8)ï¼Œåˆ™åŒ…å«æ‰€æœ‰æœªæ˜ç¡®åˆ†ç»„çš„æ¥å£
         if (docName == "v8")
         { 
             return !apiDesc.ActionDescriptor.EndpointMetadata.Any(m => m is ApiExplorerSettingsAttribute attr && !string.IsNullOrEmpty(attr.GroupName));
         }
 
-        // ÆäËûÄ£¿é£¬Ö»°üº¬Ã÷È·Ö¸¶¨ÁË·Ö×éÃû³ÆµÄ½Ó¿Ú
+        // å…¶ä»–æ¨¡å—ï¼ŒåªåŒ…å«æ˜ç¡®æŒ‡å®šäº†åˆ†ç»„åç§°çš„æ¥å£
         return apiDesc.ActionDescriptor.EndpointMetadata.Any(m => m is ApiExplorerSettingsAttribute attr && attr.GroupName == docName);
     });
 
 
 });
 
-//¿ØÖÆÆ÷ÏìÓ¦ÅäÖÃ
+//æ§åˆ¶å™¨å“åº”é…ç½®
 builder.Services.AddControllers(setupAction =>
 {
-    //Ä¬ÈÏÏìÓ¦JSON¸ñÊ½
+    //é»˜è®¤å“åº”JSONæ ¼å¼
     setupAction.ReturnHttpNotAcceptable = true;
 })
     .AddNewtonsoftJson(opt =>
@@ -271,19 +271,19 @@ builder.Services.AddControllers(setupAction =>
         opt.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
         opt.SerializerSettings.DateFormatString = "yyyy-MM-dd HH:mm:ss";
     })
-    .AddXmlDataContractSerializerFormatters()//¿ªÆôXMLÊäÈëÊä³öÖ§³Ö
+    .AddXmlDataContractSerializerFormatters()//å¼€å¯XMLè¾“å…¥è¾“å‡ºæ”¯æŒ
     .ConfigureApiBehaviorOptions(setupAction =>
     {
-        //Êı¾İÑéÖ¤Ê§°ÜÏìÓ¦
+        //æ•°æ®éªŒè¯å¤±è´¥å“åº”
         setupAction.InvalidModelStateResponseFactory = context =>
         {
             var problemDetails = new ValidationProblemDetails(context.ModelState)
             {
                 Status = StatusCodes.Status422UnprocessableEntity,
             };
-            //È¡µÚÒ»Ìõ´íÎóĞÅÏ¢·µ»Ø
+            //å–ç¬¬ä¸€æ¡é”™è¯¯ä¿¡æ¯è¿”å›
             var resultMessage = new ResponseMessage(ErrorCode.ParamError, problemDetails.Errors.Values, context.HttpContext);
-            //·µ»Ø422×´Ì¬Âë
+            //è¿”å›422çŠ¶æ€ç 
             return new UnprocessableEntityObjectResult(resultMessage)
             {
                 ContentTypes = { "application/json" }
@@ -292,7 +292,7 @@ builder.Services.AddControllers(setupAction =>
         };
     });
 
-//JWTÈÏÖ¤·şÎñÅäÖÃ
+//JWTè®¤è¯æœåŠ¡é…ç½®
 builder.Services.AddAuthentication(config =>
 {
     config.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -303,19 +303,19 @@ builder.Services.AddAuthentication(config =>
     {
         options.TokenValidationParameters = new TokenValidationParameters()
         {
-            ValidateLifetime = true,//ÊÇ·ñÑéÖ¤Ê§Ğ§Ê±¼ä
+            ValidateLifetime = true,//æ˜¯å¦éªŒè¯å¤±æ•ˆæ—¶é—´
             ClockSkew = TimeSpan.FromSeconds(30),
 
-            ValidateAudience = true,//ÊÇ·ñÑéÖ¤Audience
-                                    //¶¯Ì¬ÑéÖ¤µÄ·½Ê½£¬Ë¢ĞÂtoken£¬¾ÉtokenÇ¿ÖÆÊ§Ğ§
+            ValidateAudience = true,//æ˜¯å¦éªŒè¯Audience
+                                    //åŠ¨æ€éªŒè¯çš„æ–¹å¼ï¼Œåˆ·æ–°tokenï¼Œæ—§tokenå¼ºåˆ¶å¤±æ•ˆ
             AudienceValidator = (m, n, z) =>
             {
                 return m != null && string.Equals(m.FirstOrDefault(), builder.Configuration["Authentication:Audience"]);
             },
-            ValidateIssuer = true,//ÊÇ·ñÑéÖ¤Issuer
+            ValidateIssuer = true,//æ˜¯å¦éªŒè¯Issuer
             ValidIssuer = builder.Configuration["Authentication:Issuer"],
 
-            ValidateIssuerSigningKey = true,//ÊÇ·ñÑéÖ¤SecurityKey
+            ValidateIssuerSigningKey = true,//æ˜¯å¦éªŒè¯SecurityKey
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Authentication:SecretKey"] ?? string.Empty))
         };
         options.Events = new JwtBearerEvents
@@ -332,7 +332,7 @@ builder.Services.AddAuthentication(config =>
         };
     });
 
-//½ûÖ¹Ìø×ªµ½µÇÂ¼Ò³£¬Ö±½Ó·µ»Ø401
+//ç¦æ­¢è·³è½¬åˆ°ç™»å½•é¡µï¼Œç›´æ¥è¿”å›401
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>
@@ -342,16 +342,16 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-//É¨ÃèProfileÎÄ¼ş
+//æ‰«æProfileæ–‡ä»¶
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-//È«¾ÖÒì³£ÅäÖÃ
+//å…¨å±€å¼‚å¸¸é…ç½®
 builder.Services.AddMvc(setupAction => {
-    //È«¾ÖÒì³£¹ıÂË
+    //å…¨å±€å¼‚å¸¸è¿‡æ»¤
     setupAction.Filters.Add(typeof(GlobalExceptionFilter));
-    //È«¾ÖÇëÇó¹ıÂË
+    //å…¨å±€è¯·æ±‚è¿‡æ»¤
     setupAction.Filters.Add(typeof(GlobalRequestFilter));
 });
-//ÅäÖÃ¿çÓò´¦Àí£¬ÔÊĞíÅäÖÃÎÄ¼şAllowedHosts½ÚµãµÄÖµ
+//é…ç½®è·¨åŸŸå¤„ç†ï¼Œå…è®¸é…ç½®æ–‡ä»¶AllowedHostsèŠ‚ç‚¹çš„å€¼
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("cors", options =>
@@ -361,7 +361,7 @@ builder.Services.AddCors(options =>
 });
 
 
-// Hangfire ¶¨Ê±ÈÎÎñ×¢²á£ºÊ¹ÓÃÓëÒµÎñÏàÍ¬µÄ DefaultConnection£¨ÎŞĞèµ¥¶ÀÊı¾İ¿â£©
+// Hangfire å®šæ—¶ä»»åŠ¡æ³¨å†Œï¼šä½¿ç”¨ä¸ä¸šåŠ¡ç›¸åŒçš„ DefaultConnectionï¼ˆæ— éœ€å•ç‹¬æ•°æ®åº“ï¼‰
 builder.Services.AddHangfire(cfg =>
 {
     cfg.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
@@ -377,7 +377,7 @@ builder.Services.AddHangfire(cfg =>
            DisableGlobalLocks = true
        });
 });
-// Æô¶¯ Hangfire Server£¨¿É°´ĞèÅäÖÃ¶ÓÁĞÓë²¢·¢¹¤×÷Ïß³ÌÊı£©
+// å¯åŠ¨ Hangfire Serverï¼ˆå¯æŒ‰éœ€é…ç½®é˜Ÿåˆ—ä¸å¹¶å‘å·¥ä½œçº¿ç¨‹æ•°ï¼‰
 builder.Services.AddHangfireServer(options =>
 {
     options.WorkerCount = Environment.ProcessorCount;
@@ -386,87 +386,87 @@ builder.Services.AddHangfireServer(options =>
 
 var app = builder.Build();
 
-// ×¢²á Hangfire È«¾Ö¹ıÂËÆ÷£ººóÌ¨×÷ÒµÍ³Ò»×¢ÈëÊı¾İÈ¨ÏŞ×÷ÓÃÓò£¨Bypass ĞĞ¼¶¹ıÂË£©
+// æ³¨å†Œ Hangfire å…¨å±€è¿‡æ»¤å™¨ï¼šåå°ä½œä¸šç»Ÿä¸€æ³¨å…¥æ•°æ®æƒé™ä½œç”¨åŸŸï¼ˆBypass è¡Œçº§è¿‡æ»¤ï¼‰
 GlobalJobFilters.Filters.Add(new API.Filters.BackgroundDataScopeFilter(app.Services));
 
-// ¼ÇÂ¼³ÌĞòÆô¶¯ÈÕÖ¾
+// è®°å½•ç¨‹åºå¯åŠ¨æ—¥å¿—
 try
 {
-    logger.Info("========== Ó¦ÓÃ³ÌĞòÆô¶¯ ==========");
-    logger.Info("»·¾³: {Environment}", app.Environment.EnvironmentName);
-    logger.Info("Ó¦ÓÃ³ÌĞòÃû³Æ: {ApplicationName}", app.Environment.ApplicationName);
-    logger.Info("ÄÚÈİ¸ùÂ·¾¶: {ContentRootPath}", app.Environment.ContentRootPath);
-    logger.Info("Æô¶¯Ê±¼ä: {StartTime}", DateTime.Now);
+    logger.Info("========== åº”ç”¨ç¨‹åºå¯åŠ¨ ==========");
+    logger.Info("ç¯å¢ƒ: {Environment}", app.Environment.EnvironmentName);
+    logger.Info("åº”ç”¨ç¨‹åºåç§°: {ApplicationName}", app.Environment.ApplicationName);
+    logger.Info("å†…å®¹æ ¹è·¯å¾„: {ContentRootPath}", app.Environment.ContentRootPath);
+    logger.Info("å¯åŠ¨æ—¶é—´: {StartTime}", DateTime.Now);
     
-    // ¼ÇÂ¼ÅäÖÃĞÅÏ¢
+    // è®°å½•é…ç½®ä¿¡æ¯
     var cacheSettings = app.Configuration.GetSection("CacheSettings").Get<CacheSettingsDto>();
     if (cacheSettings != null)
     {
-        logger.Info("»º´æÅäÖÃ - ÆôÓÃ: {Enabled}, Ìá¹©Õß: {Provider}", cacheSettings.Enabled, cacheSettings.Provider);
+        logger.Info("ç¼“å­˜é…ç½® - å¯ç”¨: {Enabled}, æä¾›è€…: {Provider}", cacheSettings.Enabled, cacheSettings.Provider);
     }
     
-    logger.Info("JWTÅäÖÃ - ·¢ĞĞÕß: {Issuer}, ÊÜÖÚ: {Audience}", 
+    logger.Info("JWTé…ç½® - å‘è¡Œè€…: {Issuer}, å—ä¼—: {Audience}", 
         app.Configuration["Authentication:Issuer"], 
         app.Configuration["Authentication:Audience"]);
     
-    logger.Info("ÔÊĞíµÄÖ÷»ú: {AllowedHosts}", app.Configuration["AllowedHosts"]);
+    logger.Info("å…è®¸çš„ä¸»æœº: {AllowedHosts}", app.Configuration["AllowedHosts"]);
 }
 catch (Exception ex)
 {
-    logger.Error(ex, "¼ÇÂ¼Æô¶¯ÈÕÖ¾Ê±·¢Éú´íÎó");
+    logger.Error(ex, "è®°å½•å¯åŠ¨æ—¥å¿—æ—¶å‘ç”Ÿé”™è¯¯");
 }
 
 if (app.Environment.IsDevelopment())
 {
-    //Ê¹ÓÃSwaggerÖĞ¼ä¼ş
+    //ä½¿ç”¨Swaggerä¸­é—´ä»¶
     app.UseSwagger();
     app.UseSwaggerUI(c => {
-        c.SwaggerEndpoint($"/swagger/v8/swagger.json", $"Ä¬ÈÏÄ£¿é");
-        c.SwaggerEndpoint($"/swagger/admin/swagger.json", $"ºóÌ¨¹ÜÀíÄ£¿é");
-        c.SwaggerEndpoint($"/swagger/learning/swagger.json", $"Ñ§Ï°Ä£¿é");
-        c.SwaggerEndpoint($"/swagger/testing/swagger.json", $"²âÆÀÄ£¿é");
-        //·ÃÎÊÂ·¾¶Îª ¸ùÓòÃû/swagger/index.html
+        c.SwaggerEndpoint($"/swagger/v8/swagger.json", $"é»˜è®¤æ¨¡å—");
+        c.SwaggerEndpoint($"/swagger/admin/swagger.json", $"åå°ç®¡ç†æ¨¡å—");
+        c.SwaggerEndpoint($"/swagger/learning/swagger.json", $"å­¦ä¹ æ¨¡å—");
+        c.SwaggerEndpoint($"/swagger/testing/swagger.json", $"æµ‹è¯„æ¨¡å—");
+        //è®¿é—®è·¯å¾„ä¸º æ ¹åŸŸå/swagger/index.html
         c.RoutePrefix = "swagger";
-        //ÉèÖÃÄ¬ÈÏÊÕÆğËùÓĞ½Ó¿ÚÎÄµµ
+        //è®¾ç½®é»˜è®¤æ”¶èµ·æ‰€æœ‰æ¥å£æ–‡æ¡£
         c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
-        //ÉèÖÃÄ¬ÈÏ²»Õ¹¿ªModel
+        //è®¾ç½®é»˜è®¤ä¸å±•å¼€Model
         c.DefaultModelsExpandDepth(-1);
         
     });
 }
-//Ê¹ÓÃ¾²Ì¬ÎÄ¼ş
+//ä½¿ç”¨é™æ€æ–‡ä»¶
 app.UseStaticFiles();
-//Ê¹ÓÃÂ·ÓÉ
+//ä½¿ç”¨è·¯ç”±
 app.UseRouting();
-//Ê¹ÓÃ¿çÓò
+//ä½¿ç”¨è·¨åŸŸ
 app.UseCors("cors");
-//ÆôÓÃÈÏÖ¤
+//å¯ç”¨è®¤è¯
 app.UseAuthentication();
 
-// ×¢ÈëÊı¾İÈ¨ÏŞÉÏÏÂÎÄ£¨ĞèÔÚÈÏÖ¤Ö®ºó¡¢ÊÚÈ¨Ö®Ç°£©
+// æ³¨å…¥æ•°æ®æƒé™ä¸Šä¸‹æ–‡ï¼ˆéœ€åœ¨è®¤è¯ä¹‹åã€æˆæƒä¹‹å‰ï¼‰
 app.UseDataScopeMiddleware();
 
-//ÊÚÈ¨·şÎñ
+//æˆæƒæœåŠ¡
 app.UseAuthorization();
 
-// ¹ÒÔØ Hangfire Dashboard£¨JWT ¼øÈ¨ + ½ö SuperAdmin ·ÅĞĞ£©£¬Â·¾¶£º/admin/hangfire
+// æŒ‚è½½ Hangfire Dashboardï¼ˆJWT é‰´æƒ + ä»… SuperAdmin æ”¾è¡Œï¼‰ï¼Œè·¯å¾„ï¼š/admin/hangfire
 app.UseHangfireDashboard("/admin/hangfire", new DashboardOptions
 {
     Authorization = new[] { new HangfireDashboardAuthorizationFilter(app.Configuration, app.Environment) }
 });
 
-// Ó¦ÓÃÆô¶¯Ê±×¢²áÖÜÆÚĞÔÈÎÎñ
+// åº”ç”¨å¯åŠ¨æ—¶æ³¨å†Œå‘¨æœŸæ€§ä»»åŠ¡
 using (var scope = app.Services.CreateScope())
 {
     var recurring = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
     HangfireJobRegistrar.RegisterRecurringJobs(recurring);
 }
 
-//Ó³ÉäÂ·ÓÉ
+//æ˜ å°„è·¯ç”±
 app.MapControllers();
 
-// ¼ÇÂ¼³ÌĞòÆô¶¯Íê³ÉÈÕÖ¾
-logger.Info("========== Ó¦ÓÃ³ÌĞòÆô¶¯Íê³É£¬¿ªÊ¼¼àÌıÇëÇó ==========");
+// è®°å½•ç¨‹åºå¯åŠ¨å®Œæˆæ—¥å¿—
+logger.Info("========== åº”ç”¨ç¨‹åºå¯åŠ¨å®Œæˆï¼Œå¼€å§‹ç›‘å¬è¯·æ±‚ ==========");
 
 try
 {
@@ -474,11 +474,11 @@ try
 }
 catch (Exception ex)
 {
-    logger.Fatal(ex, "Ó¦ÓÃ³ÌĞòÆô¶¯Ê§°Ü»òÔËĞĞÊ±·¢ÉúÖÂÃü´íÎó");
+    logger.Fatal(ex, "åº”ç”¨ç¨‹åºå¯åŠ¨å¤±è´¥æˆ–è¿è¡Œæ—¶å‘ç”Ÿè‡´å‘½é”™è¯¯");
     throw;
 }
 finally
 {
-    logger.Info("========== Ó¦ÓÃ³ÌĞò¹Ø±Õ ==========");
+    logger.Info("========== åº”ç”¨ç¨‹åºå…³é—­ ==========");
     NLog.LogManager.Shutdown();
 }
