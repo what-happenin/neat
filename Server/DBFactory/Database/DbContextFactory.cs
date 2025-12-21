@@ -3,15 +3,18 @@ using Common.Helpers;
 using Microsoft.AspNetCore.Http;
 using Common.Security;
 using System.Collections.Generic;
+using Microsoft.Extensions.Options;
 
 namespace DBFactory.Database
 {
     public class DbContextFactory : IDbContextFactory
     {
         private AppDbContext? content;
-        private readonly DbContextOption? options;
+        private readonly IOptions<DbContextOption> _dbOptions;
         private readonly IHttpContextAccessor? _httpContextAccessor;
         private readonly IDataScopeContextAccessor? _dataScopeAccessor; // 新增：Ambient 数据权限上下文访问器（无 HttpContext 时回退）
+        
+        private DbContextOption Options => _dbOptions.Value;
 
         private static int _iSeed = 0;
         private static bool _isSet = true;
@@ -20,15 +23,18 @@ namespace DBFactory.Database
         /// <summary>
         /// 构造函数：支持请求态(HttpContext)与非请求态(Ambient DataScope)两种注入来源
         /// </summary>
+        /// <param name="dbOptions">数据库配置选项（自动绑定 appsettings）</param>
         /// <param name="httpContextAccessor">HTTP 上下文访问器（请求态注入数据权限）</param>
         /// <param name="dataScopeAccessor">Ambient 数据权限访问器（后台作业/控制台等无 HttpContext 时回退）</param>
-        public DbContextFactory(IHttpContextAccessor? httpContextAccessor, IDataScopeContextAccessor? dataScopeAccessor)
+        public DbContextFactory(
+            IOptions<DbContextOption> dbOptions,
+            IHttpContextAccessor? httpContextAccessor, 
+            IDataScopeContextAccessor? dataScopeAccessor)
         {
+            _dbOptions = dbOptions;
             _httpContextAccessor = httpContextAccessor;
             _dataScopeAccessor = dataScopeAccessor;
 
-            //读取配置文件数据库连接字符串
-            options = Appsettings.ToObject<DbContextOption>(new string[] { "ConnectionStrings" });
             //保证第一次初始化时对其赋值
             if (_isSet)
             {
@@ -36,7 +42,7 @@ namespace DBFactory.Database
                 {
                     if (_isSet)
                     {
-                        _iSeed = options?.ReadConnectionList?.Count ?? 0;
+                        _iSeed = Options?.ReadConnectionList?.Count ?? 0;
                         _isSet = false;
                     }
                 }
@@ -49,11 +55,11 @@ namespace DBFactory.Database
             {
                 ///写数据
                 case WriteRoRead.Write:
-                    content = new AppDbContext(options?.DBType, options?.WriteConnection);
+                    content = new AppDbContext(Options?.DBType, Options?.WriteConnection);
                     break;
                 //读数据
                 case WriteRoRead.Read:
-                    content = new AppDbContext(options?.DBType, QueryStrategy());
+                    content = new AppDbContext(Options?.DBType, QueryStrategy());
                     //如果是读则不踪，优化性能
                     content.ChangeTracker.QueryTrackingBehavior = Microsoft.EntityFrameworkCore.QueryTrackingBehavior.NoTracking;
                     break;
@@ -139,7 +145,7 @@ namespace DBFactory.Database
         /// </summary>
         private string QueryStrategy()
         {
-            switch (options?.Strategy)
+            switch (Options?.Strategy)
             {
                 case DBStrategy.Polling:
                     //轮循策略
@@ -157,8 +163,8 @@ namespace DBFactory.Database
         /// </summary>
         private string Random()
         {
-            int i = new Random().Next(0, options?.ReadConnectionList?.Count ?? 0);
-            return options?.ReadConnectionList?[i] ?? String.Empty;
+            int i = new Random().Next(0, Options?.ReadConnectionList?.Count ?? 0);
+            return Options?.ReadConnectionList?[i] ?? String.Empty;
         }
 
         /// <summary>
@@ -167,9 +173,9 @@ namespace DBFactory.Database
         /// <returns></returns>
         private string Polling()
         {
-            int count = options?.ReadConnectionList?.Count ?? 0;
+            int count = Options?.ReadConnectionList?.Count ?? 0;
             int i = _iSeed++ % count;
-            return options?.ReadConnectionList?[i] ?? String.Empty;
+            return Options?.ReadConnectionList?[i] ?? String.Empty;
         }
         #endregion
     }

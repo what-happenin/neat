@@ -18,13 +18,14 @@ namespace Services
         : BaseService(contentFactory, cacheService), IArticleCategoryService
     {
         private readonly IMapper _mapper = mapper;
-        private readonly IUserService _userService = userService;
 
         /// <summary>
         /// 根据父ID返回目录树
         /// </summary>
         public async Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
+            // 初始化基类的可选依赖
+            _userService ??= userService;
             _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
             var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(channelId)).ToListAsync();
             //调用递归重新生成目录树

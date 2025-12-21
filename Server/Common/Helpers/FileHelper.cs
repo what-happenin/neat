@@ -5,12 +5,23 @@ namespace Common.Helpers
 {
     /// <summary>
     /// 文件读写封装
-    /// 注意：contentPath需要在Startup初始化
     /// </summary>
     public class FileHelper
     {
         static string? _contentPath { get; set; }
+        
+        /// <summary>
+        /// 构造函数：接受字符串路径（由上层注入）
+        /// </summary>
         public FileHelper(string contentPath)
+        {
+            _contentPath = contentPath;
+        }
+        
+        /// <summary>
+        /// 静态初始化方法：供上层一次性设置根路径
+        /// </summary>
+        public static void Initialize(string contentPath)
         {
             _contentPath = contentPath;
         }

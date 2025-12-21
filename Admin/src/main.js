@@ -27,3 +27,6 @@ app.config.globalProperties.$common = common
 app.component('DtLocation', DtLocation)
 app.mount('#app')
 
+//打印VITE_BASE_API
+console.log("当前环境 VITE_BASE_API", import.meta.env.VITE_BASE_API)
+

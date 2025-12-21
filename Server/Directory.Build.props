@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <!-- 代码分析配置 -->
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+
+    <!-- 忽略常见警告 -->
+    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CS0618</NoWarn>
+    <!-- CS1591: 缺少 XML 文档注释 -->
+    <!-- CS0108: 成员隐藏继承成员（主构造函数参数与基类字段同名） -->
+    <!-- CS9113: 主构造函数参数未读（用于依赖注入传递） -->
+    <!-- CS0618: 使用已过时成员（迁移期间允许） -->
+
+    <!-- 可空引用类型相关警告（根据项目需要调整）-->
+    <!-- <Nullable>enable</Nullable> -->
+  </PropertyGroup>
+</Project>
+

@@ -36,6 +36,7 @@ namespace Common.Helpers
         /// <summary>
         /// 将图片转成二进制流
         /// </summary>
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static byte[] BitmapConvertToByte(Bitmap image, ImageFormat format)
         {
             MemoryStream ms = new();
@@ -48,6 +49,7 @@ namespace Common.Helpers
         /// <summary>
         /// 将图片转换成Base64编码的字符串
         /// </summary>
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static string BitmapConvertToString(Bitmap image)
         {
             MemoryStream ms = new();
@@ -62,6 +64,7 @@ namespace Common.Helpers
         /// <summary>
         /// 根据字符串生成Base64二维码字符串
         /// </summary>
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static string GenerateToString(string str)
         {
             var image = GenerateQRCode(str);

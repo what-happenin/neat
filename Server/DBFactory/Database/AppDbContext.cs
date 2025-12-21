@@ -1,6 +1,7 @@
 using Common.Emums;
 using Common.Helpers;
 using Common.Extensions;
+using Microsoft.Extensions.Options;
 using Model.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -78,10 +79,11 @@ namespace DBFactory.Database
         /// <summary>
         /// 默认连接写数据库
         /// </summary>
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        public AppDbContext(DbContextOptions<AppDbContext> options, IOptions<DbContextOption> dbOptions) : base(options)
         {
-            _dbType = Appsettings.GetValue(["ConnectionStrings", "DBType"]).ToEnum<DBType>();//数据库类型
-            _connectionString = Appsettings.GetValue(["ConnectionStrings", "WriteConnection"]);//连接字符串
+            var config = dbOptions.Value;
+            _dbType = config.DBType;
+            _connectionString = config.WriteConnection;
         }
 
         /// <summary>

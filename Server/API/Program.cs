@@ -167,8 +167,14 @@ builder.Services.AddScoped<Common.Infrastructure.AI.Bailian.IBailianClient>(sp =
 
 // 注入 HttpContextAccessor 以便在 DbContextFactory 中读取请求上下文
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddSingleton(new Appsettings(builder.Environment.ContentRootPath));//配置文件读写帮助类注入
-builder.Services.AddSingleton(new FileHelper(builder.Environment.ContentRootPath));//文件帮助类注入
+
+// 绑定数据库配置到强类型对象（自动支持环境切换）
+builder.Services.Configure<DbContextOption>(builder.Configuration.GetSection("ConnectionStrings"));
+
+// FileHelper 静态初始化（Common 层不依赖 ASP.NET Core）
+FileHelper.Initialize(builder.Environment.ContentRootPath);
+builder.Services.AddSingleton(new FileHelper(builder.Environment.ContentRootPath));
+
 builder.Services.AddTransient<IDbContextFactory, DbContextFactory>();//注册数据库连接服务
 
 // 注册 Ambient 数据权限上下文访问器（后台作业/控制台等无 HttpContext 时生效）
