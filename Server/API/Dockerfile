@@ -29,7 +29,15 @@ RUN dotnet restore Server/API/API.csproj \
 # 仅包含 ASP.NET Core 运行时的官方镜像，体积更小
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 
-# （已改用 NoDependencies 版 Skia，不再需要 apt 装库）
+# ---- 切换阿里云源 + 安装极简字体 ----
+# 注意：两个 sed 替换放在同一对单引号内，避免 “unterminated regex” 报错
+RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.aliyun.com|g' \
+       /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+# （已改用 NoDependencies 版 Skia，无需再装 libSkiaSharp 依赖）
 
 # 工作目录 /app —— 与发布输出保持一致
 WORKDIR /app
