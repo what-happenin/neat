@@ -8,36 +8,36 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// »áÔ±»ı·Ö¼ÇÂ¼½Ó¿ÚÊµÏÖ
+    /// ä¼šå‘˜ç§¯åˆ†è®°å½•æ¥å£å®ç°
     /// </summary>
     public class MemberPointRecordService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IMemberPointRecordService
     {
         /// <summary>
-        /// ĞÂÔöÒ»ÌõÊı¾İ£¬Ğë¼ì²éÊÇ·ñÕıÊı£¬ÕıÊıĞëÍ¬Ê±Ôö¼Ó»áÔ±»ı·Ö¼°¾­ÑéÖµ£¬¼ì²éÉı¼¶
+        /// æ–°å¢ä¸€æ¡æ•°æ®ï¼Œé¡»æ£€æŸ¥æ˜¯å¦æ­£æ•°ï¼Œæ­£æ•°é¡»åŒæ—¶å¢åŠ ä¼šå‘˜ç§¯åˆ†åŠç»éªŒå€¼ï¼Œæ£€æŸ¥å‡çº§
         /// </summary>
         public async Task<MemberPointRecords> AddAsync(MemberPointRecords model)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             var memberModel = await _context.Set<Members>().Include(x => x.Group).FirstOrDefaultAsync(x => x.UserId == model.UserId);
             if (memberModel == null || memberModel.Group == null)
             {
-                throw new ResponseException("»áÔ±ÕË»§²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ä¼šå‘˜è´¦æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Èç¹ûÊÇ¸ºÊı£¬¼ì²é»áÔ±»ı·ÖÊÇ·ñ¹»¿Û¼õ
+            //å¦‚æœæ˜¯è´Ÿæ•°ï¼Œæ£€æŸ¥ä¼šå‘˜ç§¯åˆ†æ˜¯å¦å¤Ÿæ‰£å‡
             if (model.Value < 0 && memberModel.Point < (model.Value * -1))
             {
-                throw new ResponseException("»áÔ±ÕË»§»ı·Ö²»×ã±¾´Î¿Û¼õ");
+                throw new ResponseException("ä¼šå‘˜è´¦æˆ·ç§¯åˆ†ä¸è¶³æœ¬æ¬¡æ‰£å‡");
             }
-            memberModel.Point += model.Value; //Ìí¼Ó»ı·Ö
+            memberModel.Point += model.Value; //æ·»åŠ ç§¯åˆ†
 
-            //Èç¹ûÊÇÕıÊıÔòÔö¼Ó¾­ÑéÖµ
+            //å¦‚æœæ˜¯æ­£æ•°åˆ™å¢åŠ ç»éªŒå€¼
             if (model.Value > 0)
             {
-                memberModel.Exp += model.Value; //Ôö¼Ó¾­ÑéÖµ
+                memberModel.Exp += model.Value; //å¢åŠ ç»éªŒå€¼
 
-                //¼ì²éÓĞÎŞ¿ÉÉı¼¶µÄ»áÔ±×é
+                //æ£€æŸ¥æœ‰æ— å¯å‡çº§çš„ä¼šå‘˜ç»„
                 var upgradeGroupModel = await _context.Set<MemberGroups>()
                     .OrderBy(x => x.Grade)
                     .FirstOrDefaultAsync(x => x.IsUpgrade == 1 && x.Id != memberModel.GroupId && x.Grade > memberModel.Group.Grade && x.Exp <= memberModel.Exp);
@@ -48,9 +48,9 @@ namespace Services
                 }
             }
 
-            //Éı¼¶»áÔ±×é
+            //å‡çº§ä¼šå‘˜ç»„
             _context.Set<Members>().Update(memberModel);
-            //ĞÂÔö»ı·Ö¼ÇÂ¼
+            //æ–°å¢ç§¯åˆ†è®°å½•
             await _context.Set<MemberPointRecords>().AddAsync(model);
             await this.SaveAsync();
 

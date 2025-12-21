@@ -4,28 +4,28 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// 系统配置
+    /// 绯荤粺閰嶇疆
     /// </summary>
     public class SysConfig
     {
         /// <summary>
-        /// 自增ID
+        /// 鑷ID
         /// </summary>
-        [Display(Name = "自增ID")]
+        [Display(Name = "鑷ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// 配置类型
+        /// 閰嶇疆绫诲瀷
         /// </summary>
-        [Display(Name = "配置类型")]
+        [Display(Name = "閰嶇疆绫诲瀷")]
         [StringLength(30)]
         public string? Type { get; set; }
 
         /// <summary>
-        /// Json格式数据
+        /// Json鏍煎紡鏁版嵁
         /// </summary>
-        [Display(Name = "Json格式数据")]
+        [Display(Name = "Json鏍煎紡鏁版嵁")]
         public string? JsonData { get; set; }
     }
 }

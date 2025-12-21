@@ -4,125 +4,125 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂÆÀÂÛ
+    /// æ–‡ç« è¯„è®º
     /// </summary>
     public class ArticleComments
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// Ê×²ãÖ÷¼ü
+        /// é¦–å±‚ä¸»é”®
         /// </summary>
-        [Display(Name = "Ê×²ãÖ÷¼ü")]
+        [Display(Name = "é¦–å±‚ä¸»é”®")]
         public int RootId { get; set; }
 
         /// <summary>
-        /// ËùÊô¸¸ÀàID
+        /// æ‰€å±çˆ¶ç±»ID
         /// </summary>
-        [Display(Name = "ËùÊô¸¸Àà")]
+        [Display(Name = "æ‰€å±çˆ¶ç±»")]
         public int ParentId { get; set; }
 
         /// <summary>
-        /// ÆÀÂÛÓÃ»§ID
+        /// è¯„è®ºç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ÆÀÂÛÓÃ»§")]
+        [Display(Name = "è¯„è®ºç”¨æˆ·")]
         public int UserId { get; set; } = 0;
 
         /// <summary>
-        /// ÆÀÂÛÓÃ»§Ãû
+        /// è¯„è®ºç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÓÃ»§IP
+        /// ç”¨æˆ·IP
         /// </summary>
-        [Display(Name = "ÓÃ»§IP")]
+        [Display(Name = "ç”¨æˆ·IP")]
         [StringLength(128)]
         public string? UserIp { get; set; }
 
         /// <summary>
-        /// ±»ÆÀÂÛÈËID
+        /// è¢«è¯„è®ºäººID
         /// </summary>
-        [Display(Name = "±»ÆÀÂÛÈË")]
+        [Display(Name = "è¢«è¯„è®ºäºº")]
         public int AtUserId { get; set; } = 0;
 
         /// <summary>
-        /// ±»ÆÀÂÛÈËÓÃ»§Ãû
+        /// è¢«è¯„è®ºäººç”¨æˆ·å
         /// </summary>
-        [Display(Name = "±»ÆÀÂÛÈËÓÃ»§Ãû")]
+        [Display(Name = "è¢«è¯„è®ºäººç”¨æˆ·å")]
         [StringLength(128)]
         public string? AtUserName { get; set; }
 
         /// <summary>
-        /// ÆÀÂÛÄÚÈİ
+        /// è¯„è®ºå†…å®¹
         /// </summary>
-        [Display(Name = "ÆÀÂÛÄÚÈİ")]
+        [Display(Name = "è¯„è®ºå†…å®¹")]
         [StringLength(512)]
         public string? Content { get; set; }
 
         /// <summary>
-        /// µãÔŞÊıÁ¿
+        /// ç‚¹èµæ•°é‡
         /// </summary>
-        [Display(Name = "µãÔŞÊıÁ¿")]
+        [Display(Name = "ç‚¹èµæ•°é‡")]
         public int LikeCount { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬(0Õı³£1Òş²Ø)
+        /// çŠ¶æ€(0æ­£å¸¸1éšè—)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñÒÑÉ¾³ı(0·ñ1ÊÇ)
+        /// æ˜¯å¦å·²åˆ é™¤(0å¦1æ˜¯)
         /// </summary>
-        [Display(Name = "ÊÇ·ñÒÑÉ¾³ı")]
+        [Display(Name = "æ˜¯å¦å·²åˆ é™¤")]
         public byte IsDelete { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ÆÀÂÛµãÔŞÁĞ±í
+        /// è¯„è®ºç‚¹èµåˆ—è¡¨
         /// </summary>
         public ICollection<ArticleCommentLikes>? CommentLikes { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         [ForeignKey("ArticleId")]
         public Articles? Article { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

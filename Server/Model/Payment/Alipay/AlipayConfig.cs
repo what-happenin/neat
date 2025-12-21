@@ -7,57 +7,57 @@ namespace Model.Alipay
     public static class AlipayConfig
     {
         /// <summary>
-        /// Ö§¸¶±¦Íø¹ØµØÖ·
+        /// æ”¯ä»˜å®ç½‘å…³åœ°å€
         /// </summary>
         public const string SERVER_URL= "https://openapi.alipay.com/gateway.do";
 
         /// <summary>
-        /// Ó¦ÓÃId
+        /// åº”ç”¨Id
         /// </summary>
         public const string APP_ID = "app_id";
         /// <summary>
-        /// ½Ó¿ÚÃû³Æ
+        /// æ¥å£åç§°
         /// </summary>
         public const string METHOD = "method";
         /// <summary>
-        /// Êı¾İ¸ñÊ½£¬Ä¬ÈÏÎª£º"json"
+        /// æ•°æ®æ ¼å¼ï¼Œé»˜è®¤ä¸ºï¼š"json"
         /// </summary>
         public const string FORMAT = "format";
         /// <summary>
-        /// Ö§¸¶³É¹¦ºóÌø×ªURL
-        /// HTTP/HTTPS¿ªÍ·×Ö·û´®
+        /// æ”¯ä»˜æˆåŠŸåè·³è½¬URL
+        /// HTTP/HTTPSå¼€å¤´å­—ç¬¦ä¸²
         /// </summary>
         public const string RETURN_URL = "return_url";
         /// <summary>
-        /// ±àÂë¸ñÊ½£¬Ä¬ÈÏÎª£º"utf-8"
+        /// ç¼–ç æ ¼å¼ï¼Œé»˜è®¤ä¸ºï¼š"utf-8"
         /// </summary>
         public const string CHARSET = "charset";
         /// <summary>
-        /// Ç©Ãû·½Ê½£¬Ä¬ÈÏÎª£º"RSA2"
+        /// ç­¾åæ–¹å¼ï¼Œé»˜è®¤ä¸ºï¼š"RSA2"
         /// </summary>
         public const string SIGN_TYPE = "sign_type";
         /// <summary>
-        /// ÉÌ»§ÇëÇó²ÎÊıµÄÇ©Ãû´®
+        /// å•†æˆ·è¯·æ±‚å‚æ•°çš„ç­¾åä¸²
         /// </summary>
         public const string SIGN = "sign";
         /// <summary>
-        /// ·¢ËÍÇëÇóµÄÊ±¼ä£¬¸ñÊ½"yyyy-MM-dd HH:mm:ss"
+        /// å‘é€è¯·æ±‚çš„æ—¶é—´ï¼Œæ ¼å¼"yyyy-MM-dd HH:mm:ss"
         /// </summary>
         public const string TIMESTAMP = "timestamp";
         /// <summary>
-        /// ½Ó¿Ú°æ±¾£¬Ä¬ÈÏÎª£º"1.0"
+        /// æ¥å£ç‰ˆæœ¬ï¼Œé»˜è®¤ä¸ºï¼š"1.0"
         /// </summary>
         public const string VERSION = "version";
         /// <summary>
-        /// Ö§¸¶±¦·şÎñÆ÷Ö÷¶¯Í¨ÖªÉÌ»§·şÎñÆ÷ÀïÖ¸¶¨µÄÒ³Ãæhttp/httpsÂ·¾¶
+        /// æ”¯ä»˜å®æœåŠ¡å™¨ä¸»åŠ¨é€šçŸ¥å•†æˆ·æœåŠ¡å™¨é‡ŒæŒ‡å®šçš„é¡µé¢http/httpsè·¯å¾„
         /// </summary>
         public const string NOTIFY_URL = "notify_url";
         /// <summary>
-        /// µÚÈı·½Ó¦ÓÃÊÚÈ¨
+        /// ç¬¬ä¸‰æ–¹åº”ç”¨æˆæƒ
         /// </summary>
         public const string APP_AUTH_TOKEN = "app_auth_token";
         /// <summary>
-        /// ÇëÇó²ÎÊıµÄ¼¯ºÏ£¬×î´ó³¤¶È²»ÏŞ£¬³ı¹«¹²²ÎÊıÍâËùÓĞÇëÇó²ÎÊı¶¼±ØĞë·ÅÔÚÕâ¸ö²ÎÊıÖĞ´«µİ
+        /// è¯·æ±‚å‚æ•°çš„é›†åˆï¼Œæœ€å¤§é•¿åº¦ä¸é™ï¼Œé™¤å…¬å…±å‚æ•°å¤–æ‰€æœ‰è¯·æ±‚å‚æ•°éƒ½å¿…é¡»æ”¾åœ¨è¿™ä¸ªå‚æ•°ä¸­ä¼ é€’
         /// </summary>
         public const string BIZ_CONTENT = "biz_content";
     }

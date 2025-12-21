@@ -3,22 +3,22 @@ using Model.WeChat;
 namespace IServices.WeChat
 {
     /// <summary>
-    /// Ö§¸¶½Ó¿Ú
+    /// æ”¯ä»˜æ¥å£
     /// </summary>
     public interface IWeChatExecuteService
     {
         /// <summary>
-        /// É¨ÂëÏÂµ¥Ö§¸¶
+        /// æ‰«ç ä¸‹å•æ”¯ä»˜
         /// </summary>
         Task<WeChatPayNativeParamDto> NativePayAsync(WeChatPayDto modelDto);
 
         /// <summary>
-        /// Æ´½ÓOAuth2µÄURI
+        /// æ‹¼æ¥OAuth2çš„URI
         /// </summary>
         Task<string> OAuthAsync(WeChatPayOAuthDto modelDto);
 
         /// <summary>
-        /// ÉêÇëÍË¿î
+        /// ç”³è¯·é€€æ¬¾
         /// </summary>
         Task<bool> RefundAsync(WeChatPayRefundDto modelDto);
     }

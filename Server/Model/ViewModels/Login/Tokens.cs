@@ -5,17 +5,17 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// 通讯密钥Token
+    /// 閫氳瀵嗛挜Token
     /// </summary>
     public class Tokens(string accessToken, string refreshToken)
     {
         /// <summary>
-        /// 正式使用的Token
+        /// 姝ｅ紡浣跨敤鐨凾oken
         /// </summary>
         public string? AccessToken { get; set; } = accessToken;
 
         /// <summary>
-        /// 用于刷新的Token
+        /// 鐢ㄤ簬鍒锋柊鐨凾oken
         /// </summary>
         public string? RefreshToken { get; set; } = refreshToken;
     }

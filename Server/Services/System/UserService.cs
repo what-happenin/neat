@@ -11,7 +11,7 @@ using System.Security.Claims;
 namespace Services
 {
     /// <summary>
-    /// IdentityÓÃ»§½Ó¿ÚÊµÏÖ
+    /// Identityç”¨æˆ·æ¥å£å®ç°
     /// </summary>
     public class UserService(IDbContextFactory contentFactory,
         UserManager<ApplicationUser> userManager,
@@ -24,7 +24,7 @@ namespace Services
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§ID
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·ID
         /// </summary>
         public int GetUserId()
         {
@@ -37,7 +37,7 @@ namespace Services
         }
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§Ãû
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·å
         /// </summary>
         public string? GetUserName()
         {
@@ -45,17 +45,17 @@ namespace Services
         }
 
         /// <summary>
-        /// ÅĞ¶Ïµ±Ç°µÇÂ¼ÓÃ»§ÊÇ·ñ³¬¹Ü
+        /// åˆ¤æ–­å½“å‰ç™»å½•ç”¨æˆ·æ˜¯å¦è¶…ç®¡
         /// </summary>
         public async Task<bool> IsSuperAdminAsync()
         {
-            //»ñµÃµ±Ç°ÓÃ»§×é
+            //è·å¾—å½“å‰ç”¨æˆ·ç»„
             var claimsList = _httpContextAccessor.HttpContext.User.Claims.Where(t => t.Type == ClaimTypes.Role).ToList();
             if (claimsList == null)
             {
                 return false;
             }
-            //±éÀúÓÃ»§ËùÓµÓĞµÄ½ÇÉ«
+            //éå†ç”¨æˆ·æ‰€æ‹¥æœ‰çš„è§’è‰²
             foreach (var claim in claimsList)
             {
                 var role = await _roleManager.FindByNameAsync(claim.Value);
@@ -63,7 +63,7 @@ namespace Services
                 {
                     continue;
                 }
-                //Èç¹ûÊÇ³¬¼¶¹ÜÀíÔ±ÔòÖ±½ÓÔÊĞí·ÃÎÊ
+                //å¦‚æœæ˜¯è¶…çº§ç®¡ç†å‘˜åˆ™ç›´æ¥å…è®¸è®¿é—®
                 if (role.RoleType == (int)RoleType.SuperAdmin)
                 {
                     return true;
@@ -73,7 +73,7 @@ namespace Services
         }
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§ĞÅÏ¢
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         public async Task<ApplicationUser?> GetUserAsync()
         {
@@ -90,18 +90,18 @@ namespace Services
         }
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§½ÇÉ«ËùÓĞClaims
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·è§’è‰²æ‰€æœ‰Claims
         /// </summary>
         public async Task<List<Claim>> GetRoleClaimsAsync()
         {
             List<Claim> claimList = [];
-            //»ñµÃµ±Ç°ÓÃ»§×é
+            //è·å¾—å½“å‰ç”¨æˆ·ç»„
             List<Claim> claimRoleList = _httpContextAccessor.HttpContext.User.Claims.Where(t => t.Type == ClaimTypes.Role).ToList();
             if (claimRoleList == null)
             {
                 return claimList;
             }
-            //±éÀúÓÃ»§ËùÓµÓĞµÄ½ÇÉ«
+            //éå†ç”¨æˆ·æ‰€æ‹¥æœ‰çš„è§’è‰²
             foreach (var claimRole in claimRoleList)
             {
                 var role = await _roleManager.FindByNameAsync(claimRole.Value);
@@ -109,7 +109,7 @@ namespace Services
                 {
                     continue;
                 }
-                //ÑéÖ¤½ÇÉ«µÄÈ¨ÏŞÊÇ·ñÒ»ÖÂ
+                //éªŒè¯è§’è‰²çš„æƒé™æ˜¯å¦ä¸€è‡´
                 IList<Claim> roleClaims = await _roleManager.GetClaimsAsync(role);
                 if (roleClaims == null)
                 {
@@ -128,12 +128,12 @@ namespace Services
         }
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨½ÇÉ«ËùÓĞClaims
+        /// è·å–æŒ‡å®šè§’è‰²æ‰€æœ‰Claims
         /// </summary>
         public async Task<List<Claim>> GetRoleClaimsAsync(int roleId)
         {
             List<Claim> claimList = [];
-            //»ñÈ¡½ÇÉ«µÄClaims
+            //è·å–è§’è‰²çš„Claims
             var role = await _roleManager.FindByIdAsync(roleId.ToString());
             if (role == null)
             {
@@ -156,29 +156,29 @@ namespace Services
         }
 
         /// <summary>
-        /// ĞŞ¸Äµ±Ç°ÓÃ»§ÃÜÂë
+        /// ä¿®æ”¹å½“å‰ç”¨æˆ·å¯†ç 
         /// </summary>
         public async Task<bool> UpdatePasswordAsync(PasswordDto modelDto)
         {
-            var userId = (_httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value) ?? throw new ResponseException("ÉĞÎ´µÇÂ¼»òÒÑ³¬Ê±£¬ÇëµÇÂ¼ºó²Ù×÷", ErrorCode.TokenExpired);
-            var model = await _userManager.FindByIdAsync(userId) ?? throw new ResponseException("ÉĞÎ´µÇÂ¼»òÒÑ³¬Ê±£¬ÇëµÇÂ¼ºó²Ù×÷", ErrorCode.TokenExpired);
+            var userId = (_httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value) ?? throw new ResponseException("å°šæœªç™»å½•æˆ–å·²è¶…æ—¶ï¼Œè¯·ç™»å½•åæ“ä½œ", ErrorCode.TokenExpired);
+            var model = await _userManager.FindByIdAsync(userId) ?? throw new ResponseException("å°šæœªç™»å½•æˆ–å·²è¶…æ—¶ï¼Œè¯·ç™»å½•åæ“ä½œ", ErrorCode.TokenExpired);
             if (modelDto.Password == null)
             {
-                throw new ResponseException("ÇëÊäÈë¾ÉÃÜÂë");
+                throw new ResponseException("è¯·è¾“å…¥æ—§å¯†ç ");
             }
             if (modelDto.NewPassword == null || modelDto.NewPassword != modelDto.ConfirmPassword)
             {
-                throw new ResponseException("Á½´ÎÊäÈëµÄÃÜÂë²»Ò»ÖÁ£¬ÇëÖØÊÔ");
+                throw new ResponseException("ä¸¤æ¬¡è¾“å…¥çš„å¯†ç ä¸ä¸€è‡³ï¼Œè¯·é‡è¯•");
             }
             if(!await _userManager.CheckPasswordAsync(model, modelDto.Password))
             {
-                throw new ResponseException("¾ÉÃÜÂë²»ÕıÈ·£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ—§å¯†ç ä¸æ­£ç¡®ï¼Œè¯·é‡è¯•");
             }
 
             var result = await _userManager.ChangePasswordAsync(model, modelDto.Password, modelDto.NewPassword);
             if (!result.Succeeded)
             {
-                throw new ResponseException($"´íÎó´úÂë£º{result.Errors.FirstOrDefault()?.Code}");
+                throw new ResponseException($"é”™è¯¯ä»£ç ï¼š{result.Errors.FirstOrDefault()?.Code}");
             }
             return true;
         }

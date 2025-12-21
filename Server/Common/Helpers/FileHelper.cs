@@ -4,14 +4,14 @@ using System.Text.RegularExpressions;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ÎÄ¼ş¶ÁĞ´·â×°
+    /// æ–‡ä»¶è¯»å†™å°è£…
     /// </summary>
     public class FileHelper
     {
         static string? _contentPath { get; set; }
         
         /// <summary>
-        /// ¹¹Ôìº¯Êı£º½ÓÊÜ×Ö·û´®Â·¾¶£¨ÓÉÉÏ²ã×¢Èë£©
+        /// æ„é€ å‡½æ•°ï¼šæ¥å—å­—ç¬¦ä¸²è·¯å¾„ï¼ˆç”±ä¸Šå±‚æ³¨å…¥ï¼‰
         /// </summary>
         public FileHelper(string contentPath)
         {
@@ -19,46 +19,46 @@ namespace Common.Helpers
         }
         
         /// <summary>
-        /// ¾²Ì¬³õÊ¼»¯·½·¨£º¹©ÉÏ²ãÒ»´ÎĞÔÉèÖÃ¸ùÂ·¾¶
+        /// é™æ€åˆå§‹åŒ–æ–¹æ³•ï¼šä¾›ä¸Šå±‚ä¸€æ¬¡æ€§è®¾ç½®æ ¹è·¯å¾„
         /// </summary>
         public static void Initialize(string contentPath)
         {
             _contentPath = contentPath;
         }
 
-        #region ÎÄ¼şÉÏ´«¸¨Öú·½·¨
+        #region æ–‡ä»¶ä¸Šä¼ è¾…åŠ©æ–¹æ³•
         /// <summary>
-        /// »ñÈ¡ÎÄ¼şÀà¿âµÄÎïÀíÂ·¾¶
+        /// è·å–æ–‡ä»¶ç±»åº“çš„ç‰©ç†è·¯å¾„
         /// </summary>
-        /// <param name="fileName">ÎÄ¼şÂ·¾¶</param>
+        /// <param name="fileName">æ–‡ä»¶è·¯å¾„</param>
         public static string GetCurrPath(string fileName)
         {
             return Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + fileName);
         }
 
         /// <summary>
-        /// »ñÈ¡ÎÄ¼şÏîÄ¿µÄÎïÀíÂ·¾¶
+        /// è·å–æ–‡ä»¶é¡¹ç›®çš„ç‰©ç†è·¯å¾„
         /// </summary>
-        /// <param name="fileName">ÎÄ¼şÂ·¾¶</param>
+        /// <param name="fileName">æ–‡ä»¶è·¯å¾„</param>
         public static string GetRootPath(string fileName)
         {
             return Path.GetFullPath(_contentPath + fileName);
         }
 
         /// <summary>
-        /// »ñÈ¡ÎÄ¼şÕ¾µãµÄÎïÀíÂ·¾¶
+        /// è·å–æ–‡ä»¶ç«™ç‚¹çš„ç‰©ç†è·¯å¾„
         /// </summary>
-        /// <param name="fileName">ÎÄ¼şÂ·¾¶</param>
+        /// <param name="fileName">æ–‡ä»¶è·¯å¾„</param>
         public static string GetWebPath(string? fileName)
         {
             return Path.GetFullPath(_contentPath + $"/{DTKeys.DIRECTORY_WEB_PATH}/" + fileName);
         }
 
         /// <summary>
-        /// ×ª»»Îª×Ö½ÚÊı×é
+        /// è½¬æ¢ä¸ºå­—èŠ‚æ•°ç»„
         /// </summary>
-        /// <param name="fullName">ÎÄ¼şÎïÀíÂ·¾¶º¬ÎÄ¼şÃû</param>
-        /// <returns>×Ö½ÚÊı×é</returns>
+        /// <param name="fullName">æ–‡ä»¶ç‰©ç†è·¯å¾„å«æ–‡ä»¶å</param>
+        /// <returns>å­—èŠ‚æ•°ç»„</returns>
         public static byte[] GetBinaryFile(string? fullName)
         {
             if (File.Exists(fullName))
@@ -85,10 +85,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Á÷×ª»¯Îª×Ö½ÚÊı×é
+        /// æµè½¬åŒ–ä¸ºå­—èŠ‚æ•°ç»„
         /// </summary>
-        /// <param name="theStream">Á÷</param>
-        /// <returns>×Ö½ÚÊı×é</returns>
+        /// <param name="theStream">æµ</param>
+        /// <returns>å­—èŠ‚æ•°ç»„</returns>
         public static byte[] ConvertStreamToByteBuffer(Stream theStream)
         {
             int bi;
@@ -112,10 +112,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ÎÄ¼şÁ÷ÉÏ´«ÎÄ¼ş
+        /// æ–‡ä»¶æµä¸Šä¼ æ–‡ä»¶
         /// </summary>
-        /// <param name="binData">×Ö½ÚÊı×é</param>
-        /// <param name="fullName">ÎÄ¼şÎïÀíÂ·¾¶º¬ÎÄ¼şÃû</param>
+        /// <param name="binData">å­—èŠ‚æ•°ç»„</param>
+        /// <param name="fullName">æ–‡ä»¶ç‰©ç†è·¯å¾„å«æ–‡ä»¶å</param>
         public static bool SaveFile(byte[] binData, string fullName)
         {
             FileStream? fileStream = null;
@@ -138,9 +138,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ı±¾µØµ¥¸öÎÄ¼ş
+        /// åˆ é™¤æœ¬åœ°å•ä¸ªæ–‡ä»¶
         /// </summary>
-        /// <param name="filePath">Ïà¶ÔÂ·¾¶</param>
+        /// <param name="filePath">ç›¸å¯¹è·¯å¾„</param>
         public static bool DeleteFile(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
@@ -161,9 +161,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ı±¾µØÉÏ´«µÄÎÄ¼ş(¼°ËõÂÔÍ¼)
+        /// åˆ é™¤æœ¬åœ°ä¸Šä¼ çš„æ–‡ä»¶(åŠç¼©ç•¥å›¾)
         /// </summary>
-        /// <param name="filePath">Ïà¶ÔÂ·¾¶</param>
+        /// <param name="filePath">ç›¸å¯¹è·¯å¾„</param>
         public static void DeleteUpFile(string rootPath, string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
@@ -179,7 +179,7 @@ namespace Common.Helpers
             {
                 int lastIndex = filePath.LastIndexOf("/");
                 string thumbPath = filePath.Substring(0, lastIndex) + "thumb_" + filePath.Substring(lastIndex + 1);
-                string fullTPATH = rootPath + thumbPath;//ËŞÂÔÍ¼
+                string fullTPATH = rootPath + thumbPath;//å®¿ç•¥å›¾
                 if (File.Exists(fullTPATH))
                 {
                     File.Delete(fullTPATH);
@@ -188,10 +188,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ıÄÚÈİÍ¼Æ¬
+        /// åˆ é™¤å†…å®¹å›¾ç‰‡
         /// </summary>
-        /// <param name="content">ÄÚÈİ</param>
-        /// <param name="startstr">Æ¥Åä¿ªÍ·×Ö·û´®</param>
+        /// <param name="content">å†…å®¹</param>
+        /// <param name="startstr">åŒ¹é…å¼€å¤´å­—ç¬¦ä¸²</param>
         public static void DeleteContentPic(string content, string startstr)
         {
             if (string.IsNullOrEmpty(content))
@@ -216,9 +216,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// É¾³ıÖ¸¶¨ÎÄ¼ş¼Ğ
+        /// åˆ é™¤æŒ‡å®šæ–‡ä»¶å¤¹
         /// </summary>
-        /// <param name="dirpath">ÎÄ¼ş¾ø¶ÔÂ·¾¶</param>
+        /// <param name="dirpath">æ–‡ä»¶ç»å¯¹è·¯å¾„</param>
         public static bool DeleteDirectory(string dirPath)
         {
             if (string.IsNullOrEmpty(dirPath))
@@ -234,10 +234,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÖ¸¶¨ÎÄ¼ş¼ĞÃû³Æ
+        /// ä¿®æ”¹æŒ‡å®šæ–‡ä»¶å¤¹åç§°
         /// </summary>
-        /// <param name="oldDirPath">¾É¾ø¶ÔÂ·¾¶</param>
-        /// <param name="newDirPath">ĞÂ¾ø¶ÔÂ·¾¶</param>
+        /// <param name="oldDirPath">æ—§ç»å¯¹è·¯å¾„</param>
+        /// <param name="newDirPath">æ–°ç»å¯¹è·¯å¾„</param>
         public static bool MoveDirectory(string oldDirPath, string newDirPath)
         {
             if (string.IsNullOrEmpty(oldDirPath))
@@ -253,9 +253,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ·µ»ØÎÄ¼ş´óĞ¡KB
+        /// è¿”å›æ–‡ä»¶å¤§å°KB
         /// </summary>
-        /// <param name="filePath">ÎÄ¼ş¾ø¶ÔÂ·¾¶</param>
+        /// <param name="filePath">æ–‡ä»¶ç»å¯¹è·¯å¾„</param>
         public static int GetFileSize(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
@@ -271,9 +271,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«´óĞ¡×ª»»³É´æ´¢µ¥Î»
+        /// å°†å¤§å°è½¬æ¢æˆå­˜å‚¨å•ä½
         /// </summary>
-        /// <param name="size">µ¥Î»×Ö½Ú</param>
+        /// <param name="size">å•ä½å­—èŠ‚</param>
         /// <returns></returns>
         public static string ByteConvertStorage(long size)
         {
@@ -291,9 +291,9 @@ namespace Common.Helpers
 
 
         /// <summary>
-        /// ·µ»ØÎÄ¼şÀ©Õ¹Ãû£¬²»º¬¡°.¡±
+        /// è¿”å›æ–‡ä»¶æ‰©å±•åï¼Œä¸å«â€œ.â€
         /// </summary>
-        /// <param name="filePath">ÎÄ¼şÈ«Ãû³Æ</param>
+        /// <param name="filePath">æ–‡ä»¶å…¨åç§°</param>
         /// <returns>string</returns>
         public static string GetFileExt(string filePath)
         {
@@ -305,9 +305,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ·µ»ØÎÄ¼şÀ©Õ¹Ãû£¬º¬¡°.¡±
+        /// è¿”å›æ–‡ä»¶æ‰©å±•åï¼Œå«â€œ.â€
         /// </summary>
-        /// <param name="filePath">ÎÄ¼şÈ«Ãû³Æ</param>
+        /// <param name="filePath">æ–‡ä»¶å…¨åç§°</param>
         /// <returns>string</returns>
         public static string GetFileFullExt(string filePath) {
             string ext= GetFileExt(filePath);
@@ -322,9 +322,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ·µ»ØÎÄ¼şÃû£¬²»º¬Â·¾¶
+        /// è¿”å›æ–‡ä»¶åï¼Œä¸å«è·¯å¾„
         /// </summary>
-        /// <param name="filePath">ÎÄ¼şÏà¶ÔÂ·¾¶</param>
+        /// <param name="filePath">æ–‡ä»¶ç›¸å¯¹è·¯å¾„</param>
         /// <returns>string</returns>
         public static string GetFileName(string filePath)
         {
@@ -332,9 +332,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ÎÄ¼şÊÇ·ñ´æÔÚ
+        /// æ–‡ä»¶æ˜¯å¦å­˜åœ¨
         /// </summary>
-        /// <param name="filePath">ÎÄ¼ş¾ø¶ÔÂ·¾¶</param>
+        /// <param name="filePath">æ–‡ä»¶ç»å¯¹è·¯å¾„</param>
         /// <returns>bool</returns>
         public static bool FileExists(string filePath)
         {
@@ -346,12 +346,12 @@ namespace Common.Helpers
         }
         #endregion
 
-        #region ÎÄ¼şÉÏ´«ĞÂÔö·½·¨
+        #region æ–‡ä»¶ä¸Šä¼ æ–°å¢æ–¹æ³•
         /// <summary>
-        /// ×ª»»Îª×Ö½ÚÊı×é
+        /// è½¬æ¢ä¸ºå­—èŠ‚æ•°ç»„
         /// </summary>
-        /// <param name="fullName">ÎÄ¼şÎïÀíÂ·¾¶º¬ÎÄ¼şÃû</param>
-        /// <returns>×Ö½ÚÊı×é</returns>
+        /// <param name="fullName">æ–‡ä»¶ç‰©ç†è·¯å¾„å«æ–‡ä»¶å</param>
+        /// <returns>å­—èŠ‚æ•°ç»„</returns>
         public static async Task<byte[]> GetBinaryFileAsync(string? fullName)
         {
             if (File.Exists(fullName))
@@ -368,17 +368,17 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«·ÖÆ¬±£´æµ½±¾µØ
+        /// å°†åˆ†ç‰‡ä¿å­˜åˆ°æœ¬åœ°
         /// </summary>
-        /// <param name="chunkData">·ÖÆ¬×Ö½ÚÁ÷</param>
-        /// <param name="bytesRead">·ÖÆ¬·ÖÇø´óĞ¡</param>
-        /// <param name="chunkIndex">·ÖÆ¬Ë÷Òı</param>
-        /// <param name="chunkRootPath">¸ùÎïÀíÂ·¾¶</param>
-        /// <param name="chunkFileName">ÎÄ¼şÃû(²»º¬À©Õ¹Ãû)</param>
+        /// <param name="chunkData">åˆ†ç‰‡å­—èŠ‚æµ</param>
+        /// <param name="bytesRead">åˆ†ç‰‡åˆ†åŒºå¤§å°</param>
+        /// <param name="chunkIndex">åˆ†ç‰‡ç´¢å¼•</param>
+        /// <param name="chunkRootPath">æ ¹ç‰©ç†è·¯å¾„</param>
+        /// <param name="chunkFileName">æ–‡ä»¶å(ä¸å«æ‰©å±•å)</param>
         public static async Task<string> UploadChunk(byte[] chunkData, int bytesRead, int chunkIndex, string chunkRootPath, string fileName)
         {
-            // ÊµÏÖÉÏ´«Âß¼­£¬¿ÉÒÔÊ¹ÓÃ×Ô¼ºÏ²»¶µÄÉÏ´«¿â»ò×Ô¶¨ÒåÉÏ´«Âß¼­
-            // ÔÚÕâÀï£¬ÎÒÃÇÖ»ÊÇ¼òµ¥µØ½«·ÖÆ¬±£´æµ½±¾µØ
+            // å®ç°ä¸Šä¼ é€»è¾‘ï¼Œå¯ä»¥ä½¿ç”¨è‡ªå·±å–œæ¬¢çš„ä¸Šä¼ åº“æˆ–è‡ªå®šä¹‰ä¸Šä¼ é€»è¾‘
+            // åœ¨è¿™é‡Œï¼Œæˆ‘ä»¬åªæ˜¯ç®€å•åœ°å°†åˆ†ç‰‡ä¿å­˜åˆ°æœ¬åœ°
             string chunkFileName = $"{fileName}_{chunkIndex}.bin";
             string chunkFilePath = Path.Combine(chunkRootPath, chunkFileName);
 
@@ -391,10 +391,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ºÏ²¢ÎÄ¼şµÄ·ÖÆ¬
+        /// åˆå¹¶æ–‡ä»¶çš„åˆ†ç‰‡
         /// </summary>
-        /// <param name="chunkPaths">·ÖÆ¬ÎïÀíÂ·¾¶¼¯ºÏ</param>
-        /// <param name="mergedFilePath">ºÏ²¢ºóµÄÎïÀíÂ·¾¶</param>
+        /// <param name="chunkPaths">åˆ†ç‰‡ç‰©ç†è·¯å¾„é›†åˆ</param>
+        /// <param name="mergedFilePath">åˆå¹¶åçš„ç‰©ç†è·¯å¾„</param>
         public static async Task MergeChunks(string[] chunkPaths, string mergedFilePath)
         {
             using (var mergedFileStream = new FileStream(mergedFilePath, FileMode.Create, FileAccess.Write))
@@ -406,7 +406,7 @@ namespace Common.Helpers
                 }
             }
 
-            // É¾³ı·ÖÆ¬ÎÄ¼ş
+            // åˆ é™¤åˆ†ç‰‡æ–‡ä»¶
             foreach (string chunkPath in chunkPaths)
             {
                 File.Delete(chunkPath);

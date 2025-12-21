@@ -12,7 +12,7 @@ using System.Security.Claims;
 namespace Services
 {
     /// <summary>
-    /// µ¼º½²Ëµ¥½Ó¿ÚÊµÏÖ
+    /// å¯¼èˆªèœå•æ¥å£å®ç°
     /// </summary>
     public class ManagerMenuService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService)
         : BaseService(contentFactory, cacheService), IManagerMenuService
@@ -20,86 +20,86 @@ namespace Services
         private readonly IUserService _userService = userService;
 
         /// <summary>
-        /// Í¨¹ıÕ¾µãID²éÕÒµ¼º½²Ëµ¥
+        /// é€šè¿‡ç«™ç‚¹IDæŸ¥æ‰¾å¯¼èˆªèœå•
         /// </summary>
         public async Task<ManagerMenus?> QueryBySiteIdAsync(int siteId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //¼æÈİMYSQLµÄĞ´·¨
+            //å…¼å®¹MYSQLçš„å†™æ³•
             var s = await _context.Set<Sites>().Where(x => x.Id == siteId).FirstOrDefaultAsync();
             if (s == null)
             {
-                throw new ResponseException("ÎŞ·¨²éÑ¯µ½µ±Ç°Õ¾µãĞÅÏ¢");
+                throw new ResponseException("æ— æ³•æŸ¥è¯¢åˆ°å½“å‰ç«™ç‚¹ä¿¡æ¯");
             }
             var n = await _context.Set<ManagerMenus>().Where(x => x.Name == "site_" + s.DirPath).FirstOrDefaultAsync();
             return n;
         }
 
         /// <summary>
-        /// ·µ»ØËùÓĞ²Ëµ¥Ä¿Â¼Ê÷
+        /// è¿”å›æ‰€æœ‰èœå•ç›®å½•æ ‘
         /// </summary>
         public async Task<IEnumerable<ManagerMenusDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             var oldList = await _context.Set<ManagerMenus>().ToListAsync();
-            //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+            //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
             List<ManagerMenusDto> result = await GetChilds(oldList, parentId);
             return result;
         }
 
         /// <summary>
-        /// ·µ»Øµ±Ç°ÓÃ»§ËùÓĞ²Ëµ¥Ä¿Â¼Ê÷
+        /// è¿”å›å½“å‰ç”¨æˆ·æ‰€æœ‰èœå•ç›®å½•æ ‘
         /// </summary>
         public async Task<IEnumerable<ManagerMenusClientDto>> QueryListAsync(WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //¼ì²éÓÃ»§ÊÇ·ñ³¬¹Ü
+            //æ£€æŸ¥ç”¨æˆ·æ˜¯å¦è¶…ç®¡
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             List<Claim> claims = await _userService.GetRoleClaimsAsync();
             var oldList = await _context.Set<ManagerMenus>().ToListAsync();
-            //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+            //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
             List<ManagerMenusClientDto> result = await GetChilds(oldList, claims, 0, isSuperAdmin);
             return result;
         }
 
         /// <summary>
-        /// ·µ»ØÖ¸¶¨½ÇÉ«ËùÓĞ²Ëµ¥Ä¿Â¼Ê÷
+        /// è¿”å›æŒ‡å®šè§’è‰²æ‰€æœ‰èœå•ç›®å½•æ ‘
         /// </summary>
         public async Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
-            //»ñÈ¡½ÇÉ«µÄClaim
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
+            //è·å–è§’è‰²çš„Claim
             List<Claim> claims = new();
             if (roleId > 0)
             {
                 claims = await _userService.GetRoleClaimsAsync(roleId);
             }
             var oldList = await _context.Set<ManagerMenus>().ToListAsync();
-            //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+            //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
             List<ManagerMenuRolesDto> result = await GetChilds(oldList, claims, 0);
             return result;
         }
 
         /// <summary>
-        /// ¸ù¾İµ¼º½Àà±ğ²éÑ¯Ä£ĞÍÁĞ±í
+        /// æ ¹æ®å¯¼èˆªç±»åˆ«æŸ¥è¯¢æ¨¡å‹åˆ—è¡¨
         /// </summary>
         public async Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             var result = await _context.Set<ManagerMenuModels>()
                 .Where(x => x.NavType == navType.ToString()).ToListAsync();
             return result;
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ(µü´úÉ¾³ı)
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®(è¿­ä»£åˆ é™¤)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ManagerMenus, bool>> funcWhere)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var listData = await _context.Set<ManagerMenus>().ToListAsync();//²éÑ¯ËùÓĞÊı¾İ
+            var listData = await _context.Set<ManagerMenus>().ToListAsync();//æŸ¥è¯¢æ‰€æœ‰æ•°æ®
             var list = await _context.Set<ManagerMenus>().Where(funcWhere).ToListAsync();
             if (list == null)
             {
@@ -107,37 +107,37 @@ namespace Services
             }
             foreach (var modelt in list)
             {
-                await DeleteChilds(listData, modelt.Id);//É¾³ı×Ó½Úµã
-                _context.RemoveRange(modelt);//É¾³ıµ±Ç°½Úµã
+                await DeleteChilds(listData, modelt.Id);//åˆ é™¤å­èŠ‚ç‚¹
+                _context.RemoveRange(modelt);//åˆ é™¤å½“å‰èŠ‚ç‚¹
             }
             return await this.SaveAsync();
         }
 
-        #region ¸¨ÖúË½ÓĞ·½·¨
+        #region è¾…åŠ©ç§æœ‰æ–¹æ³•
         /// <summary>
-        /// µü´úÑ­»·É¾³ı
+        /// è¿­ä»£å¾ªç¯åˆ é™¤
         /// </summary>
         private async Task DeleteChilds(IEnumerable<ManagerMenus> listData, int parentId)
         {
             if (_context == null)
             {
-                throw new ResponseException("ÇëÏÈÁ¬½ÓÊı¾İ¿â");
+                throw new ResponseException("è¯·å…ˆè¿æ¥æ•°æ®åº“");
             }
             IEnumerable<ManagerMenus> models = listData.Where(x => x.ParentId == parentId);
             foreach (var modelt in models)
             {
-                await DeleteChilds(listData, modelt.Id);//µü´ú
+                await DeleteChilds(listData, modelt.Id);//è¿­ä»£
                 _context.RemoveRange(modelt);
             }
         }
 
         /// <summary>
-        /// µü´úÑ­»·Ä¿Â¼Ê÷(Ë½ÓĞ·½·¨)
+        /// è¿­ä»£å¾ªç¯ç›®å½•æ ‘(ç§æœ‰æ–¹æ³•)
         /// </summary>
         private async Task<List<ManagerMenusDto>> GetChilds(IEnumerable<ManagerMenus> oldList, int parentId)
         {
             List<ManagerMenusDto> listDto = new List<ManagerMenusDto>();
-            IEnumerable<ManagerMenus> models = oldList.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<ManagerMenus> models = oldList.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             foreach (var modelt in models)
             {
                 ManagerMenusDto modelDto = new()
@@ -166,15 +166,15 @@ namespace Services
         }
 
         /// <summary>
-        /// ÅĞ¶ÏÈ¨ÏŞµü´úÑ­»·Ä¿Â¼Ê÷(Ë½ÓĞ·½·¨)
+        /// åˆ¤æ–­æƒé™è¿­ä»£å¾ªç¯ç›®å½•æ ‘(ç§æœ‰æ–¹æ³•)
         /// </summary>
         private async Task<List<ManagerMenusClientDto>> GetChilds(IEnumerable<ManagerMenus> oldList, List<Claim> claimList, int parentId, bool isSuperAdmin)
         {
             List<ManagerMenusClientDto> listDto = [];
-            IEnumerable<ManagerMenus> models = oldList.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<ManagerMenus> models = oldList.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             foreach (var modelt in models)
             {
-                //Èç¹û²»ÊÇ³¬¹ÜÇÒÃ»È¨ÏŞ»ò²Ëµ¥Òş²ØÔòÌø¹ı
+                //å¦‚æœä¸æ˜¯è¶…ç®¡ä¸”æ²¡æƒé™æˆ–èœå•éšè—åˆ™è·³è¿‡
                 if ((!isSuperAdmin && !claimList.Any(x => x.Type == modelt.Name && x.Value == $"{modelt.Controller}.Show")) || modelt.Status == 1)
                 {
                     continue;
@@ -198,14 +198,14 @@ namespace Services
         }
 
         /// <summary>
-        /// ÅĞ¶ÏÈ¨ÏŞµü´úËùÓĞÄ¿Â¼Ê÷(Ë½ÓĞ·½·¨)
+        /// åˆ¤æ–­æƒé™è¿­ä»£æ‰€æœ‰ç›®å½•æ ‘(ç§æœ‰æ–¹æ³•)
         /// </summary>
         private async Task<List<ManagerMenuRolesDto>> GetChilds(IEnumerable<ManagerMenus> oldList, List<Claim> claimList, int parentId)
         {
             if (claimList == null) return [];
 
             List<ManagerMenuRolesDto> listDto = [];
-            IEnumerable<ManagerMenus> models = oldList.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<ManagerMenus> models = oldList.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             foreach (var modelt in models)
             {
                 if(modelt.Status == 1)
@@ -220,7 +220,7 @@ namespace Services
                     Controller = modelt.Controller
 
                 };
-                //²Ëµ¥µÄÈ¨ÏŞ×ÊÔ´ÁĞ±í
+                //èœå•çš„æƒé™èµ„æºåˆ—è¡¨
                 if (modelt.Resource != null)
                 {
                     List<ManagerMenuResourcesDto> resourceList = [];
@@ -228,23 +228,23 @@ namespace Services
                     foreach (var item in resourceArr)
                     {
                         bool isSelected = false;
-                        //¼ì²éÊÇ·ñ´«Èë½ÇÉ«È¨ÏŞÁĞ±í
+                        //æ£€æŸ¥æ˜¯å¦ä¼ å…¥è§’è‰²æƒé™åˆ—è¡¨
                         if (claimList.Count > 0 && claimList.Any(x => x.Type == modelt.Name && x.Value == $"{modelt.Controller}.{item}"))
                         {
                             isSelected = true;
                         }
-                        var actionType = item.ToEnum<ActionType>();//°Ñ×Ö·û´®×ª»»ÎªÃ¶¾Ù
+                        var actionType = item.ToEnum<ActionType>();//æŠŠå­—ç¬¦ä¸²è½¬æ¢ä¸ºæšä¸¾
                         resourceList.Add(new ManagerMenuResourcesDto()
                         {
-                            Name = actionType.ToString(), //»ñÈ¡Ó¢ÎÄÃû
-                            Title = actionType.DisplayName(), //»ñÈ¡ÖĞÎÄÃû
-                            IsSelected = isSelected //Ñ¡ÖĞ
+                            Name = actionType.ToString(), //è·å–è‹±æ–‡å
+                            Title = actionType.DisplayName(), //è·å–ä¸­æ–‡å
+                            IsSelected = isSelected //é€‰ä¸­
                         });
                     }
-                    //¼ÓÈëÈ¨ÏŞ×ÊÔ´
+                    //åŠ å…¥æƒé™èµ„æº
                     modelDto.Resource.AddRange(resourceList);
                 }
-                //¼ÌĞøµü´ú²éÕÒ
+                //ç»§ç»­è¿­ä»£æŸ¥æ‰¾
                 modelDto.Children.AddRange(
                     await GetChilds(oldList, claimList, modelt.Id)
                 );

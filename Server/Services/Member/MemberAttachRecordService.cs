@@ -4,7 +4,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// 会员附件下载记录接口实现
+    /// 浼氬憳闄勪欢涓嬭浇璁板綍鎺ュ彛瀹炵幇
     /// </summary>
     public class MemberAttachRecordService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IMemberAttachRecordService { }

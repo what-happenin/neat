@@ -8,13 +8,13 @@ using Model.Profiles.Resolvers;
 namespace Model.Profiles
 {
     /// <summary>
-    /// ÎÄÕÂÊµÌåÓ³Éä
+    /// æ–‡ç« å®ä½“æ˜ å°„
     /// </summary>
     public class ArticleProfile : Profile
     {
         public ArticleProfile()
         {
-            //ÎÄÕÂ£¬½«Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« ï¼Œå°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<Articles, ArticlesListDto>()
                 .ForMember(
                     dest => dest.CategoryTitle,
@@ -86,7 +86,7 @@ namespace Model.Profiles
                 .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(src => src.VideoUrl))
                 .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesEditDto>, string?>(src => src.Content));
 
-            //ÎÄÕÂ£¬½«DTOÓ³Éäµ½Ô´Êı¾İ£¨Èë¿â¹éÒ»»¯£©
+            //æ–‡ç« ï¼Œå°†DTOæ˜ å°„åˆ°æºæ•°æ®ï¼ˆå…¥åº“å½’ä¸€åŒ–ï¼‰
             CreateMap<ArticlesAddDto, Articles>()
                 .ForMember(d => d.ImgUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(src => src.ImgUrl))
                 .ForMember(d => d.VideoUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(src => src.VideoUrl))
@@ -97,22 +97,22 @@ namespace Model.Profiles
                 .ForMember(d => d.VideoUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(src => src.VideoUrl))
                 .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesEditDto, Articles>, string?>(src => src.Content));
 
-            //À©Õ¹×Ö¶Î£¬Ô´Êı¾İÓ³Éäµ½DTO
+            //æ‰©å±•å­—æ®µï¼Œæºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleFieldValues, ArticleFieldValuesDto>();
-            //À©Õ¹×Ö¶Î£¬DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ‰©å±•å­—æ®µï¼ŒDTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleFieldValuesDto, ArticleFieldValues>();
 
-            //ÎÄÕÂ»áÔ±×é,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« ä¼šå‘˜ç»„,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleGroups, ArticleGroupsDto>();
-            //ÎÄÕÂ»áÔ±×é£¬½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« ä¼šå‘˜ç»„ï¼Œå°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleGroupsDto, ArticleGroups>();
 
-            //ÎÄÕÂÏà²á,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« ç›¸å†Œ,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleAlbums, ArticleAlbumsDto>();
-            //ÎÄÕÂÏà²á£¬½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« ç›¸å†Œï¼Œå°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleAlbumsDto, ArticleAlbums>();
 
-            //ÎÄÕÂ¸½¼ş,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« é™„ä»¶,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleAttachs, ArticleAttachsDto>()
                 .ForMember(
                     dest => dest.Size,
@@ -129,10 +129,10 @@ namespace Model.Profiles
                         opt.MapFrom(src => FileHelper.ByteConvertStorage(src.FileSize));
                     }
                 );
-            //ÎÄÕÂ¸½¼ş£¬½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« é™„ä»¶ï¼Œå°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleAttachsDto, ArticleAttachs>();
 
-            //ÎÄÕÂÆÀÂÛ£¬Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« è¯„è®ºï¼Œæºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleComments, ArticleCommentsDto>()
                 .ForMember(
                     dest => dest.UserAvatar,
@@ -145,7 +145,7 @@ namespace Model.Profiles
                     dest => dest.Content,
                     opt =>
                     {
-                        opt.MapFrom(src => (src.IsDelete == 1 ? "Ô­ÄÚÈİÒÑÉ¾³ı" : src.Content));
+                        opt.MapFrom(src => (src.IsDelete == 1 ? "åŸå†…å®¹å·²åˆ é™¤" : src.Content));
                     }
                 )
                 .ForMember(
@@ -156,38 +156,38 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<ArticleComments, ArticleCommentsEditDto>();
-            //ÎÄÕÂÆÀÂÛ£¬DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« è¯„è®ºï¼ŒDTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleCommentsDto, ArticleComments>();
             CreateMap<ArticleCommentsEditDto, ArticleComments>();
 
-            //ÎÄÕÂ·ÖÀà£¬½«Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« åˆ†ç±»ï¼Œå°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleCategorys, ArticleCategorysDto>();
             CreateMap<ArticleCategorys, ArticleCategorysEditDto>();
             CreateMap<ArticleCategoryRelations, ArticleCategoryRelationsDto>();
-            //ÎÄÕÂ·ÖÀà£¬½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« åˆ†ç±»ï¼Œå°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleCategorysEditDto, ArticleCategorys>();
             CreateMap<ArticleCategoryRelationsDto, ArticleCategoryRelations>();
 
-            //ÎÄÕÂ±êÇ©£¬Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« æ ‡ç­¾ï¼Œæºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleLabels, ArticleLabelsDto>();
             CreateMap<ArticleLabels, ArticleLabelsEditDto>();
             CreateMap<ArticleLabelRelations, ArticleLabelRelationsDto>();
-            //ÎÄÕÂ±êÇ©£¬DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« æ ‡ç­¾ï¼ŒDTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleLabelsEditDto, ArticleLabels>();
             CreateMap<ArticleLabelRelationsDto, ArticleLabelRelations>();
 
-            //ÎÄÕÂµãÔŞ£¬Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« ç‚¹èµï¼Œæºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleLikes, ArticleLikesDto>();
-            //ÎÄÕÂµãÔŞ£¬DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« ç‚¹èµï¼ŒDTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleLikesDto, ArticleLikes>();
 
-            //ÎÄÕÂÍ¶¸å£¬Ô´Êı¾İÓ³Éäµ½DTO
+            //æ–‡ç« æŠ•ç¨¿ï¼Œæºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ArticleContributes, ArticleContributesDto>();
             CreateMap<ArticleContributes, ArticleContributesViewDto>()
                 .ForMember(dest => dest.Fields, opt => opt.MapFrom(src => JsonHelper.ToObject<List<ArticleContributeFieldsDto>>(src.FieldMeta)))
                 .ForMember(dest => dest.Albums, opt => opt.MapFrom(src => JsonHelper.ToObject<List<ArticleAlbumsDto>>(src.AlbumMeta)))
                 .ForMember(dest => dest.Attachs, opt => opt.MapFrom(src => JsonHelper.ToObject<List<ArticleAttachsDto>>(src.AttachMeta)));
-            //ÎÄÕÂÍ¶¸å£¬DTOÓ³Éäµ½Ô´Êı¾İ
+            //æ–‡ç« æŠ•ç¨¿ï¼ŒDTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ArticleContributesAddDto, ArticleContributes>()
                 .ForMember(desc => desc.FieldMeta, opt => opt.MapFrom(src => src.Fields != null ? src.Fields.ToJson() : null))
                 .ForMember(desc => desc.AlbumMeta, opt => opt.MapFrom(src => src.Albums != null ? src.Albums!.ToJson() : null))
@@ -199,9 +199,9 @@ namespace Model.Profiles
         }
 
         /// <summary>
-        /// »ñµÃÀ©Õ¹×Ö¶Î¼üÖµ¶Ô
+        /// è·å¾—æ‰©å±•å­—æ®µé”®å€¼å¯¹
         /// </summary>
-        /// <param name="articleFields">À©Õ¹×Ö¶ÎÁĞ±í</param>
+        /// <param name="articleFields">æ‰©å±•å­—æ®µåˆ—è¡¨</param>
         public static Dictionary<string, string?> GetFields(ICollection<ArticleFieldValues> articleFields)
         {
             Dictionary<string, string?> dic = [];

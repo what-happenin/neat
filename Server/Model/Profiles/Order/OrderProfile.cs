@@ -5,16 +5,16 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// 订单实体映射
+    /// 璁㈠崟瀹炰綋鏄犲皠
     /// </summary>
     public class OrderProfile : Profile
     {
         public OrderProfile()
         {
-            //支付收款，将源数据映射到DTO
+            //鏀粯鏀舵锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<OrderPayments, OrderPaymentsDto>();
             CreateMap<OrderPayments, OrderPaymentsListDto>();
-            //支付收款，将DTO映射到源数据
+            //鏀粯鏀舵锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<OrderPaymentsAddDto, OrderPayments>();
             CreateMap<OrderPaymentsEditDto, OrderPayments>();
         }

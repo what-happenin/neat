@@ -3,23 +3,23 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÓÃ»§µÇÂ¼
+    /// ç”¨æˆ·ç™»å½•
     /// </summary>
     public class LoginDto : VerifyCode
     {
         /// <summary>
-        /// ÓÃ»§Ãû/ÊÖ»ú/ÓÊÏä
+        /// ç”¨æˆ·å/æ‰‹æœº/é‚®ç®±
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû/ÊÖ»ú/ÓÊÏä")]
-        [MinLength(3, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [MaxLength(128, ErrorMessage = "{0}×î¶à{2}Î»×Ö·û")]
+        [Display(Name = "ç”¨æˆ·å/æ‰‹æœº/é‚®ç®±")]
+        [MinLength(3, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [MaxLength(128, ErrorMessage = "{0}æœ€å¤š{2}ä½å­—ç¬¦")]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÕË»§ÃÜÂë
+        /// è´¦æˆ·å¯†ç 
         /// </summary>
-        [Display(Name = "ÕË»§ÃÜÂë")]
-        [MinLength(6, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
+        [Display(Name = "è´¦æˆ·å¯†ç ")]
+        [MinLength(6, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
         [DataType(DataType.Password)]
         public string? Password { get; set; }
     }

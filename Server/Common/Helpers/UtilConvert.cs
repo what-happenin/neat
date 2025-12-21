@@ -4,12 +4,12 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// Í¨ÓÃ¹¤¾ßÀà
+    /// é€šç”¨å·¥å…·ç±»
     /// </summary>
     public static class UtilConvert
     {
         /// <summary>
-        /// ¼Ì³ĞHashAlgorithm
+        /// ç»§æ‰¿HashAlgorithm
         /// </summary>
         public static string GetHash<T>(Stream stream) where T : HashAlgorithm
         {
@@ -31,7 +31,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İGUID»ñÈ¡16Î»×Ö·û´®
+        /// æ ¹æ®GUIDè·å–16ä½å­—ç¬¦ä¸²
         /// </summary>
         public static string GetGuidToString()
         {
@@ -49,7 +49,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İGUID»ñÈ¡19Î»Êı×Ö
+        /// æ ¹æ®GUIDè·å–19ä½æ•°å­—
         /// </summary>
         public static string GetGuidToNumber()
         {
@@ -58,19 +58,19 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉËæ»úÊı×Ö
+        /// ç”Ÿæˆéšæœºæ•°å­—
         /// </summary>
-        /// <param name="length">Éú³É³¤¶È</param>
+        /// <param name="length">ç”Ÿæˆé•¿åº¦</param>
         public static string Number(int Length)
         {
             return Number(Length, false);
         }
 
         /// <summary>
-        /// Éú³ÉËæ»úÊı×Ö
+        /// ç”Ÿæˆéšæœºæ•°å­—
         /// </summary>
-        /// <param name="Length">Éú³É³¤¶È</param>
-        /// <param name="Sleep">ÊÇ·ñÒªÔÚÉú³ÉÇ°½«µ±Ç°Ïß³Ì×èÖ¹ÒÔ±ÜÃâÖØ¸´</param>
+        /// <param name="Length">ç”Ÿæˆé•¿åº¦</param>
+        /// <param name="Sleep">æ˜¯å¦è¦åœ¨ç”Ÿæˆå‰å°†å½“å‰çº¿ç¨‹é˜»æ­¢ä»¥é¿å…é‡å¤</param>
         public static string Number(int Length, bool Sleep)
         {
             if (Sleep)
@@ -85,9 +85,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉËæ»ú×ÖÄ¸×Ö·û´®(Êı×Ö×ÖÄ¸»ìºÍ)
+        /// ç”Ÿæˆéšæœºå­—æ¯å­—ç¬¦ä¸²(æ•°å­—å­—æ¯æ··å’Œ)
         /// </summary>
-        /// <param name="codeCount">´ıÉú³ÉµÄÎ»Êı</param>
+        /// <param name="codeCount">å¾…ç”Ÿæˆçš„ä½æ•°</param>
         public static string GetCheckCode(int codeCount)
         {
             string str = string.Empty;
@@ -113,7 +113,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªInt
+        /// Objectè½¬Int
         /// </summary>
         public static int ObjToInt(this object thisValue)
         {
@@ -127,7 +127,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªInt
+        /// Objectè½¬Int
         /// </summary>
         public static int ObjToInt(this object thisValue, int errorValue)
         {
@@ -139,7 +139,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDouble
+        /// Objectè½¬Double
         /// </summary>
         public static double ObjToMoney(this object thisValue)
         {
@@ -151,7 +151,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDouble
+        /// Objectè½¬Double
         /// </summary>
         public static double ObjToMoney(this object thisValue, double errorValue)
         {
@@ -163,7 +163,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªString
+        /// Objectè½¬String
         /// </summary>
         public static string ObjToString(this object thisValue)
         {
@@ -171,7 +171,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªString
+        /// Objectè½¬String
         /// </summary>
         public static string ObjToString(this object thisValue, string errorValue)
         {
@@ -179,7 +179,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDecimal
+        /// Objectè½¬Decimal
         /// </summary>
         public static Decimal ObjToDecimal(this object thisValue)
         {
@@ -191,7 +191,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDecimal
+        /// Objectè½¬Decimal
         /// </summary>
         public static Decimal ObjToDecimal(this object thisValue, decimal errorValue)
         {
@@ -203,7 +203,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDateTime
+        /// Objectè½¬DateTime
         /// </summary>
         public static DateTime ObjToDate(this object thisValue)
         {
@@ -216,7 +216,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDateTime
+        /// Objectè½¬DateTime
         /// </summary>
         public static DateTime ObjToDate(this object thisValue, DateTime errorValue)
         {
@@ -228,7 +228,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªBool
+        /// Objectè½¬Bool
         /// </summary>
         public static bool ObjToBool(this object thisValue)
         {

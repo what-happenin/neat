@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// ¿ª·ÅÆ½Ì¨½Ó¿Ú
+    /// å¼€æ”¾å¹³å°æ¥å£
     /// </summary>
     public interface ISiteOAuthService : IBaseService { }
 }

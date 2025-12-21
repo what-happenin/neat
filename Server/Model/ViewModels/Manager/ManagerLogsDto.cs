@@ -3,55 +3,55 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¹ÜÀíÈÕÖ¾(ÏÔÊ¾)
+    /// ç®¡ç†æ—¥å¿—(æ˜¾ç¤º)
     /// </summary>
     public class ManagerLogsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÇëÇó·½·¨
+        /// è¯·æ±‚æ–¹æ³•
         /// </summary>
-        [Display(Name = "ÇëÇó·½·¨")]
+        [Display(Name = "è¯·æ±‚æ–¹æ³•")]
         [StringLength(128)]
         public string? Method { get; set; }
 
         /// <summary>
-        /// ÇëÇóÂ·¾¶
+        /// è¯·æ±‚è·¯å¾„
         /// </summary>
-        [Display(Name = "ÇëÇóÂ·¾¶")]
+        [Display(Name = "è¯·æ±‚è·¯å¾„")]
         [StringLength(512)]
         public string? Path { get; set; }
 
         /// <summary>
-        /// ÇëÇó²ÎÊı
+        /// è¯·æ±‚å‚æ•°
         /// </summary>
-        [Display(Name = "ÇëÇó²ÎÊı")]
+        [Display(Name = "è¯·æ±‚å‚æ•°")]
         [StringLength(512)]
         public string? Query { get; set; }
 
         /// <summary>
-        /// ÏìÓ¦×´Ì¬Âë
+        /// å“åº”çŠ¶æ€ç 
         /// </summary>
-        [Display(Name = "ÏìÓ¦×´Ì¬Âë")]
+        [Display(Name = "å“åº”çŠ¶æ€ç ")]
         [StringLength(128)]
         public string? StatusCode { get; set; }
 
         /// <summary>
-        /// ¼ÇÂ¼Ê±¼ä
+        /// è®°å½•æ—¶é—´
         /// </summary>
-        [Display(Name = "¼ÇÂ¼Ê±¼ä")]
+        [Display(Name = "è®°å½•æ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 }

@@ -3,17 +3,17 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// QQ授权接口
+    /// QQ鎺堟潈鎺ュ彛
     /// </summary>
     public interface IQQAuthService
     {
         /// <summary>
-        /// OAuth2生成授权跳转链接
+        /// OAuth2鐢熸垚鎺堟潈璺宠浆閾炬帴
         /// </summary>
         Task<string> OAuth2UrlAsync(int siteId, string? type, string? redirectUri);
 
         /// <summary>
-        /// OAuth2授权账户
+        /// OAuth2鎺堟潈璐︽埛
         /// </summary>
         Task<int> OAuth2SignInAsync(int siteId, string? type, string? code, string? redirectUri);
     }

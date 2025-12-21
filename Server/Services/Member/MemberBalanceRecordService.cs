@@ -8,34 +8,34 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// »áÔ±½ğ¶îÈÕÖ¾½Ó¿ÚÊµÏÖ
+    /// ä¼šå‘˜é‡‘é¢æ—¥å¿—æ¥å£å®ç°
     /// </summary>
     public class MemberBalanceRecordService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IMemberBalanceRecordService
     {
         /// <summary>
-        /// ĞÂÔöÓà¶î¼ÇÂ¼£¬ĞëÍ¬Ê±Ôö¼Ó»áÔ±Óà¶î£¬¼ì²éÉı¼¶
+        /// æ–°å¢ä½™é¢è®°å½•ï¼Œé¡»åŒæ—¶å¢åŠ ä¼šå‘˜ä½™é¢ï¼Œæ£€æŸ¥å‡çº§
         /// </summary>
         public async Task<MemberBalanceRecords> AddAsync(MemberBalanceRecords model)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             var memberModel = await _context.Set<Members>().Include(x => x.Group).FirstOrDefaultAsync(x => x.UserId == model.UserId);
             if (memberModel == null || memberModel.Group == null)
             {
-                throw new ResponseException("»áÔ±ÕË»§²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ä¼šå‘˜è´¦æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Èç¹ûÊÇ¸ºÊı£¬¼ì²é»áÔ±Óà¶îÊÇ·ñ¹»¿Û¼õ
+            //å¦‚æœæ˜¯è´Ÿæ•°ï¼Œæ£€æŸ¥ä¼šå‘˜ä½™é¢æ˜¯å¦å¤Ÿæ‰£å‡
             if (model.Value < 0 && memberModel.Amount < (model.Value * -1))
             {
-                throw new ResponseException("»áÔ±ÕË»§Óà¶î²»×ã±¾´Î¿Û¼õ");
+                throw new ResponseException("ä¼šå‘˜è´¦æˆ·ä½™é¢ä¸è¶³æœ¬æ¬¡æ‰£å‡");
             }
-            memberModel.Amount += model.Value; //Ìí¼õÓà¶î
+            memberModel.Amount += model.Value; //æ·»å‡ä½™é¢
 
-            //Èç¹ûÊÇÕıÊıÔò¼ì²éÊÇ·ñĞèÒªÉı¼¶
+            //å¦‚æœæ˜¯æ­£æ•°åˆ™æ£€æŸ¥æ˜¯å¦éœ€è¦å‡çº§
             if (model.Value > 0)
             {
-                //¼ì²éÓĞÎŞ¿ÉÉı¼¶µÄ»áÔ±×é
+                //æ£€æŸ¥æœ‰æ— å¯å‡çº§çš„ä¼šå‘˜ç»„
                 var upgradeGroupModel = await _context.Set<MemberGroups>()
                     .OrderBy(x => x.Grade)
                     .FirstOrDefaultAsync(x => x.IsUpgrade == 1 && x.Id != memberModel.GroupId && x.Grade > memberModel.Group.Grade && x.Amount <= model.Value);
@@ -46,9 +46,9 @@ namespace Services
                 }
             }
 
-            //Éı¼¶»áÔ±×é
+            //å‡çº§ä¼šå‘˜ç»„
             _context.Set<Members>().Update(memberModel);
-            //ĞÂÔöÓà¶î¼ÇÂ¼£¬¸üĞÂÓÃ»§Óà¶î
+            //æ–°å¢ä½™é¢è®°å½•ï¼Œæ›´æ–°ç”¨æˆ·ä½™é¢
             await _context.Set<MemberBalanceRecords>().AddAsync(model);
             await this.SaveAsync();
 

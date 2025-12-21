@@ -4,38 +4,38 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂ»áÔ±×éÈ¨ÏŞ
+    /// æ–‡ç« ä¼šå‘˜ç»„æƒé™
     /// </summary>
     public class ArticleGroups
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô»áÔ±×éID
+        /// æ‰€å±ä¼šå‘˜ç»„ID
         /// </summary>
-        [Display(Name = "ËùÊô»áÔ±×é")]
+        [Display(Name = "æ‰€å±ä¼šå‘˜ç»„")]
         public int GroupId { get; set; }
 
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         [ForeignKey("ArticleId")]
         public Articles? Article { get; set; }
 
         /// <summary>
-        /// »áÔ±×éĞÅÏ¢
+        /// ä¼šå‘˜ç»„ä¿¡æ¯
         /// </summary>
         [ForeignKey("GroupId")]
         public MemberGroups? MemberGroup { get; set; }

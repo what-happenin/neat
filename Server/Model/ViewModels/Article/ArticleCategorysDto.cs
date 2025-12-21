@@ -3,152 +3,152 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂÀà±ğ(ÏÔÊ¾)
+    /// æ–‡ç« ç±»åˆ«(æ˜¾ç¤º)
     /// </summary>
     public class ArticleCategorysDto : ArticleCategorysEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; }
 
         /// <summary>
-        /// ×ÓÀàÁĞ±í
+        /// å­ç±»åˆ—è¡¨
         /// </summary>
         public List<ArticleCategorysDto> Children { get; set; } = new List<ArticleCategorysDto>();
     }
 
     /// <summary>
-    /// ÎÄÕÂÀà±ğ(±à¼­)
+    /// æ–‡ç« ç±»åˆ«(ç¼–è¾‘)
     /// </summary>
     public class ArticleCategorysEditDto
     {
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// ËùÊô¸¸ÀàID
+        /// æ‰€å±çˆ¶ç±»ID
         /// </summary>
-        [Display(Name = "ËùÊô¸¸Àà")]
+        [Display(Name = "æ‰€å±çˆ¶ç±»")]
         public int ParentId { get; set; } = 0;
 
         /// <summary>
-        /// µ÷ÓÃ±ğÃû
+        /// è°ƒç”¨åˆ«å
         /// </summary>
-        [Display(Name = "µ÷ÓÃ±ğÃû")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "è°ƒç”¨åˆ«å")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? CallIndex { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
-        [MinLength(1, ErrorMessage = "{0}²»¿ÉĞ¡ÓÚ{1}×Ö·û")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
+        [MinLength(1, ErrorMessage = "{0}ä¸å¯å°äº{1}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// Í¼Æ¬µØÖ·
+        /// å›¾ç‰‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼Æ¬µØÖ·")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å›¾ç‰‡åœ°å€")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// Íâ²¿Á´½Ó
+        /// å¤–éƒ¨é“¾æ¥
         /// </summary>
-        [Display(Name = "Íâ²¿Á´½Ó")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å¤–éƒ¨é“¾æ¥")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// ÄÚÈİ½éÉÜ
+        /// å†…å®¹ä»‹ç»
         /// </summary>
-        [Display(Name = "ÄÚÈİ½éÉÜ")]
+        [Display(Name = "å†…å®¹ä»‹ç»")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// SEO±êÌâ
+        /// SEOæ ‡é¢˜
         /// </summary>
-        [Display(Name = "SEO±êÌâ")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "SEOæ ‡é¢˜")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? SeoTitle { get; set; }
 
         /// <summary>
-        /// SEO¹Ø½¡×Ö
+        /// SEOå…³å¥å­—
         /// </summary>
-        [Display(Name = "SEO¹Ø½¡×Ö")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "SEOå…³å¥å­—")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? SeoKeyword { get; set; }
 
         /// <summary>
-        /// SEOÃèÊö
+        /// SEOæè¿°
         /// </summary>
-        [Display(Name = "SEOÃèÊö")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "SEOæè¿°")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? SeoDescription { get; set; }
 
         /// <summary>
-        /// ×´Ì¬0Õı³£1½ûÓÃ
+        /// çŠ¶æ€0æ­£å¸¸1ç¦ç”¨
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 
     /// <summary>
-    /// ÉÌÆ··ÖÀà(Ç°¶Ë)
+    /// å•†å“åˆ†ç±»(å‰ç«¯)
     /// </summary>
     public class ArticleCategorysClientDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// Í¼Æ¬µØÖ·
+        /// å›¾ç‰‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼Æ¬µØÖ·")]
+        [Display(Name = "å›¾ç‰‡åœ°å€")]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂÁĞ±í
+        /// æ–‡ç« åˆ—è¡¨
         /// </summary>
         public IEnumerable<ArticlesClientDto> Data { get; set; } = [];
     }

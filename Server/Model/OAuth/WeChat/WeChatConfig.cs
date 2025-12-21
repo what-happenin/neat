@@ -5,37 +5,37 @@ using System.Text;
 namespace Model.OAuth.WeChat
 {
     /// <summary>
-    /// Î¢ĞÅµÇÂ¼³£Á¿¶¨Òå
+    /// å¾®ä¿¡ç™»å½•å¸¸é‡å®šä¹‰
     /// </summary>
     public static class WeChatConfig
     {
         /// <summary>
-        /// ÊÚÈ¨±êÊ¶
+        /// æˆæƒæ ‡è¯†
         /// </summary>
         public const string Provider = "wechat";
 
         /// <summary>
-        /// »ñÈ¡Code
-        /// ¿ª·ÅÆ½Ì¨£ºhttps://open.weixin.qq.com/connect/qrconnect?appid=APPID&redirect_uri=REDIRECT_URI&response_type=code&scope=snsapi_login&state=STATE#wechat_redirect
-        /// ¹« ÖÚ ºÅ£ºhttps://open.weixin.qq.com/connect/oauth2/authorize?appid=APPID&redirect_uri=REDIRECT_URI&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect
+        /// è·å–Code
+        /// å¼€æ”¾å¹³å°ï¼šhttps://open.weixin.qq.com/connect/qrconnect?appid=APPID&redirect_uri=REDIRECT_URI&response_type=code&scope=snsapi_login&state=STATE#wechat_redirect
+        /// å…¬ ä¼— å·ï¼šhttps://open.weixin.qq.com/connect/oauth2/authorize?appid=APPID&redirect_uri=REDIRECT_URI&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect
         /// </summary>
         public const string OAuthEndpoint = "https://open.weixin.qq.com/connect/qrconnect";
         public const string OAuthH5Endpoint = "https://open.weixin.qq.com/connect/oauth2/authorize";
 
         /// <summary>
-        /// »ñÈ¡AccessToken
+        /// è·å–AccessToken
         /// https://api.weixin.qq.com/sns/oauth2/access_token?appid=APPID&secret=SECRET&code=CODE&grant_type=authorization_code
         /// </summary>
         public const string TokenEndpoint = "https://api.weixin.qq.com/sns/oauth2/access_token";
 
         /// <summary>
-        /// »ñÈ¡ÓÃ»§ĞÅÏ¢
+        /// è·å–ç”¨æˆ·ä¿¡æ¯
         /// https://api.weixin.qq.com/sns/userinfo?access_token=ACCESS_TOKEN&openid=OPENID
         /// </summary>
         public const string UserInfoEndpoint = "https://api.weixin.qq.com/sns/userinfo";
 
         /// <summary>
-        /// Í¨¹ıJSCODE»ñÈ¡ÓÃ»§OPENID
+        /// é€šè¿‡JSCODEè·å–ç”¨æˆ·OPENID
         /// https://api.weixin.qq.com/sns/jscode2session?appid=APPID&secret=SECRET&js_code=JSCODE&grant_type=authorization_code
         /// </summary>
         public const string JsCodeEndpoint = "https://api.weixin.qq.com/sns/jscode2session";

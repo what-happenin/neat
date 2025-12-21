@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ¹ÜÀíÈÕÖ¾
+    /// ç®¡ç†æ—¥å¿—
     /// </summary>
     [Route("admin/manager/log")]
     [ApiController]
@@ -21,28 +21,28 @@ namespace API.Controllers
         private readonly IManagerLogService _managerLogService = managerLogService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/manager/log?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/manager/log?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("ManagerLog", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ManagerLogsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<ManagerLogsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _managerLogService.QueryPageAsync<ManagerLogs>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -62,23 +62,23 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<ManagerLogsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º/admin/manager/log
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/manager/log
         /// </summary>
         [HttpDelete]
         
         [AuthorizeFilter("ManagerLog", ActionType.Delete)]
         public async Task<IActionResult> Delete()
         {
-            //¼ÆËã7ÌìÇ°µÄÈÕÆÚ
+            //è®¡ç®—7å¤©å‰çš„æ—¥æœŸ
             var lastDate = DateTime.Now.AddDays(-7);
-            //É¾³ı7ÌìÖ®ºóµÄÈÕÖ¾
+            //åˆ é™¤7å¤©ä¹‹åçš„æ—¥å¿—
             await _managerLogService.DeleteAsync<ManagerLogs>(x => DateTime.Compare(x.AddTime, lastDate) <= 0);
             return NoContent();
         }

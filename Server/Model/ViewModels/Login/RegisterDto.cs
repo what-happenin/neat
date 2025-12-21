@@ -3,53 +3,53 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±×¢²á
+    /// ä¼šå‘˜æ³¨å†Œ
     /// </summary>
     public class RegisterDto : VerifyCode
     {
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ×¢²á·½Ê½
-        /// 0ÓÃ»§ÃûÃÜÂë×¢²á
-        /// 1ÊÖ»úÑéÖ¤Âë×¢²á
-        /// 2ÓÊÏäÑéÖ¤Âë×¢²á
+        /// æ³¨å†Œæ–¹å¼
+        /// 0ç”¨æˆ·åå¯†ç æ³¨å†Œ
+        /// 1æ‰‹æœºéªŒè¯ç æ³¨å†Œ
+        /// 2é‚®ç®±éªŒè¯ç æ³¨å†Œ
         /// </summary>
-        [Display(Name = "×¢²á·½Ê½")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ³¨å†Œæ–¹å¼")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public byte Method { get; set; } = 0;
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
-        [MinLength(3, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [MaxLength(128, ErrorMessage = "{0}×î¶à{2}Î»×Ö·û")]
+        [Display(Name = "ç”¨æˆ·å")]
+        [MinLength(3, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [MaxLength(128, ErrorMessage = "{0}æœ€å¤š{2}ä½å­—ç¬¦")]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÓÊÏäµØÖ·
+        /// é‚®ç®±åœ°å€
         /// </summary>
-        [Display(Name = "ÓÊÏäµØÖ·")]
+        [Display(Name = "é‚®ç®±åœ°å€")]
         [EmailAddress]
         public string? Email { get; set; }
 
         /// <summary>
-        /// ÊÖ»úºÅÂë
+        /// æ‰‹æœºå·ç 
         /// </summary>
-        [Display(Name = "ÊÖ»úºÅÂë")]
+        [Display(Name = "æ‰‹æœºå·ç ")]
         [RegularExpression(@"^(13|14|15|16|17|18|19)\d{9}$")]
         public string? Phone { get; set; }
 
         /// <summary>
-        /// µÇÂ¼ÃÜÂë
+        /// ç™»å½•å¯†ç 
         /// </summary>
-        [Display(Name = "µÇÂ¼ÃÜÂë")]
-        [MinLength(6, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
+        [Display(Name = "ç™»å½•å¯†ç ")]
+        [MinLength(6, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
         [DataType(DataType.Password)]
         public string? Password { get; set; }
     }

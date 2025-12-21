@@ -5,27 +5,27 @@ namespace Model.ViewModels
     public class SiteDomainsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Õ¾µãÓòÃû
+        /// ç«™ç‚¹åŸŸå
         /// </summary>
-        [Display(Name = "Õ¾µãÓòÃû")]
+        [Display(Name = "ç«™ç‚¹åŸŸå")]
         public string? Domain { get; set; }
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         public string? Remark { get; set; }
     }
 }

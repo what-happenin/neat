@@ -3,68 +3,68 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÏµÍ³Í¨ÖªÄ£°å(ÏÔÊ¾)
+    /// ç³»ç»Ÿé€šçŸ¥æ¨¡æ¿(æ˜¾ç¤º)
     /// </summary>
     public class NotifyTemplatesDto: NotifyTemplatesEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ÏµÍ³Ä¬ÈÏ(0·ñ1ÊÇ)
+        /// ç³»ç»Ÿé»˜è®¤(0å¦1æ˜¯)
         /// </summary>
-        [Display(Name = "ÏµÍ³Ä¬ÈÏ")]
+        [Display(Name = "ç³»ç»Ÿé»˜è®¤")]
         public byte IsSystem { get; set; } = 0;
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
     }
 
     /// <summary>
-    /// ÏµÍ³Í¨ÖªÄ£°å(±à¼­)
+    /// ç³»ç»Ÿé€šçŸ¥æ¨¡æ¿(ç¼–è¾‘)
     /// </summary>
     public class NotifyTemplatesEditDto
     {
         /// <summary>
-        /// Ä£°åÀàĞÍ1ÓÊ¼ş2¶ÌĞÅ3Î¢ĞÅ
+        /// æ¨¡æ¿ç±»å‹1é‚®ä»¶2çŸ­ä¿¡3å¾®ä¿¡
         /// </summary>
-        [Display(Name = "Ä£°åÀàĞÍ")]
-        [Range(1, 3, ErrorMessage = "{0}Ö»ÄÜÑ¡Ôñ1-3ÆäÖĞÒ»Ïî")]
+        [Display(Name = "æ¨¡æ¿ç±»å‹")]
+        [Range(1, 3, ErrorMessage = "{0}åªèƒ½é€‰æ‹©1-3å…¶ä¸­ä¸€é¡¹")]
         public byte Type { get; set; } = 0;
 
         /// <summary>
-        /// µ÷ÓÃ±êÊ¶
+        /// è°ƒç”¨æ ‡è¯†
         /// </summary>
-        [Display(Name = "µ÷ÓÃ±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "è°ƒç”¨æ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? CallIndex { get; set; }
 
         /// <summary>
-        /// Ä£°å±êÌâ
+        /// æ¨¡æ¿æ ‡é¢˜
         /// </summary>
-        [Display(Name = "Ä£°å±êÌâ")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æ¨¡æ¿æ ‡é¢˜")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// Ä£°å±êÊ¶
+        /// æ¨¡æ¿æ ‡è¯†
         /// </summary>
-        [Display(Name = "Ä£°å±êÊ¶")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æ¨¡æ¿æ ‡è¯†")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? TemplateId { get; set; }
 
         /// <summary>
-        /// Ä£°åÄÚÈİ
+        /// æ¨¡æ¿å†…å®¹
         /// </summary>
-        [Display(Name = "Ä£°åÄÚÈİ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ¨¡æ¿å†…å®¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? Content { get; set; }
     }
 }

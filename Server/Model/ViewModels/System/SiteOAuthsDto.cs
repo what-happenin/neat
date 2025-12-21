@@ -3,107 +3,107 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// µÚÈı·½¿ª·ÅÆ½Ì¨(ÏÔÊ¾)
+    /// ç¬¬ä¸‰æ–¹å¼€æ”¾å¹³å°(æ˜¾ç¤º)
     /// </summary>
     public class SiteOAuthsDto: SiteOAuthsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(128)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime? AddTime { get; set; }
 
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         public SitesDto? Site { get; set; }
     }
 
     /// <summary>
-    /// µÚÈı·½¿ª·ÅÆ½Ì¨(±à¼­)
+    /// ç¬¬ä¸‰æ–¹å¼€æ”¾å¹³å°(ç¼–è¾‘)
     /// </summary>
     public class SiteOAuthsEditDto
     {
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Æ½Ì¨±êÊ¶
+        /// å¹³å°æ ‡è¯†
         /// qq|wechat
         /// </summary>
-        [Display(Name = "Æ½Ì¨±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å¹³å°æ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(20)]
         public string? Provider { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ
-        /// web(ÍøÕ¾)|mp(Ğ¡³ÌĞò)|app
+        /// æ¥å£ç±»å‹
+        /// web(ç½‘ç«™)|mp(å°ç¨‹åº)|app
         /// </summary>
-        [Display(Name = "½Ó¿ÚÀàĞÍ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ¥å£ç±»å‹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(20)]
         public string? Type { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÏÔÊ¾Í¼±ê
+        /// æ˜¾ç¤ºå›¾æ ‡
         /// </summary>
-        [Display(Name = "ÏÔÊ¾Í¼±ê")]
+        [Display(Name = "æ˜¾ç¤ºå›¾æ ‡")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨Ìá¹©µÄAppId
+        /// å¼€æ”¾å¹³å°æä¾›çš„AppId
         /// </summary>
         [Display(Name = "AppId")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(512)]
         public string? ClientId { get; set; }
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨Ìá¹©µÄAppKey
+        /// å¼€æ”¾å¹³å°æä¾›çš„AppKey
         /// </summary>
         [Display(Name = "AppKey")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(512)]
         public string? ClientSecret { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬(0ÆôÓÃ1¹Ø±Õ)
+        /// çŠ¶æ€(0å¯ç”¨1å…³é—­)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 }

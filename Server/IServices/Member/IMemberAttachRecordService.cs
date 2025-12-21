@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 会员附件下载记录接口
+    /// 浼氬憳闄勪欢涓嬭浇璁板綍鎺ュ彛
     /// </summary>
     public interface IMemberAttachRecordService : IBaseService { }
 }

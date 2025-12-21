@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// ÎÄÕÂ¸½¼ş½Ó¿ÚÊµÏÖ
+    /// æ–‡ç« é™„ä»¶æ¥å£å®ç°
     /// </summary>
     public class ArticleAttachService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper)
         : BaseService(contentFactory, cacheService), IArticleAttachService
@@ -17,11 +17,11 @@ namespace Services
         private readonly IUserService _userService = userService;
 
         /// <summary>
-        /// ¸üĞÂÏÂÔØÊıÁ¿
+        /// æ›´æ–°ä¸‹è½½æ•°é‡
         /// </summary>
         public async Task<bool> UpdateDownCount(long id, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead); //Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead); //è¿æ¥æ•°æ®åº“
 
             var model = await _context.Set<ArticleAttachs>().FirstOrDefaultAsync(t => t.Id == id);
             if (model == null) return false;

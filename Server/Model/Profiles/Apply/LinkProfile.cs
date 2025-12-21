@@ -7,14 +7,14 @@ namespace Model.Profiles
     public class LinkProfile : Profile
     {
         /// <summary>
-        /// 友情链接实体映射
+        /// 鍙嬫儏閾炬帴瀹炰綋鏄犲皠
         /// </summary>
         public LinkProfile()
         {
-            //将源数据映射到DTO
+            //灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<Links, LinksDto>();
             CreateMap<Links, LinksEditDto>();
-            //将DTO映射到源数据
+            //灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<LinksEditDto, Links>();
             CreateMap<LinksClientDto, Links>();
         }

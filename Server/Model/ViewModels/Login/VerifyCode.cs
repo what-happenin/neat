@@ -3,23 +3,23 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÑéÖ¤Âë
+    /// éªŒè¯ç 
     /// </summary>
     public class VerifyCode
     {
         /// <summary>
-        /// ÑéÖ¤ÂëÃÜÔ¿
+        /// éªŒè¯ç å¯†é’¥
         /// </summary>
-        [Display(Name = "ÑéÖ¤ÃÜÔ¿")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "éªŒè¯å¯†é’¥")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? CodeKey { get; set; }
 
         /// <summary>
-        /// ÑéÖ¤Âë
+        /// éªŒè¯ç 
         /// </summary>
-        [Display(Name = "ÑéÖ¤Âë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
-        [MinLength(4, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
+        [Display(Name = "éªŒè¯ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
+        [MinLength(4, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
         public string? CodeValue { get; set; }
     }
 }

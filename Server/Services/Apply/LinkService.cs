@@ -4,7 +4,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// 友情链接接口实现
+    /// 鍙嬫儏閾炬帴鎺ュ彛瀹炵幇
     /// </summary>
     public class LinkService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), ILinkService { }
 }

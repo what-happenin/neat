@@ -3,16 +3,16 @@ using System;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±²éÑ¯²ÎÊı
+    /// ä¼šå‘˜æŸ¥è¯¢å‚æ•°
     /// </summary>
     public class MemberParameter : BaseParameter
     {
         /// <summary>
-        /// ¿ªÊ¼Ê±¼ä
+        /// å¼€å§‹æ—¶é—´
         /// </summary>
         public DateTime? StartTime { get; set; }
         /// <summary>
-        /// ½áÊøÊ±¼ä
+        /// ç»“æŸæ—¶é—´
         /// </summary>
         public DateTime? EndTime { get; set; }
     }

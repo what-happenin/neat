@@ -10,21 +10,21 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// ¹¹Ôìº¯Êı
-    /// ÒÀÀµ×¢ÈëÊı¾İ¿â¹¤³§
+    /// æ„é€ å‡½æ•°
+    /// ä¾èµ–æ³¨å…¥æ•°æ®åº“å·¥å‚
     /// </summary>
     public class BaseService(IDbContextFactory contextFactory, ICacheService cacheService) : IBaseService
     {
-        protected DbContext? _context { get; set; } //DbContext¶ÔÏó
-        protected IDbContextFactory _contextFactory { get; private set; } = contextFactory; //ÒÀÀµ×¢Èë¹¤³§
-        protected ICacheService _cacheService { get; private set; } = cacheService; //»º´æ¶ÔÏó
+        protected DbContext? _context { get; set; } //DbContextå¯¹è±¡
+        protected IDbContextFactory _contextFactory { get; private set; } = contextFactory; //ä¾èµ–æ³¨å…¥å·¥å‚
+        protected ICacheService _cacheService { get; private set; } = cacheService; //ç¼“å­˜å¯¹è±¡
         
-        // ¿ÉÑ¡ÒÀÀµ£ºÓÃÓÚÊı¾İÈ¨ÏŞ¿ØÖÆ£¨×ÓÀà¿ÉÍ¨¹ıÊôĞÔ×¢Èë£©
+        // å¯é€‰ä¾èµ–ï¼šç”¨äºæ•°æ®æƒé™æ§åˆ¶ï¼ˆå­ç±»å¯é€šè¿‡å±æ€§æ³¨å…¥ï¼‰
         protected IUserService? _userService { get; set; }
         protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
 
         /// <summary>
-        /// ¼ì²é¼ÇÂ¼ÊÇ·ñ´æÔÚ
+        /// æ£€æŸ¥è®°å½•æ˜¯å¦å­˜åœ¨
         /// </summary>
         public virtual async Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
@@ -33,7 +33,7 @@ namespace Services
         }
 
         /// <summary>
-        /// ²éÑ¯¼ÇÂ¼×ÜÊı
+        /// æŸ¥è¯¢è®°å½•æ€»æ•°
         /// </summary>
         public virtual async Task<int> CountAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
@@ -47,8 +47,8 @@ namespace Services
         }
 
         /// <summary>
-        /// ²éÑ¯Ò»Ìõ¼ÇÂ¼
-        /// includeÓÃ·¨: query => query.Include(x => x.a).Include(x => x.b)
+        /// æŸ¥è¯¢ä¸€æ¡è®°å½•
+        /// includeç”¨æ³•: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
         public virtual async Task<T?> QueryAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
@@ -62,14 +62,14 @@ namespace Services
         }
 
         /// <summary>
-        /// ²éÑ¯·µ»ØÖ¸¶¨Êı¾İÁĞ±í
-        /// includeÓÃ·¨: query => query.Include(x => x.a).Include(x => x.b)
+        /// æŸ¥è¯¢è¿”å›æŒ‡å®šæ•°æ®åˆ—è¡¨
+        /// includeç”¨æ³•: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="top">ÏÔÊ¾ÌõÊı</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="top">æ˜¾ç¤ºæ¡æ•°</param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         public virtual async Task<IEnumerable<T>> QueryListAsync<T>(int top, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
@@ -84,15 +84,15 @@ namespace Services
         }
 
         /// <summary>
-        /// ·µ»Ø·ÖÒ³¼ÇÂ¼£¬´øÅÅĞò
-        /// includeÓÃ·¨: query => query.Include(x => x.a).Include(x => x.b)
+        /// è¿”å›åˆ†é¡µè®°å½•ï¼Œå¸¦æ’åº
+        /// includeç”¨æ³•: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="pageSize">Ã¿Ò³ÊıÁ¿</param>
-        /// <param name="pageIndex">µ±Ç°Ò³Âë</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="pageSize">æ¯é¡µæ•°é‡</param>
+        /// <param name="pageIndex">å½“å‰é¡µç </param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         public virtual async Task<PaginationList<T>> QueryPageAsync<T>(int pageSize, int pageIndex, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
@@ -106,13 +106,13 @@ namespace Services
         }
 
         /// <summary>
-        /// ´Ó»º´æ²éÑ¯Ò»Ìõ¼ÇÂ¼
-        /// includeÓÃ·¨: query => query.Include(x => x.a).Include(x => x.b)
+        /// ä»ç¼“å­˜æŸ¥è¯¢ä¸€æ¡è®°å½•
+        /// includeç”¨æ³•: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
         public virtual async Task<T?> QueryAsync<T>(string cacheKey, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
-            string className = typeof(T).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(T).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:Show:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync<T>(classKey, async () =>
@@ -127,19 +127,19 @@ namespace Services
         }
 
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»ØÖ¸¶¨Êı¾İÁĞ±í
-        /// includeÓÃ·¨: query => query.Include(x => x.a).Include(x => x.b)
+        /// ä»ç¼“å­˜ä¸­è¿”å›æŒ‡å®šæ•°æ®åˆ—è¡¨
+        /// includeç”¨æ³•: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="top">ÏÔÊ¾ÌõÊı</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="top">æ˜¾ç¤ºæ¡æ•°</param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         public virtual async Task<IEnumerable<T>> QueryListAsync<T>(string cacheKey, int top,
             Expression<Func<T, bool>> funcWhere, Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
-            string className = typeof(T).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(T).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -156,20 +156,20 @@ namespace Services
         }
 
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»Ø·ÖÒ³¼ÇÂ¼£¬´øÅÅĞò
-        /// includeÓÃ·¨: query => query.Include(x => x.a).Include(x => x.b)
+        /// ä»ç¼“å­˜ä¸­è¿”å›åˆ†é¡µè®°å½•ï¼Œå¸¦æ’åº
+        /// includeç”¨æ³•: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="pageSize">Ã¿Ò³ÊıÁ¿</param>
-        /// <param name="pageIndex">µ±Ç°Ò³Âë</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="pageSize">æ¯é¡µæ•°é‡</param>
+        /// <param name="pageIndex">å½“å‰é¡µç </param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         public virtual async Task<PaginationList<T>> QueryPageAsync<T>(string cacheKey, int pageSize, int pageIndex,
             Expression<Func<T, bool>> funcWhere, Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
-            string className = typeof(T).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(T).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -185,13 +185,13 @@ namespace Services
         }
 
         /// <summary>
-        /// ĞÂÔöÒ»ÌõÊı¾İ
+        /// æ–°å¢ä¸€æ¡æ•°æ®
         /// </summary>
         public virtual async Task<T> AddAsync<T>(T t) where T : class
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             
-            // ×Ô¶¯ÉèÖÃÊı¾İÈ¨ÏŞ×Ö¶Î£¨Èç¹ûÊµÌåÊµÏÖÁË IDataScoped£©
+            // è‡ªåŠ¨è®¾ç½®æ•°æ®æƒé™å­—æ®µï¼ˆå¦‚æœå®ä½“å®ç°äº† IDataScopedï¼‰
             if (t is IDataScoped dataScopedEntity && _userService != null && _dataPermissionGuard != null)
             {
                 var currentUserId = _userService.GetUserId();
@@ -204,20 +204,20 @@ namespace Services
             await _context.Set<T>().AddAsync(t);
             await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>();
 
             return t;
         }
 
         /// <summary>
-        /// ĞÂÔö¶àÌõÊı¾İ(´øÊÂÎñ)
+        /// æ–°å¢å¤šæ¡æ•°æ®(å¸¦äº‹åŠ¡)
         /// </summary>
         public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList) where T : class
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             
-            // ×Ô¶¯ÉèÖÃÊı¾İÈ¨ÏŞ×Ö¶Î£¨Èç¹ûÊµÌåÊµÏÖÁË IDataScoped£©
+            // è‡ªåŠ¨è®¾ç½®æ•°æ®æƒé™å­—æ®µï¼ˆå¦‚æœå®ä½“å®ç°äº† IDataScopedï¼‰
             if (_userService != null && _dataPermissionGuard != null)
             {
                 var currentUserId = _userService.GetUserId();
@@ -236,25 +236,25 @@ namespace Services
             await _context.Set<T>().AddRangeAsync(tList);
             await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>();
 
             return tList;
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»ÌõÊı¾İ
+        /// ä¿®æ”¹ä¸€æ¡æ•°æ®
         /// </summary>
         public virtual async Task<bool> UpdateAsync<T>(T t) where T : class
         {
-            //×¢Òâ£ºÈç¹ûÒÑ¾­Á¬½ÓÔò²»ĞèÔÙÁ¬½ÓÊı¾İ¿â
+            //æ³¨æ„ï¼šå¦‚æœå·²ç»è¿æ¥åˆ™ä¸éœ€å†è¿æ¥æ•°æ®åº“
             _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
             if (t == null)
             {
-                throw new ResponseException("Êı¾İ²»ÄÜÎªNULL");
+                throw new ResponseException("æ•°æ®ä¸èƒ½ä¸ºNULL");
             }
 
-            // Êı¾İÈ¨ÏŞÊØÎÀ + Éó¼Æ×Ö¶Î
+            // æ•°æ®æƒé™å®ˆå« + å®¡è®¡å­—æ®µ
             if (_userService != null)
             {
                 var currentUserId = _userService.GetUserId();
@@ -270,7 +270,7 @@ namespace Services
                     auditable.ModifiedBy = currentUserName;
                 }
             }
-            // ÎŞÂÛÊÇ·ñµÇÂ¼£¬¾ù¸üĞÂÊ±¼ä´Á
+            // æ— è®ºæ˜¯å¦ç™»å½•ï¼Œå‡æ›´æ–°æ—¶é—´æˆ³
             if (t is IAuditableEntity auditableOnly)
             {
                 auditableOnly.ModifiedTime = System.DateTime.Now;
@@ -280,18 +280,18 @@ namespace Services
             _context.Entry<T>(t).State = EntityState.Modified;
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>(true);
 
             return result;
         }
 
         /// <summary>
-        /// ĞŞ¸Ä¶àÌõÊı¾İ(´øÊÂÎñ)
+        /// ä¿®æ”¹å¤šæ¡æ•°æ®(å¸¦äº‹åŠ¡)
         /// </summary>
         public virtual async Task<bool> UpdateAsync<T>(IEnumerable<T> tList) where T : class
         {
-            //×¢Òâ£ºÈç¹ûÒÑ¾­Á¬½ÓÔò²»ĞèÔÙÁ¬½ÓÊı¾İ¿â
+            //æ³¨æ„ï¼šå¦‚æœå·²ç»è¿æ¥åˆ™ä¸éœ€å†è¿æ¥æ•°æ®åº“
             _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
 
             if (_userService != null)
@@ -326,14 +326,14 @@ namespace Services
 
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>(true);
 
             return result;
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®
         /// </summary>
         public virtual async Task<bool> DeleteAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
@@ -355,34 +355,34 @@ namespace Services
             _context.Set<T>().RemoveRange(tList);
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>(true);
 
             return result;
         }
 
         /// <summary>
-        /// ¸ù¾İÊµÌåÉ¾³ıÒ»ÌõÊı¾İ
+        /// æ ¹æ®å®ä½“åˆ é™¤ä¸€æ¡æ•°æ®
         /// </summary>
         public virtual async Task<bool> DeleteAsync<T>(T t) where T : class
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             if (t == null)
             {
-                throw new ResponseException("Êı¾İ²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("æ•°æ®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             _context.Set<T>().Attach(t);
             _context.Set<T>().Remove(t);
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>(true);
 
             return result;
         }
 
         /// <summary>
-        /// É¾³ı¶àÌõÊı¾İ(´øÊÂÎñ)
+        /// åˆ é™¤å¤šæ¡æ•°æ®(å¸¦äº‹åŠ¡)
         /// </summary>
         public virtual async Task<bool> DeleteAsync<T>(IEnumerable<T> tList) where T : class
         {
@@ -394,27 +394,27 @@ namespace Services
             _context.Set<T>().RemoveRange(tList);
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ(ÁĞ±íºÍÏêÇé)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
             await RemoveCacheAsync<T>(true);
 
             return result;
         }
 
         /// <summary>
-        /// Çå¿Õ»º´æ(ÁĞ±íºÍÏêÇé)
+        /// æ¸…ç©ºç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
         /// </summary>
         public async Task RemoveCacheAsync<T>(bool isShow = false) where T : class
         {
-            string className = typeof(T).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
-            await _cacheService.RemovePatternAsync($"{className}:List"); //É¾³ı»º´æ
+            string className = typeof(T).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
+            await _cacheService.RemovePatternAsync($"{className}:List"); //åˆ é™¤ç¼“å­˜
             if (isShow)
             {
-                await _cacheService.RemovePatternAsync($"{className}:Show"); //É¾³ı»º´æ
+                await _cacheService.RemovePatternAsync($"{className}:Show"); //åˆ é™¤ç¼“å­˜
             }
         }
 
         /// <summary>
-        /// ±£´æÊı¾İ(Òì²½ÎªÁË±£Ö¤ÊÂÎñ)
+        /// ä¿å­˜æ•°æ®(å¼‚æ­¥ä¸ºäº†ä¿è¯äº‹åŠ¡)
         /// </summary>
         public async Task<bool> SaveAsync()
         {

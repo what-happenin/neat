@@ -4,37 +4,37 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÆÀÂÛµãÔŞ
+    /// è¯„è®ºç‚¹èµ
     /// </summary>
     public class ArticleCommentLikes
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÆÀÂÛID
+        /// æ‰€å±è¯„è®ºID
         /// </summary>
-        [Display(Name = "ËùÊôÆÀÂÛ")]
+        [Display(Name = "æ‰€å±è¯„è®º")]
         public int CommentId { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§
+        /// æ‰€å±ç”¨æˆ·
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// µãÔŞÊ±¼ä
+        /// ç‚¹èµæ—¶é—´
         /// </summary>
-        [Display(Name = "µãÔŞÊ±¼ä")]
+        [Display(Name = "ç‚¹èµæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ÆÀÂÛĞÅÏ¢
+        /// è¯„è®ºä¿¡æ¯
         /// </summary>
         [ForeignKey("CommentId")]
         public ArticleComments? Comment { get; set; }

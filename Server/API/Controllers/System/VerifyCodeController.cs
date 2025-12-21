@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÑéÖ¤Âë½Ó¿Ú
+    /// éªŒè¯ç æ¥å£
     /// </summary>
     [Route("[controller]")]
     [ApiController]
@@ -22,10 +22,10 @@ namespace API.Controllers
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IUserService _userService = userService;
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡Í¼ĞÎÑéÖ¤Âë
-        /// Ê¾Àı£º/verifycode
+        /// è·å–å›¾å½¢éªŒè¯ç 
+        /// ç¤ºä¾‹ï¼š/verifycode
         /// </summary>
         [HttpGet]
         public IActionResult GetCode()
@@ -43,64 +43,64 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ·¢ËÍÊÖ»úÑéÖ¤Âë
-        /// Ê¾Àı£º/verifycode/mobile/13800138000
+        /// å‘é€æ‰‹æœºéªŒè¯ç 
+        /// ç¤ºä¾‹ï¼š/verifycode/mobile/13800138000
         /// </summary>
         [HttpGet("mobile/{mobile}")]
         public async Task<IActionResult> GetMobileCode([FromRoute] string mobile, [FromQuery] byte check = 1)
         {
-            //¼ì²éÊÖ»úºÅÂë
-            Regex r = new Regex(@"^1\d{10}$", RegexOptions.IgnoreCase); //ÕıÔò±í´ïÊ½ÊµÀı£¬²»Çø·Ö´óĞ¡Ğ´
-            Match m = r.Match(mobile) ?? throw new ResponseException("ÊÖ»úºÅÂëÓĞÎó"); //ËÑË÷Æ¥ÅäÏî
-            //»ñÈ¡¿Í»§¶ËIP
+            //æ£€æŸ¥æ‰‹æœºå·ç 
+            Regex r = new Regex(@"^1\d{10}$", RegexOptions.IgnoreCase); //æ­£åˆ™è¡¨è¾¾å¼å®ä¾‹ï¼Œä¸åŒºåˆ†å¤§å°å†™
+            Match m = r.Match(mobile) ?? throw new ResponseException("æ‰‹æœºå·ç æœ‰è¯¯"); //æœç´¢åŒ¹é…é¡¹
+            //è·å–å®¢æˆ·ç«¯IP
             var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
             if (string.IsNullOrWhiteSpace(client))
             {
-                throw new ResponseException("ÎŞ·¨»ñÈ¡¿Í»§¶ËIP");
+                throw new ResponseException("æ— æ³•è·å–å®¢æˆ·ç«¯IP");
             }
-            //¼ì²éÊÇ·ñ¹ıÓÚÆµ·±ÇëÇó
+            //æ£€æŸ¥æ˜¯å¦è¿‡äºé¢‘ç¹è¯·æ±‚
             var cacheKey = MD5Helper.MD5Encrypt32($"code:{client}");
             var isCache = MemoryHelper.Get(cacheKey);
             if (isCache != null)
             {
-                throw new ResponseException("ÇëÇóÆµ·±£¬ÇëÉÔºòÖØÊÔ");
+                throw new ResponseException("è¯·æ±‚é¢‘ç¹ï¼Œè¯·ç¨å€™é‡è¯•");
             }
-            //¼ì²éÕË»§ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥è´¦æˆ·æ˜¯å¦å­˜åœ¨
             if (check > 0 && !await _userService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == mobile))
             {
-                throw new ResponseException("ÊÖ»úÕË»§²»´æÔÚ£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ‰‹æœºè´¦æˆ·ä¸å­˜åœ¨ï¼Œè¯·é‡è¯•");
             }
 
-            //È¡³ö¶ÌĞÅÄ£°å
+            //å–å‡ºçŸ­ä¿¡æ¨¡æ¿
             var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(x => x.Type == 2 && x.CallIndex != null && x.CallIndex.ToLower().Equals("usercode"));
             if (template == null || template.Content == null)
             {
-                throw new ResponseException("¶ÌĞÅÄ£°åÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("çŸ­ä¿¡æ¨¡æ¿æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
-            //È¡³öÕ¾µãºÍ»áÔ±ÉèÖÃ
+            //å–å‡ºç«™ç‚¹å’Œä¼šå‘˜è®¾ç½®
             var jsonData1 = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (jsonData1 == null)
             {
-                throw new ResponseException("ÏµÍ³ÅäÖÃÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("ç³»ç»Ÿé…ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             var sysConfig = JsonHelper.ToJson<SysConfigDto>(jsonData1.JsonData);
             if (sysConfig == null)
             {
-                throw new ResponseException("ÏµÍ³ÅäÖÃ¸ñÊ½ÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("ç³»ç»Ÿé…ç½®æ ¼å¼æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.MemberConfig);
             if (jsonData2 == null)
             {
-                throw new ResponseException("»áÔ±ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("ä¼šå‘˜è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             var memberConfig = JsonHelper.ToJson<MemberConfigDto>(jsonData2.JsonData);
             if (memberConfig == null)
             {
-                throw new ResponseException("»áÔ±ÉèÖÃ¸ñÊ½ÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("ä¼šå‘˜è®¾ç½®æ ¼å¼æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
-            //Éú³ÉÑéÖ¤Âë
+            //ç”ŸæˆéªŒè¯ç 
             var code = UtilConvert.Number(memberConfig.RegCodeLength);
-            //Ìæ»»Ä£°å±äÁ¿
+            //æ›¿æ¢æ¨¡æ¿å˜é‡
             var smsContent = template.Content;
             smsContent = smsContent.Replace("{webname}", sysConfig.WebName);
             smsContent = smsContent.Replace("{weburl}", sysConfig.WebUrl);
@@ -108,17 +108,17 @@ namespace API.Controllers
             smsContent = smsContent.Replace("{code}", code);
             smsContent = smsContent.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
 
-            //¿ªÊ¼·¢ËÍ¶ÌĞÅ
+            //å¼€å§‹å‘é€çŸ­ä¿¡
             await _smsService.Send(new SmsMessageDto
             {
                 PhoneNumbers = mobile,
                 TemplateId = template.TemplateId,
                 TemplateParam = smsContent
             });
-            //Ğ´Èë»º´æ
-            var key = Guid.NewGuid().ToString(); //»ñÈ¡»º´æKey
-            var secret = MD5Helper.MD5Encrypt32(mobile + code); //½«keyºÍÊÖ»úºÅÂë¼ÓÃÜ·ÅÈë»º´æÖĞ£¬±£Ö¤Ò»ÖÂĞÔ
-            MemoryHelper.Set(cacheKey, mobile, TimeSpan.FromMinutes(memberConfig.RegCodeCtrl)); //ÉèÖÃÇëÇó¼ä¸ôÏŞÖÆ
+            //å†™å…¥ç¼“å­˜
+            var key = Guid.NewGuid().ToString(); //è·å–ç¼“å­˜Key
+            var secret = MD5Helper.MD5Encrypt32(mobile + code); //å°†keyå’Œæ‰‹æœºå·ç åŠ å¯†æ”¾å…¥ç¼“å­˜ä¸­ï¼Œä¿è¯ä¸€è‡´æ€§
+            MemoryHelper.Set(cacheKey, mobile, TimeSpan.FromMinutes(memberConfig.RegCodeCtrl)); //è®¾ç½®è¯·æ±‚é—´éš”é™åˆ¶
             MemoryHelper.Set(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
             return Ok(new
             {
@@ -127,54 +127,54 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ·¢ËÍÓÊÏäÑéÖ¤Âë
-        /// Ê¾Àı£º/verifycode/email/test@qq.com
+        /// å‘é€é‚®ç®±éªŒè¯ç 
+        /// ç¤ºä¾‹ï¼š/verifycode/email/test@qq.com
         /// </summary>
         [HttpGet("email/{email}")]
         public async Task<IActionResult> GetEmailCode([FromRoute] string email, [FromQuery] byte check = 1)
         {
-            //¼ì²éÓÊÏäÕË»§
+            //æ£€æŸ¥é‚®ç®±è´¦æˆ·
             Regex r = new Regex(@"^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,})$",
-                RegexOptions.IgnoreCase); //ÕıÔò±í´ïÊ½ÊµÀı£¬²»Çø·Ö´óĞ¡Ğ´
-            Match m = r.Match(email) ?? throw new ResponseException("ÓÊÏä¸ñÊ½ÓĞÎó");
-            //¼ì²éÕË»§ÊÇ·ñ´æÔÚ
+                RegexOptions.IgnoreCase); //æ­£åˆ™è¡¨è¾¾å¼å®ä¾‹ï¼Œä¸åŒºåˆ†å¤§å°å†™
+            Match m = r.Match(email) ?? throw new ResponseException("é‚®ç®±æ ¼å¼æœ‰è¯¯");
+            //æ£€æŸ¥è´¦æˆ·æ˜¯å¦å­˜åœ¨
             if (check > 0 && !await _userService.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == email.ToLower()))
             {
-                throw new ResponseException("ÓÊÏäÕË»§²»´æÔÚ£¬ÇëÖØÊÔ");
+                throw new ResponseException("é‚®ç®±è´¦æˆ·ä¸å­˜åœ¨ï¼Œè¯·é‡è¯•");
             }
-            //È¡³öÓÊÏäÄ£°å
+            //å–å‡ºé‚®ç®±æ¨¡æ¿
             var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(x => x.Type == 1 && x.CallIndex != null && x.CallIndex.ToLower().Equals("usercode"));
             if (template == null || template.Content == null)
             {
-                throw new ResponseException("ÓÊÏäÄ£°åÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("é‚®ç®±æ¨¡æ¿æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
-            //È¡³öÕ¾µãºÍ»áÔ±ÉèÖÃ
+            //å–å‡ºç«™ç‚¹å’Œä¼šå‘˜è®¾ç½®
             var jsonData1 = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (jsonData1 == null)
             {
-                throw new ResponseException("ÏµÍ³ÅäÖÃÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("ç³»ç»Ÿé…ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             var sysConfig = JsonHelper.ToJson<SysConfigDto>(jsonData1.JsonData);
             if (sysConfig == null || string.IsNullOrEmpty(sysConfig.EmailSmtp)
                 || string.IsNullOrEmpty(sysConfig.EmailFrom) || string.IsNullOrEmpty(sysConfig.EmailPassword))
             {
-                throw new ResponseException("ÓÊÏäÕË»§Î´ÉèÖÃ£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException("é‚®ç®±è´¦æˆ·æœªè®¾ç½®ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.MemberConfig)
-                ?? throw new ResponseException("»áÔ±ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                ?? throw new ResponseException("ä¼šå‘˜è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             var memberConfig = JsonHelper.ToJson<MemberConfigDto>(jsonData2.JsonData)
-                ?? throw new ResponseException("»áÔ±ÉèÖÃ¸ñÊ½ÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                ?? throw new ResponseException("ä¼šå‘˜è®¾ç½®æ ¼å¼æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
 
-            //Éú³ÉÑéÖ¤Âë
+            //ç”ŸæˆéªŒè¯ç 
             var code = UtilConvert.GetCheckCode(memberConfig.RegCodeLength);
-            //Ìæ»»Ä£°å±äÁ¿
+            //æ›¿æ¢æ¨¡æ¿å˜é‡
             string content = template.Content;
             content = content.Replace("{webname}", sysConfig.WebName);
             content = content.Replace("{weburl}", sysConfig.WebUrl);
             content = content.Replace("{webtel}", sysConfig.WebTel);
             content = content.Replace("{code}", code);
             content = content.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
-            //·¢ËÍÓÊ¼ş
+            //å‘é€é‚®ä»¶
             try
             {
                 MailHelper.Send(sysConfig.EmailSmtp, sysConfig.EmailPort.GetValueOrDefault(), sysConfig.EmailSSL > 0,
@@ -183,11 +183,11 @@ namespace API.Controllers
             }
             catch (Exception e)
             {
-                throw new ResponseException($"ÓÊ¼ş·¢ËÍÊ§°Ü£º{e.Message}");
+                throw new ResponseException($"é‚®ä»¶å‘é€å¤±è´¥ï¼š{e.Message}");
             }
-            //Ğ´Èë»º´æ
-            var key = Guid.NewGuid().ToString(); //»ñÈ¡»º´æKey
-            var secret = MD5Helper.MD5Encrypt32(email + code); //½«ÓÊÏä+ÑéÖ¤Âë¼ÓÃÜ·ÅÈë»º´æÖĞ£¬±£Ö¤Ò»ÖÂĞÔ
+            //å†™å…¥ç¼“å­˜
+            var key = Guid.NewGuid().ToString(); //è·å–ç¼“å­˜Key
+            var secret = MD5Helper.MD5Encrypt32(email + code); //å°†é‚®ç®±+éªŒè¯ç åŠ å¯†æ”¾å…¥ç¼“å­˜ä¸­ï¼Œä¿è¯ä¸€è‡´æ€§
             MemoryHelper.Set(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
             return Ok(new
             {
@@ -196,18 +196,18 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÑéÖ¤ÆÕÍ¨ÑéÖ¤Âë
-        /// Ê¾Àı£º/verifycode
+        /// éªŒè¯æ™®é€šéªŒè¯ç 
+        /// ç¤ºä¾‹ï¼š/verifycode
         /// </summary>
         [HttpPost]
         public IActionResult ValidateCode([FromBody] VerifyCode verifyCode)
         {
             var code = MemoryHelper.Get(verifyCode.CodeKey)
-                ?? throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØÊÔ");
+                ?? throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡è¯•");
 
             if (code.ToString()?.ToLower() != verifyCode.CodeValue?.ToLower())
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
             return NoContent();
         }

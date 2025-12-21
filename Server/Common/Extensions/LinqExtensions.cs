@@ -6,7 +6,7 @@ namespace Common.Extensions
     public static class LinqExtensions
     {
         /// <summary>
-        /// »ñÈ¡ÊôĞÔĞÅÏ¢
+        /// è·å–å±æ€§ä¿¡æ¯
         /// </summary>
         private static PropertyInfo GetPropertyInfo(Type objType, string name)
         {
@@ -21,7 +21,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// Lambda±í´ïÊ½
+        /// Lambdaè¡¨è¾¾å¼
         /// </summary>
         private static LambdaExpression GetOrderExpression(Type objType, PropertyInfo pi)
         {
@@ -32,7 +32,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ¶à¸öOrderByÓÃ¶ººÅ¸ô¿ª,ÊôĞÔÇ°Ãæ´ø-ºÅ±íÊ¾·´ĞòÅÅĞò£¬exp:"name,-createtime"
+        /// å¤šä¸ªOrderByç”¨é€—å·éš”å¼€,å±æ€§å‰é¢å¸¦-å·è¡¨ç¤ºååºæ’åºï¼Œexp:"name,-createtime"
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="query"></param>
@@ -70,7 +70,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ¶à¸öOrderByÓÃ¶ººÅ¸ô¿ª,ÊôĞÔÇ°Ãæ´ø-ºÅ±íÊ¾·´ĞòÅÅĞò£¬exp:"name,-createtime"
+        /// å¤šä¸ªOrderByç”¨é€—å·éš”å¼€,å±æ€§å‰é¢å¸¦-å·è¡¨ç¤ºååºæ’åºï¼Œexp:"name,-createtime"
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="query"></param>
@@ -107,7 +107,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÕıĞòÅÅĞòµ¥¸ö
+        /// æ­£åºæ’åºå•ä¸ª
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="query"></param>
@@ -128,7 +128,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÕıĞòÅÅĞòµ¥¸ö£¨·ÇÊ×¸ö£©
+        /// æ­£åºæ’åºå•ä¸ªï¼ˆéé¦–ä¸ªï¼‰
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="query"></param>
@@ -150,7 +150,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ·´ĞòÅÅĞòµ¥¸ö
+        /// ååºæ’åºå•ä¸ª
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="query"></param>
@@ -171,7 +171,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ·´ĞòÅÅĞòµ¥¸ö£¨·ÇÊ×¸ö£©
+        /// ååºæ’åºå•ä¸ªï¼ˆéé¦–ä¸ªï¼‰
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="query"></param>

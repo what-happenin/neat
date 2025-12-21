@@ -10,21 +10,21 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// ¹ã¸æÎ»½Ó¿ÚÊµÏÖ
+    /// å¹¿å‘Šä½æ¥å£å®ç°
     /// </summary>
     public class AdvertService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IAdvertService
     {
         /// <summary>
-        /// ´Ó»º´æÖĞ²éÑ¯Ò»Ìõ¼ÇÂ¼
+        /// ä»ç¼“å­˜ä¸­æŸ¥è¯¢ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<Adverts?> QueryAsync(string cacheKey, Expression<Func<Adverts, bool>> advertWhere, Func<AdvertBanners, bool> bannerWhere)
         {
-            string className = typeof(Adverts).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(Adverts).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:Show:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync<Adverts>(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(WriteRoRead.Read);//è¿æ¥æ•°æ®åº“
                 var result = await _context.Set<Adverts>().Include(x => x.Banners).FirstOrDefaultAsync(advertWhere);
                 if (result != null && result.Banners.Count > 0)
                 {

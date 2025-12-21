@@ -5,20 +5,20 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// ½»Ò×ÀàĞÍ
+    /// äº¤æ˜“ç±»å‹
     /// </summary>
     public enum TradeType
     {
         /// <summary>
-        /// ÉÌÆ·¹ºÂò
+        /// å•†å“è´­ä¹°
         /// </summary>
         Goods = 0,
         /// <summary>
-        /// »áÔ±³äÖµ
+        /// ä¼šå‘˜å……å€¼
         /// </summary>
         Recharge = 1,
         /// <summary>
-        /// »áÔ±¶©ÔÄ
+        /// ä¼šå‘˜è®¢é˜…
         /// </summary>
         Subscription = 2
     }

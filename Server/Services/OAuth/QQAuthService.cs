@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 namespace Services
 {
     /// <summary>
-    /// QQÊÚÈ¨½Ó¿ÚÊµÏÖ
+    /// QQæˆæƒæ¥å£å®ç°
     /// </summary>
     public class QQAuthService(IHttpContextAccessor httpContextAccessor, ISiteOAuthService oAuthService,
         ISiteOAuthLoginService oAuthLoginService, IMemberService menberService) : IQQAuthService
@@ -19,64 +19,64 @@ namespace Services
         private readonly IMemberService _menberService = menberService;
 
         /// <summary>
-        /// OAuth2Éú³ÉÊÚÈ¨Ìø×ªÁ´½Ó
+        /// OAuth2ç”Ÿæˆæˆæƒè·³è½¬é“¾æ¥
         /// </summary>
         public async Task<string> OAuth2UrlAsync(int siteId, string? type, string? redirectUri)
         {
-            //È¡µÃ¿ª·ÅÆ½Ì¨ĞÅÏ¢
+            //å–å¾—å¼€æ”¾å¹³å°ä¿¡æ¯
             var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
             if (model == null)
             {
-                throw new ResponseException("ÊÚÈ¨Æ½Ì¨ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("æˆæƒå¹³å°è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
             }
             return $"{QQConfig.OAuthEndpoint}?response_type=code&client_id={model.ClientId}&redirect_uri={redirectUri}&state={siteId}";
 
         }
 
         /// <summary>
-        /// OAuth2ÊÚÈ¨ÕË»§
+        /// OAuth2æˆæƒè´¦æˆ·
         /// </summary>
         public async Task<int> OAuth2SignInAsync(int siteId, string? type, string? code, string? redirectUri)
         {
-            //È¡µÃ¿ª·ÅÆ½Ì¨ĞÅÏ¢
+            //å–å¾—å¼€æ”¾å¹³å°ä¿¡æ¯
             var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
             if (model == null)
             {
-                throw new ResponseException("ÊÚÈ¨Æ½Ì¨ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("æˆæƒå¹³å°è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //µÚÒ»²½£ºÍ¨¹ıAuthorization Code»ñÈ¡Access Token
+            //ç¬¬ä¸€æ­¥ï¼šé€šè¿‡Authorization Codeè·å–Access Token
             var tokenUrl = $"{QQConfig.TokenEndpoint}?grant_type=authorization_code&client_id={model.ClientId}&client_secret={model.ClientSecret}&code={code}&redirect_uri={redirectUri}&fmt=json";
             var tokenResult = await RequestHelper.GetAsync(tokenUrl);
             var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResult);
             if (tokenDto?.AccessToken == null)
             {
                 var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResult);
-                throw new ResponseException($"»ñÈ¡AccessTokenÊ§°Ü£¬´íÎóÂë£º{dic?["error"]}£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException($"è·å–AccessTokenå¤±è´¥ï¼Œé”™è¯¯ç ï¼š{dic?["error"]}ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //µÚ¶ş²½£º»ñÈ¡ÓÃ»§OpenID
+            //ç¬¬äºŒæ­¥ï¼šè·å–ç”¨æˆ·OpenID
             var openUrl = $"{QQConfig.UserIdentityEndpoint}?access_token={tokenDto.AccessToken}&fmt=json";
             var openResult = await RequestHelper.GetAsync(openUrl);
             var openDto = JsonHelper.ToJson<OpenIdResultDto>(openResult);
             if (openDto?.OpenId == null)
             {
                 var dic = JsonHelper.ToJson<Dictionary<string, string>>(openResult);
-                throw new ResponseException($"»ñÈ¡ÓÃ»§OpenIdÊ§°Ü£¬´íÎóÂë£º{dic?["error"]}£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException($"è·å–ç”¨æˆ·OpenIdå¤±è´¥ï¼Œé”™è¯¯ç ï¼š{dic?["error"]}ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //Èç¹ûÓÃ»§ÒÑÊÚÈ¨£¬ÔòÖ±½Ó·µ»Ø
+            //å¦‚æœç”¨æˆ·å·²æˆæƒï¼Œåˆ™ç›´æ¥è¿”å›
             var loginModel = await _oAuthLoginService.QueryAsync<SiteOAuthLogins>(x => x.Provider == QQConfig.Provider && x.OpenId == openDto.OpenId);
             if (loginModel != null)
             {
                 return loginModel.UserId;
             }
-            //µÚÈı²½£º»ñÈ¡ÓÃ»§ĞÅÏ¢
+            //ç¬¬ä¸‰æ­¥ï¼šè·å–ç”¨æˆ·ä¿¡æ¯
             var userUrl = $"{QQConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&oauth_consumer_key={model.ClientId}&openid={openDto.OpenId}";
             var userResult = await RequestHelper.GetAsync(userUrl);
             var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResult);
             if (userDto?.Ret != "0")
             {
-                throw new ResponseException($"»ñÈ¡ÓÃ»§ĞÅÏ¢Ê§°Ü£¬´íÎóÂë£º{userDto?.Ret}£¬´íÎóÏûÏ¢£º{userDto?.Msg}£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException($"è·å–ç”¨æˆ·ä¿¡æ¯å¤±è´¥ï¼Œé”™è¯¯ç ï¼š{userDto?.Ret}ï¼Œé”™è¯¯æ¶ˆæ¯ï¼š{userDto?.Msg}ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //µÚËÄ²½£ºĞÂÔö»áÔ±
+            //ç¬¬å››æ­¥ï¼šæ–°å¢ä¼šå‘˜
             var memberModel = await _menberService.AddAsync(new MembersEditDto
             {
                 SiteId = siteId,
@@ -84,8 +84,8 @@ namespace Services
                 Password = openDto.OpenId.ToLower(),
                 RealName = userDto.NickName,
                 Avatar = userDto.FigureUrl2
-            }) ?? throw new ResponseException("¿ªÍ¨ÕË»§Ê§°Ü£¬ÇëÁªÏµ¿Í·ş");
-            //µÚÎå²½£º¹ØÁªÓÃ»§ÊÚÈ¨
+            }) ?? throw new ResponseException("å¼€é€šè´¦æˆ·å¤±è´¥ï¼Œè¯·è”ç³»å®¢æœ");
+            //ç¬¬äº”æ­¥ï¼šå…³è”ç”¨æˆ·æˆæƒ
             await _oAuthLoginService.AddAsync<SiteOAuthLogins>(new SiteOAuthLogins
             {
                 OAuthId = model.Id,

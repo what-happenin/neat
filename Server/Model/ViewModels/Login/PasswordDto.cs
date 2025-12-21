@@ -3,80 +3,80 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ĞŞ¸ÄÃÜÂë
+    /// ä¿®æ”¹å¯†ç 
     /// </summary>
     public class PasswordDto
     {
         /// <summary>
-        /// ¾ÉÃÜÂë
+        /// æ—§å¯†ç 
         /// </summary>
-        [Display(Name = "¾ÉÃÜÂë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
-        [MinLength(6, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}ÖÁÉÙ6Î»ÇÒÊÇ×ÖÄ¸ºÍÊı×Ö×éºÏ")]
+        [Display(Name = "æ—§å¯†ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
+        [MinLength(6, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}è‡³å°‘6ä½ä¸”æ˜¯å­—æ¯å’Œæ•°å­—ç»„åˆ")]
         public string? Password { get; set; }
 
         /// <summary>
-        /// ĞÂÃÜÂë
+        /// æ–°å¯†ç 
         /// </summary>
-        [Display(Name = "ĞÂÃÜÂë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
-        [MinLength(6, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}ÖÁÉÙ6Î»ÇÒÊÇ×ÖÄ¸ºÍÊı×Ö×éºÏ")]
+        [Display(Name = "æ–°å¯†ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
+        [MinLength(6, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}è‡³å°‘6ä½ä¸”æ˜¯å­—æ¯å’Œæ•°å­—ç»„åˆ")]
         public string? NewPassword { get; set; }
 
         /// <summary>
-        /// È·ÈÏÃÜÂë
+        /// ç¡®è®¤å¯†ç 
         /// </summary>
-        [Display(Name = "È·ÈÏÃÜÂë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
-        [Compare(nameof(NewPassword), ErrorMessage = "ÃÜÂëÊäÈë²»Ò»ÖÂ")]
+        [Display(Name = "ç¡®è®¤å¯†ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
+        [Compare(nameof(NewPassword), ErrorMessage = "å¯†ç è¾“å…¥ä¸ä¸€è‡´")]
         public string? ConfirmPassword { get; set; }
     }
 
     /// <summary>
-    /// ÖØÉèÃÜÂë
+    /// é‡è®¾å¯†ç 
     /// </summary>
     public class PasswordResetDto : VerifyCode
     {
         /// <summary>
-        /// È¡»Ø·½Ê½
-        /// 1ÊÖ»úÑéÖ¤Âë
-        /// 2ÓÊÏäÑéÖ¤Âë
+        /// å–å›æ–¹å¼
+        /// 1æ‰‹æœºéªŒè¯ç 
+        /// 2é‚®ç®±éªŒè¯ç 
         /// </summary>
-        [Display(Name = "È¡»Ø·½Ê½")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å–å›æ–¹å¼")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public byte Method { get; set; } = 1;
 
         /// <summary>
-        /// ÊÖ»úºÅÂë
+        /// æ‰‹æœºå·ç 
         /// </summary>
-        [Display(Name = "ÊÖ»úºÅÂë")]
+        [Display(Name = "æ‰‹æœºå·ç ")]
         [RegularExpression(@"^(13|14|15|16|18|19|17)\d{9}$")]
         public string? Phone { get; set; }
 
         /// <summary>
-        /// ÓÊÏäµØÖ·
+        /// é‚®ç®±åœ°å€
         /// </summary>
-        [Display(Name = "ÓÊÏäµØÖ·")]
+        [Display(Name = "é‚®ç®±åœ°å€")]
         [EmailAddress]
         public string? Email { get; set; }
 
         /// <summary>
-        /// ĞÂÃÜÂë
+        /// æ–°å¯†ç 
         /// </summary>
-        [Display(Name = "ĞÂÃÜÂë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
-        [MinLength(6, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}ÖÁÉÙ6Î»ÇÒÊÇ×ÖÄ¸ºÍÊı×Ö×éºÏ")]
+        [Display(Name = "æ–°å¯†ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
+        [MinLength(6, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}è‡³å°‘6ä½ä¸”æ˜¯å­—æ¯å’Œæ•°å­—ç»„åˆ")]
         public string? NewPassword { get; set; }
 
         /// <summary>
-        /// È·ÈÏÃÜÂë
+        /// ç¡®è®¤å¯†ç 
         /// </summary>
-        [Display(Name = "È·ÈÏÃÜÂë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
-        [Compare(nameof(NewPassword), ErrorMessage = "ÃÜÂëÊäÈë²»Ò»ÖÂ")]
+        [Display(Name = "ç¡®è®¤å¯†ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
+        [Compare(nameof(NewPassword), ErrorMessage = "å¯†ç è¾“å…¥ä¸ä¸€è‡´")]
         public string? ConfirmPassword { get; set; }
     }
 

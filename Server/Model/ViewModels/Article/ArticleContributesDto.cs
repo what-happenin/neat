@@ -3,240 +3,240 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å(¹«¹²)
+    /// æ–‡ç« æŠ•ç¨¿(å…¬å…±)
     /// </summary>
     public class ArticleContributesBaseDto
     {
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂ±êÌâ
+        /// æ–‡ç« æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// À´Ô´
+        /// æ¥æº
         /// </summary>
-        [Display(Name = "À´Ô´")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æ¥æº")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Source { get; set; }
 
         /// <summary>
-        /// ×÷Õß
+        /// ä½œè€…
         /// </summary>
-        [Display(Name = "×÷Õß")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ä½œè€…")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Author { get; set; }
 
         /// <summary>
-        /// Í¼Æ¬µØÖ·
+        /// å›¾ç‰‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼Æ¬µØÖ·")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å›¾ç‰‡åœ°å€")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// À©Õ¹×Ö¶Î¼¯ºÏ
+        /// æ‰©å±•å­—æ®µé›†åˆ
         /// </summary>
-        [Display(Name = "À©Õ¹×Ö¶Î¼¯ºÏ")]
+        [Display(Name = "æ‰©å±•å­—æ®µé›†åˆ")]
         public string? FieldMeta { get; set; }
 
         /// <summary>
-        /// Ïà²áÀ©Õ¹×Ö¶ÎÖµ
+        /// ç›¸å†Œæ‰©å±•å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "Ïà²áÀ©Õ¹×Ö¶ÎÖµ")]
+        [Display(Name = "ç›¸å†Œæ‰©å±•å­—æ®µå€¼")]
         public string? AlbumMeta { get; set; }
 
         /// <summary>
-        /// ¸½¼şÀ©Õ¹×Ö¶ÎÖµ
+        /// é™„ä»¶æ‰©å±•å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "¸½¼şÀ©Õ¹×Ö¶ÎÖµ")]
+        [Display(Name = "é™„ä»¶æ‰©å±•å­—æ®µå€¼")]
         public string? AttachMeta { get; set; }
 
         /// <summary>
-        /// ÄÚÈİÕªÒª
+        /// å†…å®¹æ‘˜è¦
         /// </summary>
-        [Display(Name = "ÄÚÈİÕªÒª")]
+        [Display(Name = "å†…å®¹æ‘˜è¦")]
         public string? Zhaiyao { get; set; }
 
         /// <summary>
-        /// ÄÚÈİ
+        /// å†…å®¹
         /// </summary>
-        [Display(Name = "ÄÚÈİ")]
+        [Display(Name = "å†…å®¹")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// Í¶¸åÓÃ»§
+        /// æŠ•ç¨¿ç”¨æˆ·
         /// </summary>
-        [Display(Name = "Í¶¸åÓÃ»§")]
+        [Display(Name = "æŠ•ç¨¿ç”¨æˆ·")]
         public int UserId { get; set; } = 0;
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ×´Ì¬(0´ıÉó1Í¨¹ı2·µ»Ø)
+        /// çŠ¶æ€(0å¾…å®¡1é€šè¿‡2è¿”å›)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
     }
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å(ÏÔÊ¾)
+    /// æ–‡ç« æŠ•ç¨¿(æ˜¾ç¤º)
     /// </summary>
     public class ArticleContributesDto: ArticleContributesBaseDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ¸üĞÂÈË
+        /// æ›´æ–°äºº
         /// </summary>
-        [Display(Name = "¸üĞÂÈË")]
+        [Display(Name = "æ›´æ–°äºº")]
         public string? UpdateBy { get; set; }
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
     }
 
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å(Ìí¼Ó)
+    /// æ–‡ç« æŠ•ç¨¿(æ·»åŠ )
     /// </summary>
     public class ArticleContributesAddDto : ArticleContributesBaseDto
     {
         /// <summary>
-        /// À©Õ¹×Ö¶ÎÖµ
+        /// æ‰©å±•å­—æ®µå€¼
         /// </summary>
         public List<ArticleContributeFieldsDto>? Fields { get; set; }
 
         /// <summary>
-        /// Ïà²á
+        /// ç›¸å†Œ
         /// </summary>
         public List<ArticleAlbumsDto>? Albums { get; set; }
 
         /// <summary>
-        /// ¸½¼ş
+        /// é™„ä»¶
         /// </summary>
         public List<ArticleAttachsDto>? Attachs { get; set; }
     }
 
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å(±à¼­)
+    /// æ–‡ç« æŠ•ç¨¿(ç¼–è¾‘)
     /// </summary>
     public class ArticleContributesEditDto : ArticleContributesBaseDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ¸üĞÂÈË
+        /// æ›´æ–°äºº
         /// </summary>
-        [Display(Name = "¸üĞÂÈË")]
+        [Display(Name = "æ›´æ–°äºº")]
         public string? UpdateBy { get; set; }
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
 
         /// <summary>
-        /// À©Õ¹×Ö¶ÎÖµ
+        /// æ‰©å±•å­—æ®µå€¼
         /// </summary>
         public List<ArticleContributeFieldsDto>? Fields { get; set; }
         /// <summary>
-        /// Ïà²á
+        /// ç›¸å†Œ
         /// </summary>
         public List<ArticleAlbumsDto>? Albums { get; set; }
         /// <summary>
-        /// ¸½¼ş
+        /// é™„ä»¶
         /// </summary>
         public List<ArticleAttachsDto>? Attachs { get; set; }
 
         /// <summary>
-        /// ËùÊô·ÖÀà
+        /// æ‰€å±åˆ†ç±»
         /// </summary>
         public string[]? Categorys { get; set; }
     }
 
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å±à¼­Õ¹Ê¾(²é¿´)
+    /// æ–‡ç« æŠ•ç¨¿ç¼–è¾‘å±•ç¤º(æŸ¥çœ‹)
     /// </summary>
     public class ArticleContributesViewDto : ArticleContributesBaseDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ¸üĞÂÈË
+        /// æ›´æ–°äºº
         /// </summary>
-        [Display(Name = "¸üĞÂÈË")]
+        [Display(Name = "æ›´æ–°äºº")]
         public string? UpdateBy { get; set; }
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
 
         /// <summary>
-        /// À©Õ¹×Ö¶Î
+        /// æ‰©å±•å­—æ®µ
         /// </summary>
         public List<ArticleContributeFieldsDto>? Fields { get; set; }
 
         /// <summary>
-        /// Ïà²á
+        /// ç›¸å†Œ
         /// </summary>
         public List<ArticleAlbumsDto>? Albums { get; set; }
 
         /// <summary>
-        /// ¸½¼ş
+        /// é™„ä»¶
         /// </summary>
         public List<ArticleAttachsDto>? Attachs { get; set; }
     }

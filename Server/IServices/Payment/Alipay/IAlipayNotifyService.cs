@@ -6,7 +6,7 @@ namespace IServices.Alipay
     public interface IAlipayNotifyService
     {
         /// <summary>
-        /// 电脑支付回调通知
+        /// 鐢佃剳鏀粯鍥炶皟閫氱煡
         /// </summary>
         Task<AlipayPageNotifyDto> PagePay(HttpRequest request);
     }

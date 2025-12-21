@@ -4,53 +4,53 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂ±êÇ©
+    /// æ–‡ç« æ ‡ç­¾
     /// </summary>
     public class ArticleLabels
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ±êÇ©±êÌâ
+        /// æ ‡ç­¾æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÇ©±êÌâ")]
+        [Display(Name = "æ ‡ç­¾æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬(0Õı³£1½ûÓÃ)
+        /// çŠ¶æ€(0æ­£å¸¸1ç¦ç”¨)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         [Range(0, 9)]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ±êÇ©¹ØÁªÁĞ±í
+        /// æ ‡ç­¾å…³è”åˆ—è¡¨
         /// </summary>
         public ICollection<ArticleLabelRelations>? LabelRelations { get; set; }
     }

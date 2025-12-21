@@ -3,97 +3,97 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¹ã¸æÄÚÈİ(ÏÔÊ¾)
+    /// å¹¿å‘Šå†…å®¹(æ˜¾ç¤º)
     /// </summary>
     public class AdvertBannersDto: AdvertBannersEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ¹ã¸æÎ»Ãû³Æ
+        /// å¹¿å‘Šä½åç§°
         /// </summary>
         public string? AdvertTitle { get; set; }
     }
 
     /// <summary>
-    /// ¹ã¸æÄÚÈİ(±à¼­)
+    /// å¹¿å‘Šå†…å®¹(ç¼–è¾‘)
     /// </summary>
     public class AdvertBannersEditDto
     {
         /// <summary>
-        /// ËùÊô¹ã¸æÎ»
+        /// æ‰€å±å¹¿å‘Šä½
         /// </summary>
-        [Display(Name = "ËùÊô¹ã¸æÎ»")]
+        [Display(Name = "æ‰€å±å¹¿å‘Šä½")]
         public int AdvertId { get; set; }
 
         /// <summary>
-        /// ¹ã¸æÃû³Æ
+        /// å¹¿å‘Šåç§°
         /// </summary>
-        [Display(Name = "¹ã¸æÃû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}×î¶à{1}Î»×Ö·û")]
+        [Display(Name = "å¹¿å‘Šåç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}æœ€å¤š{1}ä½å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ¹ã¸æÄÚÈİ
+        /// å¹¿å‘Šå†…å®¹
         /// </summary>
-        [Display(Name = "¹ã¸æÄÚÈİ")]
+        [Display(Name = "å¹¿å‘Šå†…å®¹")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ÉÏ´«ÎÄ¼ş
+        /// ä¸Šä¼ æ–‡ä»¶
         /// </summary>
-        [Display(Name = "ÉÏ´«ÎÄ¼ş")]
+        [Display(Name = "ä¸Šä¼ æ–‡ä»¶")]
         [StringLength(512)]
         public string? FilePath { get; set; }
 
         /// <summary>
-        /// Á´½ÓµØÖ·
+        /// é“¾æ¥åœ°å€
         /// </summary>
-        [Display(Name = "Á´½ÓµØÖ·")]
+        [Display(Name = "é“¾æ¥åœ°å€")]
         [StringLength(512)]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// ¿ªÊ¼Ê±¼ä
+        /// å¼€å§‹æ—¶é—´
         /// </summary>
-        [Display(Name = "¿ªÊ¼Ê±¼ä")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å¼€å§‹æ—¶é—´")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public DateTime StartTime { get; set; }
 
         /// <summary>
-        /// ½áÊøÊ±¼ä
+        /// ç»“æŸæ—¶é—´
         /// </summary>
-        [Display(Name = "½áÊøÊ±¼ä")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç»“æŸæ—¶é—´")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public DateTime EndTime { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬(0¹Ø±Õ1¿ªÆô)
+        /// çŠ¶æ€(0å…³é—­1å¼€å¯)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 }

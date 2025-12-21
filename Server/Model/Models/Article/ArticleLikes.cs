@@ -4,44 +4,44 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂµãÔŞ
+    /// æ–‡ç« ç‚¹èµ
     /// </summary>
     public class ArticleLikes
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// µãÔŞÊ±¼ä
+        /// ç‚¹èµæ—¶é—´
         /// </summary>
-        [Display(Name = "µãÔŞÊ±¼ä")]
+        [Display(Name = "ç‚¹èµæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         [ForeignKey("ArticleId")]
         public Articles? Article { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

@@ -4,73 +4,73 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÓÑÇéÁ´½Ó
+    /// å‹æƒ…é“¾æ¥
     /// </summary>
     public class Links
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "Õ¾µãID")]
+        [Display(Name = "ç«™ç‚¹ID")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÍøÕ¾±êÌâ
+        /// ç½‘ç«™æ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÍøÕ¾±êÌâ")]
+        [Display(Name = "ç½‘ç«™æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÁªÏµµç»°
+        /// è”ç³»ç”µè¯
         /// </summary>
-        [Display(Name = "ÁªÏµµç»°")]
+        [Display(Name = "è”ç³»ç”µè¯")]
         [StringLength(30)]
         public string? TelPhone { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÍøÖ·
+        /// ç½‘å€
         /// </summary>
-        [Display(Name = "ÍøÖ·")]
+        [Display(Name = "ç½‘å€")]
         [StringLength(512)]
         public string? SiteUrl { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÍøÕ¾LOGO
+        /// ç½‘ç«™LOGO
         /// </summary>
-        [Display(Name = "ÍøÕ¾LOGO")]
+        [Display(Name = "ç½‘ç«™LOGO")]
         [StringLength(512)]
         public string? LogoUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ÊÇ·ñÍÆ¼ö(0²»ÍÆ¼ö1ÍÆ¼ö)
+        /// æ˜¯å¦æ¨è(0ä¸æ¨è1æ¨è)
         /// </summary>
-        [Display(Name = "ÊÇ·ñÍÆ¼ö")]
+        [Display(Name = "æ˜¯å¦æ¨è")]
         public byte IsRecom { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬(0Î´ÉóºË1Õı³£)
+        /// çŠ¶æ€(0æœªå®¡æ ¸1æ­£å¸¸)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 }

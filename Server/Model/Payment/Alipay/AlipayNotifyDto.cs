@@ -3,574 +3,574 @@ using Newtonsoft.Json;
 namespace Model.Alipay
 {
     /// <summary>
-    /// AppÖ§¸¶Òì²½Í¨Öª
+    /// Appæ”¯ä»˜å¼‚æ­¥é€šçŸ¥
     /// </summary>
     public class AlipayAppNotifyDto
     {
         /// <summary>
-        /// Í¨ÖªÊ±¼ä
+        /// é€šçŸ¥æ—¶é—´
         /// </summary>
         [JsonProperty("notify_time")]
         public string? NotifyTime { get; set; }
 
         /// <summary>
-        /// Í¨ÖªÀàĞÍ
+        /// é€šçŸ¥ç±»å‹
         /// </summary>
         [JsonProperty("notify_type")]
         public string? NotifyType { get; set; }
 
         /// <summary>
-        /// Í¨ÖªĞ£ÑéID
+        /// é€šçŸ¥æ ¡éªŒID
         /// </summary>
         [JsonProperty("notify_id")]
         public string? NotifyId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶±¦·ÖÅä¸ø¿ª·¢ÕßµÄÓ¦ÓÃId
+        /// æ”¯ä»˜å®åˆ†é…ç»™å¼€å‘è€…çš„åº”ç”¨Id
         /// </summary>
         [JsonProperty("app_id")]
         public string? AppId { get; set; }
 
         /// <summary>
-        /// ±àÂë¸ñÊ½
+        /// ç¼–ç æ ¼å¼
         /// </summary>
         [JsonProperty("charset")]
         public string? Charset { get; set; }
 
         /// <summary>
-        /// ½Ó¿Ú°æ±¾
+        /// æ¥å£ç‰ˆæœ¬
         /// </summary>
         [JsonProperty("version")]
         public string? Version { get; set; }
 
         /// <summary>
-        /// Ç©ÃûÀàĞÍ
+        /// ç­¾åç±»å‹
         /// </summary>
         [JsonProperty("sign_type")]
         public string? SignType { get; set; }
 
         /// <summary>
-        /// Ç©Ãû
+        /// ç­¾å
         /// </summary>
         [JsonProperty("sign")]
         public string? Sign { get; set; }
 
         /// <summary>
-        /// Ö§¸¶±¦½»Ò×ºÅ
+        /// æ”¯ä»˜å®äº¤æ˜“å·
         /// </summary>
         [JsonProperty("trade_no")]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         [JsonProperty("out_trade_no")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ÒµÎñºÅ
+        /// å•†æˆ·ä¸šåŠ¡å·
         /// </summary>
         [JsonProperty("out_biz_no")]
         public string? OutBizNo { get; set; }
 
         /// <summary>
-        /// Âò¼ÒÖ§¸¶±¦ÓÃ»§ºÅ
+        /// ä¹°å®¶æ”¯ä»˜å®ç”¨æˆ·å·
         /// </summary>
         [JsonProperty("buyer_id")]
         public string? BuyerId { get; set; }
 
         /// <summary>
-        /// Âò¼ÒÖ§¸¶±¦ÕËºÅ
+        /// ä¹°å®¶æ”¯ä»˜å®è´¦å·
         /// </summary>
         [JsonProperty("buyer_logon_id")]
         public string? BuyerLogonId { get; set; }
 
         /// <summary>
-        /// Âô¼ÒÖ§¸¶±¦ÓÃ»§ºÅ
+        /// å–å®¶æ”¯ä»˜å®ç”¨æˆ·å·
         /// </summary>
         [JsonProperty("seller_id")]
         public string? SellerId { get; set; }
 
         /// <summary>
-        /// Âô¼ÒÖ§¸¶±¦ÕËºÅ
+        /// å–å®¶æ”¯ä»˜å®è´¦å·
         /// </summary>
         [JsonProperty("seller_email")]
         public string? SellerEmail { get; set; }
 
         /// <summary>
-        /// ½»Ò××´Ì¬
+        /// äº¤æ˜“çŠ¶æ€
         /// </summary>
         [JsonProperty("trade_status")]
         public string? TradeStatus { get; set; }
 
         /// <summary>
-        /// ¶©µ¥½ğ¶î
+        /// è®¢å•é‡‘é¢
         /// </summary>
         [JsonProperty("total_amount")]
         public string? TotalAmount { get; set; }
 
         /// <summary>
-        /// ÊµÊÕ½ğ¶î
+        /// å®æ”¶é‡‘é¢
         /// </summary>
         [JsonProperty("receipt_amount")]
         public string? ReceiptAmount { get; set; }
 
         /// <summary>
-        /// ¿ªÆ±½ğ¶î
+        /// å¼€ç¥¨é‡‘é¢
         /// </summary>
         [JsonProperty("invoice_amount")]
         public string? InvoiceAmount { get; set; }
 
         /// <summary>
-        /// ¸¶¿î½ğ¶î
+        /// ä»˜æ¬¾é‡‘é¢
         /// </summary>
         [JsonProperty("buyer_pay_amount")]
         public string? BuyerPayAmount { get; set; }
 
         /// <summary>
-        /// ¼¯·Ö±¦½ğ¶î
+        /// é›†åˆ†å®é‡‘é¢
         /// </summary>
         [JsonProperty("point_amount")]
         public string? PointAmount { get; set; }
 
         /// <summary>
-        /// ×ÜÍË¿î½ğ¶î
+        /// æ€»é€€æ¬¾é‡‘é¢
         /// </summary>
         [JsonProperty("refund_fee")]
         public string? RefundFee { get; set; }
 
         /// <summary>
-        /// ¶©µ¥±êÌâ
+        /// è®¢å•æ ‡é¢˜
         /// </summary>
         [JsonProperty("subject")]
         public string? Subject { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÃèÊö
+        /// å•†å“æè¿°
         /// </summary>
         [JsonProperty("body")]
         public string? Body { get; set; }
 
         /// <summary>
-        /// ½»Ò×´´½¨Ê±¼ä
+        /// äº¤æ˜“åˆ›å»ºæ—¶é—´
         /// </summary>
         [JsonProperty("gmt_create")]
         public string? GmtCreate { get; set; }
 
         /// <summary>
-        /// ½»Ò×¸¶¿îÊ±¼ä
+        /// äº¤æ˜“ä»˜æ¬¾æ—¶é—´
         /// </summary>
         [JsonProperty("gmt_payment")]
         public string? GmtPayment { get; set; }
 
         /// <summary>
-        /// ½»Ò×ÍË¿îÊ±¼ä
+        /// äº¤æ˜“é€€æ¬¾æ—¶é—´
         /// </summary>
         [JsonProperty("gmt_refund")]
         public string? GmtRefund { get; set; }
 
         /// <summary>
-        /// ½»Ò×½áÊøÊ±¼ä
+        /// äº¤æ˜“ç»“æŸæ—¶é—´
         /// </summary>
         [JsonProperty("gmt_close")]
         public string? GmtClose { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½ğ¶îĞÅÏ¢
+        /// æ”¯ä»˜é‡‘é¢ä¿¡æ¯
         /// </summary>
         [JsonProperty("fund_bill_list")]
         public string? FundBillList { get; set; }
 
         /// <summary>
-        /// »Ø´«²ÎÊı
+        /// å›ä¼ å‚æ•°
         /// </summary>
         [JsonProperty("passback_params")]
         public string? PassbackParams { get; set; }
 
         /// <summary>
-        /// ÓÅ»İÈ¯ĞÅÏ¢
+        /// ä¼˜æƒ åˆ¸ä¿¡æ¯
         /// </summary>
         [JsonProperty("voucher_detail_list")]
         public string? VoucherDetailList { get; set; }
     }
 
     /// <summary>
-    /// µçÄÔÍøÕ¾Ö§¸¶½á¹ûÒì²½Í¨Öª
+    /// ç”µè„‘ç½‘ç«™æ”¯ä»˜ç»“æœå¼‚æ­¥é€šçŸ¥
     /// </summary>
     public class AlipayPageNotifyDto
     {
-        // ¹«¹²²ÎÊı
+        // å…¬å…±å‚æ•°
 
         /// <summary>
-        /// Í¨ÖªÊ±¼ä
+        /// é€šçŸ¥æ—¶é—´
         /// </summary>
         [JsonProperty("notify_time")]
         public string? NotifyTime { get; set; }
 
         /// <summary>
-        /// Í¨ÖªÀàĞÍ
+        /// é€šçŸ¥ç±»å‹
         /// </summary>
         [JsonProperty("notify_type")]
         public string? NotifyType { get; set; }
 
         /// <summary>
-        /// Í¨ÖªĞ£ÑéID
+        /// é€šçŸ¥æ ¡éªŒID
         /// </summary>
         [JsonProperty("notify_id")]
         public string? NotifyId { get; set; }
 
         /// <summary>
-        /// ±àÂë¸ñÊ½
+        /// ç¼–ç æ ¼å¼
         /// </summary>
         [JsonProperty("charset")]
         public string? Charset { get; set; }
 
         /// <summary>
-        /// ½Ó¿Ú°æ±¾
+        /// æ¥å£ç‰ˆæœ¬
         /// </summary>
         [JsonProperty("version")]
         public string? Version { get; set; }
 
         /// <summary>
-        /// Ç©ÃûÀàĞÍ
+        /// ç­¾åç±»å‹
         /// </summary>
         [JsonProperty("sign_type")]
         public string? SignType { get; set; }
 
         /// <summary>
-        /// Ç©Ãû
+        /// ç­¾å
         /// </summary>
         [JsonProperty("sign")]
         public string? Sign { get; set; }
 
         /// <summary>
-        /// ÊÚÈ¨·½µÄapp_id
+        /// æˆæƒæ–¹çš„app_id
         /// </summary>
         [JsonProperty("auth_app_id")]
         public string? AuthAppId { get; set; }
 
-        // ÒµÎñ²ÎÊı
+        // ä¸šåŠ¡å‚æ•°
 
         /// <summary>
-        /// Ö§¸¶±¦½»Ò×ºÅ
+        /// æ”¯ä»˜å®äº¤æ˜“å·
         /// </summary>
         [JsonProperty("trade_no")]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ¿ª·¢ÕßµÄapp_id
+        /// å¼€å‘è€…çš„app_id
         /// </summary>
         [JsonProperty("app_id")]
         public string? AppId { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         [JsonProperty("out_trade_no")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ÒµÎñºÅ
+        /// å•†æˆ·ä¸šåŠ¡å·
         /// </summary>
         [JsonProperty("out_biz_no")]
         public string? OutBizNo { get; set; }
 
         /// <summary>
-        /// Âò¼ÒÖ§¸¶±¦ÓÃ»§ºÅ
+        /// ä¹°å®¶æ”¯ä»˜å®ç”¨æˆ·å·
         /// </summary>
         [JsonProperty("buyer_id")]
         public string? BuyerId { get; set; }
 
         /// <summary>
-        /// Âô¼ÒÖ§¸¶±¦ÓÃ»§ºÅ
+        /// å–å®¶æ”¯ä»˜å®ç”¨æˆ·å·
         /// </summary>
         [JsonProperty("seller_id")]
         public string? SellerId { get; set; }
 
         /// <summary>
-        /// ½»Ò××´Ì¬
+        /// äº¤æ˜“çŠ¶æ€
         /// </summary>
         [JsonProperty("trade_status")]
         public string? TradeStatus { get; set; }
 
         /// <summary>
-        /// ¶©µ¥½ğ¶î
+        /// è®¢å•é‡‘é¢
         /// </summary>
         [JsonProperty("total_amount")]
         public string? TotalAmount { get; set; }
 
         /// <summary>
-        /// ÊµÊÕ½ğ¶î
+        /// å®æ”¶é‡‘é¢
         /// </summary>
         [JsonProperty("receipt_amount")]
         public string? ReceiptAmount { get; set; }
 
         /// <summary>
-        /// ¿ªÆ±½ğ¶î
+        /// å¼€ç¥¨é‡‘é¢
         /// </summary>
         [JsonProperty("invoice_amount")]
         public string? InvoiceAmount { get; set; }
 
         /// <summary>
-        /// ¸¶¿î½ğ¶î
+        /// ä»˜æ¬¾é‡‘é¢
         /// </summary>
         [JsonProperty("buyer_pay_amount")]
         public string? BuyerPayAmount { get; set; }
 
         /// <summary>
-        /// ¼¯·Ö±¦½ğ¶î
+        /// é›†åˆ†å®é‡‘é¢
         /// </summary>
         [JsonProperty("point_amount")]
         public string? PointAmount { get; set; }
 
         /// <summary>
-        /// ×ÜÍË¿î½ğ¶î
+        /// æ€»é€€æ¬¾é‡‘é¢
         /// </summary>
         [JsonProperty("refund_fee")]
         public string? RefundFee { get; set; }
 
         /// <summary>
-        /// ¶©µ¥±êÌâ
+        /// è®¢å•æ ‡é¢˜
         /// </summary>
         [JsonProperty("subject")]
         public string? Subject { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÃèÊö
+        /// å•†å“æè¿°
         /// </summary>
         [JsonProperty("body")]
         public string? Body { get; set; }
 
         /// <summary>
-        /// ½»Ò×´´½¨Ê±¼ä
+        /// äº¤æ˜“åˆ›å»ºæ—¶é—´
         /// </summary>
         [JsonProperty("gmt_create")]
         public string? GmtCreate { get; set; }
 
         /// <summary>
-        /// ½»Ò×¸¶¿îÊ±¼ä
+        /// äº¤æ˜“ä»˜æ¬¾æ—¶é—´
         /// </summary>
         [JsonProperty("gmt_payment")]
         public string? GmtPayment { get; set; }
 
         /// <summary>
-        /// ½»Ò×ÍË¿îÊ±¼ä
+        /// äº¤æ˜“é€€æ¬¾æ—¶é—´
         /// </summary>
         [JsonProperty("gmt_refund")]
         public string? GmtRefund { get; set; }
 
         /// <summary>
-        /// ½»Ò×½áÊøÊ±¼ä
+        /// äº¤æ˜“ç»“æŸæ—¶é—´
         /// </summary>
         [JsonProperty("gmt_close")]
         public string? GmtClose { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½ğ¶îĞÅÏ¢
+        /// æ”¯ä»˜é‡‘é¢ä¿¡æ¯
         /// </summary>
         [JsonProperty("fund_bill_list")]
         public string? FundBillList { get; set; }
 
         /// <summary>
-        /// ÓÅ»İÈ¯ĞÅÏ¢
+        /// ä¼˜æƒ åˆ¸ä¿¡æ¯
         /// </summary>
         [JsonProperty("voucher_detail_list")]
         public string? VoucherDetailList { get; set; }
 
         /// <summary>
-        /// »Ø´«²ÎÊı
+        /// å›ä¼ å‚æ•°
         /// </summary>
         [JsonProperty("passback_params")]
         public string? PassbackParams { get; set; }
     }
 
     /// <summary>
-    /// ÊÖ»úÍøÕ¾Ö§¸¶½á¹ûÒì²½Í¨Öª
+    /// æ‰‹æœºç½‘ç«™æ”¯ä»˜ç»“æœå¼‚æ­¥é€šçŸ¥
     /// </summary>
     public class AlipayWapNotifyDto
     {
         /// <summary>
-        /// Í¨ÖªÊ±¼ä
+        /// é€šçŸ¥æ—¶é—´
         /// </summary>
         [JsonProperty("notify_time")]
         public string? NotifyTime { get; set; }
 
         /// <summary>
-        /// Í¨ÖªÀàĞÍ
+        /// é€šçŸ¥ç±»å‹
         /// </summary>
         [JsonProperty("notify_type")]
         public string? NotifyType { get; set; }
 
         /// <summary>
-        /// Í¨ÖªĞ£ÑéID
+        /// é€šçŸ¥æ ¡éªŒID
         /// </summary>
         [JsonProperty("notify_id")]
         public string? NotifyId { get; set; }
 
         /// <summary>
-        /// ¿ª·¢ÕßµÄapp_id
+        /// å¼€å‘è€…çš„app_id
         /// </summary>
         [JsonProperty("app_id")]
         public string? AppId { get; set; }
 
         /// <summary>
-        /// ±àÂë¸ñÊ½
+        /// ç¼–ç æ ¼å¼
         /// </summary>
         [JsonProperty("charset")]
         public string? Charset { get; set; }
 
         /// <summary>
-        /// ½Ó¿Ú°æ±¾
+        /// æ¥å£ç‰ˆæœ¬
         /// </summary>
         [JsonProperty("version")]
         public string? Version { get; set; }
 
         /// <summary>
-        /// Ç©ÃûÀàĞÍ
+        /// ç­¾åç±»å‹
         /// </summary>
         [JsonProperty("sign_type")]
         public string? SignType { get; set; }
 
         /// <summary>
-        /// Ç©Ãû
+        /// ç­¾å
         /// </summary>
         [JsonProperty("sign")]
         public string? Sign { get; set; }
 
         /// <summary>
-        /// Ö§¸¶±¦½»Ò×ºÅ
+        /// æ”¯ä»˜å®äº¤æ˜“å·
         /// </summary>
         [JsonProperty("trade_no")]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         [JsonProperty("out_trade_no")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ÒµÎñºÅ
+        /// å•†æˆ·ä¸šåŠ¡å·
         /// </summary>
         [JsonProperty("out_biz_no")]
         public string? OutBizNo { get; set; }
 
         /// <summary>
-        /// Âò¼ÒÖ§¸¶±¦ÓÃ»§ºÅ
+        /// ä¹°å®¶æ”¯ä»˜å®ç”¨æˆ·å·
         /// </summary>
         [JsonProperty("buyer_id")]
         public string? BuyerId { get; set; }
 
         /// <summary>
-        /// Âò¼ÒÖ§¸¶±¦ÕËºÅ
+        /// ä¹°å®¶æ”¯ä»˜å®è´¦å·
         /// </summary>
         [JsonProperty("buyer_logon_id")]
         public string? BuyerLogonId { get; set; }
 
         /// <summary>
-        /// Âô¼ÒÖ§¸¶±¦ÓÃ»§ºÅ
+        /// å–å®¶æ”¯ä»˜å®ç”¨æˆ·å·
         /// </summary>
         [JsonProperty("seller_id")]
         public string? SellerId { get; set; }
 
         /// <summary>
-        /// Âô¼ÒÖ§¸¶±¦ÕËºÅ
+        /// å–å®¶æ”¯ä»˜å®è´¦å·
         /// </summary>
         [JsonProperty("seller_email")]
         public string? SellerEmail { get; set; }
 
         /// <summary>
-        /// ½»Ò××´Ì¬
+        /// äº¤æ˜“çŠ¶æ€
         /// </summary>
         [JsonProperty("trade_status")]
         public string? TradeStatus { get; set; }
 
         /// <summary>
-        /// ¶©µ¥½ğ¶î
+        /// è®¢å•é‡‘é¢
         /// </summary>
         [JsonProperty("total_amount")]
         public string? TotalAmount { get; set; }
 
         /// <summary>
-        /// ÊµÊÕ½ğ¶î
+        /// å®æ”¶é‡‘é¢
         /// </summary>
         [JsonProperty("receipt_amount")]
         public string? ReceiptAmount { get; set; }
 
         /// <summary>
-        /// ¿ªÆ±½ğ¶î
+        /// å¼€ç¥¨é‡‘é¢
         /// </summary>
         [JsonProperty("invoice_amount")]
         public string? InvoiceAmount { get; set; }
 
         /// <summary>
-        /// ¸¶¿î½ğ¶î
+        /// ä»˜æ¬¾é‡‘é¢
         /// </summary>
         [JsonProperty("buyer_pay_amount")]
         public string? BuyerPayAmount { get; set; }
 
         /// <summary>
-        /// ¼¯·Ö±¦½ğ¶î
+        /// é›†åˆ†å®é‡‘é¢
         /// </summary>
         [JsonProperty("point_amount")]
         public string? PointAmount { get; set; }
 
         /// <summary>
-        /// ×ÜÍË¿î½ğ¶î
+        /// æ€»é€€æ¬¾é‡‘é¢
         /// </summary>
         [JsonProperty("refund_fee")]
         public string? RefundFee { get; set; }
 
         /// <summary>
-        /// ¶©µ¥±êÌâ
+        /// è®¢å•æ ‡é¢˜
         /// </summary>
         [JsonProperty("subject")]
         public string? Subject { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÃèÊö
+        /// å•†å“æè¿°
         /// </summary>
         [JsonProperty("body")]
         public string? Body { get; set; }
 
         /// <summary>
-        /// ½»Ò×´´½¨Ê±¼ä
+        /// äº¤æ˜“åˆ›å»ºæ—¶é—´
         /// </summary>
         [JsonProperty("gmt_create")]
         public string? GmtCreate { get; set; }
 
         /// <summary>
-        /// ½»Ò×¸¶¿îÊ±¼ä
+        /// äº¤æ˜“ä»˜æ¬¾æ—¶é—´
         /// </summary>
         [JsonProperty("gmt_payment")]
         public string? GmtPayment { get; set; }
 
         /// <summary>
-        /// ½»Ò×ÍË¿îÊ±¼ä
+        /// äº¤æ˜“é€€æ¬¾æ—¶é—´
         /// </summary>
         [JsonProperty("gmt_refund")]
         public string? GmtRefund { get; set; }
 
         /// <summary>
-        /// ½»Ò×½áÊøÊ±¼ä
+        /// äº¤æ˜“ç»“æŸæ—¶é—´
         /// </summary>
         [JsonProperty("gmt_close")]
         public string? GmtClose { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½ğ¶îĞÅÏ¢
+        /// æ”¯ä»˜é‡‘é¢ä¿¡æ¯
         /// </summary>
         [JsonProperty("fund_bill_list")]
         public string? FundBillList { get; set; }
 
         /// <summary>
-        /// »Ø´«²ÎÊı
+        /// å›ä¼ å‚æ•°
         /// </summary>
         [JsonProperty("passback_params")]
         public string? PassbackParams { get; set; }
 
         /// <summary>
-        /// ÓÅ»İÈ¯ĞÅÏ¢
+        /// ä¼˜æƒ åˆ¸ä¿¡æ¯
         /// </summary>
         [JsonProperty("voucher_detail_list")]
         public string? VoucherDetailList { get; set; }

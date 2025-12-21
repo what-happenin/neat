@@ -4,167 +4,167 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂÆÀÂÛ(ÏÔÊ¾)
+    /// æ–‡ç« è¯„è®º(æ˜¾ç¤º)
     /// </summary>
     public class ArticleCommentsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂ
+        /// æ‰€å±æ–‡ç« 
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// Ê×²ãÖ÷¼ü
+        /// é¦–å±‚ä¸»é”®
         /// </summary>
-        [Display(Name = "Ê×²ãÖ÷¼ü")]
+        [Display(Name = "é¦–å±‚ä¸»é”®")]
         public int RootId { get; set; }
 
         /// <summary>
-        /// ËùÊô¸¸Àà
+        /// æ‰€å±çˆ¶ç±»
         /// </summary>
-        [Display(Name = "ËùÊô¸¸Àà")]
+        [Display(Name = "æ‰€å±çˆ¶ç±»")]
         public int ParentId { get; set; }
 
         /// <summary>
-        /// ÆÀÂÛÓÃ»§
+        /// è¯„è®ºç”¨æˆ·
         /// </summary>
-        [Display(Name = "ÆÀÂÛÓÃ»§")]
+        [Display(Name = "è¯„è®ºç”¨æˆ·")]
         [ForeignKey("User")]
         public int UserId { get; set; } = 0;
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Í·Ïñ
+        /// ç”¨æˆ·å¤´åƒ
         /// </summary>
-        [Display(Name = "ÓÃ»§Í·Ïñ")]
+        [Display(Name = "ç”¨æˆ·å¤´åƒ")]
         public string? UserAvatar { get; set; }
 
         /// <summary>
-        /// ÓÃ»§IP
+        /// ç”¨æˆ·IP
         /// </summary>
-        [Display(Name = "ÓÃ»§IP")]
+        [Display(Name = "ç”¨æˆ·IP")]
         public string? UserIp { get; set; }
 
         /// <summary>
-        /// ±»ÆÀÂÛÈËID
+        /// è¢«è¯„è®ºäººID
         /// </summary>
-        [Display(Name = "±»ÆÀÂÛÈË")]
+        [Display(Name = "è¢«è¯„è®ºäºº")]
         public int AtUserId { get; set; } = 0;
 
         /// <summary>
-        /// ±»ÆÀÂÛÈËÓÃ»§Ãû
+        /// è¢«è¯„è®ºäººç”¨æˆ·å
         /// </summary>
-        [Display(Name = "±»ÆÀÂÛÈËÓÃ»§Ãû")]
+        [Display(Name = "è¢«è¯„è®ºäººç”¨æˆ·å")]
         public string? AtUserName { get; set; }
 
         /// <summary>
-        /// ÆÀÂÛÄÚÈİ
+        /// è¯„è®ºå†…å®¹
         /// </summary>
-        [Display(Name = "ÆÀÂÛÄÚÈİ")]
+        [Display(Name = "è¯„è®ºå†…å®¹")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// µãÔŞÊıÁ¿
+        /// ç‚¹èµæ•°é‡
         /// </summary>
-        [Display(Name = "µãÔŞÊıÁ¿")]
+        [Display(Name = "ç‚¹èµæ•°é‡")]
         public int LikeCount { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬0Õı³£1Òş²Ø
+        /// çŠ¶æ€0æ­£å¸¸1éšè—
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ÒÑÉ¾³ı0·ñ1ÊÇ
+        /// å·²åˆ é™¤0å¦1æ˜¯
         /// </summary>
-        [Display(Name = "ÒÑÉ¾³ı")]
+        [Display(Name = "å·²åˆ é™¤")]
         public byte IsDelete { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// Ê±¼äÃèÊö ¶àÉÙÌìÇ°
+        /// æ—¶é—´æè¿° å¤šå°‘å¤©å‰
         /// </summary>
-        [Display(Name = "Ê±¼äÃèÊö")]
+        [Display(Name = "æ—¶é—´æè¿°")]
         public string? DateDescription { get; set; }
 
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         public ArticlesDto? Article { get; set; }
 
         /// <summary>
-        /// ×ÓÀàÁĞ±í
+        /// å­ç±»åˆ—è¡¨
         /// </summary>
         public List<ArticleCommentsDto> Children { get; set; } = [];
     }
 
     /// <summary>
-    /// ÎÄÕÂÆÀÂÛ(±à¼­)
+    /// æ–‡ç« è¯„è®º(ç¼–è¾‘)
     /// </summary>
     public class ArticleCommentsEditDto
     {
         /// <summary>
-        /// ËùÊôÕ¾µã
+        /// æ‰€å±ç«™ç‚¹
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂ
+        /// æ‰€å±æ–‡ç« 
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô¸¸Àà
+        /// æ‰€å±çˆ¶ç±»
         /// </summary>
-        [Display(Name = "ËùÊô¸¸Àà")]
+        [Display(Name = "æ‰€å±çˆ¶ç±»")]
         public int ParentId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§IP
+        /// ç”¨æˆ·IP
         /// </summary>
-        [Display(Name = "ÓÃ»§IP")]
+        [Display(Name = "ç”¨æˆ·IP")]
         [StringLength(128)]
         public string? UserIp { get; set; }
 
         /// <summary>
-        /// ÆÀÂÛÄÚÈİ
+        /// è¯„è®ºå†…å®¹
         /// </summary>
-        [Display(Name = "ÆÀÂÛÄÚÈİ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(512, ErrorMessage = "{0}×î¶à{1}Î»×Ö·û")]
+        [Display(Name = "è¯„è®ºå†…å®¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(512, ErrorMessage = "{0}æœ€å¤š{1}ä½å­—ç¬¦")]
         public string? Content { get; set; }
 
     }

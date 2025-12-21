@@ -3,12 +3,12 @@ using Common.Emums;
 namespace IServices
 {
     /// <summary>
-    /// 文章附件
+    /// 鏂囩珷闄勪欢
     /// </summary>
     public interface IArticleAttachService : IBaseService
     {
         /// <summary>
-        /// 更新下载数量
+        /// 鏇存柊涓嬭浇鏁伴噺
         /// </summary>
         Task<bool> UpdateDownCount(long id, WriteRoRead writeAndRead = WriteRoRead.Write);
     }

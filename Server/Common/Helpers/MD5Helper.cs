@@ -4,20 +4,20 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// MD5¼ÓÃÜ
+    /// MD5åŠ å¯†
     /// </summary>
     public class MD5Helper
     {
         /// <summary>
-        /// 16Î»MD5¼ÓÃÜ
+        /// 16ä½MD5åŠ å¯†
         /// </summary>
-        /// <param name="password">Ã÷ÎÄÃÜÂë</param>
-        /// <returns>¼ÓÃÜ×Ö·û´®</returns>
+        /// <param name="password">æ˜æ–‡å¯†ç </param>
+        /// <returns>åŠ å¯†å­—ç¬¦ä¸²</returns>
         public static string MD5Encrypt16(string? password)
         {
             if (!string.IsNullOrEmpty(password) && !string.IsNullOrWhiteSpace(password))
             {
-                MD5 md5 = MD5.Create(); //ÊµÀı»¯Ò»¸ömd5¶ÔÏñ
+                MD5 md5 = MD5.Create(); //å®ä¾‹åŒ–ä¸€ä¸ªmd5å¯¹åƒ
                 string t2 = BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(password)), 4, 8);
                 t2 = t2.Replace("-", string.Empty);
                 return t2;
@@ -26,10 +26,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// 32Î»MD5¼ÓÃÜ
+        /// 32ä½MD5åŠ å¯†
         /// </summary>
-        /// <param name="password">Ã÷ÎÄÃÜÂë</param>
-        /// <returns>¼ÓÃÜ×Ö·û´®</returns>
+        /// <param name="password">æ˜æ–‡å¯†ç </param>
+        /// <returns>åŠ å¯†å­—ç¬¦ä¸²</returns>
         public static string MD5Encrypt32(string? password = "")
         {
             string pwd = string.Empty;
@@ -37,35 +37,35 @@ namespace Common.Helpers
             {
                 if (!string.IsNullOrEmpty(password) && !string.IsNullOrWhiteSpace(password))
                 {
-                    MD5 md5 = MD5.Create(); //ÊµÀı»¯Ò»¸ömd5¶ÔÏñ
-                    // ¼ÓÃÜºóÊÇÒ»¸ö×Ö½ÚÀàĞÍµÄÊı×é£¬ÕâÀïÒª×¢Òâ±àÂëUTF8/UnicodeµÈµÄÑ¡Ôñ¡¡
+                    MD5 md5 = MD5.Create(); //å®ä¾‹åŒ–ä¸€ä¸ªmd5å¯¹åƒ
+                    // åŠ å¯†åæ˜¯ä¸€ä¸ªå­—èŠ‚ç±»å‹çš„æ•°ç»„ï¼Œè¿™é‡Œè¦æ³¨æ„ç¼–ç UTF8/Unicodeç­‰çš„é€‰æ‹©ã€€
                     byte[] s = md5.ComputeHash(Encoding.UTF8.GetBytes(password));
-                    // Í¨¹ıÊ¹ÓÃÑ­»·£¬½«×Ö½ÚÀàĞÍµÄÊı×é×ª»»Îª×Ö·û´®£¬´Ë×Ö·û´®ÊÇ³£¹æ×Ö·û¸ñÊ½»¯ËùµÃ
+                    // é€šè¿‡ä½¿ç”¨å¾ªç¯ï¼Œå°†å­—èŠ‚ç±»å‹çš„æ•°ç»„è½¬æ¢ä¸ºå­—ç¬¦ä¸²ï¼Œæ­¤å­—ç¬¦ä¸²æ˜¯å¸¸è§„å­—ç¬¦æ ¼å¼åŒ–æ‰€å¾—
                     foreach (var item in s)
                     {
-                        // ½«µÃµ½µÄ×Ö·û´®Ê¹ÓÃÊ®Áù½øÖÆÀàĞÍ¸ñÊ½¡£¸ñÊ½ºóµÄ×Ö·ûÊÇĞ¡Ğ´µÄ×ÖÄ¸£¬Èç¹ûÊ¹ÓÃ´óĞ´£¨X£©Ôò¸ñÊ½ºóµÄ×Ö·ûÊÇ´óĞ´×Ö·û 
+                        // å°†å¾—åˆ°çš„å­—ç¬¦ä¸²ä½¿ç”¨åå…­è¿›åˆ¶ç±»å‹æ ¼å¼ã€‚æ ¼å¼åçš„å­—ç¬¦æ˜¯å°å†™çš„å­—æ¯ï¼Œå¦‚æœä½¿ç”¨å¤§å†™ï¼ˆXï¼‰åˆ™æ ¼å¼åçš„å­—ç¬¦æ˜¯å¤§å†™å­—ç¬¦ 
                         pwd = string.Concat(pwd, item.ToString("X2"));
                     }
                 }
             }
             catch
             {
-                throw new Exception($"´íÎóµÄ password ×Ö·û´®:¡¾{password}¡¿");
+                throw new Exception($"é”™è¯¯çš„ password å­—ç¬¦ä¸²:ã€{password}ã€‘");
             }
             return pwd;
         }
 
         /// <summary>
-        /// 64Î»MD5¼ÓÃÜ
+        /// 64ä½MD5åŠ å¯†
         /// </summary>
-        /// <param name="password">Ã÷ÎÄÃÜÂë</param>
-        /// <returns>¼ÓÃÜ×Ö·û´®</returns>
+        /// <param name="password">æ˜æ–‡å¯†ç </param>
+        /// <returns>åŠ å¯†å­—ç¬¦ä¸²</returns>
         public static string MD5Encrypt64(string? password)
         {
             if (!string.IsNullOrEmpty(password) && !string.IsNullOrWhiteSpace(password))
             {
-                // ÊµÀı»¯Ò»¸ömd5¶ÔÏñ
-                // ¼ÓÃÜºóÊÇÒ»¸ö×Ö½ÚÀàĞÍµÄÊı×é£¬ÕâÀïÒª×¢Òâ±àÂëUTF8/UnicodeµÈµÄÑ¡Ôñ¡¡
+                // å®ä¾‹åŒ–ä¸€ä¸ªmd5å¯¹åƒ
+                // åŠ å¯†åæ˜¯ä¸€ä¸ªå­—èŠ‚ç±»å‹çš„æ•°ç»„ï¼Œè¿™é‡Œè¦æ³¨æ„ç¼–ç UTF8/Unicodeç­‰çš„é€‰æ‹©ã€€
                 MD5 md5 = MD5.Create();
                 byte[] s = md5.ComputeHash(Encoding.UTF8.GetBytes(password));
                 return Convert.ToBase64String(s);
@@ -74,7 +74,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// MD5¼ÓÃÜ
+        /// MD5åŠ å¯†
         /// </summary>
         public static string Compute(string? password)
         {

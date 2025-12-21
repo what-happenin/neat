@@ -5,16 +5,16 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// Êı¾İ¿â¼¯Èº²ßÂÔÃ¶¾Ù
+    /// æ•°æ®åº“é›†ç¾¤ç­–ç•¥æšä¸¾
     /// </summary>
     public enum DBStrategy
     {
         /// <summary>
-        /// ÊäÑ­²ßÂÔ
+        /// è¾“å¾ªç­–ç•¥
         /// </summary>
         Polling,
         /// <summary>
-        /// Ëæ»ú²ßÂÔ
+        /// éšæœºç­–ç•¥
         /// </summary>
         Random
     }

@@ -5,15 +5,15 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// 通知模板实体映射
+    /// 閫氱煡妯℃澘瀹炰綋鏄犲皠
     /// </summary>
     public class NotifyTemplateProfile : Profile
     {
         public NotifyTemplateProfile()
         {
-            //将源数据映射到DTO
+            //灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<NotifyTemplates, NotifyTemplatesDto>();
-            //将DTO映射到源数据
+            //灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<NotifyTemplatesEditDto, NotifyTemplates>();
         }
     }

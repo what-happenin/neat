@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// Ö§¸¶±¦Ö§¸¶»Øµ÷
+    /// æ”¯ä»˜å®æ”¯ä»˜å›è°ƒ
     /// </summary>
     [Route("alipay/notify")]
     [ApiController]
@@ -15,8 +15,8 @@ namespace API.Controllers
         private readonly IOrderPaymentService _orderPaymentService = orderPaymentService;
 
         /// <summary>
-        /// Ö§¸¶³É¹¦»Øµ÷
-        /// Ê¾Àı£º/alipay/notify/transactions/app
+        /// æ”¯ä»˜æˆåŠŸå›è°ƒ
+        /// ç¤ºä¾‹ï¼š/alipay/notify/transactions/app
         /// </summary>
         [HttpPost("transactions/{type}")]
         public async Task<IActionResult> Transactions([FromRoute] string type)
@@ -27,11 +27,11 @@ namespace API.Controllers
                 var model = await _alipayNotifyService.PagePay(Request);
                 if (model != null && model.OutTradeNo != null)
                 {
-                    //ĞŞ¸Ä¶©µ¥×´Ì¬
+                    //ä¿®æ”¹è®¢å•çŠ¶æ€
                     result = await _orderPaymentService.ConfirmAsync(model.OutTradeNo);
                 }
             }
-            //·µ»Ø½á¹û
+            //è¿”å›ç»“æœ
             if (!result)
             {
                 return BadRequest("fail");

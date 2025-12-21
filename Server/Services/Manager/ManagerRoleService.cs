@@ -13,7 +13,7 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// ¹ÜÀíÔ±½ÇÉ«½Ó¿ÚÊµÏÖ
+    /// ç®¡ç†å‘˜è§’è‰²æ¥å£å®ç°
     /// </summary>
     public class ManagerRoleService(IDbContextFactory contentFactory, ICacheService cacheService,
         UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager, IManagerMenuService navigationService, IMapper mapper)
@@ -25,123 +25,123 @@ namespace Services
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
-        /// ²éÑ¯Ò»Ìõ¼ÇÂ¼
+        /// æŸ¥è¯¢ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //»ñÈ¡½ÇÉ«ĞÅÏ¢
+            //è·å–è§’è‰²ä¿¡æ¯
             var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere);
             if (role == null)
             {
-                throw new ResponseException("¹ÜÀí½ÇÉ«²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("ç®¡ç†è§’è‰²ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //»ñÈ¡µ¼º½²Ëµ¥ÁĞ±í
+            //è·å–å¯¼èˆªèœå•åˆ—è¡¨
             var navList = await _navigationService.QueryListByRoleIdAsync(role.Id);
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<ManagerRolesDto>(role);
             model.Navigation = navList.ToList();
             return model;
         }
 
         /// <summary>
-        /// ²éÑ¯Ö¸¶¨ÊıÁ¿ÁĞ±í
+        /// æŸ¥è¯¢æŒ‡å®šæ•°é‡åˆ—è¡¨
         /// </summary>
         public async Task<IEnumerable<ApplicationRole>> QueryListAsync(int top, Expression<Func<ApplicationRole, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
-            var result = _context.Set<ApplicationRole>().Where(funcWhere).OrderByBatch(orderBy);//µ÷ÓÃLinqÀ©Õ¹Àà½øĞĞÅÅĞò
-            if (top > 0) result = result.Take(top);//µÈÓÚ0ÏÔÊ¾ËùÓĞÊı¾İ
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
+            var result = _context.Set<ApplicationRole>().Where(funcWhere).OrderByBatch(orderBy);//è°ƒç”¨Linqæ‰©å±•ç±»è¿›è¡Œæ’åº
+            if (top > 0) result = result.Take(top);//ç­‰äº0æ˜¾ç¤ºæ‰€æœ‰æ•°æ®
             return await result.ToListAsync();
         }
 
         /// <summary>
-        /// ²éÑ¯·ÖÒ³ÁĞ±í
+        /// æŸ¥è¯¢åˆ†é¡µåˆ—è¡¨
         /// </summary>
         public async Task<PaginationList<ApplicationRole>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ApplicationRole, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
-            var result = _context.Set<ApplicationRole>().Where(funcWhere).OrderByBatch(orderBy); //µ÷ÓÃLinqÀ©Õ¹ÀàÅÅĞò
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
+            var result = _context.Set<ApplicationRole>().Where(funcWhere).OrderByBatch(orderBy); //è°ƒç”¨Linqæ‰©å±•ç±»æ’åº
             return await PaginationList<ApplicationRole>.CreateAsync(pageIndex, pageSize, result);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
+        /// æ·»åŠ ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<int> AddAsync(ManagerRolesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             if (modelDto.Name == null)
 
             {
-                throw new ResponseException("½ÇÉ«±êÊ¶²»ÄÜÎª¿Õ");
+                throw new ResponseException("è§’è‰²æ ‡è¯†ä¸èƒ½ä¸ºç©º");
             }
-            //¼ì²éÃû³ÆÊÇ·ñÖØ¸´
+            //æ£€æŸ¥åç§°æ˜¯å¦é‡å¤
             if (await _context.Set<ApplicationRole>().FirstOrDefaultAsync(x => x.Name != null && x.Name.ToLower() == modelDto.Name.ToLower()) != null)
             {
-                throw new ResponseException("½ÇÉ«Ãû³ÆÒÑÖØ¸´£¬Çë¸üÕı");
+                throw new ResponseException("è§’è‰²åç§°å·²é‡å¤ï¼Œè¯·æ›´æ­£");
             }
-            //²éÕÒ³ö½ÇÉ«µÄClaim
+            //æŸ¥æ‰¾å‡ºè§’è‰²çš„Claim
             List<ApplicationRoleClaim> roleClaims = await GetRoleClaim(modelDto.Navigation);
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<ApplicationRole>(modelDto);
-            //½ÇÉ«µÄClaim¸³Öµ
+            //è§’è‰²çš„Claimèµ‹å€¼
             model.RoleClaims = roleClaims;
-            //±£´æ½ÇÉ«
+            //ä¿å­˜è§’è‰²
             var result = await _roleManager.CreateAsync(model);
             if (!result.Succeeded)
             {
-                throw new ResponseException($"±£´æÊ§°Ü£¬´íÎó´úÂë:{result.Errors.FirstOrDefault()?.Code}");
+                throw new ResponseException($"ä¿å­˜å¤±è´¥ï¼Œé”™è¯¯ä»£ç :{result.Errors.FirstOrDefault()?.Code}");
             }
             return model.Id;
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ManagerRolesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             if (modelDto.Name == null)
             {
-                throw new ResponseException("½ÇÉ«±êÊ¶²»ÄÜÎª¿Õ");
+                throw new ResponseException("è§’è‰²æ ‡è¯†ä¸èƒ½ä¸ºç©º");
             }
-            //¸ù¾İID»ñÈ¡¼ÇÂ¼,·Ç×Ù²éÑ¯
+            //æ ¹æ®IDè·å–è®°å½•,éè¸ªæŸ¥è¯¢
             var model = await _context.Set<ApplicationRole>().Include(x => x.RoleClaims).FirstOrDefaultAsync(x => x.Id == id);
-            //Èç¹û²»´æÔÚÔòÅ×³öÒì³£
+            //å¦‚æœä¸å­˜åœ¨åˆ™æŠ›å‡ºå¼‚å¸¸
             if (model == null)
             {
-                throw new ResponseException("Êı¾İ²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("æ•°æ®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //¼ì²éÃû³ÆÊÇ·ñÖØ¸´
+            //æ£€æŸ¥åç§°æ˜¯å¦é‡å¤
             if (await _context.Set<ApplicationRole>().FirstOrDefaultAsync(x => x.Name != null && x.Id != id && x.Name.ToLower() == modelDto.Name.ToLower()) != null)
             {
-                throw new ResponseException("½ÇÉ«Ãû³ÆÒÑÖØ¸´£¬Çë¸üÕı");
+                throw new ResponseException("è§’è‰²åç§°å·²é‡å¤ï¼Œè¯·æ›´æ­£");
             }
-            //²éÕÒ³ö½ÇÉ«µÄClaim
+            //æŸ¥æ‰¾å‡ºè§’è‰²çš„Claim
             List<ApplicationRoleClaim> roleClaims = await GetRoleClaim(modelDto.Navigation);
-            //½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //å°†DTOæ˜ å°„åˆ°æºæ•°æ®
             _mapper.Map(modelDto, model);
-            //¹æ·¶»¯½ÇÉ«ÑéÖ¤
+            //è§„èŒƒåŒ–è§’è‰²éªŒè¯
             await _roleManager.UpdateNormalizedRoleNameAsync(model);
-            //½ÇÉ«µÄClaim¸³Öµ
+            //è§’è‰²çš„Claimèµ‹å€¼
             model.RoleClaims = roleClaims;
-            //±£´æ½ÇÉ«
+            //ä¿å­˜è§’è‰²
             _context.Set<ApplicationRole>().Update(model);
             return await this.SaveAsync();
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ı¼ÇÂ¼
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤è®°å½•
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ApplicationRole, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             var list = await _context.Set<ApplicationRole>()
                 .Include(x => x.RoleClaims).Where(funcWhere).ToListAsync();
@@ -149,29 +149,29 @@ namespace Services
             {
                 return false;
             }
-            //ÏµÍ³Ä¬ÈÏ½ÇÉ«²»ÔÊĞíÉ¾³ı
+            //ç³»ç»Ÿé»˜è®¤è§’è‰²ä¸å…è®¸åˆ é™¤
             if (list.FirstOrDefault(x => x.IsSystem == 1) != null)
             {
-                throw new ResponseException("ÏµÍ³Ä¬ÈÏµÄ½ÇÉ«£¬ÎŞ·¨É¾³ı");
+                throw new ResponseException("ç³»ç»Ÿé»˜è®¤çš„è§’è‰²ï¼Œæ— æ³•åˆ é™¤");
             }
-            //¼ì²é¸Ã½ÇÉ«ÏÂÊÇ·ñÓĞÓÃ»§£¬ÓĞÔò±¨´í
+            //æ£€æŸ¥è¯¥è§’è‰²ä¸‹æ˜¯å¦æœ‰ç”¨æˆ·ï¼Œæœ‰åˆ™æŠ¥é”™
             var userRole = await _context.Set<ApplicationUserRole>().FirstOrDefaultAsync(x => list.Select(x => x.Id).Contains(x.RoleId));
             if (userRole != null)
             {
-                throw new ResponseException("ËùÑ¡µÄ½ÇÉ«ÀïÉĞÓĞÓÃ»§£¬ÎŞ·¨É¾³ı");
+                throw new ResponseException("æ‰€é€‰çš„è§’è‰²é‡Œå°šæœ‰ç”¨æˆ·ï¼Œæ— æ³•åˆ é™¤");
             }
             foreach (var modelt in list)
             {
-                //¼ÓÈë×·×ÙÁĞ±í
+                //åŠ å…¥è¿½è¸ªåˆ—è¡¨
                 _context.Set<ApplicationRole>().Attach(modelt);
             }
             _context.Set<ApplicationRole>().RemoveRange(list);
             return await this.SaveAsync();
         }
 
-        #region ¸¨ÖúË½ÓĞ·½·¨
+        #region è¾…åŠ©ç§æœ‰æ–¹æ³•
         /// <summary>
-        /// ²éÕÒ½ÇÉ«ClaimÁĞ±í
+        /// æŸ¥æ‰¾è§’è‰²Claimåˆ—è¡¨
         /// </summary>
         private async Task<List<ApplicationRoleClaim>> GetRoleClaim(IEnumerable<ManagerMenuRolesDto> navList)
         {
@@ -189,7 +189,7 @@ namespace Services
                         });
                     }
                 }
-                //Èç¹û»¹ÓĞ×Óµ¼º½Ôò¼ÌĞø²éÕÒ
+                //å¦‚æœè¿˜æœ‰å­å¯¼èˆªåˆ™ç»§ç»­æŸ¥æ‰¾
                 if (modelt.Children != null && modelt.Children.Count > 0)
                 {
                     roleClaims.AddRange(await GetRoleClaim(modelt.Children));

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 namespace API.Filters
 {
     /// <summary>
-    /// È«¾ÖÒì³£¹ıÂËÆ÷
+    /// å…¨å±€å¼‚å¸¸è¿‡æ»¤å™¨
     /// </summary>
     public class GlobalExceptionFilter(ILogger<GlobalExceptionFilter> logger, IWebHostEnvironment environment) : IExceptionFilter
     {
@@ -14,7 +14,7 @@ namespace API.Filters
         private readonly IWebHostEnvironment _environment = environment;
 
         /// <summary>
-        /// ÊµÏÖ¹ıÂËÆ÷·½·¨
+        /// å®ç°è¿‡æ»¤å™¨æ–¹æ³•
         /// </summary>
         public void OnException(ExceptionContext context)
         {
@@ -25,7 +25,7 @@ namespace API.Filters
                 HandlerException(context, warnResponse, cmsException.GetCode());
                 return;
             }
-            string error = "Òì³£ĞÅÏ¢£º";
+            string error = "å¼‚å¸¸ä¿¡æ¯ï¼š";
             void ReadException(Exception ex)
             {
                 error += $"{ex.Message} | {ex.StackTrace} | {ex.InnerException}";
@@ -36,14 +36,14 @@ namespace API.Filters
             }
             ReadException(context.Exception);
 
-            _logger.LogError(error);//¼ÇÂ¼´íÎóÈÕÖ¾
+            _logger.LogError(error);//è®°å½•é”™è¯¯æ—¥å¿—
 
-            ResponseMessage apiResponse = new(ErrorCode.Error, _environment.IsDevelopment() ? error : "·şÎñÆ÷ÕıÃ¦£¬ÇëÉÔºóÔÙÊÔ.", context.HttpContext);
+            ResponseMessage apiResponse = new(ErrorCode.Error, _environment.IsDevelopment() ? error : "æœåŠ¡å™¨æ­£å¿™ï¼Œè¯·ç¨åå†è¯•.", context.HttpContext);
             HandlerException(context, apiResponse, StatusCodes.Status500InternalServerError);
         }
 
         /// <summary>
-        /// ·µ»ØÏìÓ¦×Ö·û´®
+        /// è¿”å›å“åº”å­—ç¬¦ä¸²
         /// </summary>
         private static void HandlerException(ExceptionContext context, ResponseMessage apiResponse, int statusCode)
         {

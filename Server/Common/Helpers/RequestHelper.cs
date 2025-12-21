@@ -3,14 +3,14 @@ using RestSharp;
 namespace Common.Helpers
 {
     /// <summary>
-    /// »ùÓÚRestSharp°ïÖúÀà
+    /// åŸºäºRestSharpå¸®åŠ©ç±»
     /// </summary>
     public class RequestHelper
     {
         /// <summary>
-        /// GetÇëÇó
+        /// Getè¯·æ±‚
         /// </summary>
-        /// <param name="url">ÇëÇóµØÖ·</param>
+        /// <param name="url">è¯·æ±‚åœ°å€</param>
         public static async Task<string?> GetAsync(string url)
         {
             try
@@ -27,10 +27,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// GetÇëÇó
+        /// Getè¯·æ±‚
         /// </summary>
-        /// <param name="url">ÇëÇóµØÖ·</param>
-        /// <param name="headers">Í·²¿¼üÖµ¶Ô</param>
+        /// <param name="url">è¯·æ±‚åœ°å€</param>
+        /// <param name="headers">å¤´éƒ¨é”®å€¼å¯¹</param>
         public static async Task<(int statusCode, string? reHeaders, string? reBody)> GetAsync(string url, ICollection<KeyValuePair<string, string>> headers)
         {
             var client = new RestClient(url);
@@ -44,10 +44,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// PostÇëÇó
+        /// Postè¯·æ±‚
         /// </summary>
-        /// <param name="url">ÇëÇóµØÖ·</param>
-        /// <param name="content">POSTÄÚÈİ</param>
+        /// <param name="url">è¯·æ±‚åœ°å€</param>
+        /// <param name="content">POSTå†…å®¹</param>
         /// <param name="contentType">application/x-www-form-urlencoded</param>
         public static async Task<string?> PostAsync(string url, string content, string contentType= "application/json")
         {
@@ -66,12 +66,12 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// PostÇëÇó
+        /// Postè¯·æ±‚
         /// </summary>
-        /// <param name="url">ÇëÇóµØÖ·</param>
-        /// <param name="headers">Í·²¿¼üÖµ¶Ô</param>
-        /// <param name="content">POSTÄÚÈİ</param>
-        /// <param name="contentType">Ä¬ÈÏJSON</param>
+        /// <param name="url">è¯·æ±‚åœ°å€</param>
+        /// <param name="headers">å¤´éƒ¨é”®å€¼å¯¹</param>
+        /// <param name="content">POSTå†…å®¹</param>
+        /// <param name="contentType">é»˜è®¤JSON</param>
         public static async Task<(int statusCode, string? reHeaders, string? reBody)> PostAsync(string url,
             ICollection<KeyValuePair<string, string>> headers, string content, string contentType = "application/json")
         {

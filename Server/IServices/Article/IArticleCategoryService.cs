@@ -6,39 +6,39 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// ÎÄÕÂÀà±ğ½Ó¿Ú
+    /// æ–‡ç« ç±»åˆ«æ¥å£
     /// </summary>
     public interface IArticleCategoryService : IBaseService
     {
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÄ¿Â¼Ê÷
+        /// æ ¹æ®çˆ¶IDè¿”å›ç›®å½•æ ‘
         /// </summary>
         Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ¸üĞÂÒ»ÌõÊı¾İ(ÖØ×é¸¸×Ó¹ØÏµ)
+        /// æ›´æ–°ä¸€æ¡æ•°æ®(é‡ç»„çˆ¶å­å…³ç³»)
         /// </summary>
         /// <returns></returns>
         Task<bool> UpdateAsync(int id, ArticleCategorysEditDto modelDto);
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ(µü´úÉ¾³ı)
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®(è¿­ä»£åˆ é™¤)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<ArticleCategorys, bool>> funcWhere);
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÒ»¼¶ÁĞ±í(»º´æ´øÎÄÕÂ)
+        /// æ ¹æ®çˆ¶IDè¿”å›ä¸€çº§åˆ—è¡¨(ç¼“å­˜å¸¦æ–‡ç« )
         /// </summary>
         Task<IEnumerable<ArticleCategorysClientDto>> QueryArticleListAsync(string cacheKey, int channelId, int categoryTop, int articleTop, int status,
             Expression<Func<Articles, bool>> funcWhere, string orderBy);
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÒ»¼¶ÁĞ±í(»º´æ)
+        /// æ ¹æ®çˆ¶IDè¿”å›ä¸€çº§åˆ—è¡¨(ç¼“å­˜)
         /// </summary>
         Task<IEnumerable<ArticleCategorys>> QueryListByCacheAsync(string cacheKey, int top, int channelId, int parentId);
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÄ¿Â¼Ê÷(»º´æ)
+        /// æ ¹æ®çˆ¶IDè¿”å›ç›®å½•æ ‘(ç¼“å­˜)
         /// </summary>
         Task<IEnumerable<ArticleCategorysDto>> QueryListByCacheAsync(string cacheKey, int channelId, int parentId);
     }

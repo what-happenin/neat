@@ -3,22 +3,22 @@ using Model.ViewModels;
 namespace IServices
 {
     /// <summary>
-    /// ¹ÜÀíÔ±ĞÅÏ¢½Ó¿Ú
+    /// ç®¡ç†å‘˜ä¿¡æ¯æ¥å£
     /// </summary>
     public interface IManagerService : IBaseService
     {
         /// <summary>
-        /// Ìí¼Ó¹ÜÀíÔ±
+        /// æ·»åŠ ç®¡ç†å‘˜
         /// </summary>
         Task<ManagersDto> AddAsync(ManagersEditDto modelDto);
 
         /// <summary>
-        /// ĞŞ¸Ä¹ÜÀíÔ±
+        /// ä¿®æ”¹ç®¡ç†å‘˜
         /// </summary>
         Task<bool> UpdateAsync(int userId, ManagersEditDto modelDto);
 
         /// <summary>
-        /// É¾³ı¹ÜÀíÔ±
+        /// åˆ é™¤ç®¡ç†å‘˜
         /// </summary>
         Task<bool> DeleteAsync(int userId);
     }

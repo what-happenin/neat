@@ -9,31 +9,31 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// Ö§¸¶·½Ê½½Ó¿ÚÊµÏÖ
+    /// æ”¯ä»˜æ–¹å¼æ¥å£å®ç°
     /// </summary>
     public class PaymentService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IPaymentService
     {
         /// <summary>
-        /// ÅúÁ¿É¾³ı(º¬Õ¾µãÖ§¸¶·½Ê½É¾³ı)
+        /// æ‰¹é‡åˆ é™¤(å«ç«™ç‚¹æ”¯ä»˜æ–¹å¼åˆ é™¤)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Payments, bool>> funcWhere)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
             var list = await _context.Set<Payments>().Where(funcWhere).ToListAsync()
-                ?? throw new ResponseException("Êı¾İ²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("æ•°æ®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //É¾³ıÖ§¸¶·½Ê½
+            //åˆ é™¤æ”¯ä»˜æ–¹å¼
             foreach (var model in list)
             {
                 var removeList = _context.Set<SitePayments>().Where(x => x.SiteId == model.Id);
                 _context.Set<SitePayments>().RemoveRange(removeList);
             }
-            //É¾³ıÖ§¸¶ÉÌ
+            //åˆ é™¤æ”¯ä»˜å•†
             _context.Set<Payments>().RemoveRange(list);
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<SitePayments>(true);

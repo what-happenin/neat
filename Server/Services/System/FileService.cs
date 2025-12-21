@@ -13,15 +13,15 @@ using System.Security.Cryptography;
 namespace Services
 {
     /// <summary>
-    /// ÎÄ¼şÉÏ´«½Ó¿ÚÊµÏÖ£¨µ¥»îProvider£ºÍ¨¹ıDI×¢ÈëIFileStorage£©
+    /// æ–‡ä»¶ä¸Šä¼ æ¥å£å®ç°ï¼ˆå•æ´»Providerï¼šé€šè¿‡DIæ³¨å…¥IFileStorageï¼‰
     /// </summary>
     public class FileService : IFileService
     {
-        private const int ChunkSize = 4 * 1024 * 1024; // Ã¿¸ö·ÖÆ¬µÄ´óĞ¡
-        private const int ImageMaxSize = 28 * 1024 * 1024; // ËõÂÔÍ¼ºÍË®Ó¡×î´óÖµ
-        private readonly SemaphoreSlim _semaphore = new(1, 10); // ³õÊ¼»¯ĞÅºÅÁ¿Îª1£¬±íÊ¾Ö»ÔÊĞíÒ»¸öÏß³Ì½øÈë
+        private const int ChunkSize = 4 * 1024 * 1024; // æ¯ä¸ªåˆ†ç‰‡çš„å¤§å°
+        private const int ImageMaxSize = 28 * 1024 * 1024; // ç¼©ç•¥å›¾å’Œæ°´å°æœ€å¤§å€¼
+        private readonly SemaphoreSlim _semaphore = new(1, 10); // åˆå§‹åŒ–ä¿¡å·é‡ä¸º1ï¼Œè¡¨ç¤ºåªå…è®¸ä¸€ä¸ªçº¿ç¨‹è¿›å…¥
         private readonly IConfigService _configService;
-        private readonly IFileStorage _storage; // ÔËĞĞÆÚ½ö×¢ÈëÒ»¸öÊµÏÖ£º±¾µØ»òOSS
+        private readonly IFileStorage _storage; // è¿è¡ŒæœŸä»…æ³¨å…¥ä¸€ä¸ªå®ç°ï¼šæœ¬åœ°æˆ–OSS
 
         public FileService(IConfigService configService, IFileStorage storage)
         {
@@ -31,86 +31,86 @@ namespace Services
 
         private static string BuildObjectKey(SysConfigDto config, string fileName)
         {
-            // Óë±¾µØÒ»ÖÂµÄÄ¿Â¼½á¹¹£º/FilePath/yyyyMM/dd/ »ò yyyyMMdd/
+            // ä¸æœ¬åœ°ä¸€è‡´çš„ç›®å½•ç»“æ„ï¼š/FilePath/yyyyMM/dd/ æˆ– yyyyMMdd/
             string prefix = config.FilePath?.Trim('/') ?? "upload";
             string folder = config.FileSave == 1 ? DateTime.Now.ToString("yyyyMMdd") : (DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd"));
             return $"{prefix}/{folder}/{fileName}";
         }
 
-        #region ¹«¿ªµÄ·½·¨
+        #region å…¬å¼€çš„æ–¹æ³•
         /// <summary>
-        /// ÎÄ¼ş·ÖÆ¬ÉÏ´«·½·¨£¨·µ»ØµÄFilePathÎª"/"+objectKey£¬Êı¾İ¿â²»´æÓòÃû£©
+        /// æ–‡ä»¶åˆ†ç‰‡ä¸Šä¼ æ–¹æ³•ï¼ˆè¿”å›çš„FilePathä¸º"/"+objectKeyï¼Œæ•°æ®åº“ä¸å­˜åŸŸåï¼‰
         /// </summary>
         /// <param name="file">IFormFile</param>
-        /// <param name="fileExt">ÎÄ¼şÀ©Õ¹Ãû</param>
-        /// <param name="isThumb">ÊÇ·ñÉú³ÉËõÂÔÍ¼</param>
-        /// <param name="isWater">ÊÇ·ñË®Ó¡</param>
-        /// <param name="thumbWidth">ËõÂÔÍ¼¿í</param>
-        /// <param name="thumbHeight">ËõÂÔÍ¼¸ß</param>
+        /// <param name="fileExt">æ–‡ä»¶æ‰©å±•å</param>
+        /// <param name="isThumb">æ˜¯å¦ç”Ÿæˆç¼©ç•¥å›¾</param>
+        /// <param name="isWater">æ˜¯å¦æ°´å°</param>
+        /// <param name="thumbWidth">ç¼©ç•¥å›¾å®½</param>
+        /// <param name="thumbHeight">ç¼©ç•¥å›¾é«˜</param>
         public async Task<FileDto> SaveAsync(IFormFile file, string? fileExt, bool isThumb, bool isWater, int? thumbWidth = null, int? thumbHeight = null)
         {
-            // ¼ì²éÎÄ¼ş×Ö½ÚÊı×éÊÇ·ñÎªNULL
+            // æ£€æŸ¥æ–‡ä»¶å­—èŠ‚æ•°ç»„æ˜¯å¦ä¸ºNULL
             if (file.Length == 0)
             {
-                throw new ResponseException("ÇëÑ¡ÔñÒªÉÏ´«µÄÎÄ¼ş");
+                throw new ResponseException("è¯·é€‰æ‹©è¦ä¸Šä¼ çš„æ–‡ä»¶");
             }
-            //¼ì²éÀ©Õ¹ÃûÊÇ·ñÎªNull
+            //æ£€æŸ¥æ‰©å±•åæ˜¯å¦ä¸ºNull
             if (fileExt == null)
             {
-                throw new ResponseException("Î´ÖªÎÄ¼şÉÏ´«Ê§°Ü");
+                throw new ResponseException("æœªçŸ¥æ–‡ä»¶ä¸Šä¼ å¤±è´¥");
             }
-            fileExt = fileExt.Trim('.'); //È¥µô.Ö»±£ÁôÀ©Õ¹Ãû
-            // È¡µÃÕ¾µãÅäÖÃĞÅÏ¢
+            fileExt = fileExt.Trim('.'); //å»æ‰.åªä¿ç•™æ‰©å±•å
+            // å–å¾—ç«™ç‚¹é…ç½®ä¿¡æ¯
             var config = await GetConfigAsync();
-            // ¼ì²éÎÄ¼şÀ©Õ¹ÃûÊÇ·ñºÏ·¨
+            // æ£€æŸ¥æ–‡ä»¶æ‰©å±•åæ˜¯å¦åˆæ³•
             if (!CheckFileExt(config, fileExt))
             {
-                throw new ResponseException($"²»ÔÊĞíÉÏ´«{fileExt}ÀàĞÍµÄÎÄ¼ş");
+                throw new ResponseException($"ä¸å…è®¸ä¸Šä¼ {fileExt}ç±»å‹çš„æ–‡ä»¶");
             }
-            // ¼ì²éÎÄ¼ş´óĞ¡ÊÇ·ñºÏ·¨
+            // æ£€æŸ¥æ–‡ä»¶å¤§å°æ˜¯å¦åˆæ³•
             if (!CheckFileSize(config, fileExt, file.Length))
             {
-                throw new ResponseException($"ÎÄ¼ş³¬¹ıÏŞÖÆµÄ´óĞ¡");
+                throw new ResponseException($"æ–‡ä»¶è¶…è¿‡é™åˆ¶çš„å¤§å°");
             }
 
-            string newGuidName = Guid.NewGuid().ToString(); // Ëæ»úÉú³ÉµÄGuidÎÄ¼şÃû
-            string newFileName = $"{newGuidName}.{fileExt}"; // Éú³ÉĞÂµÄÎÄ¼şÃû
-            string newThumbnailFileName = $"{newGuidName}_thumb.{fileExt}"; // Éú³ÉËõÂÔÍ¼ÎÄ¼şÃû
+            string newGuidName = Guid.NewGuid().ToString(); // éšæœºç”Ÿæˆçš„Guidæ–‡ä»¶å
+            string newFileName = $"{newGuidName}.{fileExt}"; // ç”Ÿæˆæ–°çš„æ–‡ä»¶å
+            string newThumbnailFileName = $"{newGuidName}_thumb.{fileExt}"; // ç”Ÿæˆç¼©ç•¥å›¾æ–‡ä»¶å
 
-            // Ô¤¹¹Ôì¶ÔÏó¼ü£¨Óë±¾µØÄ¿Â¼½á¹¹Ò»ÖÂ£¬ÎŞÇ°µ¼Ğ±¸Ü£©
+            // é¢„æ„é€ å¯¹è±¡é”®ï¼ˆä¸æœ¬åœ°ç›®å½•ç»“æ„ä¸€è‡´ï¼Œæ— å‰å¯¼æ–œæ ï¼‰
             string mainObjectKey = BuildObjectKey(config, newFileName);
             string thumbObjectKey = BuildObjectKey(config, newThumbnailFileName);
 
-            FileDto fileDto = new(); // ·µ»ØµÄÎÄ¼şĞÅÏ¢¶ÔÏó
-            byte[]? fileData = null; // Òª´æ´¢µÄÎÄ¼şÁ÷£¨¿ÉÄÜÎªÑ¹Ëõ/Ë®Ó¡ºóµÄÍ¼Æ¬Êı¾İ£©
-            byte[]? thumbData = null; // ËõÂÔÍ¼µÄÎÄ¼şÁ÷
+            FileDto fileDto = new(); // è¿”å›çš„æ–‡ä»¶ä¿¡æ¯å¯¹è±¡
+            byte[]? fileData = null; // è¦å­˜å‚¨çš„æ–‡ä»¶æµï¼ˆå¯èƒ½ä¸ºå‹ç¼©/æ°´å°åçš„å›¾ç‰‡æ•°æ®ï¼‰
+            byte[]? thumbData = null; // ç¼©ç•¥å›¾çš„æ–‡ä»¶æµ
 
-            // Èç¹ûÊÇÍ¼Æ¬ÇÒÔÚ28MÒÔÄÚÔòĞèÒª¼ì²éËõÂÔÍ¼ºÍË®Ó¡
+            // å¦‚æœæ˜¯å›¾ç‰‡ä¸”åœ¨28Mä»¥å†…åˆ™éœ€è¦æ£€æŸ¥ç¼©ç•¥å›¾å’Œæ°´å°
             if (file.ContentType.Contains("image") && file.Length <= ImageMaxSize)
             {
-                //µÈ´ıĞÅºÅÁ¿±äµÃ¿ÉÓÃ
+                //ç­‰å¾…ä¿¡å·é‡å˜å¾—å¯ç”¨
                 await _semaphore.WaitAsync();
 
                 try
                 {
                     byte[] byteData;
-                    // ¶ÁÈ¡ÎÄ¼şÁ÷
+                    // è¯»å–æ–‡ä»¶æµ
                     using (var ms = new MemoryStream())
                     {
                         await file.CopyToAsync(ms);
-                        byteData = ms.ToArray(); // ×ª»»³É¶ş½øÖÆ
+                        byteData = ms.ToArray(); // è½¬æ¢æˆäºŒè¿›åˆ¶
                     }
-                    // ³¬Éè¶¨×î´ó¿í¸ß
+                    // è¶…è®¾å®šæœ€å¤§å®½é«˜
                     if (config.ImgMaxHeight > 0 || config.ImgMaxWidth > 0)
                     {
                         fileData = ImageHelper.MakeThumbnail(byteData, fileExt, config.ImgMaxWidth, config.ImgMaxHeight);
                     }
-                    // ËõÂÔÍ¼
+                    // ç¼©ç•¥å›¾
                     if (isThumb && config.ThumbnailWidth > 0 && config.ThumbnailHeight > 0)
                     {
                         thumbData = ImageHelper.MakeThumbnail(byteData, fileExt, thumbWidth ?? config.ThumbnailWidth, thumbHeight ?? config.ThumbnailHeight, config.ThumbnailMode);
                     }
-                    // Ë®Ó¡
+                    // æ°´å°
                     if (isWater && config.WatermarkType > 0)
                     {
                         switch (config.WatermarkType)
@@ -133,7 +133,7 @@ namespace Services
                 }
             }
 
-            // ±£´æÖ÷ÎÄ¼ş
+            // ä¿å­˜ä¸»æ–‡ä»¶
             string savedMainKey;
             if (fileData != null)
             {
@@ -145,10 +145,10 @@ namespace Services
                 using var input = file.OpenReadStream();
                 savedMainKey = await _storage.SaveAsync(input, mainObjectKey, file.ContentType);
             }
-            // Êı¾İ²ãÍ³Ò»´æÏà¶ÔÂ·¾¶£¨´øÇ°µ¼/ÒÔ¼æÈİÀúÊ·µ÷ÓÃ£©
+            // æ•°æ®å±‚ç»Ÿä¸€å­˜ç›¸å¯¹è·¯å¾„ï¼ˆå¸¦å‰å¯¼/ä»¥å…¼å®¹å†å²è°ƒç”¨ï¼‰
             fileDto.FilePath = "/" + savedMainKey;
 
-            // ±£´æËõÂÔÍ¼
+            // ä¿å­˜ç¼©ç•¥å›¾
             if (thumbData != null)
             {
                 using var tms = new MemoryStream(thumbData);
@@ -160,7 +160,7 @@ namespace Services
                 fileDto.ThumbPath = new List<string>();
             }
 
-            // ¸½¼ÓĞÅÏ¢
+            // é™„åŠ ä¿¡æ¯
             fileDto.FileName = file.FileName;
             fileDto.FileSize = file.Length;
             fileDto.FileExt = fileExt;
@@ -189,45 +189,45 @@ namespace Services
         }
 
         /// <summary>
-        /// ²Ã¼ôÍ¼Æ¬²¢±£´æ
+        /// è£å‰ªå›¾ç‰‡å¹¶ä¿å­˜
         /// </summary>
         public async Task<FileDto> CropAsync(string fileUri, int cropWidth, int cropHeight, int X, int Y)
         {
-            string fileExt = Path.GetExtension(fileUri).Trim('.'); //ÎÄ¼şÀ©Õ¹Ãû£¬²»º¬¡°.¡±
+            string fileExt = Path.GetExtension(fileUri).Trim('.'); //æ–‡ä»¶æ‰©å±•åï¼Œä¸å«â€œ.â€
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
-                throw new ResponseException($"¸ÃÎÄ¼ş²»ÊÇÍ¼Æ¬");
+                throw new ResponseException($"è¯¥æ–‡ä»¶ä¸æ˜¯å›¾ç‰‡");
             }
 
             byte[]? byteData = null;
-            //ÅĞ¶ÏÊÇ·ñÔ¶³ÌÎÄ¼ş
+            //åˆ¤æ–­æ˜¯å¦è¿œç¨‹æ–‡ä»¶
             if (fileUri.ToLower().StartsWith("http://") || fileUri.ToLower().StartsWith("https://"))
             {
                 using HttpClient client = new();
                 byteData = await client.GetByteArrayAsync(fileUri);
             }
-            else //±¾µØÔ´ÎÄ¼ş
+            else //æœ¬åœ°æºæ–‡ä»¶
             {
                 string fullName = FileHelper.GetWebPath(fileUri);
                 byteData = await FileHelper.GetBinaryFileAsync(fullName);
             }
             if (byteData == null)
             {
-                throw new ResponseException($"ÎŞ·¨»ñÈ¡Ô­Í¼Æ¬");
+                throw new ResponseException($"æ— æ³•è·å–åŸå›¾ç‰‡");
             }
-            //²Ã¼ôºóµÃµ½ÎÄ¼şÁ÷
+            //è£å‰ªåå¾—åˆ°æ–‡ä»¶æµ
             byteData = ImageHelper.MakeThumbnail(byteData, fileExt, cropWidth, cropHeight, X, Y);
 
-            //±£´æÎÄ¼ş
+            //ä¿å­˜æ–‡ä»¶
             var result = await SaveImageAsync(byteData, fileUri);
-            // É¾³ıÔ­Í¼
+            // åˆ é™¤åŸå›¾
             await DeleteAsync(fileUri);
 
             return result;
         }
 
         /// <summary>
-        /// ±£´æÔ¶³ÌÍ¼Æ¬µ½±¾µØ
+        /// ä¿å­˜è¿œç¨‹å›¾ç‰‡åˆ°æœ¬åœ°
         /// </summary>
         public async Task<FileDto> RemoteAsync(string sourceUri)
         {
@@ -238,15 +238,15 @@ namespace Services
             using var response = await new HttpClient().GetAsync(sourceUri);
             if (response == null)
             {
-                throw new ResponseException($"×¥È¡ÎÄ¼ş´íÎó");
+                throw new ResponseException($"æŠ“å–æ–‡ä»¶é”™è¯¯");
             }
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                throw new ResponseException($"´íÎóÂë£º{response?.StatusCode}, {response?.RequestMessage}");
+                throw new ResponseException($"é”™è¯¯ç ï¼š{response?.StatusCode}, {response?.RequestMessage}");
             }
             if (response.Content.Headers.ContentType?.MediaType?.IndexOf("image") == -1)
             {
-                throw new ResponseException($"×¥È¡µÄ²»ÊÇÍ¼Æ¬ÎÄ¼ş");
+                throw new ResponseException($"æŠ“å–çš„ä¸æ˜¯å›¾ç‰‡æ–‡ä»¶");
             }
             byte[] byteData = await response.Content.ReadAsByteArrayAsync();
 
@@ -254,11 +254,11 @@ namespace Services
         }
 
         /// <summary>
-        /// É¾³ıÎÄ¼ş£¨¼æÈİ¾ø¶ÔURLÓëÏà¶ÔÂ·¾¶£©
+        /// åˆ é™¤æ–‡ä»¶ï¼ˆå…¼å®¹ç»å¯¹URLä¸ç›¸å¯¹è·¯å¾„ï¼‰
         /// </summary>
         public async Task<bool> DeleteAsync(string fileUri)
         {
-            // ½âÎö objectKey »òÏà¶ÔÂ·¾¶
+            // è§£æ objectKey æˆ–ç›¸å¯¹è·¯å¾„
             string keyOrPath;
             if (fileUri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || fileUri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
@@ -273,27 +273,27 @@ namespace Services
         }
         #endregion
 
-        #region ¸¨ÖúµÄË½ÓĞ·½·¨
+        #region è¾…åŠ©çš„ç§æœ‰æ–¹æ³•
         /// <summary>
-        /// ±£´æÎÄ¼şÁ÷µÄÍ¼Æ¬
+        /// ä¿å­˜æ–‡ä»¶æµçš„å›¾ç‰‡
         /// </summary>
         private async Task<FileDto> SaveImageAsync(byte[] byteData, string fileName)
         {
-            string fileExt = Path.GetExtension(fileName).Trim('.'); //ÎÄ¼şÀ©Õ¹Ãû£¬²»º¬¡°.¡±
-            var config = await GetConfigAsync(); // È¡µÃÕ¾µãÅäÖÃĞÅÏ¢
-            var fileDto = new FileDto(); // ·µ»ØĞÅÏ¢
+            string fileExt = Path.GetExtension(fileName).Trim('.'); //æ–‡ä»¶æ‰©å±•åï¼Œä¸å«â€œ.â€
+            var config = await GetConfigAsync(); // å–å¾—ç«™ç‚¹é…ç½®ä¿¡æ¯
+            var fileDto = new FileDto(); // è¿”å›ä¿¡æ¯
 
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
-                throw new ResponseException($"¸ÃÎÄ¼ş²»ÊÇÍ¼Æ¬");
+                throw new ResponseException($"è¯¥æ–‡ä»¶ä¸æ˜¯å›¾ç‰‡");
             }
             if (!CheckFileExt(config, fileExt))
             {
-                throw new ResponseException($"²»ÔÊĞíÉÏ´«{fileExt}ÀàĞÍµÄÎÄ¼ş");
+                throw new ResponseException($"ä¸å…è®¸ä¸Šä¼ {fileExt}ç±»å‹çš„æ–‡ä»¶");
             }
             if (!CheckFileSize(config, fileExt, byteData.Length))
             {
-                throw new ResponseException($"ÎÄ¼ş³¬¹ıÏŞÖÆµÄ´óĞ¡");
+                throw new ResponseException($"æ–‡ä»¶è¶…è¿‡é™åˆ¶çš„å¤§å°");
             }
             if (config.ImgMaxHeight > 0 || config.ImgMaxWidth > 0)
             {
@@ -303,17 +303,17 @@ namespace Services
                     byteData = thumbData;
                 }
             }
-            string newFileName = Guid.NewGuid() + "." + fileExt; // Ëæ»úÉú³ÉĞÂµÄÎÄ¼şÃû
+            string newFileName = Guid.NewGuid() + "." + fileExt; // éšæœºç”Ÿæˆæ–°çš„æ–‡ä»¶å
             string objectKey = BuildObjectKey(config, newFileName);
 
-            // ±£´æÎÄ¼ş£¨·µ»Ø¶ÔÏó¼ü£©
+            // ä¿å­˜æ–‡ä»¶ï¼ˆè¿”å›å¯¹è±¡é”®ï¼‰
             using (var ms = new MemoryStream(byteData))
             {
                 var savedKey = await _storage.SaveAsync(ms, objectKey, $"image/{fileExt}");
-                fileDto.FilePath = "/" + savedKey; // ¿âÀï´æÏà¶ÔÂ·¾¶
+                fileDto.FilePath = "/" + savedKey; // åº“é‡Œå­˜ç›¸å¯¹è·¯å¾„
             }
 
-            //·µ»Ø³É¹¦ĞÅÏ¢
+            //è¿”å›æˆåŠŸä¿¡æ¯
             fileDto.FileName = fileName;
             fileDto.FileSize = byteData.Length;
             fileDto.FileExt = fileExt;
@@ -330,19 +330,19 @@ namespace Services
         }
 
         /// <summary>
-        /// »ñÈ¡ÏµÍ³ÅäÖÃĞÅÏ¢
+        /// è·å–ç³»ç»Ÿé…ç½®ä¿¡æ¯
         /// </summary>
         private async Task<SysConfigDto> GetConfigAsync()
         {
             var sysConfig = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (sysConfig == null)
             {
-                throw new ResponseException("ÏµÍ³ÅäÖÃĞÅÏ¢²»´æÔÚ");
+                throw new ResponseException("ç³»ç»Ÿé…ç½®ä¿¡æ¯ä¸å­˜åœ¨");
             }
             var config = JsonHelper.ToJson<SysConfigDto>(sysConfig.JsonData);
             if (config == null)
             {
-                throw new ResponseException("ÏµÍ³ÅäÖÃĞÅÏ¢¸ñÊ½ÓĞÎó");
+                throw new ResponseException("ç³»ç»Ÿé…ç½®ä¿¡æ¯æ ¼å¼æœ‰è¯¯");
             }
             return config;
         }
@@ -352,10 +352,10 @@ namespace Services
             string path = $"/{config.FilePath}/";
             switch (config.FileSave)
             {
-                case 1: //°´ÄêÔÂÈÕÃ¿ÌìÒ»¸öÎÄ¼ş¼Ğ
+                case 1: //æŒ‰å¹´æœˆæ—¥æ¯å¤©ä¸€ä¸ªæ–‡ä»¶å¤¹
                     path += DateTime.Now.ToString("yyyyMMdd");
                     break;
-                default: //°´ÄêÔÂ/ÈÕ´æÈë²»Í¬µÄÎÄ¼ş¼Ğ
+                default: //æŒ‰å¹´æœˆ/æ—¥å­˜å…¥ä¸åŒçš„æ–‡ä»¶å¤¹
                     path += DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd");
                     break;
             }
@@ -384,7 +384,7 @@ namespace Services
 
         private bool CheckFileExt(SysConfigDto config, string fileExt)
         {
-            //¼ì²éÎ£ÏÕÎÄ¼ş
+            //æ£€æŸ¥å±é™©æ–‡ä»¶
             string[] excExt = { "asp", "aspx", "ashx", "asa", "asmx", "asax", "php", "jsp", "htm", "html" };
             for (int i = 0; i < excExt.Length; i++)
             {
@@ -393,7 +393,7 @@ namespace Services
                     return false;
                 }
             }
-            //¼ì²éºÏ·¨ÎÄ¼ş
+            //æ£€æŸ¥åˆæ³•æ–‡ä»¶
             string[] allowExt = (config.FileExtension + "," + config.VideoExtension).Split(',');
             for (int i = 0; i < allowExt.Length; i++)
             {

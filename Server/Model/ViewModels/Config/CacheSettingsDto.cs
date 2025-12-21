@@ -5,28 +5,28 @@ namespace Model.ViewModels
     public class CacheSettingsDto
     {
         /// <summary>
-        /// ÊÇ·ñÆôÓÃ»º´æ
+        /// æ˜¯å¦å¯ç”¨ç¼“å­˜
         /// </summary>
-        [Display(Name = "ÊÇ·ñÆôÓÃ»º´æ")]
+        [Display(Name = "æ˜¯å¦å¯ç”¨ç¼“å­˜")]
         public bool Enabled { get; set; }
 
         /// <summary>
-        /// »º´æ·şÎñÆ÷
-        /// ¿ÉÑ¡Ïî:"Redis"»ò"InMemory"
+        /// ç¼“å­˜æœåŠ¡å™¨
+        /// å¯é€‰é¡¹:"Redis"æˆ–"InMemory"
         /// </summary>
-        [Display(Name = "»º´æ·şÎñÆ÷")]
+        [Display(Name = "ç¼“å­˜æœåŠ¡å™¨")]
         public string? Provider { get; set; }
 
         /// <summary>
-        /// RedisÁ¬½ÓµØÖ·
+        /// Redisè¿æ¥åœ°å€
         /// </summary>
-        [Display(Name = "RedisÁ¬½ÓµØÖ·")]
+        [Display(Name = "Redisè¿æ¥åœ°å€")]
         public string? RedisServer { get; set; }
 
         /// <summary>
-        /// »º´æÊµÀıÃû³Æ
+        /// ç¼“å­˜å®ä¾‹åç§°
         /// </summary>
-        [Display(Name = "»º´æÊµÀıÃû³Æ")]
+        [Display(Name = "ç¼“å­˜å®ä¾‹åç§°")]
         public string? InstanceName { get; set; }
     }
 }

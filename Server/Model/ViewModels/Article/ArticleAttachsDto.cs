@@ -3,140 +3,140 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂ¸½¼ş
+    /// æ–‡ç« é™„ä»¶
     /// </summary>
     public class ArticleAttachsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public long Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ÎÄ¼şÃû
+        /// æ–‡ä»¶å
         /// </summary>
-        [Display(Name = "ÎÄ¼şÃû")]
+        [Display(Name = "æ–‡ä»¶å")]
         public string? FileName { get; set; }
 
         /// <summary>
-        /// ÎÄ¼şÂ·¾¶
+        /// æ–‡ä»¶è·¯å¾„
         /// </summary>
-        [Display(Name = "ÎÄ¼şÂ·¾¶")]
+        [Display(Name = "æ–‡ä»¶è·¯å¾„")]
         public string? FilePath { get; set; }
 
         /// <summary>
-        /// ÎÄ¼ş´óĞ¡
+        /// æ–‡ä»¶å¤§å°
         /// </summary>
-        [Display(Name = "ÎÄ¼ş´óĞ¡")]
+        [Display(Name = "æ–‡ä»¶å¤§å°")]
         public int FileSize { get; set; }
 
         /// <summary>
-        /// À©Õ¹Ãû
+        /// æ‰©å±•å
         /// </summary>
-        [Display(Name = "À©Õ¹Ãû")]
+        [Display(Name = "æ‰©å±•å")]
         public string? FileExt { get; set; }
 
         /// <summary>
-        /// ÏÂÔØËùĞè»ı·Ö
+        /// ä¸‹è½½æ‰€éœ€ç§¯åˆ†
         /// </summary>
-        [Display(Name = "ÏÂÔØËùĞè»ı·Ö")]
+        [Display(Name = "ä¸‹è½½æ‰€éœ€ç§¯åˆ†")]
         public int Point { get; set; } = 0;
 
         /// <summary>
-        /// ÏÂÔØ´ÎÊı
+        /// ä¸‹è½½æ¬¡æ•°
         /// </summary>
-        [Display(Name = "ÏÂÔØ´ÎÊı")]
+        [Display(Name = "ä¸‹è½½æ¬¡æ•°")]
         public int DownCount { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ÎÄ¼ş´óĞ¡
+        /// æ–‡ä»¶å¤§å°
         /// </summary>
-        [Display(Name = "ÎÄ¼ş´óĞ¡")]
+        [Display(Name = "æ–‡ä»¶å¤§å°")]
         public string? Size { get; set; }
     }
 
     /// <summary>
-    /// ÎÄÕÂ¸½¼ş(Ç°¶Ë)
+    /// æ–‡ç« é™„ä»¶(å‰ç«¯)
     /// </summary>
     public class ArticleAttachsClientDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public long Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ÎÄ¼şÃû
+        /// æ–‡ä»¶å
         /// </summary>
-        [Display(Name = "ÎÄ¼şÃû")]
+        [Display(Name = "æ–‡ä»¶å")]
         public string? FileName { get; set; }
 
         /// <summary>
-        /// ÎÄ¼ş´óĞ¡
+        /// æ–‡ä»¶å¤§å°
         /// </summary>
-        [Display(Name = "ÎÄ¼ş´óĞ¡")]
+        [Display(Name = "æ–‡ä»¶å¤§å°")]
         public int FileSize { get; set; }
 
         /// <summary>
-        /// À©Õ¹Ãû
+        /// æ‰©å±•å
         /// </summary>
-        [Display(Name = "À©Õ¹Ãû")]
+        [Display(Name = "æ‰©å±•å")]
         public string? FileExt { get; set; }
 
         /// <summary>
-        /// ÏÂÔØËùĞè»ı·Ö
+        /// ä¸‹è½½æ‰€éœ€ç§¯åˆ†
         /// </summary>
-        [Display(Name = "ÏÂÔØËùĞè»ı·Ö")]
+        [Display(Name = "ä¸‹è½½æ‰€éœ€ç§¯åˆ†")]
         public int Point { get; set; } = 0;
 
         /// <summary>
-        /// ÏÂÔØ´ÎÊı
+        /// ä¸‹è½½æ¬¡æ•°
         /// </summary>
-        [Display(Name = "ÏÂÔØ´ÎÊı")]
+        [Display(Name = "ä¸‹è½½æ¬¡æ•°")]
         public int DownCount { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ÎÄ¼ş´óĞ¡ÃèÊö
+        /// æ–‡ä»¶å¤§å°æè¿°
         /// </summary>
-        [Display(Name = "ÎÄ¼ş´óĞ¡")]
+        [Display(Name = "æ–‡ä»¶å¤§å°")]
         public string? Size { get; set; }
     }
 }

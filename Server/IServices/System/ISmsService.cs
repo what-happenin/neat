@@ -4,12 +4,12 @@ using Model.ViewModels;
 namespace IServices
 {
     /// <summary>
-    /// ÊÖ»ú¶ÌĞÅ½Ó¿Ú
+    /// æ‰‹æœºçŸ­ä¿¡æ¥å£
     /// </summary>
     public interface ISmsService : IBaseService
     {
         /// <summary>
-        /// ·¢ËÍ¶ÌĞÅ
+        /// å‘é€çŸ­ä¿¡
         /// </summary>
         Task<string> Send(SmsMessageDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Read);
     }

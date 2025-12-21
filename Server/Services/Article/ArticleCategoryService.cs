@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// ÎÄÕÂÀà±ğ½Ó¿ÚÊµÏÖ
+    /// æ–‡ç« ç±»åˆ«æ¥å£å®ç°
     /// </summary>
     public class ArticleCategoryService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper)
         : BaseService(contentFactory, cacheService), IArticleCategoryService
@@ -20,56 +20,56 @@ namespace Services
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÄ¿Â¼Ê÷
+        /// æ ¹æ®çˆ¶IDè¿”å›ç›®å½•æ ‘
         /// </summary>
         public async Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            // ³õÊ¼»¯»ùÀàµÄ¿ÉÑ¡ÒÀÀµ
+            // åˆå§‹åŒ–åŸºç±»çš„å¯é€‰ä¾èµ–
             _userService ??= userService;
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(channelId)).ToListAsync();
-            //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+            //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
             List<ArticleCategorysDto> result = await GetChilds(listData, parentId);
             return result;
         }
 
         /// <summary>
-        /// ¸üĞÂÒ»ÌõÊı¾İ(ÖØ×é¸¸×Ó¹ØÏµ)
+        /// æ›´æ–°ä¸€æ¡æ•°æ®(é‡ç»„çˆ¶å­å…³ç³»)
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ArticleCategorysEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write); //Á¬½ÓÊı¾İ¿â
-            //²éÕÒ¼ÇÂ¼
+            _context = _contextFactory.CreateContext(WriteRoRead.Write); //è¿æ¥æ•°æ®åº“
+            //æŸ¥æ‰¾è®°å½•
             var model = await _context.Set<ArticleCategorys>().FirstOrDefaultAsync(x => x.Id == id)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¼ì²éÆµµÀÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥é¢‘é“æ˜¯å¦å­˜åœ¨
             var channelModel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => x.Id == modelDto.ChannelId);
             if (channelModel == null)
             {
-                throw new ResponseException($"ÆµµÀ[{modelDto.ChannelId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"é¢‘é“[{modelDto.ChannelId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //ĞèÒª¸üĞÂµÄ¼¯ºÏ
+            //éœ€è¦æ›´æ–°çš„é›†åˆ
             List<ArticleCategorys> updateList = new();
-            //¼ì²éÊÇ·ñÓĞ×Ó¼¯
+            //æ£€æŸ¥æ˜¯å¦æœ‰å­é›†
             var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(model.ChannelId)).ToListAsync();
-            //¼ì²éÊÇ·ñÓĞ×Ó¼¯
+            //æ£€æŸ¥æ˜¯å¦æœ‰å­é›†
             List<ArticleCategorys> childList = GetChildList(listData, [], model.Id);
-            //¼ì²éÏÖÔÚ¸¸¼¶ÊÇ·ñÔÚÔ­À´µÄ×Ó¼¯ÖĞ
+            //æ£€æŸ¥ç°åœ¨çˆ¶çº§æ˜¯å¦åœ¨åŸæ¥çš„å­é›†ä¸­
             var parentModel = childList.Find(t => t.Id.Equals(modelDto.ParentId));
             if (parentModel != null)
             {
-                //½»»»¸¸¼¶ÔªËØ
+                //äº¤æ¢çˆ¶çº§å…ƒç´ 
                 parentModel.ParentId = model.ParentId;
                 updateList.Add(parentModel);
             }
-            //AutoMapper½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //AutoMapperå°†DTOæ˜ å°„åˆ°æºæ•°æ®
             _mapper.Map(modelDto, model);
-            //Ìí¼ÓÕ¾µãÖ÷¼ü
+            //æ·»åŠ ç«™ç‚¹ä¸»é”®
             model.SiteId = channelModel.SiteId;
-            //ÊµÌå¼ÓÈëÒªĞŞ¸ÄµÄ¼¯ºÏ
+            //å®ä½“åŠ å…¥è¦ä¿®æ”¹çš„é›†åˆ
             updateList.Add(model);
-            //ÅúÁ¿¸üĞÂ
+            //æ‰¹é‡æ›´æ–°
             foreach (var t in updateList)
             {
                 _context.Set<ArticleCategorys>().Attach(t);
@@ -77,7 +77,7 @@ namespace Services
             }
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<ArticleCategorys>(true);
@@ -87,12 +87,12 @@ namespace Services
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ(µü´úÉ¾³ı)
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®(è¿­ä»£åˆ é™¤)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ArticleCategorys, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            var listData = await _context.Set<ArticleCategorys>().ToListAsync();//²éÑ¯ËùÓĞÊı¾İ
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            var listData = await _context.Set<ArticleCategorys>().ToListAsync();//æŸ¥è¯¢æ‰€æœ‰æ•°æ®
             var list = await _context.Set<ArticleCategorys>().Where(funcWhere).ToListAsync();
             if (list == null)
             {
@@ -100,13 +100,13 @@ namespace Services
             }
             foreach (var modelt in list)
             {
-                await DeleteChilds(listData, modelt.Id);//É¾³ı×Ó½Úµã
-                _context.RemoveRange(modelt);//É¾³ıµ±Ç°½Úµã
+                await DeleteChilds(listData, modelt.Id);//åˆ é™¤å­èŠ‚ç‚¹
+                _context.RemoveRange(modelt);//åˆ é™¤å½“å‰èŠ‚ç‚¹
             }
 
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<ArticleCategorys>(true);
@@ -116,17 +116,17 @@ namespace Services
         }
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÒ»¼¶ÁĞ±í(»º´æ´øÎÄÕÂ)
+        /// æ ¹æ®çˆ¶IDè¿”å›ä¸€çº§åˆ—è¡¨(ç¼“å­˜å¸¦æ–‡ç« )
         /// </summary>
         public async Task<IEnumerable<ArticleCategorysClientDto>> QueryArticleListAsync(string cacheKey, int channelId, int categoryTop, int articleTop, int status,
             Expression<Func<Articles, bool>> funcWhere, string orderBy)
         {
-            string className = typeof(ArticleCategorys).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(ArticleCategorys).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(WriteRoRead.Read);//è¿æ¥æ•°æ®åº“
 
                 var query = _context.Set<ArticleCategorys>()
                     .Where(x => x.ChannelId == channelId && x.ParentId == 0 && (status == -1 || x.Status == status))
@@ -182,65 +182,65 @@ namespace Services
         }
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÒ»¼¶ÁĞ±í(»º´æ)
+        /// æ ¹æ®çˆ¶IDè¿”å›ä¸€çº§åˆ—è¡¨(ç¼“å­˜)
         /// </summary>
         public async Task<IEnumerable<ArticleCategorys>> QueryListByCacheAsync(string cacheKey, int top, int channelId, int parentId)
         {
-            string className = typeof(ArticleCategorys).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(ArticleCategorys).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read); //Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(WriteRoRead.Read); //è¿æ¥æ•°æ®åº“
                 var result = _context.Set<ArticleCategorys>().Where(x => x.ParentId == parentId && x.ChannelId == channelId).OrderByBatch("SortId,Id");
-                if (top > 0) result = result.Take(top); //µÈÓÚ0ÏÔÊ¾ËùÓĞÊı¾İ
+                if (top > 0) result = result.Take(top); //ç­‰äº0æ˜¾ç¤ºæ‰€æœ‰æ•°æ®
                 return await result.ToListAsync();
             }) ?? [];
         }
 
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÄ¿Â¼Ê÷(»º´æ)
+        /// æ ¹æ®çˆ¶IDè¿”å›ç›®å½•æ ‘(ç¼“å­˜)
         /// </summary>
         public async Task<IEnumerable<ArticleCategorysDto>> QueryListByCacheAsync(string cacheKey, int channelId, int parentId)
         {
-            string className = typeof(ArticleCategorys).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(ArticleCategorys).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read); //Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(WriteRoRead.Read); //è¿æ¥æ•°æ®åº“
                 var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(channelId)).ToListAsync();
-                //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+                //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
                 return await GetChilds(listData, parentId);
             }) ?? [];
         }
 
-        #region ¸¨ÖúË½ÓĞ·½·¨
+        #region è¾…åŠ©ç§æœ‰æ–¹æ³•
         /// <summary>
-        /// µü´úÑ­»·É¾³ı
+        /// è¿­ä»£å¾ªç¯åˆ é™¤
         /// </summary>
         private async Task DeleteChilds(IEnumerable<ArticleCategorys> listData, long parentId)
         {
             if (_context == null)
             {
-                throw new ResponseException("ÇëÏÈÁ¬½Óµ½Êı¾İ¿â");
+                throw new ResponseException("è¯·å…ˆè¿æ¥åˆ°æ•°æ®åº“");
             }
             IEnumerable<ArticleCategorys> models = listData.Where(x => x.ParentId == parentId);
             foreach (var modelt in models)
             {
-                await DeleteChilds(listData, modelt.Id);//µü´ú
+                await DeleteChilds(listData, modelt.Id);//è¿­ä»£
                 _context.RemoveRange(modelt);
             }
         }
 
         /// <summary>
-        /// µİ¹é·µ»Ø×Ó¼¶Êı£¬²»ÊÇÄ¿Â¼Ê÷
+        /// é€’å½’è¿”å›å­çº§æ•°ï¼Œä¸æ˜¯ç›®å½•æ ‘
         /// </summary>
-        /// <param name="data">Ö÷Êı¾İ</param>
-        /// <param name="parentId">¸¸¼¶</param>
+        /// <param name="data">ä¸»æ•°æ®</param>
+        /// <param name="parentId">çˆ¶çº§</param>
         private List<ArticleCategorys> GetChildList(List<ArticleCategorys> listData, List<ArticleCategorys> list, int parentId)
         {
-            IEnumerable<ArticleCategorys> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<ArticleCategorys> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             if (models != null)
             {
                 foreach (var m in models)
@@ -253,12 +253,12 @@ namespace Services
         }
 
         /// <summary>
-        /// µü´úÑ­»··µ»ØÄ¿Â¼Ê÷(Ë½ÓĞ·½·¨)
+        /// è¿­ä»£å¾ªç¯è¿”å›ç›®å½•æ ‘(ç§æœ‰æ–¹æ³•)
         /// </summary>
         private async Task<List<ArticleCategorysDto>> GetChilds(IEnumerable<ArticleCategorys> listData, int parentId)
         {
             List<ArticleCategorysDto> listDto = new();
-            IEnumerable<ArticleCategorys> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<ArticleCategorys> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             foreach (ArticleCategorys modelt in models)
             {
                 ArticleCategorysDto modelDto = new()

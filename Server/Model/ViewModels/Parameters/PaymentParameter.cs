@@ -3,13 +3,13 @@ using System;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// 支付方式查询参数
+    /// 鏀粯鏂瑰紡鏌ヨ鍙傛暟
     /// </summary>
     public class PaymentParameter : BaseParameter
     {
         /// <summary>
-        /// 接口类型
-        /// 示例：jsapi,h5...
+        /// 鎺ュ彛绫诲瀷
+        /// 绀轰緥锛歫sapi,h5...
         /// </summary>
         public string? Types { get; set; }
     }

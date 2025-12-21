@@ -10,29 +10,29 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// »áÔ±³äÖµ½Ó¿ÚÊµÏÖ
+    /// ä¼šå‘˜å……å€¼æ¥å£å®ç°
     /// </summary>
     public class MemberRechargeService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IMemberRechargeService
     {
         /// <summary>
-        /// ĞÂÔöÒ»Ìõ¼ÇÂ¼
+        /// æ–°å¢ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<OrderPayments> AddAsync(MemberRechargesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write); //Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write); //è¿æ¥æ•°æ®åº“
 
-            //¼ì²é»áÔ±ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ä¼šå‘˜æ˜¯å¦å­˜åœ¨
             var memberModel = await _context.Set<Members>().Include(x => x.User).FirstOrDefaultAsync(x => x.UserId == modelDto.UserId)
-                ?? throw new ResponseException("»áÔ±ÕË»§²»´æÔÚ»òÒÑÉ¾³ı");
-            //¼ì²éÖ§¸¶·½Ê½ÊÇ·ñ´æÔÚ
+                ?? throw new ResponseException("ä¼šå‘˜è´¦æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //æ£€æŸ¥æ”¯ä»˜æ–¹å¼æ˜¯å¦å­˜åœ¨
             var paymentModel = await _context.Set<SitePayments>().Include(x => x.Payment).FirstOrDefaultAsync(x => x.Id == modelDto.PaymentId);
             if (paymentModel == null || paymentModel.Payment == null)
             {
-                throw new ResponseException("Ö§¸¶·½Ê½²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("æ”¯ä»˜æ–¹å¼ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
 
-            //ĞÂÔöÒ»Ìõ³äÖµ¼ÇÂ¼
+            //æ–°å¢ä¸€æ¡å……å€¼è®°å½•
             var orderPayment = new OrderPayments()
             {
                 UserId = modelDto.UserId.GetValueOrDefault(),
@@ -55,7 +55,7 @@ namespace Services
                 }
             };
 
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             await _context.Set<MemberRecharges>().AddAsync(model);
             await this.SaveAsync();
 
@@ -63,27 +63,27 @@ namespace Services
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ı¼ÇÂ¼
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤è®°å½•
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<MemberRecharges, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write); //Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write); //è¿æ¥æ•°æ®åº“
 
-            //²éÕÒÖ÷±í
+            //æŸ¥æ‰¾ä¸»è¡¨
             var list = await _context.Set<MemberRecharges>().Include(x => x.OrderPayments).Where(funcWhere).ToListAsync();
             if (list == null) return false;
 
-            //Ìá½»Ö´ĞĞÉ¾³ı
+            //æäº¤æ‰§è¡Œåˆ é™¤
             _context.Set<MemberRecharges>().RemoveRange(list);
             return await this.SaveAsync();
         }
 
         /// <summary>
-        /// »ñÈ¡ÊÕ¿î×Ü½ğ¶î
+        /// è·å–æ”¶æ¬¾æ€»é‡‘é¢
         /// </summary>
         public async Task<decimal> QueryAmountAsync(Expression<Func<OrderPayments, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);//è¿æ¥æ•°æ®åº“
             var result = await _context.Set<OrderPayments>()
                 .Where(funcWhere).OrderByDescending(x => x.AddTime)
                 .GroupBy(x => new { x.AddTime.Month, x.AddTime.Day })

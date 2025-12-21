@@ -5,15 +5,15 @@ using System.Text;
 namespace Common.Extensions
 {
     /// <summary>
-    /// ÈÕÆÚÊ±¼ä¸ñÊ½»¯
+    /// æ—¥æœŸæ—¶é—´æ ¼å¼åŒ–
     /// </summary>
     public static class DateTimeExtensions
     {
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyy-MM-dd HH:mm:ss"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œå¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyy-MM-dd HH:mm:ss"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
-        /// <param name="removeSecond">ÊÇ·ñÒÆ³ıÃë</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
+        /// <param name="removeSecond">æ˜¯å¦ç§»é™¤ç§’</param>
         public static string ToDateTimeString(this DateTime dateTime, bool removeSecond = false)
         {
             if (removeSecond)
@@ -22,10 +22,10 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyy-MM-dd HH:mm:ss"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œå¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyy-MM-dd HH:mm:ss"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
-        /// <param name="removeSecond">ÊÇ·ñÒÆ³ıÃë</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
+        /// <param name="removeSecond">æ˜¯å¦ç§»é™¤ç§’</param>
         public static string ToDateTimeString(this DateTime? dateTime, bool removeSecond = false)
         {
             if (dateTime == null)
@@ -34,18 +34,18 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬²»´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyy-MM-dd"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œä¸å¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyy-MM-dd"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToDateString(this DateTime dateTime)
         {
             return dateTime.ToString("yyyy-MM-dd");
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬²»´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyy-MM-dd"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œä¸å¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyy-MM-dd"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToDateString(this DateTime? dateTime)
         {
             if (dateTime == null)
@@ -54,18 +54,18 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬²»´øÄêÔÂÈÕ£¬¸ñÊ½£º"HH:mm:ss"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œä¸å¸¦å¹´æœˆæ—¥ï¼Œæ ¼å¼ï¼š"HH:mm:ss"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToTimeString(this DateTime dateTime)
         {
             return dateTime.ToString("HH:mm:ss");
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬²»´øÄêÔÂÈÕ£¬¸ñÊ½£º"HH:mm:ss"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œä¸å¸¦å¹´æœˆæ—¥ï¼Œæ ¼å¼ï¼š"HH:mm:ss"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToTimeString(this DateTime? dateTime)
         {
             if (dateTime == null)
@@ -74,18 +74,18 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬´øºÁÃë£¬¸ñÊ½£º"yyyy-MM-dd HH:mm:ss.fff"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œå¸¦æ¯«ç§’ï¼Œæ ¼å¼ï¼š"yyyy-MM-dd HH:mm:ss.fff"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToMillisecondString(this DateTime dateTime)
         {
             return dateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬´øºÁÃë£¬¸ñÊ½£º"yyyy-MM-dd HH:mm:ss.fff"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œå¸¦æ¯«ç§’ï¼Œæ ¼å¼ï¼š"yyyy-MM-dd HH:mm:ss.fff"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToMillisecondString(this DateTime? dateTime)
         {
             if (dateTime == null)
@@ -94,18 +94,18 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬²»´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyyÄêMMÔÂddÈÕ"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œä¸å¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyyå¹´MMæœˆddæ—¥"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToChineseDateString(this DateTime dateTime)
         {
-            return string.Format("{0}Äê{1}ÔÂ{2}ÈÕ", dateTime.Year, dateTime.Month, dateTime.Day);
+            return string.Format("{0}å¹´{1}æœˆ{2}æ—¥", dateTime.Year, dateTime.Month, dateTime.Day);
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬²»´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyyÄêMMÔÂddÈÕ"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œä¸å¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyyå¹´MMæœˆddæ—¥"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
         public static string ToChineseDateString(this DateTime? dateTime)
         {
             if (dateTime == null)
@@ -114,25 +114,25 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyyÄêMMÔÂddÈÕ HHÊ±mm·Ö"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œå¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyyå¹´MMæœˆddæ—¥ HHæ—¶mmåˆ†"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
-        /// <param name="removeSecond">ÊÇ·ñÒÆ³ıÃë</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
+        /// <param name="removeSecond">æ˜¯å¦ç§»é™¤ç§’</param>
         public static string ToChineseDateTimeString(this DateTime dateTime, bool removeSecond = false)
         {
             StringBuilder result = new StringBuilder();
-            result.AppendFormat("{0}Äê{1}ÔÂ{2}ÈÕ", dateTime.Year, dateTime.Month, dateTime.Day);
-            result.AppendFormat(" {0}Ê±{1}·Ö", dateTime.Hour, dateTime.Minute);
+            result.AppendFormat("{0}å¹´{1}æœˆ{2}æ—¥", dateTime.Year, dateTime.Month, dateTime.Day);
+            result.AppendFormat(" {0}æ—¶{1}åˆ†", dateTime.Hour, dateTime.Minute);
             if (removeSecond == false)
-                result.AppendFormat("{0}Ãë", dateTime.Second);
+                result.AppendFormat("{0}ç§’", dateTime.Second);
             return result.ToString();
         }
 
         /// <summary>
-        /// »ñÈ¡¸ñÊ½»¯×Ö·û´®£¬´øÊ±·ÖÃë£¬¸ñÊ½£º"yyyyÄêMMÔÂddÈÕ HHÊ±mm·Ö"
+        /// è·å–æ ¼å¼åŒ–å­—ç¬¦ä¸²ï¼Œå¸¦æ—¶åˆ†ç§’ï¼Œæ ¼å¼ï¼š"yyyyå¹´MMæœˆddæ—¥ HHæ—¶mmåˆ†"
         /// </summary>
-        /// <param name="dateTime">ÈÕÆÚ</param>
-        /// <param name="removeSecond">ÊÇ·ñÒÆ³ıÃë</param>
+        /// <param name="dateTime">æ—¥æœŸ</param>
+        /// <param name="removeSecond">æ˜¯å¦ç§»é™¤ç§’</param>
         public static string ToChineseDateTimeString(this DateTime? dateTime, bool removeSecond = false)
         {
             if (dateTime == null)
@@ -141,68 +141,68 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// »ñÈ¡ÃèÊö
+        /// è·å–æè¿°
         /// </summary>
-        /// <param name="span">Ê±¼ä¼ä¸ô</param>
+        /// <param name="span">æ—¶é—´é—´éš”</param>
         public static string Description(this TimeSpan span)
         {
             StringBuilder result = new StringBuilder();
             if (span.Days > 0)
-                result.AppendFormat("{0}Ìì", span.Days);
+                result.AppendFormat("{0}å¤©", span.Days);
             if (span.Hours > 0)
-                result.AppendFormat("{0}Ğ¡Ê±", span.Hours);
+                result.AppendFormat("{0}å°æ—¶", span.Hours);
             if (span.Minutes > 0)
-                result.AppendFormat("{0}·Ö", span.Minutes);
+                result.AppendFormat("{0}åˆ†", span.Minutes);
             if (span.Seconds > 0)
-                result.AppendFormat("{0}Ãë", span.Seconds);
+                result.AppendFormat("{0}ç§’", span.Seconds);
             if (span.Milliseconds > 0)
-                result.AppendFormat("{0}ºÁÃë", span.Milliseconds);
+                result.AppendFormat("{0}æ¯«ç§’", span.Milliseconds);
             if (result.Length > 0)
                 return result.ToString();
-            return $"{span.TotalSeconds * 1000}ºÁÃë";
+            return $"{span.TotalSeconds * 1000}æ¯«ç§’";
         }
 
         /// <summary>
-        /// ¸ñÊ½»¯ÈÕÆÚ
+        /// æ ¼å¼åŒ–æ—¥æœŸ
         /// </summary>
         public static string ToTimeDifferNow(this DateTime dt)
         {
             TimeSpan span = DateTime.Now - dt;
             if (span.TotalDays >= 365)
             {
-                return Math.Floor(span.TotalDays / 365) + "ÄêÇ°";
+                return Math.Floor(span.TotalDays / 365) + "å¹´å‰";
             }
             else if (span.TotalDays >= 30)
             {
-                return Math.Floor(span.TotalDays / 30) + "ÔÂÇ°";//¹ÀËã¼´¿É£¬²»ÓÃ¾«È·
+                return Math.Floor(span.TotalDays / 30) + "æœˆå‰";//ä¼°ç®—å³å¯ï¼Œä¸ç”¨ç²¾ç¡®
             }
             else if(span.TotalDays >= 21)
             {
-                return "3ÖÜÇ°";
+                return "3å‘¨å‰";
             }
             else if(span.TotalDays >= 14)
             {
-                return "2ÖÜÇ°";
+                return "2å‘¨å‰";
             }
             else if(span.TotalDays >= 7)
             {
-                return "1ÖÜÇ°";
+                return "1å‘¨å‰";
             }
             else if (span.TotalHours >= 24)
             {
-                return Math.Floor(span.TotalDays) + "ÌìÇ°";
+                return Math.Floor(span.TotalDays) + "å¤©å‰";
             }
             else if (span.TotalHours >= 1)
             {
-                return Math.Floor(span.TotalHours) + "Ğ¡Ê±Ç°";
+                return Math.Floor(span.TotalHours) + "å°æ—¶å‰";
             }
             else if (span.TotalMinutes >= 1)
             {
-                return Math.Floor(span.TotalMinutes) + "·ÖÖÓÇ°";
+                return Math.Floor(span.TotalMinutes) + "åˆ†é’Ÿå‰";
             }
             else
             {
-                return "¸Õ¸Õ";
+                return "åˆšåˆš";
             }
         }
     }

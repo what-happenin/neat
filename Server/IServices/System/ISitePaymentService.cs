@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 站点支付接口
+    /// 绔欑偣鏀粯鎺ュ彛
     /// </summary>
     public interface ISitePaymentService : IBaseService { }
 }

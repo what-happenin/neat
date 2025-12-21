@@ -7,7 +7,7 @@ using Model.ViewModels;
 namespace Services
 {
     /// <summary>
-    /// ÊÖ»ú¶ÌĞÅ½Ó¿ÚÊµÏÖ
+    /// æ‰‹æœºçŸ­ä¿¡æ¥å£å®ç°
     /// </summary>
     public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), ISmsService
@@ -15,62 +15,62 @@ namespace Services
         private readonly IConfigService _configService = configService;
 
         /// <summary>
-        /// ·¢ËÍ¶ÌĞÅ
+        /// å‘é€çŸ­ä¿¡
         /// </summary>
         public async Task<string> Send(SmsMessageDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
             if (modelDto.PhoneNumbers == null)
             {
-                throw new ResponseException($"ÊÖ»úºÅÂë²»ÄÜÎª¿Õ£¬Çë¼ì²éÖØÊÔ");
+                throw new ResponseException($"æ‰‹æœºå·ç ä¸èƒ½ä¸ºç©ºï¼Œè¯·æ£€æŸ¥é‡è¯•");
             }
             if (modelDto.TemplateId == null || modelDto.TemplateParam == null)
             {
-                throw new ResponseException($"ÇëÉèÖÃ¶ÌĞÅÄ£°å±êÊ¶£¬Çë¼ì²éÖØÊÔ");
+                throw new ResponseException($"è¯·è®¾ç½®çŸ­ä¿¡æ¨¡æ¿æ ‡è¯†ï¼Œè¯·æ£€æŸ¥é‡è¯•");
             }
-            //²éÑ¯ÏµÍ³ÅäÖÃ
+            //æŸ¥è¯¢ç³»ç»Ÿé…ç½®
             var configModel = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
             if (configModel == null)
             {
-                throw new ResponseException($"»ñÈ¡ÏµÍ³²ÎÊıÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException($"è·å–ç³»ç»Ÿå‚æ•°æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             var config = JsonHelper.ToJson<SysConfigDto>(configModel.JsonData);
             if (config == null)
             {
-                throw new ResponseException($"ÏµÍ³²ÎÊı¸ñÊ½ÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException($"ç³»ç»Ÿå‚æ•°æ ¼å¼æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             if (string.IsNullOrEmpty(config.SmsSecretId) || string.IsNullOrEmpty(config.SmsSecretKey) || string.IsNullOrEmpty(config.SmsSignTxt))
             {
-                throw new ResponseException($"¶ÌĞÅÅäÖÃ²ÎÊıÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException($"çŸ­ä¿¡é…ç½®å‚æ•°æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
 
-            //¼ì²é¶ÌĞÅÆ½Ì¨
+            //æ£€æŸ¥çŸ­ä¿¡å¹³å°
             string? requestId;
             switch (config.SmsProvider)
             {
-                //°¢ÀïÔÆ
+                //é˜¿é‡Œäº‘
                 case 1:
                     requestId = AliyunSmsHelper.Send(config.SmsSecretId, config.SmsSecretKey, config.SmsSignTxt,
                         modelDto.PhoneNumbers, modelDto.TemplateId, modelDto.TemplateParam);
                     break;
-                //ÌÚÑ¶ÔÆ
+                //è…¾è®¯äº‘
                 case 2:
-                    //ÊÖ»úºÅ×ª»»³ÉÊı×é
+                    //æ‰‹æœºå·è½¬æ¢æˆæ•°ç»„
                     string[] phoneNumbers = modelDto.PhoneNumbers.Split(',');
-                    //Ä£°å²ÎÊı×ª»»³ÉÊı×é
+                    //æ¨¡æ¿å‚æ•°è½¬æ¢æˆæ•°ç»„
                     string[] templateParam = modelDto.TemplateParam.Split(",");
                     requestId = TencentSmsHelper.Send(config.SmsSecretId, config.SmsSecretKey, config.SmsAppId, config.SmsSignTxt,
                         phoneNumbers, modelDto.TemplateId, templateParam);
                     break;
                 default:
-                    throw new ResponseException($"ÎŞ·¨È·ÈÏ¶ÌĞÅ·şÎñÉÌ£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                    throw new ResponseException($"æ— æ³•ç¡®è®¤çŸ­ä¿¡æœåŠ¡å•†ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
 
-            //·µ»Ø×´Ì¬
+            //è¿”å›çŠ¶æ€
             if (requestId == null)
             {
-                throw new ResponseException($"¶ÌĞÅ·¢ËÍ³öÏÖÎ´Öª´íÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                throw new ResponseException($"çŸ­ä¿¡å‘é€å‡ºç°æœªçŸ¥é”™è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             }
             return requestId;
         }

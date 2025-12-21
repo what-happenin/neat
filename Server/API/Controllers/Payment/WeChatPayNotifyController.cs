@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// Î¢ĞÅÖ§¸¶»Øµ÷
+    /// å¾®ä¿¡æ”¯ä»˜å›è°ƒ
     /// </summary>
     [Route("wechatpay/notify")]
     [ApiController]
@@ -16,20 +16,20 @@ namespace API.Controllers
         private readonly IOrderPaymentService _orderPaymentService = orderPaymentService;
 
         /// <summary>
-        /// Ö§¸¶³É¹¦»Øµ÷
-        /// Ê¾Àı£º/wechatpay/notify/transactions/1
+        /// æ”¯ä»˜æˆåŠŸå›è°ƒ
+        /// ç¤ºä¾‹ï¼š/wechatpay/notify/transactions/1
         /// </summary>
         [HttpPost("transactions/{paymentId}")]
         public async Task<IActionResult> Transactions([FromRoute] int paymentId)
         {
-            bool result = false; //´¦Àí×´Ì¬
+            bool result = false; //å¤„ç†çŠ¶æ€
             var notify = await _weChatNotifyService.ConfirmAsync(Request, paymentId);
             if (notify != null && notify.TradeState == "SUCCESS" && notify.OutTradeNo != null)
             {
-                //ĞŞ¸Ä¶©µ¥×´Ì¬
+                //ä¿®æ”¹è®¢å•çŠ¶æ€
                 result = await _orderPaymentService.ConfirmAsync(notify.OutTradeNo);
             }
-            //·µ»Ø½á¹û
+            //è¿”å›ç»“æœ
             if (result)
             {
                 return Ok(new WeChatPayNotifyResultDto());

@@ -4,23 +4,23 @@ using MimeKit;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ÓÊ¼ş¹¤¾ßÀà
+    /// é‚®ä»¶å·¥å…·ç±»
     /// </summary>
     public class MailHelper
     {
         /// <summary>
-        /// ·¢ËÍÓÊ¼ş
+        /// å‘é€é‚®ä»¶
         /// </summary>
-        /// <param name="host">SMTP·şÎñÆ÷µØÖ·</param>
-        /// <param name="port">SMTP¶Ë¿Ú</param>
-        /// <param name="useSsl">ÊÇ·ñÊ¹ÓÃSSL</param>
-        /// <param name="fromUserName">µÇÂ¼ÓÃ»§Ãû</param>
-        /// <param name="fromPassword">µÇÂ¼ÃÜÂë</param>
-        /// <param name="fromName">·¢¼şÈËÏÔÊ¾êÇ³Æ</param>
-        /// <param name="fromAddress">·¢¼şÈËÓÊÏäµØÖ·</param>
-        /// <param name="toAddress">ÊÕ¼şÈËÓÊÏäµØÖ·</param>
-        /// <param name="toTitle">ÓÊ¼ş±êÌâ</param>
-        /// <param name="toBody">ÓÊ¼şÄÚÈİ</param>
+        /// <param name="host">SMTPæœåŠ¡å™¨åœ°å€</param>
+        /// <param name="port">SMTPç«¯å£</param>
+        /// <param name="useSsl">æ˜¯å¦ä½¿ç”¨SSL</param>
+        /// <param name="fromUserName">ç™»å½•ç”¨æˆ·å</param>
+        /// <param name="fromPassword">ç™»å½•å¯†ç </param>
+        /// <param name="fromName">å‘ä»¶äººæ˜¾ç¤ºæ˜µç§°</param>
+        /// <param name="fromAddress">å‘ä»¶äººé‚®ç®±åœ°å€</param>
+        /// <param name="toAddress">æ”¶ä»¶äººé‚®ç®±åœ°å€</param>
+        /// <param name="toTitle">é‚®ä»¶æ ‡é¢˜</param>
+        /// <param name="toBody">é‚®ä»¶å†…å®¹</param>
         public static void Send(string? host,
             int port,
             bool useSsl,
@@ -34,7 +34,7 @@ namespace Common.Helpers
         {
             if (host == null || fromUserName == null || fromAddress == null)
             {
-                throw new Exception("ÓÊ¼ş·¢ËÍÅäÖÃ²»ÍêÕû£ºhost/fromUserName/fromAddress Îª¿Õ");
+                throw new Exception("é‚®ä»¶å‘é€é…ç½®ä¸å®Œæ•´ï¼šhost/fromUserName/fromAddress ä¸ºç©º");
             }
 
             try
@@ -59,9 +59,9 @@ namespace Common.Helpers
             }
             catch (Exception ex)
             {
-                // 4) Ã÷È·µÄÒì³£ĞÅÏ¢£¬±ÜÃâĞ¹Â¶Ãô¸ĞĞÅÏ¢£¨²»°üº¬ÃÜÂë£©
+                // 4) æ˜ç¡®çš„å¼‚å¸¸ä¿¡æ¯ï¼Œé¿å…æ³„éœ²æ•æ„Ÿä¿¡æ¯ï¼ˆä¸åŒ…å«å¯†ç ï¼‰
                 var contextInfo = $"host={host}, port={port}, user={fromUserName}, from={fromAddress}, to={toAddress}";
-                throw new Exception($"ÓÊ¼ş·¢ËÍÊ§°Ü£¨{contextInfo}£©£º{ex.Message}", ex);
+                throw new Exception($"é‚®ä»¶å‘é€å¤±è´¥ï¼ˆ{contextInfo}ï¼‰ï¼š{ex.Message}", ex);
             }
         }
     }

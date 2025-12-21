@@ -4,7 +4,7 @@ using System.Reflection;
 namespace Common.Extensions
 {
     /// <summary>
-    /// Object扩展(用于数据塑形)
+    /// Object鎵╁睍(鐢ㄤ簬鏁版嵁濉戝舰)
     /// </summary>
     public static class ObjectExtensions
     {

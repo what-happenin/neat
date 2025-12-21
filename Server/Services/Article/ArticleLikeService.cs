@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// ÎÄÕÂµãÔŞ½Ó¿ÚÊµÏÖ
+    /// æ–‡ç« ç‚¹èµæ¥å£å®ç°
     /// </summary>
     public class ArticleLikeService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService)
         : BaseService(contentFactory, cacheService), IArticleLikeService
@@ -15,17 +15,17 @@ namespace Services
         private readonly IUserService _userService = userService;
 
         /// <summary>
-        /// ¸üĞÂÓÃ»§µãÔŞÊı¾İ
+        /// æ›´æ–°ç”¨æˆ·ç‚¹èµæ•°æ®
         /// </summary>
         public async Task<int> UserUpdateLikeAsync(long articleId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
-            //»ñÈ¡µ±Ç°ÓÃ»§ID
+            //è·å–å½“å‰ç”¨æˆ·ID
             int userId = _userService.GetUserId();
-            //»ñµÃµãÔŞÊı¾İÊµÌå
+            //è·å¾—ç‚¹èµæ•°æ®å®ä½“
             var likeModel = await _context.Set<ArticleLikes>().FirstOrDefaultAsync(x => x.ArticleId == articleId && x.UserId == userId);
-            //»ñÈ¡ÎÄÕÂ¾ÉÊı¾İ
+            //è·å–æ–‡ç« æ—§æ•°æ®
             var articleModel = await _context.Set<Articles>().FirstOrDefaultAsync(x => x.Id == articleId);
             if (articleModel == null)
             {
@@ -33,14 +33,14 @@ namespace Services
             }
             if (likeModel != null)
             {
-                //É¾³ıÎÄÕÂÏ²»¶¼ÇÂ¼
+                //åˆ é™¤æ–‡ç« å–œæ¬¢è®°å½•
                 _context.Set<ArticleLikes>().Remove(likeModel);
-                //ÎÄÕÂµãÔŞÊı¼õÒ»
+                //æ–‡ç« ç‚¹èµæ•°å‡ä¸€
                 articleModel.LikeCount--;
             }
             else
             {
-                //Ôö¼ÓÎÄÕÂÏ²»¶¼ÇÂ¼
+                //å¢åŠ æ–‡ç« å–œæ¬¢è®°å½•
                 ArticleLikes like = new()
                 {
                     ArticleId = articleId,
@@ -48,13 +48,13 @@ namespace Services
                     UserId = userId
                 };
                 await _context.Set<ArticleLikes>().AddAsync(like);
-                //ÎÄÕÂµãÔŞÊı×ÔÔö
+                //æ–‡ç« ç‚¹èµæ•°è‡ªå¢
                 articleModel.LikeCount++;
             }
-            //Ìá½»±£´æ
+            //æäº¤ä¿å­˜
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<ArticleLikes>(true);

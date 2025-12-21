@@ -3,68 +3,68 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±ÏûÏ¢(ÏÔÊ¾)
+    /// ä¼šå‘˜æ¶ˆæ¯(æ˜¾ç¤º)
     /// </summary>
     public class MemberMessagesDto : MemberMessagesEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
     }
 
     /// <summary>
-    /// »áÔ±ÏûÏ¢(±à¼­)
+    /// ä¼šå‘˜æ¶ˆæ¯(ç¼–è¾‘)
     /// </summary>
     public class MemberMessagesEditDto
     {
         /// <summary>
-        /// ½ÓÊÕÓÃ»§ID
+        /// æ¥æ”¶ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "½ÓÊÕÓÃ»§")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ¥æ”¶ç”¨æˆ·")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ÏûÏ¢±êÌâ
+        /// æ¶ˆæ¯æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MinLength(3, ErrorMessage = "{0}²»¿ÉÉÙÓÚ{1}×Ö·û")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É¶àÓÚ{2}×Ö·û")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MinLength(3, ErrorMessage = "{0}ä¸å¯å°‘äº{1}å­—ç¬¦")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯å¤šäº{2}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÄÚÈİ
+        /// å†…å®¹
         /// </summary>
-        [Display(Name = "ÄÚÈİ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å†…å®¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÒÑ¶Á
+        /// æ˜¯å¦å·²è¯»
         /// </summary>
-        [Display(Name = "ÊÇ·ñÒÑ¶Á")]
+        [Display(Name = "æ˜¯å¦å·²è¯»")]
         public byte IsRead { get; set; } = 0;
 
         /// <summary>
-        /// ¶ÁÈ¡Ê±¼ä
+        /// è¯»å–æ—¶é—´
         /// </summary>
-        [Display(Name = "¶ÁÈ¡Ê±¼ä")]
+        [Display(Name = "è¯»å–æ—¶é—´")]
         public DateTime? ReadTime { get; set; }
     }
 }

@@ -7,48 +7,48 @@ using TencentCloud.Sms.V20210111.Models;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ÌÚÑ¶ÔÆ·¢ËÍ¶ÌĞÅ
+    /// è…¾è®¯äº‘å‘é€çŸ­ä¿¡
     /// </summary>
     public class TencentSmsHelper
     {
         /// <summary>
-        /// ·¢ËÍ¶ÌĞÅ
+        /// å‘é€çŸ­ä¿¡
         /// </summary>
         public static string Send(string accessKey, string secretKey, string? sdkAppId, string signName, string[] phoneNumbers, string templateId, string[] templateParam)
         {
             try
             {
-                /* ±ØÒª²½Öè£º
-                 * ÊµÀı»¯Ò»¸öÈÏÖ¤¶ÔÏó£¬Èë²ÎĞèÒª´«ÈëÌÚÑ¶ÔÆÕË»§ÃÜÔ¿¶ÔsecretId£¬secretKey
-                 * SecretId¡¢SecretKey ²éÑ¯: https://console.cloud.tencent.com/cam/capi */
+                /* å¿…è¦æ­¥éª¤ï¼š
+                 * å®ä¾‹åŒ–ä¸€ä¸ªè®¤è¯å¯¹è±¡ï¼Œå…¥å‚éœ€è¦ä¼ å…¥è…¾è®¯äº‘è´¦æˆ·å¯†é’¥å¯¹secretIdï¼ŒsecretKey
+                 * SecretIdã€SecretKey æŸ¥è¯¢: https://console.cloud.tencent.com/cam/capi */
                 Credential cred = new()
                 {
                     SecretId = accessKey,
                     SecretKey = secretKey
                 };
 
-                /* ·Ç±ØÒª²½Öè:
-                 * ÊµÀı»¯Ò»¸ö¿Í»§¶ËÅäÖÃ¶ÔÏó£¬¿ÉÒÔÖ¸¶¨³¬Ê±Ê±¼äµÈÅäÖÃ */
+                /* éå¿…è¦æ­¥éª¤:
+                 * å®ä¾‹åŒ–ä¸€ä¸ªå®¢æˆ·ç«¯é…ç½®å¯¹è±¡ï¼Œå¯ä»¥æŒ‡å®šè¶…æ—¶æ—¶é—´ç­‰é…ç½® */
                 ClientProfile clientProfile = new();
-                 /* ÊµÀı»¯Ò»¸ö¿Í»§¶ËÅäÖÃ¶ÔÏó£¬¿ÉÒÔÖ¸¶¨½ÓÈëµØÓòÓòÃû */
+                 /* å®ä¾‹åŒ–ä¸€ä¸ªå®¢æˆ·ç«¯é…ç½®å¯¹è±¡ï¼Œå¯ä»¥æŒ‡å®šæ¥å…¥åœ°åŸŸåŸŸå */
                 HttpProfile httpProfile = new();
                 clientProfile.HttpProfile = httpProfile;
-                /* ÊµÀı»¯ÒªÇëÇó²úÆ·(ÒÔsmsÎªÀı)µÄclient¶ÔÏó
-                 * µÚ¶ş¸ö²ÎÊıÊÇµØÓòĞÅÏ¢£¬¿ÉÒÔÖ±½ÓÌîĞ´×Ö·û´®ap-guangzhou£¬Ö§³ÖµÄµØÓòÁĞ±í²Î¿¼ https://cloud.tencent.com/document/api/382/52071#.E5.9C.B0.E5.9F.9F.E5.88.97.E8.A1.A8 */
+                /* å®ä¾‹åŒ–è¦è¯·æ±‚äº§å“(ä»¥smsä¸ºä¾‹)çš„clientå¯¹è±¡
+                 * ç¬¬äºŒä¸ªå‚æ•°æ˜¯åœ°åŸŸä¿¡æ¯ï¼Œå¯ä»¥ç›´æ¥å¡«å†™å­—ç¬¦ä¸²ap-guangzhouï¼Œæ”¯æŒçš„åœ°åŸŸåˆ—è¡¨å‚è€ƒ https://cloud.tencent.com/document/api/382/52071#.E5.9C.B0.E5.9F.9F.E5.88.97.E8.A1.A8 */
                 SmsClient client = new SmsClient(cred, "ap-guangzhou", clientProfile);
-                // ÊµÀı»¯Ò»¸öÇëÇó¶ÔÏó£¬¸ù¾İµ÷ÓÃµÄ½Ó¿ÚºÍÊµ¼ÊÇé¿ö£¬¿ÉÒÔ½øÒ»²½ÉèÖÃÇëÇó²ÎÊı
+                // å®ä¾‹åŒ–ä¸€ä¸ªè¯·æ±‚å¯¹è±¡ï¼Œæ ¹æ®è°ƒç”¨çš„æ¥å£å’Œå®é™…æƒ…å†µï¼Œå¯ä»¥è¿›ä¸€æ­¥è®¾ç½®è¯·æ±‚å‚æ•°
                 SendSmsRequest req = new()
                 {
-                    // ¶ÌĞÅÇ©ÃûÄÚÈİ: Ê¹ÓÃ UTF-8 ±àÂë£¬±ØĞëÌîĞ´ÒÑÉóºËÍ¨¹ıµÄÇ©Ãû
+                    // çŸ­ä¿¡ç­¾åå†…å®¹: ä½¿ç”¨ UTF-8 ç¼–ç ï¼Œå¿…é¡»å¡«å†™å·²å®¡æ ¸é€šè¿‡çš„ç­¾å
                     SignName = signName,
-                    // Ä£°å ID: ±ØĞëÌîĞ´ÒÑÉóºËÍ¨¹ıµÄÄ£°åID
+                    // æ¨¡æ¿ ID: å¿…é¡»å¡«å†™å·²å®¡æ ¸é€šè¿‡çš„æ¨¡æ¿ID
                     TemplateId = templateId,
-                    /* ÏÂ·¢ÊÖ»úºÅÂë£¬²ÉÓÃ E.164 ±ê×¼£¬+[¹ú¼Ò»òµØÇøÂë][ÊÖ»úºÅ]
-                     * Ê¾ÀıÈç£º+8613711112222£¬ ÆäÖĞÇ°ÃæÓĞÒ»¸ö+ºÅ £¬86Îª¹ú¼ÒÂë£¬13711112222ÎªÊÖ»úºÅ£¬×î¶à²»Òª³¬¹ı200¸öÊÖ»úºÅ*/
+                    /* ä¸‹å‘æ‰‹æœºå·ç ï¼Œé‡‡ç”¨ E.164 æ ‡å‡†ï¼Œ+[å›½å®¶æˆ–åœ°åŒºç ][æ‰‹æœºå·]
+                     * ç¤ºä¾‹å¦‚ï¼š+8613711112222ï¼Œ å…¶ä¸­å‰é¢æœ‰ä¸€ä¸ª+å· ï¼Œ86ä¸ºå›½å®¶ç ï¼Œ13711112222ä¸ºæ‰‹æœºå·ï¼Œæœ€å¤šä¸è¦è¶…è¿‡200ä¸ªæ‰‹æœºå·*/
                     PhoneNumberSet = phoneNumbers,
-                    /* Ä£°å²ÎÊı: Ä£°å²ÎÊıµÄ¸öÊıĞèÒªÓë TemplateId ¶ÔÓ¦Ä£°åµÄ±äÁ¿¸öÊı±£³ÖÒ»ÖÂ£¬ÈôÎŞÄ£°å²ÎÊı£¬ÔòÉèÖÃÎª¿Õ */
+                    /* æ¨¡æ¿å‚æ•°: æ¨¡æ¿å‚æ•°çš„ä¸ªæ•°éœ€è¦ä¸ TemplateId å¯¹åº”æ¨¡æ¿çš„å˜é‡ä¸ªæ•°ä¿æŒä¸€è‡´ï¼Œè‹¥æ— æ¨¡æ¿å‚æ•°ï¼Œåˆ™è®¾ç½®ä¸ºç©º */
                     TemplateParamSet = templateParam,
-                    //¶ÌĞÅ SdkAppId£¬ÔÚ ¶ÌĞÅ¿ØÖÆÌ¨ Ìí¼ÓÓ¦ÓÃºóÉú³ÉµÄÊµ¼Ê SdkAppId£¬Ê¾ÀıÈç1400006666¡£
+                    //çŸ­ä¿¡ SdkAppIdï¼Œåœ¨ çŸ­ä¿¡æ§åˆ¶å° æ·»åŠ åº”ç”¨åç”Ÿæˆçš„å®é™… SdkAppIdï¼Œç¤ºä¾‹å¦‚1400006666ã€‚
                     SmsSdkAppId = sdkAppId
                 };
 
@@ -58,7 +58,7 @@ namespace Common.Helpers
             }
             catch (Exception ex)
             {
-                throw new ResponseException("·¢ËÍ¶ÌĞÅÊ±Òì³££º" + ex.Message, Emums.ErrorCode.Error, 500);
+                throw new ResponseException("å‘é€çŸ­ä¿¡æ—¶å¼‚å¸¸ï¼š" + ex.Message, Emums.ErrorCode.Error, 500);
             }
 
         }

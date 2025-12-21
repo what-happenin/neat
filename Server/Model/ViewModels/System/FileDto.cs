@@ -3,46 +3,46 @@ using System;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄ¼şÉÏ´«·µ»ØµÄÊµÌå£¨À©Õ¹£º´ø×Ê²úĞÅÏ¢£©
+    /// æ–‡ä»¶ä¸Šä¼ è¿”å›çš„å®ä½“ï¼ˆæ‰©å±•ï¼šå¸¦èµ„äº§ä¿¡æ¯ï¼‰
     /// </summary>
     public class FileDto
     {
         /// <summary>
-        /// ÎÄ¼şÃû
+        /// æ–‡ä»¶å
         /// </summary>
         public string? FileName { get; set; }
         /// <summary>
-        /// ÎÄ¼şÂ·¾¶ ÎÄ¼ş¿É·ÃÎÊURL£¨ÓÉºó¶Ë°´µ±Ç°ProviderÆ´½Ó»òÇ©Ãû£¬¹©Ç°¶ËÖ±½ÓÕ¹Ê¾£©
+        /// æ–‡ä»¶è·¯å¾„ æ–‡ä»¶å¯è®¿é—®URLï¼ˆç”±åç«¯æŒ‰å½“å‰Provideræ‹¼æ¥æˆ–ç­¾åï¼Œä¾›å‰ç«¯ç›´æ¥å±•ç¤ºï¼‰
         /// </summary>
         public string? FilePath { get; set; }
         /// <summary>
-        /// ËõÂÔÍ¼Â·¾¶
+        /// ç¼©ç•¥å›¾è·¯å¾„
         /// </summary>
         public List<string>? ThumbPath { get; set; }
         /// <summary>
-        /// ÎÄ¼ş´óĞ¡
+        /// æ–‡ä»¶å¤§å°
         /// </summary>
         public long FileSize { get; set; }
         /// <summary>
-        /// ÎÄ¼şÀ©Õ¹Ãû
+        /// æ–‡ä»¶æ‰©å±•å
         /// </summary>
         public string? FileExt { get; set; }
 
-        // ===== ×Ê²úÀ©Õ¹×Ö¶Î =====
+        // ===== èµ„äº§æ‰©å±•å­—æ®µ =====
         /// <summary>
-        /// ÎÄ¼şÄÚÈİ¹şÏ££¨SHA-256£¬Ê®Áù½øÖÆĞ¡Ğ´£©
+        /// æ–‡ä»¶å†…å®¹å“ˆå¸Œï¼ˆSHA-256ï¼Œåå…­è¿›åˆ¶å°å†™ï¼‰
         /// </summary>
         public string? Sha256 { get; set; }
         /// <summary>
-        /// ÄÚÈİÀàĞÍ£¨MIME£©
+        /// å†…å®¹ç±»å‹ï¼ˆMIMEï¼‰
         /// </summary>
         public string? ContentType { get; set; }
         /// <summary>
-        /// ´æ´¢Ìá¹©Õß£¨Èç Local / Oss£©
+        /// å­˜å‚¨æä¾›è€…ï¼ˆå¦‚ Local / Ossï¼‰
         /// </summary>
         public string? StorageProvider { get; set; }
         /// <summary>
-        /// ×Ê²úID£¨ÉÏ´«¼´µÇ¼Ç FileAsset ºó·µ»Ø£©
+        /// èµ„äº§IDï¼ˆä¸Šä¼ å³ç™»è®° FileAsset åè¿”å›ï¼‰
         /// </summary>
         public long? AssetId { get; set; }
     }

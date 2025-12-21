@@ -5,7 +5,7 @@ using System.Text;
 namespace IServices
 {
     /// <summary>
-    /// 广告内容接口
+    /// 骞垮憡鍐呭鎺ュ彛
     /// </summary>
     public interface IAdvertBannerService : IBaseService { }
 }

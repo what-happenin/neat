@@ -5,21 +5,21 @@ namespace Model.ViewModels
     public class ArticleGroupsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô»áÔ±×éID
+        /// æ‰€å±ä¼šå‘˜ç»„ID
         /// </summary>
-        [Display(Name = "ËùÊô»áÔ±×é")]
+        [Display(Name = "æ‰€å±ä¼šå‘˜ç»„")]
         public int GroupId { get; set; }
     }
 }

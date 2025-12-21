@@ -3,32 +3,32 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂµãÔŞ(ÏÔÊ¾)
+    /// æ–‡ç« ç‚¹èµ(æ˜¾ç¤º)
     /// </summary>
     public class ArticleLikesDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§
+        /// æ‰€å±ç”¨æˆ·
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// µãÔŞÊ±¼ä
+        /// ç‚¹èµæ—¶é—´
         /// </summary>
-        [Display(Name = "µãÔŞÊ±¼ä")]
+        [Display(Name = "ç‚¹èµæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 }

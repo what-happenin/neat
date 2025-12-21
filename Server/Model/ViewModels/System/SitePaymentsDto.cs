@@ -3,189 +3,189 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// Õ¾µãÖ§¸¶·½Ê½(ÏÔÊ¾)
+    /// ç«™ç‚¹æ”¯ä»˜æ–¹å¼(æ˜¾ç¤º)
     /// </summary>
     public class SitePaymentsDto: SitePaymentsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; }
 
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         public SitesDto? Site { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ĞÅÏ¢
+        /// æ”¯ä»˜æ–¹å¼ä¿¡æ¯
         /// </summary>
         public PaymentsDto? Payment { get; set; }
     }
 
     /// <summary>
-    /// Õ¾µãÖ§¸¶·½Ê½(±à¼­)
+    /// ç«™ç‚¹æ”¯ä»˜æ–¹å¼(ç¼–è¾‘)
     /// </summary>
     public class SitePaymentsEditDto
     {
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ID
+        /// æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ
-        /// ÏßÏÂ¸¶¿î£ºcash
-        /// Óà¶îÖ§¸¶£ºbalance
-        /// Ö§¸¶±¦£ºpc(µçÄÔ)|h5(ÊÖ»ú)|app
-        /// Î¢ĞÅ£ºnative(É¨Âë)|h5(ÊÖ»ú)|mp(Ğ¡³ÌĞò)|jsapi(¹«ÖÚºÅ)|app
+        /// æ¥å£ç±»å‹
+        /// çº¿ä¸‹ä»˜æ¬¾ï¼šcash
+        /// ä½™é¢æ”¯ä»˜ï¼šbalance
+        /// æ”¯ä»˜å®ï¼špc(ç”µè„‘)|h5(æ‰‹æœº)|app
+        /// å¾®ä¿¡ï¼šnative(æ‰«ç )|h5(æ‰‹æœº)|mp(å°ç¨‹åº)|jsapi(å…¬ä¼—å·)|app
         /// </summary>
-        [Display(Name = "½Ó¿ÚÀàĞÍ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ¥å£ç±»å‹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Type { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿1
+        /// é€šè®¯å¯†é’¥1
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿1")]
+        [Display(Name = "é€šè®¯å¯†é’¥1")]
         public string? Key1 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿2
+        /// é€šè®¯å¯†é’¥2
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿2")]
+        [Display(Name = "é€šè®¯å¯†é’¥2")]
         public string? Key2 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿3
+        /// é€šè®¯å¯†é’¥3
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿3")]
+        [Display(Name = "é€šè®¯å¯†é’¥3")]
         public string? Key3 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿4
+        /// é€šè®¯å¯†é’¥4
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿4")]
+        [Display(Name = "é€šè®¯å¯†é’¥4")]
         public string? Key4 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿5
+        /// é€šè®¯å¯†é’¥5
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿5")]
+        [Display(Name = "é€šè®¯å¯†é’¥5")]
         public string? Key5 { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
     }
 
     /// <summary>
-    /// Õ¾µãÖ§¸¶·½Ê½(Ç°¶Ë)
+    /// ç«™ç‚¹æ”¯ä»˜æ–¹å¼(å‰ç«¯)
     /// </summary>
     public class SitePaymentsClientDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ID
+        /// æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ(0ÏßÏÂ1Óà¶î2Î¢ĞÅ3Ö§¸¶±¦)
+        /// æ¥å£ç±»å‹(0çº¿ä¸‹1ä½™é¢2å¾®ä¿¡3æ”¯ä»˜å®)
         /// </summary>
-        [Display(Name = "ÊÕ¿îÀàĞÍ")]
+        [Display(Name = "æ”¶æ¬¾ç±»å‹")]
         public byte PaymentType { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ
-        /// ÏßÏÂ¸¶¿î£ºcash
-        /// Óà¶îÖ§¸¶£ºbalance
-        /// Ö§¸¶±¦£ºpc(µçÄÔ)|h5(ÊÖ»ú)|app
-        /// Î¢ĞÅ£ºnative(É¨Âë)|h5(ÊÖ»ú)|mp(Ğ¡³ÌĞò)|jsapi(¹«ÖÚºÅ)|app
+        /// æ¥å£ç±»å‹
+        /// çº¿ä¸‹ä»˜æ¬¾ï¼šcash
+        /// ä½™é¢æ”¯ä»˜ï¼šbalance
+        /// æ”¯ä»˜å®ï¼špc(ç”µè„‘)|h5(æ‰‹æœº)|app
+        /// å¾®ä¿¡ï¼šnative(æ‰«ç )|h5(æ‰‹æœº)|mp(å°ç¨‹åº)|jsapi(å…¬ä¼—å·)|app
         /// </summary>
-        [Display(Name = "½Ó¿ÚÀàĞÍ")]
+        [Display(Name = "æ¥å£ç±»å‹")]
         public string? Type { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÏÔÊ¾Í¼Æ¬
+        /// æ˜¾ç¤ºå›¾ç‰‡
         /// </summary>
-        [Display(Name = "ÏÔÊ¾Í¼Æ¬")]
+        [Display(Name = "æ˜¾ç¤ºå›¾ç‰‡")]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         public string? Remark { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½Ó¿ÚÒ³Ãæ
+        /// æ”¯ä»˜æ¥å£é¡µé¢
         /// </summary>
-        [Display(Name = "Ö§¸¶½Ó¿ÚÒ³Ãæ")]
+        [Display(Name = "æ”¯ä»˜æ¥å£é¡µé¢")]
         public string? PayUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; }
     }
 }

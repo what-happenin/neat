@@ -4,59 +4,59 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ¹ã¸æÎ»
+    /// å¹¿å‘Šä½
     /// </summary>
     public class Adverts
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "Õ¾µãID")]
+        [Display(Name = "ç«™ç‚¹ID")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// µ÷ÓÃ±êÊ¶
+        /// è°ƒç”¨æ ‡è¯†
         /// </summary>
-        [Display(Name = "µ÷ÓÃ±êÊ¶")]
+        [Display(Name = "è°ƒç”¨æ ‡è¯†")]
         [StringLength(128)]
         public string? CallIndex { get; set; }
 
         /// <summary>
-        /// ¹ã¸æÎ»Ãû³Æ
+        /// å¹¿å‘Šä½åç§°
         /// </summary>
-        [Display(Name = "¹ã¸æÎ»Ãû³Æ")]
+        [Display(Name = "å¹¿å‘Šä½åç§°")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ¹ã¸æÄÚÈİÁĞ±í
+        /// å¹¿å‘Šå†…å®¹åˆ—è¡¨
         /// </summary>
         public ICollection<AdvertBanners> Banners { get; set; } = new List<AdvertBanners>();
     }

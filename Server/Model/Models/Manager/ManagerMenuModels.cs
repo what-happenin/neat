@@ -4,83 +4,83 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// µ¼º½²Ëµ¥Éú³ÉÄ£ĞÍ
+    /// å¯¼èˆªèœå•ç”Ÿæˆæ¨¡å‹
     /// </summary>
     public class ManagerMenuModels
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ¸¸½Úµã
+        /// çˆ¶èŠ‚ç‚¹
         /// </summary>
-        [Display(Name = "¸¸½Úµã")]
+        [Display(Name = "çˆ¶èŠ‚ç‚¹")]
         public int ParentId { get; set; } = 0;
 
         /// <summary>
-        /// µ¼º½ÀàĞÍ
+        /// å¯¼èˆªç±»å‹
         /// </summary>
-        [Display(Name = "µ¼º½ÀàĞÍ")]
+        [Display(Name = "å¯¼èˆªç±»å‹")]
         [StringLength(128)]
         public string? NavType { get; set; }
 
         /// <summary>
-        /// µ¼º½±êÊ¶
+        /// å¯¼èˆªæ ‡è¯†
         /// </summary>
-        [Display(Name = "µ¼º½±êÊ¶")]
+        [Display(Name = "å¯¼èˆªæ ‡è¯†")]
         [StringLength(128)]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ¸±±êÌâ
+        /// å‰¯æ ‡é¢˜
         /// </summary>
-        [Display(Name = "¸±±êÌâ")]
+        [Display(Name = "å‰¯æ ‡é¢˜")]
         [StringLength(128)]
         public string? SubTitle { get; set; }
 
         /// <summary>
-        /// Í¼±êµØÖ·
+        /// å›¾æ ‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼±êµØÖ·")]
+        [Display(Name = "å›¾æ ‡åœ°å€")]
         [StringLength(512)]
         public string? IconUrl { get; set; }
 
         /// <summary>
-        /// Á´½ÓµØÖ·
+        /// é“¾æ¥åœ°å€
         /// </summary>
-        [Display(Name = "Á´½ÓµØÖ·")]
+        [Display(Name = "é“¾æ¥åœ°å€")]
         [StringLength(512)]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// ¿ØÖÆÆ÷Ãû³Æ
+        /// æ§åˆ¶å™¨åç§°
         /// </summary>
-        [Display(Name = "¿ØÖÆÆ÷Ãû³Æ")]
+        [Display(Name = "æ§åˆ¶å™¨åç§°")]
         [StringLength(128)]
         public string? Controller { get; set; }
 
         /// <summary>
-        /// ×ÊÔ´È¨ÏŞ
+        /// èµ„æºæƒé™
         /// </summary>
-        [Display(Name = "×ÊÔ´È¨ÏŞ")]
+        [Display(Name = "èµ„æºæƒé™")]
         [StringLength(512)]
         public string? Resource { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
     }
 }

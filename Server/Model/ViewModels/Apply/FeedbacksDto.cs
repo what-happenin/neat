@@ -3,92 +3,92 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÁôÑÔ·´À¡(ÏÔÊ¾)
+    /// ç•™è¨€åé¦ˆ(æ˜¾ç¤º)
     /// </summary>
     public class FeedbacksDto: FeedbacksEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// »Ø¸´ÈË
+        /// å›å¤äºº
         /// </summary>
-        [Display(Name = "»Ø¸´ÈË")]
+        [Display(Name = "å›å¤äºº")]
         [StringLength(128)]
         public string? ReplyBy { get; set; }
 
         /// <summary>
-        /// »Ø¸´Ê±¼ä
+        /// å›å¤æ—¶é—´
         /// </summary>
-        [Display(Name = "»Ø¸´Ê±¼ä")]
+        [Display(Name = "å›å¤æ—¶é—´")]
         public DateTime? ReplyTime { get; set; }
     }
 
     /// <summary>
-    /// ÁôÑÔ·´À¡(±à¼­)
+    /// ç•™è¨€åé¦ˆ(ç¼–è¾‘)
     /// </summary>
     public class FeedbacksEditDto
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÁôÑÔÄÚÈİ
+        /// ç•™è¨€å†…å®¹
         /// </summary>
-        [Display(Name = "ÁôÑÔÄÚÈİ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç•™è¨€å†…å®¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// »Ø¸´ÄÚÈİ
+        /// å›å¤å†…å®¹
         /// </summary>
-        [Display(Name = "»Ø¸´ÄÚÈİ")]
+        [Display(Name = "å›å¤å†…å®¹")]
         public string? ReplyContent { get; set; }
 
         /// <summary>
-        /// ×´Ì¬(0Î´ÉóºË1Õı³£)
+        /// çŠ¶æ€(0æœªå®¡æ ¸1æ­£å¸¸)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 
     /// <summary>
-    /// ÁôÑÔ·´À¡(Ç°¶Ë)
+    /// ç•™è¨€åé¦ˆ(å‰ç«¯)
     /// </summary>
     public class FeedbacksClientDto : VerifyCode
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÁôÑÔÄÚÈİ
+        /// ç•™è¨€å†…å®¹
         /// </summary>
-        [Display(Name = "ÁôÑÔÄÚÈİ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç•™è¨€å†…å®¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? Content { get; set; }
     }
 }

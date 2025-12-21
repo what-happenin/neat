@@ -3,139 +3,139 @@ using Newtonsoft.Json;
 namespace Model.OAuth.QQ
 {
     /// <summary>
-    /// »ñÈ¡AccessToken·µ»Ø²ÎÊı
+    /// è·å–AccessTokenè¿”å›å‚æ•°
     /// </summary>
     public class TokenResultDto
     {
         /// <summary>
-        /// ÊÚÈ¨ÁîÅÆ£¬Access_Token
+        /// æˆæƒä»¤ç‰Œï¼ŒAccess_Token
         /// </summary>
         [JsonProperty("access_token")]
         public string? AccessToken { get; set; }
 
         /// <summary>
-        /// access tokenµÄÓĞĞ§ÆÚ£¬µ¥Î»ÎªÃë
+        /// access tokençš„æœ‰æ•ˆæœŸï¼Œå•ä½ä¸ºç§’
         /// </summary>
         [JsonProperty("expires_in")]
         public string? ExpiresIn { get; set; }
 
         /// <summary>
-        /// ÓÃÓÚË¢ĞÂµÄRefreshToken
+        /// ç”¨äºåˆ·æ–°çš„RefreshToken
         /// </summary>
         [JsonProperty("refresh_token")]
         public string? RefreshToken { get; set; }
     }
 
     /// <summary>
-    /// Í¨¹ıAccessTokenÓÃ»§OPENID·µ»Ø²ÎÊı
+    /// é€šè¿‡AccessTokenç”¨æˆ·OPENIDè¿”å›å‚æ•°
     /// </summary>
     public class OpenIdResultDto
     {
         /// <summary>
-        /// Æ½Ì¨Ìá¹©µÄAPPID
+        /// å¹³å°æä¾›çš„APPID
         /// </summary>
         [JsonProperty("client_id")]
         public string? ClientId { get; set; }
 
         /// <summary>
-        /// ÊÚÈ¨ÓÃ»§Î¨Ò»±êÊ¶
+        /// æˆæƒç”¨æˆ·å”¯ä¸€æ ‡è¯†
         /// </summary>
         [JsonProperty("openid")]
         public string? OpenId { get; set; }
     }
 
     /// <summary>
-    /// »ñÈ¡ÓÃ»§ĞÅÏ¢·µ»Ø²ÎÊı
+    /// è·å–ç”¨æˆ·ä¿¡æ¯è¿”å›å‚æ•°
     /// </summary>
     public class UserInfoResultDto
     {
         /// <summary>
-        /// ·µ»ØÂë0ÕıÈ·£¬ÆäËüÊ§°Ü
+        /// è¿”å›ç 0æ­£ç¡®ï¼Œå…¶å®ƒå¤±è´¥
         /// </summary>
         [JsonProperty("ret")]
         public string? Ret { get; set; }
 
         /// <summary>
-        /// Èç¹ûret<0£¬»áÓĞÏàÓ¦µÄ´íÎóĞÅÏ¢ÌáÊ¾£¬·µ»ØÊı¾İÈ«²¿ÓÃUTF-8±àÂë
+        /// å¦‚æœret<0ï¼Œä¼šæœ‰ç›¸åº”çš„é”™è¯¯ä¿¡æ¯æç¤ºï¼Œè¿”å›æ•°æ®å…¨éƒ¨ç”¨UTF-8ç¼–ç 
         /// </summary>
         [JsonProperty("msg")]
         public string? Msg { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ÔÚQQ¿Õ¼äµÄêÇ³Æ
+        /// ç”¨æˆ·åœ¨QQç©ºé—´çš„æ˜µç§°
         /// </summary>
         [JsonProperty("nickname")]
         public string? NickName { get; set; }
 
         /// <summary>
-        /// ´óĞ¡Îª30¡Á30ÏñËØµÄQQ¿Õ¼äÍ·ÏñURL
+        /// å¤§å°ä¸º30Ã—30åƒç´ çš„QQç©ºé—´å¤´åƒURL
         /// </summary>
         [JsonProperty("figureurl")]
         public string? FigureUrl { get; set; }
 
         /// <summary>
-        /// ´óĞ¡Îª50¡Á50ÏñËØµÄQQ¿Õ¼äÍ·ÏñURL
+        /// å¤§å°ä¸º50Ã—50åƒç´ çš„QQç©ºé—´å¤´åƒURL
         /// </summary>
         [JsonProperty("figureurl_1")]
         public string? FigureUrl1 { get; set; }
 
         /// <summary>
-        /// ´óĞ¡Îª100¡Á100ÏñËØµÄQQ¿Õ¼äÍ·ÏñURL
+        /// å¤§å°ä¸º100Ã—100åƒç´ çš„QQç©ºé—´å¤´åƒURL
         /// </summary>
         [JsonProperty("figureurl_2")]
         public string? FigureUrl2 { get; set; }
 
         /// <summary>
-        /// ´óĞ¡Îª40¡Á40ÏñËØµÄQQÍ·ÏñURL
+        /// å¤§å°ä¸º40Ã—40åƒç´ çš„QQå¤´åƒURL
         /// </summary>
         [JsonProperty("figureurl_qq_1")]
         public string? FigureUrlQQ1 { get; set; }
 
         /// <summary>
-        /// ´óĞ¡Îª100¡Á100ÏñËØµÄQQÍ·ÏñURL¡£
-        /// ĞèÒª×¢Òâ£¬²»ÊÇËùÓĞµÄÓÃ»§¶¼ÓµÓĞQQµÄ100x100µÄÍ·Ïñ£¬µ«40x40ÏñËØÔòÊÇÒ»¶¨»áÓĞ
+        /// å¤§å°ä¸º100Ã—100åƒç´ çš„QQå¤´åƒURLã€‚
+        /// éœ€è¦æ³¨æ„ï¼Œä¸æ˜¯æ‰€æœ‰çš„ç”¨æˆ·éƒ½æ‹¥æœ‰QQçš„100x100çš„å¤´åƒï¼Œä½†40x40åƒç´ åˆ™æ˜¯ä¸€å®šä¼šæœ‰
         /// </summary>
         [JsonProperty("figureurl_qq_2")]
         public string? FigureUrlQQ2 { get; set; }
 
         /// <summary>
-        /// ĞÔ±ğ¡£ Èç¹û»ñÈ¡²»µ½ÔòÄ¬ÈÏ·µ»Ø"ÄĞ"
+        /// æ€§åˆ«ã€‚ å¦‚æœè·å–ä¸åˆ°åˆ™é»˜è®¤è¿”å›"ç”·"
         /// </summary>
         [JsonProperty("gender")]
         public string? Gender { get; set; }
     }
 
     /// <summary>
-    /// Í¨¹ıJsCode·µ»Ø²ÎÊı
+    /// é€šè¿‡JsCodeè¿”å›å‚æ•°
     /// </summary>
     public class JsCodeResultDto
     {
         /// <summary>
-        /// ÓÃ»§Î¨Ò»±êÊ¶
+        /// ç”¨æˆ·å”¯ä¸€æ ‡è¯†
         /// </summary>
         [JsonProperty("openid")]
         public string? OpenId { get; set; }
 
         /// <summary>
-        /// »á»°ÃÜÔ¿
+        /// ä¼šè¯å¯†é’¥
         /// </summary>
         [JsonProperty("session_key")]
         public string? SessionKey { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ÔÚ¿ª·ÅÆ½Ì¨µÄÎ¨Ò»±êÊ¶·û£¬ÔÚÂú×ã UnionID ÏÂ·¢Ìõ¼şµÄÇé¿öÏÂ»á·µ»Ø
+        /// ç”¨æˆ·åœ¨å¼€æ”¾å¹³å°çš„å”¯ä¸€æ ‡è¯†ç¬¦ï¼Œåœ¨æ»¡è¶³ UnionID ä¸‹å‘æ¡ä»¶çš„æƒ…å†µä¸‹ä¼šè¿”å›
         /// </summary>
         [JsonProperty("unionid")]
         public string? UnionId { get; set; }
 
         /// <summary>
-        /// ´íÎóÂë0ÕıÈ·£¬ÆäËü´íÎó
+        /// é”™è¯¯ç 0æ­£ç¡®ï¼Œå…¶å®ƒé”™è¯¯
         /// </summary>
         [JsonProperty("errcode")]
         public string? ErrCode { get; set; }
 
         /// <summary>
-        /// ´íÎóĞÅÏ¢
+        /// é”™è¯¯ä¿¡æ¯
         /// </summary>
         [JsonProperty("errmsg")]
         public string? ErrMsg { get; set; }

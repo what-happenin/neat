@@ -3,76 +3,76 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// Ö§¸¶·½Ê½(ÏÔÊ¾)
+    /// æ”¯ä»˜æ–¹å¼(æ˜¾ç¤º)
     /// </summary>
     public class PaymentsDto : PaymentsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
     }
 
     /// <summary>
-    /// Ö§¸¶·½Ê½(±à¼­)
+    /// æ”¯ä»˜æ–¹å¼(ç¼–è¾‘)
     /// </summary>
     public class PaymentsEditDto
     {
         /// <summary>
-        /// Ö§¸¶Ãû³Æ
+        /// æ”¯ä»˜åç§°
         /// </summary>
-        [Display(Name = "Ö§¸¶Ãû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ”¯ä»˜åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÏÔÊ¾Í¼Æ¬
+        /// æ˜¾ç¤ºå›¾ç‰‡
         /// </summary>
-        [Display(Name = "ÏÔÊ¾Í¼Æ¬")]
+        [Display(Name = "æ˜¾ç¤ºå›¾ç‰‡")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         [StringLength(512)]
         public string? Remark { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ(0ÏßÏÂ1Óà¶î2Î¢ĞÅ3Ö§¸¶±¦)
+        /// æ¥å£ç±»å‹(0çº¿ä¸‹1ä½™é¢2å¾®ä¿¡3æ”¯ä»˜å®)
         /// </summary>
-        [Display(Name = "ÊÕ¿îÀàĞÍ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [Range(0, 9, ErrorMessage = "{0}Ö»ÔÊĞí{1}-{2}ÕûÊı")]
+        [Display(Name = "æ”¶æ¬¾ç±»å‹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [Range(0, 9, ErrorMessage = "{0}åªå…è®¸{1}-{2}æ•´æ•°")]
         public byte Type { get; set; } = 0;
 
         /// <summary>
-        /// Ö§¸¶½Ó¿ÚÒ³Ãæ
+        /// æ”¯ä»˜æ¥å£é¡µé¢
         /// </summary>
-        [Display(Name = "Ö§¸¶½Ó¿ÚÒ³Ãæ")]
+        [Display(Name = "æ”¯ä»˜æ¥å£é¡µé¢")]
         [StringLength(512)]
         public string? PayUrl { get; set; }
 
         /// <summary>
-        /// Ö§¸¶Í¨ÖªÒ³Ãæ
+        /// æ”¯ä»˜é€šçŸ¥é¡µé¢
         /// </summary>
-        [Display(Name = "Ö§¸¶Í¨ÖªÒ³Ãæ")]
+        [Display(Name = "æ”¯ä»˜é€šçŸ¥é¡µé¢")]
         [StringLength(512)]
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬(0ÆôÓÃ1¹Ø±Õ)
+        /// çŠ¶æ€(0å¯ç”¨1å…³é—­)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 }

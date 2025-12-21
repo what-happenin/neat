@@ -3,115 +3,115 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÆµµÀ×Ö¶ÎDTO
+    /// é¢‘é“å­—æ®µDTO
     /// </summary>
     public class SiteChannelFieldsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÃû
+        /// å­—æ®µå
         /// </summary>
-        [Display(Name = "×Ö¶ÎÃû")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å­—æ®µå")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ¿Ø¼şÀàĞÍ
+        /// æ§ä»¶ç±»å‹
         /// </summary>
-        [Display(Name = "¿Ø¼şÀàĞÍ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ§ä»¶ç±»å‹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? ControlType { get; set; }
 
         /// <summary>
-        /// Ñ¡ÏîÁĞ±í
+        /// é€‰é¡¹åˆ—è¡¨
         /// </summary>
-        [Display(Name = "Ñ¡ÏîÁĞ±í")]
+        [Display(Name = "é€‰é¡¹åˆ—è¡¨")]
         public string? ItemOption { get; set; }
 
         /// <summary>
-        /// Ä¬ÈÏÖµ
+        /// é»˜è®¤å€¼
         /// </summary>
-        [Display(Name = "Ä¬ÈÏÖµ")]
+        [Display(Name = "é»˜è®¤å€¼")]
         [StringLength(512)]
         public string? DefaultValue { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÃÜÂë¿ò
+        /// æ˜¯å¦å¯†ç æ¡†
         /// </summary>
-        [Display(Name = "ÊÇ·ñÃÜÂë¿ò")]
+        [Display(Name = "æ˜¯å¦å¯†ç æ¡†")]
         [Range(0, 9)]
         public byte IsPassword { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ±ØÌî(0·Ç±ØÌî1±ØÌî)
+        /// æ˜¯å¦å¿…å¡«(0éå¿…å¡«1å¿…å¡«)
         /// </summary>
-        [Display(Name = "ÊÇ·ñ±ØÌî")]
+        [Display(Name = "æ˜¯å¦å¿…å¡«")]
         [Range(0, 9)]
         public byte IsRequired { get; set; } = 0;
 
         /// <summary>
-        /// ±à¼­Æ÷(0±ê×¼ĞÍ1¼ò½àĞÍ)
+        /// ç¼–è¾‘å™¨(0æ ‡å‡†å‹1ç®€æ´å‹)
         /// </summary>
-        [Display(Name = "±à¼­Æ÷")]
+        [Display(Name = "ç¼–è¾‘å™¨")]
         [Range(0, 9)]
         public byte EditorType { get; set; } = 0;
 
         /// <summary>
-        /// ÑéÖ¤ÌáÊ¾ĞÅÏ¢
+        /// éªŒè¯æç¤ºä¿¡æ¯
         /// </summary>
-        [Display(Name = "ÑéÖ¤ÌáÊ¾ĞÅÏ¢")]
+        [Display(Name = "éªŒè¯æç¤ºä¿¡æ¯")]
         [StringLength(255)]
         public string? ValidTipMsg { get; set; }
 
         /// <summary>
-        /// ÑéÖ¤Ê§°ÜÌáÊ¾ĞÅÏ¢
+        /// éªŒè¯å¤±è´¥æç¤ºä¿¡æ¯
         /// </summary>
-        [Display(Name = "ÑéÖ¤Ê§°ÜÌáÊ¾ĞÅÏ¢")]
+        [Display(Name = "éªŒè¯å¤±è´¥æç¤ºä¿¡æ¯")]
         [StringLength(255)]
         public string? ValidErrorMsg { get; set; }
 
         /// <summary>
-        /// ÑéÖ¤ÕıÔò±í´ïÊ½
+        /// éªŒè¯æ­£åˆ™è¡¨è¾¾å¼
         /// </summary>
-        [Display(Name = "ÑéÖ¤ÕıÔò±í´ïÊ½")]
+        [Display(Name = "éªŒè¯æ­£åˆ™è¡¨è¾¾å¼")]
         [StringLength(255)]
         public string? ValidPattern { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
 
         /// <summary>
-        /// ¶àÑ¡Ïî
+        /// å¤šé€‰é¡¹
         /// </summary>
         public object? Options { get; set; }
 
         /// <summary>
-        /// Ñ¡ÏîÖµ
+        /// é€‰é¡¹å€¼
         /// </summary>
         public object? FieldValue { get; set; }
     }

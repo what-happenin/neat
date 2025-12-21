@@ -6,19 +6,19 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// 支付方式实体映射
+    /// 鏀粯鏂瑰紡瀹炰綋鏄犲皠
     /// </summary>
     public class PaymentProfile : Profile
     {
         public PaymentProfile()
         {
-            //支付方式，将源数据映射到DTO
+            //鏀粯鏂瑰紡锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<Payments, PaymentsDto>();
             CreateMap<Payments, PaymentsEditDto>();
-            //支付方式，将DTO映射到源数据
+            //鏀粯鏂瑰紡锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<PaymentsEditDto, Payments>();
 
-            //站点支付方式，将源数据映射到DTO
+            //绔欑偣鏀粯鏂瑰紡锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<SitePayments, SitePaymentsDto>();
             CreateMap<SitePayments, SitePaymentsEditDto>();
             CreateMap<SitePayments, SitePaymentsClientDto>()
@@ -35,7 +35,7 @@ namespace Model.Profiles
                     dest => dest.PayUrl,
                     opt => opt.MapFrom(src => src.Payment == null ? null : src.Payment.PayUrl)
                 );
-            //站点支付方式，将DTO映射到源数据
+            //绔欑偣鏀粯鏂瑰紡锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<SitePaymentsEditDto, SitePayments>();
         }
     }

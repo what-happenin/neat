@@ -11,7 +11,7 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// Õ¾µã½Ó¿ÚÊµÏÖ
+    /// ç«™ç‚¹æ¥å£å®ç°
     /// </summary>
     public class SiteService(IDbContextFactory contentFactory, ICacheService cacheService,
         IUserService userService, IMapper mapper) : BaseService(contentFactory, cacheService), ISiteService
@@ -20,37 +20,37 @@ namespace Services
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
-        /// Ìí¼ÓÕ¾µã(º¬²Ëµ¥´´½¨)
+        /// æ·»åŠ ç«™ç‚¹(å«èœå•åˆ›å»º)
         /// </summary>
         public async Task<Sites> AddAsync(SitesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             if (modelDto.Name == null)
             {
-                throw new ResponseException($"Õ¾ÃûÓ¢ÎÄÃû³Æ²»ÄÜÎª¿Õ");
+                throw new ResponseException($"ç«™åè‹±æ–‡åç§°ä¸èƒ½ä¸ºç©º");
             }
-            //¼ì²éÕ¾µãÃû³ÆÊÇ·ñÖØ¸´
+            //æ£€æŸ¥ç«™ç‚¹åç§°æ˜¯å¦é‡å¤
             if (await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Name != null
                 && x.Name.ToLower() == modelDto.Name.ToLower()) != null)
             {
-                throw new ResponseException($"Õ¾µãÃû³Æ[{modelDto.Name}]ÒÑ´æÔÚ", ErrorCode.RepeatField);
+                throw new ResponseException($"ç«™ç‚¹åç§°[{modelDto.Name}]å·²å­˜åœ¨", ErrorCode.RepeatField);
             }
 
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<Sites>(modelDto);
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
 
-            //¿ªÆôÊÂÎñ
+            //å¼€å¯äº‹åŠ¡
             using (var transaction = await _context.Database.BeginTransactionAsync())
             {
                 try
                 {
-                    //Ìí¼ÓÕ¾µã
+                    //æ·»åŠ ç«™ç‚¹
                     await _context.Set<Sites>().AddAsync(model);
                     await this.SaveAsync();
-                    //Ìí¼Ó²Ëµ¥
+                    //æ·»åŠ èœå•
                     ManagerMenus navModel = new()
                     {
                         ParentId = 1,
@@ -65,46 +65,46 @@ namespace Services
                     };
                     await _context.Set<ManagerMenus>().AddAsync(navModel);
                     await this.SaveAsync();
-                    //Ìá½»ÊÂÎñ
+                    //æäº¤äº‹åŠ¡
                     await transaction.CommitAsync();
                 }
                 catch(Exception ex)
                 {
-                    //»Ø¹öÊÂÎñ
+                    //å›æ»šäº‹åŠ¡
                     await transaction.RollbackAsync();
-                    throw new ResponseException($"±£´æÊ±·¢Éú´íÎó£º{ex.Message}");
+                    throw new ResponseException($"ä¿å­˜æ—¶å‘ç”Ÿé”™è¯¯ï¼š{ex.Message}");
                 }
             }
 
-            //É¾³ı»º´æ(ÁĞ±í)
+            //åˆ é™¤ç¼“å­˜(åˆ—è¡¨)
             await this.RemoveCacheAsync<Sites>();
 
             return model;
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÕ¾µã(º¬²Ëµ¥ĞŞ¸Ä)
+        /// ä¿®æ”¹ç«™ç‚¹(å«èœå•ä¿®æ”¹)
         /// </summary>
         public async Task<bool> UpdateAsync(int id, SitesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             if (modelDto.Name == null)
             {
-                throw new ResponseException($"Õ¾ÃûÓ¢ÎÄÃû³Æ²»ÄÜÎª¿Õ");
+                throw new ResponseException($"ç«™åè‹±æ–‡åç§°ä¸èƒ½ä¸ºç©º");
             }
-            //¼ì²éÊı¾İÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥æ•°æ®æ˜¯å¦å­˜åœ¨
             var model = await _context.Set<Sites>().Include(x => x.Domains).FirstOrDefaultAsync(x => x.Id == id)
-                ?? throw new ResponseException($"Õ¾µã²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"ç«™ç‚¹ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¼ì²éÕ¾µãÃû³ÆÊÇ·ñ±ä¸ü
+            //æ£€æŸ¥ç«™ç‚¹åç§°æ˜¯å¦å˜æ›´
             if (!modelDto.Name.Equals(model.Name) && await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Name != null
                 && x.Name.Equals(modelDto.Name, StringComparison.CurrentCultureIgnoreCase)) != null)
             {
-                throw new ResponseException($"Õ¾µãÃû³Æ[{modelDto.Name}]ÒÑ´æÔÚ", ErrorCode.RepeatField);
+                throw new ResponseException($"ç«™ç‚¹åç§°[{modelDto.Name}]å·²å­˜åœ¨", ErrorCode.RepeatField);
             }
 
-            //¶Ô±ÈÄ£°åÄ¿Â¼ÊÇ·ñ·¢Éú¸Ä±ä£¬ÊÇÔò¸ü¸Äµ¼º½²Ëµ¥Ãû³Æ
+            //å¯¹æ¯”æ¨¡æ¿ç›®å½•æ˜¯å¦å‘ç”Ÿæ”¹å˜ï¼Œæ˜¯åˆ™æ›´æ”¹å¯¼èˆªèœå•åç§°
             if (modelDto.DirPath != model.DirPath || modelDto.Title != model.Title)
             {
                 var navModel = await _context.Set<ManagerMenus>().FirstOrDefaultAsync(x => x.Name != null && x.Name == $"site_{model.DirPath}");
@@ -115,7 +115,7 @@ namespace Services
                     _context.Set<ManagerMenus>().Update(navModel);
                 }
             }
-            //½«DTOÓ³Éäµ½Ô´Êı¾İ,ĞŞ¸ÄÕ¾µãĞÅÏ¢
+            //å°†DTOæ˜ å°„åˆ°æºæ•°æ®,ä¿®æ”¹ç«™ç‚¹ä¿¡æ¯
             _mapper.Map(modelDto, model);
             _context.Set<Sites>().Update(model);
             var result = await this.SaveAsync();
@@ -127,34 +127,34 @@ namespace Services
         }
 
         /// <summary>
-        /// É¾³ıÕ¾µã(º¬²Ëµ¥É¾³ı)
+        /// åˆ é™¤ç«™ç‚¹(å«èœå•åˆ é™¤)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Sites, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
             var list = await _context.Set<Sites>().Include(x => x.Domains).Where(funcWhere).ToListAsync();
             if (list == null) return false;
-            //¼ì²éÕ¾µãÏÂÊÇ·ñÓĞÆµµÀ
+            //æ£€æŸ¥ç«™ç‚¹ä¸‹æ˜¯å¦æœ‰é¢‘é“
             var ids = list.Select(x => x.Id).ToList();
             var channel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => ids.Contains(x.SiteId));
             if (channel != null)
             {
-                throw new ResponseException($"ËùÑ¡Õ¾µã»¹ÓĞÆµµÀ£¬ÎŞ·¨É¾³ı¡£");
+                throw new ResponseException($"æ‰€é€‰ç«™ç‚¹è¿˜æœ‰é¢‘é“ï¼Œæ— æ³•åˆ é™¤ã€‚");
             }
             foreach (var modelt in list)
             {
-                //É¾³ı²Ëµ¥
+                //åˆ é™¤èœå•
                 var navModel = await _context.Set<ManagerMenus>().FirstOrDefaultAsync(x => !string.IsNullOrWhiteSpace(x.Name) && x.Name.Equals($"site_{modelt.DirPath}"));
                 if (navModel != null)
                 {
                     _context.Set<ManagerMenus>().Remove(navModel);
                 }
-                //¼ÓÈë×·×ÙÁĞ±í
+                //åŠ å…¥è¿½è¸ªåˆ—è¡¨
                 _context.Set<Sites>().Attach(modelt);
             }
-            //É¾³ıÕ¾µã
+            //åˆ é™¤ç«™ç‚¹
             _context.Set<Sites>().RemoveRange(list);
-            //Ò»´Î±£´æµ½Êı¾İ¿â
+            //ä¸€æ¬¡ä¿å­˜åˆ°æ•°æ®åº“
             var result = await this.SaveAsync();
             if (result)
             {

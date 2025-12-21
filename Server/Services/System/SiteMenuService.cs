@@ -11,29 +11,29 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// Õ¾µã²Ëµ¥½Ó¿ÚÊµÏÖ
+    /// ç«™ç‚¹èœå•æ¥å£å®ç°
     /// </summary>
     public class SiteMenuService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), ISiteMenuService
     {
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÄ¿Â¼Ê÷
+        /// æ ¹æ®çˆ¶IDè¿”å›ç›®å½•æ ‘
         /// </summary>
         public async Task<IEnumerable<SiteMenusDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             var listData = await _context.Set<SiteMenus>().ToListAsync();
-            //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+            //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
             List<SiteMenusDto> result = await GetChilds(listData, parentId);
             return result;
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ(µü´úÉ¾³ı)
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®(è¿­ä»£åˆ é™¤)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SiteMenus, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            var listData = await _context.Set<SiteMenus>().ToListAsync();//²éÑ¯ËùÓĞÊı¾İ
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            var listData = await _context.Set<SiteMenus>().ToListAsync();//æŸ¥è¯¢æ‰€æœ‰æ•°æ®
             var list = await _context.Set<SiteMenus>().Where(funcWhere).ToListAsync();
             if (list == null)
             {
@@ -41,12 +41,12 @@ namespace Services
             }
             foreach (var modelt in list)
             {
-                await DeleteChilds(listData, modelt.Id);//É¾³ı×Ó½Úµã
-                _context.RemoveRange(modelt);//É¾³ıµ±Ç°½Úµã
+                await DeleteChilds(listData, modelt.Id);//åˆ é™¤å­èŠ‚ç‚¹
+                _context.RemoveRange(modelt);//åˆ é™¤å½“å‰èŠ‚ç‚¹
             }
 
             var result = await this.SaveAsync();
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<SiteMenus>(true);
@@ -55,49 +55,49 @@ namespace Services
         }
 
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»ØËùÓĞµØÇøÄ¿Â¼Ê÷
+        /// ä»ç¼“å­˜ä¸­è¿”å›æ‰€æœ‰åœ°åŒºç›®å½•æ ‘
         /// </summary>
         public async Task<IEnumerable<SiteMenusDto>> QueryListAsync(string cacheKey, int parentId)
         {
-            string className = typeof(SiteMenus).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(SiteMenus).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(WriteRoRead.Read);//è¿æ¥æ•°æ®åº“
                 var listData = await _context.Set<SiteMenus>().ToListAsync();
-                //µ÷ÓÃµİ¹éÖØĞÂÉú³ÉÄ¿Â¼Ê÷
+                //è°ƒç”¨é€’å½’é‡æ–°ç”Ÿæˆç›®å½•æ ‘
                 return await GetChilds(listData, parentId);
             }) ?? [];
         }
 
-        #region ¸¨ÖúË½ÓĞ·½·¨
+        #region è¾…åŠ©ç§æœ‰æ–¹æ³•
         /// <summary>
-        /// µü´úÑ­»·É¾³ı
+        /// è¿­ä»£å¾ªç¯åˆ é™¤
         /// </summary>
         private async Task DeleteChilds(IEnumerable<SiteMenus> listData, int parentId)
         {
             if (_context == null)
             {
-                throw new ResponseException("ÇëÏÈÁ¬½Óµ½Êı¾İ¿â");
+                throw new ResponseException("è¯·å…ˆè¿æ¥åˆ°æ•°æ®åº“");
             }
 
             IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId);
             foreach (var modelt in models)
             {
-                await DeleteChilds(listData, modelt.Id);//µü´ú
+                await DeleteChilds(listData, modelt.Id);//è¿­ä»£
                 _context.RemoveRange(modelt);
             }
         }
 
         /// <summary>
-        /// µİ¹é·µ»Ø×Ó¼¶Êı£¬²»ÊÇÄ¿Â¼Ê÷
+        /// é€’å½’è¿”å›å­çº§æ•°ï¼Œä¸æ˜¯ç›®å½•æ ‘
         /// </summary>
-        /// <param name="data">Ö÷Êı¾İ</param>
-        /// <param name="parentId">¸¸¼¶</param>
+        /// <param name="data">ä¸»æ•°æ®</param>
+        /// <param name="parentId">çˆ¶çº§</param>
         private List<SiteMenus> GetChildList(List<SiteMenus> listData, List<SiteMenus> list, int parentId)
         {
-            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             if (models != null)
             {
                 foreach (var m in models)
@@ -110,12 +110,12 @@ namespace Services
         }
 
         /// <summary>
-        /// µü´úÑ­»··µ»ØÄ¿Â¼Ê÷(Ë½ÓĞ·½·¨)
+        /// è¿­ä»£å¾ªç¯è¿”å›ç›®å½•æ ‘(ç§æœ‰æ–¹æ³•)
         /// </summary>
         private async Task<List<SiteMenusDto>> GetChilds(IEnumerable<SiteMenus> listData, int parentId)
         {
             List<SiteMenusDto> listDto = [];
-            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//²éÕÒ²¢ÅÅĞò
+            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//æŸ¥æ‰¾å¹¶æ’åº
             foreach (SiteMenus modelt in models)
             {
                 SiteMenusDto modelDto = new()

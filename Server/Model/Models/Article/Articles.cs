@@ -4,218 +4,218 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂÖ÷±í
+    /// æ–‡ç« ä¸»è¡¨
     /// </summary>
     public class Articles
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µã
+        /// æ‰€å±ç«™ç‚¹
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÆµµÀ
+        /// æ‰€å±é¢‘é“
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         [ForeignKey("SiteChannel")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// µ÷ÓÃ±êÊ¶
+        /// è°ƒç”¨æ ‡è¯†
         /// </summary>
-        [Display(Name = "µ÷ÓÃ±êÊ¶")]
+        [Display(Name = "è°ƒç”¨æ ‡è¯†")]
         [StringLength(128)]
         public string? CallIndex { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [Required]
         [StringLength(512)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// À´Ô´
+        /// æ¥æº
         /// </summary>
-        [Display(Name = "À´Ô´")]
+        [Display(Name = "æ¥æº")]
         [StringLength(128)]
         public string? Source { get; set; }
 
         /// <summary>
-        /// ×÷Õß
+        /// ä½œè€…
         /// </summary>
-        [Display(Name = "×÷Õß")]
+        [Display(Name = "ä½œè€…")]
         [StringLength(128)]
         public string? Author { get; set; }
 
         /// <summary>
-        /// Íâ²¿Á´½Ó
+        /// å¤–éƒ¨é“¾æ¥
         /// </summary>
-        [Display(Name = "Íâ²¿Á´½Ó")]
+        [Display(Name = "å¤–éƒ¨é“¾æ¥")]
         [StringLength(512)]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// Í¼Æ¬µØÖ·
+        /// å›¾ç‰‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼Æ¬µØÖ·")]
+        [Display(Name = "å›¾ç‰‡åœ°å€")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ÊÓÆµµØÖ·
+        /// è§†é¢‘åœ°å€
         /// </summary>
-        [Display(Name = "ÊÓÆµµØÖ·")]
+        [Display(Name = "è§†é¢‘åœ°å€")]
         [StringLength(512)]
         public string? VideoUrl { get; set; }
 
         /// <summary>
-        /// SEO±êÌâ
+        /// SEOæ ‡é¢˜
         /// </summary>
-        [Display(Name = "SEO±êÌâ")]
+        [Display(Name = "SEOæ ‡é¢˜")]
         [StringLength(255)]
         public string? SeoTitle { get; set; }
 
         /// <summary>
-        /// SEO¹Ø½¡×Ö
+        /// SEOå…³å¥å­—
         /// </summary>
-        [Display(Name = "SEO¹Ø½¡×Ö")]
+        [Display(Name = "SEOå…³å¥å­—")]
         [StringLength(512)]
         public string? SeoKeyword { get; set; }
 
         /// <summary>
-        /// SEOÃèÊö
+        /// SEOæè¿°
         /// </summary>
-        [Display(Name = "SEOÃèÊö")]
+        [Display(Name = "SEOæè¿°")]
         [StringLength(512)]
         public string? SeoDescription { get; set; }
 
         /// <summary>
-        /// ÄÚÈİÕªÒª
+        /// å†…å®¹æ‘˜è¦
         /// </summary>
-        [Display(Name = "ÄÚÈİÕªÒª")]
+        [Display(Name = "å†…å®¹æ‘˜è¦")]
         [StringLength(255)]
         public string? Zhaiyao { get; set; }
 
         /// <summary>
-        /// ÄÚÈİ
+        /// å†…å®¹
         /// </summary>
-        [Display(Name = "ÄÚÈİ")]
+        [Display(Name = "å†…å®¹")]
         [Column(TypeName = "text")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ä¯ÀÀ×ÜÊı
+        /// æµè§ˆæ€»æ•°
         /// </summary>
-        [Display(Name = "ä¯ÀÀ×ÜÊı")]
+        [Display(Name = "æµè§ˆæ€»æ•°")]
         public int Click { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬0Õı³£1´ıÉó2ÒÑÉ¾
+        /// çŠ¶æ€0æ­£å¸¸1å¾…å®¡2å·²åˆ 
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         [Range(0, 9)]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ÆÀÂÛ0½ûÖ¹1ÔÊĞí
+        /// è¯„è®º0ç¦æ­¢1å…è®¸
         /// </summary>
-        [Display(Name = "ÊÇ·ñÆÀÂÛ")]
+        [Display(Name = "æ˜¯å¦è¯„è®º")]
         [Range(0, 9)]
         public byte IsComment { get; set; } = 0;
 
         /// <summary>
-        /// ÆÀÂÛ×ÜÊı
+        /// è¯„è®ºæ€»æ•°
         /// </summary>
-        [Display(Name = "ÆÀÂÛ×ÜÊı")]
+        [Display(Name = "è¯„è®ºæ€»æ•°")]
         public int CommentCount { get; set; } = 0;
 
         /// <summary>
-        /// µãÔŞ×ÜÊı
+        /// ç‚¹èµæ€»æ•°
         /// </summary>
-        [Display(Name = "µãÔŞ×ÜÊı")]
+        [Display(Name = "ç‚¹èµæ€»æ•°")]
         public int LikeCount { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ¸üĞÂÈË
+        /// æ›´æ–°äºº
         /// </summary>
-        [Display(Name = "¸üĞÂÈË")]
+        [Display(Name = "æ›´æ–°äºº")]
         [StringLength(30)]
         public string? UpdateBy { get; set; }
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
 
 
 
         /// <summary>
-        /// À©Õ¹×Ö¶ÎÁĞ±í
+        /// æ‰©å±•å­—æ®µåˆ—è¡¨
         /// </summary>
         public ICollection<ArticleFieldValues> ArticleFields { get; set; } = new List<ArticleFieldValues>();
 
         /// <summary>
-        /// »áÔ±×éÈ¨È¨ÏŞÁĞ±í
+        /// ä¼šå‘˜ç»„æƒæƒé™åˆ—è¡¨
         /// </summary>
         public ICollection<ArticleGroups> ArticleGroups { get; set; } = new List<ArticleGroups>();
 
         /// <summary>
-        /// Àà±ğ¹ØÁªÁĞ±í
+        /// ç±»åˆ«å…³è”åˆ—è¡¨
         /// </summary>
         public ICollection<ArticleCategoryRelations> CategoryRelations { get; set; } = new List<ArticleCategoryRelations>();
 
         /// <summary>
-        /// ±êÇ©¹ØÁªÁĞ±í
+        /// æ ‡ç­¾å…³è”åˆ—è¡¨
         /// </summary>
         public ICollection<ArticleLabelRelations> LabelRelations { get; set; } = new List<ArticleLabelRelations>();
 
         /// <summary>
-        /// Ïà²áÁĞ±í
+        /// ç›¸å†Œåˆ—è¡¨
         /// </summary>
         public ICollection<ArticleAlbums> ArticleAlbums { get; set; } = new List<ArticleAlbums>();
 
         /// <summary>
-        /// ¸½¼şÁĞ±í
+        /// é™„ä»¶åˆ—è¡¨
         /// </summary>
         public ICollection<ArticleAttachs> ArticleAttachs { get; set; } = new List<ArticleAttachs>();
 
         /// <summary>
-        /// ÆÀÂÛÁĞ±í
+        /// è¯„è®ºåˆ—è¡¨
         /// </summary>
         public ICollection<ArticleComments> ArticleComments { get; set; } = new List<ArticleComments>();
 
         /// <summary>
-        /// ÆµµÀĞÅÏ¢
+        /// é¢‘é“ä¿¡æ¯
         /// </summary>
         public SiteChannels? SiteChannel { get; set; }
     }

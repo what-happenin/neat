@@ -7,20 +7,20 @@ using Microsoft.EntityFrameworkCore;
 namespace Services.WeChat
 {
     /// <summary>
-    /// Î¢ĞÅÖ§¸¶»ùÀà
+    /// å¾®ä¿¡æ”¯ä»˜åŸºç±»
     /// </summary>
     public class WeChatBase(ISitePaymentService sitePaymentService)
     {
         private readonly ISitePaymentService _sitePaymentService = sitePaymentService;
 
         /// <summary>
-        /// »ñÈ¡Î¢ĞÅÖ§¸¶ÕË»§
+        /// è·å–å¾®ä¿¡æ”¯ä»˜è´¦æˆ·
         /// </summary>
         public async Task<WeChatPayAccountDto> GetAccountAsync(int id)
         {
-            //È¡µÃÎ¢ĞÅÖ§¸¶ÕË»§
+            //å–å¾—å¾®ä¿¡æ”¯ä»˜è´¦æˆ·
             var payModel = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, query => query.Include(x => x.Payment))
-                ?? throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                ?? throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
 
             var model = new WeChatPayAccountDto
             {
@@ -39,12 +39,12 @@ namespace Services.WeChat
                 || string.IsNullOrEmpty(model.CertPath)
                 || string.IsNullOrEmpty(model.NotifyUrl))
             {
-                throw new ResponseException("Ö§¸¶·½Ê½ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("æ”¯ä»˜æ–¹å¼è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
             }
             model.CertPath = FileHelper.GetRootPath(model.CertPath);
             if (!FileHelper.FileExists(model.CertPath))
             {
-                throw new ResponseException("Ö¤ÊéÎÄ¼ş²»´æÔÚ£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("è¯ä¹¦æ–‡ä»¶ä¸å­˜åœ¨ï¼Œè¯·è”ç³»å®¢æœ");
             }
             return model;
         }

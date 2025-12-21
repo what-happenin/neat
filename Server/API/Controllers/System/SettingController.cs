@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.JsonPatch;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÏµÍ³²ÎÊıÅäÖÃ
+    /// ç³»ç»Ÿå‚æ•°é…ç½®
     /// </summary>
     [Route("admin/setting")]
     [ApiController]
@@ -22,10 +22,10 @@ namespace API.Controllers
         private readonly ISmsService _smsService = smsService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// »ñÈ¡ÏµÍ³ÅäÖÃ
-        /// Ê¾Àı£º/admin/setting/sysconfig
+        /// è·å–ç³»ç»Ÿé…ç½®
+        /// ç¤ºä¾‹ï¼š/admin/setting/sysconfig
         /// </summary>
         [HttpGet("{type}")]
         
@@ -33,7 +33,7 @@ namespace API.Controllers
         public async Task<IActionResult> Get([FromRoute] ConfigType type)
         {
             var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type.ToLower() == type.ToString(), null, WriteRoRead.Write)
-                ?? throw new ResponseException($"ÏµÍ³²ÎÊı{type}ÎŞ·¨ÕÒµ½");
+                ?? throw new ResponseException($"ç³»ç»Ÿå‚æ•°{type}æ— æ³•æ‰¾åˆ°");
             if (model.Type == ConfigType.SysConfig.ToString())
             {
                 return Ok(JsonHelper.ToJson<SysConfigDto>(model.JsonData));
@@ -42,12 +42,12 @@ namespace API.Controllers
             {
                 return Ok(JsonHelper.ToJson<MemberConfigDto>(model.JsonData));
             }
-            throw new ResponseException($"ÕÒ²»µ½{type}ÅäÖÃ·µ»ØÀàĞÍ");
+            throw new ResponseException($"æ‰¾ä¸åˆ°{type}é…ç½®è¿”å›ç±»å‹");
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÏµÍ³ÅäÖÃ
-        /// Ê¾Àı£º/admin/setting/sysconfig
+        /// ä¿®æ”¹ç³»ç»Ÿé…ç½®
+        /// ç¤ºä¾‹ï¼š/admin/setting/sysconfig
         /// </summary>
         [HttpPut("sysconfig")]
         
@@ -55,92 +55,92 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromBody] SysConfigDto modelDto)
         {
             var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write)
-                ?? throw new ResponseException($"ÏµÍ³ÅäÖÃ²»´æÔÚ»òÒÑÉ¾³ı¡£");
+                ?? throw new ResponseException($"ç³»ç»Ÿé…ç½®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤ã€‚");
 
             model.JsonData = JsonHelper.GetJson(modelDto);
             var result = await _configService.UpdateAsync<SysConfig>(model);
             if (!result)
             {
-                //Å×³ö×Ô¶¨ÒåÒì³£´íÎó
-                throw new ResponseException("±£´æ¹ı³ÌÖĞ·¢Éú´íÎó¡£");
+                //æŠ›å‡ºè‡ªå®šä¹‰å¼‚å¸¸é”™è¯¯
+                throw new ResponseException("ä¿å­˜è¿‡ç¨‹ä¸­å‘ç”Ÿé”™è¯¯ã€‚");
             }
             return NoContent();
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÏµÍ³ÅäÖÃ£¨½ö¸üĞÂÌá½»µÄ×Ö¶Î£©
-        /// Ê¾Àı£ºPATCH /admin/setting/sysconfig
-        /// Body£¨JSON Patch£¬RFC 6902£©£º 
+        /// å±€éƒ¨æ›´æ–°ç³»ç»Ÿé…ç½®ï¼ˆä»…æ›´æ–°æäº¤çš„å­—æ®µï¼‰
+        /// ç¤ºä¾‹ï¼šPATCH /admin/setting/sysconfig
+        /// Bodyï¼ˆJSON Patchï¼ŒRFC 6902ï¼‰ï¼š 
         /// [
-        ///   { "op": "replace", "path": "/webName", "value": "ĞÂÃû³Æ" },
+        ///   { "op": "replace", "path": "/webName", "value": "æ–°åç§°" },
         ///   { "op": "replace", "path": "/emailPort", "value": 25 }
         /// ]
-        /// ËµÃ÷£º
-        /// - ÕâÀïÊ¹ÓÃµÄÊÇ JSON Patch£¨RFC 6902 ±ê×¼£©£¬²»ÊÇ´«Í³µÄ²¿·Ö×Ö¶Î JSON¡£
-        /// - Ç°¶Ë°´¡°²Ù×÷(op)+Â·¾¶(path)+Öµ(value)¡±¹¹ÔìÒ»¸ö²Ù×÷ÁĞ±í£¬ºó¶Ë°´ĞòÓ¦ÓÃµ½ DTO ÉÏ¡£
-        /// - ÎÒÃÇ½öÊ¹ÓÃ replace ²Ù×÷£¬±ÜÃâ remove/move/copy µÈ¸ß·çÏÕ²Ù×÷£¨¿ÉÔÚ·şÎñ¶ËÏŞÖÆ£©¡£
+        /// è¯´æ˜ï¼š
+        /// - è¿™é‡Œä½¿ç”¨çš„æ˜¯ JSON Patchï¼ˆRFC 6902 æ ‡å‡†ï¼‰ï¼Œä¸æ˜¯ä¼ ç»Ÿçš„éƒ¨åˆ†å­—æ®µ JSONã€‚
+        /// - å‰ç«¯æŒ‰â€œæ“ä½œ(op)+è·¯å¾„(path)+å€¼(value)â€æ„é€ ä¸€ä¸ªæ“ä½œåˆ—è¡¨ï¼Œåç«¯æŒ‰åºåº”ç”¨åˆ° DTO ä¸Šã€‚
+        /// - æˆ‘ä»¬ä»…ä½¿ç”¨ replace æ“ä½œï¼Œé¿å… remove/move/copy ç­‰é«˜é£é™©æ“ä½œï¼ˆå¯åœ¨æœåŠ¡ç«¯é™åˆ¶ï¼‰ã€‚
         /// </summary>
         [HttpPatch("sysconfig")]
         
         [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
         public async Task<IActionResult> PatchSysConfig([FromBody] JsonPatchDocument<SysConfigDto> patchDocument)
         {
-            // 1) °²È«Ğ£Ñé£ºÇëÇóÌå²»ÄÜÎª¿Õ
+            // 1) å®‰å…¨æ ¡éªŒï¼šè¯·æ±‚ä½“ä¸èƒ½ä¸ºç©º
             if (patchDocument == null)
             {
-                throw new ResponseException("ÇëÇóÌå²»ÄÜÎª¿Õ");
+                throw new ResponseException("è¯·æ±‚ä½“ä¸èƒ½ä¸ºç©º");
             }
 
-            // 2) ¶ÁÈ¡µ±Ç°ÏµÍ³ÅäÖÃ£¨´ÓÊı¾İ¿âÖ÷¿â/Ğ´¿â¶ÁÈ¡£¬È·±£ÄÃµ½¿É¸üĞÂµÄ×îĞÂÊı¾İ£©
-            //    QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write) »á°´ÀàĞÍ¼ÓÔØ SysConfig ¼ÇÂ¼£¬
-            //    ÆäÖĞ model.JsonData ÎªÊı¾İ¿âÀï´æ´¢µÄ JSON ×Ö·û´®£¨ÍêÕûÅäÖÃ£©¡£
+            // 2) è¯»å–å½“å‰ç³»ç»Ÿé…ç½®ï¼ˆä»æ•°æ®åº“ä¸»åº“/å†™åº“è¯»å–ï¼Œç¡®ä¿æ‹¿åˆ°å¯æ›´æ–°çš„æœ€æ–°æ•°æ®ï¼‰
+            //    QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write) ä¼šæŒ‰ç±»å‹åŠ è½½ SysConfig è®°å½•ï¼Œ
+            //    å…¶ä¸­ model.JsonData ä¸ºæ•°æ®åº“é‡Œå­˜å‚¨çš„ JSON å­—ç¬¦ä¸²ï¼ˆå®Œæ•´é…ç½®ï¼‰ã€‚
             var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write)
-                ?? throw new ResponseException("ÏµÍ³ÅäÖÃ²»´æÔÚ»òÒÑÉ¾³ı¡£");
+                ?? throw new ResponseException("ç³»ç»Ÿé…ç½®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤ã€‚");
 
-            // 3) ·´ĞòÁĞ»¯Îª DTO µÄ¡°¿É±ä¸±±¾¡±
-            //    ½« JSON ÎÄ±¾×ªÎªÇ¿ÀàĞÍ SysConfigDto ¶ÔÏó£¬ºóĞøËùÓĞ²¹¶¡¶¼Ó¦ÓÃÔÚÕâ¸öÄÚ´æ¶ÔÏóÉÏ¡£
+            // 3) ååºåˆ—åŒ–ä¸º DTO çš„â€œå¯å˜å‰¯æœ¬â€
+            //    å°† JSON æ–‡æœ¬è½¬ä¸ºå¼ºç±»å‹ SysConfigDto å¯¹è±¡ï¼Œåç»­æ‰€æœ‰è¡¥ä¸éƒ½åº”ç”¨åœ¨è¿™ä¸ªå†…å­˜å¯¹è±¡ä¸Šã€‚
             var dto = JsonHelper.ToJson<SysConfigDto>(model.JsonData);
             if (dto == null)
             {
-                throw new ResponseException("ÏµÍ³ÅäÖÃÊı¾İËğ»µ£¬ÎŞ·¨½âÎö¡£");
+                throw new ResponseException("ç³»ç»Ÿé…ç½®æ•°æ®æŸåï¼Œæ— æ³•è§£æã€‚");
             }
 
-            // 4) Ó¦ÓÃ JSON Patch µ½ DTO
-            //    patchDocument À´×Ô Microsoft.AspNetCore.JsonPatch£¨µ×²ãÒÀÀµ Newtonsoft.Json£©¡£
-            //    - °´Ë³ĞòÖ´ĞĞÃ¿¸ö op£¨ÕâÀïÎÒÃÇ½öÊ¹ÓÃ replace£©£º
-            //        op: "replace"  path: "/webName"  value: "ĞÂÃû³Æ"
-            //      ¶ÔÓ¦Ö´ĞĞ£ºdto.WebName = "ĞÂÃû³Æ"
-            //    - path ÊÇÒÔ / ¿ªÍ·µÄ JSON Pointer£¬ĞèÓë DTO ÊôĞÔÃûÆ¥Åä£¨´óĞ¡Ğ´Ãô¸Ğ£©¡£
-            //    - Èç¹ûÂ·¾¶²»´æÔÚ¡¢ÀàĞÍ²»Æ¥Åä¡¢»ò op ·Ç·¨£¬ApplyTo »á°Ñ´íÎóĞ´Èë ModelState¡£
+            // 4) åº”ç”¨ JSON Patch åˆ° DTO
+            //    patchDocument æ¥è‡ª Microsoft.AspNetCore.JsonPatchï¼ˆåº•å±‚ä¾èµ– Newtonsoft.Jsonï¼‰ã€‚
+            //    - æŒ‰é¡ºåºæ‰§è¡Œæ¯ä¸ª opï¼ˆè¿™é‡Œæˆ‘ä»¬ä»…ä½¿ç”¨ replaceï¼‰ï¼š
+            //        op: "replace"  path: "/webName"  value: "æ–°åç§°"
+            //      å¯¹åº”æ‰§è¡Œï¼šdto.WebName = "æ–°åç§°"
+            //    - path æ˜¯ä»¥ / å¼€å¤´çš„ JSON Pointerï¼Œéœ€ä¸ DTO å±æ€§ååŒ¹é…ï¼ˆå¤§å°å†™æ•æ„Ÿï¼‰ã€‚
+            //    - å¦‚æœè·¯å¾„ä¸å­˜åœ¨ã€ç±»å‹ä¸åŒ¹é…ã€æˆ– op éæ³•ï¼ŒApplyTo ä¼šæŠŠé”™è¯¯å†™å…¥ ModelStateã€‚
             patchDocument.ApplyTo(dto, ModelState);
 
-            // 5) ¶Ô¡°ÒÑ±ä¸üºóµÄ DTO¡±×öÒ»´ÎÍêÕû¶ÔÏó¼¶Ğ£Ñé
-            //    TryValidateModel »á´¥·¢ MVC µÄ¶ÔÏóÑéÖ¤¹ÜÏß£¨IObjectModelValidator£©£º
-            //    - ¶ÁÈ¡ DTO ÉÏµÄ DataAnnotations£¨±ØÌî¡¢·¶Î§¡¢ÕıÔòµÈ£©
-            //    - ÈôÄã¼¯³ÉÁË FluentValidation£¬Ò²»áÔÚÕâÀï´¥·¢¹æÔò
-            //    - ËùÓĞÑéÖ¤´íÎó»áĞ´Èë ModelState
-            //    ÕâÑù¿ÉÒÔ±£Ö¤¡°¾Ö²¿ĞŞ¸Äºó£¬ÕûÌå¶ÔÏóÈÔÂú×ãËùÓĞÔ¼Êø¡±
+            // 5) å¯¹â€œå·²å˜æ›´åçš„ DTOâ€åšä¸€æ¬¡å®Œæ•´å¯¹è±¡çº§æ ¡éªŒ
+            //    TryValidateModel ä¼šè§¦å‘ MVC çš„å¯¹è±¡éªŒè¯ç®¡çº¿ï¼ˆIObjectModelValidatorï¼‰ï¼š
+            //    - è¯»å– DTO ä¸Šçš„ DataAnnotationsï¼ˆå¿…å¡«ã€èŒƒå›´ã€æ­£åˆ™ç­‰ï¼‰
+            //    - è‹¥ä½ é›†æˆäº† FluentValidationï¼Œä¹Ÿä¼šåœ¨è¿™é‡Œè§¦å‘è§„åˆ™
+            //    - æ‰€æœ‰éªŒè¯é”™è¯¯ä¼šå†™å…¥ ModelState
+            //    è¿™æ ·å¯ä»¥ä¿è¯â€œå±€éƒ¨ä¿®æ”¹åï¼Œæ•´ä½“å¯¹è±¡ä»æ»¡è¶³æ‰€æœ‰çº¦æŸâ€
             if (!TryValidateModel(dto))
             {
-                // ½« ModelState ÖĞµÄ´íÎó°´±ê×¼ ProblemDetails ·µ»Ø¸øÇ°¶Ë
+                // å°† ModelState ä¸­çš„é”™è¯¯æŒ‰æ ‡å‡† ProblemDetails è¿”å›ç»™å‰ç«¯
                 return ValidationProblem(ModelState);
             }
 
-            // 6) ÑéÖ¤Í¨¹ı£º°ÑĞŞ¸ÄºóµÄ DTO ĞòÁĞ»¯»Ø JSON£¬²¢³Ö¾Ã»¯µ½Êı¾İ¿â
+            // 6) éªŒè¯é€šè¿‡ï¼šæŠŠä¿®æ”¹åçš„ DTO åºåˆ—åŒ–å› JSONï¼Œå¹¶æŒä¹…åŒ–åˆ°æ•°æ®åº“
             model.JsonData = JsonHelper.GetJson(dto);
             var result = await _configService.UpdateAsync<SysConfig>(model);
             if (!result)
             {
-                throw new ResponseException("±£´æ¹ı³ÌÖĞ·¢Éú´íÎó¡£");
+                throw new ResponseException("ä¿å­˜è¿‡ç¨‹ä¸­å‘ç”Ÿé”™è¯¯ã€‚");
             }
 
-            // 7) ÓïÒåÕıÈ·µÄÏìÓ¦£º204 No Content ±íÊ¾¡°¸üĞÂ³É¹¦µ«ÎŞ·µ»ØÌå¡±
+            // 7) è¯­ä¹‰æ­£ç¡®çš„å“åº”ï¼š204 No Content è¡¨ç¤ºâ€œæ›´æ–°æˆåŠŸä½†æ— è¿”å›ä½“â€
             return NoContent();
         }
 
         /// <summary>
-        /// ĞŞ¸Ä»áÔ±ÅäÖÃ
-        /// Ê¾Àı£º/admin/setting/memberconfig
+        /// ä¿®æ”¹ä¼šå‘˜é…ç½®
+        /// ç¤ºä¾‹ï¼š/admin/setting/memberconfig
         /// </summary>
         [HttpPut("memberconfig")]
         
@@ -148,35 +148,35 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
         {
             var model = await _configService.QueryByTypeAsync(ConfigType.MemberConfig, WriteRoRead.Write)
-                ?? throw new ResponseException($"»áÔ±ÅäÖÃ²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"ä¼šå‘˜é…ç½®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             model.JsonData = JsonHelper.GetJson(modelDto);
             var result = await _configService.UpdateAsync<SysConfig>(model);
             if (!result)
             {
-                //Å×³ö×Ô¶¨ÒåÒì³£´íÎó
-                throw new ResponseException("±£´æ¹ı³ÌÖĞ·¢Éú´íÎó¡£");
+                //æŠ›å‡ºè‡ªå®šä¹‰å¼‚å¸¸é”™è¯¯
+                throw new ResponseException("ä¿å­˜è¿‡ç¨‹ä¸­å‘ç”Ÿé”™è¯¯ã€‚");
             }
             return NoContent();
         }
 
         /// <summary>
-        /// »ñÈ¡ÏµÍ³¹ÜÀíÅäÖÃ(»º´æ)
-        /// Ê¾Àı£º/admin/setting/center/config
+        /// è·å–ç³»ç»Ÿç®¡ç†é…ç½®(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/admin/setting/center/config
         /// </summary>
         [HttpGet("center/config")]
         
         public async Task<IActionResult> AdminGetSysConfig()
         {
             var model = await _configService.QueryByTypeAsync($"Admin-{ConfigType.SysConfig}", ConfigType.SysConfig)
-                ?? throw new ResponseException($"ÕÒ²»µ½ÏµÍ³ÅäÖÃĞÅÏ¢");
+                ?? throw new ResponseException($"æ‰¾ä¸åˆ°ç³»ç»Ÿé…ç½®ä¿¡æ¯");
 
             return Ok(JsonHelper.ToJson<SysConfigClientDto>(model.JsonData));
         }
 
         /// <summary>
-        /// ²âÊÔ·¢ËÍ¶ÌĞÅ
-        /// Ê¾Àı£º/admin/setting/sms/account/test
+        /// æµ‹è¯•å‘é€çŸ­ä¿¡
+        /// ç¤ºä¾‹ï¼š/admin/setting/sms/account/test
         /// </summary>
         [HttpPost("sms/account/test")]
         
@@ -188,10 +188,10 @@ namespace API.Controllers
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡ÏµÍ³»ù±¾ÅäÖÃ(»º´æ)
-        /// Ê¾Àı£º/client/setting/sysconfig
+        /// è·å–ç³»ç»ŸåŸºæœ¬é…ç½®(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/setting/sysconfig
         /// </summary>
         [HttpGet("/client/setting/{type}")]
         public async Task<IActionResult> ClientGetSysConfig([FromRoute] ConfigType type)
@@ -203,7 +203,7 @@ namespace API.Controllers
             }
 
             var model = await _configService.QueryByTypeAsync(configType.ToString(), configType)
-                ?? throw new ResponseException($"ÕÒ²»µ½{type}ÅäÖÃ·µ»ØÀàĞÍ");
+                ?? throw new ResponseException($"æ‰¾ä¸åˆ°{type}é…ç½®è¿”å›ç±»å‹");
 
             switch (type)
             {
@@ -216,7 +216,7 @@ namespace API.Controllers
                 case ConfigType.MemberConfig:
                     return Ok(JsonHelper.ToJson<MemberConfigDto>(model.JsonData));
                 default:
-                    throw new ResponseException($"ÕÒ²»µ½{type}ÅäÖÃ·µ»ØÀàĞÍ");
+                    throw new ResponseException($"æ‰¾ä¸åˆ°{type}é…ç½®è¿”å›ç±»å‹");
             }
         }
         #endregion

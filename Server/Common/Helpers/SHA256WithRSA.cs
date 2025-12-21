@@ -4,12 +4,12 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// SHA256 with RSA签名
+    /// SHA256 with RSA绛惧悕
     /// </summary>
     public class SHA256WithRSA
     {
         /// <summary>
-        /// 数据签名
+        /// 鏁版嵁绛惧悕
         /// </summary>
         public static string Sign(string? data, string? privateKey)
         {
@@ -31,7 +31,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// 验证签名
+        /// 楠岃瘉绛惧悕
         /// </summary>
         public static bool Verify(string? data, string? sign, string? publicKey)
         {
@@ -58,7 +58,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// 数据签名
+        /// 鏁版嵁绛惧悕
         /// </summary>
         public static string Sign(RSA? rsa, string? data)
         {
@@ -76,7 +76,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// 验证签名
+        /// 楠岃瘉绛惧悕
         /// </summary>
         public static bool Verify(RSA? rsa, string? data, string? sign)
         {

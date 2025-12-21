@@ -10,7 +10,7 @@ using System.Web;
 namespace API.Controllers
 {
     /// <summary>
-    /// Ö§¸¶±¦Ö§¸¶ÏÂµ¥
+    /// æ”¯ä»˜å®æ”¯ä»˜ä¸‹å•
     /// </summary>
     [Route("[controller]")]
     [ApiController]
@@ -20,45 +20,45 @@ namespace API.Controllers
         private readonly IOrderPaymentService _orderPaymentService = orderPaymentService;
 
         /// <summary>
-        /// Ö§¸¶±¦Í³Ò»ÏÂµ¥
-        /// Ê¾Àı£º/alipay
+        /// æ”¯ä»˜å®ç»Ÿä¸€ä¸‹å•
+        /// ç¤ºä¾‹ï¼š/alipay
         /// </summary>
         [HttpPost]
         public async Task<IActionResult> Pay(AlipayTradeDto modelDto)
         {
             if (modelDto.OutTradeNo == null)
             {
-                throw new ResponseException("ÎŞ·¨»ñÈ¡¶©µ¥ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ— æ³•è·å–è®¢å•å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
-            //²éÑ¯¶©µ¥×´Ì¬
+            //æŸ¥è¯¢è®¢å•çŠ¶æ€
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write)
-                ?? throw new ResponseException("¶©µ¥ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                ?? throw new ResponseException("è®¢å•å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             if (model.Status == 2)
             {
-                throw new ResponseException("¶©µ¥ÒÑÖ§¸¶£¬ÇëÎğÖØ¸´¸¶¿î");
+                throw new ResponseException("è®¢å•å·²æ”¯ä»˜ï¼Œè¯·å‹¿é‡å¤ä»˜æ¬¾");
             }
             if (model.Status == 3)
             {
-                throw new ResponseException("¶©µ¥ÒÑÈ¡Ïû£¬ÎŞ·¨ÔÙ´ÎÖ§¸¶");
+                throw new ResponseException("è®¢å•å·²å–æ¶ˆï¼Œæ— æ³•å†æ¬¡æ”¯ä»˜");
             }
             if (model.PaymentAmount <= 0)
             {
-                throw new ResponseException("Ö§¸¶½ğ¶î±ØĞë´óÓÚÁã");
+                throw new ResponseException("æ”¯ä»˜é‡‘é¢å¿…é¡»å¤§äºé›¶");
             }
-            //¸³ÖµÖ§¸¶·½Ê½¼°×Ü½ğ¶î
+            //èµ‹å€¼æ”¯ä»˜æ–¹å¼åŠæ€»é‡‘é¢
             modelDto.PaymentId = model.PaymentId.GetValueOrDefault();
             modelDto.Total = model.PaymentAmount;
 
-            //·ÀÖ¹ÓÃ»§URL±àÂë£¬URL½âÂë
+            //é˜²æ­¢ç”¨æˆ·URLç¼–ç ï¼ŒURLè§£ç 
             modelDto.ReturnUri = HttpUtility.UrlDecode(modelDto.ReturnUri);
-            //ÅĞ¶ÏÖ§¸¶½Ó¿ÚÀàĞÍ
+            //åˆ¤æ–­æ”¯ä»˜æ¥å£ç±»å‹
             var pay = await _orderPaymentService.QueryAsync<SitePayments>(x => x.Id == modelDto.PaymentId)
-                ?? throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÖØÊÔ");
+                ?? throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             if (pay.Type == "pc")
             {
                 return Ok(await _alipayExecuteService.PcPayAsync(modelDto));
             }
-            throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÖØÊÔ");
+            throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·é‡è¯•");
         }
     }
 }

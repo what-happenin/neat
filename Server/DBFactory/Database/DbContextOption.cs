@@ -5,19 +5,19 @@ namespace DBFactory.Database
     public class DbContextOption
     {
         /// <summary>
-        /// Êı¾İ¿âÀàĞÍ
+        /// æ•°æ®åº“ç±»å‹
         /// </summary>
         public DBType DBType { get; set; }
         /// <summary>
-        /// Ğ´Êı¾İ¿âÁ¬½Ó×Ö·û´®
+        /// å†™æ•°æ®åº“è¿æ¥å­—ç¬¦ä¸²
         /// </summary>
         public string WriteConnection { get; set; } = String.Empty;
         /// <summary>
-        /// ¶ÁÊı¾İ¿âÁ¬½Ó×Ö·û´®
+        /// è¯»æ•°æ®åº“è¿æ¥å­—ç¬¦ä¸²
         /// </summary>
         public List<string>? ReadConnectionList { get; set; }
         /// <summary>
-        /// Êı¾İ¿â¼¯Èº²ßÂÔ
+        /// æ•°æ®åº“é›†ç¾¤ç­–ç•¥
         /// </summary>
         public DBStrategy Strategy { get; set; }
     }

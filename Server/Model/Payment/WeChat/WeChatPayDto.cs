@@ -3,382 +3,382 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Model.WeChat
 {
-    #region Î¢ĞÅÖ§¸¶API·µ»ØÊµÌå
+    #region å¾®ä¿¡æ”¯ä»˜APIè¿”å›å®ä½“
     /// <summary>
-    /// AppÏÂµ¥·µ»Ø½á¹û
+    /// Appä¸‹å•è¿”å›ç»“æœ
     /// </summary>
     public class WeChatPayAppResultDto
     {
         /// <summary>
-        /// µ÷ÓÃJSAPIÏÂµ¥ºó·µ»Ø²ÎÊı
+        /// è°ƒç”¨JSAPIä¸‹å•åè¿”å›å‚æ•°
         /// </summary>
         [JsonProperty("prepay_id")]
         public string? PrepayId { get; set; }
     }
 
     /// <summary>
-    /// JSAPIÏÂµ¥·µ»Ø½á¹û
+    /// JSAPIä¸‹å•è¿”å›ç»“æœ
     /// </summary>
     public class WeChatPayJsApiResultDto
     {
         /// <summary>
-        /// µ÷ÓÃJSAPIÏÂµ¥ºó·µ»Ø²ÎÊı
+        /// è°ƒç”¨JSAPIä¸‹å•åè¿”å›å‚æ•°
         /// </summary>
         [JsonProperty("prepay_id")]
         public string? PrepayId { get; set; }
     }
 
     /// <summary>
-    /// H5ÏÂµ¥·µ»Ø½á¹û
+    /// H5ä¸‹å•è¿”å›ç»“æœ
     /// </summary>
     public class WeChatPayH5ResultDto
     {
         /// <summary>
-        /// µ÷ÓÃH5ÏÂµ¥ºó·µ»Ø²ÎÊı
+        /// è°ƒç”¨H5ä¸‹å•åè¿”å›å‚æ•°
         /// </summary>
         [JsonProperty("h5_url")]
         public string? H5Url { get; set; }
     }
 
     /// <summary>
-    /// É¨ÂëÏÂµ¥·µ»Ø½á¹û
+    /// æ‰«ç ä¸‹å•è¿”å›ç»“æœ
     /// </summary>
     public class WeChatPayNativeResultDto
     {
         /// <summary>
-        /// ´ËURLÓÃÓÚÉú³ÉÖ§¸¶¶şÎ¬Âë£¬È»ºóÌá¹©¸øÓÃ»§É¨ÂëÖ§¸¶
+        /// æ­¤URLç”¨äºç”Ÿæˆæ”¯ä»˜äºŒç»´ç ï¼Œç„¶åæä¾›ç»™ç”¨æˆ·æ‰«ç æ”¯ä»˜
         /// </summary>
         [JsonProperty("code_url")]
         public string? CodeUrl { get; set; }
     }
 
     /// <summary>
-    /// ÉêÇëÍË¿î·µ»Ø½á¹û
+    /// ç”³è¯·é€€æ¬¾è¿”å›ç»“æœ
     /// </summary>
     public class WeChatPayRefundResultDto
     {
         /// <summary>
-        /// Î¢ĞÅÖ§¸¶ÍË¿îµ¥ºÅ
+        /// å¾®ä¿¡æ”¯ä»˜é€€æ¬¾å•å·
         /// </summary>
         [JsonProperty("refund_id")]
         public string? RefundId { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ÍË¿îµ¥ºÅ
+        /// å•†æˆ·é€€æ¬¾å•å·
         /// </summary>
         [JsonProperty("out_refund_no")]
         public string? OutRefundNo { get; set; }
 
         /// <summary>
-        /// Î¢ĞÅÖ§¸¶¶©µ¥ºÅ
+        /// å¾®ä¿¡æ”¯ä»˜è®¢å•å·
         /// </summary>
         [JsonProperty("transaction_id")]
         public string? TransactionId { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         [JsonProperty("out_trade_no")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÍË¿îÇşµÀ
+        /// é€€æ¬¾æ¸ é“
         /// </summary>
         [JsonProperty("channel")]
         public string? Channel { get; set; }
 
         /// <summary>
-        /// ÍË¿îÈëÕËÕË»§
+        /// é€€æ¬¾å…¥è´¦è´¦æˆ·
         /// </summary>
         [JsonProperty("user_received_account")]
         public string? UserReceivedAccount { get; set; }
 
         /// <summary>
-        /// ÍË¿î³É¹¦Ê±¼ä
+        /// é€€æ¬¾æˆåŠŸæ—¶é—´
         /// </summary>
         [JsonProperty("success_time")]
         public string? SuccessTime { get; set; }
 
         /// <summary>
-        /// ÍË¿î´´½¨Ê±¼ä
+        /// é€€æ¬¾åˆ›å»ºæ—¶é—´
         /// </summary>
         [JsonProperty("create_time")]
         public string? CreateTime { get; set; }
 
         /// <summary>
-        /// ÍË¿î×´Ì¬
-        /// SUCCESS£ºÍË¿î³É¹¦
-        /// CLOSED£ºÍË¿î¹Ø±Õ
-        /// PROCESSING£ºÍË¿î´¦ÀíÖĞ
-        /// ABNORMAL£ºÍË¿îÒì³£
+        /// é€€æ¬¾çŠ¶æ€
+        /// SUCCESSï¼šé€€æ¬¾æˆåŠŸ
+        /// CLOSEDï¼šé€€æ¬¾å…³é—­
+        /// PROCESSINGï¼šé€€æ¬¾å¤„ç†ä¸­
+        /// ABNORMALï¼šé€€æ¬¾å¼‚å¸¸
         /// </summary>
         [JsonProperty("status")]
         public string? Status { get; set; }
 
         /// <summary>
-        /// ×Ê½ğÕË»§
+        /// èµ„é‡‘è´¦æˆ·
         /// </summary>
         [JsonProperty("funds_account")]
         public string? FundsAccount { get; set; }
     }
     #endregion
 
-    #region ·µ»Ø¿Í»§¶ËµÄ²ÎÊıÊµÌå
+    #region è¿”å›å®¢æˆ·ç«¯çš„å‚æ•°å®ä½“
     /// <summary>
-    /// JSAPI·µ»Ø²ÎÊı
+    /// JSAPIè¿”å›å‚æ•°
     /// https://pay.weixin.qq.com/wiki/doc/apiv3/apis/chapter3_1_4.shtml
     /// </summary>
     public class WeChatPayJsApiParamDto
     {
         /// <summary>
-        /// Ó¦ÓÃID
+        /// åº”ç”¨ID
         /// </summary>
         public string? AppId { get; set; }
 
         /// <summary>
-        /// Ê±¼ä´Á
+        /// æ—¶é—´æˆ³
         /// </summary>
         public string? TimeStamp { get; set; }
 
         /// <summary>
-        /// Ëæ»ú×Ö·û´®
+        /// éšæœºå­—ç¬¦ä¸²
         /// </summary>
         public string? NonceStr { get; set; }
 
         /// <summary>
-        /// ¶©µ¥ÏêÇéÀ©Õ¹×Ö·û´®
+        /// è®¢å•è¯¦æƒ…æ‰©å±•å­—ç¬¦ä¸²
         /// </summary>
         public string? Package { get; set; }
 
         /// <summary>
-        /// Ç©Ãû·½Ê½
+        /// ç­¾åæ–¹å¼
         /// </summary>
         public string SignType { get; set; } = "RSA";
 
         /// <summary>
-        /// Ç©Ãû
+        /// ç­¾å
         /// </summary>
         public string? PaySign { get; set; }
     }
 
     /// <summary>
-    /// APP·µ»Ø²ÎÊı
+    /// APPè¿”å›å‚æ•°
     /// https://pay.weixin.qq.com/wiki/doc/apiv3/apis/chapter3_2_4.shtml
     /// </summary>
     public class WeChatPayAppParamDto
     {
         /// <summary>
-        /// Ó¦ÓÃID
+        /// åº”ç”¨ID
         /// </summary>
         public string? AppId { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ºÅ
+        /// å•†æˆ·å·
         /// </summary>
         public string? PartnerId { get; set; }
 
         /// <summary>
-        /// Ô¤Ö§¸¶½»Ò×»á»°ID
-        /// Ê¾ÀıÖµ£º WX1217752501201407033233368018
+        /// é¢„æ”¯ä»˜äº¤æ˜“ä¼šè¯ID
+        /// ç¤ºä¾‹å€¼ï¼š WX1217752501201407033233368018
         /// </summary>
         public string? PrepayId { get; set; }
 
         /// <summary>
-        /// ¶©µ¥ÏêÇéÀ©Õ¹×Ö·û´®
+        /// è®¢å•è¯¦æƒ…æ‰©å±•å­—ç¬¦ä¸²
         /// </summary>
         public string Package { get; set; } = "Sign=WXPay";
 
         /// <summary>
-        /// Ëæ»ú×Ö·û´®
+        /// éšæœºå­—ç¬¦ä¸²
         /// </summary>
         public string? NonceStr { get; set; }
 
         /// <summary>
-        /// Ê±¼ä´Á
+        /// æ—¶é—´æˆ³
         /// </summary>
         public string? TimeStamp { get; set; }
 
         /// <summary>
-        /// Ç©Ãû
+        /// ç­¾å
         /// </summary>
         public string? Sign { get; set; }
     }
 
     /// <summary>
-    /// H5·µ»Ø²ÎÊı
+    /// H5è¿”å›å‚æ•°
     /// https://pay.weixin.qq.com/wiki/doc/apiv3/apis/chapter3_3_1.shtml
     /// </summary>
     public class WeChatPayH5ParamDto
     {
         /// <summary>
-        /// Ìø×ªµÄURL
+        /// è·³è½¬çš„URL
         /// </summary>
         public string? Url { get; set; }
     }
 
     /// <summary>
-    /// É¨Âë·µ»Ø²ÎÊı
+    /// æ‰«ç è¿”å›å‚æ•°
     /// https://pay.weixin.qq.com/wiki/doc/apiv3/apis/chapter3_4_1.shtml
     /// </summary>
     public class WeChatPayNativeParamDto
     {
         /// <summary>
-        /// ¶şÎ¬ÂëBASE64Í¼Æ¬
+        /// äºŒç»´ç BASE64å›¾ç‰‡
         /// </summary>
         public string? CodeData { get; set; }
     }
     #endregion
 
     /// <summary>
-    /// Î¢ĞÅ¹«¹²ÏÂµ¥ÊµÌå
+    /// å¾®ä¿¡å…¬å…±ä¸‹å•å®ä½“
     /// </summary>
     public class WeChatPayDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
-        [Display(Name = "¶©µ¥ºÅ")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è®¢å•å·")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÃèÊö
+        /// å•†å“æè¿°
         /// </summary>
-        [Display(Name = "ÉÌÆ·ÃèÊö")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "å•†å“æè¿°")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? Description { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½(´ı¸³Öµ)
+        /// æ”¯ä»˜æ–¹å¼(å¾…èµ‹å€¼)
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// ¶©µ¥×Ü½ğ¶î(Ôª)
+        /// è®¢å•æ€»é‡‘é¢(å…ƒ)
         /// </summary>
-        [Display(Name = "×Ü½ğ¶î(Ôª)")]
+        [Display(Name = "æ€»é‡‘é¢(å…ƒ)")]
         public decimal Total { get; set; } = 0M;
 
         /// <summary>
-        /// Ö§¸¶³É¹¦ºóÌø×ªÁ´½Ó
+        /// æ”¯ä»˜æˆåŠŸåè·³è½¬é“¾æ¥
         /// </summary>
-        [Display(Name = "Ìø×ªÁ´½Ó")]
+        [Display(Name = "è·³è½¬é“¾æ¥")]
         public string? ReturnUri { get; set; }
 
         /// <summary>
-        /// ÊÚÈ¨CODE
+        /// æˆæƒCODE
         /// </summary>
-        [Display(Name = "ÊÚÈ¨Code")]
+        [Display(Name = "æˆæƒCode")]
         public string? Code { get; set; }
     }
 
     /// <summary>
-    /// Î¢ĞÅÊÚÈ¨ÊµÌå
+    /// å¾®ä¿¡æˆæƒå®ä½“
     /// </summary>
     public class WeChatPayOAuthDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
-        [Display(Name = "¶©µ¥ºÅ")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è®¢å•å·")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// Ìø×ªµÄURI
+        /// è·³è½¬çš„URI
         /// </summary>
-        [Display(Name = "Ìø×ªURI")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è·³è½¬URI")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? RedirectUri { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ID(´ı¸³Öµ)
+        /// æ”¯ä»˜æ–¹å¼ID(å¾…èµ‹å€¼)
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
     }
 
     /// <summary>
-    /// Î¢ĞÅÕË»§ÊµÌå
+    /// å¾®ä¿¡è´¦æˆ·å®ä½“
     /// </summary>
     public class WeChatPayAccountDto
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Î¢ĞÅAppId
+        /// å¾®ä¿¡AppId
         /// </summary>
         public string? AppId { get; set; }
 
         /// <summary>
-        /// Î¢ĞÅAppSecret
+        /// å¾®ä¿¡AppSecret
         /// </summary>
         public string? AppSecret { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ºÅ
+        /// å•†æˆ·å·
         /// </summary>
         public string? MchId { get; set; }
 
         /// <summary>
-        /// CAÖ¤ÊéÏà¶ÔÂ·¾¶
+        /// CAè¯ä¹¦ç›¸å¯¹è·¯å¾„
         /// </summary>
         public string? CertPath { get; set; }
 
         /// <summary>
-        /// APIV3ÃÜÔ¿
+        /// APIV3å¯†é’¥
         /// </summary>
         public string? Apiv3Key { get; set; }
 
         /// <summary>
-        /// Í¨ÖªÏà¶ÔµØÖ·
+        /// é€šçŸ¥ç›¸å¯¹åœ°å€
         /// </summary>
         public string? NotifyUrl { get; set; }
     }
 
     /// <summary>
-    /// Î¢ĞÅ¹«¹²ÍË¿îÊµÌå
+    /// å¾®ä¿¡å…¬å…±é€€æ¬¾å®ä½“
     /// </summary>
     public class WeChatPayRefundDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
-        [Display(Name = "¶©µ¥ºÅ")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è®¢å•å·")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÍË¿îÔ­Òò
+        /// é€€æ¬¾åŸå› 
         /// </summary>
-        [Display(Name = "ÍË¿îÔ­Òò")]
+        [Display(Name = "é€€æ¬¾åŸå› ")]
         public string? Reason { get; set; }
 
         /// <summary>
-        /// ÍË¿îID
+        /// é€€æ¬¾ID
         /// </summary>
         public long OutRefundId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½(´ı¸³Öµ)
+        /// æ”¯ä»˜æ–¹å¼(å¾…èµ‹å€¼)
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// ÍË¿î½ğ¶î(Ôª)
+        /// é€€æ¬¾é‡‘é¢(å…ƒ)
         /// </summary>
-        [Display(Name = "ÍË¿î½ğ¶î(Ôª)")]
+        [Display(Name = "é€€æ¬¾é‡‘é¢(å…ƒ)")]
         public decimal Refund { get; set; } = 0M;
 
         /// <summary>
-        /// Ô­¶©µ¥½ğ¶î(Ôª)
+        /// åŸè®¢å•é‡‘é¢(å…ƒ)
         /// </summary>
-        [Display(Name = "¶©µ¥½ğ¶î(Ôª)")]
+        [Display(Name = "è®¢å•é‡‘é¢(å…ƒ)")]
         public decimal Total { get; set; } = 0M;
     }
 }

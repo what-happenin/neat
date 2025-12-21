@@ -3,164 +3,164 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// Ö§¸¶ÊÕ¿îµ¥(ÏÔÊ¾)
+    /// æ”¯ä»˜æ”¶æ¬¾å•(æ˜¾ç¤º)
     /// </summary>
     public class OrderPaymentsDto : OrderPaymentsListDto
     {
         /// <summary>
-        /// »áÔ±³äÖµĞÅÏ¢
+        /// ä¼šå‘˜å……å€¼ä¿¡æ¯
         /// </summary>
         public MemberRechargesDto? MemberRecharge { get; set; }
     }
 
     /// <summary>
-    /// Ö§¸¶ÊÕ¿îµ¥(ÁĞ±í)
+    /// æ”¯ä»˜æ”¶æ¬¾å•(åˆ—è¡¨)
     /// </summary>
     public class OrderPaymentsListDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ËùÊô³äÖµID
+        /// æ‰€å±å……å€¼ID
         /// </summary>
-        [Display(Name = "ËùÊô³äÖµ")]
+        [Display(Name = "æ‰€å±å……å€¼")]
         public int? RechargeId { get; set; }
 
         /// <summary>
-        /// ½»Ò×µ¥ºÅ
+        /// äº¤æ˜“å•å·
         /// </summary>
-        [Display(Name = "½»Ò×µ¥ºÅ")]
+        [Display(Name = "äº¤æ˜“å•å·")]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ËùÊôÖ§¸¶·½Ê½ID
+        /// æ‰€å±æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int? PaymentId { get; set; }
 
         /// <summary>
-        /// ½»Ò×ÀàĞÍ(Ã¶¾Ù:0.ÉÌÆ·¹ºÂò1.»áÔ±³äÖµ)
+        /// äº¤æ˜“ç±»å‹(æšä¸¾:0.å•†å“è´­ä¹°1.ä¼šå‘˜å……å€¼)
         /// </summary>
-        [Display(Name = "½»Ò×ÀàĞÍ")]
+        [Display(Name = "äº¤æ˜“ç±»å‹")]
         public byte TradeType { get; set; } = 0;
 
         /// <summary>
-        /// Ö§¸¶ÀàĞÍ(0.ÔÚÏßÖ§¸¶1.»õµ½¸¶¿î)
+        /// æ”¯ä»˜ç±»å‹(0.åœ¨çº¿æ”¯ä»˜1.è´§åˆ°ä»˜æ¬¾)
         /// </summary>
-        [Display(Name = "ÊÕ¿îÀàĞÍ")]
+        [Display(Name = "æ”¶æ¬¾ç±»å‹")]
         public byte? PaymentType { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½Ãû³Æ
+        /// æ”¯ä»˜æ–¹å¼åç§°
         /// </summary>
-        [Display(Name = "Ö§¸¶Ãû³Æ")]
+        [Display(Name = "æ”¯ä»˜åç§°")]
         [StringLength(128)]
         public string? PaymentTitle { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½ğ¶î
+        /// æ”¯ä»˜é‡‘é¢
         /// </summary>
-        [Display(Name = "Ö§¸¶½ğ¶î")]
+        [Display(Name = "æ”¯ä»˜é‡‘é¢")]
         public decimal PaymentAmount { get; set; } = 0;
 
         /// <summary>
-        /// ÊÕ¿î×´Ì¬(1.´ıÖ§¸¶2.ÒÑÖ§¸¶3.ÒÑÍË¿î4.ÒÑÈ¡Ïû)
+        /// æ”¶æ¬¾çŠ¶æ€(1.å¾…æ”¯ä»˜2.å·²æ”¯ä»˜3.å·²é€€æ¬¾4.å·²å–æ¶ˆ)
         /// </summary>
-        [Display(Name = "ÊÕ¿î×´Ì¬")]
+        [Display(Name = "æ”¶æ¬¾çŠ¶æ€")]
         public byte Status { get; set; } = 1;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// Ê§Ğ§Ê±¼ä
+        /// å¤±æ•ˆæ—¶é—´
         /// </summary>
-        [Display(Name = "Ê§Ğ§Ê±¼ä")]
+        [Display(Name = "å¤±æ•ˆæ—¶é—´")]
         public DateTime? EndTime { get; set; }
 
         /// <summary>
-        /// Íê³ÉÊ±¼ä
+        /// å®Œæˆæ—¶é—´
         /// </summary>
-        [Display(Name = "Íê³ÉÊ±¼ä")]
+        [Display(Name = "å®Œæˆæ—¶é—´")]
         public DateTime? CompleteTime { get; set; }
     }
 
     /// <summary>
-    /// Ö§¸¶ÊÕ¿îµ¥(ĞÂÔö)
+    /// æ”¯ä»˜æ”¶æ¬¾å•(æ–°å¢)
     /// </summary>
     public class OrderPaymentsAddDto
     {
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ËùÊô³äÖµID
+        /// æ‰€å±å……å€¼ID
         /// </summary>
-        [Display(Name = "ËùÊô³äÖµ")]
+        [Display(Name = "æ‰€å±å……å€¼")]
         public int? RechargeId { get; set; }
 
         /// <summary>
-        /// ½»Ò×µ¥ºÅ
+        /// äº¤æ˜“å•å·
         /// </summary>
-        [Display(Name = "½»Ò×µ¥ºÅ")]
+        [Display(Name = "äº¤æ˜“å•å·")]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ½»Ò×ÀàĞÍ(Ã¶¾Ù:0.ÉÌÆ·¹ºÂò1.»áÔ±³äÖµ)
+        /// äº¤æ˜“ç±»å‹(æšä¸¾:0.å•†å“è´­ä¹°1.ä¼šå‘˜å……å€¼)
         /// </summary>
-        [Display(Name = "½»Ò×ÀàĞÍ")]
+        [Display(Name = "äº¤æ˜“ç±»å‹")]
         public byte TradeType { get; set; } = 0;
 
         /// <summary>
-        /// ËùÊôÖ§¸¶·½Ê½ID
+        /// æ‰€å±æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int? PaymentId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½ğ¶î
+        /// æ”¯ä»˜é‡‘é¢
         /// </summary>
-        [Display(Name = "Ö§¸¶½ğ¶î")]
+        [Display(Name = "æ”¯ä»˜é‡‘é¢")]
         public decimal PaymentAmount { get; set; } = 0;
     }
 
     /// <summary>
-    /// Ö§¸¶ÊÕ¿îµ¥(±à¼­)
+    /// æ”¯ä»˜æ”¶æ¬¾å•(ç¼–è¾‘)
     /// </summary>
     public class OrderPaymentsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ID
+        /// ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int? UserId { get; set; }
 
         /// <summary>
-        /// ËùÊôÖ§¸¶·½Ê½ID
+        /// æ‰€å±æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
     }
 }

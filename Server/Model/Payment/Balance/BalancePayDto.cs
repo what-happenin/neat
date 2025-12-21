@@ -3,15 +3,15 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.Balance
 {
     /// <summary>
-    /// Óà¶îÖ§¸¶ÏÂµ¥
+    /// ä½™é¢æ”¯ä»˜ä¸‹å•
     /// </summary>
     public class BalancePayDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
-        [Display(Name = "¶©µ¥ºÅ")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è®¢å•å·")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? OutTradeNo { get; set; }
     }
 }

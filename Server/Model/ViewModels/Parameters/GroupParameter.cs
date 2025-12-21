@@ -3,17 +3,17 @@ using System;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±×é²éÑ¯²ÎÊı
+    /// ä¼šå‘˜ç»„æŸ¥è¯¢å‚æ•°
     /// </summary>
     public class GroupParameter : BaseParameter
     {
         /// <summary>
-        /// ÊÇ·ñÄ¬ÈÏ
+        /// æ˜¯å¦é»˜è®¤
         /// </summary>
         public int IsDefault { get; set; } = -1;
 
         /// <summary>
-        /// ÊÇ·ñ²ÎÓëÉı¼¶
+        /// æ˜¯å¦å‚ä¸å‡çº§
         /// </summary>
         public int IsUpgrade { get; set; } = -1;
     }

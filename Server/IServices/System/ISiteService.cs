@@ -5,22 +5,22 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// Õ¾µãĞÅÏ¢½Ó¿Ú
+    /// ç«™ç‚¹ä¿¡æ¯æ¥å£
     /// </summary>
     public interface ISiteService : IBaseService
     {
         /// <summary>
-        /// Ìí¼ÓÕ¾µã(º¬²Ëµ¥´´½¨)
+        /// æ·»åŠ ç«™ç‚¹(å«èœå•åˆ›å»º)
         /// </summary>
         Task<Sites> AddAsync(SitesEditDto modelDto);
 
         /// <summary>
-        /// ĞŞ¸ÄÕ¾µã(º¬²Ëµ¥ĞŞ¸Ä)
+        /// ä¿®æ”¹ç«™ç‚¹(å«èœå•ä¿®æ”¹)
         /// </summary>
         Task<bool> UpdateAsync(int id, SitesEditDto modelDto);
 
         /// <summary>
-        /// É¾³ıÕ¾µã(º¬²Ëµ¥É¾³ı)
+        /// åˆ é™¤ç«™ç‚¹(å«èœå•åˆ é™¤)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<Sites, bool>> funcWhere);
     }

@@ -3,15 +3,15 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÊÖ»úÑéÖ¤ÂëµÇÂ¼
+    /// æ‰‹æœºéªŒè¯ç ç™»å½•
     /// </summary>
     public class LoginPhoneDto : VerifyCode
     {
         /// <summary>
-        /// ÊÖ»úºÅÂë
+        /// æ‰‹æœºå·ç 
         /// </summary>
-        [Display(Name = "ÊÖ»úºÅÂë")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "æ‰‹æœºå·ç ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         [RegularExpression(@"^(13|14|15|16|18|19|17)\d{9}$")]
         public string? Phone { get; set; }
     }

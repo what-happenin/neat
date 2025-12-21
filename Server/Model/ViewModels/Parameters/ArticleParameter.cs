@@ -7,19 +7,19 @@ namespace Model.ViewModels
     public class ArticleParameter : BaseParameter
     {
         /// <summary>
-        /// ·ÖÀàÖ÷¼ü
+        /// åˆ†ç±»ä¸»é”®
         /// </summary>
         public int CategoryId { get; set; } = 0;
         /// <summary>
-        /// ±êÇ©Ö÷¼ü
+        /// æ ‡ç­¾ä¸»é”®
         /// </summary>
         public int LabelId { get; set; } = 0;
         /// <summary>
-        /// ¿ªÊ¼ÈÕÆÚ
+        /// å¼€å§‹æ—¥æœŸ
         /// </summary>
         public DateTime? StartDate { get; set; }
         /// <summary>
-        /// ½áÊøÈÕÆÚ
+        /// ç»“æŸæ—¥æœŸ
         /// </summary>
         public DateTime? EndDate { get; set; }
     }

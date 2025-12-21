@@ -4,114 +4,114 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// µ¼º½²Ëµ¥
+    /// å¯¼èˆªèœå•
     /// </summary>
     public class ManagerMenus
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ¸¸µ¼º½ID
+        /// çˆ¶å¯¼èˆªID
         /// </summary>
-        [Display(Name = "¸¸µ¼º½")]
+        [Display(Name = "çˆ¶å¯¼èˆª")]
         public int ParentId { get; set; } = 0;
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; } = 0;
 
         /// <summary>
-        /// µ¼º½±êÊ¶
+        /// å¯¼èˆªæ ‡è¯†
         /// </summary>
-        [Display(Name = "µ¼º½±êÊ¶")]
+        [Display(Name = "å¯¼èˆªæ ‡è¯†")]
         [StringLength(128)]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ¸±±êÌâ
+        /// å‰¯æ ‡é¢˜
         /// </summary>
-        [Display(Name = "¸±±êÌâ")]
+        [Display(Name = "å‰¯æ ‡é¢˜")]
         [StringLength(128)]
         public string? SubTitle { get; set; }
 
         /// <summary>
-        /// Í¼±êµØÖ·
+        /// å›¾æ ‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼±êµØÖ·")]
+        [Display(Name = "å›¾æ ‡åœ°å€")]
         [StringLength(512)]
         public string? IconUrl { get; set; }
 
         /// <summary>
-        /// Á´½ÓµØÖ·
+        /// é“¾æ¥åœ°å€
         /// </summary>
-        [Display(Name = "Á´½ÓµØÖ·")]
+        [Display(Name = "é“¾æ¥åœ°å€")]
         [StringLength(512)]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬0ÏÔÊ¾1Òş²Ø
+        /// çŠ¶æ€0æ˜¾ç¤º1éšè—
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ÏµÍ³Ä¬ÈÏ0·ñ1ÊÇ
+        /// ç³»ç»Ÿé»˜è®¤0å¦1æ˜¯
         /// </summary>
-        [Display(Name = "ÏµÍ³Ä¬ÈÏ")]
+        [Display(Name = "ç³»ç»Ÿé»˜è®¤")]
         public byte IsSystem { get; set; } = 0;
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         [StringLength(512)]
         public string? Remark { get; set; }
 
         /// <summary>
-        /// ¿ØÖÆÆ÷Ãû³Æ
+        /// æ§åˆ¶å™¨åç§°
         /// </summary>
-        [Display(Name = "¿ØÖÆÆ÷Ãû³Æ")]
+        [Display(Name = "æ§åˆ¶å™¨åç§°")]
         [StringLength(128)]
         public string? Controller { get; set; }
 
         /// <summary>
-        /// È¨ÏŞ×ÊÔ´
+        /// æƒé™èµ„æº
         /// </summary>
-        [Display(Name = "È¨ÏŞ×ÊÔ´")]
+        [Display(Name = "æƒé™èµ„æº")]
         [StringLength(512)]
         public string? Resource { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 }

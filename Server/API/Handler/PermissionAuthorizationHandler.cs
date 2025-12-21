@@ -8,22 +8,22 @@ using System.Security.Claims;
 namespace API.Handler
 {
     /// <summary>
-    /// ÊÚÈ¨×ÊÔ´´¦ÀíHandler
+    /// æˆæƒèµ„æºå¤„ç†Handler
     /// </summary>
     public class PermissionAuthorizationHandler(RoleManager<ApplicationRole> roleManager) : AuthorizationHandler<OperationAuthorizationRequirement>
     {
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
         /// <summary>
-        /// ÊµÏÖ½Ó¿Ú·½·¨
+        /// å®ç°æ¥å£æ–¹æ³•
         /// </summary>
         protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement)
         {
-            //È¡µÃµ±Ç°ClaimÀïµÄ½ÇÉ«Ãû³Æ
+            //å–å¾—å½“å‰Claimé‡Œçš„è§’è‰²åç§°
             List<Claim> claimsList = context.User.Claims.Where(t => t.Type == ClaimTypes.Role).ToList();
             if (claimsList != null)
             {
-                //±éÀúÓÃ»§ËùÓµÓĞµÄ½ÇÉ«
+                //éå†ç”¨æˆ·æ‰€æ‹¥æœ‰çš„è§’è‰²
                 foreach (var claim in claimsList)
                 {
                     var role = await _roleManager.FindByNameAsync(claim.Value);
@@ -31,13 +31,13 @@ namespace API.Handler
                     {
                         continue;
                     }
-                    //Èç¹ûÊÇ³¬¼¶¹ÜÀíÔ±ÔòÖ±½ÓÔÊĞí·ÃÎÊ
+                    //å¦‚æœæ˜¯è¶…çº§ç®¡ç†å‘˜åˆ™ç›´æ¥å…è®¸è®¿é—®
                     if(role.RoleType == (int)RoleType.SuperAdmin)
                     {
                         context.Succeed(requirement);
                         return;
                     }
-                    //ÑéÖ¤½ÇÉ«µÄÈ¨ÏŞÊÇ·ñÒ»ÖÂ
+                    //éªŒè¯è§’è‰²çš„æƒé™æ˜¯å¦ä¸€è‡´
                     IList<Claim> roleClaims = await _roleManager.GetClaimsAsync(role);
                     if (roleClaims != null && roleClaims.Any(x => x.Value.Equals(requirement.Name, StringComparison.CurrentCultureIgnoreCase)))
                     {

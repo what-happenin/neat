@@ -5,16 +5,16 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// Êı¾İ¿â¶ÁĞ´Ã¶¾Ù
+    /// æ•°æ®åº“è¯»å†™æšä¸¾
     /// </summary>
     public enum WriteRoRead
     {
         /// <summary>
-        /// Ğ´Êı¾İ¿â(Ö÷¿â)
+        /// å†™æ•°æ®åº“(ä¸»åº“)
         /// </summary>
         Write,
         /// <summary>
-        /// ¶ÁÊı¾İ¿â(´Ó¿â)
+        /// è¯»æ•°æ®åº“(ä»åº“)
         /// </summary>
         Read
     }

@@ -6,27 +6,27 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// È«¹úÊ¡ÊĞÇø½Ó¿Ú
+    /// å…¨å›½çœå¸‚åŒºæ¥å£
     /// </summary>
     public interface IAreaService : IBaseService
     {
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»ØËùÓĞµØÇøÄ¿Â¼Ê÷
+        /// ä»ç¼“å­˜ä¸­è¿”å›æ‰€æœ‰åœ°åŒºç›®å½•æ ‘
         /// </summary>
         Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId);
 
         /// <summary>
-        /// ·µ»ØËùÓĞµØÇøÄ¿Â¼Ê÷
+        /// è¿”å›æ‰€æœ‰åœ°åŒºç›®å½•æ ‘
         /// </summary>
         Task<IEnumerable<AreasDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ(µü´úÉ¾³ı)
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®(è¿­ä»£åˆ é™¤)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere);
 
         /// <summary>
-        /// ÅúÁ¿µ¼ÈëÊı¾İ
+        /// æ‰¹é‡å¯¼å…¥æ•°æ®
         /// </summary>
         Task<bool> ImportAsync(List<AreasImportDto> listDto);
     }

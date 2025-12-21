@@ -4,35 +4,35 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.Models
 {
     /// <summary>
-    /// 1.ÓÃ»§±íÖ÷½¡ÉèÖÃÎªint
+    /// 1.ç”¨æˆ·è¡¨ä¸»å¥è®¾ç½®ä¸ºint
     /// </summary>
     public class ApplicationUser : IdentityUser<int>
     {
         /// <summary>
-        /// ×´Ì¬(0Õı³£1´ıÑéÖ¤2´ıÉóºË3Ëø¶¨)
+        /// çŠ¶æ€(0æ­£å¸¸1å¾…éªŒè¯2å¾…å®¡æ ¸3é”å®š)
         /// </summary>
-        [Display(Name = "ÕË»§×´Ì¬")]
+        [Display(Name = "è´¦æˆ·çŠ¶æ€")]
         [Range(0, 9)]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ÓÃÓÚµÇÂ¼Ë¢ĞÂµÄToken
+        /// ç”¨äºç™»å½•åˆ·æ–°çš„Token
         /// </summary>
         [StringLength(512)]
         public string? RefreshToken { get; set; }
 
         /// <summary>
-        /// ×îºóµÇÂ¼IP
+        /// æœ€åç™»å½•IP
         /// </summary>
         [StringLength(30)]
         public string? LastIp { get; set; }
 
         /// <summary>
-        /// ×îºóµÇÂ¼Ê±¼ä
+        /// æœ€åç™»å½•æ—¶é—´
         /// </summary>
         public DateTime? LastTime { get; set; }
 
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual Members? Member { get; set; }
         public virtual Managers? Manager { get; set; }
         public virtual ICollection<ApplicationUserClaim>? Claims { get; set; }
@@ -42,84 +42,84 @@ namespace Model.Models
     }
 
     /// <summary>
-    /// 2.½ÇÉ«±íÖ÷½¡ÉèÖÃÎªint
+    /// 2.è§’è‰²è¡¨ä¸»å¥è®¾ç½®ä¸ºint
     /// </summary>
     public class ApplicationRole : IdentityRole<int>
     {
         /// <summary>
-        /// 0ÆÕÍ¨»áÔ±
-        /// 1ÆÕÍ¨¹ÜÀíÔ±
-        /// 2³¬¼¶¹ÜÀíÔ±
-        /// 3ÆÕÍ¨ÓÃ»§
+        /// 0æ™®é€šä¼šå‘˜
+        /// 1æ™®é€šç®¡ç†å‘˜
+        /// 2è¶…çº§ç®¡ç†å‘˜
+        /// 3æ™®é€šç”¨æˆ·
         /// </summary>
-        [Display(Name = "½ÇÉ«ÀàĞÍ")]
+        [Display(Name = "è§’è‰²ç±»å‹")]
         [Range(0, 9)]
         public byte RoleType { get; set; } = 0;
 
         /// <summary>
-        /// ½ÇÉ«±¸×¢Ãû
+        /// è§’è‰²å¤‡æ³¨å
         /// </summary>
-        [Display(Name = "±¸×¢Ãû")]
+        [Display(Name = "å¤‡æ³¨å")]
         [Required]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// 0·ñ1ÊÇ
-        /// ÏµÍ³Ä¬ÈÏ²»¿ÉÉ¾³ı
+        /// 0å¦1æ˜¯
+        /// ç³»ç»Ÿé»˜è®¤ä¸å¯åˆ é™¤
         /// </summary>
-        [Display(Name = "ÏµÍ³Ä¬ÈÏ")]
+        [Display(Name = "ç³»ç»Ÿé»˜è®¤")]
         [Range(0, 9)]
         public byte IsSystem { get; set; } = 0;
 
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual ICollection<ApplicationUserRole>? UserRoles { get; set; }
         public virtual ICollection<ApplicationRoleClaim>? RoleClaims { get; set; }
     }
 
     /// <summary>
-    /// 3.ÓÃ»§ºÍ½ÇÉ«¹ØÁª
+    /// 3.ç”¨æˆ·å’Œè§’è‰²å…³è”
     /// </summary>
     public class ApplicationUserRole : IdentityUserRole<int>
     {
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual ApplicationUser? User { get; set; }
         public virtual ApplicationRole? Role { get; set; }
     }
 
     /// <summary>
-    /// 4.ÓÃ»§ÓµÓĞµÄÈ¨ÏŞ
+    /// 4.ç”¨æˆ·æ‹¥æœ‰çš„æƒé™
     /// </summary>
     public class ApplicationUserClaim : IdentityUserClaim<int>
     {
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual ApplicationUser? User { get; set; }
     }
 
     /// <summary>
-    /// 5.ÓÃ»§ÓëµÇÂ¼Ïà¹ØÁª
+    /// 5.ç”¨æˆ·ä¸ç™»å½•ç›¸å…³è”
     /// </summary>
     public class ApplicationUserLogin : IdentityUserLogin<int>
     {
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual ApplicationUser? User { get; set; }
     }
 
     /// <summary>
-    /// 6.½ÇÉ«ÓµÓĞµÄÈ¨ÏŞ
+    /// 6.è§’è‰²æ‹¥æœ‰çš„æƒé™
     /// </summary>
     public class ApplicationRoleClaim : IdentityRoleClaim<int>
     {
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual ApplicationRole? Role { get; set; }
     }
 
     /// <summary>
-    /// 7.ÓÃ»§µÄÉí·İÑéÖ¤ÁîÅÆ
+    /// 7.ç”¨æˆ·çš„èº«ä»½éªŒè¯ä»¤ç‰Œ
     /// </summary>
     public class ApplicationUserToken : IdentityUserToken<int>
     {
-        //¶¨Òåµ¼º½ÊôĞÔ
+        //å®šä¹‰å¯¼èˆªå±æ€§
         public virtual ApplicationUser? User { get; set; }
     }
 }

@@ -5,17 +5,17 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// 友情链接查询参数
+    /// 鍙嬫儏閾炬帴鏌ヨ鍙傛暟
     /// </summary>
     public class LinkParameter : BaseParameter
     {
         /// <summary>
-        /// 是否推荐
+        /// 鏄惁鎺ㄨ崘
         /// </summary>
         public int IsRecom { get; set; } = -1;
 
         /// <summary>
-        /// 是否图片链接
+        /// 鏄惁鍥剧墖閾炬帴
         /// </summary>
         public int IsImage { get; set; } = -1;
     }

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÓÃ»§µÇÂ¼½Ó¿Ú
+    /// ç”¨æˆ·ç™»å½•æ¥å£
     /// </summary>
     [Route("auth")]
     [ApiController]
@@ -24,7 +24,7 @@ namespace API.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
 
         /// <summary>
-        /// Ë¢ĞÂToken
+        /// åˆ·æ–°Token
         /// </summary>
         [AllowAnonymous]
         [HttpPost("retoken")]
@@ -35,7 +35,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÓÃ»§ÃûÃÜÂëµÇÂ¼
+        /// ç”¨æˆ·åå¯†ç ç™»å½•
         /// </summary>
         [AllowAnonymous]
         [HttpPost("login")]
@@ -46,7 +46,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÊÖ»úÑéÖ¤ÂëµÇÂ¼
+        /// æ‰‹æœºéªŒè¯ç ç™»å½•
         /// </summary>
         [AllowAnonymous]
         [HttpPost("login/phone")]
@@ -57,7 +57,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÖØÉèµÇÂ¼ÃÜÂë
+        /// é‡è®¾ç™»å½•å¯†ç 
         /// </summary>
         [AllowAnonymous]
         [HttpPost("reset")]
@@ -68,7 +68,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ×¢ÏúµÇÂ¼
+        /// æ³¨é”€ç™»å½•
         /// </summary>
         [HttpGet("logout")]
         public async Task<IActionResult> Logout()

@@ -5,13 +5,13 @@ using System.Text.RegularExpressions;
 namespace Common.Extensions
 {
     /// <summary>
-    /// ÊôĞÔµÄÀ©Õ¹·½·¨
-    /// ×÷Õß£ºÒ»Ğ©ÊÂÇé
+    /// å±æ€§çš„æ‰©å±•æ–¹æ³•
+    /// ä½œè€…ï¼šä¸€äº›äº‹æƒ…
     /// </summary>
     public static class MethodExtensions
     {
         /// <summary>
-        /// ÊÇ·ñ·Ç¿Õ°××Ö·û
+        /// æ˜¯å¦éç©ºç™½å­—ç¬¦
         /// </summary>
         public static bool IsNotEmpty(this string? @this)
         {
@@ -19,7 +19,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ·ÇNULL»ò¿Õ°××Ö·û
+        /// æ˜¯å¦éNULLæˆ–ç©ºç™½å­—ç¬¦
         /// </summary>
         public static bool IsNotNullOrEmpty(this string? @this)
         {
@@ -27,7 +27,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ·ÇNULL»ò¿Õ°××Ö·û
+        /// æ˜¯å¦éNULLæˆ–ç©ºç™½å­—ç¬¦
         /// </summary>
         public static Boolean IsNotNullOrWhiteSpace(this string? value)
         {
@@ -35,7 +35,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ°üº¬ÌØĞÔ
+        /// æ˜¯å¦åŒ…å«ç‰¹æ€§
         /// </summary>
         public static bool IsContains(this string? @this, string? value, StringComparison comparisonType)
         {
@@ -45,7 +45,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñÏàËÆ
+        /// æ˜¯å¦ç›¸ä¼¼
         /// </summary>
         public static bool IsLike(this string @this, string pattern)
         {
@@ -60,7 +60,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñÕûÊı
+        /// æ˜¯å¦æ•´æ•°
         /// </summary>
         public static bool IsNumeric(this string @this)
         {
@@ -68,7 +68,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñÈÕÆÚ
+        /// æ˜¯å¦æ—¥æœŸ
         /// </summary>
         public static bool IsValidDateTime(this object @this)
         {
@@ -80,7 +80,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñDecimal
+        /// æ˜¯å¦Decimal
         /// </summary>
         public static bool IsValidDecimal(this object @this)
         {
@@ -92,7 +92,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ16Î»ÕûÊı
+        /// æ˜¯å¦16ä½æ•´æ•°
         /// </summary>
         public static bool IsValidInt16(this object @this)
         {
@@ -104,7 +104,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ32Î»ÕûÊı
+        /// æ˜¯å¦32ä½æ•´æ•°
         /// </summary>
         public static bool IsValidInt32(this object @this)
         {
@@ -116,7 +116,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ64Î»ÕûÊı
+        /// æ˜¯å¦64ä½æ•´æ•°
         /// </summary>
         public static bool IsValidInt64(this object @this)
         {
@@ -128,7 +128,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ÊÇ·ñ²»ÊÇÊı×Ö
+        /// æ˜¯å¦ä¸æ˜¯æ•°å­—
         /// </summary>
         public static Boolean IsNaN(this Double d)
         {
@@ -136,7 +136,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ×ª»»³É½ğ¶î
+        /// è½¬æ¢æˆé‡‘é¢
         /// </summary>
         public static Decimal ToMoney(this Decimal @this)
         {
@@ -144,8 +144,8 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ¼ì²é×Ö·û´®ÊÇ·ñÔÚTÊôĞÔÖĞ
-        /// ×Ö·û´®ÒÔ¶ººÅ·Ö¸ô
+        /// æ£€æŸ¥å­—ç¬¦ä¸²æ˜¯å¦åœ¨Tå±æ€§ä¸­
+        /// å­—ç¬¦ä¸²ä»¥é€—å·åˆ†éš”
         /// </summary>
         public static bool IsPropertyExists<T>(this string? @this)
         {
@@ -153,14 +153,14 @@ namespace Common.Extensions
             {
                 return true;
             }
-            //¶ººÅÀ´·Ö¸ô×Ö¶Î×Ö·û´®
+            //é€—å·æ¥åˆ†éš”å­—æ®µå­—ç¬¦ä¸²
             var fieldsAfterSplit = @this.Split(',');
             foreach (var field in fieldsAfterSplit)
             {
-                // »ñµÃÊôĞÔÃû³Æ×Ö·û´®
+                // è·å¾—å±æ€§åç§°å­—ç¬¦ä¸²
                 var propertyName = field.Trim();
                 var propertyInfo = typeof(T).GetProperty(propertyName, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-                // Èç¹ûTÖĞÃ»ÕÒµ½¶ÔÓ¦µÄÊôĞÔ
+                // å¦‚æœTä¸­æ²¡æ‰¾åˆ°å¯¹åº”çš„å±æ€§
                 if (propertyInfo == null)
                 {
                     return false;
@@ -170,7 +170,7 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ×Ö·û´®×ª»»³ÉÃ¶¾Ù
+        /// å­—ç¬¦ä¸²è½¬æ¢æˆæšä¸¾
         /// </summary>
         public static T ToEnum<T>(this string @this)
         {
@@ -179,8 +179,8 @@ namespace Common.Extensions
         }
 
         /// <summary>
-        /// ×Ö·û´®×ª»»³ÉIEnumerable
-        /// ×Ö·û´®ÒÔ¶ººÅ·Ö¸ô
+        /// å­—ç¬¦ä¸²è½¬æ¢æˆIEnumerable
+        /// å­—ç¬¦ä¸²ä»¥é€—å·åˆ†éš”
         /// </summary>
         public static IEnumerable<T?>? ToIEnumerable<T>(this string? @this)
         {

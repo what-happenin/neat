@@ -5,16 +5,16 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// Î¢ĞÅ½âÃÜ°ïÖúÀà
+    /// å¾®ä¿¡è§£å¯†å¸®åŠ©ç±»
     /// </summary>
     public class WeChatHelper
     {
         /// <summary>
-        /// ¼ÓÃÜÎ¢ĞÅÊı¾İ
+        /// åŠ å¯†å¾®ä¿¡æ•°æ®
         /// </summary>
-        /// <param name="data">Êı¾İÃ÷ÎÄ</param>
-        /// <param name="encryptIv">ivÏòÁ¿</param>
-        /// <param name="sessionKey">µ÷ÓÃ wx auth.code2Session À´»ñµÃ</param>
+        /// <param name="data">æ•°æ®æ˜æ–‡</param>
+        /// <param name="encryptIv">ivå‘é‡</param>
+        /// <param name="sessionKey">è°ƒç”¨ wx auth.code2Session æ¥è·å¾—</param>
         public static string EncryptWeChatData(string data, string encryptIv, string sessionKey)
         {
             byte[] dataBytes = Encoding.UTF8.GetBytes(data);
@@ -39,11 +39,11 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½âÃÜÎ¢ĞÅÊı¾İ
+        /// è§£å¯†å¾®ä¿¡æ•°æ®
         /// </summary>
-        /// <param name="encryptedData">¼ÓÃÜµÄÊı¾İ</param>
-        /// <param name="encryptIv">ivÏòÁ¿</param>
-        /// <param name="sessionKey">µ÷ÓÃ wx auth.code2Session À´»ñµÃ</param>
+        /// <param name="encryptedData">åŠ å¯†çš„æ•°æ®</param>
+        /// <param name="encryptIv">ivå‘é‡</param>
+        /// <param name="sessionKey">è°ƒç”¨ wx auth.code2Session æ¥è·å¾—</param>
         public static T? Decrypt<T>(string encryptedData, string encryptIv, string sessionKey)
         {
             byte[] encryptedBytes = Convert.FromBase64String(encryptedData);

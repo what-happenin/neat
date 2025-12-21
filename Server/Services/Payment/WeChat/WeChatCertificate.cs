@@ -7,31 +7,31 @@ using System.Text;
 namespace Services.WeChat
 {
     /// <summary>
-    /// Î¢ĞÅÆ½Ì¨Ö¤Êé»ñÈ¡(»Øµ÷ÑéÇ©)
+    /// å¾®ä¿¡å¹³å°è¯ä¹¦è·å–(å›è°ƒéªŒç­¾)
     /// </summary>
     public class WeChatCertificate
     {
         private readonly ConcurrentDictionary<string, WeChatPayCertificateDto> _certs = new();
 
         /// <summary>
-        /// »ñÈ¡Î¢ĞÅÖ§¸¶Æ½Ì¨Ö¤ÊéĞÅÏ¢(Ö¸¶¨Ö¤ÊéĞòÁĞºÅ)¡£
+        /// è·å–å¾®ä¿¡æ”¯ä»˜å¹³å°è¯ä¹¦ä¿¡æ¯(æŒ‡å®šè¯ä¹¦åºåˆ—å·)ã€‚
         /// </summary>
-        /// <param name="wxAccount">ÕË»§ĞÅÏ¢</param>
-        /// <param name="serial">Ö¤ÊéĞòÁĞºÅ</param>
-        /// <returns>Î¢ĞÅÖ§¸¶Æ½Ì¨Ö¤ÊéĞÅÏ¢</returns>
+        /// <param name="wxAccount">è´¦æˆ·ä¿¡æ¯</param>
+        /// <param name="serial">è¯ä¹¦åºåˆ—å·</param>
+        /// <returns>å¾®ä¿¡æ”¯ä»˜å¹³å°è¯ä¹¦ä¿¡æ¯</returns>
         public async Task<WeChatPayCertificateDto> GetCertificateAsync(WeChatPayAccountDto wxAccount, string serial)
         {
-            // Èç¹ûÖ¤ÊéĞòÁĞºÅÒÑ»º´æ£¬ÔòÖ±½ÓÊ¹ÓÃ»º´æµÄÖ¤Êé
+            // å¦‚æœè¯ä¹¦åºåˆ—å·å·²ç¼“å­˜ï¼Œåˆ™ç›´æ¥ä½¿ç”¨ç¼“å­˜çš„è¯ä¹¦
             if (_certs.TryGetValue(serial, out var platformCert))
             {
                 return platformCert;
             }
             if (wxAccount.CertPath == null || wxAccount.MchId == null)
             {
-                throw new ResponseException($"ÉÌ»§ºÅºÍÖ¤ÊéÂ·¾¶²»¿ÉÎª¿Õ");
+                throw new ResponseException($"å•†æˆ·å·å’Œè¯ä¹¦è·¯å¾„ä¸å¯ä¸ºç©º");
             }
 
-            // ·ñÔòÖØĞÂÏÂÔØĞÂµÄÎ¢ĞÅÖ§¸¶Æ½Ì¨Ö¤Êé²¢¸üĞÂ»º´æ
+            // å¦åˆ™é‡æ–°ä¸‹è½½æ–°çš„å¾®ä¿¡æ”¯ä»˜å¹³å°è¯ä¹¦å¹¶æ›´æ–°ç¼“å­˜
             var url = WeChatPayConfig.CertificateUrl;
             var auth = BuildAuth(url, "GET", null, wxAccount.MchId, wxAccount.CertPath, wxAccount.MchId);
             ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>
@@ -41,13 +41,13 @@ namespace Services.WeChat
                 new KeyValuePair<string, string>("Accept", "application/json")
             };
             var (statusCode, reHeaders, reBody) = await RequestHelper.GetAsync(url, headers);
-            //throw new ResponseException($"Download certificates failed!Code£º{statusCode},Head£º{reHeaders},Body£º{reBody},Auth£º{auth}");
+            //throw new ResponseException($"Download certificates failed!Codeï¼š{statusCode},Headï¼š{reHeaders},Bodyï¼š{reBody},Authï¼š{auth}");
             if (statusCode == 200)
             {
                 var certList = reBody.ToObject<CertificateList>();
                 if (certList == null)
                 {
-                    throw new ResponseException($"Î¢ĞÅÆ½Ì¨ÉÏÃ»ÓĞÕÒµ½¶ÔÓ¦µÄÖ¤Êé");
+                    throw new ResponseException($"å¾®ä¿¡å¹³å°ä¸Šæ²¡æœ‰æ‰¾åˆ°å¯¹åº”çš„è¯ä¹¦");
                 }
                 foreach (var certificate in certList.Data)
                 {
@@ -55,7 +55,7 @@ namespace Services.WeChat
                     {
                         continue;
                     }
-                    // ÈôÖ¤ÊéĞòÁĞºÅÎ´±»»º´æ£¬½âÃÜÖ¤Êé²¢¼ÓÈë»º´æ
+                    // è‹¥è¯ä¹¦åºåˆ—å·æœªè¢«ç¼“å­˜ï¼Œè§£å¯†è¯ä¹¦å¹¶åŠ å…¥ç¼“å­˜
                     if (!_certs.ContainsKey(certificate.SerialNo))
                     {
                         switch (certificate?.EncryptCertificate?.Algorithm)
@@ -84,10 +84,10 @@ namespace Services.WeChat
             }
             else
             {
-                throw new ResponseException($"Download certificates failed!Code£º{statusCode},Body£º{reBody},Auth£º{auth}");
+                throw new ResponseException($"Download certificates failed!Codeï¼š{statusCode},Bodyï¼š{reBody},Authï¼š{auth}");
             }
 
-            // ÖØĞÂ´Ó»º´æ»ñÈ¡Ö¤Êé
+            // é‡æ–°ä»ç¼“å­˜è·å–è¯ä¹¦
             if (_certs.TryGetValue(serial, out platformCert))
             {
                 return platformCert;
@@ -99,7 +99,7 @@ namespace Services.WeChat
         }
 
         /// <summary>
-        /// Éú³ÉÍ·²¿Authorization
+        /// ç”Ÿæˆå¤´éƒ¨Authorization
         /// </summary>
         private string BuildAuth(string url, string method, string? body, string? mchId, string certPath, string certPwd)
         {

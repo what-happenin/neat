@@ -3,58 +3,58 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »ı·Ö¼ÇÂ¼(ÏÔÊ¾)
+    /// ç§¯åˆ†è®°å½•(æ˜¾ç¤º)
     /// </summary>
     public class MemberPointRecordsDto : MemberPointRecordsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// µ±Ç°»ı·Ö
+        /// å½“å‰ç§¯åˆ†
         /// </summary>
-        [Display(Name = "µ±Ç°»ı·Ö")]
+        [Display(Name = "å½“å‰ç§¯åˆ†")]
         public int CurrPoint { get; set; }
     }
 
     /// <summary>
-    /// »ı·Ö¼ÇÂ¼(±à¼­)
+    /// ç§¯åˆ†è®°å½•(ç¼–è¾‘)
     /// </summary>
     public class MemberPointRecordsEditDto
     {
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// Ôö¼õ»ı·Ö
+        /// å¢å‡ç§¯åˆ†
         /// </summary>
-        [Display(Name = "Ôö¼õ»ı·Ö")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å¢å‡ç§¯åˆ†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int Value { get; set; } = 0;
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         [StringLength(512)]
         public string? Description { get; set; }
     }

@@ -4,59 +4,59 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ¿ª·ÅÆ½Ì¨ÊÚÈ¨
+    /// å¼€æ”¾å¹³å°æˆæƒ
     /// </summary>
     public class SiteOAuthLogins
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊô¿ª·ÅÆ½Ì¨
+        /// æ‰€å±å¼€æ”¾å¹³å°
         /// </summary>
-        [Display(Name = "ËùÊôÆ½Ì¨")]
+        [Display(Name = "æ‰€å±å¹³å°")]
         public int OAuthId { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// Æ½Ì¨±êÊ¶
+        /// å¹³å°æ ‡è¯†
         /// qq|wechat
         /// </summary>
-        [Display(Name = "Æ½Ì¨±êÊ¶")]
+        [Display(Name = "å¹³å°æ ‡è¯†")]
         [StringLength(20)]
         public string? Provider { get; set; }
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨ÓÃ»§OpenId
+        /// å¼€æ”¾å¹³å°ç”¨æˆ·OpenId
         /// </summary>
         [Display(Name = "OpenId")]
         [StringLength(512)]
         public string? OpenId { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨ĞÅÏ¢
+        /// å¼€æ”¾å¹³å°ä¿¡æ¯
         /// </summary>
         [ForeignKey("OAuthId")]
         public SiteOAuths? OAuth { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

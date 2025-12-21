@@ -4,147 +4,147 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// »áÔ±ĞÅÏ¢
+    /// ä¼šå‘˜ä¿¡æ¯
     /// </summary>
     public class Members
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ÍÆ¼öÓÃ»§ID
+        /// æ¨èç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ÍÆ¼öÓÃ»§")]
+        [Display(Name = "æ¨èç”¨æˆ·")]
         public int ReferrerId { get; set; }
 
         /// <summary>
-        /// ËùÊô»áÔ±×éID
+        /// æ‰€å±ä¼šå‘˜ç»„ID
         /// </summary>
-        [Display(Name = "»áÔ±×é")]
+        [Display(Name = "ä¼šå‘˜ç»„")]
         public int GroupId { get; set; }
 
         /// <summary>
-        /// »áÔ±Í·Ïñ
+        /// ä¼šå‘˜å¤´åƒ
         /// </summary>
-        [Display(Name = "»áÔ±Í·Ïñ")]
+        [Display(Name = "ä¼šå‘˜å¤´åƒ")]
         [StringLength(512)]
         public string? Avatar { get; set; }
 
         /// <summary>
-        /// ĞÕÃû
+        /// å§“å
         /// </summary>
-        [Display(Name = "ĞÕÃû")]
+        [Display(Name = "å§“å")]
         [StringLength(20)]
         public string? RealName { get; set; }
 
         /// <summary>
-        /// ĞÔ±ğ
+        /// æ€§åˆ«
         /// </summary>
-        [Display(Name = "ĞÔ±ğ")]
+        [Display(Name = "æ€§åˆ«")]
         [StringLength(20)]
         public string? Sex { get; set; }
 
         /// <summary>
-        /// ÉúÈÕ
+        /// ç”Ÿæ—¥
         /// </summary>
-        [Display(Name = "ÉúÈÕ")]
+        [Display(Name = "ç”Ÿæ—¥")]
         public DateTime? Birthday { get; set; }
 
         /// <summary>
-        /// Óà¶î
+        /// ä½™é¢
         /// </summary>
-        [Display(Name = "Óà¶î")]
+        [Display(Name = "ä½™é¢")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal Amount { get; set; } = 0;
 
         /// <summary>
-        /// »ı·Ö
+        /// ç§¯åˆ†
         /// </summary>
-        [Display(Name = "»ı·Ö")]
+        [Display(Name = "ç§¯åˆ†")]
         public int Point { get; set; } = 0;
 
         /// <summary>
-        /// ¾­ÑéÖµ
+        /// ç»éªŒå€¼
         /// </summary>
-        [Display(Name = "¾­ÑéÖµ")]
+        [Display(Name = "ç»éªŒå€¼")]
         public int Exp { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬(0Õı³£1´ıÉó2ºÚÃûµ¥)
+        /// çŠ¶æ€(0æ­£å¸¸1å¾…å®¡2é»‘åå•)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ×¢²áIP
+        /// æ³¨å†ŒIP
         /// </summary>
-        [Display(Name = "×¢²áIP")]
+        [Display(Name = "æ³¨å†ŒIP")]
         [StringLength(128)]
         public string? RegIp { get; set; }
 
         /// <summary>
-        /// ×¢²áÊ±¼ä
+        /// æ³¨å†Œæ—¶é—´
         /// </summary>
-        [Display(Name = "×¢²áÊ±¼ä")]
+        [Display(Name = "æ³¨å†Œæ—¶é—´")]
         public DateTime RegTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ÊÇ·ñ·ÖÏúÉÌ
+        /// æ˜¯å¦åˆ†é”€å•†
         /// </summary>
-        [Display(Name = "ÊÇ·ñ·ÖÏúÉÌ")]
+        [Display(Name = "æ˜¯å¦åˆ†é”€å•†")]
         public byte IsReseller { get; set; } = 0;
 
         /// <summary>
-        /// Ïû·Ñ×Ü½ğ¶î
+        /// æ¶ˆè´¹æ€»é‡‘é¢
         /// </summary>
-        [Display(Name = "Ïû·Ñ×Ü½ğ¶î")]
+        [Display(Name = "æ¶ˆè´¹æ€»é‡‘é¢")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal OrderAmount { get; set; } = 0M;
 
         /// <summary>
-        /// Ó¶½ğ×Ü½ğ¶î
+        /// ä½£é‡‘æ€»é‡‘é¢
         /// </summary>
-        [Display(Name = "Ó¶½ğ×Ü½ğ¶î")]
+        [Display(Name = "ä½£é‡‘æ€»é‡‘é¢")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal CommAmount { get; set; } = 0M;
 
         /// <summary>
-        /// µ½ÆÚÊ±¼ä(¸¶·Ñ»áÔ±µ½ÆÚÊ±¼ä)
+        /// åˆ°æœŸæ—¶é—´(ä»˜è´¹ä¼šå‘˜åˆ°æœŸæ—¶é—´)
         /// </summary>
-        [Display(Name = "µ½ÆÚÊ±¼ä")]
+        [Display(Name = "åˆ°æœŸæ—¶é—´")]
         public DateTime? ExpiryTime { get; set; }
 
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }
 
         /// <summary>
-        /// »áÔ±×é
+        /// ä¼šå‘˜ç»„
         /// </summary>
         [ForeignKey("GroupId")]
         public MemberGroups? Group { get; set; }
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         [ForeignKey("SiteId")]
         public Sites? Site { get; set; }

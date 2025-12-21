@@ -4,7 +4,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// ¿ª·ÅÆ½Ì¨½Ó¿ÚÊµÏÖ
+    /// å¼€æ”¾å¹³å°æ¥å£å®ç°
     /// </summary>
     public class SiteOAuthService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), ISiteOAuthService { }
 }

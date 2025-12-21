@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 系统通知模板接口
+    /// 绯荤粺閫氱煡妯℃澘鎺ュ彛
     /// </summary>
     public interface INotifyTemplateService : IBaseService { }
 }

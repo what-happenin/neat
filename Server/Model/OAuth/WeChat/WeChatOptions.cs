@@ -3,164 +3,164 @@ using Newtonsoft.Json;
 namespace Model.OAuth.WeChat
 {
     /// <summary>
-    /// »ñÈ¡AccessToken·µ»Ø²ÎÊı
+    /// è·å–AccessTokenè¿”å›å‚æ•°
     /// </summary>
     public class TokenResultDto
     {
         /// <summary>
-        /// ½Ó¿Úµ÷ÓÃÆ¾Ö¤
+        /// æ¥å£è°ƒç”¨å‡­è¯
         /// </summary>
         [JsonProperty("access_token")]
         public string? AccessToken { get; set; }
 
         /// <summary>
-        /// access_token½Ó¿Úµ÷ÓÃÆ¾Ö¤³¬Ê±Ê±¼ä£¬µ¥Î»£¨Ãë£©
+        /// access_tokenæ¥å£è°ƒç”¨å‡­è¯è¶…æ—¶æ—¶é—´ï¼Œå•ä½ï¼ˆç§’ï¼‰
         /// </summary>
         [JsonProperty("expires_in")]
         public string? ExpiresIn { get; set; }
 
         /// <summary>
-        /// ÓÃÓÚË¢ĞÂµÄRefreshToken
+        /// ç”¨äºåˆ·æ–°çš„RefreshToken
         /// </summary>
         [JsonProperty("refresh_token")]
         public string? RefreshToken { get; set; }
 
         /// <summary>
-        /// ÊÚÈ¨ÓÃ»§Î¨Ò»±êÊ¶
+        /// æˆæƒç”¨æˆ·å”¯ä¸€æ ‡è¯†
         /// </summary>
         [JsonProperty("openid")]
         public string? OpenId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ÊÚÈ¨µÄ×÷ÓÃÓò£¬Ê¹ÓÃ¶ººÅ£¨,£©·Ö¸ô
+        /// ç”¨æˆ·æˆæƒçš„ä½œç”¨åŸŸï¼Œä½¿ç”¨é€—å·ï¼ˆ,ï¼‰åˆ†éš”
         /// </summary>
         [JsonProperty("scope")]
         public string? Scope { get; set; }
 
         /// <summary>
-        /// µ±ÇÒ½öµ±¸ÃÍøÕ¾Ó¦ÓÃÒÑ»ñµÃ¸ÃÓÃ»§µÄuserinfoÊÚÈ¨Ê±£¬²Å»á³öÏÖ¸Ã×Ö¶Î
+        /// å½“ä¸”ä»…å½“è¯¥ç½‘ç«™åº”ç”¨å·²è·å¾—è¯¥ç”¨æˆ·çš„userinfoæˆæƒæ—¶ï¼Œæ‰ä¼šå‡ºç°è¯¥å­—æ®µ
         /// </summary>
         [JsonProperty("unionid")]
         public string? UnionId { get; set; }
     }
 
     /// <summary>
-    /// »ñÈ¡ÓÃ»§ĞÅÏ¢·µ»Ø²ÎÊı
+    /// è·å–ç”¨æˆ·ä¿¡æ¯è¿”å›å‚æ•°
     /// </summary>
     public class UserInfoResultDto
     {
         /// <summary>
-        /// ÊÚÈ¨ÓÃ»§Î¨Ò»±êÊ¶
+        /// æˆæƒç”¨æˆ·å”¯ä¸€æ ‡è¯†
         /// </summary>
         [JsonProperty("openid")]
         public string? OpenId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ÔÚQQ¿Õ¼äµÄêÇ³Æ
+        /// ç”¨æˆ·åœ¨QQç©ºé—´çš„æ˜µç§°
         /// </summary>
         [JsonProperty("nickname")]
         public string? NickName { get; set; }
 
         /// <summary>
-        /// ÆÕÍ¨ÓÃ»§ĞÔ±ğ£¬1ÎªÄĞĞÔ£¬2ÎªÅ®ĞÔ
+        /// æ™®é€šç”¨æˆ·æ€§åˆ«ï¼Œ1ä¸ºç”·æ€§ï¼Œ2ä¸ºå¥³æ€§
         /// </summary>
         [JsonProperty("sex")]
         public string? Sex { get; set; }
 
         /// <summary>
-        /// ÆÕÍ¨ÓÃ»§¸öÈË×ÊÁÏÌîĞ´µÄÊ¡·İ
+        /// æ™®é€šç”¨æˆ·ä¸ªäººèµ„æ–™å¡«å†™çš„çœä»½
         /// </summary>
         [JsonProperty("province")]
         public string? Province { get; set; }
 
         /// <summary>
-        /// ÆÕÍ¨ÓÃ»§¸öÈË×ÊÁÏÌîĞ´µÄ³ÇÊĞ
+        /// æ™®é€šç”¨æˆ·ä¸ªäººèµ„æ–™å¡«å†™çš„åŸå¸‚
         /// </summary>
         [JsonProperty("city")]
         public string? City { get; set; }
 
         /// <summary>
-        /// ¹ú¼Ò£¬ÈçÖĞ¹úÎªCN
+        /// å›½å®¶ï¼Œå¦‚ä¸­å›½ä¸ºCN
         /// </summary>
         [JsonProperty("country")]
         public string? Country { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Í·Ïñ
-        /// ×îºóÒ»¸öÊıÖµ´ú±íÕı·½ĞÎÍ·Ïñ´óĞ¡£¨ÓĞ0¡¢46¡¢64¡¢96¡¢132ÊıÖµ¿ÉÑ¡£¬0´ú±í640*640Õı·½ĞÎÍ·Ïñ£©
-        /// ÓÃ»§Ã»ÓĞÍ·ÏñÊ±¸ÃÏîÎª¿Õ
+        /// ç”¨æˆ·å¤´åƒ
+        /// æœ€åä¸€ä¸ªæ•°å€¼ä»£è¡¨æ­£æ–¹å½¢å¤´åƒå¤§å°ï¼ˆæœ‰0ã€46ã€64ã€96ã€132æ•°å€¼å¯é€‰ï¼Œ0ä»£è¡¨640*640æ­£æ–¹å½¢å¤´åƒï¼‰
+        /// ç”¨æˆ·æ²¡æœ‰å¤´åƒæ—¶è¯¥é¡¹ä¸ºç©º
         /// </summary>
         [JsonProperty("headimgurl")]
         public string? HeadImgUrl { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ÌØÈ¨ĞÅÏ¢£¬jsonÊı×é£¬ÈçÎ¢ĞÅÎÖ¿¨ÓÃ»§Îª£¨chinaunicom£©
+        /// ç”¨æˆ·ç‰¹æƒä¿¡æ¯ï¼Œjsonæ•°ç»„ï¼Œå¦‚å¾®ä¿¡æ²ƒå¡ç”¨æˆ·ä¸ºï¼ˆchinaunicomï¼‰
         /// </summary>
         [JsonProperty("Privilege")]
         public string[]? Privilege { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Í³Ò»±êÊ¶¡£Õë¶ÔÒ»¸öÎ¢ĞÅ¿ª·ÅÆ½Ì¨ÕÊºÅÏÂµÄÓ¦ÓÃ£¬Í¬Ò»ÓÃ»§µÄunionidÊÇÎ¨Ò»µÄ
+        /// ç”¨æˆ·ç»Ÿä¸€æ ‡è¯†ã€‚é’ˆå¯¹ä¸€ä¸ªå¾®ä¿¡å¼€æ”¾å¹³å°å¸å·ä¸‹çš„åº”ç”¨ï¼ŒåŒä¸€ç”¨æˆ·çš„unionidæ˜¯å”¯ä¸€çš„
         /// </summary>
         [JsonProperty("unionid")]
         public string? UnionId { get; set; }
     }
 
     /// <summary>
-    /// Í¨¹ıJsCode·µ»Ø²ÎÊı
+    /// é€šè¿‡JsCodeè¿”å›å‚æ•°
     /// </summary>
     public class JsCodeResultDto
     {
         /// <summary>
-        /// ÓÃ»§Î¨Ò»±êÊ¶
+        /// ç”¨æˆ·å”¯ä¸€æ ‡è¯†
         /// </summary>
         [JsonProperty("openid")]
         public string? OpenId { get; set; }
 
         /// <summary>
-        /// »á»°ÃÜÔ¿
+        /// ä¼šè¯å¯†é’¥
         /// </summary>
         [JsonProperty("session_key")]
         public string? SessionKey { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ÔÚ¿ª·ÅÆ½Ì¨µÄÎ¨Ò»±êÊ¶·û£¬ÔÚÂú×ã UnionID ÏÂ·¢Ìõ¼şµÄÇé¿öÏÂ»á·µ»Ø
+        /// ç”¨æˆ·åœ¨å¼€æ”¾å¹³å°çš„å”¯ä¸€æ ‡è¯†ç¬¦ï¼Œåœ¨æ»¡è¶³ UnionID ä¸‹å‘æ¡ä»¶çš„æƒ…å†µä¸‹ä¼šè¿”å›
         /// </summary>
         [JsonProperty("unionid")]
         public string? UnionId { get; set; }
 
         /// <summary>
-        /// ´íÎóÂë0ÕıÈ·£¬ÆäËü´íÎó
+        /// é”™è¯¯ç 0æ­£ç¡®ï¼Œå…¶å®ƒé”™è¯¯
         /// </summary>
         [JsonProperty("errcode")]
         public string? ErrCode { get; set; }
 
         /// <summary>
-        /// ´íÎóĞÅÏ¢
+        /// é”™è¯¯ä¿¡æ¯
         /// </summary>
         [JsonProperty("errmsg")]
         public string? ErrMsg { get; set; }
     }
 
     /// <summary>
-    /// ÓÃ»§ÊÖ»úÃÜÎÄ½âÃÜ²ÎÊı
+    /// ç”¨æˆ·æ‰‹æœºå¯†æ–‡è§£å¯†å‚æ•°
     /// </summary>
     public class MobileResultDto
     {
         /// <summary>
-        /// ÓÃ»§°ó¶¨µÄÊÖ»úºÅ£¨¹úÍâÊÖ»úºÅ»áÓĞÇøºÅ£©
+        /// ç”¨æˆ·ç»‘å®šçš„æ‰‹æœºå·ï¼ˆå›½å¤–æ‰‹æœºå·ä¼šæœ‰åŒºå·ï¼‰
         /// </summary>
         [JsonProperty("phoneNumber")]
         public string? PhoneNumber { get; set; }
 
         /// <summary>
-        /// Ã»ÓĞÇøºÅµÄÊÖ»úºÅ
+        /// æ²¡æœ‰åŒºå·çš„æ‰‹æœºå·
         /// </summary>
         [JsonProperty("purePhoneNumber")]
         public string? PurePhoneNumber { get; set; }
 
         /// <summary>
-        /// ÇøºÅ
+        /// åŒºå·
         /// </summary>
         [JsonProperty("countryCode")]
         public string? CountryCode { get; set; }

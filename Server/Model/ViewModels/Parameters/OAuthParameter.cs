@@ -5,13 +5,13 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// µÚÈı·½ÊÚÈ¨²éÑ¯²ÎÊı
+    /// ç¬¬ä¸‰æ–¹æˆæƒæŸ¥è¯¢å‚æ•°
     /// </summary>
     public class OAuthParameter : BaseParameter
     {
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ
-        /// Ê¾Àı£ºweb(ÍøÕ¾)|mp(Ğ¡³ÌĞò)|app
+        /// æ¥å£ç±»å‹
+        /// ç¤ºä¾‹ï¼šweb(ç½‘ç«™)|mp(å°ç¨‹åº)|app
         /// </summary>
         public string? Types { get; set; }
     }

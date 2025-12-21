@@ -3,17 +3,17 @@ using Model.Alipay;
 namespace IServices.Alipay
 {
     /// <summary>
-    /// Ö§¸¶±¦Ö§¸¶½Ó¿Ú
+    /// æ”¯ä»˜å®æ”¯ä»˜æ¥å£
     /// </summary>
     public interface IAlipayExecuteService
     {
         /// <summary>
-        /// µçÄÔÍøÕ¾ÏÂµ¥Ö§¸¶
+        /// ç”µè„‘ç½‘ç«™ä¸‹å•æ”¯ä»˜
         /// </summary>
         Task<AlipayPageParamDto> PcPayAsync(AlipayTradeDto modelDto);
 
         /// <summary>
-        /// ´¦ÀíÍË¿îÇëÇó
+        /// å¤„ç†é€€æ¬¾è¯·æ±‚
         /// </summary>
         Task<bool> RefundAsync(AlipayRefundDto modelDto);
     }

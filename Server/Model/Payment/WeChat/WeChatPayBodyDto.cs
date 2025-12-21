@@ -4,772 +4,772 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.WeChat
 {
     /// <summary>
-    /// »ù´¡Ö§¸¶ - JSAPIÖ§¸¶¡¢Ğ¡³ÌĞòÖ§¸¶ - Í³Ò»ÏÂµ¥ - ÇëÇóJSON²ÎÊı
+    /// åŸºç¡€æ”¯ä»˜ - JSAPIæ”¯ä»˜ã€å°ç¨‹åºæ”¯ä»˜ - ç»Ÿä¸€ä¸‹å• - è¯·æ±‚JSONå‚æ•°
     /// </summary>
     public class WeChatPayBodyDto
     {
         /// <summary>
-        /// Ó¦ÓÃID
+        /// åº”ç”¨ID
         /// </summary>
         /// <remarks>
-        /// Ö±Á¬ÉÌ»§ÉêÇëµÄ¹«ÖÚºÅ»òÒÆ¶¯Ó¦ÓÃappid¡£
-        /// <para>Ê¾ÀıÖµ£ºwxd678efh567hg6787</para>
+        /// ç›´è¿å•†æˆ·ç”³è¯·çš„å…¬ä¼—å·æˆ–ç§»åŠ¨åº”ç”¨appidã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼šwxd678efh567hg6787</para>
         /// </remarks>
         [JsonProperty("appid")]
         public string? AppId { get; set; }
 
         /// <summary>
-        /// Ö±Á¬ÉÌ»§ºÅ
+        /// ç›´è¿å•†æˆ·å·
         /// </summary>
         /// <remarks>
-        /// Ö±Á¬ÉÌ»§µÄÉÌ»§ºÅ£¬ÓÉÎ¢ĞÅÖ§¸¶Éú³É²¢ÏÂ·¢¡£
-        /// <para>Ê¾ÀıÖµ£º1230000109</para>
+        /// ç›´è¿å•†æˆ·çš„å•†æˆ·å·ï¼Œç”±å¾®ä¿¡æ”¯ä»˜ç”Ÿæˆå¹¶ä¸‹å‘ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š1230000109</para>
         /// </remarks>
         [JsonProperty("mchid")]
         public string? MchId { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÃèÊö
+        /// å•†å“æè¿°
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·ÃèÊö
-        /// <para>Ê¾ÀıÖµ£ºImageĞÎÏóµê-ÉîÛÚÌÚ´ó-QQ¹«×Ğ</para>
+        /// å•†å“æè¿°
+        /// <para>ç¤ºä¾‹å€¼ï¼šImageå½¢è±¡åº—-æ·±åœ³è…¾å¤§-QQå…¬ä»”</para>
         /// </remarks>
         [JsonProperty("description")]
         public string? Description { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§ÏµÍ³ÄÚ²¿¶©µ¥ºÅ£¬Ö»ÄÜÊÇÊı×Ö¡¢´óĞ¡Ğ´×ÖÄ¸_-*ÇÒÔÚÍ¬Ò»¸öÉÌ»§ºÅÏÂÎ¨Ò»£¬Ïê¼û¡¾ÉÌ»§¶©µ¥ºÅ¡¿¡£
-        /// ÌØÊâ¹æÔò£º×îĞ¡×Ö·û³¤¶ÈÎª6
-        /// <para>Ê¾ÀıÖµ£º1217752501201407033233368018</para>
+        /// å•†æˆ·ç³»ç»Ÿå†…éƒ¨è®¢å•å·ï¼Œåªèƒ½æ˜¯æ•°å­—ã€å¤§å°å†™å­—æ¯_-*ä¸”åœ¨åŒä¸€ä¸ªå•†æˆ·å·ä¸‹å”¯ä¸€ï¼Œè¯¦è§ã€å•†æˆ·è®¢å•å·ã€‘ã€‚
+        /// ç‰¹æ®Šè§„åˆ™ï¼šæœ€å°å­—ç¬¦é•¿åº¦ä¸º6
+        /// <para>ç¤ºä¾‹å€¼ï¼š1217752501201407033233368018</para>
         /// </remarks>
         [JsonProperty("out_trade_no")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ½»Ò×½áÊøÊ±¼ä
+        /// äº¤æ˜“ç»“æŸæ—¶é—´
         /// </summary>
         /// <remarks>
-        /// ¶©µ¥Ê§Ğ§Ê±¼ä£¬×ñÑ­rfc3339±ê×¼¸ñÊ½£¬¸ñÊ½ÎªYYYY-MM-DDTHH:mm:ss+TIMEZONE£¬YYYY-MM-DD±íÊ¾ÄêÔÂÈÕ£¬T³öÏÖÔÚ×Ö·û´®ÖĞ£¬±íÊ¾timeÔªËØµÄ¿ªÍ·£¬HH:mm:ss±íÊ¾Ê±·ÖÃë£¬TIMEZONE±íÊ¾Ê±Çø£¨+08:00±íÊ¾¶«°ËÇøÊ±¼ä£¬ÁìÏÈUTC 8Ğ¡Ê±£¬¼´±±¾©Ê±¼ä£©¡£ÀıÈç£º2015-05-20T13:29:35+08:00±íÊ¾£¬±±¾©Ê±¼ä2015Äê5ÔÂ20ÈÕ 13µã29·Ö35Ãë¡£
-        /// <para>Ê¾ÀıÖµ£º2018-06-08T10:34:56+08:00</para>
+        /// è®¢å•å¤±æ•ˆæ—¶é—´ï¼Œéµå¾ªrfc3339æ ‡å‡†æ ¼å¼ï¼Œæ ¼å¼ä¸ºYYYY-MM-DDTHH:mm:ss+TIMEZONEï¼ŒYYYY-MM-DDè¡¨ç¤ºå¹´æœˆæ—¥ï¼ŒTå‡ºç°åœ¨å­—ç¬¦ä¸²ä¸­ï¼Œè¡¨ç¤ºtimeå…ƒç´ çš„å¼€å¤´ï¼ŒHH:mm:ssè¡¨ç¤ºæ—¶åˆ†ç§’ï¼ŒTIMEZONEè¡¨ç¤ºæ—¶åŒºï¼ˆ+08:00è¡¨ç¤ºä¸œå…«åŒºæ—¶é—´ï¼Œé¢†å…ˆUTC 8å°æ—¶ï¼Œå³åŒ—äº¬æ—¶é—´ï¼‰ã€‚ä¾‹å¦‚ï¼š2015-05-20T13:29:35+08:00è¡¨ç¤ºï¼ŒåŒ—äº¬æ—¶é—´2015å¹´5æœˆ20æ—¥ 13ç‚¹29åˆ†35ç§’ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š2018-06-08T10:34:56+08:00</para>
         /// </remarks>
         [JsonProperty("time_expire")]
         public string? TimeExpire { get; set; }
 
         /// <summary>
-        /// ¸½¼ÓÊı¾İ
+        /// é™„åŠ æ•°æ®
         /// </summary>
         /// <remarks>
-        /// ¸½¼ÓÊı¾İ£¬ÔÚ²éÑ¯APIºÍÖ§¸¶Í¨ÖªÖĞÔ­Ñù·µ»Ø£¬¿É×÷Îª×Ô¶¨Òå²ÎÊıÊ¹ÓÃ
-        /// <para>Ê¾ÀıÖµ£º×Ô¶¨ÒåÊı¾İ</para>
+        /// é™„åŠ æ•°æ®ï¼Œåœ¨æŸ¥è¯¢APIå’Œæ”¯ä»˜é€šçŸ¥ä¸­åŸæ ·è¿”å›ï¼Œå¯ä½œä¸ºè‡ªå®šä¹‰å‚æ•°ä½¿ç”¨
+        /// <para>ç¤ºä¾‹å€¼ï¼šè‡ªå®šä¹‰æ•°æ®</para>
         /// </remarks>
         [JsonProperty("attach")]
         public string? Attach { get; set; }
 
         /// <summary>
-        /// Í¨ÖªµØÖ·
+        /// é€šçŸ¥åœ°å€
         /// </summary>
         /// <remarks>
-        /// Í¨ÖªURL±ØĞëÎªÖ±½Ó¿É·ÃÎÊµÄURL£¬²»ÔÊĞíĞ¯´ø²éÑ¯´®¡£
-        /// ¸ñÊ½£ºURL
-        /// <para>Ê¾ÀıÖµ£ºhttps://www.weixin.qq.com/wxpay/pay.php</para>
+        /// é€šçŸ¥URLå¿…é¡»ä¸ºç›´æ¥å¯è®¿é—®çš„URLï¼Œä¸å…è®¸æºå¸¦æŸ¥è¯¢ä¸²ã€‚
+        /// æ ¼å¼ï¼šURL
+        /// <para>ç¤ºä¾‹å€¼ï¼šhttps://www.weixin.qq.com/wxpay/pay.php</para>
         /// </remarks>
         [JsonProperty("notify_url")]
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// ¶©µ¥ÓÅ»İ±ê¼Ç
+        /// è®¢å•ä¼˜æƒ æ ‡è®°
         /// </summary>
         /// <remarks>
-        /// ¶©µ¥ÓÅ»İ±ê¼Ç
-        /// <para>Ê¾ÀıÖµ£ºWXG</para>
+        /// è®¢å•ä¼˜æƒ æ ‡è®°
+        /// <para>ç¤ºä¾‹å€¼ï¼šWXG</para>
         /// </remarks>
         [JsonProperty("goods_tag")]
         public string? GoodsTag { get; set; }
 
         /// <summary>
-        /// ¶©µ¥½ğ¶î
+        /// è®¢å•é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// ¶©µ¥½ğ¶îĞÅÏ¢
+        /// è®¢å•é‡‘é¢ä¿¡æ¯
         /// </remarks>
         [JsonProperty("amount")]
         public Amount? Amount { get; set; }
 
         /// <summary>
-        /// Ö§¸¶Õß
+        /// æ”¯ä»˜è€…
         /// </summary>
         /// <remarks>
-        /// Ö§¸¶ÕßĞÅÏ¢
+        /// æ”¯ä»˜è€…ä¿¡æ¯
         /// </remarks>
         [JsonProperty("payer")]
         public PayerInfo? Payer { get; set; }
 
         /// <summary>
-        /// ÓÅ»İ¹¦ÄÜ
+        /// ä¼˜æƒ åŠŸèƒ½
         /// </summary>
         /// <remarks>
-        /// ÓÅ»İ¹¦ÄÜ
+        /// ä¼˜æƒ åŠŸèƒ½
         /// </remarks>
         [JsonProperty("detail")]
         public Detail? Detail { get; set; }
 
         /// <summary>
-        /// ³¡¾°ĞÅÏ¢
+        /// åœºæ™¯ä¿¡æ¯
         /// </summary>
         /// <remarks>
-        /// Ö§¸¶³¡¾°ÃèÊö
+        /// æ”¯ä»˜åœºæ™¯æè¿°
         /// </remarks>
         [JsonProperty("scene_info")]
         public SceneInfo? SceneInfo { get; set; }
 
         /// <summary>
-        /// ½áËãĞÅÏ¢
+        /// ç»“ç®—ä¿¡æ¯
         /// </summary>
         /// <remarks>
-        /// ½áËãĞÅÏ¢
+        /// ç»“ç®—ä¿¡æ¯
         /// </remarks>
         [JsonProperty("settle_info")]
         public SettleInfo? SettleInfo { get; set; }
     }
 
     /// <summary>
-    /// Ö§¸¶ÕßĞÅÏ¢
+    /// æ”¯ä»˜è€…ä¿¡æ¯
     /// </summary>
     public class PayerInfo
     {
         /// <summary>
-        /// ÓÃ»§±êÊ¶
+        /// ç”¨æˆ·æ ‡è¯†
         /// </summary>
         /// <remarks>
-        /// ÓÃ»§ÔÚÖ±Á¬ÉÌ»§appidÏÂµÄÎ¨Ò»±êÊ¶¡£
-        /// <para>Ê¾ÀıÖµ£ºoUpF8uMuAJO_M2pxb1Q9zNjWeS6o</para>
+        /// ç”¨æˆ·åœ¨ç›´è¿å•†æˆ·appidä¸‹çš„å”¯ä¸€æ ‡è¯†ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼šoUpF8uMuAJO_M2pxb1Q9zNjWeS6o</para>
         /// </remarks>
         [JsonProperty("openid")]
         public string? OpenId { get; set; }
     }
 
     /// <summary>
-    /// ¶©µ¥½ğ¶î
+    /// è®¢å•é‡‘é¢
     /// </summary>
     public class Amount
     {
         /// <summary>
-        /// ¶©µ¥½ğ¶î
+        /// è®¢å•é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// ¶©µ¥×Ü½ğ¶î£¬µ¥Î»Îª·Ö¡£
-        /// <para>Ê¾ÀıÖµ£º100</para>
+        /// è®¢å•æ€»é‡‘é¢ï¼Œå•ä½ä¸ºåˆ†ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š100</para>
         /// </remarks>
         [JsonProperty("total")]
         public int? Total { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ö§¸¶½ğ¶î
+        /// ç”¨æˆ·æ”¯ä»˜é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// ÓÃ»§Ö§¸¶½ğ¶î£¬µ¥Î»Îª·Ö¡£
-        /// <para>Ê¾ÀıÖµ£º100</para>
+        /// ç”¨æˆ·æ”¯ä»˜é‡‘é¢ï¼Œå•ä½ä¸ºåˆ†ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š100</para>
         /// </remarks>
         [JsonProperty("payer_total")]
         public int? PayerTotal { get; set; }
 
         /// <summary>
-        /// »õ±ÒÀàĞÍ
+        /// è´§å¸ç±»å‹
         /// </summary>
         /// <remarks>
-        /// CNY£ºÈËÃñ±Ò£¬¾³ÄÚÉÌ»§ºÅ½öÖ§³ÖÈËÃñ±Ò¡£
-        /// <para>Ê¾ÀıÖµ£ºCNY</para>
+        /// CNYï¼šäººæ°‘å¸ï¼Œå¢ƒå†…å•†æˆ·å·ä»…æ”¯æŒäººæ°‘å¸ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼šCNY</para>
         /// </remarks>
         [JsonProperty("currency")]
         public string? Currency { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ö§¸¶±ÒÖÖ
+        /// ç”¨æˆ·æ”¯ä»˜å¸ç§
         /// </summary>
         /// <remarks>
-        /// ÓÃ»§Ö§¸¶±ÒÖÖ
-        /// <para>Ê¾ÀıÖµ£ºCNY</para>
+        /// ç”¨æˆ·æ”¯ä»˜å¸ç§
+        /// <para>ç¤ºä¾‹å€¼ï¼šCNY</para>
         /// </remarks>
         [JsonProperty("payer_currency")]
         public string? PayerCurrency { get; set; }
     }
 
     /// <summary>
-    /// µ¥Æ·ÁĞ±í
+    /// å•å“åˆ—è¡¨
     /// </summary>   
     public class GoodsDetail
     {
         /// <summary>
-        /// ÉÌ»§²àÉÌÆ·±àÂë
+        /// å•†æˆ·ä¾§å•†å“ç¼–ç 
         /// </summary>
         /// <remarks>
-        /// ÓÉ°ë½ÇµÄ´óĞ¡Ğ´×ÖÄ¸¡¢Êı×Ö¡¢ÖĞ»®Ïß¡¢ÏÂ»®ÏßÖĞµÄÒ»ÖÖ»ò¼¸ÖÖ×é³É¡£
-        /// <para>Ê¾ÀıÖµ£ºÉÌÆ·±àÂë</para>
+        /// ç”±åŠè§’çš„å¤§å°å†™å­—æ¯ã€æ•°å­—ã€ä¸­åˆ’çº¿ã€ä¸‹åˆ’çº¿ä¸­çš„ä¸€ç§æˆ–å‡ ç§ç»„æˆã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼šå•†å“ç¼–ç </para>
         /// </remarks>
         [JsonProperty("merchant_goods_id")]
         public string? MerchantGoodsId { get; set; }
 
         /// <summary>
-        /// Î¢ĞÅ²àÉÌÆ·±àÂë
+        /// å¾®ä¿¡ä¾§å•†å“ç¼–ç 
         /// </summary>
         /// <remarks>
-        /// Î¢ĞÅÖ§¸¶¶¨ÒåµÄÍ³Ò»ÉÌÆ·±àºÅ£¨Ã»ÓĞ¿É²»´«£©
-        /// <para>Ê¾ÀıÖµ£º1001</para>
+        /// å¾®ä¿¡æ”¯ä»˜å®šä¹‰çš„ç»Ÿä¸€å•†å“ç¼–å·ï¼ˆæ²¡æœ‰å¯ä¸ä¼ ï¼‰
+        /// <para>ç¤ºä¾‹å€¼ï¼š1001</para>
         /// </remarks>
         [JsonProperty("wechatpay_goods_id")]
         public string? WeChatPayGoodsId { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·Ãû³Æ
+        /// å•†å“åç§°
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·µÄÊµ¼ÊÃû³Æ
-        /// <para>Ê¾ÀıÖµ£ºiPhoneX 256G</para>
+        /// å•†å“çš„å®é™…åç§°
+        /// <para>ç¤ºä¾‹å€¼ï¼šiPhoneX 256G</para>
         /// </remarks>
         [JsonProperty("goods_name")]
         public string? GoodsName { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÊıÁ¿
+        /// å•†å“æ•°é‡
         /// </summary>
         /// <remarks>
-        /// ÓÃ»§¹ºÂòµÄÊıÁ¿
-        /// <para>Ê¾ÀıÖµ£º1</para>
+        /// ç”¨æˆ·è´­ä¹°çš„æ•°é‡
+        /// <para>ç¤ºä¾‹å€¼ï¼š1</para>
         /// </remarks>
         [JsonProperty("quantity")]
         public int Quantity { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·µ¥¼Û
+        /// å•†å“å•ä»·
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·µ¥¼Û£¬µ¥Î»Îª·Ö
-        /// <para>Ê¾ÀıÖµ£º828800</para>
+        /// å•†å“å•ä»·ï¼Œå•ä½ä¸ºåˆ†
+        /// <para>ç¤ºä¾‹å€¼ï¼š828800</para>
         /// </remarks>
         [JsonProperty("unit_price")]
         public int UnitPrice { get; set; }
     }
 
     /// <summary>
-    /// ÓÅ»İ¹¦ÄÜ
+    /// ä¼˜æƒ åŠŸèƒ½
     /// </summary>
     public class Detail
     {
         /// <summary>
-        /// ¶©µ¥Ô­¼Û
+        /// è®¢å•åŸä»·
         /// </summary>
         /// <remarks>
-        /// 1¡¢ÉÌ»§²àÒ»ÕÅĞ¡Æ±¶©µ¥¿ÉÄÜ±»·Ö¶à´ÎÖ§¸¶£¬¶©µ¥Ô­¼ÛÓÃÓÚ¼ÇÂ¼ÕûÕÅĞ¡Æ±µÄ½»Ò×½ğ¶î¡£
-        /// 2¡¢µ±¶©µ¥Ô­¼ÛÓëÖ§¸¶½ğ¶î²»ÏàµÈ£¬Ôò²»ÏíÊÜÓÅ»İ¡£
-        /// 3¡¢¸Ã×Ö¶ÎÖ÷ÒªÓÃÓÚ·ÀÖ¹Í¬Ò»ÕÅĞ¡Æ±·Ö¶à´ÎÖ§¸¶£¬ÒÔÏíÊÜ¶à´ÎÓÅ»İµÄÇé¿ö£¬Õı³£Ö§¸¶¶©µ¥²»±ØÉÏ´«´Ë²ÎÊı¡£
-        /// <para>Ê¾ÀıÖµ£º608800</para>
+        /// 1ã€å•†æˆ·ä¾§ä¸€å¼ å°ç¥¨è®¢å•å¯èƒ½è¢«åˆ†å¤šæ¬¡æ”¯ä»˜ï¼Œè®¢å•åŸä»·ç”¨äºè®°å½•æ•´å¼ å°ç¥¨çš„äº¤æ˜“é‡‘é¢ã€‚
+        /// 2ã€å½“è®¢å•åŸä»·ä¸æ”¯ä»˜é‡‘é¢ä¸ç›¸ç­‰ï¼Œåˆ™ä¸äº«å—ä¼˜æƒ ã€‚
+        /// 3ã€è¯¥å­—æ®µä¸»è¦ç”¨äºé˜²æ­¢åŒä¸€å¼ å°ç¥¨åˆ†å¤šæ¬¡æ”¯ä»˜ï¼Œä»¥äº«å—å¤šæ¬¡ä¼˜æƒ çš„æƒ…å†µï¼Œæ­£å¸¸æ”¯ä»˜è®¢å•ä¸å¿…ä¸Šä¼ æ­¤å‚æ•°ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š608800</para>
         /// </remarks>
         [JsonProperty("cost_price")]
         public int? CostPrice { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·Ğ¡Æ±ID
+        /// å•†å“å°ç¥¨ID
         /// </summary>
         /// <remarks>
-        /// ÉÌ¼ÒĞ¡Æ±ID
-        /// <para>Ê¾ÀıÖµ£ºÎ¢ĞÅ123</para>
+        /// å•†å®¶å°ç¥¨ID
+        /// <para>ç¤ºä¾‹å€¼ï¼šå¾®ä¿¡123</para>
         /// </remarks>
         [JsonProperty("invoice_id")]
         public string? InvoiceId { get; set; }
 
         /// <summary>
-        /// µ¥Æ·ÁĞ±í
+        /// å•å“åˆ—è¡¨
         /// </summary>
         /// <remarks>
-        /// µ¥Æ·ÁĞ±íĞÅÏ¢
-        /// ÌõÄ¿¸öÊıÏŞÖÆ£º¡¾1£¬undefined¡¿
+        /// å•å“åˆ—è¡¨ä¿¡æ¯
+        /// æ¡ç›®ä¸ªæ•°é™åˆ¶ï¼šã€1ï¼Œundefinedã€‘
         /// </remarks>
         [JsonProperty("goods_detail")]
         public List<GoodsDetail>? GoodsDetail { get; set; }
     }
 
     /// <summary>
-    /// ³¡¾°ĞÅÏ¢
+    /// åœºæ™¯ä¿¡æ¯
     /// </summary>       
     public class SceneInfo
     {
         /// <summary>
-        /// ÓÃ»§ÖÕ¶ËIP
+        /// ç”¨æˆ·ç»ˆç«¯IP
         /// </summary>
         /// <remarks>
-        /// µ÷ÓÃÎ¢ĞÅÖ§¸¶APIµÄ»úÆ÷IP£¬Ö§³ÖIPv4ºÍIPv6Á½ÖÖ¸ñÊ½µÄIPµØÖ·¡£
-        /// <para>Ê¾ÀıÖµ£º14.23.150.211</para>
+        /// è°ƒç”¨å¾®ä¿¡æ”¯ä»˜APIçš„æœºå™¨IPï¼Œæ”¯æŒIPv4å’ŒIPv6ä¸¤ç§æ ¼å¼çš„IPåœ°å€ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š14.23.150.211</para>
         /// </remarks>
         [JsonProperty("payer_client_ip")]
         public string? PayerClientIp { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶ËÉè±¸ºÅ
+        /// å•†æˆ·ç«¯è®¾å¤‡å·
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§¶ËÉè±¸ºÅ£¨ÃÅµêºÅ»òÊÕÒøÉè±¸ID£©¡£
-        /// <para>Ê¾ÀıÖµ£º013467007045764</para>
+        /// å•†æˆ·ç«¯è®¾å¤‡å·ï¼ˆé—¨åº—å·æˆ–æ”¶é“¶è®¾å¤‡IDï¼‰ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š013467007045764</para>
         /// </remarks>
         [JsonProperty("device_id")]
         public string? DeviceId { get; set; }
 
         /// <summary>
-        /// H5³¡¾°ĞÅÏ¢
+        /// H5åœºæ™¯ä¿¡æ¯
         /// </summary>
         [JsonProperty("h5_info")]
         public H5Info? H5Info { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ÃÅµêĞÅÏ¢
+        /// å•†æˆ·é—¨åº—ä¿¡æ¯
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§ÃÅµêĞÅÏ¢
+        /// å•†æˆ·é—¨åº—ä¿¡æ¯
         /// </remarks>
         [JsonProperty("store_info")]
         public StoreInfo? StoreInfo { get; set; }
     }
 
     /// <summary>
-    /// ½áËãĞÅÏ¢
+    /// ç»“ç®—ä¿¡æ¯
     /// </summary>
     public class SettleInfo
     {
         /// <summary>
-        /// ÊÇ·ñÖ¸¶¨·ÖÕË
+        /// æ˜¯å¦æŒ‡å®šåˆ†è´¦
         /// </summary>
         /// <remarks>
-        /// true£ºÊÇ
-        /// false£º·ñ
-        /// <para>Ê¾ÀıÖµ£ºtrue</para>
+        /// trueï¼šæ˜¯
+        /// falseï¼šå¦
+        /// <para>ç¤ºä¾‹å€¼ï¼štrue</para>
         /// </remarks>
         [JsonProperty("profit_sharing")]
         public bool? ProfitSharing { get; set; }
 
         /// <summary>
-        /// ²¹²î½ğ¶î
+        /// è¡¥å·®é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// SettleInfo.profit_sharingÎªtrueÊ±£¬¸Ã½ğ¶î²ÅÉúĞ§¡£
-        /// ×¢Òâ£ºµ¥±Ê¶©µ¥×î¸ß²¹²î½ğ¶îÎª5000Ôª
-        /// <para>Ê¾ÀıÖµ£º10</para>
+        /// SettleInfo.profit_sharingä¸ºtrueæ—¶ï¼Œè¯¥é‡‘é¢æ‰ç”Ÿæ•ˆã€‚
+        /// æ³¨æ„ï¼šå•ç¬”è®¢å•æœ€é«˜è¡¥å·®é‡‘é¢ä¸º5000å…ƒ
+        /// <para>ç¤ºä¾‹å€¼ï¼š10</para>
         /// </remarks>
         [JsonProperty("subsidy_amount")]
         public long? SubsidyAmount { get; set; }
     }
 
     /// <summary>
-    /// H5³¡¾°ĞÅÏ¢
+    /// H5åœºæ™¯ä¿¡æ¯
     /// </summary>
     public class H5Info
     {
         /// <summary>
-        /// ³¡¾°ÀàĞÍ
-        /// Ê¾ÀıÖµ£ºiOS, Android, Wap
+        /// åœºæ™¯ç±»å‹
+        /// ç¤ºä¾‹å€¼ï¼šiOS, Android, Wap
         /// </summary>
         [JsonProperty("type")]
         public string? Type { get; set; }
 
         /// <summary>
-        /// Ó¦ÓÃÃû³Æ
-        /// Ê¾ÀıÖµ£ºÍõÕßÈÙÒ«
+        /// åº”ç”¨åç§°
+        /// ç¤ºä¾‹å€¼ï¼šç‹è€…è£è€€
         /// </summary>
         [JsonProperty("app_name")]
         public string? AppName { get; set; }
 
         /// <summary>
-        /// ÍøÕ¾URL
-        /// Ê¾ÀıÖµ£ºhttps://pay.qq.com
+        /// ç½‘ç«™URL
+        /// ç¤ºä¾‹å€¼ï¼šhttps://pay.qq.com
         /// </summary>
         [JsonProperty("app_url")]
         public string? AppUrl { get; set; }
 
         /// <summary>
-        /// iOSÆ½Ì¨BundleID
-        /// Ê¾ÀıÖµ£ºcom.tencent.wzryiO
+        /// iOSå¹³å°BundleID
+        /// ç¤ºä¾‹å€¼ï¼šcom.tencent.wzryiO
         /// </summary>
         [JsonProperty("bundle_id")]
         public string? BundleId { get; set; }
 
         /// <summary>
-        /// AndroidÆ½Ì¨PackageName
-        /// Ê¾ÀıÖµ£ºcom.tencent.tmgp.sgame
+        /// Androidå¹³å°PackageName
+        /// ç¤ºä¾‹å€¼ï¼šcom.tencent.tmgp.sgame
         /// </summary>
         [JsonProperty("package_name")]
         public string? PackageName { get; set; }
     }
 
     /// <summary>
-    /// ÉÌ»§ÃÅµêĞÅÏ¢
+    /// å•†æˆ·é—¨åº—ä¿¡æ¯
     /// </summary>
     public class StoreInfo
     {
         /// <summary>
-        /// ÃÅµê±àºÅ
+        /// é—¨åº—ç¼–å·
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§²àÃÅµê±àºÅ
-        /// <para>Ê¾ÀıÖµ£º0001</para>
+        /// å•†æˆ·ä¾§é—¨åº—ç¼–å·
+        /// <para>ç¤ºä¾‹å€¼ï¼š0001</para>
         /// </remarks>
         [JsonProperty("id")]
         public string? Id { get; set; }
 
         /// <summary>
-        /// ÃÅµêÃû³Æ
+        /// é—¨åº—åç§°
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§²àÃÅµêÃû³Æ
-        /// <para>Ê¾ÀıÖµ£ºÌÚÑ¶´óÏÃ·Öµê</para>
+        /// å•†æˆ·ä¾§é—¨åº—åç§°
+        /// <para>ç¤ºä¾‹å€¼ï¼šè…¾è®¯å¤§å¦åˆ†åº—</para>
         /// </remarks>
         [JsonProperty("name")]
         public string? Name { get; set; }
 
         /// <summary>
-        /// µØÇø±àÂë
+        /// åœ°åŒºç¼–ç 
         /// </summary>
         /// <remarks>
-        /// µØÇø±àÂë£¬ÏêÏ¸Çë¼ûÊ¡ÊĞÇø±àºÅ¶ÔÕÕ±í¡£
-        /// <para>Ê¾ÀıÖµ£º440305</para>
+        /// åœ°åŒºç¼–ç ï¼Œè¯¦ç»†è¯·è§çœå¸‚åŒºç¼–å·å¯¹ç…§è¡¨ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š440305</para>
         /// </remarks>
         [JsonProperty("area_code")]
         public string? AreaCode { get; set; }
 
         /// <summary>
-        /// ÏêÏ¸µØÖ·
+        /// è¯¦ç»†åœ°å€
         /// </summary>
         /// <remarks>
-        /// ÏêÏ¸µÄÉÌ»§ÃÅµêµØÖ·
-        /// <para>Ê¾ÀıÖµ£º¹ã¶«Ê¡ÉîÛÚÊĞÄÏÉ½Çø¿Æ¼¼ÖĞÒ»µÀ10000ºÅ</para>
+        /// è¯¦ç»†çš„å•†æˆ·é—¨åº—åœ°å€
+        /// <para>ç¤ºä¾‹å€¼ï¼šå¹¿ä¸œçœæ·±åœ³å¸‚å—å±±åŒºç§‘æŠ€ä¸­ä¸€é“10000å·</para>
         /// </remarks>
         [JsonProperty("address")]
         public string? Address { get; set; }
     }
 
     /// <summary>
-    /// Í¨ÖªÊı¾İ
+    /// é€šçŸ¥æ•°æ®
     /// </summary>
     public class Resource
     {
         /// <summary>
-        /// Ô­Ê¼ÀàĞÍ
+        /// åŸå§‹ç±»å‹
         /// </summary>
         /// <remarks>
-        /// <para>Ê¾ÀıÖµ£ºtransaction</para>
+        /// <para>ç¤ºä¾‹å€¼ï¼štransaction</para>
         /// </remarks>
         [JsonProperty("original_type")]
         public string? OriginalType { get; set; }
 
         /// <summary>
-        /// ¼ÓÃÜËã·¨ÀàĞÍ
+        /// åŠ å¯†ç®—æ³•ç±»å‹
         /// </summary>
         /// <remarks>
-        /// ¶Ô¿ªÆô½á¹ûÊı¾İ½øĞĞ¼ÓÃÜµÄ¼ÓÃÜËã·¨£¬Ä¿Ç°Ö»Ö§³ÖAEAD_AES_256_GCM
-        /// <para>Ê¾ÀıÖµ£ºAEAD_AES_256_GCM</para>
+        /// å¯¹å¼€å¯ç»“æœæ•°æ®è¿›è¡ŒåŠ å¯†çš„åŠ å¯†ç®—æ³•ï¼Œç›®å‰åªæ”¯æŒAEAD_AES_256_GCM
+        /// <para>ç¤ºä¾‹å€¼ï¼šAEAD_AES_256_GCM</para>
         /// </remarks>
         [JsonProperty("algorithm")]
         public string? Algorithm { get; set; }
 
         /// <summary>
-        /// Êı¾İÃÜÎÄ
+        /// æ•°æ®å¯†æ–‡
         /// </summary>
         /// <remarks>
-        /// Base64±àÂëºóµÄ¿ªÆô/Í£ÓÃ½á¹ûÊı¾İÃÜÎÄ
-        /// <para>Ê¾ÀıÖµ£ºsadsadsadsad</para>
+        /// Base64ç¼–ç åçš„å¼€å¯/åœç”¨ç»“æœæ•°æ®å¯†æ–‡
+        /// <para>ç¤ºä¾‹å€¼ï¼šsadsadsadsad</para>
         /// </remarks>
         [JsonProperty("ciphertext")]
         public string? Ciphertext { get; set; }
 
         /// <summary>
-        /// ¸½¼ÓÊı¾İ
+        /// é™„åŠ æ•°æ®
         /// </summary>
         /// <remarks>
-        /// ¸½¼ÓÊı¾İ
-        /// <para>Ê¾ÀıÖµ£ºfdasfwqewlkja484w</para>
+        /// é™„åŠ æ•°æ®
+        /// <para>ç¤ºä¾‹å€¼ï¼šfdasfwqewlkja484w</para>
         /// </remarks>
         [JsonProperty("associated_data")]
         public string? AssociatedData { get; set; }
 
         /// <summary>
-        /// Ëæ»ú´®
+        /// éšæœºä¸²
         /// </summary>
         /// <remarks>
-        /// ¼ÓÃÜÊ¹ÓÃµÄËæ»ú´®
-        /// <para>Ê¾ÀıÖµ£ºfdasflkja484w</para>
+        /// åŠ å¯†ä½¿ç”¨çš„éšæœºä¸²
+        /// <para>ç¤ºä¾‹å€¼ï¼šfdasflkja484w</para>
         /// </remarks>
         [JsonProperty("nonce")]
         public string? Nonce { get; set; }
     }
 
     /// <summary>
-    /// ÓÅ»İ¹¦ÄÜ
+    /// ä¼˜æƒ åŠŸèƒ½
     /// </summary>
     public class PromotionDetail
     {
         /// <summary>
-        /// È¯ID
+        /// åˆ¸ID
         /// </summary>
         /// <remarks>
-        /// È¯ID
-        /// <para>Ê¾ÀıÖµ£º109519</para>
+        /// åˆ¸ID
+        /// <para>ç¤ºä¾‹å€¼ï¼š109519</para>
         /// </remarks>
         [JsonProperty("coupon_id")]
         public string? CouponId { get; set; }
 
         /// <summary>
-        /// ÓÅ»İÃû³Æ
+        /// ä¼˜æƒ åç§°
         /// </summary>
         /// <remarks>
-        /// ÓÅ»İÃû³Æ
-        /// <para>Ê¾ÀıÖµ£ºµ¥Æ·»İ-6</para>
+        /// ä¼˜æƒ åç§°
+        /// <para>ç¤ºä¾‹å€¼ï¼šå•å“æƒ -6</para>
         /// </remarks>
         [JsonProperty("name")]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ÓÅ»İ·¶Î§
+        /// ä¼˜æƒ èŒƒå›´
         /// </summary>
         /// <remarks>
-        /// GLOBAL£ºÈ«³¡´ú½ğÈ¯
-        /// SINGLE£ºµ¥Æ·ÓÅ»İ
-        /// <para>Ê¾ÀıÖµ£ºGLOBAL</para>
+        /// GLOBALï¼šå…¨åœºä»£é‡‘åˆ¸
+        /// SINGLEï¼šå•å“ä¼˜æƒ 
+        /// <para>ç¤ºä¾‹å€¼ï¼šGLOBAL</para>
         /// </remarks>
         [JsonProperty("scope")]
         public string? Scope { get; set; }
 
         /// <summary>
-        /// ÓÅ»İÀàĞÍ
+        /// ä¼˜æƒ ç±»å‹
         /// </summary>
         /// <remarks>
-        /// CASH£º³äÖµ
-        /// NOCASH£ºÔ¤³äÖµ
-        /// <para>Ê¾ÀıÖµ£ºCASH</para>
+        /// CASHï¼šå……å€¼
+        /// NOCASHï¼šé¢„å……å€¼
+        /// <para>ç¤ºä¾‹å€¼ï¼šCASH</para>
         /// </remarks>
         [JsonProperty("type")]
         public string? Type { get; set; }
 
         /// <summary>
-        /// ÓÅ»İÈ¯Ãæ¶î
+        /// ä¼˜æƒ åˆ¸é¢é¢
         /// </summary>
         /// <remarks>
-        /// ÓÅ»İÈ¯Ãæ¶î
-        /// <para>Ê¾ÀıÖµ£º100</para>
+        /// ä¼˜æƒ åˆ¸é¢é¢
+        /// <para>ç¤ºä¾‹å€¼ï¼š100</para>
         /// </remarks>
         [JsonProperty("amount")]
         public int Amount { get; set; }
 
         /// <summary>
-        /// »î¶¯ID
+        /// æ´»åŠ¨ID
         /// </summary>
         /// <remarks>
-        /// »î¶¯ID
-        /// <para>Ê¾ÀıÖµ£º931386</para>
+        /// æ´»åŠ¨ID
+        /// <para>ç¤ºä¾‹å€¼ï¼š931386</para>
         /// </remarks>
         [JsonProperty("stock_id")]
         public string? StockId { get; set; }
 
         /// <summary>
-        /// Î¢ĞÅ³ö×Ê
+        /// å¾®ä¿¡å‡ºèµ„
         /// </summary>
         /// <remarks>
-        /// Î¢ĞÅ³ö×Ê£¬µ¥Î»Îª·Ö
-        /// <para>Ê¾ÀıÖµ£º0</para>
+        /// å¾®ä¿¡å‡ºèµ„ï¼Œå•ä½ä¸ºåˆ†
+        /// <para>ç¤ºä¾‹å€¼ï¼š0</para>
         /// </remarks>
         [JsonProperty("wechatpay_contribute")]
         public int? WeChatPayContribute { get; set; }
 
         /// <summary>
-        /// ÉÌ»§³ö×Ê
+        /// å•†æˆ·å‡ºèµ„
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§³ö×Ê£¬µ¥Î»Îª·Ö
-        /// <para>Ê¾ÀıÖµ£º0</para>
+        /// å•†æˆ·å‡ºèµ„ï¼Œå•ä½ä¸ºåˆ†
+        /// <para>ç¤ºä¾‹å€¼ï¼š0</para>
         /// </remarks>
         [JsonProperty("merchant_contribute")]
         public long? MerchantContribute { get; set; }
 
         /// <summary>
-        /// ÆäËû³ö×Ê
+        /// å…¶ä»–å‡ºèµ„
         /// </summary>
         /// <remarks>
-        /// ÆäËû³ö×Ê£¬µ¥Î»Îª·Ö
-        /// <para>Ê¾ÀıÖµ£º0</para>
+        /// å…¶ä»–å‡ºèµ„ï¼Œå•ä½ä¸ºåˆ†
+        /// <para>ç¤ºä¾‹å€¼ï¼š0</para>
         /// </remarks>
         [JsonProperty("other_contribute")]
         public long? OtherContribute { get; set; }
 
         /// <summary>
-        /// ÓÅ»İ±ÒÖÖ
+        /// ä¼˜æƒ å¸ç§
         /// </summary>
         /// <remarks>
-        /// CNY£ºÈËÃñ±Ò£¬¾³ÄÚÉÌ»§ºÅ½öÖ§³ÖÈËÃñ±Ò¡£
-        /// <para>Ê¾ÀıÖµ£ºCNY</para>
+        /// CNYï¼šäººæ°‘å¸ï¼Œå¢ƒå†…å•†æˆ·å·ä»…æ”¯æŒäººæ°‘å¸ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼šCNY</para>
         /// </remarks>
         [JsonProperty("currency")]
         public string? Currency { get; set; }
 
         /// <summary>
-        /// µ¥Æ·ÁĞ±í
-        /// µ¥Æ·ÁĞ±íĞÅÏ¢
+        /// å•å“åˆ—è¡¨
+        /// å•å“åˆ—è¡¨ä¿¡æ¯
         /// </summary>
         /// <remarks>
-        /// µ¥Æ·ÁĞ±íĞÅÏ¢
+        /// å•å“åˆ—è¡¨ä¿¡æ¯
         /// </remarks>
         [JsonProperty("goods_detail")]
         public List<PromotionGoodsDetail>? GoodsDetail { get; set; }
     }
 
     /// <summary>
-    /// µ¥Æ·ÁĞ±íĞÅÏ¢
+    /// å•å“åˆ—è¡¨ä¿¡æ¯
     /// </summary>
     public class PromotionGoodsDetail
     {
         /// <summary>
-        /// ÉÌÆ·±àÂë
+        /// å•†å“ç¼–ç 
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·±àÂë
-        /// <para>Ê¾ÀıÖµ£ºM1006</para>
+        /// å•†å“ç¼–ç 
+        /// <para>ç¤ºä¾‹å€¼ï¼šM1006</para>
         /// </remarks>
         [JsonProperty("goods_id")]
         public string? GoodsId { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÊıÁ¿
+        /// å•†å“æ•°é‡
         /// </summary>
         /// <remarks>
-        /// ÓÃ»§¹ºÂòµÄÊıÁ¿
-        /// <para>Ê¾ÀıÖµ£º1</para>
+        /// ç”¨æˆ·è´­ä¹°çš„æ•°é‡
+        /// <para>ç¤ºä¾‹å€¼ï¼š1</para>
         /// </remarks>
         [JsonProperty("quantity")]
         public int? Quantity { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·µ¥¼Û
+        /// å•†å“å•ä»·
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·µ¥¼Û£¬µ¥Î»Îª·Ö
-        /// <para>Ê¾ÀıÖµ£º100</para>
+        /// å•†å“å•ä»·ï¼Œå•ä½ä¸ºåˆ†
+        /// <para>ç¤ºä¾‹å€¼ï¼š100</para>
         /// </remarks>
         [JsonProperty("unit_price")]
         public long? UnitPrice { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÓÅ»İ½ğ¶î
+        /// å•†å“ä¼˜æƒ é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·ÓÅ»İ½ğ¶î
-        /// <para>Ê¾ÀıÖµ£º0  </para>
+        /// å•†å“ä¼˜æƒ é‡‘é¢
+        /// <para>ç¤ºä¾‹å€¼ï¼š0  </para>
         /// </remarks>
         [JsonProperty("discount_amount")]
         public long? DiscountAmount { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·±¸×¢
+        /// å•†å“å¤‡æ³¨
         /// </summary>
         /// <remarks>
-        /// ÉÌÆ·±¸×¢ĞÅÏ¢
-        /// <para>Ê¾ÀıÖµ£ºÉÌÆ·±¸×¢ĞÅÏ¢</para>
+        /// å•†å“å¤‡æ³¨ä¿¡æ¯
+        /// <para>ç¤ºä¾‹å€¼ï¼šå•†å“å¤‡æ³¨ä¿¡æ¯</para>
         /// </remarks>
         [JsonProperty("goods_remark")]
         public string? GoodsRemark { get; set; }
     }
 
     /// <summary>
-    /// ÉêÇëÍË¿î - ÇëÇóJSON²ÎÊı
+    /// ç”³è¯·é€€æ¬¾ - è¯·æ±‚JSONå‚æ•°
     /// </summary>
     public class WeChatPayRefundBodyDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         /// <remarks>
-        /// ÉÌ»§ÏµÍ³ÄÚ²¿¶©µ¥ºÅ£¬Ö»ÄÜÊÇÊı×Ö¡¢´óĞ¡Ğ´×ÖÄ¸_-*ÇÒÔÚÍ¬Ò»¸öÉÌ»§ºÅÏÂÎ¨Ò»£¬Ïê¼û¡¾ÉÌ»§¶©µ¥ºÅ¡¿¡£
-        /// ÌØÊâ¹æÔò£º×îĞ¡×Ö·û³¤¶ÈÎª6
-        /// <para>Ê¾ÀıÖµ£º1217752501201407033233368018</para>
+        /// å•†æˆ·ç³»ç»Ÿå†…éƒ¨è®¢å•å·ï¼Œåªèƒ½æ˜¯æ•°å­—ã€å¤§å°å†™å­—æ¯_-*ä¸”åœ¨åŒä¸€ä¸ªå•†æˆ·å·ä¸‹å”¯ä¸€ï¼Œè¯¦è§ã€å•†æˆ·è®¢å•å·ã€‘ã€‚
+        /// ç‰¹æ®Šè§„åˆ™ï¼šæœ€å°å­—ç¬¦é•¿åº¦ä¸º6
+        /// <para>ç¤ºä¾‹å€¼ï¼š1217752501201407033233368018</para>
         /// </remarks>
         [JsonProperty("out_trade_no")]
-        [MinLength(6, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [MaxLength(32, ErrorMessage = "{0}×î¶à{2}Î»×Ö·û")]
+        [MinLength(6, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [MaxLength(32, ErrorMessage = "{0}æœ€å¤š{2}ä½å­—ç¬¦")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§ÍË¿îµ¥ºÅ
+        /// å•†æˆ·é€€æ¬¾å•å·
         /// </summary>
         [JsonProperty("out_refund_no")]
-        [MinLength(1, ErrorMessage = "{0}ÖÁÉÙ{1}Î»×Ö·û")]
-        [MaxLength(64, ErrorMessage = "{0}×î¶à{2}Î»×Ö·û")]
+        [MinLength(1, ErrorMessage = "{0}è‡³å°‘{1}ä½å­—ç¬¦")]
+        [MaxLength(64, ErrorMessage = "{0}æœ€å¤š{2}ä½å­—ç¬¦")]
         public string? OutRefundNo { get; set; }
 
         /// <summary>
-        /// ÍË¿îÔ­Òò
+        /// é€€æ¬¾åŸå› 
         /// </summary>
         /// <remarks>
-        /// ÈôÉÌ»§´«Èë£¬»áÔÚÏÂ·¢¸øÓÃ»§µÄÍË¿îÏûÏ¢ÖĞÌåÏÖÍË¿îÔ­Òò
+        /// è‹¥å•†æˆ·ä¼ å…¥ï¼Œä¼šåœ¨ä¸‹å‘ç»™ç”¨æˆ·çš„é€€æ¬¾æ¶ˆæ¯ä¸­ä½“ç°é€€æ¬¾åŸå› 
         /// </remarks>
         [JsonProperty("reason")]
         public string? Reason { get; set; }
 
         /// <summary>
-        /// ÍË¿î½á¹û»Øµ÷url
+        /// é€€æ¬¾ç»“æœå›è°ƒurl
         /// </summary>
         /// <remarks>
-        /// Í¨Öªurl±ØĞëÎªÍâÍø¿É·ÃÎÊµÄurl£¬²»ÄÜĞ¯´ø²ÎÊı¡£
-        /// ¸ñÊ½£ºURL
-        /// <para>Ê¾ÀıÖµ£ºhttps://weixin.qq.com</para>
+        /// é€šçŸ¥urlå¿…é¡»ä¸ºå¤–ç½‘å¯è®¿é—®çš„urlï¼Œä¸èƒ½æºå¸¦å‚æ•°ã€‚
+        /// æ ¼å¼ï¼šURL
+        /// <para>ç¤ºä¾‹å€¼ï¼šhttps://weixin.qq.com</para>
         /// </remarks>
         [JsonProperty("notify_url")]
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// ÍË¿î×Ê½ğÀ´Ô´
+        /// é€€æ¬¾èµ„é‡‘æ¥æº
         /// </summary>
         [JsonProperty("funds_account")]
         public string? FundsAccount { get; set; }
 
         /// <summary>
-        /// ¶©µ¥½ğ¶î
+        /// è®¢å•é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// ¶©µ¥½ğ¶îĞÅÏ¢
+        /// è®¢å•é‡‘é¢ä¿¡æ¯
         /// </remarks>
         [JsonProperty("amount")]
         public RefundBodyAmount? Amount { get; set; }
     }
 
     /// <summary>
-    /// ÍË¿î¶©µ¥½ğ¶îĞÅÏ¢
+    /// é€€æ¬¾è®¢å•é‡‘é¢ä¿¡æ¯
     /// </summary>
     public class RefundBodyAmount
     {
         /// <summary>
-        /// ÍË¿î½ğ¶î
+        /// é€€æ¬¾é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// µ¥Î»Îª·Ö£¬Ö»ÄÜÎªÕûÊı£¬²»ÄÜ³¬¹ıÔ­¶©µ¥Ö§¸¶½ğ¶î¡£
-        /// <para>Ê¾ÀıÖµ£º100</para>
+        /// å•ä½ä¸ºåˆ†ï¼Œåªèƒ½ä¸ºæ•´æ•°ï¼Œä¸èƒ½è¶…è¿‡åŸè®¢å•æ”¯ä»˜é‡‘é¢ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š100</para>
         /// </remarks>
         [JsonProperty("refund")]
         public int? Refund { get; set; }
 
         /// <summary>
-        /// Ô­¶©µ¥½ğ¶î
+        /// åŸè®¢å•é‡‘é¢
         /// </summary>
         /// <remarks>
-        /// Ô­Ö§¸¶½»Ò×µÄ¶©µ¥×Ü½ğ¶î£¬µ¥Î»Îª·Ö£¬Ö»ÄÜÎªÕûÊı¡£
-        /// <para>Ê¾ÀıÖµ£º100</para>
+        /// åŸæ”¯ä»˜äº¤æ˜“çš„è®¢å•æ€»é‡‘é¢ï¼Œå•ä½ä¸ºåˆ†ï¼Œåªèƒ½ä¸ºæ•´æ•°ã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼š100</para>
         /// </remarks>
         [JsonProperty("total")]
         public int? Total { get; set; }
 
         /// <summary>
-        /// ÍË¿î±ÒÖÖ
+        /// é€€æ¬¾å¸ç§
         /// </summary>
         /// <remarks>
-        /// ·ûºÏISO 4217±ê×¼µÄÈıÎ»×ÖÄ¸´úÂë£¬Ä¿Ç°Ö»Ö§³ÖÈËÃñ±Ò£ºCNY¡£
-        /// <para>Ê¾ÀıÖµ£ºCNY</para>
+        /// ç¬¦åˆISO 4217æ ‡å‡†çš„ä¸‰ä½å­—æ¯ä»£ç ï¼Œç›®å‰åªæ”¯æŒäººæ°‘å¸ï¼šCNYã€‚
+        /// <para>ç¤ºä¾‹å€¼ï¼šCNY</para>
         /// </remarks>
         [JsonProperty("currency")]
         public string? Currency { get; set; } = "CNY";

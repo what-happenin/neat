@@ -4,31 +4,31 @@ using Microsoft.AspNetCore.Http;
 namespace IServices
 {
     /// <summary>
-    /// ÎÄ¼şÉÏ´«½Ó¿Ú
+    /// æ–‡ä»¶ä¸Šä¼ æ¥å£
     /// </summary>
     public interface IFileService
     {
         /// <summary>
-        /// ÎÄ¼ş·ÖÆ¬ÉÏ´«·½·¨
+        /// æ–‡ä»¶åˆ†ç‰‡ä¸Šä¼ æ–¹æ³•
         /// </summary>
         /// <param name="file">IFormFile</param>
-        /// <param name="fileExt">ÎÄ¼şÀ©Õ¹Ãû</param>
-        /// <param name="isThumb">ÊÇ·ñÉú³ÉËõÂÔÍ¼</param>
-        /// <param name="isWater">ÊÇ·ñË®Ó¡</param>
-        /// <param name="thumbWidth">ËõÂÔÍ¼¿í</param>
-        /// <param name="thumbHeight">ËõÂÔÍ¼¸ß</param>
+        /// <param name="fileExt">æ–‡ä»¶æ‰©å±•å</param>
+        /// <param name="isThumb">æ˜¯å¦ç”Ÿæˆç¼©ç•¥å›¾</param>
+        /// <param name="isWater">æ˜¯å¦æ°´å°</param>
+        /// <param name="thumbWidth">ç¼©ç•¥å›¾å®½</param>
+        /// <param name="thumbHeight">ç¼©ç•¥å›¾é«˜</param>
         Task<FileDto> SaveAsync(IFormFile file, string? fileExt, bool isThumb, bool isWater, int? thumbWidth = null, int? thumbHeight = null);
 
         /// <summary>
-        /// ²Ã¼ôÍ¼Æ¬²¢±£´æ
+        /// è£å‰ªå›¾ç‰‡å¹¶ä¿å­˜
         /// </summary>
         Task<FileDto> CropAsync(string fileUri, int cropWidth, int cropHeight, int X, int Y);
 
         /// <summary>
-        /// ±£´æÔ¶³ÌÎÄ¼şµ½±¾µØ
+        /// ä¿å­˜è¿œç¨‹æ–‡ä»¶åˆ°æœ¬åœ°
         /// </summary>
-        /// <param name="sourceUri">URIµØÖ·</param>
-        /// <returns>ÉÏ´«ºóµÄÂ·¾¶</returns>
+        /// <param name="sourceUri">URIåœ°å€</param>
+        /// <returns>ä¸Šä¼ åçš„è·¯å¾„</returns>
         Task<FileDto> RemoteAsync(string sourceUri);
     }
 }

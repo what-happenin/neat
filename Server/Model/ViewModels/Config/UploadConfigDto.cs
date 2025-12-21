@@ -5,112 +5,112 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÉÏ´«ÉèÖÃ(¹«¹²)
+    /// ä¸Šä¼ è®¾ç½®(å…¬å…±)
     /// </summary>
     public class UploadConfigDto
     {
         /// <summary>
-        /// ¸½¼şÉÏ´«Ä¿Â¼
+        /// é™„ä»¶ä¸Šä¼ ç›®å½•
         /// </summary>
         public string FilePath { get; set; } = "upload";
 
         /// <summary>
-        /// ¸½¼ş±£´æ·½Ê½
+        /// é™„ä»¶ä¿å­˜æ–¹å¼
         /// </summary>
         public int FileSave { get; set; } = 2;
 
         /// <summary>
-        /// ±à¼­Æ÷Ô¶³ÌÍ¼Æ¬ÉÏ´«
+        /// ç¼–è¾‘å™¨è¿œç¨‹å›¾ç‰‡ä¸Šä¼ 
         /// </summary>
         public int FileRemote { get; set; } = 0;
 
         /// <summary>
-        /// ¸½¼şÉÏ´«ÀàĞÍ
+        /// é™„ä»¶ä¸Šä¼ ç±»å‹
         /// </summary>
         public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt";
 
         /// <summary>
-        /// ÊÓÆµÉÏ´«ÀàĞÍ
+        /// è§†é¢‘ä¸Šä¼ ç±»å‹
         /// </summary>
         public string VideoExtension { get; set; } = "flv,mp3,mp4,avi";
 
         /// <summary>
-        /// ÎÄ¼şÉÏ´«´óĞ¡
+        /// æ–‡ä»¶ä¸Šä¼ å¤§å°
         /// </summary>
         public int AttachSize { get; set; } = 51200;
 
         /// <summary>
-        /// ÊÓÆµÉÏ´«´óĞ¡
+        /// è§†é¢‘ä¸Šä¼ å¤§å°
         /// </summary>
         public int VideoSize { get; set; } = 102400;
 
         /// <summary>
-        /// Í¼Æ¬ÉÏ´«´óĞ¡
+        /// å›¾ç‰‡ä¸Šä¼ å¤§å°
         /// </summary>
         public int ImgSize { get; set; } = 10240;
 
         /// <summary>
-        /// Í¼Æ¬×î´ó¸ß¶È(ÏñËØ)
+        /// å›¾ç‰‡æœ€å¤§é«˜åº¦(åƒç´ )
         /// </summary>
         public int ImgMaxHeight { get; set; } = 1600;
 
         /// <summary>
-        /// Í¼Æ¬×î´ó¿í¶È(ÏñËØ)
+        /// å›¾ç‰‡æœ€å¤§å®½åº¦(åƒç´ )
         /// </summary>
         public int ImgMaxWidth { get; set; } = 1600;
 
         /// <summary>
-        /// Éú³ÉËõÂÔÍ¼¸ß¶È(ÏñËØ)
+        /// ç”Ÿæˆç¼©ç•¥å›¾é«˜åº¦(åƒç´ )
         /// </summary>
         public int ThumbnailHeight { get; set; } = 300;
 
         /// <summary>
-        /// Éú³ÉËõÂÔÍ¼¿í¶È(ÏñËØ)
+        /// ç”Ÿæˆç¼©ç•¥å›¾å®½åº¦(åƒç´ )
         /// </summary>
         public int ThumbnailWidth { get; set; } = 300;
 
         /// <summary>
-        /// ËõÂÔÍ¼Éú³É·½Ê½
+        /// ç¼©ç•¥å›¾ç”Ÿæˆæ–¹å¼
         /// </summary>
         public string ThumbnailMode { get; set; } = "Cut";
 
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡ÀàĞÍ
+        /// å›¾ç‰‡æ°´å°ç±»å‹
         /// </summary>
         public int WatermarkType { get; set; } = 2;
 
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡Î»ÖÃ
+        /// å›¾ç‰‡æ°´å°ä½ç½®
         /// </summary>
         public int WatermarkPosition { get; set; } = 9;
 
         /// <summary>
-        /// Í¼Æ¬Éú³ÉÖÊÁ¿
+        /// å›¾ç‰‡ç”Ÿæˆè´¨é‡
         /// </summary>
         public int WatermarkImgQuality { get; set; } = 80;
 
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡ÎÄ¼ş
+        /// å›¾ç‰‡æ°´å°æ–‡ä»¶
         /// </summary>
         public string WatermarkPic { get; set; } = "watermark.png";
 
         /// <summary>
-        /// Ë®Ó¡Í¸Ã÷¶È
+        /// æ°´å°é€æ˜åº¦
         /// </summary>
         public int WatermarkTransparency { get; set; } = 5;
 
         /// <summary>
-        /// Ë®Ó¡ÎÄ×Ö
+        /// æ°´å°æ–‡å­—
         /// </summary>
         public string WatermarkText { get; set; } = "cms";
 
         /// <summary>
-        /// ÎÄ×Ö×ÖÌå
+        /// æ–‡å­—å­—ä½“
         /// </summary>
         public string WatermarkFont { get; set; } = "Tahoma";
 
         /// <summary>
-        /// ÎÄ×Ö´óĞ¡(ÏñËØ)
+        /// æ–‡å­—å¤§å°(åƒç´ )
         /// </summary>
         public int WatermarkFontSize { get; set; } = 12;
     }

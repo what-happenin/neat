@@ -4,41 +4,41 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// Õ¾µãÓòÃû
+    /// ç«™ç‚¹åŸŸå
     /// </summary>
     public class SiteDomains
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Õ¾µãÓòÃû
+        /// ç«™ç‚¹åŸŸå
         /// </summary>
-        [Display(Name = "Õ¾µãÓòÃû")]
+        [Display(Name = "ç«™ç‚¹åŸŸå")]
         [Required]
         [StringLength(128)]
         public string? Domain { get; set; }
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         [StringLength(512)]
         public string? Remark { get; set; }
 
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         [ForeignKey("SiteId")]
         public Sites? Site { get; set; }

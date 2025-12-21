@@ -3,61 +3,61 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// Óà¶î¼ÇÂ¼(ÏÔÊ¾)
+    /// ä½™é¢è®°å½•(æ˜¾ç¤º)
     /// </summary>
     public class MemberBalanceRecordsDto : MemberBalanceRecordsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// µ±Ç°½ğ¶î
+        /// å½“å‰é‡‘é¢
         /// </summary>
-        [Display(Name = "µ±Ç°½ğ¶î")]
+        [Display(Name = "å½“å‰é‡‘é¢")]
         public decimal CurrAmount { get; set; } = 0;
     }
 
     /// <summary>
-    /// Óà¶î¼ÇÂ¼(±à¼­)
+    /// ä½™é¢è®°å½•(ç¼–è¾‘)
     /// </summary>
     public class MemberBalanceRecordsEditDto
     {
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// Ôö¼õ½ğ¶î
+        /// å¢å‡é‡‘é¢
         /// </summary>
-        [Display(Name = "Ôö¼õ½ğ¶î")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å¢å‡é‡‘é¢")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public decimal Value { get; set; } = 0;
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         [StringLength(512)]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? Description { get; set; }
     }
 }

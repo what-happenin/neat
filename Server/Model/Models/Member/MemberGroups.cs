@@ -4,72 +4,72 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// »áÔ±×é
+    /// ä¼šå‘˜ç»„
     /// </summary>
     public class MemberGroups
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ×éÃû³Æ
+        /// ç»„åç§°
         /// </summary>
-        [Display(Name = "×éÃû³Æ")]
+        [Display(Name = "ç»„åç§°")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// µÈ¼¶ÅÅĞò(°´Ë³ĞòÉı¼¶)
+        /// ç­‰çº§æ’åº(æŒ‰é¡ºåºå‡çº§)
         /// </summary>
-        [Display(Name = "µÈ¼¶ÅÅĞò")]
+        [Display(Name = "ç­‰çº§æ’åº")]
         public int Grade { get; set; } = 1;
 
         /// <summary>
-        /// Éı¼¶ËùĞèÔ¤´æ¿î
+        /// å‡çº§æ‰€éœ€é¢„å­˜æ¬¾
         /// </summary>
-        [Display(Name = "Éı¼¶ËùĞèÔ¤´æ¿î")]
+        [Display(Name = "å‡çº§æ‰€éœ€é¢„å­˜æ¬¾")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal Amount { get; set; } = 0;
 
         /// <summary>
-        /// Éı¼¶ËùĞè¾­ÑéÖµ
+        /// å‡çº§æ‰€éœ€ç»éªŒå€¼
         /// </summary>
-        [Display(Name = "Éı¼¶ËùĞè¾­ÑéÖµ")]
+        [Display(Name = "å‡çº§æ‰€éœ€ç»éªŒå€¼")]
         public int Exp { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ²ÎÓëÉı¼¶(0·ñ1ÊÇ)
+        /// æ˜¯å¦å‚ä¸å‡çº§(0å¦1æ˜¯)
         /// </summary>
-        [Display(Name = "ÊÇ·ñ²ÎÓëÉı¼¶")]
+        [Display(Name = "æ˜¯å¦å‚ä¸å‡çº§")]
         public byte IsUpgrade { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñÄ¬ÈÏ(0·ñ1ÊÇ)
+        /// æ˜¯å¦é»˜è®¤(0å¦1æ˜¯)
         /// </summary>
-        [Display(Name = "ÊÇ·ñÄ¬ÈÏ")]
+        [Display(Name = "æ˜¯å¦é»˜è®¤")]
         public byte IsDefault { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬(0Õı³£1²»ÆôÓÃ)
+        /// çŠ¶æ€(0æ­£å¸¸1ä¸å¯ç”¨)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 }

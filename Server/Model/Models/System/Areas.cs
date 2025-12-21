@@ -4,34 +4,34 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// È«¹úÊ¡ÊĞÇø
+    /// å…¨å›½çœå¸‚åŒº
     /// </summary>
     public class Areas
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ¸¸¼¶ID
+        /// çˆ¶çº§ID
         /// </summary>
-        [Display(Name = "¸¸¼¶ID")]
+        [Display(Name = "çˆ¶çº§ID")]
         public int ParentId { get; set; } = 0;
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
     }
 }

@@ -6,124 +6,124 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// ²Ù×÷ÀàĞÍ
+    /// æ“ä½œç±»å‹
     /// </summary>
     public enum ActionType
     {
         /// <summary>
-        /// ËùÓĞ
+        /// æ‰€æœ‰
         /// </summary>
-        [Display(Name = "ËùÓĞ")]
+        [Display(Name = "æ‰€æœ‰")]
         All,
         /// <summary>
-        /// ÏÔÊ¾
+        /// æ˜¾ç¤º
         /// </summary>
-        [Display(Name = "ÏÔÊ¾")]
+        [Display(Name = "æ˜¾ç¤º")]
         Show,
         /// <summary>
-        /// ²é¿´
+        /// æŸ¥çœ‹
         /// </summary>
-        [Display(Name = "²é¿´")]
+        [Display(Name = "æŸ¥çœ‹")]
         View,
         /// <summary>
-        /// ĞÂÔö
+        /// æ–°å¢
         /// </summary>
-        [Display(Name = "ĞÂÔö")]
+        [Display(Name = "æ–°å¢")]
         Add,
         /// <summary>
-        /// ĞŞ¸Ä
+        /// ä¿®æ”¹
         /// </summary>
-        [Display(Name = "ĞŞ¸Ä")]
+        [Display(Name = "ä¿®æ”¹")]
         Edit,
         /// <summary>
-        /// É¾³ı
+        /// åˆ é™¤
         /// </summary>
-        [Display(Name = "É¾³ı")]
+        [Display(Name = "åˆ é™¤")]
         Delete,
         /// <summary>
-        /// ÉóºË
+        /// å®¡æ ¸
         /// </summary>
-        [Display(Name = "ÉóºË")]
+        [Display(Name = "å®¡æ ¸")]
         Audit,
         /// <summary>
-        /// »Ø¸´
+        /// å›å¤
         /// </summary>
-        [Display(Name = "»Ø¸´")]
+        [Display(Name = "å›å¤")]
         Reply,
         /// <summary>
-        /// È·ÈÏ
+        /// ç¡®è®¤
         /// </summary>
-        [Display(Name = "È·ÈÏ")]
+        [Display(Name = "ç¡®è®¤")]
         Confirm,
         /// <summary>
-        /// È¡Ïû
+        /// å–æ¶ˆ
         /// </summary>
-        [Display(Name = "È¡Ïû")]
+        [Display(Name = "å–æ¶ˆ")]
         Cancel,
         /// <summary>
-        /// ×÷·Ï
+        /// ä½œåºŸ
         /// </summary>
-        [Display(Name = "×÷·Ï")]
+        [Display(Name = "ä½œåºŸ")]
         Invalid,
         /// <summary>
-        /// Ö§¸¶
+        /// æ”¯ä»˜
         /// </summary>
-        [Display(Name = "¸¶¿î")]
+        [Display(Name = "ä»˜æ¬¾")]
         Payment,
         /// <summary>
-        /// ÍË¿î
+        /// é€€æ¬¾
         /// </summary>
-        [Display(Name = "ÍË¿î")]
+        [Display(Name = "é€€æ¬¾")]
         Refund,
         /// <summary>
-        /// ·¢»õ
+        /// å‘è´§
         /// </summary>
-        [Display(Name = "·¢»õ")]
+        [Display(Name = "å‘è´§")]
         Delivery,
         /// <summary>
-        /// Íê³É
+        /// å®Œæˆ
         /// </summary>
-        [Display(Name = "Íê³É")]
+        [Display(Name = "å®Œæˆ")]
         Complete,
         /// <summary>
-        /// Ç©ÊÕ
+        /// ç­¾æ”¶
         /// </summary>
-        [Display(Name = "Ç©ÊÕ")]
+        [Display(Name = "ç­¾æ”¶")]
         Accept,
         /// <summary>
-        /// Éú³É
+        /// ç”Ÿæˆ
         /// </summary>
-        [Display(Name = "Éú³É")]
+        [Display(Name = "ç”Ÿæˆ")]
         Build,
         /// <summary>
-        /// °²×°
+        /// å®‰è£…
         /// </summary>
-        [Display(Name = "°²×°")]
+        [Display(Name = "å®‰è£…")]
         Instal,
         /// <summary>
-        /// Ğ¶ÔØ
+        /// å¸è½½
         /// </summary>
-        [Display(Name = "Ğ¶ÔØ")]
+        [Display(Name = "å¸è½½")]
         UnLoad,
         /// <summary>
-        /// ±¸·İ
+        /// å¤‡ä»½
         /// </summary>
-        [Display(Name = "±¸·İ")]
+        [Display(Name = "å¤‡ä»½")]
         Back,
         /// <summary>
-        /// »¹Ô­
+        /// è¿˜åŸ
         /// </summary>
-        [Display(Name = "»¹Ô­")]
+        [Display(Name = "è¿˜åŸ")]
         Restore,
         /// <summary>
-        /// Ìæ»»
+        /// æ›¿æ¢
         /// </summary>
-        [Display(Name = "Ìæ»»")]
+        [Display(Name = "æ›¿æ¢")]
         Replace,
         /// <summary>
-        /// ¸´ÖÆ
+        /// å¤åˆ¶
         /// </summary>
-        [Display(Name = "¸´ÖÆ")]
+        [Display(Name = "å¤åˆ¶")]
         Copy
     }
 }

@@ -5,12 +5,12 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// JSON¸ñÊ½×ª»»°ïÖúÀà
+    /// JSONæ ¼å¼è½¬æ¢å¸®åŠ©ç±»
     /// </summary>
     public static class JsonHelper
     {
         /// <summary>
-        /// ¶ÔÏó×ª»»ÎªJSON×Ö·û´®
+        /// å¯¹è±¡è½¬æ¢ä¸ºJSONå­—ç¬¦ä¸²
         /// </summary>
         public static string GetJson(object obj)
         {
@@ -18,7 +18,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// JSON×Ö·û×ª»»ÎªTÀàĞÍµÄ¶ÔÏó
+        /// JSONå­—ç¬¦è½¬æ¢ä¸ºTç±»å‹çš„å¯¹è±¡
         /// </summary>
         public static T? ToJson<T>(string? jsonStr)
         {
@@ -35,22 +35,22 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¶ÔÏó×ª»»ÎªJSON×Ö·û´®
+        /// å¯¹è±¡è½¬æ¢ä¸ºJSONå­—ç¬¦ä¸²
         /// </summary>
         public static string ToJson(this object obj)
         {
             JsonSerializerSettings settings = new JsonSerializerSettings
             {
-                ReferenceLoopHandling = ReferenceLoopHandling.Ignore,//ºöÂÔÑ­»·ÒıÓÃ£¬Èç¹ûÉèÖÃÎªError£¬ÔòÓöµ½Ñ­»·ÒıÓÃµÄÊ±ºò±¨´í£¨½¨ÒéÉèÖÃÎªError£¬ÕâÑù¸ü¹æ·¶£©
-                NullValueHandling = NullValueHandling.Ignore,//ºöÂÔÖµNULLµÄÊôĞÔ
-                DateFormatString = "yyyy-MM-dd HH:mm:ss",//ÈÕÆÚ¸ñÊ½»¯£¬Ä¬ÈÏµÄ¸ñÊ½Ò²²»ºÃ¿´
-                ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver()//jsonÖĞÊôĞÔ¿ªÍ·×ÖÄ¸Ğ¡Ğ´µÄÍÕ·åÃüÃû
+                ReferenceLoopHandling = ReferenceLoopHandling.Ignore,//å¿½ç•¥å¾ªç¯å¼•ç”¨ï¼Œå¦‚æœè®¾ç½®ä¸ºErrorï¼Œåˆ™é‡åˆ°å¾ªç¯å¼•ç”¨çš„æ—¶å€™æŠ¥é”™ï¼ˆå»ºè®®è®¾ç½®ä¸ºErrorï¼Œè¿™æ ·æ›´è§„èŒƒï¼‰
+                NullValueHandling = NullValueHandling.Ignore,//å¿½ç•¥å€¼NULLçš„å±æ€§
+                DateFormatString = "yyyy-MM-dd HH:mm:ss",//æ—¥æœŸæ ¼å¼åŒ–ï¼Œé»˜è®¤çš„æ ¼å¼ä¹Ÿä¸å¥½çœ‹
+                ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver()//jsonä¸­å±æ€§å¼€å¤´å­—æ¯å°å†™çš„é©¼å³°å‘½å
             };
             return JsonConvert.SerializeObject(obj, settings);
         }
 
         /// <summary>
-        /// JSON×Ö·û´®×ª»»ÎªT¶ÔÏó
+        /// JSONå­—ç¬¦ä¸²è½¬æ¢ä¸ºTå¯¹è±¡
         /// </summary>
         public static T? ToObject<T>(this string? jsonStr)
         {
@@ -58,13 +58,13 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«¶ÔÏóĞòÁĞ»¯Îª×Ö½ÚÊı×é
+        /// å°†å¯¹è±¡åºåˆ—åŒ–ä¸ºå­—èŠ‚æ•°ç»„
         /// </summary>
         public static byte[] Serialize(object obj)
         {
             var settings = new JsonSerializerSettings
             {
-                ContractResolver = new CamelCasePropertyNamesContractResolver(),  //Ê¹ÓÃÍÕ·åÑùÊ½
+                ContractResolver = new CamelCasePropertyNamesContractResolver(),  //ä½¿ç”¨é©¼å³°æ ·å¼
                 ReferenceLoopHandling = ReferenceLoopHandling.Ignore
             };
             var jsonString = JsonConvert.SerializeObject(obj, settings);
@@ -72,7 +72,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«×Ö½ÚÊı×é·´ĞòÁĞ»¯Îª¶ÔÏó
+        /// å°†å­—èŠ‚æ•°ç»„ååºåˆ—åŒ–ä¸ºå¯¹è±¡
         /// </summary>
         public static T? Deserialize<T>(byte[] value)
         {

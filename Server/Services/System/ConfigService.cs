@@ -7,30 +7,30 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// ÏµÍ³ÅäÖÃ½Ó¿ÚÊµÏÖ
+    /// ç³»ç»Ÿé…ç½®æ¥å£å®ç°
     /// </summary>
     public class ConfigService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IConfigService
     {
         /// <summary>
-        /// ¸ù¾İÅäÖÃÀàĞÍ·µ»ØÏàÓ¦Êı¾İ
+        /// æ ¹æ®é…ç½®ç±»å‹è¿”å›ç›¸åº”æ•°æ®
         /// </summary>
         public async Task<SysConfig?> QueryByTypeAsync(ConfigType configType, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type== configType.ToString());
         }
 
         /// <summary>
-        /// ¸ù¾İÅäÖÃÀàĞÍ·µ»ØÏàÓ¦Êı¾İ(»º´æ)
+        /// æ ¹æ®é…ç½®ç±»å‹è¿”å›ç›¸åº”æ•°æ®(ç¼“å­˜)
         /// </summary>
         public async Task<SysConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType)
         {
-            string className = typeof(SysConfig).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(SysConfig).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:Show:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync<SysConfig>(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(WriteRoRead.Read);//è¿æ¥æ•°æ®åº“
                 return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == configType.ToString());
             });
         }

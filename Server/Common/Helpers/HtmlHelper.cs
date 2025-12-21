@@ -6,10 +6,10 @@ using Common.Infrastructure.Urls;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ¸»ÎÄ±¾ URL ÖØĞ´¹¤¾ß£¨HtmlAgilityPack ÊµÏÖ£©
-    /// - ³ö¿â£ºÏà¶ÔÂ·¾¶/¶ÔÏó¼ü ¡ú ¿É·ÃÎÊURL
-    /// - Èë¿â£º¾ø¶ÔURL ¡ú Ïà¶ÔÂ·¾¶£¨/key£©
-    /// ËµÃ÷£ºÊ¹ÓÃ´¿º¯Êı¾²Ì¬·½·¨£¬±ãÓÚÔÚ AutoMapper Resolver »ò·şÎñ²ã¸´ÓÃ¡£
+    /// å¯Œæ–‡æœ¬ URL é‡å†™å·¥å…·ï¼ˆHtmlAgilityPack å®ç°ï¼‰
+    /// - å‡ºåº“ï¼šç›¸å¯¹è·¯å¾„/å¯¹è±¡é”® â†’ å¯è®¿é—®URL
+    /// - å…¥åº“ï¼šç»å¯¹URL â†’ ç›¸å¯¹è·¯å¾„ï¼ˆ/keyï¼‰
+    /// è¯´æ˜ï¼šä½¿ç”¨çº¯å‡½æ•°é™æ€æ–¹æ³•ï¼Œä¾¿äºåœ¨ AutoMapper Resolver æˆ–æœåŠ¡å±‚å¤ç”¨ã€‚
     /// </summary>
     public static class HtmlHelper
     {
@@ -17,10 +17,10 @@ namespace Common.Helpers
         private static readonly string[] TargetAttrs = new[] { "src", "href" };
 
         /// <summary>
-        /// È¥³ı¸»ÎÄ±¾ÖĞµÄHTML±êÇ©
+        /// å»é™¤å¯Œæ–‡æœ¬ä¸­çš„HTMLæ ‡ç­¾
         /// </summary>
-        /// <param name="html">HTML×Ö·û´®</param>
-        /// <param name="length">½ØÈ¡³¤¶È</param>
+        /// <param name="html">HTMLå­—ç¬¦ä¸²</param>
+        /// <param name="length">æˆªå–é•¿åº¦</param>
         public static string ReplaceHtmlTag(string html, int length = 0)
         {
             string strText = System.Text.RegularExpressions.Regex.Replace(html, "<[^>]+>", "");
@@ -33,10 +33,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½ØÈ¡×Ö·û³¤¶È
+        /// æˆªå–å­—ç¬¦é•¿åº¦
         /// </summary>
-        /// <param name="inputString">×Ö·û´®</param>
-        /// <param name="len">½ØÈ¡³¤¶È</param>
+        /// <param name="inputString">å­—ç¬¦ä¸²</param>
+        /// <param name="len">æˆªå–é•¿åº¦</param>
         public static string CutString(string? inputString, int length)
         {
             if (inputString == null) return string.Empty;
@@ -62,7 +62,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ³ö¿â£º½« HTML ÖĞµÄÏà¶ÔÂ·¾¶¸ÄĞ´Îª¿É·ÃÎÊURL£¨Ê¹ÓÃ toPublicUrl ¹æÔò£©¡£
+        /// å‡ºåº“ï¼šå°† HTML ä¸­çš„ç›¸å¯¹è·¯å¾„æ”¹å†™ä¸ºå¯è®¿é—®URLï¼ˆä½¿ç”¨ toPublicUrl è§„åˆ™ï¼‰ã€‚
         /// </summary>
         public static string RewriteHtmlToPublicUrls(string? html, Func<string, string?> toPublicUrl, bool handleSrcset = true)
         {
@@ -95,7 +95,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Èë¿â£º½« HTML ÖĞµÄ¾ø¶ÔURL¸ÄĞ´ÎªÏà¶ÔÂ·¾¶£¨/key£©¡£
+        /// å…¥åº“ï¼šå°† HTML ä¸­çš„ç»å¯¹URLæ”¹å†™ä¸ºç›¸å¯¹è·¯å¾„ï¼ˆ/keyï¼‰ã€‚
         /// </summary>
         public static string RewriteHtmlToRelativePaths(string? html, Func<string, string> toRelativePath, bool handleSrcset = true)
         {
@@ -112,7 +112,7 @@ namespace Common.Helpers
                     if (attr == null) continue;
                     var val = attr.Value?.Trim();
                     if (string.IsNullOrWhiteSpace(val)) continue;
-                    // ¾ø¶ÔURL»òÏà¶ÔÂ·¾¶¾ù×öÒ»´Î¹éÒ»»¯£¨±£Ö¤ /key ĞÎÊ½£©
+                    // ç»å¯¹URLæˆ–ç›¸å¯¹è·¯å¾„å‡åšä¸€æ¬¡å½’ä¸€åŒ–ï¼ˆä¿è¯ /key å½¢å¼ï¼‰
                     attr.Value = toRelativePath(val);
                 }
                 if (handleSrcset)
@@ -127,7 +127,7 @@ namespace Common.Helpers
             return doc.DocumentNode.OuterHtml;
         }
 
-        // ½âÎö²¢ÖØĞ´ srcset£¬Ö§³Ö "a.jpg 1x, b.jpg 2x" µÈĞÎÊ½
+        // è§£æå¹¶é‡å†™ srcsetï¼Œæ”¯æŒ "a.jpg 1x, b.jpg 2x" ç­‰å½¢å¼
         private static string RewriteSrcSet(string srcset, Func<string, string?> rewriter)
         {
             var parts = srcset.Split(',')
@@ -136,7 +136,7 @@ namespace Common.Helpers
                               .Select(p =>
                               {
                                   var seg = p.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                                  if (seg.Length == 0) return p; // Èİ´í
+                                  if (seg.Length == 0) return p; // å®¹é”™
                                   var url = seg[0];
                                   var rest = seg.Length > 1 ? string.Join(' ', seg.Skip(1)) : string.Empty;
                                   var newUrl = PathKeyHelper.IsAbsoluteUrl(url) ? url : (rewriter(url) ?? url);

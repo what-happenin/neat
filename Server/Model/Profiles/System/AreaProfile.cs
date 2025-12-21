@@ -5,16 +5,16 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// Ê¡ÊĞÇøÊµÌåÓ³Éä
+    /// çœå¸‚åŒºå®ä½“æ˜ å°„
     /// </summary>
     public class AreaProfile : Profile
     {
         public AreaProfile()
         {
-            //½«Ô´Êı¾İÓ³Éäµ½DTO
+            //å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<Areas, AreasDto>();
             CreateMap<Areas, AreasEditDto>();
-            //½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //å°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<AreasEditDto, Areas>();
         }
     }

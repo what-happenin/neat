@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// »áÔ±ĞÅÏ¢
+    /// ä¼šå‘˜ä¿¡æ¯
     /// </summary>
     [Route("admin/member")]
     [ApiController]
@@ -29,34 +29,34 @@ namespace API.Controllers
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Ò»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/1
+        /// æ ¹æ®IDè·å–ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/1
         /// </summary>
         [HttpGet("{userId}")]
         
         [AuthorizeFilter("Member", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] MemberParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<MembersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId,
                 query => query.Include(x => x.User).Include(x => x.Group), WriteRoRead.Write)
-                ?? throw new ResponseException($"»áÔ±[{userId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"ä¼šå‘˜[{userId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<MembersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡×Ü¼ÇÂ¼ÊıÁ¿
-        /// Ê¾Àı£º/admin/member/view/count
+        /// è·å–æ€»è®°å½•æ•°é‡
+        /// ç¤ºä¾‹ï¼š/admin/member/view/count
         /// </summary>
         [HttpGet("view/count")]
 
@@ -64,13 +64,13 @@ namespace API.Controllers
         public async Task<IActionResult> GetCount([FromQuery] MemberParameter searchParam)
         {
             var result = await _memberService.QueryCountAsync(x => searchParam.Status < 0 || (x.User != null && x.User.Status == searchParam.Status));
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡»áÔ±×¢²áÍ³¼Æ
-        /// Ê¾Àı£º/admin/member/view/report
+        /// è·å–ä¼šå‘˜æ³¨å†Œç»Ÿè®¡
+        /// ç¤ºä¾‹ï¼š/admin/member/view/report
         /// </summary>
         [HttpGet("view/report")]
         
@@ -92,26 +92,26 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/member?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/member?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("Member", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] MemberParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy!=null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MembersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<MembersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨
             var list = await _memberService.QueryPageAsync<Members>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -137,14 +137,14 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<MembersDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member
         /// </summary>
         [HttpPost]
         
@@ -157,8 +157,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/1
         /// </summary>
         [HttpPut("{userId}")]
         
@@ -170,9 +170,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{userId}")]
         
@@ -180,34 +180,34 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<MembersEditDto> patchDocument)
         {
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{userId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{userId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<MembersEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             await _memberService.SaveAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/1
         /// </summary>
         [HttpDelete("{userId}")]
         
         [AuthorizeFilter("Member", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int userId)
         {
-            //²éÕÒ¼ÇÂ¼ÊÇ·ñ´æÔÚ
+            //æŸ¥æ‰¾è®°å½•æ˜¯å¦å­˜åœ¨
             if (!await _memberService.ExistsAsync<Members>(x => x.UserId == userId))
             {
-                throw new ResponseException($"Êı¾İ{userId}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{userId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _memberService.DeleteAsync(userId);
 
@@ -215,8 +215,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/member?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/member?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -225,13 +225,13 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //½«·ûºÏÌõ¼şµÄ»áÔ±IDÒ»´Î²éÑ¯³öÀ´
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //å°†ç¬¦åˆæ¡ä»¶çš„ä¼šå‘˜IDä¸€æ¬¡æŸ¥è¯¢å‡ºæ¥
             var list = await _memberService.QueryListAsync<Members>(0, x => listIds.Contains(x.UserId));
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             foreach (var modelt in list)
             {
                 await _memberService.DeleteAsync(modelt.UserId);
@@ -240,8 +240,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿ÉóºË¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member
+        /// æ‰¹é‡å®¡æ ¸è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member
         /// </summary>
         [HttpPut("/admin/member")]
         
@@ -250,18 +250,18 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //½«·ûºÏÌõ¼şµÄ»áÔ±IDÒ»´Î²éÑ¯³öÀ´
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //å°†ç¬¦åˆæ¡ä»¶çš„ä¼šå‘˜IDä¸€æ¬¡æŸ¥è¯¢å‡ºæ¥
             var list = await _memberService.QueryListAsync<Members>(0,
                 x => x.User != null
                 && (x.User.Status == 1 || x.User.Status == 2)
                 && listIds.Contains(x.UserId),
                 query => query.Include(x => x.User), "-RegTime,-Id",
                 WriteRoRead.Write);
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             foreach (var modelt in list)
             {
                 if (modelt.User != null)
@@ -274,17 +274,17 @@ namespace API.Controllers
         }
         #endregion
 
-        #region µ±Ç°ÓÃ»§µ÷ÓÃ½Ó¿Ú========================
+        #region å½“å‰ç”¨æˆ·è°ƒç”¨æ¥å£========================
         /// <summary>
-        /// »áÔ±×¢²á
-        /// Ê¾Àı£º/account/member/register?rid=1
+        /// ä¼šå‘˜æ³¨å†Œ
+        /// ç¤ºä¾‹ï¼š/account/member/register?rid=1
         /// </summary>
         [HttpPost("/account/member/register")]
         public async Task<IActionResult> AccountAdd([FromQuery] int Rid, [FromBody] RegisterDto registerDto)
         {
-            //¼ì²éÑéÖ¤ÂëÊÇ·ñÕıÈ·
+            //æ£€æŸ¥éªŒè¯ç æ˜¯å¦æ­£ç¡®
             var cacheObj = MemoryHelper.Get(registerDto.CodeKey)
-                ?? throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØĞÂ»ñÈ¡");
+                ?? throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡æ–°è·å–");
 
             var cacheValue = cacheObj.ToString();
             var codeSecret = string.Empty;
@@ -292,7 +292,7 @@ namespace API.Controllers
             {
                 if (!registerDto.Phone.IsNotNullOrEmpty())
                 {
-                    throw new ResponseException("ÇëÌîĞ´ÊÖ»úºÅÂë");
+                    throw new ResponseException("è¯·å¡«å†™æ‰‹æœºå·ç ");
                 }
                 codeSecret = MD5Helper.MD5Encrypt32(registerDto.Phone + registerDto.CodeValue);
             }
@@ -300,7 +300,7 @@ namespace API.Controllers
             {
                 if (!registerDto.Email.IsNotNullOrEmpty())
                 {
-                    throw new ResponseException("ÇëÌîĞ´ÓÊÏäµØÖ·");
+                    throw new ResponseException("è¯·å¡«å†™é‚®ç®±åœ°å€");
                 }
                 codeSecret = MD5Helper.MD5Encrypt32(registerDto.Email + registerDto.CodeValue);
             }
@@ -308,65 +308,65 @@ namespace API.Controllers
             {
                 if (!registerDto.UserName.IsNotNullOrEmpty())
                 {
-                    throw new ResponseException("ÇëÌîĞ´ÓÃ»§Ãû");
+                    throw new ResponseException("è¯·å¡«å†™ç”¨æˆ·å");
                 }
                 codeSecret = registerDto.CodeValue;
             }
             if (cacheValue?.ToLower() != codeSecret?.ToLower())
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØĞÂ»ñÈ¡");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡æ–°è·å–");
             }
-            //¼ì²éÕ¾µãÊÇ·ñÕıÈ·
+            //æ£€æŸ¥ç«™ç‚¹æ˜¯å¦æ­£ç¡®
             if (!await _siteService.ExistsAsync<Sites>(x => x.Id == registerDto.SiteId))
             {
-                throw new ResponseException("ËùÊôÕ¾µã²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("æ‰€å±ç«™ç‚¹ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //È¡µÃ»áÔ±²ÎÊıÉèÖÃ
+            //å–å¾—ä¼šå‘˜å‚æ•°è®¾ç½®
             var jsonData = await _configService.QueryByTypeAsync(ConfigType.MemberConfig)
-                ?? throw new ResponseException("»áÔ±ÉèÖÃ²ÎÊıÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                ?? throw new ResponseException("ä¼šå‘˜è®¾ç½®å‚æ•°æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
             var memberConfig = JsonHelper.ToJson<MemberConfigDto>(jsonData.JsonData)
-                ?? throw new ResponseException("»áÔ±ÉèÖÃ²ÎÊı¸ñÊ½ÓĞÎó£¬ÇëÁªÏµ¹ÜÀíÔ±");
+                ?? throw new ResponseException("ä¼šå‘˜è®¾ç½®å‚æ•°æ ¼å¼æœ‰è¯¯ï¼Œè¯·è”ç³»ç®¡ç†å‘˜");
 
-            var modelDto = _mapper.Map<MembersEditDto>(registerDto); //½«×¢²áDTOÓ³Éä³ÉĞŞ¸ÄDTO
-            //¼ì²éÊÇ·ñÓĞÍÆ¼öÈË
+            var modelDto = _mapper.Map<MembersEditDto>(registerDto); //å°†æ³¨å†ŒDTOæ˜ å°„æˆä¿®æ”¹DTO
+            //æ£€æŸ¥æ˜¯å¦æœ‰æ¨èäºº
             if (Rid > 0 && await _memberService.ExistsAsync<Members>(x => x.UserId == Rid))
             {
                 modelDto.ReferrerId = Rid;
             }
-            //¼ì²éÏµÍ³ÊÇ·ñ¿ª·Å×¢²á
+            //æ£€æŸ¥ç³»ç»Ÿæ˜¯å¦å¼€æ”¾æ³¨å†Œ
             if (memberConfig.RegStatus == 1)
             {
-                throw new ResponseException("ÏµÍ³ÔİÍ£¿ª·Å×¢²á£¬ÇëÉÔºòÔÙÊÔ");
+                throw new ResponseException("ç³»ç»Ÿæš‚åœå¼€æ”¾æ³¨å†Œï¼Œè¯·ç¨å€™å†è¯•");
             }
-            //¼ì²é±£ÁôÓÃ»§Ãû¹Ø½¡×Ö
+            //æ£€æŸ¥ä¿ç•™ç”¨æˆ·åå…³å¥å­—
             if (memberConfig.RegKeywords != null && modelDto.UserName != null)
             {
                 var keywords = memberConfig.RegKeywords.Split(',');
                 if (keywords.Any(x => x.ToLower().Equals(modelDto.UserName.ToLower())))
                 {
-                    throw new ResponseException("ÓÃ»§Ãû±»ÏµÍ³±£Áô£¬Çë¸ü»»");
+                    throw new ResponseException("ç”¨æˆ·åè¢«ç³»ç»Ÿä¿ç•™ï¼Œè¯·æ›´æ¢");
                 }
             }
-            //¼ì²éÍ¬Ò»IP×¢²áµÄÊ±¼ä¼ä¸ô
+            //æ£€æŸ¥åŒä¸€IPæ³¨å†Œçš„æ—¶é—´é—´éš”
             if (memberConfig.RegCtrl > 0)
             {
-                //»ñÈ¡¿Í»§IPµØÖ·
+                //è·å–å®¢æˆ·IPåœ°å€
                 var userIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
-                //²éÕÒÍ¬Ò»IPÏÂ×îºóµÄ×¢²áÓÃ»§
+                //æŸ¥æ‰¾åŒä¸€IPä¸‹æœ€åçš„æ³¨å†Œç”¨æˆ·
                 if (await _memberService.QueryAsync<Members>(x => x.RegIp != null && x.RegIp.Equals(userIp)
                     && DateTime.Compare(x.RegTime.AddHours(memberConfig.RegCtrl), DateTime.Now) > 0) != null)
                 {
-                    throw new ResponseException($"Í¬IP×¢²á¹ıÓÚÆµ·±£¬ÇëÉÔºòÔÙÊÔ");
+                    throw new ResponseException($"åŒIPæ³¨å†Œè¿‡äºé¢‘ç¹ï¼Œè¯·ç¨å€™å†è¯•");
                 }
             }
-            //ĞÂÓÃ»§ÊÇ·ñ¿ªÆôÈË¹¤ÉóºË
+            //æ–°ç”¨æˆ·æ˜¯å¦å¼€å¯äººå·¥å®¡æ ¸
             if (memberConfig.RegVerify == 1)
             {
                 modelDto.Status = 2;
             }
 
             var model = await _memberService.AddAsync(modelDto);
-            MemoryHelper.Remove(registerDto.CodeKey); //É¾³ıÑéÖ¤Âë»º´æ
+            MemoryHelper.Remove(registerDto.CodeKey); //åˆ é™¤éªŒè¯ç ç¼“å­˜
 
             var result = _mapper.Map<MembersDto>(model);
 
@@ -374,76 +374,76 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°»áÔ±ĞÅÏ¢
-        /// Ê¾Àı£º/account/member/info
+        /// è·å–å½“å‰ä¼šå‘˜ä¿¡æ¯
+        /// ç¤ºä¾‹ï¼š/account/member/info
         /// </summary>
         [HttpGet("/account/member/info")]
         [Authorize]
         public async Task<IActionResult> AccountGetById([FromQuery] MemberParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<MembersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group), WriteRoRead.Write)
-                ?? throw new ResponseException($"»áÔ±{userId}²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"ä¼šå‘˜{userId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<MembersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡»áÔ±ÍÅ¶ÓÒ»¼¶ÁĞ±í
-        /// Ê¾Àı£º/account/member/team/1
+        /// è·å–ä¼šå‘˜å›¢é˜Ÿä¸€çº§åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/account/member/team/1
         /// </summary>
         [HttpGet("/account/member/team/{userId}")]
         [Authorize]
         public async Task<IActionResult> AccountGetList([FromRoute] int userId, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MembersClientDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<MembersClientDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var list = await _memberService.QueryListAsync<Members>(0,
                 x => x.ReferrerId > 0 && x.ReferrerId == userId,
                 query => query.Include(x => x.User),
                 searchParam.OrderBy ?? "Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<IEnumerable<MembersClientDto>>(list).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/account/member/info
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/member/info
         /// </summary>
         [HttpPut("/account/member/info")]
         [Authorize]
         public async Task<IActionResult> Update([FromBody] MembersModifyDto modelDto)
         {
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null, WriteRoRead.Write);
             _mapper.Map(modelDto, model);
@@ -452,88 +452,88 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÊÖ»úºÅÂë
-        /// Ê¾Àı£º/account/member/phone
+        /// ä¿®æ”¹æ‰‹æœºå·ç 
+        /// ç¤ºä¾‹ï¼š/account/member/phone
         /// </summary>
         [HttpPut("/account/member/phone")]
         [Authorize]
         public async Task<IActionResult> UpdatePhone([FromBody] MembersPhoneDto modelDto)
         {
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
-            //¼ì²éÑéÖ¤ÂëÊÇ·ñÕıÈ·
+            //æ£€æŸ¥éªŒè¯ç æ˜¯å¦æ­£ç¡®
             var cacheObj = MemoryHelper.Get(modelDto.CodeKey)
-                ?? throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØĞÂ»ñÈ¡");
+                ?? throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡æ–°è·å–");
             var cacheValue = cacheObj.ToString();
             var codeSecret = string.Empty;
             codeSecret = MD5Helper.MD5Encrypt32(modelDto.Phone + modelDto.CodeValue);
             if (cacheValue?.ToLower() != codeSecret?.ToLower())
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØĞÂ»ñÈ¡");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡æ–°è·å–");
             }
-            MemoryHelper.Remove(modelDto.CodeKey); //É¾³ıÑéÖ¤Âë»º´æ
-            //¼ì²éÊÖ»úºÅÂëÊÇ·ñÖØ¸´
+            MemoryHelper.Remove(modelDto.CodeKey); //åˆ é™¤éªŒè¯ç ç¼“å­˜
+            //æ£€æŸ¥æ‰‹æœºå·ç æ˜¯å¦é‡å¤
             if (await _memberService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == modelDto.Phone))
             {
-                throw new ResponseException("ÊÖ»úºÅÂëÒÑ´æÔÚ£¬Çë¸ü»»ºóÖØÊÔ");
+                throw new ResponseException("æ‰‹æœºå·ç å·²å­˜åœ¨ï¼Œè¯·æ›´æ¢åé‡è¯•");
             }
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             var model = await _memberService.QueryAsync<ApplicationUser>(x => x.Id == userId, null, WriteRoRead.Write)
-                ?? throw new ResponseException("ÕË»§²»´æÔÚ»òÉ¾³ı£¬ÇëºËÊµºóÖØÊÔ");
+                ?? throw new ResponseException("è´¦æˆ·ä¸å­˜åœ¨æˆ–åˆ é™¤ï¼Œè¯·æ ¸å®åé‡è¯•");
             model.PhoneNumber = modelDto.Phone;
             await _memberService.SaveAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÓÊÏäÕËºÅ
-        /// Ê¾Àı£º/account/member/email
+        /// ä¿®æ”¹é‚®ç®±è´¦å·
+        /// ç¤ºä¾‹ï¼š/account/member/email
         /// </summary>
         [HttpPut("/account/member/email")]
         [Authorize]
         public async Task<IActionResult> UpdateEmail([FromBody] MembersEmailDto modelDto)
         {
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
             if (modelDto.Email == null)
             {
-                throw new ResponseException("ÇëÌîĞ´ÓÊÏäÕË»§");
+                throw new ResponseException("è¯·å¡«å†™é‚®ç®±è´¦æˆ·");
             }
-            //¼ì²éÑéÖ¤ÂëÊÇ·ñÕıÈ·
+            //æ£€æŸ¥éªŒè¯ç æ˜¯å¦æ­£ç¡®
             var cacheObj = MemoryHelper.Get(modelDto.CodeKey)
-                ?? throw new ResponseException("ÑéÖ¤ÂëÒÑ¹ıÆÚ£¬ÇëÖØĞÂ»ñÈ¡");
+                ?? throw new ResponseException("éªŒè¯ç å·²è¿‡æœŸï¼Œè¯·é‡æ–°è·å–");
             var cacheValue = cacheObj.ToString();
             var codeSecret = string.Empty;
             codeSecret = MD5Helper.MD5Encrypt32(modelDto.Email + modelDto.CodeValue);
             if (cacheValue?.ToLower() != codeSecret?.ToLower())
             {
-                throw new ResponseException("ÑéÖ¤ÂëÓĞÎó£¬ÇëÖØĞÂ»ñÈ¡");
+                throw new ResponseException("éªŒè¯ç æœ‰è¯¯ï¼Œè¯·é‡æ–°è·å–");
             }
-            MemoryHelper.Remove(modelDto.CodeKey); //É¾³ıÑéÖ¤Âë»º´æ
-            //¼ì²éÓÊÏäÊÇ·ñÖØ¸´
+            MemoryHelper.Remove(modelDto.CodeKey); //åˆ é™¤éªŒè¯ç ç¼“å­˜
+            //æ£€æŸ¥é‚®ç®±æ˜¯å¦é‡å¤
             if (await _memberService.ExistsAsync<ApplicationUser>(x => x.Email!=null&&x.Email.ToLower() == modelDto.Email.ToLower()))
             {
-                throw new ResponseException("ÓÊÏäÒÑ´æÔÚ£¬Çë¸ü»»ºóÖØÊÔ");
+                throw new ResponseException("é‚®ç®±å·²å­˜åœ¨ï¼Œè¯·æ›´æ¢åé‡è¯•");
             }
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             var model = await _memberService.QueryAsync<ApplicationUser>(x => x.Id == userId, null, WriteRoRead.Write)
-                ?? throw new ResponseException("ÕË»§²»´æÔÚ»òÉ¾³ı£¬ÇëºËÊµºóÖØÊÔ");
+                ?? throw new ResponseException("è´¦æˆ·ä¸å­˜åœ¨æˆ–åˆ é™¤ï¼Œè¯·æ ¸å®åé‡è¯•");
             model.Email = modelDto.Email;
             await _memberService.SaveAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// ĞŞ¸Äµ±Ç°»áÔ±ÃÜÂë
-        /// Ê¾Àı£º/account/member/password
+        /// ä¿®æ”¹å½“å‰ä¼šå‘˜å¯†ç 
+        /// ç¤ºä¾‹ï¼š/account/member/password
         /// </summary>
         [HttpPut("/account/member/password")]
         [Authorize]
@@ -544,30 +544,30 @@ namespace API.Controllers
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// ¼ì²é»ñÈ¡µ±Ç°»áÔ±ĞÅÏ¢(¹«¹²)
-        /// Ê¾Àı£º/client/member
+        /// æ£€æŸ¥è·å–å½“å‰ä¼šå‘˜ä¿¡æ¯(å…¬å…±)
+        /// ç¤ºä¾‹ï¼š/client/member
         /// </summary>
         [HttpGet("/client/member")]
         public async Task<IActionResult> ClientGetById([FromQuery] MemberParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<MembersDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı", ErrorCode.NotFound, 404);
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°", ErrorCode.NotFound, 404);
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼", ErrorCode.NotFound, 404);
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•", ErrorCode.NotFound, 404);
             }
 
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group))
-                ?? throw new ResponseException($"»áÔ±{userId}²»´æÔÚ»òÒÑÉ¾³ı", ErrorCode.NotFound, 404);
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+                ?? throw new ResponseException($"ä¼šå‘˜{userId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤", ErrorCode.NotFound, 404);
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<MembersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }

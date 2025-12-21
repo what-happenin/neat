@@ -4,97 +4,97 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// Õ¾µãÆµµÀ
+    /// ç«™ç‚¹é¢‘é“
     /// </summary>
     public class SiteChannels
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÆµµÀÃû³Æ
+        /// é¢‘é“åç§°
         /// </summary>
-        [Display(Name = "ÆµµÀÃû³Æ")]
+        [Display(Name = "é¢‘é“åç§°")]
         [StringLength(128)]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ÆµµÀ±êÌâ
+        /// é¢‘é“æ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÆµµÀ±êÌâ")]
+        [Display(Name = "é¢‘é“æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñ¿ªÆôÆÀÂÛ
+        /// æ˜¯å¦å¼€å¯è¯„è®º
         /// </summary>
-        [Display(Name = "ÊÇ·ñ¿ªÆôÆÀÂÛ")]
+        [Display(Name = "æ˜¯å¦å¼€å¯è¯„è®º")]
         [Range(0, 9)]
         public byte IsComment { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ¿ªÆôÏà²á
+        /// æ˜¯å¦å¼€å¯ç›¸å†Œ
         /// </summary>
-        [Display(Name = "ÊÇ·ñ¿ªÆôÏà²á")]
+        [Display(Name = "æ˜¯å¦å¼€å¯ç›¸å†Œ")]
         [Range(0, 9)]
         public byte IsAlbum { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ¿ªÆô¸½¼ş
+        /// æ˜¯å¦å¼€å¯é™„ä»¶
         /// </summary>
-        [Display(Name = "ÊÇ·ñ¿ªÆô¸½¼ş")]
+        [Display(Name = "æ˜¯å¦å¼€å¯é™„ä»¶")]
         [Range(0, 9)]
         public byte IsAttach { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñÔÊĞíÍ¶¸å
+        /// æ˜¯å¦å…è®¸æŠ•ç¨¿
         /// </summary>
-        [Display(Name = "ÊÇ·ñÔÊĞíÍ¶¸å")]
+        [Display(Name = "æ˜¯å¦å…è®¸æŠ•ç¨¿")]
         [Range(0, 9)]
         public byte IsContribute { get; set; } = 0;
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬0Õı³£1½ûÓÃ
+        /// çŠ¶æ€0æ­£å¸¸1ç¦ç”¨
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ×Ö¶ÎÁĞ±í
+        /// å­—æ®µåˆ—è¡¨
         /// </summary>
         public ICollection<SiteChannelFields> Fields { get; set; } = new List<SiteChannelFields>();
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         [ForeignKey("SiteId")]
         public Sites? Site { get; set; }

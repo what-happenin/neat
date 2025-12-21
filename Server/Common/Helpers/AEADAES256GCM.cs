@@ -4,17 +4,17 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// AEAD_AES_256_GCMËã·¨
+    /// AEAD_AES_256_GCMç®—æ³•
     /// </summary>
     public class AEADAES256GCM
     {
         /// <summary>
-        /// ½âÃÜ
+        /// è§£å¯†
         /// </summary>
-        /// <param name="nonce">¼ÓÃÜÊ¹ÓÃµÄËæ»ú´®³õÊ¼»¯ÏòÁ¿</param>
-        /// <param name="ciphertext">Base64±àÂëºóµÄÃÜÎÄ</param>
-        /// <param name="associatedData">¸½¼ÓÊı¾İ°ü(¿ÉÎª¿Õ)</param>
-        /// <param name="key">ÃÜÔ¿</param>
+        /// <param name="nonce">åŠ å¯†ä½¿ç”¨çš„éšæœºä¸²åˆå§‹åŒ–å‘é‡</param>
+        /// <param name="ciphertext">Base64ç¼–ç åçš„å¯†æ–‡</param>
+        /// <param name="associatedData">é™„åŠ æ•°æ®åŒ…(å¯ä¸ºç©º)</param>
+        /// <param name="key">å¯†é’¥</param>
         public static string Decrypt(string? nonce, string? ciphertext, string? associatedData, string? key)
         {
             if (string.IsNullOrEmpty(nonce))
@@ -39,9 +39,9 @@ namespace Common.Helpers
 
             using var aesGcm = new AesGcm(Encoding.UTF8.GetBytes(key), 256);
             var nonceBytes = Encoding.UTF8.GetBytes(nonce);
-            var ciphertextWithTagBytes = Convert.FromBase64String(ciphertext); // ciphertext Êµ¼Ê°üº¬ÁË tag£¬¼´Î²²¿16×Ö½Ú
-            var ciphertextBytes = ciphertextWithTagBytes[0..^16]; // ÅÅ³ıÎ²²¿16×Ö½Ú
-            var tagBytes = ciphertextWithTagBytes[^16..]; // »ñÈ¡Î²²¿16×Ö½Ú
+            var ciphertextWithTagBytes = Convert.FromBase64String(ciphertext); // ciphertext å®é™…åŒ…å«äº† tagï¼Œå³å°¾éƒ¨16å­—èŠ‚
+            var ciphertextBytes = ciphertextWithTagBytes[0..^16]; // æ’é™¤å°¾éƒ¨16å­—èŠ‚
+            var tagBytes = ciphertextWithTagBytes[^16..]; // è·å–å°¾éƒ¨16å­—èŠ‚
             var plaintextBytes = new byte[ciphertextBytes.Length];
             var associatedDataBytes = Encoding.UTF8.GetBytes(associatedData);
             aesGcm.Decrypt(nonceBytes, ciphertextBytes, tagBytes, plaintextBytes, associatedDataBytes);

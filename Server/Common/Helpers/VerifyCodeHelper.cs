@@ -3,14 +3,14 @@ using SkiaSharp;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ÑéÖ¤Âë°ïÖúÀà
+    /// éªŒè¯ç å¸®åŠ©ç±»
     /// </summary>
     public class VerifyCodeHelper
     {
         private static readonly string Letters = "1,2,3,4,5,6,7,8,9,A,B,C,D,E,F,G,H,J,K,L,M,N,P,Q,R,S,T,U,V,W,X,Y,Z";
 
         /// <summary>
-        /// Éú³ÉÑéÖ¤ÂëÍ¼Æ¬
+        /// ç”ŸæˆéªŒè¯ç å›¾ç‰‡
         /// </summary>
         public static MemoryStream Create(string captchaCode, int width = 0, int height = 30)
         {
@@ -33,7 +33,7 @@ namespace Common.Helpers
                 canvas.DrawPoint(x, y, pointPaint);
             }
 
-            // Ìí¼Ó¸ÉÈÅÏß
+            // æ·»åŠ å¹²æ‰°çº¿
             for (var i = 0; i < 2; i++)
             {
                 var startX = random.Next(width);
@@ -74,7 +74,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉÑéÖ¤ÂëËæ»úÊı
+        /// ç”ŸæˆéªŒè¯ç éšæœºæ•°
         /// </summary>
         public static string RandomCode(int codeLength = 4)
         {

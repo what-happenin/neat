@@ -3,68 +3,68 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¿ª·ÅÆ½Ì¨ÊÚÈ¨(ÏÔÊ¾)
+    /// å¼€æ”¾å¹³å°æˆæƒ(æ˜¾ç¤º)
     /// </summary>
     public class SiteOAuthLoginsDto: SiteOAuthLoginsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime? AddTime { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÊÚÈ¨±êÌâ
+        /// æˆæƒæ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÊÚÈ¨±êÌâ")]
+        [Display(Name = "æˆæƒæ ‡é¢˜")]
         public string? OAuthTitle { get; set; }
     }
 
     /// <summary>
-    /// ¿ª·ÅÆ½Ì¨ÊÚÈ¨(±à¼­)
+    /// å¼€æ”¾å¹³å°æˆæƒ(ç¼–è¾‘)
     /// </summary>
     public class SiteOAuthLoginsEditDto
     {
         /// <summary>
-        /// ËùÊô¿ª·ÅÆ½Ì¨
+        /// æ‰€å±å¼€æ”¾å¹³å°
         /// </summary>
-        [Display(Name = "ËùÊôÆ½Ì¨")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±å¹³å°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int OAuthId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ID
+        /// ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// Æ½Ì¨±êÊ¶
+        /// å¹³å°æ ‡è¯†
         /// qq|wechat
         /// </summary>
-        [Display(Name = "Æ½Ì¨±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å¹³å°æ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(20)]
         public string? Provider { get; set; }
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨ÓÃ»§OpenId
+        /// å¼€æ”¾å¹³å°ç”¨æˆ·OpenId
         /// </summary>
         [Display(Name = "OpenId")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(512)]
         public string? OpenId { get; set; }
     }

@@ -4,45 +4,45 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂÀ©Õ¹×Ö¶ÎÖµ
+    /// æ–‡ç« æ‰©å±•å­—æ®µå€¼
     /// </summary>
     public class ArticleFieldValues
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô×Ö¶ÎID
+        /// æ‰€å±å­—æ®µID
         /// </summary>
-        [Display(Name = "ËùÊô×Ö¶Î")]
+        [Display(Name = "æ‰€å±å­—æ®µ")]
         public int FieldId { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÃû
+        /// å­—æ®µå
         /// </summary>
-        [Display(Name = "×Ö¶ÎÃû")]
+        [Display(Name = "å­—æ®µå")]
         [StringLength(128)]
         public string? FieldName { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÖµ
+        /// å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "×Ö¶ÎÖµ")]
+        [Display(Name = "å­—æ®µå€¼")]
         public string? FieldValue { get; set; }
 
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         [ForeignKey("ArticleId")]
         public Articles? Article { get; set; }

@@ -8,7 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 namespace Services.WeChat
 {
     /// <summary>
-    /// Î¢ĞÅÖ§¸¶½Ó¿ÚÊµÏÖ
+    /// å¾®ä¿¡æ”¯ä»˜æ¥å£å®ç°
     /// </summary>
     public class WeChatExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService)
         : WeChatBase(sitePaymentService), IWeChatExecuteService
@@ -16,14 +16,14 @@ namespace Services.WeChat
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
-        /// É¨ÂëÏÂµ¥Ö§¸¶
+        /// æ‰«ç ä¸‹å•æ”¯ä»˜
         /// </summary>
         public async Task<WeChatPayNativeParamDto> NativePayAsync(WeChatPayDto modelDto)
         {
-            //È¡µÃÎ¢ĞÅÖ§¸¶ÕË»§
+            //å–å¾—å¾®ä¿¡æ”¯ä»˜è´¦æˆ·
             var wxAccount = await GetAccountAsync(modelDto.PaymentId);
 
-            //¸³ÖµÏÂµ¥ÊµÌå(×¢Òâ¸½¼ÓÊı¾İÎªÕ¾µãID)
+            //èµ‹å€¼ä¸‹å•å®ä½“(æ³¨æ„é™„åŠ æ•°æ®ä¸ºç«™ç‚¹ID)
             WeChatPayBodyDto model = new WeChatPayBodyDto
             {
                 AppId = wxAccount.AppId,
@@ -36,7 +36,7 @@ namespace Services.WeChat
             var url = WeChatPayConfig.NativePayUrl;
             var content = model.ToJson();
             var auth = BuildAuth(url, "POST", content, wxAccount.MchId, wxAccount.CertPath, wxAccount.MchId);
-            //·¢ËÍPOSTÇëÇó
+            //å‘é€POSTè¯·æ±‚
             ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>();
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
@@ -44,39 +44,39 @@ namespace Services.WeChat
             var (statusCode, reHeaders, reBody) = await RequestHelper.PostAsync(url, headers, content);
             if (statusCode != 200)
             {
-                throw new ResponseException($"Î¢ĞÅÏÂµ¥Ê§°Ü£¬´íÎó´úÂë£º{statusCode},{reBody}");
+                throw new ResponseException($"å¾®ä¿¡ä¸‹å•å¤±è´¥ï¼Œé”™è¯¯ä»£ç ï¼š{statusCode},{reBody}");
             }
             var codeUrl = JsonHelper.ToJson<WeChatPayNativeResultDto>(reBody)?.CodeUrl;
             if (codeUrl == null)
             {
-                throw new ResponseException($"ÎŞ·¨»ñÈ¡¶şÎ¬ÂëµØÖ·");
+                throw new ResponseException($"æ— æ³•è·å–äºŒç»´ç åœ°å€");
             }
-            //Éú³ÉBase64Í¼Æ¬
+            //ç”ŸæˆBase64å›¾ç‰‡
             var codeData = QRCodeHelper.GenerateToString(codeUrl);
             return new WeChatPayNativeParamDto { CodeData = codeData };
         }
 
         /// <summary>
-        /// Æ´½ÓOAuth2µÄURI
+        /// æ‹¼æ¥OAuth2çš„URI
         /// </summary>
         public async Task<string> OAuthAsync(WeChatPayOAuthDto modelDto)
         {
-            //È¡µÃÎ¢ĞÅÖ§¸¶ÕË»§
+            //å–å¾—å¾®ä¿¡æ”¯ä»˜è´¦æˆ·
             var wxAccount = await GetAccountAsync(modelDto.PaymentId);
-            //Æ´½ÓµØÖ·
+            //æ‹¼æ¥åœ°å€
             var url = WeChatPayConfig.OAuth2Url 
                 + $"?appid={wxAccount.AppId}&redirect_uri={modelDto.RedirectUri}&response_type=code&scope=snsapi_base&state={modelDto.OutTradeNo}#wechat_redirect";
             return url;
         }
 
         /// <summary>
-        /// ÉêÇëÍË¿î
+        /// ç”³è¯·é€€æ¬¾
         /// </summary>
         public async Task<bool> RefundAsync(WeChatPayRefundDto modelDto)
         {
-            //È¡µÃÎ¢ĞÅÖ§¸¶ÕË»§
+            //å–å¾—å¾®ä¿¡æ”¯ä»˜è´¦æˆ·
             var wxAccount = await GetAccountAsync(modelDto.PaymentId);
-            //¸³ÖµÍË¿î²ÎÊıÊµÌå
+            //èµ‹å€¼é€€æ¬¾å‚æ•°å®ä½“
             WeChatPayRefundBodyDto model = new()
             {
                 OutTradeNo = modelDto.OutTradeNo,
@@ -92,7 +92,7 @@ namespace Services.WeChat
             var url = WeChatPayConfig.RefundsUrl;
             var content = model.ToJson();
             var auth = BuildAuth(url, "POST", content, wxAccount.MchId, wxAccount.CertPath, wxAccount.MchId);
-            //·¢ËÍPOSTÇëÇó
+            //å‘é€POSTè¯·æ±‚
             ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>();
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
@@ -100,7 +100,7 @@ namespace Services.WeChat
             var (statusCode, reHeaders, reBody) = await RequestHelper.PostAsync(url, headers, content);
             if (statusCode != 200)
             {
-                throw new ResponseException($"Î¢ĞÅÉêÇëÍË¿îÊ§°Ü£¬´íÎó´úÂë£º{statusCode},{reBody}");
+                throw new ResponseException($"å¾®ä¿¡ç”³è¯·é€€æ¬¾å¤±è´¥ï¼Œé”™è¯¯ä»£ç ï¼š{statusCode},{reBody}");
             }
             var result = JsonHelper.ToJson<WeChatPayRefundResultDto>(reBody);
             if (result != null && result.Status != null && (result.Status.Equals("SUCCESS") || result.Status.Equals("PROCESSING")))
@@ -111,9 +111,9 @@ namespace Services.WeChat
             return false;
         }
 
-        #region Ë½ÓĞ¸¨Öú·½·¨
+        #region ç§æœ‰è¾…åŠ©æ–¹æ³•
         /// <summary>
-        /// »ñÈ¡JSCODEÎ¢ĞÅÓÃ»§OPENID
+        /// è·å–JSCODEå¾®ä¿¡ç”¨æˆ·OPENID
         /// </summary>
         private async Task<string> JsOAuthOpenId(string? appId, string? appSecret, string? jsCode)
         {
@@ -124,11 +124,11 @@ namespace Services.WeChat
             {
                 return dic["openid"];
             }
-            throw new ResponseException($"ÎŞ·¨»ñÈ¡OpenID£¬Ó¦ÌîĞ´Ğ¡³ÌĞòµÄAppIDºÍAppSecret");
+            throw new ResponseException($"æ— æ³•è·å–OpenIDï¼Œåº”å¡«å†™å°ç¨‹åºçš„AppIDå’ŒAppSecret");
         }
 
         /// <summary>
-        /// »ñÈ¡OAuth2Î¢ĞÅÓÃ»§OPENID
+        /// è·å–OAuth2å¾®ä¿¡ç”¨æˆ·OPENID
         /// </summary>
         private async Task<string> OAuth2OpenId(string? appId, string? appSecret, string? code)
         {
@@ -139,17 +139,17 @@ namespace Services.WeChat
             {
                 return dic["openid"];
             }
-            throw new ResponseException($"»ñÈ¡OpenId³ö´í£º{code}£¬{result}");
+            throw new ResponseException($"è·å–OpenIdå‡ºé”™ï¼š{code}ï¼Œ{result}");
         }
 
         /// <summary>
-        /// Éú³ÉÍ·²¿Authorization
+        /// ç”Ÿæˆå¤´éƒ¨Authorization
         /// </summary>
         private string BuildAuth(string url, string method, string? body, string? mchId, string? certPath, string? certPwd)
         {
             if (certPath == null)
             {
-                throw new ResponseException($"Ö¤ÊéÂ·¾¶ÓĞÎó£¬Çë¼ì²éºóÖØÊÔ");
+                throw new ResponseException($"è¯ä¹¦è·¯å¾„æœ‰è¯¯ï¼Œè¯·æ£€æŸ¥åé‡è¯•");
             }
             var uri = new Uri(url).PathAndQuery;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();

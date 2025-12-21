@@ -3,95 +3,95 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// Õ¾µãÆµµÀ(ÏÔÊ¾)
+    /// ç«™ç‚¹é¢‘é“(æ˜¾ç¤º)
     /// </summary>
     public class SiteChannelsDto : SiteChannelsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime? AddTime { get; set; }
     }
 
     /// <summary>
-    /// Õ¾µãÆµµÀ(±à¼­)
+    /// ç«™ç‚¹é¢‘é“(ç¼–è¾‘)
     /// </summary>
     public class SiteChannelsEditDto
     {
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÆµµÀÃû³Æ
+        /// é¢‘é“åç§°
         /// </summary>
-        [Display(Name = "ÆµµÀÃû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "é¢‘é“åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ÆµµÀ±êÌâ
+        /// é¢‘é“æ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÆµµÀ±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "é¢‘é“æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñ¿ªÆôÆÀÂÛ
+        /// æ˜¯å¦å¼€å¯è¯„è®º
         /// </summary>
-        [Display(Name = "ÊÇ·ñ¿ªÆôÆÀÂÛ")]
+        [Display(Name = "æ˜¯å¦å¼€å¯è¯„è®º")]
         public byte IsComment { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ¿ªÆôÏà²á
+        /// æ˜¯å¦å¼€å¯ç›¸å†Œ
         /// </summary>
-        [Display(Name = "ÊÇ·ñ¿ªÆôÏà²á")]
+        [Display(Name = "æ˜¯å¦å¼€å¯ç›¸å†Œ")]
         public byte IsAlbum { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ¿ªÆô¸½¼ş
+        /// æ˜¯å¦å¼€å¯é™„ä»¶
         /// </summary>
-        [Display(Name = "ÊÇ·ñ¿ªÆô¸½¼ş")]
+        [Display(Name = "æ˜¯å¦å¼€å¯é™„ä»¶")]
         public byte IsAttach { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñÔÊĞíÍ¶¸å
+        /// æ˜¯å¦å…è®¸æŠ•ç¨¿
         /// </summary>
-        [Display(Name = "ÊÇ·ñÔÊĞíÍ¶¸å")]
+        [Display(Name = "æ˜¯å¦å…è®¸æŠ•ç¨¿")]
         public byte IsContribute { get; set; } = 0;
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬0Õı³£1½ûÓÃ
+        /// çŠ¶æ€0æ­£å¸¸1ç¦ç”¨
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
 
         /// <summary>
-        /// ×Ö¶ÎÁĞ±í
+        /// å­—æ®µåˆ—è¡¨
         /// </summary>
         public ICollection<SiteChannelFieldsDto> Fields { get; set; } = new List<SiteChannelFieldsDto>();
     }

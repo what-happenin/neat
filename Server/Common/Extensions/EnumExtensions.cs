@@ -3,12 +3,12 @@ using System.ComponentModel.DataAnnotations;
 namespace Common.Extensions
 {
     /// <summary>
-    /// Ã¶¾ÙÀ©Õ¹Àà
+    /// æšä¸¾æ‰©å±•ç±»
     /// </summary>
     public static class EnumExtensions
     {
         /// <summary>
-        /// »ñÈ¡Ã¶¾ÙµÄDisplayÃû³Æ
+        /// è·å–æšä¸¾çš„Displayåç§°
         /// </summary>
         public static string? DisplayName(this Enum value)
         {

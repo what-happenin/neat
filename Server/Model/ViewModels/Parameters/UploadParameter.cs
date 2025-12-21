@@ -5,27 +5,27 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄ¼şÉÏ´«²ÎÊı
+    /// æ–‡ä»¶ä¸Šä¼ å‚æ•°
     /// </summary>
     public class UploadParameter
     {
         /// <summary>
-        /// ÊÇ·ñÉú³ÉË®Ó¡
+        /// æ˜¯å¦ç”Ÿæˆæ°´å°
         /// </summary>
         public byte? Water { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÉú³ÉËõÂÔÍ¼
+        /// æ˜¯å¦ç”Ÿæˆç¼©ç•¥å›¾
         /// </summary>
         public byte? Thumb { get; set; }
 
         /// <summary>
-        /// ËõÂÔÍ¼¿í¶È
+        /// ç¼©ç•¥å›¾å®½åº¦
         /// </summary>
         public int? TWidth { get; set; } = null;
 
         /// <summary>
-        /// ËõÂÔÍ¼¸ß¶È
+        /// ç¼©ç•¥å›¾é«˜åº¦
         /// </summary>
         public int? THeight { get; set; } = null;
     }

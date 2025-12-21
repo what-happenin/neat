@@ -5,12 +5,12 @@ using System.Drawing.Imaging;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ÓĞ¹Ø¶şÎ¬ÂëµÄ°ïÖúÀà
+    /// æœ‰å…³äºŒç»´ç çš„å¸®åŠ©ç±»
     /// </summary>
     public class QRCodeHelper
     {
         /// <summary>
-        /// ¸ù¾İ×Ö·û´®Éú³É¶şÎ¬Âë
+        /// æ ¹æ®å­—ç¬¦ä¸²ç”ŸæˆäºŒç»´ç 
         /// </summary>
         public static Bitmap GenerateQRCode(string str)
         {
@@ -22,7 +22,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İ×Ö·û´®Éú³É¶şÎ¬Âë
+        /// æ ¹æ®å­—ç¬¦ä¸²ç”ŸæˆäºŒç»´ç 
         /// </summary>
         public static Bitmap GenerateQRCode(string str, int pixel)
         {
@@ -34,7 +34,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«Í¼Æ¬×ª³É¶ş½øÖÆÁ÷
+        /// å°†å›¾ç‰‡è½¬æˆäºŒè¿›åˆ¶æµ
         /// </summary>
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static byte[] BitmapConvertToByte(Bitmap image, ImageFormat format)
@@ -47,7 +47,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«Í¼Æ¬×ª»»³ÉBase64±àÂëµÄ×Ö·û´®
+        /// å°†å›¾ç‰‡è½¬æ¢æˆBase64ç¼–ç çš„å­—ç¬¦ä¸²
         /// </summary>
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static string BitmapConvertToString(Bitmap image)
@@ -62,7 +62,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İ×Ö·û´®Éú³ÉBase64¶şÎ¬Âë×Ö·û´®
+        /// æ ¹æ®å­—ç¬¦ä¸²ç”ŸæˆBase64äºŒç»´ç å­—ç¬¦ä¸²
         /// </summary>
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static string GenerateToString(string str)

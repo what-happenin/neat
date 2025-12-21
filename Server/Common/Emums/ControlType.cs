@@ -5,24 +5,24 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// ¿ØÖÆÀàĞÍ
+    /// æ§åˆ¶ç±»å‹
     /// </summary>
     public enum ControlType
     {
         /// <summary>
-        /// µ¥Ñ¡¿ò
+        /// å•é€‰æ¡†
         /// </summary>
         Radio,
         /// <summary>
-        /// ¶àÑ¡¿ò
+        /// å¤šé€‰æ¡†
         /// </summary>
         CheckBox,
         /// <summary>
-        /// ÏÂÀ­¿ò
+        /// ä¸‹æ‹‰æ¡†
         /// </summary>
         Select,
         /// <summary>
-        /// ÊäÈë¿ò
+        /// è¾“å…¥æ¡†
         /// </summary>
         Input
     }

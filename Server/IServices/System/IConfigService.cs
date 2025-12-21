@@ -4,17 +4,17 @@ using Model.Models;
 namespace IServices
 {
     /// <summary>
-    /// 系统配置接口
+    /// 绯荤粺閰嶇疆鎺ュ彛
     /// </summary>
     public interface IConfigService : IBaseService
     {
         /// <summary>
-        /// 根据配置类型返回相应数据
+        /// 鏍规嵁閰嶇疆绫诲瀷杩斿洖鐩稿簲鏁版嵁
         /// </summary>
         Task<SysConfig?> QueryByTypeAsync(ConfigType configType, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// 根据配置类型返回相应数据(缓存)
+        /// 鏍规嵁閰嶇疆绫诲瀷杩斿洖鐩稿簲鏁版嵁(缂撳瓨)
         /// </summary>
         Task<SysConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType);
     }

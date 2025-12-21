@@ -3,107 +3,107 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±ÉèÖÃ
+    /// ä¼šå‘˜è®¾ç½®
     /// </summary>
     public class MemberConfigDto
     {
         /// <summary>
-        /// ĞÂÓÃ»§×¢²áÉèÖÃ
-        /// 0.¿ª·Å×¢²á 1.¹Ø±Õ×¢²á
+        /// æ–°ç”¨æˆ·æ³¨å†Œè®¾ç½®
+        /// 0.å¼€æ”¾æ³¨å†Œ 1.å…³é—­æ³¨å†Œ
         /// </summary>
-        [Display(Name = "×¢²áÉèÖÃ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ³¨å†Œè®¾ç½®")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegStatus { get; set; } = 0;
 
         /// <summary>
-        /// ĞÂÓÃ»§×¢²áÉóºË
-        /// 0²»ĞèÒª 1ÈË¹¤ÉóºË
+        /// æ–°ç”¨æˆ·æ³¨å†Œå®¡æ ¸
+        /// 0ä¸éœ€è¦ 1äººå·¥å®¡æ ¸
         /// </summary>
-        [Display(Name = "×¢²áÉóºË")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ³¨å†Œå®¡æ ¸")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegVerify { get; set; } = 0;
 
         /// <summary>
-        /// ×¢²á»¶Ó­¶ÌĞÅÏ¢
-        /// 0²»·¢ËÍ 1Õ¾ÄÚ¶ÌÏûÏ¢ 2·¢ËÍÓÊ¼ş 3ÊÖ»ú¶ÌĞÅ
+        /// æ³¨å†Œæ¬¢è¿çŸ­ä¿¡æ¯
+        /// 0ä¸å‘é€ 1ç«™å†…çŸ­æ¶ˆæ¯ 2å‘é€é‚®ä»¶ 3æ‰‹æœºçŸ­ä¿¡
         /// </summary>
-        [Display(Name = "»¶Ó­ÏûÏ¢")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ¬¢è¿æ¶ˆæ¯")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegMsgStatus { get; set; } = 0;
 
         /// <summary>
-        /// »¶Ó­¶ÌĞÅÏ¢ÄÚÈİ
+        /// æ¬¢è¿çŸ­ä¿¡æ¯å†…å®¹
         /// </summary>
-        [Display(Name = "¶ÌÏûÏ¢ÄÚÈİ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "çŸ­æ¶ˆæ¯å†…å®¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? RegMsgTxt { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû±£Áô¹Ø½¡×Ö
+        /// ç”¨æˆ·åä¿ç•™å…³å¥å­—
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû±£Áô¹Ø½¡×Ö")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç”¨æˆ·åä¿ç•™å…³å¥å­—")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? RegKeywords { get; set; } = "admin,administrator,test";
 
         /// <summary>
-        /// IP×¢²á¼ä¸ôÏŞÖÆ0²»ÏŞÖÆ(Ğ¡Ê±)
+        /// IPæ³¨å†Œé—´éš”é™åˆ¶0ä¸é™åˆ¶(å°æ—¶)
         /// </summary>
-        [Display(Name = "×¢²á¼ä¸ôÏŞÖÆ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ³¨å†Œé—´éš”é™åˆ¶")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegCtrl { get; set; } = 0;
 
         /// <summary>
-        /// ÑéÖ¤Âë¼ä¸ôÏŞÖÆ(·ÖÖÓ)Ğë´óÓÚ0
+        /// éªŒè¯ç é—´éš”é™åˆ¶(åˆ†é’Ÿ)é¡»å¤§äº0
         /// </summary>
-        [Display(Name = "ÑéÖ¤Âë¼ä¸ôÏŞÖÆ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "éªŒè¯ç é—´éš”é™åˆ¶")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegCodeCtrl { get; set; } = 2;
 
         /// <summary>
-        /// ÑéÖ¤ÂëÉú³ÉÎ»Êı(Î»)
+        /// éªŒè¯ç ç”Ÿæˆä½æ•°(ä½)
         /// </summary>
-        [Display(Name = "ÑéÖ¤ÂëÎ»Êı")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "éªŒè¯ç ä½æ•°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegCodeLength { get; set; } = 4;
 
         /// <summary>
-        /// ÊÖ»úÑéÖ¤ÂëÓĞĞ§ÆÚ(·ÖÖÓ)Ğë´óÓÚ0
+        /// æ‰‹æœºéªŒè¯ç æœ‰æ•ˆæœŸ(åˆ†é’Ÿ)é¡»å¤§äº0
         /// </summary>
-        [Display(Name = "ÑéÖ¤ÂëÓĞĞ§ÆÚ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "éªŒè¯ç æœ‰æ•ˆæœŸ")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegSmsExpired { get; set; } = 10;
 
         /// <summary>
-        /// ÓÊ¼şÁ´½ÓÓĞĞ§ÆÚ(Ìì)Ğë´óÓÚ0
+        /// é‚®ä»¶é“¾æ¥æœ‰æ•ˆæœŸ(å¤©)é¡»å¤§äº0
         /// </summary>
-        [Display(Name = "ÓÊ¼şÓĞĞ§ÆÚ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "é‚®ä»¶æœ‰æ•ˆæœŸ")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegEmailExpired { get; set; } = 1;
 
         /// <summary>
-        /// ×¢²áĞí¿ÉĞ­Òé(0·ñ1ÊÇ)
+        /// æ³¨å†Œè®¸å¯åè®®(0å¦1æ˜¯)
         /// </summary>
-        [Display(Name = "Ğí¿ÉĞ­Òé¿ª¹Ø")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "è®¸å¯åè®®å¼€å…³")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int RegRules { get; set; } = 0;
 
         /// <summary>
-        /// Ğí¿ÉĞ­ÒéÄÚÈİ
+        /// è®¸å¯åè®®å†…å®¹
         /// </summary>
         public string? RegRulesTxt { get; set; }
 
         /// <summary>
-        /// ÏÖ½ğ/»ı·Ö¶Ò»»±ÈÀı0½ûÓÃ
+        /// ç°é‡‘/ç§¯åˆ†å…‘æ¢æ¯”ä¾‹0ç¦ç”¨
         /// </summary>
-        [Display(Name = "ÏÖ½ğ»ı·Ö¶Ò»»±ÈÀı")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç°é‡‘ç§¯åˆ†å…‘æ¢æ¯”ä¾‹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public decimal PointCashRate { get; set; } = 0;
 
         /// <summary>
-        /// Ã¿ÌìµÇÂ¼»ñµÃ»ı·Ö
+        /// æ¯å¤©ç™»å½•è·å¾—ç§¯åˆ†
         /// </summary>
-        [Display(Name = "Ã¿ÌìµÇÂ¼»ı·Ö")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ¯å¤©ç™»å½•ç§¯åˆ†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int PointLoginNum { get; set; } = 0;
     }
 }

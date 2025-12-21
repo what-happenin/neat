@@ -4,95 +4,95 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// µÚÈı·½¿ª·ÅÆ½Ì¨
+    /// ç¬¬ä¸‰æ–¹å¼€æ”¾å¹³å°
     /// </summary>
     public class SiteOAuths
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µã
+        /// æ‰€å±ç«™ç‚¹
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Æ½Ì¨±êÊ¶
+        /// å¹³å°æ ‡è¯†
         /// qq|wechat
         /// </summary>
-        [Display(Name = "Æ½Ì¨±êÊ¶")]
+        [Display(Name = "å¹³å°æ ‡è¯†")]
         [StringLength(128)]
         public string? Provider { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ
-        /// web(ÍøÕ¾)|mp(Ğ¡³ÌĞò)|app
+        /// æ¥å£ç±»å‹
+        /// web(ç½‘ç«™)|mp(å°ç¨‹åº)|app
         /// </summary>
-        [Display(Name = "½Ó¿ÚÀàĞÍ")]
+        [Display(Name = "æ¥å£ç±»å‹")]
         [StringLength(128)]
         public string? Type { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÏÔÊ¾Í¼±ê
+        /// æ˜¾ç¤ºå›¾æ ‡
         /// </summary>
-        [Display(Name = "ÏÔÊ¾Í¼±ê")]
+        [Display(Name = "æ˜¾ç¤ºå›¾æ ‡")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨Ìá¹©µÄAppId
+        /// å¼€æ”¾å¹³å°æä¾›çš„AppId
         /// </summary>
         [Display(Name = "AppId")]
         [StringLength(512)]
         public string? ClientId { get; set; }
 
         /// <summary>
-        /// ¿ª·ÅÆ½Ì¨Ìá¹©µÄAppKey
+        /// å¼€æ”¾å¹³å°æä¾›çš„AppKey
         /// </summary>
         [Display(Name = "AppKey")]
         [StringLength(512)]
         public string? ClientSecret { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬0ÆôÓÃ1¹Ø±Õ
+        /// çŠ¶æ€0å¯ç”¨1å…³é—­
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         [ForeignKey("SiteId")]
         public Sites? Site { get; set; }

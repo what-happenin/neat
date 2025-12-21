@@ -11,7 +11,7 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// ÎÄÕÂ½Ó¿ÚÊµÏÖ
+    /// æ–‡ç« æ¥å£å®ç°
     /// </summary>
     public class ArticleService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper)
         : BaseService(contentFactory, cacheService), IArticleService
@@ -19,23 +19,23 @@ namespace Services
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
-        /// ¸ù¾İID·µ»ØÉÏÒ»ÌõÏÂÒ»Ìõ(»º´æ)
+        /// æ ¹æ®IDè¿”å›ä¸Šä¸€æ¡ä¸‹ä¸€æ¡(ç¼“å­˜)
         /// </summary>
         public async Task<IEnumerable<Articles>> QueryNextByCacheAsync(string cacheKey, long id, Expression<Func<Articles, bool>> funcWhere)
         {
-            string className = typeof(Articles).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(Articles).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read); //Á¬½ÓÊı¾İ¿â
-                var result = new List<Articles>(); //×¼±¸Ò»¸ö¿ÕµÄÁĞ±í
+                _context = _contextFactory.CreateContext(WriteRoRead.Read); //è¿æ¥æ•°æ®åº“
+                var result = new List<Articles>(); //å‡†å¤‡ä¸€ä¸ªç©ºçš„åˆ—è¡¨
 
-                //²éÕÒµ±Ç°µÄÎÄÕÂ
+                //æŸ¥æ‰¾å½“å‰çš„æ–‡ç« 
                 var model = await _context.Set<Articles>().FirstOrDefaultAsync(x => x.Id == id)
-                    ?? throw new ResponseException("¼ÇÂ¼²»´æÔÚ»òÒÑÉ¾³ı");
+                    ?? throw new ResponseException("è®°å½•ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-                //²éÕÒÉÏÒ»ÌõÎÄÕÂ
+                //æŸ¥æ‰¾ä¸Šä¸€æ¡æ–‡ç« 
                 var preModel = await _context.Set<Articles>()
                     .Include(x=>x.ArticleGroups)
                     .Where(x => x.SiteId == model.SiteId && x.ChannelId == model.ChannelId && x.Id < model.Id)
@@ -47,7 +47,7 @@ namespace Services
                 {
                     result.Add(preModel);
                 }
-                //²éÕÒÏÂÒ»ÌõÎÄÕÂ
+                //æŸ¥æ‰¾ä¸‹ä¸€æ¡æ–‡ç« 
                 var nextModel = await _context.Set<Articles>()
                     .Include(x => x.ArticleGroups)
                     .Where(x => x.SiteId == model.SiteId && x.ChannelId == model.ChannelId && x.Id > model.Id)
@@ -65,44 +65,44 @@ namespace Services
         }
 
         /// <summary>
-        /// ¸üĞÂä¯ÀÀÁ¿(¾Ö²¿¸üĞÂ)
+        /// æ›´æ–°æµè§ˆé‡(å±€éƒ¨æ›´æ–°)
         /// </summary>
         public async Task<int> UpdateClickAsync(string? cacheKey, long articleId, int clickCount)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            //´´½¨ÊµÌå
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            //åˆ›å»ºå®ä½“
             Articles model = new()
             {
                 Id = articleId,
                 Click = clickCount
             };
             var entry = _context.Entry<Articles>(model);
-            //ÉèÖÃĞŞ¸Ä×´Ì¬
+            //è®¾ç½®ä¿®æ”¹çŠ¶æ€
             entry.State = EntityState.Unchanged;
             entry.Property(p => p.Click).IsModified = true;
-            //Ìá½»±£´æ
+            //æäº¤ä¿å­˜
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 if (cacheKey != null)
                 {
-                    await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{cacheKey}"); //É¾³ı»º´æ
+                    await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{cacheKey}"); //åˆ é™¤ç¼“å­˜
                 }
-                await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{articleId.ToString()}"); //É¾³ı»º´æ
+                await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{articleId.ToString()}"); //åˆ é™¤ç¼“å­˜
                 return model.Click;
             }
             return 0;
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÒ»Ìõ¼ÇÂ¼
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Articles, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            //É¾³ıÎÄÕÂÖ÷´Ó±í
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            //åˆ é™¤æ–‡ç« ä¸»ä»è¡¨
             var list = await _context.Set<Articles>()
                 .Include(x => x.ArticleFields)
                 .Include(x => x.CategoryRelations)
@@ -113,10 +113,10 @@ namespace Services
                 .Where(funcWhere).ToListAsync();
             if (list == null) return false;
             _context.Set<Articles>().RemoveRange(list);
-            //Ìá½»Ö´ĞĞÉ¾³ı
+            //æäº¤æ‰§è¡Œåˆ é™¤
             var result = await this.SaveAsync();
 
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<Articles>(true);

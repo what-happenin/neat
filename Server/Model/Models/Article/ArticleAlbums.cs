@@ -4,59 +4,59 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂÏà²á
+    /// æ–‡ç« ç›¸å†Œ
     /// </summary>
     public class ArticleAlbums
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËõÂÔÍ¼
+        /// ç¼©ç•¥å›¾
         /// </summary>
-        [Display(Name = "ËõÂÔÍ¼")]
+        [Display(Name = "ç¼©ç•¥å›¾")]
         [StringLength(512)]
         public string? ThumbPath { get; set; }
 
         /// <summary>
-        /// Ô­Í¼
+        /// åŸå›¾
         /// </summary>
-        [Display(Name = "Ô­Í¼")]
+        [Display(Name = "åŸå›¾")]
         [StringLength(512)]
         public string? OriginalPath { get; set; }
 
         /// <summary>
-        /// Í¼Æ¬ÃèÊö
+        /// å›¾ç‰‡æè¿°
         /// </summary>
-        [Display(Name = "Í¼Æ¬ÃèÊö")]
+        [Display(Name = "å›¾ç‰‡æè¿°")]
         [StringLength(512)]
         public string? Remark { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         [ForeignKey("ArticleId")]
         public Articles? Article { get; set; }

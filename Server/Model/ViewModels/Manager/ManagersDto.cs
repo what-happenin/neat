@@ -3,105 +3,105 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¹ÜÀíÔ±ĞÅÏ¢(ÏÔÊ¾)
+    /// ç®¡ç†å‘˜ä¿¡æ¯(æ˜¾ç¤º)
     /// </summary>
     public class ManagersDto : ManagersEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ×îºóµÇÂ¼IP
+        /// æœ€åç™»å½•IP
         /// </summary>
-        [Display(Name = "×îºóµÇÂ¼IP")]
+        [Display(Name = "æœ€åç™»å½•IP")]
         [MaxLength(128)]
         public string? LastIp { get; set; }
 
         /// <summary>
-        /// ×îºóµÇÂ¼Ê±¼ä
+        /// æœ€åç™»å½•æ—¶é—´
         /// </summary>
-        [Display(Name = "×îºóµÇÂ¼Ê±¼ä")]
+        [Display(Name = "æœ€åç™»å½•æ—¶é—´")]
         public DateTime? LastTime { get; set; }
     }
 
     /// <summary>
-    /// ¹ÜÀíÔ±ĞÅÏ¢(±à¼­)
+    /// ç®¡ç†å‘˜ä¿¡æ¯(ç¼–è¾‘)
     /// </summary>
     public class ManagersEditDto
     {
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [MaxLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÓÊÏäµØÖ·
+        /// é‚®ç®±åœ°å€
         /// </summary>
-        [Display(Name = "ÓÊÏäµØÖ·")]
+        [Display(Name = "é‚®ç®±åœ°å€")]
         [EmailAddress]
         public string? Email { get; set; }
 
         /// <summary>
-        /// ÊÖ»úºÅÂë
+        /// æ‰‹æœºå·ç 
         /// </summary>
-        [Display(Name = "ÊÖ»úºÅÂë")]
+        [Display(Name = "æ‰‹æœºå·ç ")]
         [RegularExpression(@"^(13|14|15|16|17|18|19)\d{9}$")]
         public string? Phone { get; set; }
 
         /// <summary>
-        /// µÇÂ¼ÃÜÂë
+        /// ç™»å½•å¯†ç 
         /// </summary>
-        [Display(Name = "µÇÂ¼ÃÜÂë")]
+        [Display(Name = "ç™»å½•å¯†ç ")]
         [DataType(DataType.Password)]
         public string? Password { get; set; }
 
         /// <summary>
-        /// ÓÃ»§½ÇÉ«ID
+        /// ç”¨æˆ·è§’è‰²ID
         /// </summary>
-        [Display(Name = "ÓÃ»§½ÇÉ«")]
+        [Display(Name = "ç”¨æˆ·è§’è‰²")]
         public int RoleId { get; set; }
 
         /// <summary>
-        /// ×´Ì¬(0Õı³£1´ıÑéÖ¤2´ıÉóºË3Ëø¶¨)
+        /// çŠ¶æ€(0æ­£å¸¸1å¾…éªŒè¯2å¾…å®¡æ ¸3é”å®š)
         /// </summary>
-        [Display(Name = "ÕË»§×´Ì¬")]
+        [Display(Name = "è´¦æˆ·çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// »áÔ±Í·Ïñ
+        /// ä¼šå‘˜å¤´åƒ
         /// </summary>
-        [Display(Name = "»áÔ±Í·Ïñ")]
+        [Display(Name = "ä¼šå‘˜å¤´åƒ")]
         [MaxLength(512)]
         public string? Avatar { get; set; }
 
         /// <summary>
-        /// ĞÕÃû
+        /// å§“å
         /// </summary>
-        [Display(Name = "ĞÕÃû")]
+        [Display(Name = "å§“å")]
         [MaxLength(30)]
         public string? RealName { get; set; }
 
         /// <summary>
-        /// ÆôÓÃ·¢²¼ÉóºË
+        /// å¯ç”¨å‘å¸ƒå®¡æ ¸
         /// </summary>
-        [Display(Name = "ÆôÓÃ·¢²¼ÉóºË")]
+        [Display(Name = "å¯ç”¨å‘å¸ƒå®¡æ ¸")]
         public byte IsAudit { get; set; } = 0;
     }
 }

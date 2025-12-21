@@ -3,17 +3,17 @@ using Model.ViewModels;
 namespace IServices
 {
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å½Ó¿Ú
+    /// æ–‡ç« æŠ•ç¨¿æ¥å£
     /// </summary>
     public interface IArticleContributeService : IBaseService
     {
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         Task<bool> UpdateAsync(int id, ArticleContributesEditDto modelDto);
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         Task<bool> UserUpdateAsync(int id, ArticleContributesEditDto modelDto);
     }

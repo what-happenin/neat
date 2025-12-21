@@ -7,20 +7,20 @@ using Microsoft.EntityFrameworkCore;
 namespace Services.Alipay
 {
     /// <summary>
-    /// Ö§¸¶±¦Ö§¸¶»ùÀà
+    /// æ”¯ä»˜å®æ”¯ä»˜åŸºç±»
     /// </summary>
     public class AlipayBase(ISitePaymentService sitePaymentService)
     {
         private readonly ISitePaymentService _sitePaymentService = sitePaymentService;
 
         /// <summary>
-        /// »ñÈ¡Ö§¸¶±¦ÕË»§ĞÅÏ¢
+        /// è·å–æ”¯ä»˜å®è´¦æˆ·ä¿¡æ¯
         /// </summary>
         public async Task<AlipayAccountDto> GetAccountAsync(int id)
         {
-            //È¡µÃÎ¢ĞÅÖ§¸¶ÕË»§
+            //å–å¾—å¾®ä¿¡æ”¯ä»˜è´¦æˆ·
             var payModel = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, query => query.Include(x => x.Payment))
-                ?? throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                ?? throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
 
             var model = new AlipayAccountDto
             {
@@ -37,7 +37,7 @@ namespace Services.Alipay
                 || string.IsNullOrEmpty(model.NotifyUrl)
                 || string.IsNullOrEmpty(model.NotifyType))
             {
-                throw new ResponseException("Ö§¸¶±¦ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("æ”¯ä»˜å®è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
             }
             return model;
         }

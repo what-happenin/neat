@@ -10,7 +10,7 @@ using System.Text;
 namespace Services.Alipay
 {
     /// <summary>
-    /// Ö§¸¶±¦Ö§¸¶½Ó¿ÚÊµÏÖ
+    /// æ”¯ä»˜å®æ”¯ä»˜æ¥å£å®ç°
     /// </summary>
     public class AlipayExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService)
         : AlipayBase(sitePaymentService), IAlipayExecuteService
@@ -18,13 +18,13 @@ namespace Services.Alipay
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
-        /// µçÄÔÍøÕ¾ÏÂµ¥Ö§¸¶
+        /// ç”µè„‘ç½‘ç«™ä¸‹å•æ”¯ä»˜
         /// </summary>
         public async Task<AlipayPageParamDto> PcPayAsync(AlipayTradeDto modelDto)
         {
-            //È¡µÃÖ§¸¶±¦ÕË»§
+            //å–å¾—æ”¯ä»˜å®è´¦æˆ·
             var alipayAccount = await GetAccountAsync(modelDto.PaymentId);
-            //Ìí¼ÓÇëÇó²ÎÊı
+            //æ·»åŠ è¯·æ±‚å‚æ•°
             var model = new AlipayTradePageDto
             {
                 OutTradeNo = modelDto.OutTradeNo,
@@ -33,8 +33,8 @@ namespace Services.Alipay
                 Subject = modelDto.Description,
                 PassbackParams = modelDto.PaymentId.ToString()
             };
-            var bizContent = model.ToJson(); //×ª»»ÎªJSON×Ö·û´®
-            //Ìí¼Ó¹«¹²ÇëÇó²ÎÊı
+            var bizContent = model.ToJson(); //è½¬æ¢ä¸ºJSONå­—ç¬¦ä¸²
+            //æ·»åŠ å…¬å…±è¯·æ±‚å‚æ•°
             var param = AddPublicParam(alipayAccount, "alipay.trade.page.pay", modelDto.ReturnUri, bizContent);
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(param);
             return new AlipayPageParamDto()
@@ -44,22 +44,22 @@ namespace Services.Alipay
         }
 
         /// <summary>
-        /// ´¦ÀíÍË¿îÇëÇó
+        /// å¤„ç†é€€æ¬¾è¯·æ±‚
         /// </summary>
         public async Task<bool> RefundAsync(AlipayRefundDto modelDto)
         {
-            //È¡µÃÖ§¸¶±¦ÕË»§
+            //å–å¾—æ”¯ä»˜å®è´¦æˆ·
             var alipayAccount = await GetAccountAsync(modelDto.PaymentId);
-            //Ìí¼ÓÇëÇó²ÎÊı
+            //æ·»åŠ è¯·æ±‚å‚æ•°
             var model = new AlipayTradeRefundDto
             {
                 OutTradeNo = modelDto.OutTradeNo,
                 RefundAmount = modelDto.Refund,
                 RefundReason = modelDto.Reason
             };
-            var bizContent = model.ToJson(); //×ª»»ÎªJSON×Ö·û´®
-            //Ìí¼Ó¹«¹²ÇëÇó²ÎÊı
-            //Éú³É²ÎÊı×Öµä
+            var bizContent = model.ToJson(); //è½¬æ¢ä¸ºJSONå­—ç¬¦ä¸²
+            //æ·»åŠ å…¬å…±è¯·æ±‚å‚æ•°
+            //ç”Ÿæˆå‚æ•°å­—å…¸
             Dictionary<string, string?> dic = new()
             {
                 { AlipayConfig.APP_ID, alipayAccount.AppId },
@@ -71,7 +71,7 @@ namespace Services.Alipay
                 { AlipayConfig.VERSION, "1.0" }
             };
             dic.Add(AlipayConfig.BIZ_CONTENT, bizContent);
-            // Ìí¼ÓÇ©Ãû²ÎÊı
+            // æ·»åŠ ç­¾åå‚æ•°
             var signContent = GetSignContent(dic);
             dic.Add(AlipayConfig.SIGN, SHA256WithRSA.Sign(signContent, alipayAccount.AppPrivateKey));
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(dic);
@@ -79,11 +79,11 @@ namespace Services.Alipay
             var result = JsonHelper.ToJson<AlipayRefundParamDto>(reBody);
             if (result == null)
             {
-                throw new ResponseException($"ÉêÇëÍË¿îÊ§°Ü£¬ÇëÇó½Ó¿ÚÊ§°Ü");
+                throw new ResponseException($"ç”³è¯·é€€æ¬¾å¤±è´¥ï¼Œè¯·æ±‚æ¥å£å¤±è´¥");
             }
             if (result.Response == null)
             {
-                throw new ResponseException($"ÉêÇëÍË¿îÊ§°Ü£º{reBody}");
+                throw new ResponseException($"ç”³è¯·é€€æ¬¾å¤±è´¥ï¼š{reBody}");
             }
 
             if (result.Response.FundChange != null && result.Response.FundChange.Equals("Y"))
@@ -93,13 +93,13 @@ namespace Services.Alipay
             return false;
         }
 
-        #region Ë½ÓĞ¸¨Öú·½·¨
+        #region ç§æœ‰è¾…åŠ©æ–¹æ³•
         /// <summary>
-        /// Ìí¼Ó¹«¹²ÇëÇó²ÎÊı
+        /// æ·»åŠ å…¬å…±è¯·æ±‚å‚æ•°
         /// </summary>
         private IDictionary<string, string?> AddPublicParam(AlipayAccountDto account, string method, string? returnUri, string bizContent)
         {
-            //Éú³É²ÎÊı×Öµä
+            //ç”Ÿæˆå‚æ•°å­—å…¸
             Dictionary<string, string?> dic = new()
             {
                 { AlipayConfig.APP_ID, account.AppId },
@@ -116,14 +116,14 @@ namespace Services.Alipay
             }
             dic.Add(AlipayConfig.NOTIFY_URL, $"{_httpContextAccessor.HttpContext.Request.Scheme}://{_httpContextAccessor.HttpContext.Request.Host}{account.NotifyUrl}/transactions/{account.NotifyType}");
             dic.Add(AlipayConfig.BIZ_CONTENT, bizContent);
-            // Ìí¼ÓÇ©Ãû²ÎÊı
+            // æ·»åŠ ç­¾åå‚æ•°
             var signContent = GetSignContent(dic);
             dic.Add(AlipayConfig.SIGN, SHA256WithRSA.Sign(signContent, account.AppPrivateKey));
             return dic;
         }
 
         /// <summary>
-        /// ×é×°ĞèÒªÇ©ÃûµÄ×Ö·û´®
+        /// ç»„è£…éœ€è¦ç­¾åçš„å­—ç¬¦ä¸²
         /// </summary>
         private string GetSignContent(IDictionary<string, string?> dic)
         {
@@ -131,7 +131,7 @@ namespace Services.Alipay
             {
                 return string.Empty;
             }
-            //ÖØĞÂÅÅĞò×Öµä
+            //é‡æ–°æ’åºå­—å…¸
             var sortPara = new SortedDictionary<string, string?>(dic);
             var sb = new StringBuilder();
             foreach (var iter in sortPara)
@@ -145,10 +145,10 @@ namespace Services.Alipay
         }
 
         /// <summary>
-        /// ×é×°ÆÕÍ¨ÎÄ±¾ÇëÇó²ÎÊı
+        /// ç»„è£…æ™®é€šæ–‡æœ¬è¯·æ±‚å‚æ•°
         /// </summary>
-        /// <param name="dictionary">ÇëÇó²ÎÊı×Öµä</param>
-        /// <returns>URL±àÂëºóµÄÇëÇóÊı¾İ</returns>
+        /// <param name="dictionary">è¯·æ±‚å‚æ•°å­—å…¸</param>
+        /// <returns>URLç¼–ç åçš„è¯·æ±‚æ•°æ®</returns>
         public static string BuildQuery(IDictionary<string, string?> dictionary)
         {
             if (dictionary == null || dictionary.Count == 0)

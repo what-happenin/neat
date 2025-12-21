@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 管理日志接口
+    /// 绠＄悊鏃ュ織鎺ュ彛
     /// </summary>
     public interface IManagerLogService : IBaseService { }
 }

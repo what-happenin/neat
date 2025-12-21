@@ -6,27 +6,27 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// 站点实体映射
+    /// 绔欑偣瀹炰綋鏄犲皠
     /// </summary>
     public class SiteProfile : Profile
     {
         public SiteProfile()
         {
-            //站点信息,将源数据映射到DTO
+            //绔欑偣淇℃伅,灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<Sites, SitesDto>();
             CreateMap<Sites, SitesEditDto>();
             CreateMap<SiteDomains, SiteDomainsDto>();
-            //站点信息,将DTO映射到源数据
+            //绔欑偣淇℃伅,灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<SitesEditDto, Sites>();
             CreateMap<SiteDomainsDto, SiteDomains>();
 
-            //站点菜单,将源数据映射到DTO
+            //绔欑偣鑿滃崟,灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<SiteMenus, SiteMenusDto>();
             CreateMap<SiteMenus, SiteMenusEditDto>();
-            //站点菜单,将DTO映射到源数据
+            //绔欑偣鑿滃崟,灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<SiteMenusEditDto, SiteMenus>();
 
-            //站点频道,将源数据映射到DTO
+            //绔欑偣棰戦亾,灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<SiteChannels, SiteChannelsDto>();
             CreateMap<SiteChannels, SiteChannelsEditDto>();
             CreateMap<SiteChannelFields, SiteChannelFieldsDto>()
@@ -36,11 +36,11 @@ namespace Model.Profiles
                 ).ForMember(
                     dest => dest.FieldValue, opt => opt.MapFrom(src => UtilHelper.GetCheckboxDefaultValue(src.ControlType, src.DefaultValue))
                 );
-            //站点频道,将DTO映射到源数据
+            //绔欑偣棰戦亾,灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<SiteChannelsEditDto, SiteChannels>();
             CreateMap<SiteChannelFieldsDto, SiteChannelFields>();
 
-            //授权登录,将源数据映射到DTO
+            //鎺堟潈鐧诲綍,灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<SiteOAuths, SiteOAuthsDto>();
             CreateMap<SiteOAuths, SiteOAuthsEditDto>();
             CreateMap<SiteOAuthLogins, SiteOAuthLoginsDto>()
@@ -57,7 +57,7 @@ namespace Model.Profiles
                        opt.MapFrom(src => src.OAuth != null ? src.OAuth.Title : null);
                    }
                );
-            //授权登录记录,将DTO映射到源数据
+            //鎺堟潈鐧诲綍璁板綍,灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<SiteOAuthsEditDto, SiteOAuths>();
             CreateMap<SiteOAuthLoginsEditDto, SiteOAuthLogins>();
         }

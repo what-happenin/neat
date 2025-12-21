@@ -5,42 +5,42 @@ using System.Security.Claims;
 namespace IServices
 {
     /// <summary>
-    /// IdentityÓÃ»§½Ó¿Ú
+    /// Identityç”¨æˆ·æ¥å£
     /// </summary>
     public interface IUserService : IBaseService
     {
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§ID
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·ID
         /// </summary>
         int GetUserId();
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§Ãû
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·å
         /// </summary>
         string? GetUserName();
 
         /// <summary>
-        /// ÅĞ¶Ïµ±Ç°µÇÂ¼ÓÃ»§ÊÇ·ñ³¬¹Ü
+        /// åˆ¤æ–­å½“å‰ç™»å½•ç”¨æˆ·æ˜¯å¦è¶…ç®¡
         /// </summary>
         Task<bool> IsSuperAdminAsync();
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§ĞÅÏ¢
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         Task<ApplicationUser?> GetUserAsync();
 
         /// <summary>
-        /// »ñÈ¡µ±Ç°µÇÂ¼ÓÃ»§½ÇÉ«ËùÓĞClaims
+        /// è·å–å½“å‰ç™»å½•ç”¨æˆ·è§’è‰²æ‰€æœ‰Claims
         /// </summary>
         Task<List<Claim>> GetRoleClaimsAsync();
 
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨½ÇÉ«ËùÓĞClaims
+        /// è·å–æŒ‡å®šè§’è‰²æ‰€æœ‰Claims
         /// </summary>
         Task<List<Claim>> GetRoleClaimsAsync(int roleId);
 
         /// <summary>
-        /// ĞŞ¸ÄÓÃ»§ÃÜÂë
+        /// ä¿®æ”¹ç”¨æˆ·å¯†ç 
         /// </summary>
         Task<bool> UpdatePasswordAsync(PasswordDto modelDto);
     }

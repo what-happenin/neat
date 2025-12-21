@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// »áÔ±³äÖµ¼ÇÂ¼
+    /// ä¼šå‘˜å……å€¼è®°å½•
     /// </summary>
     [Route("admin/member/recharge")]
     [ApiController]
@@ -26,33 +26,33 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/member/recharge/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge/1
         /// </summary>
         [HttpGet("{id}")]
         
         [AuthorizeFilter("MemberRecharge", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _memberRechargeService.QueryAsync<MemberRecharges>(x => x.Id == id, query=>query.Include(x=>x.OrderPayments), WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<MemberRechargesDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡×Ü¼ÇÂ¼ÊıÁ¿
-        /// Ê¾Àı£º/admin/member/recharge/view/count
+        /// è·å–æ€»è®°å½•æ•°é‡
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge/view/count
         /// </summary>
         [HttpGet("view/count")]
 
@@ -60,13 +60,13 @@ namespace API.Controllers
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
             var result = await _memberRechargeService.CountAsync<MemberRecharges>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡×Ü¼ÇÂ¼½ğ¶î
-        /// Ê¾Àı£º/admin/member/recharge/view/amount
+        /// è·å–æ€»è®°å½•é‡‘é¢
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge/view/amount
         /// </summary>
         [HttpGet("view/amount")]
 
@@ -80,31 +80,31 @@ namespace API.Controllers
             var result = await _memberRechargeService.QueryAmountAsync(
                 x => (searchParam.Status <= -1 || x.Status == searchParam.Status)
                 && !searchParam.StartTime.HasValue || x.AddTime >= searchParam.StartTime.Value);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/member/recharge?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("MemberRecharge", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _memberRechargeService.QueryPageAsync<MemberRecharges>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -122,14 +122,14 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<MemberRechargesDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/recharge
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge
         /// </summary>
         [HttpPost]
         
@@ -138,28 +138,28 @@ namespace API.Controllers
         {
             if (modelDto.UserId == 0)
             {
-                throw new ResponseException("ÇëÑ¡Ôñ³äÖµµÄÕË»§");
+                throw new ResponseException("è¯·é€‰æ‹©å……å€¼çš„è´¦æˆ·");
             }
-            //±£´æ³äÖµ¼ÇÂ¼
+            //ä¿å­˜å……å€¼è®°å½•
             var model = await _memberRechargeService.AddAsync(modelDto);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<OrderPaymentsDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/recharge/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge/1
         /// </summary>
         [HttpDelete("{id}")]
         
         [AuthorizeFilter("MemberRecharge", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            //¼ì²é¼ÇÂ¼ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥è®°å½•æ˜¯å¦å­˜åœ¨
             if (!await _memberRechargeService.ExistsAsync<MemberRecharges>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _memberRechargeService.DeleteAsync(x => x.Id == id);
 
@@ -167,48 +167,48 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º/admin/member/recharge?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
         [AuthorizeFilter("MemberRecharge", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
-            //¼ì²é²ÎÊıÊÇ·ñÎª¿Õ
+            //æ£€æŸ¥å‚æ•°æ˜¯å¦ä¸ºç©º
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
 
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _memberRechargeService.DeleteAsync(x => listIds.Contains(x.Id));
             return NoContent();
         }
 
         /// <summary>
-        /// Íê³É³äÖµ¶©µ¥
-        /// Ê¾Àı£º/admin/member/recharge?ids=1,2,3
+        /// å®Œæˆå……å€¼è®¢å•
+        /// ç¤ºä¾‹ï¼š/admin/member/recharge?ids=1,2,3
         /// </summary>
         [HttpPut]
 
         [Authorize]
         public async Task<IActionResult> Complete([FromQuery] string Ids)
         {
-            //¼ì²é²ÎÊıÊÇ·ñÎª¿Õ
+            //æ£€æŸ¥å‚æ•°æ˜¯å¦ä¸ºç©º
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
 
-            //½«·ûºÏÌõ¼şµÄÒ»´Î²éÑ¯³öÀ´
+            //å°†ç¬¦åˆæ¡ä»¶çš„ä¸€æ¬¡æŸ¥è¯¢å‡ºæ¥
             var list = await _memberRechargeService.QueryListAsync<MemberRecharges>(0, x => x.Status == 0 && listIds.Contains(x.Id),
                 query => query.Include(x => x.OrderPayments));
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             foreach (var modelt in list)
             {
                 var tradeNo = modelt.OrderPayments?.FirstOrDefault()?.TradeNo;
@@ -221,29 +221,29 @@ namespace API.Controllers
         }
         #endregion
 
-        #region µ±Ç°ÓÃ»§µ÷ÓÃ½Ó¿Ú========================
+        #region å½“å‰ç”¨æˆ·è°ƒç”¨æ¥å£========================
         /// <summary>
-        /// »ñÈ¡Ö¸¶¨ÊıÁ¿ÁĞ±í
-        /// Ê¾Àı£º/account/member/recharge/view/10
+        /// è·å–æŒ‡å®šæ•°é‡åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/account/member/recharge/view/10
         /// </summary>
         [HttpGet("/account/member/recharge/view/{top}")]
         [Authorize]
         public async Task<IActionResult> AccountList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy!=null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var list = await _memberRechargeService.QueryListAsync<MemberRecharges>(top,
                 x => x.UserId == userId
                 && (searchParam.Status <= 0 || x.Status == searchParam.Status)
@@ -251,34 +251,34 @@ namespace API.Controllers
                 query => query.Include(x => x.OrderPayments),
                 searchParam.OrderBy ?? "-Id");
 
-            //Ó³Éä³ÉDTO£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //æ˜ å°„æˆDTOï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<MemberRechargesDto>>(list).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/account/member/recharge?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/account/member/recharge?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/account/member/recharge")]
         [Authorize]
         public async Task<IActionResult> AccountList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy!=null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<MemberRechargesDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûID´óÓÚ0Ôò²éÑ¯¸ÃÓÃ»§ÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœIDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç”¨æˆ·ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _memberRechargeService.QueryPageAsync<MemberRecharges>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -298,50 +298,50 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<MemberRechargesDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// ÕË»§³äÖµ
-        /// Ê¾Àı£º/account/member/recharge
+        /// è´¦æˆ·å……å€¼
+        /// ç¤ºä¾‹ï¼š/account/member/recharge
         /// </summary>
         [HttpPost("/account/member/recharge")]
         [Authorize]
         public async Task<IActionResult> AccountAdd([FromBody] MemberRechargesEditDto modelDto)
         {
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             modelDto.UserId = _userService.GetUserId();
             if (modelDto.UserId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
-            //±£´æÊı¾İ
+            //ä¿å­˜æ•°æ®
             var model = await _memberRechargeService.AddAsync(modelDto);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<OrderPaymentsDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/account/member/recharge/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/member/recharge/1
         /// </summary>
         [HttpDelete("/account/member/recharge/{id}")]
         [Authorize]
         public async Task<IActionResult> AccountDelete([FromRoute] int id)
         {
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
-            //¼ì²é¼ÇÂ¼ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥è®°å½•æ˜¯å¦å­˜åœ¨
             if (!await _memberRechargeService.ExistsAsync<MemberRecharges>(x => x.Id == id && x.UserId == userId))
             {
-                throw new ResponseException($"Êı¾İ²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _memberRechargeService.DeleteAsync(x => x.Id == id && x.UserId == userId && x.Status != 1);
 
@@ -349,31 +349,31 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º/account/member/recharge?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š/account/member/recharge?ids=1,2,3
         /// </summary>
         [HttpDelete("/account/member/recharge")]
         [Authorize]
         public async Task<IActionResult> AccountDeleteByIds([FromQuery] string Ids)
         {
-            //¼ì²é²ÎÊıÊÇ·ñÎª¿Õ
+            //æ£€æŸ¥å‚æ•°æ˜¯å¦ä¸ºç©º
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§ID
+            //è·å–ç™»å½•ç”¨æˆ·ID
             int userId = _userService.GetUserId();
             if (userId == 0)
             {
-                throw new ResponseException("ÓÃ»§ÉĞÎ´µÇÂ¼");
+                throw new ResponseException("ç”¨æˆ·å°šæœªç™»å½•");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var listIds = Ids.ToIEnumerable<int>();
             if (listIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _memberRechargeService.DeleteAsync(x => listIds.Contains(x.Id) && x.UserId == userId && x.Status != 1);
             return NoContent();
         }

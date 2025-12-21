@@ -3,12 +3,12 @@ using Model.Models;
 namespace IServices
 {
     /// <summary>
-    /// »áÔ±»ı·Ö¼ÇÂ¼½Ó¿Ú
+    /// ä¼šå‘˜ç§¯åˆ†è®°å½•æ¥å£
     /// </summary>
     public interface IMemberPointRecordService : IBaseService
     {
         /// <summary>
-        /// ĞÂÔöÒ»ÌõÊı¾İ£¬Ğë¼ì²éÊÇ·ñÕıÊı£¬ÕıÊıĞëÍ¬Ê±Ôö¼Ó»áÔ±»ı·Ö¼°¾­ÑéÖµ£¬¼ì²éÉı¼¶
+        /// æ–°å¢ä¸€æ¡æ•°æ®ï¼Œé¡»æ£€æŸ¥æ˜¯å¦æ­£æ•°ï¼Œæ­£æ•°é¡»åŒæ—¶å¢åŠ ä¼šå‘˜ç§¯åˆ†åŠç»éªŒå€¼ï¼Œæ£€æŸ¥å‡çº§
         /// </summary>
         Task<MemberPointRecords> AddAsync(MemberPointRecords model);
     }

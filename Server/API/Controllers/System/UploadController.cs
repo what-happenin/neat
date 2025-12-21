@@ -10,7 +10,7 @@ using Common.Infrastructure.Urls;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÎÄ¼şÉÏ´«
+    /// æ–‡ä»¶ä¸Šä¼ 
     /// </summary>
     [Route("[controller]")]
     [ApiController]
@@ -23,24 +23,24 @@ namespace API.Controllers
         private readonly IFileUrlProvider _urlProvider = urlProvider;
 
         /// <summary>
-        /// ÎÄ¼şÉÏ´«
+        /// æ–‡ä»¶ä¸Šä¼ 
         /// </summary>
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> UpLoadFile([FromForm] IFormCollection formCollection, [FromQuery] UploadParameter param)
         {
-            //¼ì²éÊÇ·ñÓĞÎÄ¼şÉÏ´«
+            //æ£€æŸ¥æ˜¯å¦æœ‰æ–‡ä»¶ä¸Šä¼ 
             if (formCollection.Files.Count == 0)
             {
-                throw new ResponseException("ÇëÑ¡ÔñÒªÉÏ´«ÎÄ¼ş");
+                throw new ResponseException("è¯·é€‰æ‹©è¦ä¸Šä¼ æ–‡ä»¶");
             }
             var userId = _userService.GetUserId();
-            if (userId <= 0) { throw new ResponseException("ÉĞÎ´µÇÂ¼»òÒÑ³¬Ê±£¬ÇëµÇÂ¼ºó²Ù×÷", Common.Emums.ErrorCode.TokenExpired); }
+            if (userId <= 0) { throw new ResponseException("å°šæœªç™»å½•æˆ–å·²è¶…æ—¶ï¼Œè¯·ç™»å½•åæ“ä½œ", Common.Emums.ErrorCode.TokenExpired); }
 
             List<FileDto> listFileDto = [];
-            //´´½¨MIMEÀàĞÍÓ³ÉäµÄÌá¹©³ÌĞò
+            //åˆ›å»ºMIMEç±»å‹æ˜ å°„çš„æä¾›ç¨‹åº
             var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
-            //Ñ­»·±éÀúÒªÉÏ´«µÄÎÄ¼ş
+            //å¾ªç¯éå†è¦ä¸Šä¼ çš„æ–‡ä»¶
             foreach (IFormFile file in formCollection.Files)
             {
                 string? fileExt = null;
@@ -54,10 +54,10 @@ namespace API.Controllers
                     fileExt = dic.Key;
                 }
 
-                // 1) ±£´æÎÄ¼ş²¢»ñÈ¡ÎÄ¼şĞÅÏ¢£¨º¬ contentType/sha256/storageProvider µÈ£©
+                // 1) ä¿å­˜æ–‡ä»¶å¹¶è·å–æ–‡ä»¶ä¿¡æ¯ï¼ˆå« contentType/sha256/storageProvider ç­‰ï¼‰
                 var dto = await _fileService.SaveAsync(file, fileExt, param.Thumb > 0, param.Water > 0, param.TWidth, param.THeight);
 
-                // 2) µÇ¼Ç»ò¸´ÓÃÎÄ¼ş×Ê²ú£¨ÃİµÈ + ²¢·¢·À¶¶£©  TODO:ÕâÀï¿ÉÒÔÓÅ»¯¡£ÊÇÎÄ¼şÉÏ´«ÁË²Å×öÃİµÈÅĞ¶ÏÂğ£¿²»ÊÇÃ»ÓĞÒâÒåÁË
+                // 2) ç™»è®°æˆ–å¤ç”¨æ–‡ä»¶èµ„äº§ï¼ˆå¹‚ç­‰ + å¹¶å‘é˜²æŠ–ï¼‰  TODO:è¿™é‡Œå¯ä»¥ä¼˜åŒ–ã€‚æ˜¯æ–‡ä»¶ä¸Šä¼ äº†æ‰åšå¹‚ç­‰åˆ¤æ–­å—ï¼Ÿä¸æ˜¯æ²¡æœ‰æ„ä¹‰äº†
                 var asset = await _fileAssetService.AddOrGetAsync(new FileAsset
                 {
                     OwnerUserId = userId,
@@ -70,17 +70,17 @@ namespace API.Controllers
                 });
                 dto.AssetId = asset.Id;
 
-                // 3) ÎªÇ°¶ËÕ¹Ê¾Ìá¹©¿É·ÃÎÊURL£¨¸ù¾İµ±Ç°ProviderÆ´½Ó/Ç©Ãû£©£¬µ«Èë¿âÈÔ½ö±£´æÏà¶ÔÂ·¾¶
+                // 3) ä¸ºå‰ç«¯å±•ç¤ºæä¾›å¯è®¿é—®URLï¼ˆæ ¹æ®å½“å‰Provideræ‹¼æ¥/ç­¾åï¼‰ï¼Œä½†å…¥åº“ä»ä»…ä¿å­˜ç›¸å¯¹è·¯å¾„
                 dto.FilePath = _urlProvider.ToPublicUrl(dto.FilePath, HttpContext);
 
                 listFileDto.Add(dto);
             }
-            //·µ»ØÎÄ¼şÉÏ´«µØÖ·£¨º¬×Ê²úĞÅÏ¢£©
+            //è¿”å›æ–‡ä»¶ä¸Šä¼ åœ°å€ï¼ˆå«èµ„äº§ä¿¡æ¯ï¼‰
             return Ok(listFileDto);
         }
 
         /// <summary>
-        /// ¼ÓÔØÔ¶³ÌÍ¼Æ¬·µ»ØBase64
+        /// åŠ è½½è¿œç¨‹å›¾ç‰‡è¿”å›Base64
         /// </summary>
         [HttpGet("remote")]
         [Authorize]
@@ -88,20 +88,20 @@ namespace API.Controllers
         {
             if (string.IsNullOrWhiteSpace(uri) || !uri.StartsWith("http"))
             {
-                throw new ResponseException("ÇëÌîĞ´ÕıÈ·µÄÍøÖ·");
+                throw new ResponseException("è¯·å¡«å†™æ­£ç¡®çš„ç½‘å€");
             }
             using var response = await new HttpClient().GetAsync(uri);
             if (response == null)
             {
-                throw new ResponseException($"×¥È¡ÎÄ¼ş´íÎó");
+                throw new ResponseException($"æŠ“å–æ–‡ä»¶é”™è¯¯");
             }
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                throw new ResponseException($"´íÎóÂë£º{response?.StatusCode}, {response?.RequestMessage}");
+                throw new ResponseException($"é”™è¯¯ç ï¼š{response?.StatusCode}, {response?.RequestMessage}");
             }
             if (response.Content.Headers.ContentType?.MediaType?.IndexOf("image") == -1)
             {
-                throw new ResponseException($"×¥È¡µÄ²»ÊÇÍ¼Æ¬ÎÄ¼ş");
+                throw new ResponseException($"æŠ“å–çš„ä¸æ˜¯å›¾ç‰‡æ–‡ä»¶");
             }
             byte[] byteData = await response.Content.ReadAsByteArrayAsync();
             string result = Convert.ToBase64String(byteData);

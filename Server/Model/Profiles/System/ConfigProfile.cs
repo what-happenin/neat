@@ -4,13 +4,13 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// 系统配置实体映射
+    /// 绯荤粺閰嶇疆瀹炰綋鏄犲皠
     /// </summary>
     public class ConfigProfile : Profile
     {
         public ConfigProfile()
         {
-            //系统参数，将DTO映射到上传DTO
+            //绯荤粺鍙傛暟锛屽皢DTO鏄犲皠鍒颁笂浼燚TO
             CreateMap<SysConfigDto, UploadConfigDto>();
         }
     }

@@ -7,20 +7,20 @@ using System.Threading.Tasks;
 namespace Common.Emums
 {
     /// <summary>
-    /// ÓÃ»§½ÇÉ«ÀàĞÍÃ¶¾Ù
+    /// ç”¨æˆ·è§’è‰²ç±»å‹æšä¸¾
     /// </summary>
     public enum RoleType
     {
         /// <summary>
-        /// ÆÕÍ¨ÓÃ»§
+        /// æ™®é€šç”¨æˆ·
         /// </summary>
         Member = 0,
         /// <summary>
-        /// ÏµÍ³¹ÜÀíÔ±
+        /// ç³»ç»Ÿç®¡ç†å‘˜
         /// </summary>
         Admin = 1,
         /// <summary>
-        /// ³¬¼¶¹ÜÀíÔ±
+        /// è¶…çº§ç®¡ç†å‘˜
         /// </summary>
         SuperAdmin = 2
     }

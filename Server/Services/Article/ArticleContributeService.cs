@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å½Ó¿ÚÊµÏÖ
+    /// æ–‡ç« æŠ•ç¨¿æ¥å£å®ç°
     /// </summary>
     public class ArticleContributeService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper)
         : BaseService(contentFactory, cacheService), IArticleContributeService
@@ -19,39 +19,39 @@ namespace Services
         private readonly IUserService _userService = userService;
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ArticleContributesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             var siteChannel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => x.Id == modelDto.ChannelId)
-                ?? throw new ResponseException($"ÆµµÀ[{modelDto.ChannelId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"é¢‘é“[{modelDto.ChannelId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¼ì²éÊÇ·ñ¿ÉÒÔÍ¶¸å
+            //æ£€æŸ¥æ˜¯å¦å¯ä»¥æŠ•ç¨¿
             if (siteChannel.IsContribute == 0)
             {
-                throw new ResponseException($"¸ÃÆµµÀ²»ÔÊĞíÍ¶¸å");
+                throw new ResponseException($"è¯¥é¢‘é“ä¸å…è®¸æŠ•ç¨¿");
             }
             modelDto.SiteId = siteChannel.SiteId;
-            //¼ì²éÕ¾µãÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç«™ç‚¹æ˜¯å¦å­˜åœ¨
             if (await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Id == siteChannel.SiteId) == null)
             {
-                throw new ResponseException($"Í¶¸åµÄÕ¾µã[{modelDto.SiteId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æŠ•ç¨¿çš„ç«™ç‚¹[{modelDto.SiteId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _context.Set<ArticleContributes>().FirstOrDefaultAsync(x => x.Id == id)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //è·å–å½“å‰ç”¨æˆ·å
             modelDto.UpdateBy = _userService.GetUserName();
             modelDto.UpdateTime = DateTime.Now;
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
-            //Í¨¹ı
+            //é€šè¿‡
             if (modelDto.Status == 1)
             {
-                //ÉóºËÍ¨¹ıÌí¼ÓÎÄÕÂµ½¶ÔÓ¦µÄÆµµÀ
-                //Àà±ğ¹ØÏµ
+                //å®¡æ ¸é€šè¿‡æ·»åŠ æ–‡ç« åˆ°å¯¹åº”çš„é¢‘é“
+                //ç±»åˆ«å…³ç³»
                 List<ArticleCategoryRelationsDto> categoryRelations = [];
                 for (int i = 0; i < modelDto.Categorys?.Length; i++)
                 {
@@ -74,10 +74,10 @@ namespace Services
                     AddBy = model.UserName,
                     AddTime = model.AddTime,
                     ImgUrl = model.ImgUrl,
-                    //ËùÊô·ÖÀà
+                    //æ‰€å±åˆ†ç±»
                     CategoryRelations = categoryRelations
                 };
-                //À©Õ¹×Ö¶Î
+                //æ‰©å±•å­—æ®µ
                 if (modelDto.Fields != null)
                 {
                     List<ArticleFieldValuesDto> fieldValueAdds = [];
@@ -92,7 +92,7 @@ namespace Services
                     }
                     articlesDto.ArticleFields = fieldValueAdds;
                 }
-                //Ïà²á
+                //ç›¸å†Œ
                 if (siteChannel.IsAlbum == 1)
                 {
                     var albums = JsonHelper.ToJson<List<ArticleAlbumsDto>>(model.AlbumMeta);
@@ -101,7 +101,7 @@ namespace Services
                         articlesDto.ArticleAlbums = albums;
                     }
                 }
-                //¸½¼ş
+                //é™„ä»¶
                 if (siteChannel.IsAttach == 1)
                 {
                     var attachs = JsonHelper.ToJson<List<ArticleAttachsDto>>(model.AttachMeta);
@@ -115,60 +115,60 @@ namespace Services
                 articlesModel.AddTime = model.AddTime;
                 await _context.Set<Articles>().AddAsync(articlesModel);
             }
-            //Ìá½»±£´æ
+            //æäº¤ä¿å­˜
             return (await _context.SaveChangesAsync() >= 0);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<bool> UserUpdateAsync(int id, ArticleContributesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             var siteChannel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => x.Id == modelDto.ChannelId);
-            //¼ì²éÆµµÀÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥é¢‘é“æ˜¯å¦å­˜åœ¨
             if (siteChannel == null)
             {
-                throw new ResponseException($"ÆµµÀ{modelDto.ChannelId}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"é¢‘é“{modelDto.ChannelId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //¼ì²éÊÇ·ñ¿ÉÒÔÍ¶¸å
+            //æ£€æŸ¥æ˜¯å¦å¯ä»¥æŠ•ç¨¿
             if (siteChannel.IsContribute == 0)
             {
-                throw new ResponseException($"¸ÃÆµµÀ²»ÔÊĞíÍ¶¸å");
+                throw new ResponseException($"è¯¥é¢‘é“ä¸å…è®¸æŠ•ç¨¿");
             }
             modelDto.SiteId = siteChannel.SiteId;
-            //¼ì²éÕ¾µãÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç«™ç‚¹æ˜¯å¦å­˜åœ¨
             if (await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Id == siteChannel.SiteId) == null)
             {
-                throw new ResponseException($"Õ¾µã{modelDto.SiteId}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"ç«™ç‚¹{modelDto.SiteId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //²éÕÒ¼ÇÂ¼
-            //×¢Òâ£ºÒªÊ¹ÓÃĞ´µÄÊı¾İ¿â½øĞĞ²éÑ¯£¬²ÅÄÜÕıÈ·Ğ´ÈëÊı¾İÖ÷¿â
+            //æŸ¥æ‰¾è®°å½•
+            //æ³¨æ„ï¼šè¦ä½¿ç”¨å†™çš„æ•°æ®åº“è¿›è¡ŒæŸ¥è¯¢ï¼Œæ‰èƒ½æ­£ç¡®å†™å…¥æ•°æ®ä¸»åº“
             var model = await _context.Set<ArticleContributes>().FirstOrDefaultAsync(x => x.Id == id);
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ{id}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{id}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var user = await _userService.GetUserAsync();
             if(user == null)
             {
-                throw new ResponseException($"ÓÃ»§ÉĞÎ´µÇÂ¼»òÒÑ³¬Ê±");
+                throw new ResponseException($"ç”¨æˆ·å°šæœªç™»å½•æˆ–å·²è¶…æ—¶");
             }
             if (model.UserName != user.UserName)
             {
-                throw new ResponseException($"ÇëÎğĞŞ¸Ä±ğÈËµÄÊı¾İ");
+                throw new ResponseException($"è¯·å‹¿ä¿®æ”¹åˆ«äººçš„æ•°æ®");
             }
-            //»ñÈ¡µ±Ç°ÓÃ»§Ãû
+            //è·å–å½“å‰ç”¨æˆ·å
             modelDto.UpdateBy = user.UserName;
             modelDto.UpdateTime = DateTime.Now;
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
-            //Í¨¹ı
+            //é€šè¿‡
             if (modelDto.Status == 1)
             {
-                //ÉóºËÍ¨¹ıÌí¼ÓÎÄÕÂµ½¶ÔÓ¦µÄÆµµÀ
-                //Àà±ğ¹ØÏµ
+                //å®¡æ ¸é€šè¿‡æ·»åŠ æ–‡ç« åˆ°å¯¹åº”çš„é¢‘é“
+                //ç±»åˆ«å…³ç³»
                 List<ArticleCategoryRelationsDto> categoryRelations = new();
                 for (int i = 0; i < modelDto.Categorys?.Length; i++)
                 {
@@ -190,9 +190,9 @@ namespace Services
                 articlesDto.AddBy = model.UserName;
                 articlesDto.AddTime = model.AddTime;
                 articlesDto.ImgUrl = model.ImgUrl;
-                //ËùÊô·ÖÀà
+                //æ‰€å±åˆ†ç±»
                 articlesDto.CategoryRelations = categoryRelations;
-                //À©Õ¹×Ö¶Î
+                //æ‰©å±•å­—æ®µ
                 if (modelDto.Fields != null)
                 {
                     List<ArticleFieldValuesDto> fieldValueAdds = [];
@@ -211,7 +211,7 @@ namespace Services
                 _mapper.Map(articlesDto, articlesModel);
                 await _context.Set<Articles>().AddAsync(articlesModel);
             }
-            //Ìá½»±£´æ
+            //æäº¤ä¿å­˜
             return (await _context.SaveChangesAsync() >= 0);
         }
     }

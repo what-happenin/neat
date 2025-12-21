@@ -4,12 +4,12 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// ¹ã¸æÎ»½Ó¿Ú
+    /// å¹¿å‘Šä½æ¥å£
     /// </summary>
     public interface IAdvertService : IBaseService
     {
         /// <summary>
-        /// ´Ó»º´æÖĞ²éÑ¯Ò»Ìõ¼ÇÂ¼
+        /// ä»ç¼“å­˜ä¸­æŸ¥è¯¢ä¸€æ¡è®°å½•
         /// </summary>
         Task<Adverts?> QueryAsync(string cacheKey, Expression<Func<Adverts, bool>> advertWhere, Func<AdvertBanners, bool> bannerWhere);
     }

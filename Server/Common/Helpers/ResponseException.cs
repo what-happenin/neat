@@ -6,23 +6,23 @@ namespace Common.Helpers
     public class ResponseException : ApplicationException
     {
         /// <summary>
-        /// ×´Ì¬Âë
+        /// çŠ¶æ€ç 
         /// </summary>
         private readonly int _code;
         /// <summary>
-        /// ´íÎóÂë£¬µ±Îª0Ê±£¬´ú±íÕı³£
+        /// é”™è¯¯ç ï¼Œå½“ä¸º0æ—¶ï¼Œä»£è¡¨æ­£å¸¸
         /// </summary>
         private readonly ErrorCode _errorCode;
 
         /// <summary>
-        /// ¹¹Ôìº¯Êı
+        /// æ„é€ å‡½æ•°
         /// </summary>
-        public ResponseException() : base("·şÎñÆ÷·±Ã¦£¬ÇëÉÔºóÔÙÊÔ!")
+        public ResponseException() : base("æœåŠ¡å™¨ç¹å¿™ï¼Œè¯·ç¨åå†è¯•!")
         {
             _errorCode = ErrorCode.Fail;
             _code = 400;
         }
-        public ResponseException(string? message = "·şÎñÆ÷·±Ã¦£¬ÇëÉÔºóÔÙÊÔ!", ErrorCode errorCode = ErrorCode.Fail, int code = 400) : base(message)
+        public ResponseException(string? message = "æœåŠ¡å™¨ç¹å¿™ï¼Œè¯·ç¨åå†è¯•!", ErrorCode errorCode = ErrorCode.Fail, int code = 400) : base(message)
         {
             this._errorCode = errorCode;
             _code = code;
@@ -30,7 +30,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ä¯ÀÀÆ÷ÏìÓ¦Âë
+        /// æµè§ˆå™¨å“åº”ç 
         /// </summary>
         public int GetCode()
         {
@@ -38,7 +38,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ×Ô¶¨Òå´íÎóÂë
+        /// è‡ªå®šä¹‰é”™è¯¯ç 
         /// </summary>
         public ErrorCode GetErrorCode()
         {

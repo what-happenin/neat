@@ -8,7 +8,7 @@ using System.Net;
 namespace API.Controllers
 {
     /// <summary>
-    /// µÚÈı·½ÊÚÈ¨½Ó¿Ú
+    /// ç¬¬ä¸‰æ–¹æˆæƒæ¥å£
     /// </summary>
     [Route("[controller]")]
     [ApiController]
@@ -19,15 +19,15 @@ namespace API.Controllers
         private readonly IWeChatAuthService _wechatAuthExecute = wechatAuthExecute;
 
         /// <summary>
-        ///  OAuth2Éú³ÉÊÚÈ¨Ìø×ªÁ´½Ó
+        ///  OAuth2ç”Ÿæˆæˆæƒè·³è½¬é“¾æ¥
         /// </summary>
         [HttpGet("redirect")]
         public async Task<IActionResult> Redirect([FromQuery] int siteId, [FromQuery] string provider, [FromQuery] string? type, [FromQuery] string redirectUri)
         {
-            //¼ì²é²ÎÊı
+            //æ£€æŸ¥å‚æ•°
             redirectUri = WebUtility.UrlEncode(redirectUri);
             if (!type.IsNotNullOrEmpty()) type = "web";
-            //¼ì²éÊÚÈ¨Æ½Ì¨
+            //æ£€æŸ¥æˆæƒå¹³å°
             if (provider == Model.OAuth.QQ.QQConfig.Provider)
             {
                 var result = await _qqAuthExecute.OAuth2UrlAsync(siteId, type, redirectUri);
@@ -38,16 +38,16 @@ namespace API.Controllers
                 var result = await _wechatAuthExecute.OAuth2UrlAsync(siteId, type, redirectUri);
                 return Ok(result);
             }
-            throw new ResponseException("ÔİÎŞ¸ÃÊÚÈ¨µÇÂ¼·½Ê½");
+            throw new ResponseException("æš‚æ— è¯¥æˆæƒç™»å½•æ–¹å¼");
         }
 
         /// <summary>
-        /// µÚÈı·½ÊÚÈ¨µÇÂ¼
+        /// ç¬¬ä¸‰æ–¹æˆæƒç™»å½•
         /// </summary>
         [HttpPost("login")]
         public async Task<IActionResult> SignIn([FromBody] LoginOAuthDto loginDto)
         {
-            //¼ì²éÊÚÈ¨Æ½Ì¨
+            //æ£€æŸ¥æˆæƒå¹³å°
             int userId = 0;
             switch (loginDto.Provider)
             {
@@ -64,7 +64,7 @@ namespace API.Controllers
                     }
                     break;
                 default:
-                    throw new ResponseException("ÔİÎŞ¸ÃÊÚÈ¨µÇÂ¼·½Ê½");
+                    throw new ResponseException("æš‚æ— è¯¥æˆæƒç™»å½•æ–¹å¼");
             }
 
             var resultDto = await _tokenService.OAuthAsync(userId);

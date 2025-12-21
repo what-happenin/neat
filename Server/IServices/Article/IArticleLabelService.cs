@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 文章标签接口
+    /// 鏂囩珷鏍囩鎺ュ彛
     /// </summary>
     public interface IArticleLabelService : IBaseService { }
 }

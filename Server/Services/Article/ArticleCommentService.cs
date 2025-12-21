@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Http;
 namespace Services
 {
     /// <summary>
-    /// ÎÄÕÂÆÀÂÛ½Ó¿ÚÊµÏÖ
+    /// æ–‡ç« è¯„è®ºæ¥å£å®ç°
     /// </summary>
     public class ArticleCommentService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper,
         IUserService userService, IHttpContextAccessor httpContextAccessor) : BaseService(contentFactory, cacheService), IArticleCommentService
@@ -23,26 +23,26 @@ namespace Services
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
-        /// ²éÑ¯Ç°¼¸ÌõÊı¾İ
+        /// æŸ¥è¯¢å‰å‡ æ¡æ•°æ®
         /// </summary>
         public async Task<IEnumerable<ArticleCommentsDto>> QueryListAsync(int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
             WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-            //»ñÈ¡µÚÒ»¼¶µÄ·ÖÒ³Êı¾İ
+            //è·å–ç¬¬ä¸€çº§çš„åˆ†é¡µæ•°æ®
             var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
                 .Where(x => x.RootId == 0)
-                .Where(funcWhere).OrderByBatch(orderBy);//µ÷ÓÃLinqÀ©Õ¹ÀàÅÅĞò
+                .Where(funcWhere).OrderByBatch(orderBy);//è°ƒç”¨Linqæ‰©å±•ç±»æ’åº
             if (top > 0) result = result.Take(top);
             var rootList = await result.ToListAsync();
 
-            //ËùÓĞÖ÷¼ü
+            //æ‰€æœ‰ä¸»é”®
             List<int> ids = rootList.Select(t => t.Id).ToList();
             var listDto = _mapper.Map<IEnumerable<ArticleCommentsDto>>(rootList);
-            //²éÑ¯×Ó¼¯Êı¾İ
+            //æŸ¥è¯¢å­é›†æ•°æ®
             var childrenList = await _context.Set<ArticleComments>().Where(x => ids.Contains(x.RootId)).Where(funcWhere).ToListAsync();
-            //ÊÇ·ñÓĞ×Ó¼¯
+            //æ˜¯å¦æœ‰å­é›†
             if (childrenList != null)
             {
                 foreach (var item in listDto)
@@ -55,24 +55,24 @@ namespace Services
         }
 
         /// <summary>
-        /// ²éÑ¯·ÖÒ³ÁĞ±í
+        /// æŸ¥è¯¢åˆ†é¡µåˆ—è¡¨
         /// </summary>
         public async Task<PaginationList<ArticleCommentsDto>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead); //Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead); //è¿æ¥æ•°æ®åº“
 
-            //»ñÈ¡µÚÒ»¼¶µÄ·ÖÒ³Êı¾İ
+            //è·å–ç¬¬ä¸€çº§çš„åˆ†é¡µæ•°æ®
             var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
                 .Where(x => x.RootId == 0)
-                .Where(funcWhere).OrderByBatch(orderBy);//µ÷ÓÃLinqÀ©Õ¹ÀàÅÅĞò
+                .Where(funcWhere).OrderByBatch(orderBy);//è°ƒç”¨Linqæ‰©å±•ç±»æ’åº
             var rootList = await PaginationList<ArticleComments>.CreateAsync(pageIndex, pageSize, result);
 
-            //»ñÈ¡ËùÓĞÖ÷¼ü
+            //è·å–æ‰€æœ‰ä¸»é”®
             List<int> ids = rootList.Items.Select(t => t.Id).ToList();
-            //²éÑ¯×Ó¼¯Êı¾İ
+            //æŸ¥è¯¢å­é›†æ•°æ®
             var childrenList = await _context.Set<ArticleComments>().Where(x => ids.Contains(x.RootId)).Where(funcWhere).OrderByBatch(orderBy).ToListAsync();
-            //½«·ÖÒ³Êı¾İÓ³Éä³ÉDTO
+            //å°†åˆ†é¡µæ•°æ®æ˜ å°„æˆDTO
             var listDto = _mapper.Map<IEnumerable<ArticleCommentsDto>>(rootList.Items.ToList());
             foreach (var item in listDto)
             {
@@ -84,31 +84,31 @@ namespace Services
         }
 
         /// <summary>
-        /// ²éÑ¯Ç°¼¸ÌõÊı¾İ(»º´æ)
+        /// æŸ¥è¯¢å‰å‡ æ¡æ•°æ®(ç¼“å­˜)
         /// </summary>
         public async Task<IEnumerable<ArticleCommentsDto>> QueryListByCacheAsync(string cacheKey, int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
             WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            string className = typeof(ArticleComments).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(ArticleComments).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
 
-                //»ñÈ¡µÚÒ»¼¶µÄ·ÖÒ³Êı¾İ
+                //è·å–ç¬¬ä¸€çº§çš„åˆ†é¡µæ•°æ®
                 var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
                     .Where(x => x.RootId == 0)
-                    .Where(funcWhere).OrderByBatch(orderBy);//µ÷ÓÃLinqÀ©Õ¹ÀàÅÅĞò
+                    .Where(funcWhere).OrderByBatch(orderBy);//è°ƒç”¨Linqæ‰©å±•ç±»æ’åº
                 if (top > 0) result = result.Take(top);
                 var rootList = await result.ToListAsync();
 
-                //ËùÓĞÖ÷¼ü
+                //æ‰€æœ‰ä¸»é”®
                 List<int> ids = rootList.Select(t => t.Id).ToList();
                 var listDto = _mapper.Map<IEnumerable<ArticleCommentsDto>>(rootList);
-                //²éÑ¯×Ó¼¯Êı¾İ
+                //æŸ¥è¯¢å­é›†æ•°æ®
                 var childrenList = await _context.Set<ArticleComments>().Where(x => ids.Contains(x.RootId)).Where(funcWhere).ToListAsync();
-                //ÊÇ·ñÓĞ×Ó¼¯
+                //æ˜¯å¦æœ‰å­é›†
                 if (childrenList != null)
                 {
                     foreach (var item in listDto)
@@ -122,29 +122,29 @@ namespace Services
         }
 
         /// <summary>
-        /// ²éÑ¯·ÖÒ³ÁĞ±í(»º´æ)
+        /// æŸ¥è¯¢åˆ†é¡µåˆ—è¡¨(ç¼“å­˜)
         /// </summary>
         public async Task<PaginationList<ArticleCommentsDto>> QueryPageByCacheAsync(string cacheKey, int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            string className = typeof(ArticleComments).Name; //»ñÈ¡ÀàÃûµÄ×Ö·û´®
+            string className = typeof(ArticleComments).Name; //è·å–ç±»åçš„å­—ç¬¦ä¸²
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(writeAndRead); //Á¬½ÓÊı¾İ¿â
+                _context = _contextFactory.CreateContext(writeAndRead); //è¿æ¥æ•°æ®åº“
 
-                //»ñÈ¡µÚÒ»¼¶µÄ·ÖÒ³Êı¾İ
+                //è·å–ç¬¬ä¸€çº§çš„åˆ†é¡µæ•°æ®
                 var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
                     .Where(x => x.RootId == 0)
-                    .Where(funcWhere).OrderByBatch(orderBy);//µ÷ÓÃLinqÀ©Õ¹ÀàÅÅĞò
+                    .Where(funcWhere).OrderByBatch(orderBy);//è°ƒç”¨Linqæ‰©å±•ç±»æ’åº
                 var rootList = await PaginationList<ArticleComments>.CreateAsync(pageIndex, pageSize, result);
 
-                //»ñÈ¡ËùÓĞÖ÷¼ü
+                //è·å–æ‰€æœ‰ä¸»é”®
                 List<int> ids = rootList.Items.Select(t => t.Id).ToList();
-                //²éÑ¯×Ó¼¯Êı¾İ
+                //æŸ¥è¯¢å­é›†æ•°æ®
                 var childrenList = await _context.Set<ArticleComments>().Where(x => ids.Contains(x.RootId)).Where(funcWhere).OrderByBatch(orderBy).ToListAsync();
-                //½«·ÖÒ³Êı¾İÓ³Éä³ÉDTO
+                //å°†åˆ†é¡µæ•°æ®æ˜ å°„æˆDTO
                 var listDto = _mapper.Map<IEnumerable<ArticleCommentsDto>>(rootList.Items.ToList());
                 foreach (var item in listDto)
                 {
@@ -157,15 +157,15 @@ namespace Services
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»ÌõÊı¾İ
+        /// æ·»åŠ ä¸€æ¡æ•°æ®
         /// </summary>
         public async Task<ArticleComments?> AddAsync(ArticleCommentsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
-            var user = await _userService.GetUserAsync() ?? throw new ResponseException("ÓÃ»§Î´µÇÂ¼»òÒÑ³¬Ê±");
+            var user = await _userService.GetUserAsync() ?? throw new ResponseException("ç”¨æˆ·æœªç™»å½•æˆ–å·²è¶…æ—¶");
             var articleModel = await _context.Set<Articles>().FirstOrDefaultAsync(x => x.Id == modelDto.ArticleId && x.Status == 0)
-                ?? throw new ResponseException("ÆÀÂÛµÄÎÄÕÂ²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("è¯„è®ºçš„æ–‡ç« ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var model = _mapper.Map<ArticleComments>(modelDto);
             model.AddTime = DateTime.Now;
@@ -174,12 +174,12 @@ namespace Services
             model.UserIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress.ToString();
             model.ChannelId = articleModel.ChannelId;
 
-            //¼ì²éÊÇ·ñ´æÔÚ¸¸¼¶
+            //æ£€æŸ¥æ˜¯å¦å­˜åœ¨çˆ¶çº§
             if (modelDto.ParentId > 0)
             {
                 var parentModel = await _context.Set<ArticleComments>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == model.ParentId)
-                    ?? throw new ResponseException("±»ÆÀÂÛµÄÄÚÈİ²»´æÔÚ»òÒÑÉ¾³ı");
-                //¼Ì³Ğ¸¸¼¶µÄRootId
+                    ?? throw new ResponseException("è¢«è¯„è®ºçš„å†…å®¹ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+                //ç»§æ‰¿çˆ¶çº§çš„RootId
                 model.RootId = parentModel.RootId == 0 ? parentModel.Id : parentModel.RootId;
                 model.AtUserId = parentModel.UserId;
                 model.AtUserName = parentModel.UserName;
@@ -190,12 +190,12 @@ namespace Services
                 model.ParentId = 0;
             }
 
-            //±£´æµ½Êı¾İ¿â
-            await _context.Set<ArticleComments>().AddAsync(model); //Ìí¼ÓÆÀÂÛ
+            //ä¿å­˜åˆ°æ•°æ®åº“
+            await _context.Set<ArticleComments>().AddAsync(model); //æ·»åŠ è¯„è®º
             articleModel.CommentCount++;
-            _context.Set<Articles>().Update(articleModel); //¸üĞÂÆÀÂÛ×ÜÊı
+            _context.Set<Articles>().Update(articleModel); //æ›´æ–°è¯„è®ºæ€»æ•°
             var result = await this.SaveAsync();
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<ArticleComments>(true);

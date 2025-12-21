@@ -6,31 +6,31 @@ using Newtonsoft.Json.Serialization;
 namespace Common.Helpers
 {
     /// <summary>
-    /// ÇëÇóÏìÓ¦Í³Ò»ÏûÏ¢
+    /// è¯·æ±‚å“åº”ç»Ÿä¸€æ¶ˆæ¯
     /// </summary>
     public class ResponseMessage
     {
         /// <summary>
-        ///´íÎóÂë
+        ///é”™è¯¯ç 
         /// </summary>
         public ErrorCode Code { get; set; }
 
         /// <summary>
-        ///´íÎóĞÅÏ¢
+        ///é”™è¯¯ä¿¡æ¯
         /// </summary>
         public object? Message { get; set; }
 
         /// <summary>
-        ///ÇëÇóµØÖ·
+        ///è¯·æ±‚åœ°å€
         /// </summary>
         public string? Request { get; set; }
 
         /// <summary>
-        /// ¹¹Ôìº¯Êı
+        /// æ„é€ å‡½æ•°
         /// </summary>
         public ResponseMessage() { }
         /// <summary>
-        /// ÓĞ²Î¹¹Ôìº¯Êı
+        /// æœ‰å‚æ„é€ å‡½æ•°
         /// </summary>
         public ResponseMessage(ErrorCode errorCode)
         {
@@ -38,7 +38,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ×Ô¶¨ÒåĞÅÏ¢
+        /// è‡ªå®šä¹‰ä¿¡æ¯
         /// </summary>
         public ResponseMessage(ErrorCode errorCode, object message)
         {
@@ -47,7 +47,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ×Ô¶¨ÒåĞÅÏ¢
+        /// è‡ªå®šä¹‰ä¿¡æ¯
         /// </summary>
         public ResponseMessage(ErrorCode errorCode, object message, HttpContext httpContext)
         {
@@ -57,23 +57,23 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ²Ù×÷³É¹¦
+        /// æ“ä½œæˆåŠŸ
         /// </summary>
-        public static ResponseMessage Success(string message = "²Ù×÷³É¹¦")
+        public static ResponseMessage Success(string message = "æ“ä½œæˆåŠŸ")
         {
             return new ResponseMessage(ErrorCode.Success, message);
         }
 
         /// <summary>
-        /// ²Ù×÷Ê§°Ü
+        /// æ“ä½œå¤±è´¥
         /// </summary>
-        public static ResponseMessage Error(string message = "²Ù×÷Ê§°Ü")
+        public static ResponseMessage Error(string message = "æ“ä½œå¤±è´¥")
         {
             return new ResponseMessage(ErrorCode.Fail, message);
         }
 
         /// <summary>
-        /// ÖØĞ´ToString·½·¨
+        /// é‡å†™ToStringæ–¹æ³•
         /// </summary>
         /// <returns></returns>
         public override string ToString()

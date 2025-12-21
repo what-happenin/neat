@@ -6,23 +6,23 @@ namespace Common.Helpers
 {
     public class DTKeys
     {
-        //ÏµÍ³°æ±¾===================================================
+        //ç³»ç»Ÿç‰ˆæœ¬===================================================
         /// <summary>
-        /// ²úÆ·Ãû³Æ
+        /// äº§å“åç§°
         /// </summary>
         public const string ASSEMBLY_NAME = "DTcms";
         /// <summary>
-        /// °æ±¾ºÅÈ«³Æ
+        /// ç‰ˆæœ¬å·å…¨ç§°
         /// </summary>
         public const string ASSEMBLY_VERSION = "8.0.0";
         /// <summary>
-        /// °æ±¾ÄêºÅ
+        /// ç‰ˆæœ¬å¹´å·
         /// </summary>
         public const string ASSEMBLY_YEAR = "2024";
 
         //Directory==================================================
         /// <summary>
-        /// ¾²Ì¬ÎÄ¼şÄ¿Â¼Ãû
+        /// é™æ€æ–‡ä»¶ç›®å½•å
         /// </summary>
         public const string DIRECTORY_WEB_PATH = "wwwroot";
     }

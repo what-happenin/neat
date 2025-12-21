@@ -4,13 +4,13 @@ using System.Text;
 namespace Common.Helpers
 {
     /// <summary>
-    /// Í¨ÓÃ¹¤¾ßÀà
+    /// é€šç”¨å·¥å…·ç±»
     /// </summary>
     public static class UtilHelper
     {
-        #region »ñµÃËæ»ú×Ö·û´®
+        #region è·å¾—éšæœºå­—ç¬¦ä¸²
         /// <summary>
-        /// ¼Ì³ĞHashAlgorithm
+        /// ç»§æ‰¿HashAlgorithm
         /// </summary>
         public static string GetHash<T>(Stream stream) where T : HashAlgorithm
         {
@@ -32,7 +32,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İGUID»ñÈ¡16Î»×Ö·û´®
+        /// æ ¹æ®GUIDè·å–16ä½å­—ç¬¦ä¸²
         /// </summary>
         public static string GetGuidToString()
         {
@@ -50,7 +50,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İGUID»ñÈ¡19Î»Êı×Ö
+        /// æ ¹æ®GUIDè·å–19ä½æ•°å­—
         /// </summary>
         public static string GetGuidToNumber()
         {
@@ -59,19 +59,19 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉËæ»úÊı×Ö
+        /// ç”Ÿæˆéšæœºæ•°å­—
         /// </summary>
-        /// <param name="length">Éú³É³¤¶È</param>
+        /// <param name="length">ç”Ÿæˆé•¿åº¦</param>
         public static string Number(int Length)
         {
             return Number(Length, false);
         }
 
         /// <summary>
-        /// Éú³ÉËæ»úÊı×Ö
+        /// ç”Ÿæˆéšæœºæ•°å­—
         /// </summary>
-        /// <param name="Length">Éú³É³¤¶È</param>
-        /// <param name="Sleep">ÊÇ·ñÒªÔÚÉú³ÉÇ°½«µ±Ç°Ïß³Ì×èÖ¹ÒÔ±ÜÃâÖØ¸´</param>
+        /// <param name="Length">ç”Ÿæˆé•¿åº¦</param>
+        /// <param name="Sleep">æ˜¯å¦è¦åœ¨ç”Ÿæˆå‰å°†å½“å‰çº¿ç¨‹é˜»æ­¢ä»¥é¿å…é‡å¤</param>
         public static string Number(int Length, bool Sleep)
         {
             if (Sleep)
@@ -86,9 +86,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉËæ»ú×ÖÄ¸×Ö·û´®(Êı×Ö×ÖÄ¸»ìºÍ)
+        /// ç”Ÿæˆéšæœºå­—æ¯å­—ç¬¦ä¸²(æ•°å­—å­—æ¯æ··å’Œ)
         /// </summary>
-        /// <param name="codeCount">´ıÉú³ÉµÄÎ»Êı</param>
+        /// <param name="codeCount">å¾…ç”Ÿæˆçš„ä½æ•°</param>
         public static string GetCheckCode(int codeCount)
         {
             string str = string.Empty;
@@ -114,12 +114,12 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉÍ¨ÓÃËæ»ú±àÂë£º{Prefix}{ULID}£¨Ê±¼äÓĞĞò£¬³åÍ»¸ÅÂÊ¼«µÍ£©
-        /// ²»ÒÀÀµÍâ²¿¿â£»³¬³ö maxLength ×Ô¶¯½Ø¶Ï
-        /// Àı£ºCRS_01JH8Z7R9M4HK9Y6T2QX6H7
+        /// ç”Ÿæˆé€šç”¨éšæœºç¼–ç ï¼š{Prefix}{ULID}ï¼ˆæ—¶é—´æœ‰åºï¼Œå†²çªæ¦‚ç‡æä½ï¼‰
+        /// ä¸ä¾èµ–å¤–éƒ¨åº“ï¼›è¶…å‡º maxLength è‡ªåŠ¨æˆªæ–­
+        /// ä¾‹ï¼šCRS_01JH8Z7R9M4HK9Y6T2QX6H7
         /// </summary>
-        /// <param name="prefix">±àÂëÇ°×º£¬ÀıÈç£ºCRS</param>
-        /// <param name="maxLength">×î´ó³¤¶È£¬Ä¬ÈÏ 50</param>
+        /// <param name="prefix">ç¼–ç å‰ç¼€ï¼Œä¾‹å¦‚ï¼šCRS</param>
+        /// <param name="maxLength">æœ€å¤§é•¿åº¦ï¼Œé»˜è®¤ 50</param>
         public static string GenerateRandomCode(string prefix = "CRS", int maxLength = 8)
         {
             var ulid = GenerateUlid();
@@ -132,8 +132,8 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³É ULID ×Ö·û´®£¨Crockford Base32£¬³¤¶È 26£©
-        /// ×é³É£º48Î»ºÁÃëÊ±¼ä´Á + 80Î»Ëæ»úÊı
+        /// ç”Ÿæˆ ULID å­—ç¬¦ä¸²ï¼ˆCrockford Base32ï¼Œé•¿åº¦ 26ï¼‰
+        /// ç»„æˆï¼š48ä½æ¯«ç§’æ—¶é—´æˆ³ + 80ä½éšæœºæ•°
         /// </summary>
         private static string GenerateUlid()
         {
@@ -180,16 +180,16 @@ namespace Common.Helpers
                 int idx = (bitBuffer << (5 - bitBufferLen)) & 0x1F;
                 chars[charIndex++] = ALPHABET[idx];
             }
-            // Èç¹ûÎ´Âú 26£¬²¹ÁãÎ»
+            // å¦‚æœæœªæ»¡ 26ï¼Œè¡¥é›¶ä½
             while (charIndex < 26) chars[charIndex++] = '0';
 
             return new string(chars, 0, 26);
         }
         #endregion
 
-        #region À©Õ¹×Ö¶ÎÀàĞÍ×ª»»
+        #region æ‰©å±•å­—æ®µç±»å‹è½¬æ¢
         /// <summary>
-        /// »ñµÃ¶àÑ¡,µ¥Ñ¡µÄÑ¡ÔñÏîÖµ
+        /// è·å¾—å¤šé€‰,å•é€‰çš„é€‰æ‹©é¡¹å€¼
         /// </summary>
         /// <returns></returns>
         public static object GetCheckboxOrRadioOptions(string? controlType, string? itemOption)
@@ -200,13 +200,13 @@ namespace Common.Helpers
             {
                 if (!string.IsNullOrWhiteSpace(itemOption))
                 {
-                    //°´ÕÕ»»ĞĞ·Ö¸î
+                    //æŒ‰ç…§æ¢è¡Œåˆ†å‰²
                     var options = itemOption.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
                     for (int i = 0; i < options.Length; i++)
                     {
-                        //°´ÕÕÊúÏß·Ö¸î
+                        //æŒ‰ç…§ç«–çº¿åˆ†å‰²
                         var op = options[i].Split('|');
-                        //¼ì²éÖµÊÇ·ñ´æÔÚ
+                        //æ£€æŸ¥å€¼æ˜¯å¦å­˜åœ¨
                         if (!dic.ContainsKey(op[0]))
                         {
                             if (op.Length == 2)
@@ -223,22 +223,22 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ½«¶àÑ¡µÄÄ¬ÈÏÖµ×ª»»³ÉÊı×é
+        /// å°†å¤šé€‰çš„é»˜è®¤å€¼è½¬æ¢æˆæ•°ç»„
         /// </summary>
-        /// <param name="controlType">¿Ø¼şÀàĞÍ</param>
-        /// <param name="defaultValue">ÓÃ¶ººÅ·Ö¿ªµÄÖµ</param>
+        /// <param name="controlType">æ§ä»¶ç±»å‹</param>
+        /// <param name="defaultValue">ç”¨é€—å·åˆ†å¼€çš„å€¼</param>
         /// <returns></returns>
         public static object? GetCheckboxDefaultValue(string? controlType, string? defaultValue)
         {
-            //Èç¹ûÊÇ¶àÑ¡
+            //å¦‚æœæ˜¯å¤šé€‰
             if (controlType == "checkbox")
             {
                 if (!string.IsNullOrWhiteSpace(defaultValue))
                 {
-                    // ½«È«½Ç¶ººÅÍ³Ò»Îª°ë½Ç£¬È¥³ıÊ×Î²¿Õ°×
-                    var normalized = defaultValue.Replace("£¬", ",").Trim();
+                    // å°†å…¨è§’é€—å·ç»Ÿä¸€ä¸ºåŠè§’ï¼Œå»é™¤é¦–å°¾ç©ºç™½
+                    var normalized = defaultValue.Replace("ï¼Œ", ",").Trim();
 
-                    // ÒÔ¶ººÅÇĞ·Ö£¬È¥³ı¿ÕÏî²¢ÖğÏîÈ¥¿Õ°×£»±ÜÃâÒÀÀµ Trim(',') µÄ×Ö·û×ÖÃæÁ¿
+                    // ä»¥é€—å·åˆ‡åˆ†ï¼Œå»é™¤ç©ºé¡¹å¹¶é€é¡¹å»ç©ºç™½ï¼›é¿å…ä¾èµ– Trim(',') çš„å­—ç¬¦å­—é¢é‡
                     var parts = normalized
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
                         .Select(s => s.Trim())
@@ -251,9 +251,9 @@ namespace Common.Helpers
         }
         #endregion
 
-        #region ObjectÀàĞÍ×ª»»
+        #region Objectç±»å‹è½¬æ¢
         /// <summary>
-        /// Object×ªInt
+        /// Objectè½¬Int
         /// </summary>
         public static int ObjToInt(this object thisValue)
         {
@@ -267,7 +267,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªInt
+        /// Objectè½¬Int
         /// </summary>
         public static int ObjToInt(this object thisValue, int errorValue)
         {
@@ -280,7 +280,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDouble
+        /// Objectè½¬Double
         /// </summary>
         public static double ObjToMoney(this object thisValue)
         {
@@ -293,7 +293,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDouble
+        /// Objectè½¬Double
         /// </summary>
         public static double ObjToMoney(this object thisValue, double errorValue)
         {
@@ -306,7 +306,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªString
+        /// Objectè½¬String
         /// </summary>
         public static string ObjToString(this object thisValue)
         {
@@ -314,7 +314,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªString
+        /// Objectè½¬String
         /// </summary>
         public static string ObjToString(this object thisValue, string errorValue)
         {
@@ -322,7 +322,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDecimal
+        /// Objectè½¬Decimal
         /// </summary>
         public static Decimal ObjToDecimal(this object thisValue)
         {
@@ -335,7 +335,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDecimal
+        /// Objectè½¬Decimal
         /// </summary>
         public static Decimal ObjToDecimal(this object thisValue, decimal errorValue)
         {
@@ -348,7 +348,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDateTime
+        /// Objectè½¬DateTime
         /// </summary>
         public static DateTime ObjToDate(this object thisValue)
         {
@@ -361,7 +361,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªDateTime
+        /// Objectè½¬DateTime
         /// </summary>
         public static DateTime ObjToDate(this object thisValue, DateTime errorValue)
         {
@@ -374,7 +374,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Object×ªBool
+        /// Objectè½¬Bool
         /// </summary>
         public static bool ObjToBool(this object thisValue)
         {

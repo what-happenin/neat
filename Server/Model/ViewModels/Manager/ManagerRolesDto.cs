@@ -3,57 +3,57 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¹ÜÀíÔ±½ÇÉ«(ÏÔÊ¾)
+    /// ç®¡ç†å‘˜è§’è‰²(æ˜¾ç¤º)
     /// </summary>
     public class ManagerRolesDto : ManagerRolesEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
     }
 
     /// <summary>
-    /// ¹ÜÀíÔ±½ÇÉ«(±à¼­)
+    /// ç®¡ç†å‘˜è§’è‰²(ç¼–è¾‘)
     /// </summary>
     public class ManagerRolesEditDto
     {
         /// <summary>
-        /// ½ÇÉ«±êÊ¶
+        /// è§’è‰²æ ‡è¯†
         /// </summary>
-        [Display(Name = "½ÇÉ«±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "è§’è‰²æ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Name { get; set; }
 
         /// <summary>
-        /// 0ÆÕÍ¨»áÔ±
-        /// 1ÆÕÍ¨¹ÜÀíÔ±
-        /// 2³¬¼¶¹ÜÀíÔ±
+        /// 0æ™®é€šä¼šå‘˜
+        /// 1æ™®é€šç®¡ç†å‘˜
+        /// 2è¶…çº§ç®¡ç†å‘˜
         /// </summary>
-        [Display(Name = "½ÇÉ«ÀàĞÍ")]
+        [Display(Name = "è§’è‰²ç±»å‹")]
         [Range(0, 9)]
         public byte RoleType { get; set; } = 0;
 
         /// <summary>
-        /// ½ÇÉ«±¸×¢Ãû
+        /// è§’è‰²å¤‡æ³¨å
         /// </summary>
-        [Display(Name = "±¸×¢Ãû")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å¤‡æ³¨å")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// 0·ñ1ÊÇ
-        /// ÏµÍ³Ä¬ÈÏ²»¿ÉÉ¾³ı
+        /// 0å¦1æ˜¯
+        /// ç³»ç»Ÿé»˜è®¤ä¸å¯åˆ é™¤
         /// </summary>
-        [Display(Name = "ÏµÍ³Ä¬ÈÏ")]
+        [Display(Name = "ç³»ç»Ÿé»˜è®¤")]
         [Range(0, 9)]
         public byte IsSystem { get; set; } = 0;
 
         /// <summary>
-        /// ×Ó²Ëµ¥ÁĞ±í
+        /// å­èœå•åˆ—è¡¨
         /// </summary>
         public ICollection<ManagerMenuRolesDto> Navigation { get; set; } = new List<ManagerMenuRolesDto>();
     }

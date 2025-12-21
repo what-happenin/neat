@@ -3,53 +3,53 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¸½¼şÏÂÔØ¼ÇÂ¼(ÏÔÊ¾)
+    /// é™„ä»¶ä¸‹è½½è®°å½•(æ˜¾ç¤º)
     /// </summary>
     public class MemberAttachRecordsDto : MemberAttachRecordsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ÏÂÔØÊ±¼ä
+        /// ä¸‹è½½æ—¶é—´
         /// </summary>
-        [Display(Name = "ÏÂÔØÊ±¼ä")]
+        [Display(Name = "ä¸‹è½½æ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ËùÊôÓÃ»§
+        /// æ‰€å±ç”¨æˆ·
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
     }
 
     /// <summary>
-    /// ¸½¼şÏÂÔØ¼ÇÂ¼(±à¼­)
+    /// é™„ä»¶ä¸‹è½½è®°å½•(ç¼–è¾‘)
     /// </summary>
     public class MemberAttachRecordsEditDto
     {
         /// <summary>
-        /// ¸½¼şID
+        /// é™„ä»¶ID
         /// </summary>
-        [Display(Name = "¸½¼şID")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "é™„ä»¶ID")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public long AttachId { get; set; }
 
         /// <summary>
-        /// ÎÄ¼şÃû³Æ
+        /// æ–‡ä»¶åç§°
         /// </summary>
-        [Display(Name = "ÎÄ¼şÃû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ–‡ä»¶åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(255)]
         public string? FileName { get; set; }
     }

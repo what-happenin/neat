@@ -13,7 +13,7 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// »áÔ±ĞÅÏ¢½Ó¿ÚÊµÏÖ
+    /// ä¼šå‘˜ä¿¡æ¯æ¥å£å®ç°
     /// </summary>
     public class MemberService(IDbContextFactory contentFactory, ICacheService cacheService,
         UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
@@ -24,22 +24,22 @@ namespace Services
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
         /// <summary>
-        /// »ñÈ¡¼ÇÂ¼×ÜÊıÁ¿
+        /// è·å–è®°å½•æ€»æ•°é‡
         /// </summary>
         public async Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             return await _context.Set<Members>().Include(x => x.User).Where(funcWhere).CountAsync();
         }
 
         /// <summary>
-        /// »ñÈ¡»áÔ±×éID
+        /// è·å–ä¼šå‘˜ç»„ID
         /// </summary>
         public async Task<int> QueryGroupIdAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             if (userId == 0) return 0;
 
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             var model = await _context.Set<Members>().FirstOrDefaultAsync(x => x.UserId == userId);
             if (model != null)
             {
@@ -52,74 +52,74 @@ namespace Services
         }
 
         /// <summary>
-        /// Í³¼Æ»áÔ±×¢²áÊıÁ¿
+        /// ç»Ÿè®¡ä¼šå‘˜æ³¨å†Œæ•°é‡
         /// </summary>
         public async Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere,
             WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(writeAndRead);//è¿æ¥æ•°æ®åº“
             var result = _context.Set<Members>()
                 .Where(funcWhere)
                 .GroupBy(x => new { x.RegTime.Month, x.RegTime.Day })
                 .Select(g => new MembersReportDto
                 {
-                    Title = $"{g.Key.Month.ToString()}ÔÂ{g.Key.Day.ToString()}ÈÕ",
+                    Title = $"{g.Key.Month.ToString()}æœˆ{g.Key.Day.ToString()}æ—¥",
                     Count = g.Count()
                 });
-            if (top > 0) result = result.Take(top);//µÈÓÚ0ÏÔÊ¾ËùÓĞÊı¾İ
+            if (top > 0) result = result.Take(top);//ç­‰äº0æ˜¾ç¤ºæ‰€æœ‰æ•°æ®
             return await result.ToListAsync();
         }
 
         /// <summary>
-        /// Ìí¼Ó»áÔ±
+        /// æ·»åŠ ä¼šå‘˜
         /// </summary>
         public async Task<Members?> AddAsync(MembersEditDto modelDto)
         {
-            //ÅĞ¶ÏÓÃ»§ÃûÓÊÏäÊÖ»úÊÇ·ñÎª¿Õ
+            //åˆ¤æ–­ç”¨æˆ·åé‚®ç®±æ‰‹æœºæ˜¯å¦ä¸ºç©º
             if (string.IsNullOrWhiteSpace(modelDto.UserName)
                 && string.IsNullOrWhiteSpace(modelDto.Email) && string.IsNullOrWhiteSpace(modelDto.Phone))
             {
-                throw new ResponseException("ÓÃ»§Ãû¡¢ÓÊÏä¡¢ÊÖ»úÖÁÉÙÌîĞ´Ò»Ïî");
+                throw new ResponseException("ç”¨æˆ·åã€é‚®ç®±ã€æ‰‹æœºè‡³å°‘å¡«å†™ä¸€é¡¹");
             }
-            //ÅĞ¶ÏÃÜÂëÊÇ·ñÎª¿Õ
+            //åˆ¤æ–­å¯†ç æ˜¯å¦ä¸ºç©º
             if (string.IsNullOrWhiteSpace(modelDto.Password))
             {
-                throw new ResponseException("ÇëÊäÈëµÇÂ¼ÃÜÂë");
+                throw new ResponseException("è¯·è¾“å…¥ç™»å½•å¯†ç ");
             }
-            //Èç¹ûÓÃ»§ÃûÎª¿Õ£¬Ôò×Ô¶¯Éú³ÉÓÃ»§Ãû
+            //å¦‚æœç”¨æˆ·åä¸ºç©ºï¼Œåˆ™è‡ªåŠ¨ç”Ÿæˆç”¨æˆ·å
             if (string.IsNullOrWhiteSpace(modelDto.UserName))
             {
                 modelDto.UserName = UtilConvert.GetGuidToString();
             }
-            //ÅĞ¶ÏÓÃ»§ÃûÊÇ·ñÖØ¸´
+            //åˆ¤æ–­ç”¨æˆ·åæ˜¯å¦é‡å¤
             if (await ExistsAsync<ApplicationUser>(x => x.UserName == modelDto.UserName))
             {
-                throw new ResponseException("ÓÃ»§ÃûÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("ç”¨æˆ·åå·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //ÅĞ¶ÏÓÊÏäÊÇ·ñÖØ¸´
+            //åˆ¤æ–­é‚®ç®±æ˜¯å¦é‡å¤
             if (modelDto.Email.IsNotNullOrEmpty()
                 && await ExistsAsync<ApplicationUser>(x => x.Email == modelDto.Email))
             {
-                throw new ResponseException("ÓÊÏäµØÖ·ÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("é‚®ç®±åœ°å€å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //ÅĞ¶ÏÊÖ»úºÅÊÇ·ñÖØ¸´
+            //åˆ¤æ–­æ‰‹æœºå·æ˜¯å¦é‡å¤
             if (modelDto.Phone.IsNotNullOrEmpty()
                 && await ExistsAsync<ApplicationUser>(x => x.PhoneNumber == modelDto.Phone))
             {
-                throw new ResponseException("ÊÖ»úºÅÂëÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("æ‰‹æœºå·ç å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //¼ì²é»áÔ±×éÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ä¼šå‘˜ç»„æ˜¯å¦å­˜åœ¨
             if (modelDto.GroupId <= 0)
             {
                 var group = await QueryAsync<MemberGroups>(x => x.IsDefault == 1)
-                    ?? throw new ResponseException("Ã»ÓĞÕÒµ½Ä¬ÈÏ»áÔ±×é");
+                    ?? throw new ResponseException("æ²¡æœ‰æ‰¾åˆ°é»˜è®¤ä¼šå‘˜ç»„");
                 modelDto.GroupId = group.Id;
             }
-            //»ñÈ¡»áÔ±½ÇÉ«
+            //è·å–ä¼šå‘˜è§’è‰²
             var role = await QueryAsync<ApplicationRole>(x => x.RoleType == (byte)RoleType.Member)
-                ?? throw new ResponseException("»áÔ±½ÇÉ«²»´æÔÚ");
+                ?? throw new ResponseException("ä¼šå‘˜è§’è‰²ä¸å­˜åœ¨");
 
-            //´´½¨ÓÃ»§¶ÔÏó
+            //åˆ›å»ºç”¨æˆ·å¯¹è±¡
             var user = new ApplicationUser()
             {
                 UserName = modelDto.UserName,
@@ -127,7 +127,7 @@ namespace Services
                 PhoneNumber = modelDto.Phone,
                 Status = modelDto.Status
             };
-            //½«ÓÃ»§Óë½ÇÉ«¹ØÁª
+            //å°†ç”¨æˆ·ä¸è§’è‰²å…³è”
             user.UserRoles = new List<ApplicationUserRole>()
             {
                 new()
@@ -136,7 +136,7 @@ namespace Services
                     UserId=user.Id
                 }
             };
-            //½«ÓÃ»§»áÔ±ĞÅÏ¢¹ØÁª
+            //å°†ç”¨æˆ·ä¼šå‘˜ä¿¡æ¯å…³è”
             user.Member = new Members()
             {
                 SiteId = modelDto.SiteId,
@@ -150,53 +150,53 @@ namespace Services
                 RegIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress.ToString(),
                 RegTime = DateTime.Now
             };
-            //HASHÃÜÂë£¬±£´æÓÃ»§
+            //HASHå¯†ç ï¼Œä¿å­˜ç”¨æˆ·
             var result = await _userManager.CreateAsync(user, modelDto.Password);
             if (!result.Succeeded)
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
 
-            //²éÑ¯½á¹û
+            //æŸ¥è¯¢ç»“æœ
             return await base.QueryAsync<Members>(x => x.UserId == user.Id, query => query.Include(x => x.User).Include(x => x.Group), WriteRoRead.Write);
         }
 
         /// <summary>
-        /// ĞŞ¸Ä»áÔ±
+        /// ä¿®æ”¹ä¼šå‘˜
         /// </summary>
         public async Task<bool> UpdateAsync(int userId, MembersEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼»áÔ±¼°ÓÃ»§ĞÅÏ¢
+            //æŸ¥æ‰¾è®°å½•ä¼šå‘˜åŠç”¨æˆ·ä¿¡æ¯
             var model = await QueryAsync<Members>(x => x.UserId == userId)
-                ?? throw new ResponseException("»áÔ±²»´æÔÚ»òÒÑÉ¾³ı");
-            //¼ì²éÓÃ»§ĞÅÏ¢ÊÇ·ñ´æÔÚ
+                ?? throw new ResponseException("ä¼šå‘˜ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //æ£€æŸ¥ç”¨æˆ·ä¿¡æ¯æ˜¯å¦å­˜åœ¨
             var user = await _userManager.FindByIdAsync(userId.ToString())
-                ?? throw new ResponseException("»áÔ±²»´æÔÚ»òÒÑÉ¾³ı");
-            //Èç¹ûÓÃ»§Ãû·¢Éú¸Ä±ä£¬Ôò¼ì²éÖØ¸´
+                ?? throw new ResponseException("ä¼šå‘˜ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //å¦‚æœç”¨æˆ·åå‘ç”Ÿæ”¹å˜ï¼Œåˆ™æ£€æŸ¥é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.UserName) && user.UserName != modelDto.UserName
                 && await ExistsAsync<ApplicationUser>(x => x.Id != userId && x.UserName == modelDto.UserName))
             {
-                throw new ResponseException("ÓÃ»§ÃûÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("ç”¨æˆ·åå·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //Èç¹ûÓÊÏä·¢Éú¸Ä±ä£¬Ôò¼ì²éÖØ¸´
+            //å¦‚æœé‚®ç®±å‘ç”Ÿæ”¹å˜ï¼Œåˆ™æ£€æŸ¥é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.Email) && user.Email != modelDto.Email
                 && await ExistsAsync<ApplicationUser>(x => x.Id != userId && x.Email == modelDto.Email))
             {
-                throw new ResponseException("ÓÊÏäµØÖ·ÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("é‚®ç®±åœ°å€å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //Èç¹ûÊÖ»úºÅ·¢Éú¸Ä±ä£¬Ôò¼ì²éÖØ¸´
+            //å¦‚æœæ‰‹æœºå·å‘ç”Ÿæ”¹å˜ï¼Œåˆ™æ£€æŸ¥é‡å¤
             if (!string.IsNullOrWhiteSpace(modelDto.Phone) && user.PhoneNumber != modelDto.Phone
                 && await ExistsAsync<ApplicationUser>(x => x.Id != userId && x.PhoneNumber == modelDto.Phone))
             {
-                throw new ResponseException("ÊÖ»úºÅÂëÒÑÖØ¸´£¬Çë¸ü»»");
+                throw new ResponseException("æ‰‹æœºå·ç å·²é‡å¤ï¼Œè¯·æ›´æ¢");
             }
-            //ÍÆ¼öÈË²»ÄÜÑ¡Ôñ×Ô¼º
+            //æ¨èäººä¸èƒ½é€‰æ‹©è‡ªå·±
             if (modelDto.ReferrerId == userId)
             {
-                throw new ResponseException("ÍÆ¼öÈË²»ÄÜÑ¡Ôñ×Ô¼º£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ¨èäººä¸èƒ½é€‰æ‹©è‡ªå·±ï¼Œè¯·é‡è¯•");
             }
 
-            //ÓÃ»§ĞÅÏ¢
+            //ç”¨æˆ·ä¿¡æ¯
             if (modelDto.UserName.IsNotNullOrWhiteSpace())
             {
                 user.UserName = modelDto.UserName;
@@ -204,7 +204,7 @@ namespace Services
             user.Email = modelDto.Email;
             user.PhoneNumber = modelDto.Phone;
             user.Status = modelDto.Status;
-            //»áÔ±ĞÅÏ¢
+            //ä¼šå‘˜ä¿¡æ¯
             user.Member = new Members()
             {
                 Id = model.Id,
@@ -223,34 +223,34 @@ namespace Services
                 Birthday = modelDto.Birthday
             };
             var result = await _userManager.UpdateAsync(user);
-            //Òì³£´íÎóÌáÊ¾
+            //å¼‚å¸¸é”™è¯¯æç¤º
             if (!result.Succeeded)
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
-            //Èç¹ûÃÜÂë²»Îª¿Õ£¬ÔòÖØÖÃÃÜÂë
+            //å¦‚æœå¯†ç ä¸ä¸ºç©ºï¼Œåˆ™é‡ç½®å¯†ç 
             if (!string.IsNullOrWhiteSpace(modelDto.Password))
             {
-                //Éú³Étoken£¬ÓÃÓÚÖØÖÃÃÜÂë
+                //ç”Ÿæˆtokenï¼Œç”¨äºé‡ç½®å¯†ç 
                 string token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                //ÖØÖÃÃÜÂë
+                //é‡ç½®å¯†ç 
                 await _userManager.ResetPasswordAsync(user, token, modelDto.Password);
             }
             return true;
         }
 
         /// <summary>
-        /// É¾³ı»áÔ±
+        /// åˆ é™¤ä¼šå‘˜
         /// </summary>
         public async Task<bool> DeleteAsync(int userId)
         {
-            //¼ì²éÓÃ»§ĞÅÏ¢ÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥ç”¨æˆ·ä¿¡æ¯æ˜¯å¦å­˜åœ¨
             var user = await _userManager.FindByIdAsync(userId.ToString());
             if (user == null)
             {
                 return false;
             }
-            //É¾³ı»áÔ±,½ÇÉ«,ÓÃ»§
+            //åˆ é™¤ä¼šå‘˜,è§’è‰²,ç”¨æˆ·
             var result = await _userManager.DeleteAsync(user);
             if (result.Succeeded)
             {

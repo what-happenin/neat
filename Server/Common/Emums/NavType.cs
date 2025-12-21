@@ -5,12 +5,12 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// 菜单类型
+    /// 鑿滃崟绫诲瀷
     /// </summary>
     public enum NavType
     {
         /// <summary>
-        /// 频道菜单
+        /// 棰戦亾鑿滃崟
         /// </summary>
         Channel
     }

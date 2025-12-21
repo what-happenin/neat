@@ -6,24 +6,24 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// 通知类型
+    /// 閫氱煡绫诲瀷
     /// </summary>
     public enum NotifyType
     {
         /// <summary>
-        /// 邮件
+        /// 閭欢
         /// </summary>
-        [Display(Name = "邮件")]
+        [Display(Name = "閭欢")]
         Email = 1,
         /// <summary>
-        /// 短信
+        /// 鐭俊
         /// </summary>
-        [Display(Name = "短信")]
+        [Display(Name = "鐭俊")]
         Sms = 2,
         /// <summary>
-        /// 微信
+        /// 寰俊
         /// </summary>
-        [Display(Name = "微信")]
+        [Display(Name = "寰俊")]
         Weixin = 3
     }
 }

@@ -9,32 +9,32 @@ using System.Security.Claims;
 namespace API.Filters
 {
     /// <summary>
-    /// ÑéÖ¤ÊÚÈ¨¹ıÂËÆ÷
+    /// éªŒè¯æˆæƒè¿‡æ»¤å™¨
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
     public class AuthorizeFilterAttribute(string module, ActionType method, string? param = null) : Attribute, IAsyncAuthorizationFilter
     {
         /// <summary>
-        /// Ä£¿éÃû
+        /// æ¨¡å—å
         /// </summary>
         public string Module { get; } = module;
         /// <summary>
-        /// ²Ù×÷Ãû
+        /// æ“ä½œå
         /// </summary>
         public ActionType Method { get; } = method;
         /// <summary>
-        /// ²ÎÊıÃû
+        /// å‚æ•°å
         /// </summary>
         public string? Param { get; } = param;
 
         /// <summary>
-        /// ÊµÏÖ¹ıÂËÆ÷·½·¨
+        /// å®ç°è¿‡æ»¤å™¨æ–¹æ³•
         /// </summary>
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
-            //¼ì²âÊÇ·ñÓĞÂ·ÓÉ²ÎÊı
-            //ÓĞÂ·ÓÉĞÎÊ½ÎªModule@RouteData.Method×éºÏ³ÉÈ¨ÏŞÂë
-            //ÎŞÂ·ÓÉĞÎÊ½ÎªModule.Method×éºÏ³ÉÈ¨ÏŞÂë
+            //æ£€æµ‹æ˜¯å¦æœ‰è·¯ç”±å‚æ•°
+            //æœ‰è·¯ç”±å½¢å¼ä¸ºModule@RouteData.Methodç»„åˆæˆæƒé™ç 
+            //æ— è·¯ç”±å½¢å¼ä¸ºModule.Methodç»„åˆæˆæƒé™ç 
             string Permission = $"{Module}.{Method}";
             if (!string.IsNullOrWhiteSpace(Param))
             {
@@ -49,42 +49,42 @@ namespace API.Filters
                 }
             }
 
-            //»ñÈ¡µ±Ç°ÒÑµÇÂ¼µÄÓÃ»§
+            //è·å–å½“å‰å·²ç™»å½•çš„ç”¨æˆ·
             ClaimsPrincipal claimsPrincipal = context.HttpContext.User;
-            //¼ì²éÓÃ»§ÊÇ·ñÒÑÍ¨¹ıÉí·İÑéÖ¤
+            //æ£€æŸ¥ç”¨æˆ·æ˜¯å¦å·²é€šè¿‡èº«ä»½éªŒè¯
             if (claimsPrincipal.Identity != null && !claimsPrincipal.Identity.IsAuthenticated)
             {
-                HandlerAuthenticationFailed(context, "ÈÏÖ¤Ê§°Ü£¬Çë¼ì²éÇëÇóÍ·»òÕßÖØĞÂµÇÂ½", ErrorCode.AuthFailed);
+                HandlerAuthenticationFailed(context, "è®¤è¯å¤±è´¥ï¼Œè¯·æ£€æŸ¥è¯·æ±‚å¤´æˆ–è€…é‡æ–°ç™»é™†", ErrorCode.AuthFailed);
                 return;
             }
-            //×¢ÒâÅĞ¶Ï¼°¼ì²éÈ¨ÏŞÊÇ·ñÂú×ãÔÚPermissionAuthorizationHandlerÀïÃæ
+            //æ³¨æ„åˆ¤æ–­åŠæ£€æŸ¥æƒé™æ˜¯å¦æ»¡è¶³åœ¨PermissionAuthorizationHandleré‡Œé¢
             IAuthorizationService? authorizationService = context.HttpContext.RequestServices.GetService(typeof(IAuthorizationService)) as IAuthorizationService;
             if (authorizationService == null)
             {
-                HandlerAuthenticationFailed(context, "ÈÏÖ¤Ê§°Ü£¬ÎŞ·¨»ñÈ¡ÊÚÈ¨·şÎñ", ErrorCode.AuthFailed);
+                HandlerAuthenticationFailed(context, "è®¤è¯å¤±è´¥ï¼Œæ— æ³•è·å–æˆæƒæœåŠ¡", ErrorCode.AuthFailed);
                 return;
             }
-            //¼ì²éÓÃ»§ÊÇ·ñÂú×ãÖ¸¶¨×ÊÔ´µÄÌØ¶¨ÒªÇó
+            //æ£€æŸ¥ç”¨æˆ·æ˜¯å¦æ»¡è¶³æŒ‡å®šèµ„æºçš„ç‰¹å®šè¦æ±‚
             AuthorizationResult authorizationResult = await authorizationService.AuthorizeAsync(context.HttpContext.User, null, new OperationAuthorizationRequirement() { Name = Permission });
-            //²»Âú×ã²ßÂÔÊ±ÌáÊ¾´íÎóÏûÏ¢
+            //ä¸æ»¡è¶³ç­–ç•¥æ—¶æç¤ºé”™è¯¯æ¶ˆæ¯
             if (!authorizationResult.Succeeded)
             {
-                //Í¨¹ı±¨ÒµÎñÒì³££¬Í³Ò»·µ»Ø½á¹û£¬Æ½¾ùÖ´ĞĞËÙ¶ÈÔÚ500msÒÔÉÏ£¬Ö±½Ó·µ»ØÎŞÈ¨ÏŞ£¬Ôò³ıµÚÒ»´Î·ÃÎÊÂıÍâ£¬»ù±¾ÔÚ80ms×óÓÒ
-                HandlerAuthenticationFailed(context, $"ÄúÃ»ÓĞÈ¨ÏŞ£º{Module}-{Method}", ErrorCode.NoPermission);
+                //é€šè¿‡æŠ¥ä¸šåŠ¡å¼‚å¸¸ï¼Œç»Ÿä¸€è¿”å›ç»“æœï¼Œå¹³å‡æ‰§è¡Œé€Ÿåº¦åœ¨500msä»¥ä¸Šï¼Œç›´æ¥è¿”å›æ— æƒé™ï¼Œåˆ™é™¤ç¬¬ä¸€æ¬¡è®¿é—®æ…¢å¤–ï¼ŒåŸºæœ¬åœ¨80mså·¦å³
+                HandlerAuthenticationFailed(context, $"æ‚¨æ²¡æœ‰æƒé™ï¼š{Module}-{Method}", ErrorCode.NoPermission);
             }
         }
 
         /// <summary>
-        /// ´íÎóÂëµÄÏìÓ¦ÏûÏ¢
+        /// é”™è¯¯ç çš„å“åº”æ¶ˆæ¯
         /// </summary>
-        /// <param name="context">¹ıÂËÆ÷ÉÏÏÂÎÄ</param>
-        /// <param name="errorMsg">´íÎóÏûÏ¢</param>
-        /// <param name="errorCode">´íÎó´úÂë</param>
+        /// <param name="context">è¿‡æ»¤å™¨ä¸Šä¸‹æ–‡</param>
+        /// <param name="errorMsg">é”™è¯¯æ¶ˆæ¯</param>
+        /// <param name="errorCode">é”™è¯¯ä»£ç </param>
         public void HandlerAuthenticationFailed(AuthorizationFilterContext context, string errorMsg, ErrorCode errorCode)
         {
-            //ÏìÓ¦×´Ì¬Âë
+            //å“åº”çŠ¶æ€ç 
             context.HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            //Í³Ò»¸ñÊ½ÏûÏ¢
+            //ç»Ÿä¸€æ ¼å¼æ¶ˆæ¯
             context.Result = new JsonResult(new ResponseMessage(errorCode, errorMsg, context.HttpContext));
         }
     }

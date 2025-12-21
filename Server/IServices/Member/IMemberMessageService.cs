@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 站内消息接口
+    /// 绔欏唴娑堟伅鎺ュ彛
     /// </summary>
     public interface IMemberMessageService : IBaseService { }
 }

@@ -7,11 +7,11 @@ namespace Model.Profiles
     public class AdvertProfile : Profile
     {
         /// <summary>
-        /// 广告实体映射
+        /// 骞垮憡瀹炰綋鏄犲皠
         /// </summary>
         public AdvertProfile()
         {
-            //将源数据映射到DTO
+            //灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<Adverts, AdvertsDto>();
             CreateMap<Adverts, AdvertsEditDto>();
             CreateMap<AdvertBanners, AdvertBannersDto>()
@@ -23,7 +23,7 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<AdvertBanners, AdvertBannersEditDto>();
-            //将DTO映射到源数据
+            //灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<AdvertsEditDto, Adverts>();
             CreateMap<AdvertBannersEditDto, AdvertBanners>();
         }

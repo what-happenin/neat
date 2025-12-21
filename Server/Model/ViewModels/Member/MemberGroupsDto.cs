@@ -4,79 +4,79 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±×é±ğ(ÏÔÊ¾)
+    /// ä¼šå‘˜ç»„åˆ«(æ˜¾ç¤º)
     /// </summary>
     public class MemberGroupsDto : MemberGroupsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(128)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 
     /// <summary>
-    /// »áÔ±×é±ğ(±à¼­)
+    /// ä¼šå‘˜ç»„åˆ«(ç¼–è¾‘)
     /// </summary>
     public class MemberGroupsEditDto
     {
         /// <summary>
-        /// ×éÃû³Æ
+        /// ç»„åç§°
         /// </summary>
-        [Display(Name = "×éÃû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç»„åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// µÈ¼¶ÅÅĞò(°´Ë³ĞòÉı¼¶)
+        /// ç­‰çº§æ’åº(æŒ‰é¡ºåºå‡çº§)
         /// </summary>
-        [Display(Name = "µÈ¼¶ÅÅĞò")]
+        [Display(Name = "ç­‰çº§æ’åº")]
         public int Grade { get; set; } = 1;
 
         /// <summary>
-        /// Éı¼¶ËùĞèÔ¤´æ¿î
+        /// å‡çº§æ‰€éœ€é¢„å­˜æ¬¾
         /// </summary>
-        [Display(Name = "Éı¼¶ËùĞèÔ¤´æ¿î")]
+        [Display(Name = "å‡çº§æ‰€éœ€é¢„å­˜æ¬¾")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal Amount { get; set; } = 0;
 
         /// <summary>
-        /// Éı¼¶ËùĞè¾­ÑéÖµ
+        /// å‡çº§æ‰€éœ€ç»éªŒå€¼
         /// </summary>
-        [Display(Name = "Éı¼¶ËùĞè¾­ÑéÖµ")]
+        [Display(Name = "å‡çº§æ‰€éœ€ç»éªŒå€¼")]
         public int Exp { get; set; } = 0;
 
         /// <summary>
-        /// ÊÇ·ñ²ÎÓëÉı¼¶
+        /// æ˜¯å¦å‚ä¸å‡çº§
         /// </summary>
-        [Display(Name = "ÊÇ·ñ²ÎÓëÉı¼¶")]
+        [Display(Name = "æ˜¯å¦å‚ä¸å‡çº§")]
         public byte IsUpgrade { get; set; } = 1;
 
         /// <summary>
-        /// ÊÇ·ñÄ¬ÈÏ
+        /// æ˜¯å¦é»˜è®¤
         /// </summary>
-        [Display(Name = "ÊÇ·ñÄ¬ÈÏ")]
+        [Display(Name = "æ˜¯å¦é»˜è®¤")]
         [Range(0, 9)]
         public byte IsDefault { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬(0Õı³£1²»ÆôÓÃ)
+        /// çŠ¶æ€(0æ­£å¸¸1ä¸å¯ç”¨)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         [Range(0, 9)]
         public byte Status { get; set; } = 0;
     }

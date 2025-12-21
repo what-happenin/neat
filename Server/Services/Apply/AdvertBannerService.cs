@@ -5,7 +5,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// 广告内容接口实现
+    /// 骞垮憡鍐呭鎺ュ彛瀹炵幇
     /// </summary>
     public class AdvertBannerService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IAdvertBannerService { }

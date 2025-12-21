@@ -5,44 +5,44 @@ using System.Text;
 namespace Model.WeChat
 {
     /// <summary>
-    /// Î¢ĞÅÖ§¸¶³£Á¿¶¨Òå
+    /// å¾®ä¿¡æ”¯ä»˜å¸¸é‡å®šä¹‰
     /// </summary>
     public static class WeChatPayConfig
     {
         /// <summary>
-        /// JsApiÏÂµ¥½Ó¿Ú
+        /// JsApiä¸‹å•æ¥å£
         /// </summary>
         public const string JsApiPayUrl = "https://api.mch.weixin.qq.com/v3/pay/transactions/jsapi";
         /// <summary>
-        /// APPÏÂµ¥½Ó¿Ú
+        /// APPä¸‹å•æ¥å£
         /// </summary>
         public const string AppPayUrl = "https://api.mch.weixin.qq.com/v3/pay/transactions/app";
         /// <summary>
-        /// H5ÏÂµ¥½Ó¿Ú
+        /// H5ä¸‹å•æ¥å£
         /// </summary>
         public const string H5PayUrl = "https://api.mch.weixin.qq.com/v3/pay/transactions/h5";
         /// <summary>
-        /// É¨ÂëÏÂµ¥½Ó¿Ú
+        /// æ‰«ç ä¸‹å•æ¥å£
         /// </summary>
         public const string NativePayUrl = "https://api.mch.weixin.qq.com/v3/pay/transactions/native";
         /// <summary>
-        /// ÍË¿îÉêÇë½Ó¿Ú
+        /// é€€æ¬¾ç”³è¯·æ¥å£
         /// </summary>
         public const string RefundsUrl = "https://api.mch.weixin.qq.com/v3/refund/domestic/refunds";
         /// <summary>
-        /// »ñÈ¡ÓÃ»§ÊÚÈ¨½Ó¿Ú
+        /// è·å–ç”¨æˆ·æˆæƒæ¥å£
         /// </summary>
         public const string JsOAuthUrl = "https://api.weixin.qq.com/sns/jscode2session";
         /// <summary>
-        /// »ñÈ¡Code½Ó¿Ú
+        /// è·å–Codeæ¥å£
         /// </summary>
         public const string OAuth2Url = "https://open.weixin.qq.com/connect/oauth2/authorize";
         /// <summary>
-        /// »ñÈ¡AccessToken½Ó¿Ú
+        /// è·å–AccessTokenæ¥å£
         /// </summary>
         public const string AccessTokenUrl = "https://api.weixin.qq.com/sns/oauth2/access_token";
         /// <summary>
-        /// GET »ñÈ¡Æ½Ì¨Ö¤ÊéÁĞ±í
+        /// GET è·å–å¹³å°è¯ä¹¦åˆ—è¡¨
         /// </summary>
         public const string CertificateUrl = "https://api.mch.weixin.qq.com/v3/certificates";
     }

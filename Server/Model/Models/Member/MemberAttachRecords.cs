@@ -4,52 +4,52 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.Models
 {
     /// <summary>
-    /// »áÔ±¸½¼ş¼ÇÂ¼
+    /// ä¼šå‘˜é™„ä»¶è®°å½•
     /// </summary>
     public class MemberAttachRecords
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§Ãû
+        /// æ‰€å±ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ËùÊô¸½¼şID
+        /// æ‰€å±é™„ä»¶ID
         /// </summary>
-        [Display(Name = "ËùÊô¸½¼ş")]
+        [Display(Name = "æ‰€å±é™„ä»¶")]
         public long AttachId { get; set; }
 
         /// <summary>
-        /// ÎÄ¼şÃû³Æ
+        /// æ–‡ä»¶åç§°
         /// </summary>
-        [Display(Name = "ÎÄ¼şÃû³Æ")]
+        [Display(Name = "æ–‡ä»¶åç§°")]
         [StringLength(512)]
         public string? FileName { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

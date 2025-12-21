@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// 友情链接接口
+    /// 鍙嬫儏閾炬帴鎺ュ彛
     /// </summary>
     public interface ILinkService: IBaseService { }
 }

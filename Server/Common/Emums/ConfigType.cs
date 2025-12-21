@@ -5,28 +5,28 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// 系统配置类型枚举
+    /// 绯荤粺閰嶇疆绫诲瀷鏋氫妇
     /// </summary>
     public enum ConfigType
     {
         /// <summary>
-        /// 系统设置
+        /// 绯荤粺璁剧疆
         /// </summary>
         SysConfig,
         /// <summary>
-        /// 订单设置
+        /// 璁㈠崟璁剧疆
         /// </summary>
         OrderConfig,
         /// <summary>
-        /// 会员设置
+        /// 浼氬憳璁剧疆
         /// </summary>
         MemberConfig,
         /// <summary>
-        /// 商户设置
+        /// 鍟嗘埛璁剧疆
         /// </summary>
         MerchantConfig,
         /// <summary>
-        /// 上传配置
+        /// 涓婁紶閰嶇疆
         /// </summary>
         UploadConfig,
     }

@@ -5,7 +5,7 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// 分页参数
+    /// 鍒嗛〉鍙傛暟
     /// </summary>
     public class PageParamater
     {
@@ -14,7 +14,7 @@ namespace Model.ViewModels
         private int _pageSize = 10;
 
         /// <summary>
-        /// 当前页码
+        /// 褰撳墠椤电爜
         /// </summary>
         public int PageIndex
         {
@@ -31,7 +31,7 @@ namespace Model.ViewModels
             }
         }
         /// <summary>
-        /// 页面大小
+        /// 椤甸潰澶у皬
         /// </summary>
         public int PageSize
         {

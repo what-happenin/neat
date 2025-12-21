@@ -4,52 +4,52 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ¹ÜÀíÔ±ĞÅÏ¢
+    /// ç®¡ç†å‘˜ä¿¡æ¯
     /// </summary>
     public class Managers
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§
+        /// æ‰€å±ç”¨æˆ·
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// »áÔ±Í·Ïñ
+        /// ä¼šå‘˜å¤´åƒ
         /// </summary>
-        [Display(Name = "»áÔ±Í·Ïñ")]
+        [Display(Name = "ä¼šå‘˜å¤´åƒ")]
         [StringLength(512)]
         public string? Avatar { get; set; }
 
         /// <summary>
-        /// ĞÕÃû
+        /// å§“å
         /// </summary>
-        [Display(Name = "ĞÕÃû")]
+        [Display(Name = "å§“å")]
         [StringLength(30)]
         public string? RealName { get; set; }
 
         /// <summary>
-        /// ÆôÓÃ·¢²¼ÉóºË
+        /// å¯ç”¨å‘å¸ƒå®¡æ ¸
         /// </summary>
-        [Display(Name = "ÆôÓÃ·¢²¼ÉóºË")]
+        [Display(Name = "å¯ç”¨å‘å¸ƒå®¡æ ¸")]
         public byte IsAudit { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

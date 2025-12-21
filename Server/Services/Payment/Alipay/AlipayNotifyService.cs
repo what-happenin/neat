@@ -8,39 +8,39 @@ using System.Text;
 namespace Services.Alipay
 {
     /// <summary>
-    /// Ö§¸¶±¦Ö§¸¶Í¨ÖªÊµÏÖ
+    /// æ”¯ä»˜å®æ”¯ä»˜é€šçŸ¥å®ç°
     /// </summary>
     public class AlipayNotifyService(ISitePaymentService sitePaymentService) : AlipayBase(sitePaymentService), IAlipayNotifyService
     {
         /// <summary>
-        /// µçÄÔÖ§¸¶»Øµ÷Í¨Öª
+        /// ç”µè„‘æ”¯ä»˜å›è°ƒé€šçŸ¥
         /// </summary>
         public async Task<AlipayPageNotifyDto> PagePay(HttpRequest request)
         {
-            //»ñÈ¡ÏìÓ¦Êı¾İ
+            //è·å–å“åº”æ•°æ®
             var param = await GetParametersAsync(request);
             if (param.Count == 0 || !param.ContainsKey("trade_status"))
             {
-                throw new ResponseException("ÎŞ·¨»ñÈ¡Ö§¸¶±¦Òì²½Í¨Öª²ÎÊı");
+                throw new ResponseException("æ— æ³•è·å–æ”¯ä»˜å®å¼‚æ­¥é€šçŸ¥å‚æ•°");
             }
-            //×ª»»³ÉÊµÌå
+            //è½¬æ¢æˆå®ä½“
             var jsonStr = param.ToJson();
             var notify = jsonStr.ToObject<AlipayPageNotifyDto>();
             int paymentId = 0;
             if (!int.TryParse(notify?.PassbackParams, out paymentId))
             {
-                throw new ResponseException("Ö§¸¶»Øµ÷Î´ÄÜ»ñÈ¡Õ¾µãĞÅÏ¢");
+                throw new ResponseException("æ”¯ä»˜å›è°ƒæœªèƒ½è·å–ç«™ç‚¹ä¿¡æ¯");
             }
-            //È¡µÃÖ§¸¶ÕË»§
+            //å–å¾—æ”¯ä»˜è´¦æˆ·
             var account = await GetAccountAsync(paymentId);
-            //ÑéÖ¤Ç©Ãû
+            //éªŒè¯ç­¾å
             CheckNotifySign(param, account.AlipayPublicKey);
             return notify;
         }
 
-        #region Ë½ÓĞ¸¨Öú·½·¨
+        #region ç§æœ‰è¾…åŠ©æ–¹æ³•
         /// <summary>
-        /// »ñÈ¡Í¨Öª²ÎÊı¼¯ºÏ
+        /// è·å–é€šçŸ¥å‚æ•°é›†åˆ
         /// </summary>
         public async Task<IDictionary<string, string>> GetParametersAsync(HttpRequest request)
         {
@@ -64,7 +64,7 @@ namespace Services.Alipay
         }
 
         /// <summary>
-        /// ÑéÖ¤Ç©ÃûÊÇ·ñÕıÈ·
+        /// éªŒè¯ç­¾åæ˜¯å¦æ­£ç¡®
         /// </summary>
         private void CheckNotifySign(IDictionary<string, string>? dic, string? alipayPublicKey)
         {
@@ -88,7 +88,7 @@ namespace Services.Alipay
         }
 
         /// <summary>
-        /// »ñÈ¡Ç©ÃûÄÚÈİ
+        /// è·å–ç­¾åå†…å®¹
         /// </summary>
         private string GetSignContent(IDictionary<string, string> dic)
         {

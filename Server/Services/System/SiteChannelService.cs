@@ -12,7 +12,7 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// Õ¾µãÆµµÀ½Ó¿ÚÊµÏÖ
+    /// ç«™ç‚¹é¢‘é“æ¥å£å®ç°
     /// </summary>
     public class SiteChannelService(IDbContextFactory contentFactory, ICacheService cacheService,
         IManagerMenuService navigationService, IUserService userService, IMapper mapper)
@@ -23,65 +23,65 @@ namespace Services
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
-        /// Ìí¼ÓÆµµÀ(º¬²Ëµ¥µ¼º½)
+        /// æ·»åŠ é¢‘é“(å«èœå•å¯¼èˆª)
         /// </summary>
         public async Task<SiteChannels> AddAsync(SiteChannelsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             if (modelDto.Name == null)
             {
-                throw new ResponseException($"ÆµµÀÓ¢ÎÄÃû³Æ²»ÄÜÎª¿Õ");
+                throw new ResponseException($"é¢‘é“è‹±æ–‡åç§°ä¸èƒ½ä¸ºç©º");
             }
-            //¼ì²éÆµµÀÃû³ÆÊÇ·ñÖØ¸´(Í¬Ò»µãÕ¾µãÆµµÀÃû²»ÄÜÖØ¸´)
+            //æ£€æŸ¥é¢‘é“åç§°æ˜¯å¦é‡å¤(åŒä¸€ç‚¹ç«™ç‚¹é¢‘é“åä¸èƒ½é‡å¤)
             if (await _context.Set<SiteChannels>().FirstOrDefaultAsync(
                 x => x.SiteId == modelDto.SiteId
                 && x.Name != null
                 && x.Name.ToLower().Equals(modelDto.Name.ToLower())) != null)
             {
-                throw new ResponseException($"ÆµµÀÃû³Æ[{modelDto.Name}]ÒÑÖØ¸´", ErrorCode.RepeatField);
+                throw new ResponseException($"é¢‘é“åç§°[{modelDto.Name}]å·²é‡å¤", ErrorCode.RepeatField);
             }
-            //¼ì²éÕ¾µãĞÅÏ¢ÊÇ·ñÕıÈ·
+            //æ£€æŸ¥ç«™ç‚¹ä¿¡æ¯æ˜¯å¦æ­£ç¡®
             if (await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Id == modelDto.SiteId) == null)
             {
-                throw new ResponseException($"Õ¾µã²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"ç«™ç‚¹ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //ÁªºÏ²éÑ¯Õ¾µã²Ëµ¥
+            //è”åˆæŸ¥è¯¢ç«™ç‚¹èœå•
             var navModel = await _navigationService.QueryBySiteIdAsync(modelDto.SiteId)
-                ?? throw new ResponseException("Õ¾µã²Ëµ¥²»´æÔÚ»òÒÑÉ¾³ı");
-            //²éÕÒ²Ëµ¥Ä£ĞÍÁĞ±í
+                ?? throw new ResponseException("ç«™ç‚¹èœå•ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //æŸ¥æ‰¾èœå•æ¨¡å‹åˆ—è¡¨
             var modelList = await _navigationService.QueryModelAsync(NavType.Channel);
             if (modelList == null)
             {
-                throw new ResponseException("ÆµµÀ²Ëµ¥Ä£ĞÍÊı¾İ²»´æÔÚ");
+                throw new ResponseException("é¢‘é“èœå•æ¨¡å‹æ•°æ®ä¸å­˜åœ¨");
             }
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<SiteChannels>(modelDto);
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
 
-            //¿ªÆôÊÂÎñ
+            //å¼€å¯äº‹åŠ¡
             using (var transaction = await _context.Database.BeginTransactionAsync())
             {
                 try
                 {
-                    //1.Ìí¼ÓÆµµÀ
+                    //1.æ·»åŠ é¢‘é“
                     await _context.Set<SiteChannels>().AddAsync(model);
                     await this.SaveAsync();
-                    //2.²éÕÒ²Ëµ¥Ä£ĞÍ£¬Ìí¼ÓÏàÓ¦µÄµ¼º½
+                    //2.æŸ¥æ‰¾èœå•æ¨¡å‹ï¼Œæ·»åŠ ç›¸åº”çš„å¯¼èˆª
                     await AddNavigation(modelList, model, navModel.Name ?? string.Empty, navModel.Id, 0);
-                    //Ìá½»ÊÂÎñ
+                    //æäº¤äº‹åŠ¡
                     await transaction.CommitAsync();
                 }
                 catch
                 {
-                    //»Ø¹öÊÂÎñ
+                    //å›æ»šäº‹åŠ¡
                     await transaction.RollbackAsync();
-                    throw new ResponseException("±£´æÆµµÀÊ±·¢ÉúÒâÍâ´íÎó");
+                    throw new ResponseException("ä¿å­˜é¢‘é“æ—¶å‘ç”Ÿæ„å¤–é”™è¯¯");
                 }
             }
 
-            //É¾³ıÆµµÀºÍ²Ëµ¥»º´æ
+            //åˆ é™¤é¢‘é“å’Œèœå•ç¼“å­˜
             await this.RemoveCacheAsync<SiteChannels>();
             await this.RemoveCacheAsync<ManagerMenus>();
 
@@ -89,31 +89,31 @@ namespace Services
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         public async Task<bool> UpdateAsync(int id, SiteChannelsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
-            //¼ì²éÊı¾İÊÇ·ñ´æÔÚ
+            //æ£€æŸ¥æ•°æ®æ˜¯å¦å­˜åœ¨
             var model = await _context.Set<SiteChannels>().Include(x => x.Fields).FirstOrDefaultAsync(x => x.Id == id)
-                ?? throw new ResponseException($"Êı¾İ²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //ÆµµÀÃû³Æ²»¿É¸ü¸Ä
+            //é¢‘é“åç§°ä¸å¯æ›´æ”¹
             if (model.Name != modelDto.Name)
             {
-                throw new ResponseException($"ÆµµÀÃû³Æ²»¿É¸ü¸Ä", ErrorCode.ParamError);
+                throw new ResponseException($"é¢‘é“åç§°ä¸å¯æ›´æ”¹", ErrorCode.ParamError);
             }
-            //ËùÊôÕ¾µã²»¿É¸ü¸Ä
+            //æ‰€å±ç«™ç‚¹ä¸å¯æ›´æ”¹
             if (model.SiteId != modelDto.SiteId)
             {
-                throw new ResponseException($"ËùÊôÕ¾µã²»¿É¸ü¸Ä", ErrorCode.ParamError);
+                throw new ResponseException($"æ‰€å±ç«™ç‚¹ä¸å¯æ›´æ”¹", ErrorCode.ParamError);
             }
-            //ÁªºÏ²éÑ¯Õ¾µã²Ëµ¥
+            //è”åˆæŸ¥è¯¢ç«™ç‚¹èœå•
             var siteNavModel = await _navigationService.QueryBySiteIdAsync(modelDto.SiteId)
-                ?? throw new ResponseException("Õ¾µã²Ëµ¥²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ç«™ç‚¹èœå•ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //ĞŞ¸Ä²Ëµ¥
+            //ä¿®æ”¹èœå•
             var navModel = await _context.Set<ManagerMenus>()
                 .FirstOrDefaultAsync(x => x.ParentId == siteNavModel.Id && x.ChannelId == model.Id);
             if (navModel != null)
@@ -121,13 +121,13 @@ namespace Services
                 navModel.Title = modelDto.Title;
                 _context.Set<ManagerMenus>().Update(navModel);
             }
-            //½«DTOÓ³Éäµ½Ô´Êı¾İ,ĞŞ¸ÄÕ¾µãĞÅÏ¢
+            //å°†DTOæ˜ å°„åˆ°æºæ•°æ®,ä¿®æ”¹ç«™ç‚¹ä¿¡æ¯
             _mapper.Map(modelDto, model);
             _context.Set<SiteChannels>().Update(model);
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             var result = await this.SaveAsync();
 
-            //É¾³ıÆµµÀºÍ²Ëµ¥»º´æ
+            //åˆ é™¤é¢‘é“å’Œèœå•ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<SiteChannels>(true);
@@ -138,11 +138,11 @@ namespace Services
         }
 
         /// <summary>
-        /// É¾³ıÆµµÀ(º¬À©Õ¹×Ö¶Î¼°²Ëµ¥)
+        /// åˆ é™¤é¢‘é“(å«æ‰©å±•å­—æ®µåŠèœå•)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SiteChannels, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
 
             var list = await _context.Set<SiteChannels>()
                 .Include(x => x.Fields).Where(funcWhere).ToListAsync();
@@ -153,21 +153,21 @@ namespace Services
 
             foreach (var modelt in list)
             {
-                //É¾³ı²Ëµ¥
+                //åˆ é™¤èœå•
                 var navModel = await _context.Set<ManagerMenus>().FirstOrDefaultAsync(x => x.ChannelId == modelt.Id);
                 if (navModel != null)
                 {
                     _context.Set<ManagerMenus>().Remove(navModel);
                 }
-                //¼ÓÈë×·×ÙÁĞ±í
+                //åŠ å…¥è¿½è¸ªåˆ—è¡¨
                 _context.Set<SiteChannels>().Attach(modelt);
             }
-            //É¾³ıÆµµÀ
+            //åˆ é™¤é¢‘é“
             _context.Set<SiteChannels>().RemoveRange(list);
-            //Ò»´Î±£´æµ½Êı¾İ¿â
+            //ä¸€æ¬¡ä¿å­˜åˆ°æ•°æ®åº“
             var result = await this.SaveAsync();
 
-            //É¾³ıÆµµÀºÍ²Ëµ¥»º´æ
+            //åˆ é™¤é¢‘é“å’Œèœå•ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<SiteChannels>(true);
@@ -178,26 +178,26 @@ namespace Services
         }
 
         /// <summary>
-        /// µü´úÌí¼Óµ¼º½²Ëµ¥(Ë½ÓĞ·½·¨)
+        /// è¿­ä»£æ·»åŠ å¯¼èˆªèœå•(ç§æœ‰æ–¹æ³•)
         /// </summary>
-        /// <param name="modelData">²Ëµ¥Ä£ĞÍÁĞ±í</param>
-        /// <param name="channelModel">µ±Ç°ÆµµÀ</param>
-        /// <param name="navParentName">µ¼º½²Ëµ¥¸¸Ãû³Æ</param>
-        /// <param name="navParentId">µ¼º½²Ëµ¥¸¸ID</param>
-        /// <param name="modelParentId">²Ëµ¥Ä£ĞÍ¸¸ID</param>
+        /// <param name="modelData">èœå•æ¨¡å‹åˆ—è¡¨</param>
+        /// <param name="channelModel">å½“å‰é¢‘é“</param>
+        /// <param name="navParentName">å¯¼èˆªèœå•çˆ¶åç§°</param>
+        /// <param name="navParentId">å¯¼èˆªèœå•çˆ¶ID</param>
+        /// <param name="modelParentId">èœå•æ¨¡å‹çˆ¶ID</param>
         private async Task AddNavigation(IEnumerable<ManagerMenuModels> modelData, SiteChannels channelModel,
             string navParentName, int navParentId, int modelParentId)
         {
             if (_context == null)
             {
-                throw new ResponseException($"ÇëÑ¡Á¬½ÓÊı¾İ¿â");
+                throw new ResponseException($"è¯·é€‰è¿æ¥æ•°æ®åº“");
             }
-            ManagerMenus navModel;//´´½¨µ¼º½²Ëµ¥
-            //²éÕÒ²¢ÅÅĞò
+            ManagerMenus navModel;//åˆ›å»ºå¯¼èˆªèœå•
+            //æŸ¥æ‰¾å¹¶æ’åº
             IEnumerable<ManagerMenuModels> models = modelData.Where(x => x.ParentId == modelParentId).OrderByBatch("SortId,Id");
             foreach (var modelt in models)
             {
-                //ÊµÀı»¯²Ëµ¥
+                //å®ä¾‹åŒ–èœå•
                 navModel = new ManagerMenus
                 {
                     ParentId = navParentId,
@@ -213,10 +213,10 @@ namespace Services
                     Resource = modelt.Resource,
                     AddBy = channelModel.AddBy
                 };
-                //±£´æµ¼º½²Ëµ¥
+                //ä¿å­˜å¯¼èˆªèœå•
                 await _context.Set<ManagerMenus>().AddAsync(navModel);
                 await this.SaveAsync();
-                //µü´úÑ­»·²éÕÒ²¢Ìí¼Ó£¬Ö±µ½½áÊø
+                //è¿­ä»£å¾ªç¯æŸ¥æ‰¾å¹¶æ·»åŠ ï¼Œç›´åˆ°ç»“æŸ
                 await AddNavigation(modelData, channelModel, navParentName, navModel.Id, modelt.Id);
             }
         }

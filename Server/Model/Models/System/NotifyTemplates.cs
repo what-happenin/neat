@@ -4,61 +4,61 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÏµÍ³Í¨ÖªÄ£°å
+    /// ç³»ç»Ÿé€šçŸ¥æ¨¡æ¿
     /// </summary>
     public class NotifyTemplates
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// Ä£°åÀàĞÍ1ÓÊ¼ş2¶ÌĞÅ3Î¢ĞÅ
+        /// æ¨¡æ¿ç±»å‹1é‚®ä»¶2çŸ­ä¿¡3å¾®ä¿¡
         /// </summary>
-        [Display(Name = "Ä£°åÀàĞÍ")]
+        [Display(Name = "æ¨¡æ¿ç±»å‹")]
         [Range(0, 9)]
         public byte Type { get; set; } = 0;
 
         /// <summary>
-        /// µ÷ÓÃÃû³Æ
+        /// è°ƒç”¨åç§°
         /// </summary>
-        [Display(Name = "µ÷ÓÃÃû³Æ")]
+        [Display(Name = "è°ƒç”¨åç§°")]
         [StringLength(128)]
         public string? CallIndex { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [StringLength(512)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// Ä£°å±êÊ¶
+        /// æ¨¡æ¿æ ‡è¯†
         /// </summary>
-        [Display(Name = "Ä£°å±êÊ¶")]
+        [Display(Name = "æ¨¡æ¿æ ‡è¯†")]
         [StringLength(128)]
         public string? TemplateId { get; set; }
 
         /// <summary>
-        /// ÄÚÈİ
+        /// å†…å®¹
         /// </summary>
-        [Display(Name = "ÄÚÈİ")]
+        [Display(Name = "å†…å®¹")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ÏµÍ³Ä¬ÈÏ0·ñ1ÊÇ
+        /// ç³»ç»Ÿé»˜è®¤0å¦1æ˜¯
         /// </summary>
-        [Display(Name = "ÏµÍ³Ä¬ÈÏ")]
+        [Display(Name = "ç³»ç»Ÿé»˜è®¤")]
         public byte IsSystem { get; set; } = 0;
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
     }
 }

@@ -4,7 +4,7 @@ using System.Reflection;
 namespace Common.Extensions
 {
     /// <summary>
-    /// IEnumerableÀ©Õ¹(ÓÃÓÚÊı¾İËÜĞÎ)
+    /// IEnumerableæ‰©å±•(ç”¨äºæ•°æ®å¡‘å½¢)
     /// </summary>
     public static class IEnumerableExtensions
     {
@@ -17,12 +17,12 @@ namespace Common.Extensions
 
             var expandoObjectList = new List<ExpandoObject>();
 
-            //±ÜÃâÔÚÁĞ±íÖĞ±éÀúÊı¾İ£¬´´½¨Ò»¸öÊôĞÔĞÅÏ¢ÁĞ±í
+            //é¿å…åœ¨åˆ—è¡¨ä¸­éå†æ•°æ®ï¼Œåˆ›å»ºä¸€ä¸ªå±æ€§ä¿¡æ¯åˆ—è¡¨
             var propertyInfoList = new List<PropertyInfo>();
 
             if (string.IsNullOrWhiteSpace(fields))
             {
-                // Ï£Íû·µ»Ø¶¯Ì¬ÀàĞÍ¶ÔÏóExpandoObjectËùÓĞµÄÊôĞÔ
+                // å¸Œæœ›è¿”å›åŠ¨æ€ç±»å‹å¯¹è±¡ExpandoObjectæ‰€æœ‰çš„å±æ€§
                 var propertyInfos = typeof(TSource)
                     .GetProperties(BindingFlags.IgnoreCase
                     | BindingFlags.Public | BindingFlags.Instance);
@@ -31,12 +31,12 @@ namespace Common.Extensions
             }
             else
             {
-                //¶ººÅÀ´·Ö¸ô×Ö¶Î×Ö·û´®
+                //é€—å·æ¥åˆ†éš”å­—æ®µå­—ç¬¦ä¸²
                 var fieldsAfterSplit = fields.Split(',');
 
                 foreach (var filed in fieldsAfterSplit)
                 {
-                    // È¥µôÊ×Î²¶àÓàµÄ¿Õ¸ñ£¬»ñµÃÊôĞÔÃû³Æ
+                    // å»æ‰é¦–å°¾å¤šä½™çš„ç©ºæ ¼ï¼Œè·å¾—å±æ€§åç§°
                     var propertyName = filed.Trim();
 
                     var propertyInfo = typeof(TSource)
@@ -45,7 +45,7 @@ namespace Common.Extensions
 
                     if (propertyInfo == null)
                     {
-                        throw new Exception($"ÊôĞÔ {propertyName} ÕÒ²»µ½" +
+                        throw new Exception($"å±æ€§ {propertyName} æ‰¾ä¸åˆ°" +
                             $" {typeof(TSource)}");
                     }
 
@@ -55,12 +55,12 @@ namespace Common.Extensions
 
             foreach (TSource sourceObject in source)
             {
-                // ´´½¨¶¯Ì¬ÀàĞÍ¶ÔÏó, ´´½¨Êı¾İËÜĞÔ¶ÔÏó
+                // åˆ›å»ºåŠ¨æ€ç±»å‹å¯¹è±¡, åˆ›å»ºæ•°æ®å¡‘æ€§å¯¹è±¡
                 var dataShapedObject = new ExpandoObject();
 
                 foreach (var propertyInfo in propertyInfoList)
                 {
-                    //»ñµÃ¶ÔÓ¦ÊôĞÔµÄÕæÊµÊı¾İ
+                    //è·å¾—å¯¹åº”å±æ€§çš„çœŸå®æ•°æ®
                     var propertyValue = propertyInfo.GetValue(sourceObject);
 
                     ((IDictionary<string, object?>)dataShapedObject)

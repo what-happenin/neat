@@ -7,98 +7,98 @@ using System.Text;
 namespace Model.WeChat
 {
     /// <summary>
-    /// Æ½Ì¨Ö¤ÊéÊµÌå
+    /// å¹³å°è¯ä¹¦å®ä½“
     /// </summary>
     public class WeChatPayCertificateDto
     {
         /// <summary>
-        /// ĞòÁĞºÅ
+        /// åºåˆ—å·
         /// </summary>
         public string? SerialNo { get; set; }
 
         /// <summary>
-        /// ÉúĞ§Ê±¼ä
+        /// ç”Ÿæ•ˆæ—¶é—´
         /// </summary>
         public DateTime EffectiveTime { get; set; }
 
         /// <summary>
-        /// Ê§Ğ§Ê±¼ä
+        /// å¤±æ•ˆæ—¶é—´
         /// </summary>
         public DateTime ExpireTime { get; set; }
 
         /// <summary>
-        /// Ö¤Êé
+        /// è¯ä¹¦
         /// </summary>
         public X509Certificate2? Certificate;
     }
 
     /// <summary>
-    /// Æ½Ì¨Ö¤ÊéÁĞ±í
+    /// å¹³å°è¯ä¹¦åˆ—è¡¨
     /// </summary>
     public class CertificateList
     {
         /// <summary>
-        /// Ö¤ÊéÁĞ±í
+        /// è¯ä¹¦åˆ—è¡¨
         /// </summary>
         [JsonProperty("data")]
         public IList<Certificate> Data { get; set; } = new List<Certificate>();
 }
 
     /// <summary>
-    /// Æ½Ì¨Ö¤ÊéĞÅÏ¢
+    /// å¹³å°è¯ä¹¦ä¿¡æ¯
     /// </summary>
     public class Certificate
     {
         /// <summary>
-        /// ĞòÁĞºÅ
+        /// åºåˆ—å·
         /// </summary>
         [JsonProperty("serial_no")]
         public string? SerialNo { get; set; }
 
         /// <summary>
-        /// ÉúĞ§Ê±¼ä
+        /// ç”Ÿæ•ˆæ—¶é—´
         /// </summary>
         [JsonProperty("effective_time")]
         public string? EffectiveTime { get; set; }
 
         /// <summary>
-        /// Ê§Ğ§Ê±¼ä
+        /// å¤±æ•ˆæ—¶é—´
         /// </summary>
         [JsonProperty("expire_time")]
         public string? ExpireTime { get; set; }
 
         /// <summary>
-        /// ¼ÓÃÜÖ¤Êé
+        /// åŠ å¯†è¯ä¹¦
         /// </summary>
         [JsonProperty("encrypt_certificate")]
         public EncryptCertificate? EncryptCertificate { get; set; }
     }
 
     /// <summary>
-    /// ¼ÓÃÜÖ¤ÊéĞÅÏ¢
+    /// åŠ å¯†è¯ä¹¦ä¿¡æ¯
     /// </summary>
     public class EncryptCertificate
     {
         /// <summary>
-        /// ¼ÓÃÜËã·¨ÀàĞÍ
+        /// åŠ å¯†ç®—æ³•ç±»å‹
         /// </summary>
         [JsonProperty("algorithm")]
         public string? Algorithm { get; set; }
 
         /// <summary>
-        /// Ëæ»ú´®
+        /// éšæœºä¸²
         /// </summary>
         [JsonProperty("nonce")]
         public string? Nonce { get; set; }
 
         /// <summary>
-        /// ¸½¼ÓÊı¾İ
+        /// é™„åŠ æ•°æ®
         /// </summary>
         [JsonProperty("associated_data")]
         public string? AssociatedData { get; set; }
 
         /// <summary>
-        /// Êı¾İÃÜÎÄ
+        /// æ•°æ®å¯†æ–‡
         /// </summary>
         [JsonProperty("ciphertext")]
         public string? Ciphertext { get; set; }

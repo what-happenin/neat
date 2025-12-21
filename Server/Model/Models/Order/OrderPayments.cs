@@ -4,108 +4,108 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.Models
 {
     /// <summary>
-    /// ¶©µ¥ÊÕ¿îµ¥
+    /// è®¢å•æ”¶æ¬¾å•
     /// </summary>
     public class OrderPayments
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ËùÊô³äÖµID
+        /// æ‰€å±å……å€¼ID
         /// </summary>
-        [Display(Name = "ËùÊô³äÖµ")]
+        [Display(Name = "æ‰€å±å……å€¼")]
         public int? RechargeId { get; set; }
 
         /// <summary>
-        /// ½»Ò×µ¥ºÅ
+        /// äº¤æ˜“å•å·
         /// </summary>
-        [Display(Name = "½»Ò×µ¥ºÅ")]
+        [Display(Name = "äº¤æ˜“å•å·")]
         [StringLength(128)]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ËùÊôÖ§¸¶·½Ê½ID
+        /// æ‰€å±æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int? PaymentId { get; set; }
 
         /// <summary>
-        /// ½»Ò×ÀàĞÍ(Ã¶¾Ù:0.ÉÌÆ·¹ºÂò1.»áÔ±³äÖµ2.»áÔ±¶©¹º)
+        /// äº¤æ˜“ç±»å‹(æšä¸¾:0.å•†å“è´­ä¹°1.ä¼šå‘˜å……å€¼2.ä¼šå‘˜è®¢è´­)
         /// </summary>
-        [Display(Name = "½»Ò×ÀàĞÍ")]
+        [Display(Name = "äº¤æ˜“ç±»å‹")]
         public byte TradeType { get; set; } = 0;
 
         /// <summary>
-        /// Ö§¸¶ÀàĞÍ(0.ÔÚÏßÖ§¸¶1.»õµ½¸¶¿î)
+        /// æ”¯ä»˜ç±»å‹(0.åœ¨çº¿æ”¯ä»˜1.è´§åˆ°ä»˜æ¬¾)
         /// </summary>
-        [Display(Name = "ÊÕ¿îÀàĞÍ")]
+        [Display(Name = "æ”¶æ¬¾ç±»å‹")]
         public byte? PaymentType { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½Ãû³Æ
+        /// æ”¯ä»˜æ–¹å¼åç§°
         /// </summary>
-        [Display(Name = "Ö§¸¶Ãû³Æ")]
+        [Display(Name = "æ”¯ä»˜åç§°")]
         [StringLength(128)]
         public string? PaymentTitle { get; set; }
 
         /// <summary>
-        /// Ö§¸¶½ğ¶î
+        /// æ”¯ä»˜é‡‘é¢
         /// </summary>
-        [Display(Name = "Ö§¸¶½ğ¶î")]
+        [Display(Name = "æ”¯ä»˜é‡‘é¢")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal PaymentAmount { get; set; } = 0;
 
         /// <summary>
-        /// ÊÕ¿î×´Ì¬(1.´ıÖ§¸¶2.ÒÑÖ§¸¶3.ÒÑÍË¿î4.ÒÑÈ¡Ïû)
+        /// æ”¶æ¬¾çŠ¶æ€(1.å¾…æ”¯ä»˜2.å·²æ”¯ä»˜3.å·²é€€æ¬¾4.å·²å–æ¶ˆ)
         /// </summary>
-        [Display(Name = "ÊÕ¿î×´Ì¬")]
+        [Display(Name = "æ”¶æ¬¾çŠ¶æ€")]
         public byte Status { get; set; } = 1;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// Ê§Ğ§Ê±¼ä
+        /// å¤±æ•ˆæ—¶é—´
         /// </summary>
-        [Display(Name = "Ê§Ğ§Ê±¼ä")]
+        [Display(Name = "å¤±æ•ˆæ—¶é—´")]
         public DateTime? EndTime { get; set; }
 
         /// <summary>
-        /// Íê³ÉÊ±¼ä
+        /// å®Œæˆæ—¶é—´
         /// </summary>
-        [Display(Name = "Íê³ÉÊ±¼ä")]
+        [Display(Name = "å®Œæˆæ—¶é—´")]
         public DateTime? CompleteTime { get; set; }
 
 
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }
 
         /// <summary>
-        /// »áÔ±³äÖµĞÅÏ¢
+        /// ä¼šå‘˜å……å€¼ä¿¡æ¯
         /// </summary>
         [ForeignKey("RechargeId")]
         public MemberRecharges? MemberRecharge { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ĞÅÏ¢
+        /// æ”¯ä»˜æ–¹å¼ä¿¡æ¯
         /// </summary>
         [ForeignKey("PaymentId")]
         public SitePayments? SitePayment { get; set; }

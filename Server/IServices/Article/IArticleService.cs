@@ -4,22 +4,22 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// ÎÄÕÂ½Ó¿Ú
+    /// æ–‡ç« æ¥å£
     /// </summary>
     public interface IArticleService : IBaseService
     {
         /// <summary>
-        /// ¸ù¾İID·µ»ØÉÏÒ»ÌõÏÂÒ»Ìõ(»º´æ)
+        /// æ ¹æ®IDè¿”å›ä¸Šä¸€æ¡ä¸‹ä¸€æ¡(ç¼“å­˜)
         /// </summary>
         Task<IEnumerable<Articles>> QueryNextByCacheAsync(string cacheKey, long id, Expression<Func<Articles, bool>> funcWhere);
 
         /// <summary>
-        /// ¸üĞÂä¯ÀÀÁ¿(¾Ö²¿¸üĞÂ)
+        /// æ›´æ–°æµè§ˆé‡(å±€éƒ¨æ›´æ–°)
         /// </summary>
         Task<int> UpdateClickAsync(string? cacheKey, long articleId, int clickCount);
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÒ»Ìõ¼ÇÂ¼
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤ä¸€æ¡è®°å½•
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<Articles, bool>> funcWhere);
     }

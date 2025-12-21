@@ -3,22 +3,22 @@ using System;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÊÖ»ú¶ÌĞÅÄÚÈİÊµÌå
+    /// æ‰‹æœºçŸ­ä¿¡å†…å®¹å®ä½“
     /// </summary>
     public class SmsMessageDto
     {
         /// <summary>
-        /// ÊÖ»úºÅ£¬¶à¸öºÅÂëÒÔ,¶ººÅ·Ö¸ô¿ª
+        /// æ‰‹æœºå·ï¼Œå¤šä¸ªå·ç ä»¥,é€—å·åˆ†éš”å¼€
         /// </summary>
         public string? PhoneNumbers { get; set; }
 
         /// <summary>
-        /// ÒÑÉóºËµÄÄ£°å±êÊ¶
+        /// å·²å®¡æ ¸çš„æ¨¡æ¿æ ‡è¯†
         /// </summary>
         public string? TemplateId { get; set; }
 
         /// <summary>
-        /// Ä£°åµÄ²ÎÊı
+        /// æ¨¡æ¿çš„å‚æ•°
         /// </summary>
         public string? TemplateParam { get; set; }
     }

@@ -5,13 +5,13 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// ¹ÜÀíÔ±ÊµÌåÓ³Éä
+    /// ç®¡ç†å‘˜å®ä½“æ˜ å°„
     /// </summary>
     public class ManagerProfile : Profile
     {
         public ManagerProfile()
         {
-            //¹ÜÀíÔ±,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //ç®¡ç†å‘˜,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<Managers, ManagersDto>()
                 .ForMember(
                     dest => dest.UserName,
@@ -57,26 +57,26 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<Managers, ManagersEditDto>();
-            //¹ÜÀíÔ±,½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //ç®¡ç†å‘˜,å°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ManagersDto, Managers>();
             CreateMap<ManagersEditDto, Managers>();
 
-            //¹ÜÀí½ÇÉ«,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //ç®¡ç†è§’è‰²,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ApplicationRole, ManagerRolesDto>();
             CreateMap<ApplicationRole, ManagerRolesEditDto>();
-            //¹ÜÀí½ÇÉ«,½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //ç®¡ç†è§’è‰²,å°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ManagerRolesDto, ApplicationRole>();
             CreateMap<ManagerRolesEditDto, ApplicationRole>();
 
-            //¹ÜÀíÈÕÖ¾,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //ç®¡ç†æ—¥å¿—,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ManagerLogs, ManagerLogsDto>();
-            //¹ÜÀíÈÕÖ¾,½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //ç®¡ç†æ—¥å¿—,å°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ManagerLogsDto, ManagerLogs>();
 
-            //¹ÜÀí²Ëµ¥,½«Ô´Êı¾İÓ³Éäµ½DTO
+            //ç®¡ç†èœå•,å°†æºæ•°æ®æ˜ å°„åˆ°DTO
             CreateMap<ManagerMenus, ManagerMenusDto>();
             CreateMap<ManagerMenus, ManagerMenusEditDto>();
-            //¹ÜÀí²Ëµ¥,½«DTOÓ³Éäµ½Ô´Êı¾İ
+            //ç®¡ç†èœå•,å°†DTOæ˜ å°„åˆ°æºæ•°æ®
             CreateMap<ManagerMenusEditDto, ManagerMenus>();
         }
     }

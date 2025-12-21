@@ -4,210 +4,210 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.Alipay
 {
     /// <summary>
-    /// Í³Ò»ÏÂµ¥ÊµÌå
+    /// ç»Ÿä¸€ä¸‹å•å®ä½“
     /// </summary>
     public class AlipayTradeDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
-        [Display(Name = "¶©µ¥ºÅ")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è®¢å•å·")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌÆ·ÃèÊö
+        /// å•†å“æè¿°
         /// </summary>
-        [Display(Name = "ÉÌÆ·ÃèÊö")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "å•†å“æè¿°")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? Description { get; set; }
 
         /// <summary>
-        /// Ö§¸¶³É¹¦ºóÌø×ªÁ´½Ó
+        /// æ”¯ä»˜æˆåŠŸåè·³è½¬é“¾æ¥
         /// </summary>
-        [Display(Name = "Ìø×ªÁ´½Ó")]
+        [Display(Name = "è·³è½¬é“¾æ¥")]
         public string? ReturnUri { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½(´ı¸³Öµ)
+        /// æ”¯ä»˜æ–¹å¼(å¾…èµ‹å€¼)
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// ¶©µ¥×Ü½ğ¶î(Ôª)(´ı¸³Öµ)
+        /// è®¢å•æ€»é‡‘é¢(å…ƒ)(å¾…èµ‹å€¼)
         /// </summary>
-        [Display(Name = "×Ü½ğ¶î(Ôª)")]
+        [Display(Name = "æ€»é‡‘é¢(å…ƒ)")]
         public decimal Total { get; set; } = 0M;
     }
 
     /// <summary>
-    /// Í³Ò»ÍË¿îÊµÌå
+    /// ç»Ÿä¸€é€€æ¬¾å®ä½“
     /// </summary>
     public class AlipayRefundDto
     {
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
-        [Display(Name = "¶©µ¥ºÅ")]
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Display(Name = "è®¢å•å·")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÍË¿îID
+        /// é€€æ¬¾ID
         /// </summary>
-        [Required(ErrorMessage = "{0}²»ÄÜÎª¿Õ")]
+        [Required(ErrorMessage = "{0}ä¸èƒ½ä¸ºç©º")]
         public long OutRefundId { get; set; }
 
         /// <summary>
-        /// ÍË¿î½ğ¶î(Ôª)
+        /// é€€æ¬¾é‡‘é¢(å…ƒ)
         /// </summary>
-        [Display(Name = "ÍË¿î½ğ¶î(Ôª)")]
+        [Display(Name = "é€€æ¬¾é‡‘é¢(å…ƒ)")]
         public decimal Refund { get; set; } = 0M;
 
         /// <summary>
-        /// ÍË¿îÔ­Òò
+        /// é€€æ¬¾åŸå› 
         /// </summary>
-        [Display(Name = "ÍË¿îÔ­Òò")]
+        [Display(Name = "é€€æ¬¾åŸå› ")]
         public string? Reason { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½(´ı¸³Öµ)
+        /// æ”¯ä»˜æ–¹å¼(å¾…èµ‹å€¼)
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
     }
 
     /// <summary>
-    /// Ö§¸¶±¦ÕË»§ÊµÌå
+    /// æ”¯ä»˜å®è´¦æˆ·å®ä½“
     /// </summary>
     public class AlipayAccountDto
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Ó¦ÓÃId
+        /// åº”ç”¨Id
         /// </summary>
         public string? AppId { get; set; }
 
         /// <summary>
-        /// ÆÕÍ¨¹«Ô¿£ºÖ§¸¶±¦¹«Ô¿ RSA¹«Ô¿
-        /// ÎªÖ§¸¶±¦¿ª·ÅÆ½Ì¨-Ö§¸¶±¦¹«Ô¿
+        /// æ™®é€šå…¬é’¥ï¼šæ”¯ä»˜å®å…¬é’¥ RSAå…¬é’¥
+        /// ä¸ºæ”¯ä»˜å®å¼€æ”¾å¹³å°-æ”¯ä»˜å®å…¬é’¥
         /// </summary>
         public string? AlipayPublicKey { get; set; }
 
         /// <summary>
-        /// ÆÕÍ¨¹«Ô¿£ºÓ¦ÓÃË½Ô¿ RSAË½Ô¿
-        /// Îª¡°Ö§¸¶±¦¿ª·ÅÆ½Ì¨¿ª·¢ÖúÊÖ¡±ËùÉú³ÉµÄÓ¦ÓÃË½Ô¿
+        /// æ™®é€šå…¬é’¥ï¼šåº”ç”¨ç§é’¥ RSAç§é’¥
+        /// ä¸ºâ€œæ”¯ä»˜å®å¼€æ”¾å¹³å°å¼€å‘åŠ©æ‰‹â€æ‰€ç”Ÿæˆçš„åº”ç”¨ç§é’¥
         /// </summary>
         public string? AppPrivateKey { get; set; }
 
         /// <summary>
-        /// Ö§¸¶±¦·şÎñÆ÷Ö÷¶¯Í¨ÖªÉÌ»§·şÎñÆ÷ÀïÖ¸¶¨µÄAPI½Ó¿Ú
+        /// æ”¯ä»˜å®æœåŠ¡å™¨ä¸»åŠ¨é€šçŸ¥å•†æˆ·æœåŠ¡å™¨é‡ŒæŒ‡å®šçš„APIæ¥å£
         /// </summary>
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½½Ó¿ÚÀàĞÍ
+        /// æ”¯ä»˜æ–¹å¼æ¥å£ç±»å‹
         /// </summary>
         public string? NotifyType { get; set; }
     }
 
-    #region ·µ»Ø¿Í»§¶ËµÄ²ÎÊıÊµÌå
+    #region è¿”å›å®¢æˆ·ç«¯çš„å‚æ•°å®ä½“
     /// <summary>
-    /// µçÄÔ¡¢ÊÖ»úÖ§¸¶·µ»ØÊµÌå
+    /// ç”µè„‘ã€æ‰‹æœºæ”¯ä»˜è¿”å›å®ä½“
     /// </summary>
     public class AlipayPageParamDto
     {
         /// <summary>
-        /// Ìø×ªµÄURL
+        /// è·³è½¬çš„URL
         /// </summary>
         public string? Url { get; set; }
     }
 
     /// <summary>
-    /// ÍË¿îÏìÓ¦·µ»ØÊµÌå
+    /// é€€æ¬¾å“åº”è¿”å›å®ä½“
     /// </summary>
     public class AlipayRefundParamDto
     {
         /// <summary>
-        /// ÏìÓ¦ÒµÎñ²ÎÊı
+        /// å“åº”ä¸šåŠ¡å‚æ•°
         /// </summary>
         [JsonProperty("alipay_trade_refund_response")]
         public AlipayTradeRefundResponse? Response { get; set; }
 
         /// <summary>
-        /// Ç©Ãû×Ö·û´®
+        /// ç­¾åå­—ç¬¦ä¸²
         /// </summary>
         [JsonProperty("sign")]
         public string? Sign { get; set; }
     }
 
     /// <summary>
-    /// ÍË¿îÏìÓ¦ÒµÎñ²ÎÊı
+    /// é€€æ¬¾å“åº”ä¸šåŠ¡å‚æ•°
     /// </summary>
     public class AlipayTradeRefundResponse
     {
         /// <summary>
-        /// Íø¹Ø·µ»ØÂë
+        /// ç½‘å…³è¿”å›ç 
         /// </summary>
         [JsonProperty("code")]
         public string? Code { get; set; }
 
         /// <summary>
-        /// Íø¹Ø·µ»ØÂë
+        /// ç½‘å…³è¿”å›ç 
         /// </summary>
         [JsonProperty("msg")]
         public string? Msg { get; set; }
 
         /// <summary>
-        /// Ö§¸¶±¦½»Ò×ºÅ
+        /// æ”¯ä»˜å®äº¤æ˜“å·
         /// </summary>
         [JsonProperty("trade_no")]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ÉÌ»§¶©µ¥ºÅ
+        /// å•†æˆ·è®¢å•å·
         /// </summary>
         [JsonProperty("out_trade_no")]
         public string? OutTradeNo { get; set; }
 
         /// <summary>
-        /// ÓÃ»§µÄµÇÂ¼id
+        /// ç”¨æˆ·çš„ç™»å½•id
         /// </summary>
         [JsonProperty("buyer_logon_id")]
         public string? BuyerLogonId { get; set; }
 
         /// <summary>
-        /// ÍË¿î×´Ì¬
-        /// ³É¹¦ÔòÎªY
+        /// é€€æ¬¾çŠ¶æ€
+        /// æˆåŠŸåˆ™ä¸ºY
         /// </summary>
         [JsonProperty("fund_change")]
         public string? FundChange { get; set; }
 
         /// <summary>
-        /// ÍË¿î½ğ¶î(Ôª)
+        /// é€€æ¬¾é‡‘é¢(å…ƒ)
         /// </summary>
         [JsonProperty("refund_fee")]
         public decimal RefundFeet { get; set; } = 0M;
 
         /// <summary>
-        /// ÃÅµêÃû³Æ
+        /// é—¨åº—åç§°
         /// </summary>
         [JsonProperty("store_name")]
         public string? StoreName { get; set; }
 
         /// <summary>
-        /// Ö§¸¶±¦µÄÓÃ»§id
+        /// æ”¯ä»˜å®çš„ç”¨æˆ·id
         /// </summary>
         [JsonProperty("buyer_user_id")]
         public string? BuyerUserId { get; set; }
 
         /// <summary>
-        /// ±¾´ÎÉÌ»§Êµ¼ÊÍË»Ø½ğ¶î(Ôª)
+        /// æœ¬æ¬¡å•†æˆ·å®é™…é€€å›é‡‘é¢(å…ƒ)
         /// </summary>
         [JsonProperty("send_back_fee")]
         public string? SendBackFee { get; set; }

@@ -4,12 +4,12 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// Ö§¸¶·½Ê½½Ó¿Ú
+    /// æ”¯ä»˜æ–¹å¼æ¥å£
     /// </summary>
     public interface IPaymentService : IBaseService
     {
         /// <summary>
-        /// ÅúÁ¿É¾³ı(º¬Õ¾µãÖ§¸¶·½Ê½É¾³ı)
+        /// æ‰¹é‡åˆ é™¤(å«ç«™ç‚¹æ”¯ä»˜æ–¹å¼åˆ é™¤)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<Payments, bool>> funcWhere);
     }

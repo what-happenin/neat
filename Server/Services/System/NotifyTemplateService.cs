@@ -4,7 +4,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// 系统通知模板接口实现
+    /// 绯荤粺閫氱煡妯℃澘鎺ュ彛瀹炵幇
     /// </summary>
     public class NotifyTemplateService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), INotifyTemplateService { }

@@ -5,20 +5,20 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ±¨±í²éÑ¯²ÎÊı
+    /// æŠ¥è¡¨æŸ¥è¯¢å‚æ•°
     /// </summary>
     public class ReportParameter : BaseParameter
     {
         /// <summary>
-        /// ÏÔÊ¾ÊıÁ¿
+        /// æ˜¾ç¤ºæ•°é‡
         /// </summary>
         public int? Top { get; set; }
         /// <summary>
-        /// ¿ªÊ¼Ê±¼ä
+        /// å¼€å§‹æ—¶é—´
         /// </summary>
         public DateTime? StartTime { get; set; }
         /// <summary>
-        /// ½áÊøÊ±¼ä
+        /// ç»“æŸæ—¶é—´
         /// </summary>
         public DateTime? EndTime { get; set; }
     }

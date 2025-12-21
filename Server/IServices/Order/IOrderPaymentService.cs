@@ -6,32 +6,32 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// 订单收款接口
+    /// 璁㈠崟鏀舵鎺ュ彛
     /// </summary>
     public interface IOrderPaymentService : IBaseService
     {
         /// <summary>
-        /// 确认收款
+        /// 纭鏀舵
         /// </summary>
         Task<bool> ConfirmAsync(string tradeNo);
 
         /// <summary>
-        /// 取消收款
+        /// 鍙栨秷鏀舵
         /// </summary>
         Task<bool> CancelAsync(Expression<Func<OrderPayments, bool>> funcWhere);
 
         /// <summary>
-        /// 取消收款(计划任务)
+        /// 鍙栨秷鏀舵(璁″垝浠诲姟)
         /// </summary>
         Task JobCancelAsync();
 
         /// <summary>
-        /// 根据条件删除记录
+        /// 鏍规嵁鏉′欢鍒犻櫎璁板綍
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<OrderPayments, bool>> funcWheree);
 
         /// <summary>
-        /// 修改支付方式
+        /// 淇敼鏀粯鏂瑰紡
         /// </summary>
         Task<OrderPayments> PayAsync(OrderPaymentsEditDto modelDto);
     }

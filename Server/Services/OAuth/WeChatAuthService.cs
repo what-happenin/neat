@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// Î¢ĞÅÊÚÈ¨½Ó¿ÚÊµÏÖ
+    /// å¾®ä¿¡æˆæƒæ¥å£å®ç°
     /// </summary>
     public class WeChatAuthService : IWeChatAuthService
     {
@@ -27,17 +27,17 @@ namespace Services
         }
 
         /// <summary>
-        /// OAuth2Éú³ÉÊÚÈ¨Ìø×ªÁ´½Ó
+        /// OAuth2ç”Ÿæˆæˆæƒè·³è½¬é“¾æ¥
         /// </summary>
         public async Task<string> OAuth2UrlAsync(int siteId, string? type, string? redirectUri)
         {
-            //È¡µÃ¿ª·ÅÆ½Ì¨ĞÅÏ¢
+            //å–å¾—å¼€æ”¾å¹³å°ä¿¡æ¯
             var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.SiteId == siteId && x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == 0);
             if (model == null)
             {
-                throw new ResponseException("ÊÚÈ¨Æ½Ì¨ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("æˆæƒå¹³å°è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //¼ì²éÊÇ¹«ÖÚºÅ»¹ÊÇPC
+            //æ£€æŸ¥æ˜¯å…¬ä¼—å·è¿˜æ˜¯PC
             if (type == "h5")
             {
                 return $"{WeChatConfig.OAuthH5Endpoint}?appid={model.ClientId}&redirect_uri={redirectUri}&response_type=code&scope=snsapi_userinfo&state={siteId}#wechat_redirect";
@@ -47,41 +47,41 @@ namespace Services
         }
 
         /// <summary>
-        /// OAuth2ÊÚÈ¨ÕË»§
+        /// OAuth2æˆæƒè´¦æˆ·
         /// </summary>
         public async Task<int> OAuth2SignInAsync(int siteId, string? type, string? code)
         {
-            //È¡µÃ¿ª·ÅÆ½Ì¨ĞÅÏ¢
+            //å–å¾—å¼€æ”¾å¹³å°ä¿¡æ¯
             var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.SiteId == siteId && x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == 0);
             if (model == null)
             {
-                throw new ResponseException("ÊÚÈ¨Æ½Ì¨ÉèÖÃÓĞÎó£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException("æˆæƒå¹³å°è®¾ç½®æœ‰è¯¯ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //µÚÒ»²½£ºÍ¨¹ıAuthorization Code»ñÈ¡Access Token
+            //ç¬¬ä¸€æ­¥ï¼šé€šè¿‡Authorization Codeè·å–Access Token
             var tokenUrl = $"{WeChatConfig.TokenEndpoint}?appid={model.ClientId}&secret={model.ClientSecret}&code={code}&grant_type=authorization_code";
             var tokenResult = await RequestHelper.GetAsync(tokenUrl);
             var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResult);
             if (tokenDto?.AccessToken == null)
             {
                 var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResult);
-                throw new ResponseException($"»ñÈ¡AccessTokenÊ§°Ü£¬´íÎóÂë£º{dic?["errcode"]}£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException($"è·å–AccessTokenå¤±è´¥ï¼Œé”™è¯¯ç ï¼š{dic?["errcode"]}ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //Èç¹ûÓÃ»§ÒÑÊÚÈ¨£¬ÔòÖ±½Ó·µ»Ø
+            //å¦‚æœç”¨æˆ·å·²æˆæƒï¼Œåˆ™ç›´æ¥è¿”å›
             var loginModel = await _oAuthLoginService.QueryAsync<SiteOAuthLogins>(x => x.Provider == WeChatConfig.Provider && x.OpenId == tokenDto.OpenId);
             if (loginModel != null)
             {
                 return loginModel.UserId;
             }
-            //µÚ¶ş²½£º»ñÈ¡ÓÃ»§ĞÅÏ¢
+            //ç¬¬äºŒæ­¥ï¼šè·å–ç”¨æˆ·ä¿¡æ¯
             var userUrl = $"{WeChatConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&openid={tokenDto.OpenId}&lang=zh_CN";
             var userResult = await RequestHelper.GetAsync(userUrl);
             var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResult);
             if (userDto?.OpenId == null)
             {
                 var dic = JsonHelper.ToJson<Dictionary<string, string>>(userResult);
-                throw new ResponseException($"»ñÈ¡ÓÃ»§ĞÅÏ¢Ê§°Ü£¬´íÎóÂë£º{dic?["errcode"]}£¬´íÎóÏûÏ¢£º{dic?["errmsg"]}£¬ÇëÁªÏµ¿Í·ş");
+                throw new ResponseException($"è·å–ç”¨æˆ·ä¿¡æ¯å¤±è´¥ï¼Œé”™è¯¯ç ï¼š{dic?["errcode"]}ï¼Œé”™è¯¯æ¶ˆæ¯ï¼š{dic?["errmsg"]}ï¼Œè¯·è”ç³»å®¢æœ");
             }
-            //µÚÈı²½£ºĞÂÔö»áÔ±
+            //ç¬¬ä¸‰æ­¥ï¼šæ–°å¢ä¼šå‘˜
             var userName = UtilConvert.GetGuidToString();
             var memberModel = await _menberService.AddAsync(new MembersEditDto
             {
@@ -90,8 +90,8 @@ namespace Services
                 Password = userDto.OpenId.ToLower(),
                 RealName = userDto.NickName,
                 Avatar = userDto.HeadImgUrl
-            }) ?? throw new ResponseException("¿ªÍ¨ÕË»§Ê§°Ü£¬ÇëÁªÏµ¿Í·ş");
-            //µÚÎå²½£º¹ØÁªÓÃ»§ÊÚÈ¨
+            }) ?? throw new ResponseException("å¼€é€šè´¦æˆ·å¤±è´¥ï¼Œè¯·è”ç³»å®¢æœ");
+            //ç¬¬äº”æ­¥ï¼šå…³è”ç”¨æˆ·æˆæƒ
             await _oAuthLoginService.AddAsync<SiteOAuthLogins>(new SiteOAuthLogins
             {
                 OAuthId = model.Id,

@@ -3,359 +3,359 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÏµÍ³ÉèÖÃ
+    /// ç³»ç»Ÿè®¾ç½®
     /// </summary>
     public class SysConfigDto
     {
-        #region »ù±¾ÉèÖÃ======================================
+        #region åŸºæœ¬è®¾ç½®======================================
         /// <summary>
-        /// Ö÷Õ¾Ãû³Æ
+        /// ä¸»ç«™åç§°
         /// </summary>
-        [Display(Name = "ÍøÕ¾Ãû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç½‘ç«™åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? WebName { get; set; }
 
         /// <summary>
-        /// Ö÷Õ¾LOGO
+        /// ä¸»ç«™LOGO
         /// </summary>
-        [Display(Name = "Ö÷Õ¾LOGO")]
+        [Display(Name = "ä¸»ç«™LOGO")]
         public string? WebLogo { get; set; }
 
         /// <summary>
-        /// Ö÷Õ¾ÓòÃû
+        /// ä¸»ç«™åŸŸå
         /// </summary>
-        [Display(Name = "Ö÷Õ¾ÓòÃû")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ä¸»ç«™åŸŸå")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string WebUrl { get; set; } = "http://demo.dtcms.net";
 
         /// <summary>
-        /// ÏµÍ³°æ±¾ºÅ
+        /// ç³»ç»Ÿç‰ˆæœ¬å·
         /// </summary>
-        [Display(Name = "ÏµÍ³°æ±¾ºÅ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç³»ç»Ÿç‰ˆæœ¬å·")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string WebVersion { get; set; } = "VCore 8.0";
 
         /// <summary>
-        /// ¹«Ë¾Ãû³Æ
+        /// å…¬å¸åç§°
         /// </summary>
         public string? WebCompany { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶µØÖ·
+        /// é€šè®¯åœ°å€
         /// </summary>
         public string? WebAddress { get; set; }
 
         /// <summary>
-        /// ÁªÏµµç»°
+        /// è”ç³»ç”µè¯
         /// </summary>
         public string? WebTel { get; set; }
 
         /// <summary>
-        /// ´«ÕæºÅÂë
+        /// ä¼ çœŸå·ç 
         /// </summary>
         public string? WebFax { get; set; }
 
         /// <summary>
-        /// ¹ÜÀíÔ±ÓÊÏä
+        /// ç®¡ç†å‘˜é‚®ç®±
         /// </summary>
         public string? WebMail { get; set; }
 
         /// <summary>
-        /// ÍøÕ¾±¸°¸ºÅ
+        /// ç½‘ç«™å¤‡æ¡ˆå·
         /// </summary>
         public string? WebCrod { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñ¹Ø±ÕÍøÕ¾
+        /// æ˜¯å¦å…³é—­ç½‘ç«™
         /// </summary>
         public byte WebStatus { get; set; } = 0;
 
         /// <summary>
-        /// ¹Ø±ÕÔ­ÒòÃèÊö
+        /// å…³é—­åŸå› æè¿°
         /// </summary>
         public string? WebCloseReason { get; set; }
         #endregion
 
-        #region ¶ÌĞÅÆ½Ì¨ÉèÖÃ==================================
+        #region çŸ­ä¿¡å¹³å°è®¾ç½®==================================
         /// <summary>
-        /// ¶ÌĞÅ·şÎñÉÌ
-        /// 1.°¢ÀïÔÆ 2.ÌÚÑ¶ÔÆ
+        /// çŸ­ä¿¡æœåŠ¡å•†
+        /// 1.é˜¿é‡Œäº‘ 2.è…¾è®¯äº‘
         /// </summary>
         public byte SmsProvider { get; set; } = 1;
 
         /// <summary>
-        /// ¶ÌĞÅAccessKey ID
+        /// çŸ­ä¿¡AccessKey ID
         /// </summary>
         public string? SmsSecretId { get; set; }
 
         /// <summary>
-        /// ¶ÌĞÅAccessKey Secret
+        /// çŸ­ä¿¡AccessKey Secret
         /// </summary>
         public string? SmsSecretKey { get; set; }
 
         /// <summary>
-        /// ¶ÌĞÅSDKAPPID
+        /// çŸ­ä¿¡SDKAPPID
         /// </summary>
         public string? SmsAppId { get; set; }
 
         /// <summary>
-        /// ¶ÌĞÅÇ©Ãû
+        /// çŸ­ä¿¡ç­¾å
         /// </summary>
         public string? SmsSignTxt { get; set; }
         #endregion
 
-        #region ÓÊ¼ş·¢ËÍÉèÖÃ==================================
+        #region é‚®ä»¶å‘é€è®¾ç½®==================================
         /// <summary>
-        /// STMP·şÎñÆ÷
+        /// STMPæœåŠ¡å™¨
         /// </summary>
         public string? EmailSmtp { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÆôÓÃSSL¼ÓÃÜÁ¬½Ó
+        /// æ˜¯å¦å¯ç”¨SSLåŠ å¯†è¿æ¥
         /// </summary>
         public byte EmailSSL { get; set; }
 
         /// <summary>
-        /// SMTP¶Ë¿Ú
+        /// SMTPç«¯å£
         /// </summary>
         public int? EmailPort { get; set; }
 
         /// <summary>
-        /// ·¢¼şÈËµØÖ·
+        /// å‘ä»¶äººåœ°å€
         /// </summary>
         public string? EmailFrom { get; set; }
 
         /// <summary>
-        /// ÓÊÏäÕËºÅ
+        /// é‚®ç®±è´¦å·
         /// </summary>
         public string? EmailUserName { get; set; }
 
         /// <summary>
-        /// ÓÊÏäÃÜÂë
+        /// é‚®ç®±å¯†ç 
         /// </summary>
         public string? EmailPassword { get; set; }
 
         /// <summary>
-        /// ·¢¼şÈËêÇ³Æ
+        /// å‘ä»¶äººæ˜µç§°
         /// </summary>
         public string? EmailNickname { get; set; }
         #endregion
 
-        #region ÎÄ¼şÉÏ´«ÉèÖÃ==================================
+        #region æ–‡ä»¶ä¸Šä¼ è®¾ç½®==================================
         /// <summary>
-        /// ¸½¼şÉÏ´«Ä¿Â¼
+        /// é™„ä»¶ä¸Šä¼ ç›®å½•
         /// </summary>
         public string FilePath { get; set; } = "upload";
 
         /// <summary>
-        /// ¸½¼ş±£´æ·½Ê½
+        /// é™„ä»¶ä¿å­˜æ–¹å¼
         /// </summary>
         public int FileSave { get; set; } = 2;
 
         /// <summary>
-        /// ±à¼­Æ÷Ô¶³ÌÍ¼Æ¬ÉÏ´«
+        /// ç¼–è¾‘å™¨è¿œç¨‹å›¾ç‰‡ä¸Šä¼ 
         /// </summary>
         public int FileRemote { get; set; } = 0;
 
         /// <summary>
-        /// ¸½¼şÉÏ´«ÀàĞÍ
+        /// é™„ä»¶ä¸Šä¼ ç±»å‹
         /// </summary>
         public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt";
 
         /// <summary>
-        /// ÊÓÆµÉÏ´«ÀàĞÍ
+        /// è§†é¢‘ä¸Šä¼ ç±»å‹
         /// </summary>
         public string VideoExtension { get; set; } = "flv,mp3,mp4,avi";
 
         /// <summary>
-        /// ÎÄ¼şÉÏ´«´óĞ¡
+        /// æ–‡ä»¶ä¸Šä¼ å¤§å°
         /// </summary>
         public int AttachSize { get; set; } = 51200;
 
         /// <summary>
-        /// ÊÓÆµÉÏ´«´óĞ¡
+        /// è§†é¢‘ä¸Šä¼ å¤§å°
         /// </summary>
         public int VideoSize { get; set; } = 102400;
 
         /// <summary>
-        /// Í¼Æ¬ÉÏ´«´óĞ¡
+        /// å›¾ç‰‡ä¸Šä¼ å¤§å°
         /// </summary>
         public int ImgSize { get; set; } = 10240;
 
         /// <summary>
-        /// Í¼Æ¬×î´ó¸ß¶È(ÏñËØ)
+        /// å›¾ç‰‡æœ€å¤§é«˜åº¦(åƒç´ )
         /// </summary>
         public int ImgMaxHeight { get; set; } = 1600;
 
         /// <summary>
-        /// Í¼Æ¬×î´ó¿í¶È(ÏñËØ)
+        /// å›¾ç‰‡æœ€å¤§å®½åº¦(åƒç´ )
         /// </summary>
         public int ImgMaxWidth { get; set; } = 1600;
 
         /// <summary>
-        /// Éú³ÉËõÂÔÍ¼¸ß¶È(ÏñËØ)
+        /// ç”Ÿæˆç¼©ç•¥å›¾é«˜åº¦(åƒç´ )
         /// </summary>
         public int ThumbnailHeight { get; set; } = 300;
 
         /// <summary>
-        /// Éú³ÉËõÂÔÍ¼¿í¶È(ÏñËØ)
+        /// ç”Ÿæˆç¼©ç•¥å›¾å®½åº¦(åƒç´ )
         /// </summary>
         public int ThumbnailWidth { get; set; } = 300;
 
         /// <summary>
-        /// ËõÂÔÍ¼Éú³É·½Ê½
+        /// ç¼©ç•¥å›¾ç”Ÿæˆæ–¹å¼
         /// </summary>
         public string ThumbnailMode { get; set; } = "Cut";
 
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡ÀàĞÍ
+        /// å›¾ç‰‡æ°´å°ç±»å‹
         /// </summary>
         public int WatermarkType { get; set; } = 2;
 
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡Î»ÖÃ
+        /// å›¾ç‰‡æ°´å°ä½ç½®
         /// </summary>
         public int WatermarkPosition { get; set; } = 9;
 
         /// <summary>
-        /// Í¼Æ¬Éú³ÉÖÊÁ¿
+        /// å›¾ç‰‡ç”Ÿæˆè´¨é‡
         /// </summary>
         public int WatermarkImgQuality { get; set; } = 80;
 
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡ÎÄ¼ş
+        /// å›¾ç‰‡æ°´å°æ–‡ä»¶
         /// </summary>
         public string WatermarkPic { get; set; } = "watermark.png";
 
         /// <summary>
-        /// Ë®Ó¡Í¸Ã÷¶È
+        /// æ°´å°é€æ˜åº¦
         /// </summary>
         public int WatermarkTransparency { get; set; } = 5;
 
         /// <summary>
-        /// Ë®Ó¡ÎÄ×Ö
+        /// æ°´å°æ–‡å­—
         /// </summary>
-        public string WatermarkText { get; set; } = "¶¯Á¦Æôº½";
+        public string WatermarkText { get; set; } = "åŠ¨åŠ›å¯èˆª";
 
         /// <summary>
-        /// ÎÄ×Ö×ÖÌå
+        /// æ–‡å­—å­—ä½“
         /// </summary>
         public string WatermarkFont { get; set; } = "Tahoma";
 
         /// <summary>
-        /// ÎÄ×Ö´óĞ¡(ÏñËØ)
+        /// æ–‡å­—å¤§å°(åƒç´ )
         /// </summary>
         public int WatermarkFontSize { get; set; } = 12;
         #endregion
 
-        #region ´æ´¢ÉèÖÃ======================================
-        // ÒÑ·ÏÆú£ºÎÄ¼ş´æ´¢Provider¸ÄÓÉappsettings.json¿ØÖÆ
+        #region å­˜å‚¨è®¾ç½®======================================
+        // å·²åºŸå¼ƒï¼šæ–‡ä»¶å­˜å‚¨Provideræ”¹ç”±appsettings.jsonæ§åˆ¶
         // /// <summary>
-        // /// ÎÄ¼ş·şÎñÆ÷ÀàĞÍ£ºlocalhost | aliyun-oss
+        // /// æ–‡ä»¶æœåŠ¡å™¨ç±»å‹ï¼šlocalhost | aliyun-oss
         // /// </summary>
         // public string FileServer { get; set; } = "localhost";
 
         // /// <summary>
-        // /// °¢ÀïÔÆOSS Endpoint£¨Èç£ºoss-cn-hangzhou.aliyuncs.com£©
+        // /// é˜¿é‡Œäº‘OSS Endpointï¼ˆå¦‚ï¼šoss-cn-hangzhou.aliyuncs.comï¼‰
         // /// </summary>
         // public string? OssEndpoint { get; set; }
 
         // /// <summary>
-        // /// °¢ÀïÔÆOSS Bucket Ãû³Æ
+        // /// é˜¿é‡Œäº‘OSS Bucket åç§°
         // /// </summary>
         // public string? OssBucket { get; set; }
 
         // /// <summary>
-        // /// °¢ÀïÔÆ AccessKeyId£¨Ãô¸ĞĞÅÏ¢£¬½¨Òé·şÎñ¶Ë±£»¤£©
+        // /// é˜¿é‡Œäº‘ AccessKeyIdï¼ˆæ•æ„Ÿä¿¡æ¯ï¼Œå»ºè®®æœåŠ¡ç«¯ä¿æŠ¤ï¼‰
         // /// </summary>
         // public string? OssAccessKeyId { get; set; }
 
         // /// <summary>
-        // /// °¢ÀïÔÆ AccessKeySecret£¨Ãô¸ĞĞÅÏ¢£¬½¨Òé·şÎñ¶Ë±£»¤£©
+        // /// é˜¿é‡Œäº‘ AccessKeySecretï¼ˆæ•æ„Ÿä¿¡æ¯ï¼Œå»ºè®®æœåŠ¡ç«¯ä¿æŠ¤ï¼‰
         // /// </summary>
         // public string? OssAccessKeySecret { get; set; }
 
         // /// <summary>
-        // /// ¹«Íø·ÃÎÊÓòÃû£¨¿ÉÑ¡£¬CDN»ò×Ô¶¨ÒåÓòÃû£¬ÓÃÓÚÆ´½ÓÍâÁ´£©
+        // /// å…¬ç½‘è®¿é—®åŸŸåï¼ˆå¯é€‰ï¼ŒCDNæˆ–è‡ªå®šä¹‰åŸŸåï¼Œç”¨äºæ‹¼æ¥å¤–é“¾ï¼‰
         // /// </summary>
         // public string? OssPublicDomain { get; set; }
 
         // /// <summary>
-        // /// ÉúÃüÖÜÆÚ£¨Ìì£©£¬ÓÃÓÚÏµÍ³²àÇåÀí²ßÂÔ£¨¿ÉÑ¡£©
+        // /// ç”Ÿå‘½å‘¨æœŸï¼ˆå¤©ï¼‰ï¼Œç”¨äºç³»ç»Ÿä¾§æ¸…ç†ç­–ç•¥ï¼ˆå¯é€‰ï¼‰
         // /// </summary>
         // public int? OssLifecycleDays { get; set; }
         #endregion
     }
 
     /// <summary>
-    /// ÏµÍ³ÉèÖÃ(¹«¹²)
+    /// ç³»ç»Ÿè®¾ç½®(å…¬å…±)
     /// </summary>
     public class SysConfigClientDto
     {
         /// <summary>
-        /// ÍøÕ¾Ãû³Æ
+        /// ç½‘ç«™åç§°
         /// </summary>
-        [Display(Name = "ÍøÕ¾Ãû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç½‘ç«™åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? WebName { get; set; }
 
         /// <summary>
-        /// Ö÷Õ¾LOGO
+        /// ä¸»ç«™LOGO
         /// </summary>
-        [Display(Name = "Ö÷Õ¾LOGO")]
+        [Display(Name = "ä¸»ç«™LOGO")]
         public string? WebLogo { get; set; }
 
         /// <summary>
-        /// Ö÷Õ¾ÓòÃû
+        /// ä¸»ç«™åŸŸå
         /// </summary>
-        [Display(Name = "Ö÷Õ¾ÓòÃû")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ä¸»ç«™åŸŸå")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string WebUrl { get; set; } = "http://demo.dtcms.net";
 
         /// <summary>
-        /// ÏµÍ³°æ±¾ºÅ
+        /// ç³»ç»Ÿç‰ˆæœ¬å·
         /// </summary>
-        [Display(Name = "ÏµÍ³°æ±¾ºÅ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "ç³»ç»Ÿç‰ˆæœ¬å·")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string WebVersion { get; set; } = "VCore 8.0";
 
         /// <summary>
-        /// ¹«Ë¾Ãû³Æ
+        /// å…¬å¸åç§°
         /// </summary>
         public string? WebCompany { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶µØÖ·
+        /// é€šè®¯åœ°å€
         /// </summary>
         public string? WebAddress { get; set; }
 
         /// <summary>
-        /// ÁªÏµµç»°
+        /// è”ç³»ç”µè¯
         /// </summary>
         public string? WebTel { get; set; }
 
         /// <summary>
-        /// ´«ÕæºÅÂë
+        /// ä¼ çœŸå·ç 
         /// </summary>
         public string? WebFax { get; set; }
 
         /// <summary>
-        /// ¹ÜÀíÔ±ÓÊÏä
+        /// ç®¡ç†å‘˜é‚®ç®±
         /// </summary>
         public string? WebMail { get; set; }
 
         /// <summary>
-        /// ÍøÕ¾±¸°¸ºÅ
+        /// ç½‘ç«™å¤‡æ¡ˆå·
         /// </summary>
         public string? WebCrod { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñ¹Ø±ÕÍøÕ¾
+        /// æ˜¯å¦å…³é—­ç½‘ç«™
         /// </summary>
         public byte WebStatus { get; set; } = 0;
 
         /// <summary>
-        /// ¹Ø±ÕÔ­ÒòÃèÊö
+        /// å…³é—­åŸå› æè¿°
         /// </summary>
         public string? WebCloseReason { get; set; }
     }

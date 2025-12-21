@@ -3,66 +3,66 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¹ã¸æÎ»(ÏÔÊ¾)
+    /// å¹¿å‘Šä½(æ˜¾ç¤º)
     /// </summary>
     public class AdvertsDto: AdvertsEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ¹ã¸æÄÚÈİÁĞ±í
+        /// å¹¿å‘Šå†…å®¹åˆ—è¡¨
         /// </summary>
         public ICollection<AdvertBannersDto> Banners { get; set; } = new List<AdvertBannersDto>();
     }
 
     /// <summary>
-    /// ¹ã¸æÎ»(±à¼­)
+    /// å¹¿å‘Šä½(ç¼–è¾‘)
     /// </summary>
     public class AdvertsEditDto
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "Õ¾µãID")]
+        [Display(Name = "ç«™ç‚¹ID")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// µ÷ÓÃ±êÊ¶
+        /// è°ƒç”¨æ ‡è¯†
         /// </summary>
-        [Display(Name = "µ÷ÓÃ±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}×î¶à{1}Î»×Ö·û")]
+        [Display(Name = "è°ƒç”¨æ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}æœ€å¤š{1}ä½å­—ç¬¦")]
         public string? CallIndex { get; set; }
 
         /// <summary>
-        /// ¹ã¸æÎ»Ãû³Æ
+        /// å¹¿å‘Šä½åç§°
         /// </summary>
-        [Display(Name = "¹ã¸æÎ»Ãû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}×î¶à{1}Î»×Ö·û")]
+        [Display(Name = "å¹¿å‘Šä½åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}æœ€å¤š{1}ä½å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
     }
 }

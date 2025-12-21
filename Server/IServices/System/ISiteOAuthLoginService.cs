@@ -5,7 +5,7 @@ using System.Text;
 namespace IServices
 {
     /// <summary>
-    /// ¿ª·ÅÆ½Ì¨ÊÚÈ¨½Ó¿Ú
+    /// å¼€æ”¾å¹³å°æˆæƒæ¥å£
     /// </summary>
     public interface ISiteOAuthLoginService : IBaseService { }
 }

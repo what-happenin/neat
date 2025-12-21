@@ -3,91 +3,91 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »áÔ±³äÖµ(ÏÔÊ¾)
+    /// ä¼šå‘˜å……å€¼(æ˜¾ç¤º)
     /// </summary>
     public class MemberRechargesDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; }
 
         /// <summary>
-        /// ³äÖµ½ğ¶î
+        /// å……å€¼é‡‘é¢
         /// </summary>
-        [Display(Name = "³äÖµ½ğ¶î")]
+        [Display(Name = "å……å€¼é‡‘é¢")]
         public decimal Amount { get; set; } = 0;
 
         /// <summary>
-        /// ³äÖµ×´Ì¬(0´ı°ì1Íê³É2È¡Ïû)
+        /// å……å€¼çŠ¶æ€(0å¾…åŠ1å®Œæˆ2å–æ¶ˆ)
         /// </summary>
-        [Display(Name = "³äÖµ×´Ì¬")]
+        [Display(Name = "å……å€¼çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ½»Ò×µ¥ºÅ
+        /// äº¤æ˜“å•å·
         /// </summary>
-        [Display(Name = "½»Ò×µ¥ºÅ")]
+        [Display(Name = "äº¤æ˜“å•å·")]
         [StringLength(128)]
         public string? TradeNo { get; set; }
 
         /// <summary>
-        /// ËùÊôÖ§¸¶·½Ê½ID
+        /// æ‰€å±æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int? PaymentId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½Ãû³Æ
+        /// æ”¯ä»˜æ–¹å¼åç§°
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½Ãû³Æ")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼åç§°")]
         [StringLength(128)]
         public string? PaymentTitle { get; set; }
     }
 
     /// <summary>
-    /// »áÔ±³äÖµ(±à¼­)
+    /// ä¼šå‘˜å……å€¼(ç¼–è¾‘)
     /// </summary>
     public class MemberRechargesEditDto
     {
         /// <summary>
-        /// ³äÖµÓÃ»§ID
+        /// å……å€¼ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "³äÖµÓÃ»§")]
+        [Display(Name = "å……å€¼ç”¨æˆ·")]
         public int? UserId { get; set; }
 
         /// <summary>
-        /// ³äÖµ½ğ¶î
+        /// å……å€¼é‡‘é¢
         /// </summary>
-        [Display(Name = "³äÖµ½ğ¶î")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "å……å€¼é‡‘é¢")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public decimal Amount { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ID
+        /// æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int PaymentId { get; set; }
     }
 }

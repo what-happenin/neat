@@ -4,130 +4,130 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂÍ¶¸å
+    /// æ–‡ç« æŠ•ç¨¿
     /// </summary>
     public class ArticleContributes
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// Í¶¸åÓÃ»§ID
+        /// æŠ•ç¨¿ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "Í¶¸åÓÃ»§")]
+        [Display(Name = "æŠ•ç¨¿ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// Í¶¸åÓÃ»§Ãû
+        /// æŠ•ç¨¿ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂ±êÌâ
+        /// æ–‡ç« æ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÎÄÕÂ±êÌâ")]
+        [Display(Name = "æ–‡ç« æ ‡é¢˜")]
         [StringLength(512)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂÀ´Ô´
+        /// æ–‡ç« æ¥æº
         /// </summary>
-        [Display(Name = "ÎÄÕÂÀ´Ô´")]
+        [Display(Name = "æ–‡ç« æ¥æº")]
         [StringLength(128)]
         public string? Source { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂ×÷Õß
+        /// æ–‡ç« ä½œè€…
         /// </summary>
-        [Display(Name = "ÎÄÕÂ×÷Õß")]
+        [Display(Name = "æ–‡ç« ä½œè€…")]
         [StringLength(128)]
         public string? Author { get; set; }
 
         /// <summary>
-        /// Í¼Æ¬µØÖ·
+        /// å›¾ç‰‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼Æ¬µØÖ·")]
+        [Display(Name = "å›¾ç‰‡åœ°å€")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// À©Õ¹×Ö¶Î¼¯ºÏ
+        /// æ‰©å±•å­—æ®µé›†åˆ
         /// </summary>
-        [Display(Name = "À©Õ¹×Ö¶Î¼¯ºÏ")]
+        [Display(Name = "æ‰©å±•å­—æ®µé›†åˆ")]
         public string? FieldMeta { get; set; }
 
         /// <summary>
-        /// Ïà²áÀ©Õ¹×Ö¶ÎÖµ
+        /// ç›¸å†Œæ‰©å±•å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "Ïà²áÀ©Õ¹×Ö¶ÎÖµ")]
+        [Display(Name = "ç›¸å†Œæ‰©å±•å­—æ®µå€¼")]
         public string? AlbumMeta { get; set; }
 
         /// <summary>
-        /// ¸½¼şÀ©Õ¹×Ö¶ÎÖµ
+        /// é™„ä»¶æ‰©å±•å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "¸½¼şÀ©Õ¹×Ö¶ÎÖµ")]
+        [Display(Name = "é™„ä»¶æ‰©å±•å­—æ®µå€¼")]
         public string? AttachMeta { get; set; }
 
         /// <summary>
-        /// ÄÚÈİÕªÒª
+        /// å†…å®¹æ‘˜è¦
         /// </summary>
-        [Display(Name = "ÄÚÈİÕªÒª")]
+        [Display(Name = "å†…å®¹æ‘˜è¦")]
         [StringLength(255)]
         public string? Zhaiyao { get; set; }
 
         /// <summary>
-        /// ÎÄÕÂÄÚÈİ
+        /// æ–‡ç« å†…å®¹
         /// </summary>
-        [Display(Name = "ÎÄÕÂÄÚÈİ")]
+        [Display(Name = "æ–‡ç« å†…å®¹")]
         [Column(TypeName = "text")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ×´Ì¬(0´ıÉó1Í¨¹ı2·µ»Ø)
+        /// çŠ¶æ€(0å¾…å®¡1é€šè¿‡2è¿”å›)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// ¸üĞÂÈË
+        /// æ›´æ–°äºº
         /// </summary>
-        [Display(Name = "¸üĞÂÈË")]
+        [Display(Name = "æ›´æ–°äºº")]
         [StringLength(128)]
         public string? UpdateBy { get; set; }
 
         /// <summary>
-        /// ¸üĞÂÊ±¼ä
+        /// æ›´æ–°æ—¶é—´
         /// </summary>
-        [Display(Name = "¸üĞÂÊ±¼ä")]
+        [Display(Name = "æ›´æ–°æ—¶é—´")]
         public DateTime? UpdateTime { get; set; }
 
 
         /// <summary>
-        /// ÆµµÀĞÅÏ¢
+        /// é¢‘é“ä¿¡æ¯
         /// </summary>
         [ForeignKey("ChannelId")]
         public SiteChannels? Channel { get; set; }

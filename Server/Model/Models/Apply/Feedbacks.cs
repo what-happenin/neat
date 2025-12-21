@@ -4,65 +4,65 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÁôÑÔ·´À¡
+    /// ç•™è¨€åé¦ˆ
     /// </summary>
     public class Feedbacks
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µã
+        /// æ‰€å±ç«™ç‚¹
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÁôÑÔÄÚÈİ
+        /// ç•™è¨€å†…å®¹
         /// </summary>
-        [Display(Name = "ÁôÑÔÄÚÈİ")]
+        [Display(Name = "ç•™è¨€å†…å®¹")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ÁôÑÔÊ±¼ä
+        /// ç•™è¨€æ—¶é—´
         /// </summary>
-        [Display(Name = "ÁôÑÔÊ±¼ä")]
+        [Display(Name = "ç•™è¨€æ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// »Ø¸´ÄÚÈİ
+        /// å›å¤å†…å®¹
         /// </summary>
-        [Display(Name = "»Ø¸´ÄÚÈİ")]
+        [Display(Name = "å›å¤å†…å®¹")]
         public string? ReplyContent { get; set; }
 
         /// <summary>
-        /// »Ø¸´ÈË
+        /// å›å¤äºº
         /// </summary>
-        [Display(Name = "»Ø¸´ÈË")]
+        [Display(Name = "å›å¤äºº")]
         [StringLength(30)]
         public string? ReplyBy { get; set; }
 
         /// <summary>
-        /// »Ø¸´Ê±¼ä
+        /// å›å¤æ—¶é—´
         /// </summary>
-        [Display(Name = "»Ø¸´Ê±¼ä")]
+        [Display(Name = "å›å¤æ—¶é—´")]
         public DateTime? ReplyTime { get; set; }
 
         /// <summary>
-        /// ×´Ì¬(0Î´ÉóºË1Õı³£)
+        /// çŠ¶æ€(0æœªå®¡æ ¸1æ­£å¸¸)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 }

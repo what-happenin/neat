@@ -4,7 +4,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// 管理日志实现
+    /// 绠＄悊鏃ュ織瀹炵幇
     /// </summary>
     public class ManagerLogService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IManagerLogService { }

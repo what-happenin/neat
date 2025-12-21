@@ -4,32 +4,32 @@ using Model.ViewModels;
 namespace IServices
 {
     /// <summary>
-    /// Token·şÎñ½Ó¿Ú
+    /// TokenæœåŠ¡æ¥å£
     /// </summary>
     public interface ITokenService : IBaseService
     {
         /// <summary>
-        /// ÓÃ»§ÃûÃÜÂëµÇÂ¼
+        /// ç”¨æˆ·åå¯†ç ç™»å½•
         /// </summary>
         Task<Tokens> LoginAsync(LoginDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write);
 
         /// <summary>
-        /// ÊÖ»úÑéÖ¤ÂëµÇÂ¼
+        /// æ‰‹æœºéªŒè¯ç ç™»å½•
         /// </summary>
         Task<Tokens> PhoneAsync(LoginPhoneDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write);
 
         /// <summary>
-        /// µÚÈı·½ÊÚÈ¨µÇÂ¼
+        /// ç¬¬ä¸‰æ–¹æˆæƒç™»å½•
         /// </summary>
         Task<Tokens> OAuthAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Write);
 
         /// <summary>
-        /// ÖØÉèÃÜÂë
+        /// é‡è®¾å¯†ç 
         /// </summary>
         Task<bool> ResetAsync(PasswordResetDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write);
 
         /// <summary>
-        /// Ë¢ĞÂtoken
+        /// åˆ·æ–°token
         /// </summary>
         Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write);
     }

@@ -3,227 +3,227 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ¹ÜÀí²Ëµ¥(ÏÔÊ¾)
+    /// ç®¡ç†èœå•(æ˜¾ç¤º)
     /// </summary>
     public class ManagerMenusDto : ManagerMenusEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ×Ó²Ëµ¥ÁĞ±í
+        /// å­èœå•åˆ—è¡¨
         /// </summary>
         public List<ManagerMenusDto> Children { get; set; } = new List<ManagerMenusDto>();
     }
 
     /// <summary>
-    /// µ¼º½²Ëµ¥(±à¼­)
+    /// å¯¼èˆªèœå•(ç¼–è¾‘)
     /// </summary>
     public class ManagerMenusEditDto
     {
         /// <summary>
-        /// ¸¸µ¼º½ID
+        /// çˆ¶å¯¼èˆªID
         /// </summary>
-        [Display(Name = "¸¸µ¼º½")]
+        [Display(Name = "çˆ¶å¯¼èˆª")]
         public int? ParentId { get; set; } = 0;
 
         /// <summary>
-        /// ËùÊôÆµµÀID
+        /// æ‰€å±é¢‘é“ID
         /// </summary>
-        [Display(Name = "ËùÊôÆµµÀ")]
+        [Display(Name = "æ‰€å±é¢‘é“")]
         public int? ChannelId { get; set; } = 0;
 
         /// <summary>
-        /// µ¼º½±êÊ¶
+        /// å¯¼èˆªæ ‡è¯†
         /// </summary>
-        [Display(Name = "µ¼º½±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å¯¼èˆªæ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Name { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ¸±±êÌâ
+        /// å‰¯æ ‡é¢˜
         /// </summary>
-        [Display(Name = "¸±±êÌâ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å‰¯æ ‡é¢˜")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? SubTitle { get; set; }
 
         /// <summary>
-        /// Í¼±êµØÖ·
+        /// å›¾æ ‡åœ°å€
         /// </summary>
-        [Display(Name = "Í¼±êµØÖ·")]
-        [StringLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å›¾æ ‡åœ°å€")]
+        [StringLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? IconUrl { get; set; }
 
         /// <summary>
-        /// Á´½ÓµØÖ·
+        /// é“¾æ¥åœ°å€
         /// </summary>
-        [Display(Name = "Á´½ÓµØÖ·")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "é“¾æ¥åœ°å€")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬0ÏÔÊ¾1Òş²Ø
+        /// çŠ¶æ€0æ˜¾ç¤º1éšè—
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ÏµÍ³Ä¬ÈÏ0·ñ1ÊÇ
+        /// ç³»ç»Ÿé»˜è®¤0å¦1æ˜¯
         /// </summary>
-        [Display(Name = "ÏµÍ³Ä¬ÈÏ")]
+        [Display(Name = "ç³»ç»Ÿé»˜è®¤")]
         public byte IsSystem { get; set; } = 0;
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Remark { get; set; }
 
         /// <summary>
-        /// ¿ØÖÆÆ÷Ãû³Æ
+        /// æ§åˆ¶å™¨åç§°
         /// </summary>
-        [Display(Name = "¿ØÖÆÆ÷Ãû³Æ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æ§åˆ¶å™¨åç§°")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Controller { get; set; }
 
         /// <summary>
-        /// È¨ÏŞ×ÊÔ´
+        /// æƒé™èµ„æº
         /// </summary>
-        [Display(Name = "È¨ÏŞ×ÊÔ´")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "æƒé™èµ„æº")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Resource { get; set; }
     }
 
     /// <summary>
-    /// µ¼º½²Ëµ¥(Ç°Ì¨)
+    /// å¯¼èˆªèœå•(å‰å°)
     /// </summary>
     public class ManagerMenusClientDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// ¸¸½ÚµãID
+        /// çˆ¶èŠ‚ç‚¹ID
         /// </summary>
         public int ParentId { get; set; }
 
         /// <summary>
-        /// ÆµµÀID
+        /// é¢‘é“ID
         /// </summary>
         public int ChannelId { get; set; }
 
         /// <summary>
-        /// ²Ëµ¥Ãû³Æ
+        /// èœå•åç§°
         /// </summary>
         public string? Name { get; set; }
 
         /// <summary>
-        /// ²Ëµ¥±êÌâ
+        /// èœå•æ ‡é¢˜
         /// </summary>
         public string? Text { get; set; }
 
         /// <summary>
-        /// Í¼±ê
+        /// å›¾æ ‡
         /// </summary>
         public string? Icon { get; set; }
 
         /// <summary>
-        /// Á´½Ó
+        /// é“¾æ¥
         /// </summary>
         public string? Href { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÕ¹¿ª
+        /// æ˜¯å¦å±•å¼€
         /// </summary>
         public bool IsExpand { get; set; } = false;
 
         /// <summary>
-        /// ÊÇ·ñÑ¡ÖĞ
+        /// æ˜¯å¦é€‰ä¸­
         /// </summary>
         public bool IsSelected { get; set; } = false;
 
         /// <summary>
-        /// ×Ó²Ëµ¥ÁĞ±í
+        /// å­èœå•åˆ—è¡¨
         /// </summary>
         public List<ManagerMenusClientDto> Children { get; set; } = new List<ManagerMenusClientDto>();
     }
 
     /// <summary>
-    /// µ¼º½²Ëµ¥(½ÇÉ«)
+    /// å¯¼èˆªèœå•(è§’è‰²)
     /// </summary>
     public class ManagerMenuRolesDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// Ãû³Æ
+        /// åç§°
         /// </summary>
         public string? Name { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
         public string? Title { get; set; }
 
         /// <summary>
-        /// ¿ØÖÆÆ÷Ãû³Æ
+        /// æ§åˆ¶å™¨åç§°
         /// </summary>
         public string? Controller { get; set; }
 
         /// <summary>
-        /// È¨ÏŞÁĞ±í
+        /// æƒé™åˆ—è¡¨
         /// </summary>
         public List<ManagerMenuResourcesDto> Resource { get; set; } = new List<ManagerMenuResourcesDto>();
 
         /// <summary>
-        /// ×Ó²Ëµ¥ÁĞ±í
+        /// å­èœå•åˆ—è¡¨
         /// </summary>
         public List<ManagerMenuRolesDto> Children { get; set; } = new List<ManagerMenuRolesDto>();
     }
 
     /// <summary>
-    /// ²Ëµ¥È¨ÏŞ×ÊÔ´
+    /// èœå•æƒé™èµ„æº
     /// </summary>
     public class ManagerMenuResourcesDto
     {
         /// <summary>
-        /// Ãû³Æ
+        /// åç§°
         /// </summary>
         public string? Name { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÑ¡ÖĞ
+        /// æ˜¯å¦é€‰ä¸­
         /// </summary>
         public bool IsSelected { get; set; } = false;
     }

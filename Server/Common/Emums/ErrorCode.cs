@@ -5,47 +5,47 @@ namespace Common.Emums
     public enum ErrorCode
     {
         /// <summary>
-        /// ²Ù×÷³É¹¦
+        /// æ“ä½œæˆåŠŸ
         /// </summary>
         Success = 200,
         /// <summary>
-        /// ²Ù×÷Ê§°Ü
+        /// æ“ä½œå¤±è´¥
         /// </summary>
         Fail = 400,
         /// <summary>
-        /// ×ÊÔ´²»´æÔÚ
+        /// èµ„æºä¸å­˜åœ¨
         /// </summary>
         NotFound = 404,
         /// <summary>
-        /// ÈÏÖ¤Ê§°Ü
+        /// è®¤è¯å¤±è´¥
         /// </summary>
         AuthFailed = 401,
         /// <summary>
-        /// ÒÑµÇÂ¼µ«ÎŞÈ¨ÏŞ
+        /// å·²ç™»å½•ä½†æ— æƒé™
         /// </summary>
         NoPermission = 407,
         /// <summary>
-        /// ²ÎÊı´íÎó
+        /// å‚æ•°é”™è¯¯
         /// </summary>
         ParamError = 422,
         /// <summary>
-        /// ÁîÅÆ¹ıÆÚ
+        /// ä»¤ç‰Œè¿‡æœŸ
         /// </summary>
         TokenExpired = 403,
         /// <summary>
-        /// ×Ö¶ÎÖØ¸´
+        /// å­—æ®µé‡å¤
         /// </summary>
         RepeatField = 416,
         /// <summary>
-        /// ½ûÖ¹²Ù×÷
+        /// ç¦æ­¢æ“ä½œ
         /// </summary>
         Inoperable = 405,
         /// <summary>
-        /// ·şÎñÆ÷´íÎó
+        /// æœåŠ¡å™¨é”™è¯¯
         /// </summary>
         Error = 500,
         /// <summary>
-        /// ÇëÇó¹ıÓÚÆµ·±£¬ÇëÉÔºóÖØÊÔ
+        /// è¯·æ±‚è¿‡äºé¢‘ç¹ï¼Œè¯·ç¨åé‡è¯•
         /// </summary>
         ManyRequests = 503
     }

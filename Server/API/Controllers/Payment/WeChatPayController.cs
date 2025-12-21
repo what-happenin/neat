@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// Î¢ĞÅÖ§¸¶ÏÂµ¥
+    /// å¾®ä¿¡æ”¯ä»˜ä¸‹å•
     /// </summary>
     [Route("[controller]")]
     [ApiController]
@@ -19,65 +19,65 @@ namespace API.Controllers
         private readonly IOrderPaymentService _orderPaymentService = orderPaymentService;
 
         /// <summary>
-        /// Î¢ĞÅÍ³Ò»ÏÂµ¥
-        /// Ê¾Àı£º/wechatpay
+        /// å¾®ä¿¡ç»Ÿä¸€ä¸‹å•
+        /// ç¤ºä¾‹ï¼š/wechatpay
         /// </summary>
         [HttpPost]
         public async Task<IActionResult> Pay(WeChatPayDto modelDto)
         {
             if (modelDto.OutTradeNo == null)
             {
-                throw new ResponseException("ÎŞ·¨»ñÈ¡¶©µ¥ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ— æ³•è·å–è®¢å•å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
-            //²éÑ¯¶©µ¥×´Ì¬
+            //æŸ¥è¯¢è®¢å•çŠ¶æ€
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write)
-                ?? throw new ResponseException("¶©µ¥½»Ò×ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                ?? throw new ResponseException("è®¢å•äº¤æ˜“å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             if (model.Status == 2)
             {
-                throw new ResponseException("¶©µ¥ÒÑÖ§¸¶£¬ÇëÎğÖØ¸´¸¶¿î");
+                throw new ResponseException("è®¢å•å·²æ”¯ä»˜ï¼Œè¯·å‹¿é‡å¤ä»˜æ¬¾");
             }
             if (model.Status == 3)
             {
-                throw new ResponseException("¶©µ¥ÒÑÈ¡Ïû£¬ÎŞ·¨ÔÙ´ÎÖ§¸¶");
+                throw new ResponseException("è®¢å•å·²å–æ¶ˆï¼Œæ— æ³•å†æ¬¡æ”¯ä»˜");
             }
             if (model.PaymentAmount <= 0)
             {
-                throw new ResponseException("Ö§¸¶½ğ¶î±ØĞë´óÓÚÁã");
+                throw new ResponseException("æ”¯ä»˜é‡‘é¢å¿…é¡»å¤§äºé›¶");
             }
-            //¸³ÖµÖ§¸¶·½Ê½¼°×Ü½ğ¶î
+            //èµ‹å€¼æ”¯ä»˜æ–¹å¼åŠæ€»é‡‘é¢
             modelDto.PaymentId = model.PaymentId.GetValueOrDefault();
             modelDto.Total = model.PaymentAmount;
 
-            //ÅĞ¶ÏÖ§¸¶½Ó¿ÚÀàĞÍ
+            //åˆ¤æ–­æ”¯ä»˜æ¥å£ç±»å‹
             var pay = await _orderPaymentService.QueryAsync<SitePayments>(x => x.Id == modelDto.PaymentId);
             if (pay == null)
             {
-                throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
             if (pay.Type == "native")
             {
                 return Ok(await _weChatExecuteService.NativePayAsync(modelDto));
             }
-            throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÖØÊÔ");
+            throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·é‡è¯•");
         }
 
         /// <summary>
-        /// ·µ»ØÊÚÈ¨Æ´½ÓºÃµØÖ·
-        /// Ê¾Àı£º/wechatpay/oauth
+        /// è¿”å›æˆæƒæ‹¼æ¥å¥½åœ°å€
+        /// ç¤ºä¾‹ï¼š/wechatpay/oauth
         /// </summary>
         [HttpPost("oauth")]
         public async Task<IActionResult> OAuth(WeChatPayOAuthDto modelDto)
         {
             if (modelDto.OutTradeNo == null)
             {
-                throw new ResponseException("ÎŞ·¨»ñÈ¡¶©µ¥ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ— æ³•è·å–è®¢å•å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             }
-            //²éÑ¯¶©µ¥×´Ì¬
+            //æŸ¥è¯¢è®¢å•çŠ¶æ€
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write)
-                ?? throw new ResponseException("¶©µ¥½»Ò×ºÅÓĞÎó£¬ÇëÖØÊÔ");
+                ?? throw new ResponseException("è®¢å•äº¤æ˜“å·æœ‰è¯¯ï¼Œè¯·é‡è¯•");
             modelDto.PaymentId = model.PaymentId.GetValueOrDefault();
 
-            //µ÷ÓÃÊÚÈ¨·µ»ØURL
+            //è°ƒç”¨æˆæƒè¿”å›URL
             var result = await _weChatExecuteService.OAuthAsync(modelDto);
             return Ok(new { url = result });
         }

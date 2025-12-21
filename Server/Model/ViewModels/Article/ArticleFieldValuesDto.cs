@@ -3,39 +3,39 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂÀ©Õ¹×Ö¶ÎÖµ
+    /// æ–‡ç« æ‰©å±•å­—æ®µå€¼
     /// </summary>
     public class ArticleFieldValuesDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂ
+        /// æ‰€å±æ–‡ç« 
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô×Ö¶ÎID
+        /// æ‰€å±å­—æ®µID
         /// </summary>
-        [Display(Name = "ËùÊô×Ö¶Î")]
+        [Display(Name = "æ‰€å±å­—æ®µ")]
         public int FieldId { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÃû
+        /// å­—æ®µå
         /// </summary>
-        [Display(Name = "×Ö¶ÎÃû")]
+        [Display(Name = "å­—æ®µå")]
         [StringLength(128)]
         public string? FieldName { get; set; }
 
         /// <summary>
-        /// ×Ö¶ÎÖµ
+        /// å­—æ®µå€¼
         /// </summary>
-        [Display(Name = "×Ö¶ÎÖµ")]
+        [Display(Name = "å­—æ®µå€¼")]
         public string? FieldValue { get; set; }
     }
 }

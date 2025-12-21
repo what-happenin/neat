@@ -4,70 +4,70 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// Ö§¸¶·½Ê½
+    /// æ”¯ä»˜æ–¹å¼
     /// </summary>
     public class Payments
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// Ö§¸¶Ãû³Æ
+        /// æ”¯ä»˜åç§°
         /// </summary>
-        [Display(Name = "Ö§¸¶Ãû³Æ")]
+        [Display(Name = "æ”¯ä»˜åç§°")]
         [Required]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// ÏÔÊ¾Í¼Æ¬
+        /// æ˜¾ç¤ºå›¾ç‰‡
         /// </summary>
-        [Display(Name = "ÏÔÊ¾Í¼Æ¬")]
+        [Display(Name = "æ˜¾ç¤ºå›¾ç‰‡")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
         /// <summary>
-        /// ±¸×¢ËµÃ÷
+        /// å¤‡æ³¨è¯´æ˜
         /// </summary>
-        [Display(Name = "±¸×¢ËµÃ÷")]
+        [Display(Name = "å¤‡æ³¨è¯´æ˜")]
         [StringLength(512)]
         public string? Remark { get; set; }
 
         /// <summary>
-        /// ÊÕ¿îÀàĞÍ0ÏßÏÂ1Óà¶î2Î¢ĞÅ3Ö§¸¶±¦
+        /// æ”¶æ¬¾ç±»å‹0çº¿ä¸‹1ä½™é¢2å¾®ä¿¡3æ”¯ä»˜å®
         /// </summary>
-        [Display(Name = "ÊÕ¿îÀàĞÍ")]
+        [Display(Name = "æ”¶æ¬¾ç±»å‹")]
         [Range(0, 9)]
         public byte Type { get; set; } = 0;
 
         /// <summary>
-        /// Ö§¸¶½Ó¿ÚÒ³Ãæ
+        /// æ”¯ä»˜æ¥å£é¡µé¢
         /// </summary>
-        [Display(Name = "Ö§¸¶½Ó¿ÚÒ³Ãæ")]
+        [Display(Name = "æ”¯ä»˜æ¥å£é¡µé¢")]
         [StringLength(512)]
         public string? PayUrl { get; set; }
 
         /// <summary>
-        /// Ö§¸¶Í¨ÖªÒ³Ãæ
+        /// æ”¯ä»˜é€šçŸ¥é¡µé¢
         /// </summary>
-        [Display(Name = "Ö§¸¶Í¨ÖªÒ³Ãæ")]
+        [Display(Name = "æ”¯ä»˜é€šçŸ¥é¡µé¢")]
         [StringLength(512)]
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ×´Ì¬0ÆôÓÃ1¹Ø±Õ
+        /// çŠ¶æ€0å¯ç”¨1å…³é—­
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 }

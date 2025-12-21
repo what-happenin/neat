@@ -12,7 +12,7 @@ using System.Linq.Expressions;
 namespace Services
 {
     /// <summary>
-    /// ¶©µ¥ÊÕ¿î½Ó¿ÚÊµÏÖ
+    /// è®¢å•æ”¶æ¬¾æ¥å£å®ç°
     /// </summary>
     public class OrderPaymentService(IDbContextFactory contentFactory, ICacheService cacheService, 
         ILogger<OrderPaymentService> logger) : BaseService(contentFactory, cacheService), IOrderPaymentService
@@ -20,128 +20,128 @@ namespace Services
         private readonly ILogger<OrderPaymentService> _logger = logger;
 
         /// <summary>
-        /// È·ÈÏÊÕ¿î
+        /// ç¡®è®¤æ”¶æ¬¾
         /// </summary>
         public async Task<bool> ConfirmAsync(string tradeNo)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            //¼ì²éÊÕ¿îµ¥
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            //æ£€æŸ¥æ”¶æ¬¾å•
             var model = await _context.Set<OrderPayments>()
                 .Include(x => x.SitePayment)
                 .Include(x => x.MemberRecharge)
                 .FirstOrDefaultAsync(x => x.TradeNo == tradeNo)
-                ?? throw new ResponseException("¶©µ¥²»´æÔÚ»òÒÑÉ¾³ı");
-            //Èç¹ûÒÑ¾­Ö§¸¶ÔòÖ±½Ó·µ»Ø
+                ?? throw new ResponseException("è®¢å•ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //å¦‚æœå·²ç»æ”¯ä»˜åˆ™ç›´æ¥è¿”å›
             if (model.Status == 2)
             {
                 return true;
             }
-            //Èç¹ûÒÑÍË¿îÔò²»ÄÜÖ§¸¶
+            //å¦‚æœå·²é€€æ¬¾åˆ™ä¸èƒ½æ”¯ä»˜
             if (model.Status == 3)
             {
-                throw new ResponseException("¶©µ¥ÒÑÍË¿îÎŞ·¨È·ÈÏÊÕ¿î");
+                throw new ResponseException("è®¢å•å·²é€€æ¬¾æ— æ³•ç¡®è®¤æ”¶æ¬¾");
             }
-            //Èç¹ûÒÑÈ¡ÏûÔò²»ÄÜÖ§¸¶
+            //å¦‚æœå·²å–æ¶ˆåˆ™ä¸èƒ½æ”¯ä»˜
             if (model.Status == 4)
             {
-                throw new ResponseException("¶©µ¥ÒÑÈ¡ÏûÎŞ·¨È·ÈÏÊÕ¿î");
+                throw new ResponseException("è®¢å•å·²å–æ¶ˆæ— æ³•ç¡®è®¤æ”¶æ¬¾");
             }
-            //²éÕÒ»áÔ±ÕË»§
+            //æŸ¥æ‰¾ä¼šå‘˜è´¦æˆ·
             var memberModel = await _context.Set<Members>()
                 .Include(x => x.User)
                 .Include(x => x.Group)
                 .FirstOrDefaultAsync(x => x.UserId == model.UserId)
-                ?? throw new ResponseException("»áÔ±ÕË»§²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("ä¼šå‘˜è´¦æˆ·ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¿ªÊ¼´¦Àí¶©µ¥£¬³äÖµ¶©µ¥
+            //å¼€å§‹å¤„ç†è®¢å•ï¼Œå……å€¼è®¢å•
             if (model.MemberRecharge == null)
             {
-                throw new ResponseException("Ã»ÓĞÕÒµ½³äÖµ¶©µ¥£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ²¡æœ‰æ‰¾åˆ°å……å€¼è®¢å•ï¼Œè¯·é‡è¯•");
             }
-            var currAmount = memberModel.Amount; //¼Ç×¡µ±Ç°Óà¶î
-            memberModel.Amount += model.PaymentAmount; //Ôö¼ÓÓà¶î
-                                                       //¼ì²éÓĞÎŞ¿ÉÉı¼¶µÄ»áÔ±×é
+            var currAmount = memberModel.Amount; //è®°ä½å½“å‰ä½™é¢
+            memberModel.Amount += model.PaymentAmount; //å¢åŠ ä½™é¢
+                                                       //æ£€æŸ¥æœ‰æ— å¯å‡çº§çš„ä¼šå‘˜ç»„
             if (memberModel.Group != null)
             {
-                //¼ì²éÓĞÎŞ¿ÉÉı¼¶µÄ»áÔ±×é
+                //æ£€æŸ¥æœ‰æ— å¯å‡çº§çš„ä¼šå‘˜ç»„
                 var upgradeGroupModel = await _context.Set<MemberGroups>()
                     .OrderBy(x => x.Grade)
                     .FirstOrDefaultAsync(x => x.IsUpgrade == 1 && x.Id != memberModel.GroupId && x.Grade > memberModel.Group.Grade && x.Amount <= model.PaymentAmount);
-                //ĞŞ¸Ä»áÔ±×é
+                //ä¿®æ”¹ä¼šå‘˜ç»„
                 if (upgradeGroupModel != null)
                 {
                     memberModel.GroupId = upgradeGroupModel.Id;
                 }
             }
-            //Ìí¼ÓÏû·Ñ¼ÇÂ¼
+            //æ·»åŠ æ¶ˆè´¹è®°å½•
             await _context.Set<MemberBalanceRecords>().AddAsync(new()
             {
                 UserId = model.UserId,
                 UserName = memberModel.User?.UserName,
                 CurrAmount = currAmount,
                 Value = model.PaymentAmount,
-                Description = $"ÔÚÏß³äÖµ£¬³äÖµ½»Ò×ºÅ:{model.TradeNo}",
+                Description = $"åœ¨çº¿å……å€¼ï¼Œå……å€¼äº¤æ˜“å·:{model.TradeNo}",
                 AddTime = DateTime.Now
             });
-            //¸üĞÂ»áÔ±ĞÅÏ¢
+            //æ›´æ–°ä¼šå‘˜ä¿¡æ¯
             _context.Set<Members>().Update(memberModel);
-            //¸üĞÂÊÕ¿îµ¥
+            //æ›´æ–°æ”¶æ¬¾å•
             model.MemberRecharge.Status = 1;
             model.Status = 2;
             model.CompleteTime = DateTime.Now;
             _context.Set<OrderPayments>().Update(model);
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             return await this.SaveAsync();
         }
 
         /// <summary>
-        /// È¡ÏûÊÕ¿î
+        /// å–æ¶ˆæ”¶æ¬¾
         /// </summary>
         public async Task<bool> CancelAsync(Expression<Func<OrderPayments, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            //¼ì²éÊÕ¿îµ¥
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            //æ£€æŸ¥æ”¶æ¬¾å•
             var model = await _context.Set<OrderPayments>()
                 .Include(x => x.MemberRecharge)
                 .FirstOrDefaultAsync(funcWhere)
-                ?? throw new ResponseException("½»Ò×¼ÇÂ¼²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException("äº¤æ˜“è®°å½•ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //Èç¹ûÒÑ¾­¸¶¿î»òÍË¿îÈ¡Ïû
+            //å¦‚æœå·²ç»ä»˜æ¬¾æˆ–é€€æ¬¾å–æ¶ˆ
             if (model.Status == 2)
             {
-                throw new ResponseException("½»Ò×ÒÑ¾­¸¶¿î£¬ÎŞ·¨½øĞĞÈ¡Ïû");
+                throw new ResponseException("äº¤æ˜“å·²ç»ä»˜æ¬¾ï¼Œæ— æ³•è¿›è¡Œå–æ¶ˆ");
             }
             if (model.Status == 3)
             {
-                throw new ResponseException("½»Ò×ÒÑ¾­ÍË¿î£¬ÎŞ·¨ÖØ¸´²Ù×÷");
+                throw new ResponseException("äº¤æ˜“å·²ç»é€€æ¬¾ï¼Œæ— æ³•é‡å¤æ“ä½œ");
             }
             if (model.Status == 4)
             {
-                throw new ResponseException("½»Ò×ÒÑ¾­È¡Ïû£¬ÎŞ·¨ÖØ¸´²Ù×÷");
+                throw new ResponseException("äº¤æ˜“å·²ç»å–æ¶ˆï¼Œæ— æ³•é‡å¤æ“ä½œ");
             }
 
-            //¿ªÊ¼´¦Àí¶©µ¥£¬³äÖµ¶©µ¥
+            //å¼€å§‹å¤„ç†è®¢å•ï¼Œå……å€¼è®¢å•
             if (model.MemberRecharge == null)
             {
-                throw new ResponseException("Ã»ÓĞÕÒµ½³äÖµ¶©µ¥£¬ÇëÖØÊÔ");
+                throw new ResponseException("æ²¡æœ‰æ‰¾åˆ°å……å€¼è®¢å•ï¼Œè¯·é‡è¯•");
             }
             model.MemberRecharge.Status = 2;
 
-            //ĞŞ¸ÄÊÕ¿î×´Ì¬
+            //ä¿®æ”¹æ”¶æ¬¾çŠ¶æ€
             model.Status = 4;
             model.CompleteTime = DateTime.Now;
             _context.Set<OrderPayments>().Update(model);
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             return await this.SaveAsync();
         }
 
         /// <summary>
-        /// È¡ÏûÊÕ¿î(¼Æ»®ÈÎÎñ)
+        /// å–æ¶ˆæ”¶æ¬¾(è®¡åˆ’ä»»åŠ¡)
         /// </summary>
         public async Task JobCancelAsync()
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            //¼ì²éÊÕ¿îµ¥
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            //æ£€æŸ¥æ”¶æ¬¾å•
             var list = await _context.Set<OrderPayments>()
                 .Include(x => x.MemberRecharge)
                 .Where(x => x.Status == 1 && x.EndTime.HasValue && x.EndTime.Value <= DateTime.Now)
@@ -150,42 +150,42 @@ namespace Services
             {
                 return;
             }
-            //Ñ­»·´¦Àí
+            //å¾ªç¯å¤„ç†
             foreach (var model in list)
             {
-                //ÅĞ¶ÏÊÕ¿îÀàĞÍ£¬³äÖµ¶©µ¥
+                //åˆ¤æ–­æ”¶æ¬¾ç±»å‹ï¼Œå……å€¼è®¢å•
                 if (model.MemberRecharge == null)
                 {
-                    throw new ResponseException("Ã»ÓĞÕÒµ½³äÖµ¶©µ¥£¬ÇëÖØÊÔ");
+                    throw new ResponseException("æ²¡æœ‰æ‰¾åˆ°å……å€¼è®¢å•ï¼Œè¯·é‡è¯•");
                 }
                 model.MemberRecharge.Status = 2;
 
-                //ĞŞ¸ÄÊÕ¿î×´Ì¬
+                //ä¿®æ”¹æ”¶æ¬¾çŠ¶æ€
                 model.Status = 4;
                 model.CompleteTime = DateTime.Now;
                 _context.Set<OrderPayments>().Update(model);
-                //¼ÇÂ¼ÈÕÖ¾µ½ÎÄ¼ş
-                _logger.LogInformation($"¶¨Ê±ÈÎÎñ£ºÈ¡ÏûÊÕ¿îµ¥£¬½»Ò×ºÅ£º{model.TradeNo}£¬Ê±¼ä£º{DateTime.Now}");
+                //è®°å½•æ—¥å¿—åˆ°æ–‡ä»¶
+                _logger.LogInformation($"å®šæ—¶ä»»åŠ¡ï¼šå–æ¶ˆæ”¶æ¬¾å•ï¼Œäº¤æ˜“å·ï¼š{model.TradeNo}ï¼Œæ—¶é—´ï¼š{DateTime.Now}");
             }
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             var result = await this.SaveAsync();
-            //¼ÇÂ¼ÈÕÖ¾µ½ÎÄ¼ş
+            //è®°å½•æ—¥å¿—åˆ°æ–‡ä»¶
             if (result)
             {
-                _logger.LogInformation("--------------------ÒÔÉÏÈÎÎñÖ´ĞĞ³É¹¦------------------------");
+                _logger.LogInformation("--------------------ä»¥ä¸Šä»»åŠ¡æ‰§è¡ŒæˆåŠŸ------------------------");
             }
             else
             {
-                _logger.LogInformation("--------------------ÒÔÉÏÈÎÎñÖ´ĞĞÊ§°Ü------------------------");
+                _logger.LogInformation("--------------------ä»¥ä¸Šä»»åŠ¡æ‰§è¡Œå¤±è´¥------------------------");
             }
         }
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ı¼ÇÂ¼
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤è®°å½•
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<OrderPayments, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
             var list = await _context.Set<OrderPayments>()
                 .Include(x => x.MemberRecharge)
                 .Where(funcWhere).ToListAsync();
@@ -198,47 +198,47 @@ namespace Services
         }
 
         /// <summary>
-        /// Ìá½»ĞŞ¸ÄÖ§¸¶·½Ê½
+        /// æäº¤ä¿®æ”¹æ”¯ä»˜æ–¹å¼
         /// </summary>
         public async Task<OrderPayments> PayAsync(OrderPaymentsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            //¸ù¾İID»ñÈ¡¼ÇÂ¼
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            //æ ¹æ®IDè·å–è®°å½•
             var model = await _context.Set<OrderPayments>()
                 .FirstOrDefaultAsync(x => x.Id == modelDto.Id
                 && x.UserId == modelDto.UserId
                 && (!x.EndTime.HasValue || x.EndTime >= DateTime.Now))
-                ?? throw new ResponseException("½»Ò×µ¥ºÅÓĞÎó»òÒÑ¹ıÆÚ");
+                ?? throw new ResponseException("äº¤æ˜“å•å·æœ‰è¯¯æˆ–å·²è¿‡æœŸ");
 
-            //ÅĞ¶ÏÖ§¸¶·½Ê½ÊÇ·ñ¸Ä±ä
+            //åˆ¤æ–­æ”¯ä»˜æ–¹å¼æ˜¯å¦æ”¹å˜
             if (model.PaymentId == modelDto.PaymentId)
             {
                 return model;
             }
-            //ÅĞ¶ÏÊÇ·ñÒÑÖ§¸¶
+            //åˆ¤æ–­æ˜¯å¦å·²æ”¯ä»˜
             if (model.Status != 1)
             {
-                throw new ResponseException("¶©µ¥ÒÑÖ§¸¶»òÒÑÈ¡Ïû£¬ÇëÈ·ÈÏºó²Ù×÷");
+                throw new ResponseException("è®¢å•å·²æ”¯ä»˜æˆ–å·²å–æ¶ˆï¼Œè¯·ç¡®è®¤åæ“ä½œ");
             }
-            //ÅĞ¶ÏÊÇ·ñÒÑ¾­Ñ¡ÔñÁËÏßÏÂÖ§¸¶
+            //åˆ¤æ–­æ˜¯å¦å·²ç»é€‰æ‹©äº†çº¿ä¸‹æ”¯ä»˜
             if (model.PaymentType == 1)
             {
-                throw new ResponseException("¶©µ¥ÒÑÑ¡ÔñÏßÏÂÖ§¸¶£¬ÎŞ·¨±ä¸ü");
+                throw new ResponseException("è®¢å•å·²é€‰æ‹©çº¿ä¸‹æ”¯ä»˜ï¼Œæ— æ³•å˜æ›´");
             }
-            //²éÑ¯Ö§¸¶·½Ê½
+            //æŸ¥è¯¢æ”¯ä»˜æ–¹å¼
             var paymentModel = await _context.Set<SitePayments>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == modelDto.PaymentId)
-                ?? throw new ResponseException("Ö§¸¶·½Ê½ÓĞÎó£¬ÇëÈ·ÈÏºó²Ù×÷");
-            //²»ÔÊĞíÏßÏÂÖ§¸¶
+                ?? throw new ResponseException("æ”¯ä»˜æ–¹å¼æœ‰è¯¯ï¼Œè¯·ç¡®è®¤åæ“ä½œ");
+            //ä¸å…è®¸çº¿ä¸‹æ”¯ä»˜
             if (paymentModel.Type == "cash")
             {
-                throw new ResponseException("¸Ã¶©µ¥²»Ö§³ÖÏßÏÂÖ§¸¶£¬ÇëÖØÊÔ");
+                throw new ResponseException("è¯¥è®¢å•ä¸æ”¯æŒçº¿ä¸‹æ”¯ä»˜ï¼Œè¯·é‡è¯•");
             }
             
             model.PaymentId = paymentModel.Id;
             model.PaymentType = paymentModel.Type == "cash" ? (byte)1 : (byte)0;
             model.PaymentTitle = paymentModel.Title;
 
-            //±£´æµ½Êı¾İ¿â
+            //ä¿å­˜åˆ°æ•°æ®åº“
             _context.Set<OrderPayments>().Update(model);
             await this.SaveAsync();
 

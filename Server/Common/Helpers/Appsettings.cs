@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration.Json;
 namespace Common.Helpers
 {
     /// <summary>
-    /// appsettings.json²Ù×÷Àà
+    /// appsettings.jsonæ“ä½œç±»
     /// </summary>
     public class Appsettings
     {
@@ -15,19 +15,19 @@ namespace Common.Helpers
         {
             string Path = "appsettings.json";
 
-            //Èç¹ûÄã°ÑÅäÖÃÎÄ¼ş ÊÇ ¸ù¾İ»·¾³±äÁ¿À´·Ö¿ªÁË£¬¿ÉÒÔÕâÑùĞ´
+            //å¦‚æœä½ æŠŠé…ç½®æ–‡ä»¶ æ˜¯ æ ¹æ®ç¯å¢ƒå˜é‡æ¥åˆ†å¼€äº†ï¼Œå¯ä»¥è¿™æ ·å†™
             //Path = $"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json";
 
             configuration = new ConfigurationBuilder()
                .SetBasePath(contentPath)
-               .Add(new JsonConfigurationSource { Path = Path, Optional = false, ReloadOnChange = true })//ÕâÑùµÄ»°£¬¿ÉÒÔÖ±½Ó¶ÁÄ¿Â¼ÀïµÄjsonÎÄ¼ş£¬¶ø²»ÊÇ bin ÎÄ¼ş¼ĞÏÂµÄ£¬ËùÒÔ²»ÓÃĞŞ¸Ä¸´ÖÆÊôĞÔ
+               .Add(new JsonConfigurationSource { Path = Path, Optional = false, ReloadOnChange = true })//è¿™æ ·çš„è¯ï¼Œå¯ä»¥ç›´æ¥è¯»ç›®å½•é‡Œçš„jsonæ–‡ä»¶ï¼Œè€Œä¸æ˜¯ bin æ–‡ä»¶å¤¹ä¸‹çš„ï¼Œæ‰€ä»¥ä¸ç”¨ä¿®æ”¹å¤åˆ¶å±æ€§
                .Build();
         }
 
         /// <summary>
-        /// ·â×°Òª²Ù×÷µÄ×Ö·û
+        /// å°è£…è¦æ“ä½œçš„å­—ç¬¦
         /// </summary>
-        /// <param name="sections">½ÚµãÅäÖÃ</param>
+        /// <param name="sections">èŠ‚ç‚¹é…ç½®</param>
         /// <returns>String</returns>
         public static string GetValue(params string[] sections)
         {
@@ -35,10 +35,10 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¶ÁÈ¡½Úµã×ª»»ÎªTÀàĞÍ
+        /// è¯»å–èŠ‚ç‚¹è½¬æ¢ä¸ºTç±»å‹
         /// </summary>
-        /// <typeparam name="T">Òª×ª»»³ÉµÄTÀàĞÍ</typeparam>
-        /// <param name="sections">½ÚµãÅäÖÃ</param>
+        /// <typeparam name="T">è¦è½¬æ¢æˆçš„Tç±»å‹</typeparam>
+        /// <param name="sections">èŠ‚ç‚¹é…ç½®</param>
         /// <returns>T</returns>
         public static T? ToObject<T>(params string[] sections) where T : class
         {

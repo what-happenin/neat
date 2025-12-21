@@ -5,12 +5,12 @@ namespace Common.Helpers
     public class ImageHelper
     {
         /// <summary>
-		/// ¼ÆËãĞÂ³ß´ç
+		/// è®¡ç®—æ–°å°ºå¯¸
 		/// </summary>
-		/// <param name="width">Ô­Ê¼¿í¶È</param>
-		/// <param name="height">Ô­Ê¼¸ß¶È</param>
-		/// <param name="maxWidth">×î´óĞÂ¿í¶È</param>
-		/// <param name="maxHeight">×î´óĞÂ¸ß¶È</param>
+		/// <param name="width">åŸå§‹å®½åº¦</param>
+		/// <param name="height">åŸå§‹é«˜åº¦</param>
+		/// <param name="maxWidth">æœ€å¤§æ–°å®½åº¦</param>
+		/// <param name="maxHeight">æœ€å¤§æ–°é«˜åº¦</param>
         private static SKSizeI ResizeImage(int width, int height, int maxWidth, int maxHeight)
         {
             if (maxWidth <= 0)
@@ -46,9 +46,9 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// µÃµ½Í¼Æ¬¸ñÊ½
+        /// å¾—åˆ°å›¾ç‰‡æ ¼å¼
         /// </summary>
-        /// <param name="filePath">ÎÄ¼şÃû</param>
+        /// <param name="filePath">æ–‡ä»¶å</param>
         public static SKEncodedImageFormat GetFormat(string filePath)
         {
             string? ext = System.IO.Path.GetExtension(filePath)?.TrimStart('.');
@@ -73,12 +73,12 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ³¬³ö×î´ó³ß´ç²Ã¼ôÍ¼Æ¬
+        /// è¶…å‡ºæœ€å¤§å°ºå¯¸è£å‰ªå›¾ç‰‡
         /// </summary>
-        /// <param name="byteData">ÎÄ¼ş×Ö½ÚÊı×é</param>
-        /// <param name="fileExt">ÎÄ¼şÀ©Õ¹Ãû</param>
-        /// <param name="maxWidth">×î´ó¿í¶È</param>
-        /// <param name="maxHeight">×î´ó¸ß¶È</param>
+        /// <param name="byteData">æ–‡ä»¶å­—èŠ‚æ•°ç»„</param>
+        /// <param name="fileExt">æ–‡ä»¶æ‰©å±•å</param>
+        /// <param name="maxWidth">æœ€å¤§å®½åº¦</param>
+        /// <param name="maxHeight">æœ€å¤§é«˜åº¦</param>
         public static byte[]? MakeThumbnail(byte[] byteData, string fileExt, int maxWidth, int maxHeight)
         {
             using (MemoryStream memoryStream = new(byteData))
@@ -97,16 +97,16 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// ¸ù¾İXÖáºÍYÖá²Ã¼ôÍ¼Æ¬
+        /// æ ¹æ®Xè½´å’ŒYè½´è£å‰ªå›¾ç‰‡
         /// </summary>
-        /// <param name="byteData">ÎÄ¼ş×Ö½ÚÊı×é</param>
-        /// <param name="fileExt">ÎÄ¼şÀ©Õ¹Ãû</param>
-        /// <param name="maxWidth">ËõÂÔÍ¼¿í¶È</param>
-        /// <param name="maxHeight">ËõÂÔÍ¼¸ß¶È</param>
-        /// <param name="cropWidth">²Ã¼ô¿í¶È</param>
-        /// <param name="cropHeight">²Ã¼ô¸ß¶È</param>
-        /// <param name="X">XÖá</param>
-        /// <param name="Y">YÖá</param>
+        /// <param name="byteData">æ–‡ä»¶å­—èŠ‚æ•°ç»„</param>
+        /// <param name="fileExt">æ–‡ä»¶æ‰©å±•å</param>
+        /// <param name="maxWidth">ç¼©ç•¥å›¾å®½åº¦</param>
+        /// <param name="maxHeight">ç¼©ç•¥å›¾é«˜åº¦</param>
+        /// <param name="cropWidth">è£å‰ªå®½åº¦</param>
+        /// <param name="cropHeight">è£å‰ªé«˜åº¦</param>
+        /// <param name="X">Xè½´</param>
+        /// <param name="Y">Yè½´</param>
         public static byte[] MakeThumbnail(byte[] byteData, string fileExt, int cropWidth, int cropHeight, int X, int Y)
         {
             using MemoryStream memoryStream = new(byteData);
@@ -126,13 +126,13 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Éú³ÉËõÂÔÍ¼
+        /// ç”Ÿæˆç¼©ç•¥å›¾
         /// </summary>
-        /// <param name="byteData">ÎÄ¼ş×Ö½ÚÊı×é</param>
-        /// <param name="fileExt">ÎÄ¼şÀ©Õ¹Ãû</param>
-        /// <param name="width">ËõÂÔÍ¼¿í¶È</param>
-        /// <param name="height">ËõÂÔÍ¼¸ß¶È</param>
-        /// <param name="mode">Éú³ÉËõÂÔÍ¼µÄ·½Ê½</param>
+        /// <param name="byteData">æ–‡ä»¶å­—èŠ‚æ•°ç»„</param>
+        /// <param name="fileExt">æ–‡ä»¶æ‰©å±•å</param>
+        /// <param name="width">ç¼©ç•¥å›¾å®½åº¦</param>
+        /// <param name="height">ç¼©ç•¥å›¾é«˜åº¦</param>
+        /// <param name="mode">ç”Ÿæˆç¼©ç•¥å›¾çš„æ–¹å¼</param>
         public static byte[] MakeThumbnail(byte[] byteData, string fileExt, int width, int height, string? mode)
         {
             using MemoryStream memoryStream = new(byteData);
@@ -201,16 +201,16 @@ namespace Common.Helpers
             return encodedData.ToArray();
         }
 
-        #region Í¼Æ¬Ë®Ó¡
+        #region å›¾ç‰‡æ°´å°
         /// <summary>
-        /// Í¼Æ¬Ë®Ó¡
+        /// å›¾ç‰‡æ°´å°
         /// </summary>
-        /// <param name="byteData">Í¼Æ¬×Ö½ÚÊı×é</param>
-        /// <param name="fileExt">Í¼Æ¬À©Õ¹Ãû</param>
-        /// <param name="filePath">Ë®Ó¡ÎÄ¼şÎïÀíÂ·¾¶</param>
-        /// <param name="location">Í¼Æ¬Ë®Ó¡Î»ÖÃ 0=²»Ê¹ÓÃ 1=×óÉÏ 2=ÖĞÉÏ 3=ÓÒÉÏ 4=×óÖĞ  9=ÓÒÏÂ</param>
-        /// <param name="quality">¸½¼ÓË®Ó¡Í¼Æ¬ÖÊÁ¿,0-100</param>
-        /// <param name="transparency">Ë®Ó¡µÄÍ¸Ã÷¶È 1--10 10Îª²»Í¸Ã÷</param>
+        /// <param name="byteData">å›¾ç‰‡å­—èŠ‚æ•°ç»„</param>
+        /// <param name="fileExt">å›¾ç‰‡æ‰©å±•å</param>
+        /// <param name="filePath">æ°´å°æ–‡ä»¶ç‰©ç†è·¯å¾„</param>
+        /// <param name="location">å›¾ç‰‡æ°´å°ä½ç½® 0=ä¸ä½¿ç”¨ 1=å·¦ä¸Š 2=ä¸­ä¸Š 3=å³ä¸Š 4=å·¦ä¸­  9=å³ä¸‹</param>
+        /// <param name="quality">é™„åŠ æ°´å°å›¾ç‰‡è´¨é‡,0-100</param>
+        /// <param name="transparency">æ°´å°çš„é€æ˜åº¦ 1--10 10ä¸ºä¸é€æ˜</param>
         public static byte[] ImageWatermark(byte[] byteData, string fileExt, string filePath, int location, int quality, int transparency)
         {
             using MemoryStream memoryStream = new MemoryStream(byteData);
@@ -251,17 +251,17 @@ namespace Common.Helpers
         }
         #endregion
 
-        #region ÎÄ×ÖË®Ó¡
+        #region æ–‡å­—æ°´å°
         /// <summary>
-        /// ÎÄ×ÖË®Ó¡
+        /// æ–‡å­—æ°´å°
         /// </summary>
-        /// <param name="byteData">Í¼Æ¬×Ö½ÚÊı×é</param>
-        /// <param name="fileExt">Í¼Æ¬À©Õ¹Ãû</param>
-        /// <param name="text">Ë®Ó¡ÎÄ×Ö</param>
-        /// <param name="location">Í¼Æ¬Ë®Ó¡Î»ÖÃ 0=²»Ê¹ÓÃ 1=×óÉÏ 2=ÖĞÉÏ 3=ÓÒÉÏ 4=×óÖĞ  9=ÓÒÏÂ</param>
-        /// <param name="quality">¸½¼ÓË®Ó¡Í¼Æ¬ÖÊÁ¿,0-100</param>
-        /// <param name="fontName">×ÖÌå</param>
-        /// <param name="fontSize">×ÖÌå´óĞ¡</param>
+        /// <param name="byteData">å›¾ç‰‡å­—èŠ‚æ•°ç»„</param>
+        /// <param name="fileExt">å›¾ç‰‡æ‰©å±•å</param>
+        /// <param name="text">æ°´å°æ–‡å­—</param>
+        /// <param name="location">å›¾ç‰‡æ°´å°ä½ç½® 0=ä¸ä½¿ç”¨ 1=å·¦ä¸Š 2=ä¸­ä¸Š 3=å³ä¸Š 4=å·¦ä¸­  9=å³ä¸‹</param>
+        /// <param name="quality">é™„åŠ æ°´å°å›¾ç‰‡è´¨é‡,0-100</param>
+        /// <param name="fontName">å­—ä½“</param>
+        /// <param name="fontSize">å­—ä½“å¤§å°</param>
         public static byte[] LetterWatermark(byte[] byteData, string? fileExt, string? text, int location, int quality, string? fontName, int fontSize)
         {
             using SKBitmap bitmap = SKBitmap.Decode(byteData);
@@ -329,9 +329,9 @@ namespace Common.Helpers
         }
         #endregion
 
-        #region Ë½ÓĞ·½·¨
+        #region ç§æœ‰æ–¹æ³•
         /// <summary>
-        /// ¼ÆËã¶¨Î»
+        /// è®¡ç®—å®šä½
         /// </summary>
         private static SKPoint GetWatermarkPosition(int imageWidth, int imageHeight, int watermarkWidth, int watermarkHeight, int location)
         {
@@ -340,39 +340,39 @@ namespace Common.Helpers
 
             switch (location)
             {
-                case 1: // ×óÉÏ
+                case 1: // å·¦ä¸Š
                     x = imageWidth * 0.01f;
                     y = imageHeight * 0.01f;
                     break;
-                case 2: // ÖĞÉÏ
+                case 2: // ä¸­ä¸Š
                     x = (imageWidth * 0.5f) - (watermarkWidth * 0.5f);
                     y = imageHeight * 0.01f;
                     break;
-                case 3: // ÓÒÉÏ
+                case 3: // å³ä¸Š
                     x = (imageWidth * 0.99f) - watermarkWidth;
                     y = imageHeight * 0.01f;
                     break;
-                case 4: // ×óÖĞ
+                case 4: // å·¦ä¸­
                     x = imageWidth * 0.01f;
                     y = (imageHeight * 0.5f) - (watermarkHeight * 0.5f);
                     break;
-                case 5: // ¾ÓÖĞ
+                case 5: // å±…ä¸­
                     x = (imageWidth * 0.5f) - (watermarkWidth * 0.5f);
                     y = (imageHeight * 0.5f) - (watermarkHeight * 0.5f);
                     break;
-                case 6: // ÓÒÖĞ
+                case 6: // å³ä¸­
                     x = (imageWidth * 0.99f) - watermarkWidth;
                     y = (imageHeight * 0.5f) - (watermarkHeight * 0.5f);
                     break;
-                case 7: // ×óÏÂ
+                case 7: // å·¦ä¸‹
                     x = imageWidth * 0.01f;
                     y = (imageHeight * 0.99f) - watermarkHeight;
                     break;
-                case 8: // ÖĞÏÂ
+                case 8: // ä¸­ä¸‹
                     x = (imageWidth * 0.5f) - (watermarkWidth * 0.5f);
                     y = (imageHeight * 0.99f) - watermarkHeight;
                     break;
-                case 9: // ÓÒÏÂ
+                case 9: // å³ä¸‹
                     x = (imageWidth * 0.99f) - watermarkWidth;
                     y = (imageHeight * 0.99f) - watermarkHeight;
                     break;
@@ -382,7 +382,7 @@ namespace Common.Helpers
         }
 
         /// <summary>
-        /// Ö¸¶¨Í¼ÏñµÄ±àÂë¸ñÊ½
+        /// æŒ‡å®šå›¾åƒçš„ç¼–ç æ ¼å¼
         /// </summary>
         private static SKEncodedImageFormat GetImageFormat(string? fileExt)
         {

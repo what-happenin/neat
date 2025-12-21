@@ -4,38 +4,38 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// ÎÄÕÂÀà±ğ¹ØÁª
+    /// æ–‡ç« ç±»åˆ«å…³è”
     /// </summary>
     public class ArticleCategoryRelations
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô·ÖÀàID
+        /// æ‰€å±åˆ†ç±»ID
         /// </summary>
-        [Display(Name = "ËùÊô·ÖÀà")]
+        [Display(Name = "æ‰€å±åˆ†ç±»")]
         public int CategoryId { get; set; }
 
 
         /// <summary>
-        /// ÎÄÕÂĞÅÏ¢
+        /// æ–‡ç« ä¿¡æ¯
         /// </summary>
         [ForeignKey("ArticleId")]
         public Articles? Article { get; set; }
 
         /// <summary>
-        /// Àà±ğĞÅÏ¢
+        /// ç±»åˆ«ä¿¡æ¯
         /// </summary>
         [ForeignKey("CategoryId")]
         public ArticleCategorys? Category { get; set; }

@@ -6,22 +6,22 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// Õ¾µã²Ëµ¥½Ó¿Ú
+    /// ç«™ç‚¹èœå•æ¥å£
     /// </summary>
     public interface ISiteMenuService : IBaseService
     {
         /// <summary>
-        /// ¸ù¾İ¸¸ID·µ»ØÄ¿Â¼Ê÷
+        /// æ ¹æ®çˆ¶IDè¿”å›ç›®å½•æ ‘
         /// </summary>
         Task<IEnumerable<SiteMenusDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ(µü´úÉ¾³ı)
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®(è¿­ä»£åˆ é™¤)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<SiteMenus, bool>> funcWhere);
 
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»ØÄ¿Â¼Ê÷
+        /// ä»ç¼“å­˜ä¸­è¿”å›ç›®å½•æ ‘
         /// </summary>
         Task<IEnumerable<SiteMenusDto>> QueryListAsync(string cacheKey, int parentId);
     }

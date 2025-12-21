@@ -3,72 +3,72 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÊÚÈ¨µÇÂ¼
+    /// æˆæƒç™»å½•
     /// </summary>
     public class LoginOAuthDto
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÊÚÈ¨Æ½Ì¨±êÊ¶
+        /// æˆæƒå¹³å°æ ‡è¯†
         /// </summary>
-        [Display(Name = "ÊÚÈ¨Æ½Ì¨±êÊ¶")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æˆæƒå¹³å°æ ‡è¯†")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public string? Provider { get; set; }
 
         /// <summary>
-        /// ½Ó¿Ú·½Ê½
+        /// æ¥å£æ–¹å¼
         /// web|mp|app
         /// </summary>
-        [Display(Name = "ÊÚÈ¨½Ó¿Ú")]
+        [Display(Name = "æˆæƒæ¥å£")]
         public string Type { get; set; } = "web";
 
         /// <summary>
-        /// ÈÏÖ¤µÄCode
+        /// è®¤è¯çš„Code
         /// </summary>
-        [Display(Name = "ÈÏÖ¤Code")]
+        [Display(Name = "è®¤è¯Code")]
         public string? Code { get; set; }
 
         /// <summary>
-        /// Ìø×ªµÄURL
+        /// è·³è½¬çš„URL
         /// </summary>
-        [Display(Name = "Ìø×ªµÄURL")]
+        [Display(Name = "è·³è½¬çš„URL")]
         public string? RedirectUri { get; set; }
 
         /// <summary>
-        /// ÓÃ»§êÇ³Æ
+        /// ç”¨æˆ·æ˜µç§°
         /// </summary>
-        [Display(Name = "ÓÃ»§êÇ³Æ")]
+        [Display(Name = "ç”¨æˆ·æ˜µç§°")]
         public string? RealName { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Í·Ïñ
+        /// ç”¨æˆ·å¤´åƒ
         /// </summary>
-        [Display(Name = "ÓÃ»§Í·Ïñ")]
+        [Display(Name = "ç”¨æˆ·å¤´åƒ")]
         public string? Avatar { get; set; }
 
         /// <summary>
-        /// ÊÇ·ñÊÖ»úºÅµÇÂ¼
-        /// 0·ñ1ÊÇ
+        /// æ˜¯å¦æ‰‹æœºå·ç™»å½•
+        /// 0å¦1æ˜¯
         /// </summary>
-        [Display(Name = "ÊÖ»úºÅµÇÂ¼")]
+        [Display(Name = "æ‰‹æœºå·ç™»å½•")]
         public byte IsMobile { get; set; } = 0;
 
         /// <summary>
-        /// ¼ÓÃÜÊı¾İ
+        /// åŠ å¯†æ•°æ®
         /// </summary>
-        [Display(Name = "¼ÓÃÜÊı¾İ")]
+        [Display(Name = "åŠ å¯†æ•°æ®")]
         public string? EncryptedData { get; set; }
 
         /// <summary>
-        /// ¼ÓÃÜËã·¨µÄ³õÊ¼ÏòÁ¿
+        /// åŠ å¯†ç®—æ³•çš„åˆå§‹å‘é‡
         /// </summary>
-        [Display(Name = "¼ÓÃÜËã·¨ÏòÁ¿")]
+        [Display(Name = "åŠ å¯†ç®—æ³•å‘é‡")]
         public string? EncryptIv { get; set; }
     }
 }

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// ÓÃ»§ÏÂÔØÊı¾İ
+    /// ç”¨æˆ·ä¸‹è½½æ•°æ®
     /// </summary>
     [Route("admin/article/download")]
     [ApiController]
@@ -19,56 +19,56 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IHttpClientFactory _clientFactory = clientFactory;
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// ÓÃ»§ÏÂÔØ¸½¼ş
-        /// Ê¾Àı£º/client/article/download/1
+        /// ç”¨æˆ·ä¸‹è½½é™„ä»¶
+        /// ç¤ºä¾‹ï¼š/client/article/download/1
         /// </summary>
         [HttpGet("/client/article/download/{id}")]
         public async Task<IActionResult> Download([FromRoute] long id)
         {
-            //»ñµÃÏÂÔØID
+            //è·å¾—ä¸‹è½½ID
             if (id == 0)
             {
-                throw new ResponseException("³ö´íÁË£¬ÎÄ¼ş²ÎÊı´«Öµ²»ÕıÈ·");
+                throw new ResponseException("å‡ºé”™äº†ï¼Œæ–‡ä»¶å‚æ•°ä¼ å€¼ä¸æ­£ç¡®");
             }
-            //»ñÈ¡µÇÂ¼ÓÃ»§
+            //è·å–ç™»å½•ç”¨æˆ·
             if (_userService.GetUserId() == 0)
             {
-                throw new ResponseException("ÏÂÔØÊ§°Ü£¬ÇëµÇÂ¼ºóÏÂÔØ", ErrorCode.AuthFailed);
+                throw new ResponseException("ä¸‹è½½å¤±è´¥ï¼Œè¯·ç™»å½•åä¸‹è½½", ErrorCode.AuthFailed);
             }
 
             var model = await _attachService.QueryAsync<ArticleAttachs>(t => t.Id == id);
             if (model == null || model.FilePath == null)
             {
-                throw new ResponseException("³ö´íÁË£¬ÎÄ¼ş²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException("å‡ºé”™äº†ï¼Œæ–‡ä»¶ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             model.DownCount++;
-            //¼ì²éÎÄ¼ş±¾µØ»¹ÊÇÔ¶³Ì
+            //æ£€æŸ¥æ–‡ä»¶æœ¬åœ°è¿˜æ˜¯è¿œç¨‹
             if (model.FilePath.ToLower().StartsWith("http://") || model.FilePath.ToLower().StartsWith("https://"))
             {
                 var client = _clientFactory.CreateClient();
                 var responseStream = await client.GetStreamAsync(model.FilePath);
                 if (responseStream == null)
                 {
-                    throw new ResponseException("³ö´íÁË£¬ÎÄ¼ş²»´æÔÚ»òÒÑÉ¾³ı");
+                    throw new ResponseException("å‡ºé”™äº†ï¼Œæ–‡ä»¶ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
                 }
                 byte[] byteData = FileHelper.ConvertStreamToByteBuffer(responseStream);
-                //¸üĞÂÏÂÔØÊıÁ¿
+                //æ›´æ–°ä¸‹è½½æ•°é‡
                 await _attachService.UpdateDownCount(id);
                 return File(byteData, "application/octet-stream", model.FileName);
             }
             else
             {
                 string webRootPath = _hostEnvironment.WebRootPath;
-                //»ñÈ¡ÎïÀíÂ·¾¶
+                //è·å–ç‰©ç†è·¯å¾„
                 string fullFileName = (webRootPath + model.FilePath).Replace("\\", @"/");
-                //¼ì²âÎÄ¼şÊÇ·ñ´æÔÚ  TODO:²»ÖªµÀÎªÊ²Ã´±¨´íÁËºóÆÚĞŞ¸´
+                //æ£€æµ‹æ–‡ä»¶æ˜¯å¦å­˜åœ¨  TODO:ä¸çŸ¥é“ä¸ºä»€ä¹ˆæŠ¥é”™äº†åæœŸä¿®å¤
                 //if (!System.IO.File.Exists(fullFileName))
                 //{
-                //    throw new ResponseException("³ö´íÁË£¬ÎÄ¼ş²»´æÔÚ»òÒÑÉ¾³ı£¡");
+                //    throw new ResponseException("å‡ºé”™äº†ï¼Œæ–‡ä»¶ä¸å­˜åœ¨æˆ–å·²åˆ é™¤ï¼");
                 //}
-                //¸üĞÂÏÂÔØÊıÁ¿
+                //æ›´æ–°ä¸‹è½½æ•°é‡
                 await _attachService.UpdateDownCount(id);
                 return File(model.FilePath, "application/octet-stream", model.FileName);
             }

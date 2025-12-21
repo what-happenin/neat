@@ -7,33 +7,33 @@ namespace IServices
     public interface ICacheService
     {
         /// <summary>
-        /// ¶ÁÈ¡»òĞ´Èë»º´æ
+        /// è¯»å–æˆ–å†™å…¥ç¼“å­˜
         /// </summary>
-        /// <typeparam name="T">T¶ÔÏó</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="retrieveData">»Øµ÷º¯Êı</param>
-        /// <param name="expiry">¹ıÆÚÊ±¼ä</param>
+        /// <typeparam name="T">Tå¯¹è±¡</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="retrieveData">å›è°ƒå‡½æ•°</param>
+        /// <param name="expiry">è¿‡æœŸæ—¶é—´</param>
         Task<T?> GetOrSetAsync<T>(string cacheKey, Func<Task<T?>> retrieveFunc, TimeSpan? expiry = null);
 
         /// <summary>
-        /// ¸üĞÂ»º´æ
+        /// æ›´æ–°ç¼“å­˜
         /// </summary>
-        /// <typeparam name="T">T¶ÔÏó</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="data">T¶ÔÏó</param>
-        /// <param name="expiry">¹ıÆÚÊ±¼ä</param>
+        /// <typeparam name="T">Tå¯¹è±¡</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="data">Tå¯¹è±¡</param>
+        /// <param name="expiry">è¿‡æœŸæ—¶é—´</param>
         Task SetAsync<T>(string cacheKey, T data, TimeSpan? expiry = null);
 
         /// <summary>
-        /// É¾³ı»º´æ
+        /// åˆ é™¤ç¼“å­˜
         /// </summary>
-        /// <param name="cacheKey">»º´æKey</param>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
         Task RemoveAsync(string cacheKey);
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ı»º´æ
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤ç¼“å­˜
         /// </summary>
-        /// <param name="pattern">±í´ïÊ½Èç:"Article:List:*"</param>
+        /// <param name="pattern">è¡¨è¾¾å¼å¦‚:"Article:List:*"</param>
         Task RemovePatternAsync(string pattern);
     }
 }

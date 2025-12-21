@@ -5,55 +5,55 @@ using AlibabaCloud.SDK.Dysmsapi20170525.Models;
 namespace Common.Helpers
 {
     /// <summary>
-    /// °¢ÀïÔÆ¶ÌĞÅ°ïÖúÀà
+    /// é˜¿é‡Œäº‘çŸ­ä¿¡å¸®åŠ©ç±»
     /// </summary>
     public class AliyunSmsHelper
     {
         /// <summary>
-        /// ·¢ËÍ¶ÌĞÅ
+        /// å‘é€çŸ­ä¿¡
         /// </summary>
         public static string Send(string accessKey, string secretKey, string signName, string phoneNumbers, string templateCode, string templateParam)
         {
-            // ³õÊ¼»¯¿Í»§¶Ë
+            // åˆå§‹åŒ–å®¢æˆ·ç«¯
             var client = new Client(new Config
             {
                 AccessKeyId = accessKey,
                 AccessKeySecret = secretKey
             });
 
-            // ´´½¨·¢ËÍ¶ÌĞÅÇëÇó
+            // åˆ›å»ºå‘é€çŸ­ä¿¡è¯·æ±‚
             var request = new SendSmsRequest
             {
                 PhoneNumbers = phoneNumbers,
                 SignName = signName,
                 TemplateCode = templateCode,
-                TemplateParam = templateParam, // ¸ù¾İÄãµÄÄ£°åÌæ»»ÏàÓ¦µÄ²ÎÊı
-                OutId = Guid.NewGuid().ToString() // ¿ÉÑ¡µÄ£¬ÓÃÓÚ±£Ö¤ÇëÇóµÄÃİµÈĞÔ
+                TemplateParam = templateParam, // æ ¹æ®ä½ çš„æ¨¡æ¿æ›¿æ¢ç›¸åº”çš„å‚æ•°
+                OutId = Guid.NewGuid().ToString() // å¯é€‰çš„ï¼Œç”¨äºä¿è¯è¯·æ±‚çš„å¹‚ç­‰æ€§
             };
 
             try
             {
-                // ·¢ËÍ¶ÌĞÅ
+                // å‘é€çŸ­ä¿¡
                 var response = client.SendSms(request);
 
-                // ´¦ÀíÏìÓ¦
+                // å¤„ç†å“åº”
                 if (response.Body.Code == "OK")
                 {
-                    //¶ÌĞÅ·¢ËÍ³É¹¦
+                    //çŸ­ä¿¡å‘é€æˆåŠŸ
                     //Console.WriteLine("RequestId: " + response.Body.RequestId);
                     return response.Body.RequestId;
                 }
                 else
                 {
-                    //¶ÌĞÅ·¢ËÍÊ§°Ü
+                    //çŸ­ä¿¡å‘é€å¤±è´¥
                     //Console.WriteLine("ErrorCode: " + response.Body.Code);
                     //Console.WriteLine("ErrorMessage: " + response.Body.Message);
-                    throw new ResponseException("¶ÌĞÅ·¢ËÍÊ§°Ü£º" + response.Body.Message, Emums.ErrorCode.Error, 500);
+                    throw new ResponseException("çŸ­ä¿¡å‘é€å¤±è´¥ï¼š" + response.Body.Message, Emums.ErrorCode.Error, 500);
                 }
             }
             catch (Exception ex)
             {
-                throw new ResponseException("·¢ËÍ¶ÌĞÅÊ±Òì³££º" + ex.Message, Emums.ErrorCode.Error, 500);
+                throw new ResponseException("å‘é€çŸ­ä¿¡æ—¶å¼‚å¸¸ï¼š" + ex.Message, Emums.ErrorCode.Error, 500);
             }
         }
     }

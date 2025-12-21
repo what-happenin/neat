@@ -5,28 +5,28 @@ using System.Text;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// »ù±¾²ÎÊı
+    /// åŸºæœ¬å‚æ•°
     /// </summary>
     public class BaseParameter
     {
         /// <summary>
-        /// ËùÊôÕ¾µã
+        /// æ‰€å±ç«™ç‚¹
         /// </summary>
         public int SiteId { get; set; }
         /// <summary>
-        /// ²éÑ¯¹Ø½¡×Ö
+        /// æŸ¥è¯¢å…³å¥å­—
         /// </summary>
         public string? Keyword { get; set; }
         /// <summary>
-        /// ×´Ì¬
+        /// çŠ¶æ€
         /// </summary>
         public int Status { get; set; } = -1;
         /// <summary>
-        /// ÅÅĞò
+        /// æ’åº
         /// </summary>
         public string? OrderBy { get; set; }
         /// <summary>
-        /// ÏÔÊ¾×Ö¶Î,ÒÔ¶ººÅ·Ö¸ô
+        /// æ˜¾ç¤ºå­—æ®µ,ä»¥é€—å·åˆ†éš”
         /// </summary>
         public string? Fields { get; set; }
     }

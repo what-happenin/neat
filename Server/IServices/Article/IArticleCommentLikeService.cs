@@ -3,12 +3,12 @@ using Common.Emums;
 namespace IServices
 {
     /// <summary>
-    /// 评论点赞接口
+    /// 璇勮鐐硅禐鎺ュ彛
     /// </summary>
     public interface IArticleCommentLikeService : IBaseService
     {
         /// <summary>
-        /// 更新用户点赞数据
+        /// 鏇存柊鐢ㄦ埛鐐硅禐鏁版嵁
         /// </summary>
         Task<int> UserUpdateLikeAsync(int commentId);
     }

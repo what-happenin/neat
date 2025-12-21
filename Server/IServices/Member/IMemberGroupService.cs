@@ -3,7 +3,7 @@ using System;
 namespace IServices
 {
     /// <summary>
-    /// »áÔ±×é½Ó¿Ú
+    /// ä¼šå‘˜ç»„æ¥å£
     /// </summary>
     public interface IMemberGroupService : IBaseService { }
 }

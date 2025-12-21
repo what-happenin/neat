@@ -5,16 +5,16 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// ÊÛºóÀàĞÍ
+    /// å”®åç±»å‹
     /// </summary>
     public enum RefundType
     {
         /// <summary>
-        /// ÍË¿î
+        /// é€€æ¬¾
         /// </summary>
         Refund = 1,
         /// <summary>
-        /// »»»õ
+        /// æ¢è´§
         /// </summary>
         Exchange = 2
     }

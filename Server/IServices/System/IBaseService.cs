@@ -7,126 +7,126 @@ namespace IServices
     public interface IBaseService
     {
         /// <summary>
-        /// ¼ì²é¼ÇÂ¼ÊÇ·ñ´æÔÚ
+        /// æ£€æŸ¥è®°å½•æ˜¯å¦å­˜åœ¨
         /// </summary>
         abstract Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
 
         /// <summary>
-        /// ²éÑ¯¼ÇÂ¼×ÜÊı
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// æŸ¥è¯¢è®°å½•æ€»æ•°
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
         abstract Task<int> CountAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
 
         /// <summary>
-        /// ²éÑ¯Ò»Ìõ¼ÇÂ¼
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// æŸ¥è¯¢ä¸€æ¡è®°å½•
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
         abstract Task<T?> QueryAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
 
         /// <summary>
-        /// ²éÑ¯·µ»ØÖ¸¶¨Êı¾İÁĞ±í
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// æŸ¥è¯¢è¿”å›æŒ‡å®šæ•°æ®åˆ—è¡¨
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="top">ÏÔÊ¾ÌõÊı</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="top">æ˜¾ç¤ºæ¡æ•°</param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         abstract Task<IEnumerable<T>> QueryListAsync<T>(int top, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
 
         /// <summary>
-        /// ·µ»Ø·ÖÒ³¼ÇÂ¼£¬´øÅÅĞò
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// è¿”å›åˆ†é¡µè®°å½•ï¼Œå¸¦æ’åº
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="pageSize">Ã¿Ò³ÊıÁ¿</param>
-        /// <param name="pageIndex">µ±Ç°Ò³Âë</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="pageSize">æ¯é¡µæ•°é‡</param>
+        /// <param name="pageIndex">å½“å‰é¡µç </param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         abstract Task<PaginationList<T>> QueryPageAsync<T>(int pageSize, int pageIndex, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
 
         /// <summary>
-        /// ´Ó»º´æ²éÑ¯Ò»Ìõ¼ÇÂ¼
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// ä»ç¼“å­˜æŸ¥è¯¢ä¸€æ¡è®°å½•
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
         abstract Task<T?> QueryAsync<T>(string cacheKey, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class;
 
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»ØÖ¸¶¨Êı¾İÁĞ±í
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// ä»ç¼“å­˜ä¸­è¿”å›æŒ‡å®šæ•°æ®åˆ—è¡¨
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="top">ÏÔÊ¾ÌõÊı</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="top">æ˜¾ç¤ºæ¡æ•°</param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         abstract Task<IEnumerable<T>> QueryListAsync<T>(string cacheKey, int top,
             Expression<Func<T, bool>> funcWhere, Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class;
 
         /// <summary>
-        /// ´Ó»º´æÖĞ·µ»Ø·ÖÒ³¼ÇÂ¼£¬´øÅÅĞò
-        /// includeÓÃ·¨: query => query.Include(x => x.xxx)
+        /// ä»ç¼“å­˜ä¸­è¿”å›åˆ†é¡µè®°å½•ï¼Œå¸¦æ’åº
+        /// includeç”¨æ³•: query => query.Include(x => x.xxx)
         /// </summary>
-        /// <typeparam name="T">Êı¾İÀàĞÍ</typeparam>
-        /// <param name="cacheKey">»º´æKey</param>
-        /// <param name="pageSize">Ã¿Ò³ÊıÁ¿</param>
-        /// <param name="pageIndex">µ±Ç°Ò³Âë</param>
-        /// <param name="funcWhere">²éÑ¯±í´ïÊ½</param>
-        /// <param name="include">×Ó¼¯ºÏ</param>
-        /// <param name="orderBy">ÅÅĞò</param>
+        /// <typeparam name="T">æ•°æ®ç±»å‹</typeparam>
+        /// <param name="cacheKey">ç¼“å­˜Key</param>
+        /// <param name="pageSize">æ¯é¡µæ•°é‡</param>
+        /// <param name="pageIndex">å½“å‰é¡µç </param>
+        /// <param name="funcWhere">æŸ¥è¯¢è¡¨è¾¾å¼</param>
+        /// <param name="include">å­é›†åˆ</param>
+        /// <param name="orderBy">æ’åº</param>
         abstract Task<PaginationList<T>> QueryPageAsync<T>(string cacheKey, int pageSize, int pageIndex,
             Expression<Func<T, bool>> funcWhere, Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class;
 
         /// <summary>
-        /// ĞÂÔöÒ»ÌõÊı¾İ
+        /// æ–°å¢ä¸€æ¡æ•°æ®
         /// </summary>
         abstract Task<T> AddAsync<T>(T t) where T : class;
 
         /// <summary>
-        /// ĞÂÔö¶àÌõÊı¾İ(´øÊÂÎñ)
+        /// æ–°å¢å¤šæ¡æ•°æ®(å¸¦äº‹åŠ¡)
         /// </summary>
         abstract Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList) where T : class;
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»ÌõÊı¾İ
+        /// ä¿®æ”¹ä¸€æ¡æ•°æ®
         /// </summary>
         abstract Task<bool> UpdateAsync<T>(T t) where T : class;
 
         /// <summary>
-        /// ĞŞ¸Ä¶àÌõÊı¾İ(´øÊÂÎñ)
+        /// ä¿®æ”¹å¤šæ¡æ•°æ®(å¸¦äº‹åŠ¡)
         /// </summary>
         abstract Task<bool> UpdateAsync<T>(IEnumerable<T> tList) where T : class;
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ıÊı¾İ
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤æ•°æ®
         /// </summary>
         abstract Task<bool> DeleteAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class;
 
         /// <summary>
-        /// ¸ù¾İÊµÌåÉ¾³ıÒ»ÌõÊı¾İ
+        /// æ ¹æ®å®ä½“åˆ é™¤ä¸€æ¡æ•°æ®
         /// </summary>
         abstract Task<bool> DeleteAsync<T>(T t) where T : class;
 
         /// <summary>
-        /// É¾³ı¶àÌõÊı¾İ(´øÊÂÎñ)
+        /// åˆ é™¤å¤šæ¡æ•°æ®(å¸¦äº‹åŠ¡)
         /// </summary>
         abstract Task<bool> DeleteAsync<T>(IEnumerable<T> tList) where T : class;
 
         /// <summary>
-        /// Çå¿Õ»º´æ(ÁĞ±íºÍÏêÇé)
+        /// æ¸…ç©ºç¼“å­˜(åˆ—è¡¨å’Œè¯¦æƒ…)
         /// </summary>
         Task RemoveCacheAsync<T>(bool isShow = false) where T : class;
 
         /// <summary>
-        /// ±£´æÊı¾İ(ÎªÁË±£Ö¤ÊÂÎñ)
+        /// ä¿å­˜æ•°æ®(ä¸ºäº†ä¿è¯äº‹åŠ¡)
         /// </summary>
         Task<bool> SaveAsync();
     }

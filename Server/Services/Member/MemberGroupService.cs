@@ -4,7 +4,7 @@ using IServices;
 namespace Services
 {
     /// <summary>
-    /// »áÔ±×é½Ó¿ÚÊµÏÖ
+    /// ä¼šå‘˜ç»„æ¥å£å®ç°
     /// </summary>
     public class MemberGroupService(IDbContextFactory contentFactory, ICacheService cacheService)
         : BaseService(contentFactory, cacheService), IMemberGroupService { }

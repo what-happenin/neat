@@ -6,38 +6,38 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// »áÔ±ĞÅÏ¢½Ó¿Ú
+    /// ä¼šå‘˜ä¿¡æ¯æ¥å£
     /// </summary>
     public interface IMemberService : IBaseService
     {
         /// <summary>
-        /// »ñÈ¡»áÔ±×ÜÊıÁ¿
+        /// è·å–ä¼šå‘˜æ€»æ•°é‡
         /// </summary>
         Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// »ñÈ¡»áÔ±×éID
+        /// è·å–ä¼šå‘˜ç»„ID
         /// </summary>
         Task<int> QueryGroupIdAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// Í³¼Æ»áÔ±×ÜÊıÁ¿ÁĞ±í
+        /// ç»Ÿè®¡ä¼šå‘˜æ€»æ•°é‡åˆ—è¡¨
         /// </summary>
         Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere,
             WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// Ìí¼Ó»áÔ±
+        /// æ·»åŠ ä¼šå‘˜
         /// </summary>
         Task<Members?> AddAsync(MembersEditDto modelDto);
 
         /// <summary>
-        /// ĞŞ¸Ä»áÔ±
+        /// ä¿®æ”¹ä¼šå‘˜
         /// </summary>
         Task<bool> UpdateAsync(int userId, MembersEditDto modelDto);
 
         /// <summary>
-        /// É¾³ı»áÔ±
+        /// åˆ é™¤ä¼šå‘˜
         /// </summary>
         Task<bool> DeleteAsync(int userId);
     }

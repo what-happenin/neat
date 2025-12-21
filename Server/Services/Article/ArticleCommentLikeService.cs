@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Services
 {
     /// <summary>
-    /// ÆÀÂÛµãÔŞ½Ó¿ÚÊµÏÖ
+    /// è¯„è®ºç‚¹èµæ¥å£å®ç°
     /// </summary>
     public class ArticleCommentLikeService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService)
         : BaseService(contentFactory, cacheService), IArticleCommentLikeService
@@ -15,20 +15,20 @@ namespace Services
         private readonly IUserService _userService = userService;
 
         /// <summary>
-        /// ¸üĞÂÓÃ»§µãÔŞÊı¾İ
+        /// æ›´æ–°ç”¨æˆ·ç‚¹èµæ•°æ®
         /// </summary>
         public async Task<int> UserUpdateLikeAsync(int commentId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//Á¬½ÓÊı¾İ¿â
-            int userId = _userService.GetUserId(); //»ñÈ¡µ±Ç°ÓÃ»§ID
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);//è¿æ¥æ•°æ®åº“
+            int userId = _userService.GetUserId(); //è·å–å½“å‰ç”¨æˆ·ID
 
-            //»ñÈ¡ÆÀÂÛÊµÌå
+            //è·å–è¯„è®ºå®ä½“
             var commentModel = await _context.Set<ArticleComments>().FirstOrDefaultAsync(x => x.Id == commentId);
             if (commentModel == null)
             {
                 return 0;
             }
-            //»ñµÃµãÔŞÊµÌå
+            //è·å¾—ç‚¹èµå®ä½“
             var likeModel = await _context.Set<ArticleCommentLikes>().FirstOrDefaultAsync(x => x.CommentId == commentId && x.UserId == userId);
             if (likeModel == null)
             {
@@ -39,20 +39,20 @@ namespace Services
                     UserId = userId
                 };
                 await _context.Set<ArticleCommentLikes>().AddAsync(like);
-                //×ÜÔŞÊı+1
+                //æ€»èµæ•°+1
                 commentModel.LikeCount++;
             }
             else
             {
                 _context.Set<ArticleCommentLikes>().Remove(likeModel);
-                //×ÜÔŞÊı-1
+                //æ€»èµæ•°-1
                 commentModel.LikeCount--;
             }
 
-            //Ìá½»±£´æ
+            //æäº¤ä¿å­˜
             _context.Set<ArticleComments>().Update(commentModel);
             var result = await this.SaveAsync();
-            //É¾³ı»º´æ
+            //åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await this.RemoveCacheAsync<ArticleCommentLikes>(true);

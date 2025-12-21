@@ -5,13 +5,13 @@ using Model.ViewModels;
 namespace Model.Profiles
 {
     /// <summary>
-    /// 会员实体映射
+    /// 浼氬憳瀹炰綋鏄犲皠
     /// </summary>
     public class MemberProfile : Profile
     {
         public MemberProfile()
         {
-            //会员信息，将源数据映射到DTO
+            //浼氬憳淇℃伅锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<Members, MembersDto>()
                 .ForMember(
                     dest => dest.GroupTitle,
@@ -65,18 +65,18 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<Members, MembersEditDto>();
-            //会员信息，将源数据映射到DTO
+            //浼氬憳淇℃伅锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<MembersEditDto, Members>();
             CreateMap<MembersModifyDto, Members>();
             CreateMap<RegisterDto, MembersEditDto>();
 
-            //会员组，将源数据映射到DTO
+            //浼氬憳缁勶紝灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<MemberGroups, MemberGroupsDto>();
             CreateMap<MemberGroups, MemberGroupsEditDto>();
-            //会员组，将DTO映射到源数据
+            //浼氬憳缁勶紝灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<MemberGroupsEditDto, MemberGroups>();
 
-            //会员充值，将源数据映射到DTO
+            //浼氬憳鍏呭�硷紝灏嗘簮鏁版嵁鏄犲皠鍒癉TO
             CreateMap<MemberRecharges, MemberRechargesDto>()
                 .ForMember(
                     dest => dest.TradeNo,
@@ -98,24 +98,24 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<MemberRecharges, MemberRechargesEditDto>();
-            //会员充值，将DTO映射到源数据
+            //浼氬憳鍏呭�硷紝灏咲TO鏄犲皠鍒版簮鏁版嵁
             CreateMap<MemberRechargesEditDto, MemberRecharges>();
 
             
 
-            //余额记录，将源数据映射到DTO
+            //浣欓璁板綍锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<MemberBalanceRecords, MemberBalanceRecordsDto>();
             CreateMap<MemberBalanceRecords, MemberBalanceRecordsEditDto>();
-            //余额记录，将DTO映射到源数据
+            //浣欓璁板綍锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<MemberBalanceRecordsEditDto, MemberBalanceRecords>();
 
-            //积分记录，将源数据映射到DTO
+            //绉垎璁板綍锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<MemberPointRecords, MemberPointRecordsDto>();
             CreateMap<MemberPointRecords, MemberPointRecordsEditDto>();
-            //积分记录，将DTO映射到源数据
+            //绉垎璁板綍锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<MemberPointRecordsEditDto, MemberPointRecords>();
 
-            //附件下载记录，将源数据映射到DTO
+            //闄勪欢涓嬭浇璁板綍锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<MemberAttachRecords, MemberAttachRecordsDto>()
                 .ForMember(
                     dest => dest.UserName,
@@ -125,10 +125,10 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<MemberAttachRecords, MemberAttachRecordsEditDto>();
-            //附件下载记录，将DTO映射到源数据
+            //闄勪欢涓嬭浇璁板綍锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<MemberAttachRecordsEditDto, MemberAttachRecords>();
 
-            //站内消息，将源数据映射到DTO
+            //绔欏唴娑堟伅锛屽皢婧愭暟鎹槧灏勫埌DTO
             CreateMap<MemberMessages, MemberMessagesDto>()
                 .ForMember(
                     dest => dest.UserName,
@@ -138,7 +138,7 @@ namespace Model.Profiles
                     }
                 );
             CreateMap<MemberMessages, MemberMessagesEditDto>();
-            //站内消息，将DTO映射到源数据
+            //绔欏唴娑堟伅锛屽皢DTO鏄犲皠鍒版簮鏁版嵁
             CreateMap<MemberMessagesEditDto, MemberMessages>();
         }
     }

@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// Ê¡ÊĞÇø½Ó¿Ú
+    /// çœå¸‚åŒºæ¥å£
     /// </summary>
     [Route("admin/area")]
     [ApiController]
@@ -22,134 +22,134 @@ namespace API.Controllers
         private readonly IAreaService _areaService = areaService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡µØÇø
-        /// Ê¾Àı£º/admin/area/1
+        /// æ ¹æ®IDè·å–åœ°åŒº
+        /// ç¤ºä¾‹ï¼š/admin/area/1
         /// </summary>
         [HttpGet("{areaId}")]
         
         [AuthorizeFilter("Area", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write);
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ[{areaId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{areaId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModel
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<AreasDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// ¸ù¾İ¸¸½Úµã»ñÈ¡Ò»¼¶ÁĞ±í
-        /// Ê¾Àı£º/admin/area/view/0
+        /// æ ¹æ®çˆ¶èŠ‚ç‚¹è·å–ä¸€çº§åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/area/view/0
         /// </summary>
         [HttpGet("view/{top}")]
         
         [AuthorizeFilter("Area", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //»ñÈ¡Ò»ÌõÊı¾İ
+            //è·å–ä¸€æ¡æ•°æ®
             var parentId = 0;
             if (searchParam.Keyword.IsNotNullOrEmpty())
             {
                 var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Equals(searchParam.Keyword));
                 parentId = model != null ? model.Id : -1;
             }
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _areaService.QueryListAsync<Areas>(top,
                 x => x.ParentId == parentId,
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<AreasDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡µØÇøÊ÷Ä¿Â¼ÁĞ±í
-        /// Ê¾Àı£º/admin/area/
+        /// è·å–åœ°åŒºæ ‘ç›®å½•åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/area/
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("Area", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //Èç¹ûÓĞ²éÑ¯¹Ø½¡×Ö
-            var parentId = 0; //¸¸½ÚµãID
+            //å¦‚æœæœ‰æŸ¥è¯¢å…³å¥å­—
+            var parentId = 0; //çˆ¶èŠ‚ç‚¹ID
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
-                var model = await _areaService.QueryAsync<Areas>(x => (x.Title != null && x.Title.Contains(param.Keyword))) ?? throw new ResponseException("ÔİÎŞ²éÑ¯¼ÇÂ¼");
+                var model = await _areaService.QueryAsync<Areas>(x => (x.Title != null && x.Title.Contains(param.Keyword))) ?? throw new ResponseException("æš‚æ— æŸ¥è¯¢è®°å½•");
                 parentId = model.Id;
             }
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _areaService.QueryListAsync(parentId);
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModel
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/area/
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/area/
         /// </summary>
         [HttpPost]
         
         [AuthorizeFilter("Area", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<Areas>(modelDto);
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _areaService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<AreasDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/area/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/area/1
         /// </summary>
         [HttpPut("{areaId}")]
         
         [AuthorizeFilter("Area", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"µØÇø{areaId}²»´æÔÚ»òÒÑÉ¾³ı");
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+                ?? throw new ResponseException($"åœ°åŒº{areaId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _areaService.SaveAsync();
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _areaService.RemoveCacheAsync<Areas>(true);
@@ -158,9 +158,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/area/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/area/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{areaId}")]
         
@@ -170,21 +170,21 @@ namespace API.Controllers
             var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write);
             if (model == null)
             {
-                throw new ResponseException($"Êı¾İ{areaId}²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®{areaId}ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
 
             var modelToPatch = _mapper.Map<AreasEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             var result = await _areaService.SaveAsync();
 
-            //ÓÉÓÚÃ»ÓĞµ÷ÓÃ·½·¨£¬ÊÖ¶¯Çå¿Õ»º´æ
+            //ç”±äºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰‹åŠ¨æ¸…ç©ºç¼“å­˜
             if (result)
             {
                 await _areaService.RemoveCacheAsync<Areas>(true);
@@ -194,8 +194,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/area/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/area/1
         /// </summary>
         [HttpDelete("{areaId}")]
         
@@ -204,7 +204,7 @@ namespace API.Controllers
         {
             if (!await _areaService.ExistsAsync<Areas>(x => x.Id == areaId))
             {
-                throw new ResponseException($"Êı¾İ[{areaId}]²»´æÔÚ»òÒÑÉ¾³ı");
+                throw new ResponseException($"æ•°æ®[{areaId}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
             }
             var result = await _areaService.DeleteAsync(x => x.Id == areaId);
 
@@ -212,8 +212,8 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼(¼¶ÁªÊı¾İ)
-        /// Ê¾Àı£º/admin/area?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•(çº§è”æ•°æ®)
+        /// ç¤ºä¾‹ï¼š/admin/area?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
@@ -222,102 +222,102 @@ namespace API.Controllers
         {
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
             var areaIds = Ids.ToIEnumerable<int>();
             if (areaIds == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
             }
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _areaService.DeleteAsync(x => areaIds.Contains(x.Id));
 
             return NoContent();
         }
 
         /// <summary>
-        /// ÅúÁ¿µ¼ÈëÊı¾İ
-        /// Ê¾Àı£º/admin/area/import
+        /// æ‰¹é‡å¯¼å…¥æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/area/import
         /// </summary>
         [HttpPost("import")]
         
         [AuthorizeFilter("Area", ActionType.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
-            var list = JsonHelper.ToJson<List<AreasImportDto>>(modelDto.JsonData) ?? throw new ResponseException("Êı¾İ¸ñÊ½ÓĞÎó£¬Çë¼ì²éÖØÊÔ");
+            var list = JsonHelper.ToJson<List<AreasImportDto>>(modelDto.JsonData) ?? throw new ResponseException("æ•°æ®æ ¼å¼æœ‰è¯¯ï¼Œè¯·æ£€æŸ¥é‡è¯•");
             await _areaService.ImportAsync(list);
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// ¸ù¾İ¸¸½Úµã»ñÈ¡Ò»¼¶ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/area/view/0
+        /// æ ¹æ®çˆ¶èŠ‚ç‚¹è·å–ä¸€çº§åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/area/view/0
         /// </summary>
         [HttpGet("/client/area/view/{top}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Ò»ÌõÊı¾İ
+            //è·å–ä¸€æ¡æ•°æ®
             var parentId = 0;
             if (searchParam.Keyword.IsNotNullOrEmpty())
             {
                 var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Equals(searchParam.Keyword));
                 parentId = model != null ? model.Id : -1;
             }
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _areaService.QueryListAsync<Areas>(cacheKey, top,
                 x => x.ParentId == parentId,
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<AreasDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡µØÇøÊ÷Ä¿Â¼ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/area
+        /// è·å–åœ°åŒºæ ‘ç›®å½•åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/area
         /// </summary>
         [HttpGet("/client/area")]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<AreasDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //Èç¹ûÓĞ²éÑ¯¹Ø½¡×Ö
-            var parentId = 0; //¸¸½ÚµãID
+            //å¦‚æœæœ‰æŸ¥è¯¢å…³å¥å­—
+            var parentId = 0; //çˆ¶èŠ‚ç‚¹ID
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
                 var model = await _areaService.QueryAsync<Areas>(x => (x.Title != null && x.Title.Contains(param.Keyword)))
-                    ?? throw new ResponseException("ÔİÎŞ²éÑ¯¼ÇÂ¼");
+                    ?? throw new ResponseException("æš‚æ— æŸ¥è¯¢è®°å½•");
                 parentId = model.Id;
             }
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _areaService.QueryListAsync(cacheKey, parentId);
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
         #endregion

@@ -7,39 +7,39 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// ¹ÜÀíÔ±½ÇÉ«½Ó¿Ú
+    /// ç®¡ç†å‘˜è§’è‰²æ¥å£
     /// </summary>
     public interface IManagerRoleService : IBaseService
     {
         /// <summary>
-        /// ²éÑ¯Ò»Ìõ¼ÇÂ¼
+        /// æŸ¥è¯¢ä¸€æ¡è®°å½•
         /// </summary>
         Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ²éÑ¯Ö¸¶¨ÊıÁ¿ÁĞ±í
+        /// æŸ¥è¯¢æŒ‡å®šæ•°é‡åˆ—è¡¨
         /// </summary>
         Task<IEnumerable<ApplicationRole>> QueryListAsync(int top, Expression<Func<ApplicationRole, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ²éÑ¯·ÖÒ³ÁĞ±í
+        /// æŸ¥è¯¢åˆ†é¡µåˆ—è¡¨
         /// </summary>
         Task<PaginationList<ApplicationRole>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ApplicationRole, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
+        /// æ·»åŠ ä¸€æ¡è®°å½•
         /// </summary>
         Task<int> AddAsync(ManagerRolesEditDto modelDto);
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
         /// </summary>
         Task<bool> UpdateAsync(int id, ManagerRolesEditDto modelDto);
 
         /// <summary>
-        /// ¸ù¾İÌõ¼şÉ¾³ı¼ÇÂ¼
+        /// æ ¹æ®æ¡ä»¶åˆ é™¤è®°å½•
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<ApplicationRole, bool>> funcWhere);
     }

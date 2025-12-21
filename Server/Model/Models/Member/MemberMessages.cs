@@ -4,58 +4,58 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// 站内消息
+    /// 绔欏唴娑堟伅
     /// </summary>
     public class MemberMessages
     {
         /// <summary>
-        /// 自增ID
+        /// 鑷ID
         /// </summary>
-        [Display(Name = "自增ID")]
+        [Display(Name = "鑷ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// 所属用户ID
+        /// 鎵�灞炵敤鎴稩D
         /// </summary>
-        [Display(Name = "接收用户")]
+        [Display(Name = "鎺ユ敹鐢ㄦ埛")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// 标题
+        /// 鏍囬
         /// </summary>
-        [Display(Name = "标题")]
+        [Display(Name = "鏍囬")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// 内容
+        /// 鍐呭
         /// </summary>
-        [Display(Name = "内容")]
+        [Display(Name = "鍐呭")]
         [Column(TypeName = "text")]
         public string? Content { get; set; }
 
         /// <summary>
-        /// 创建时间
+        /// 鍒涘缓鏃堕棿
         /// </summary>
-        [Display(Name = "创建时间")]
+        [Display(Name = "鍒涘缓鏃堕棿")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// 是否已读
+        /// 鏄惁宸茶
         /// </summary>
-        [Display(Name = "是否已读")]
+        [Display(Name = "鏄惁宸茶")]
         public byte IsRead { get; set; } = 0;
 
         /// <summary>
-        /// 读取时间
+        /// 璇诲彇鏃堕棿
         /// </summary>
-        [Display(Name = "读取时间")]
+        [Display(Name = "璇诲彇鏃堕棿")]
         public DateTime? ReadTime { get; set; }
 
 
         /// <summary>
-        /// 用户信息
+        /// 鐢ㄦ埛淇℃伅
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

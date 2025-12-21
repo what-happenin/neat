@@ -5,31 +5,31 @@ using System.Text;
 namespace Model.WeChat
 {
     /// <summary>
-    /// Î¢ĞÅÖ§¸¶µÄÓ¦´ğ¡¢Í¨ÖªHttpÍ·ĞÅÏ¢
+    /// å¾®ä¿¡æ”¯ä»˜çš„åº”ç­”ã€é€šçŸ¥Httpå¤´ä¿¡æ¯
     /// https://pay.weixin.qq.com/wiki/doc/apiv3/wechatpay/wechatpay4_1.shtml
     /// </summary>
     public class WeChatPayHeaderDto
     {
         /// <summary>
-        /// Æ½Ì¨Ö¤ÊéĞòÁĞºÅ
+        /// å¹³å°è¯ä¹¦åºåˆ—å·
         /// Wechatpay-Serial
         /// </summary>
         public string? Serial { get; set; }
 
         /// <summary>
-        /// Ê±¼ä´Á
+        /// æ—¶é—´æˆ³
         /// Wechatpay-Timestamp
         /// </summary>
         public string? Timestamp { get; set; }
 
         /// <summary>
-        /// Ëæ»ú´®
+        /// éšæœºä¸²
         /// Wechatpay-Nonce
         /// </summary>
         public string? Nonce { get; set; }
 
         /// <summary>
-        /// Ç©Ãû´®
+        /// ç­¾åä¸²
         /// Wechatpay-Signature
         /// </summary>
         public string? Signature { get; set; }

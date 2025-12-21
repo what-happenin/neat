@@ -7,36 +7,36 @@ using System.Linq.Expressions;
 namespace IServices
 {
     /// <summary>
-    /// ÎÄÕÂÆÀÂÛ½Ó¿Ú
+    /// æ–‡ç« è¯„è®ºæ¥å£
     /// </summary>
     public interface IArticleCommentService : IBaseService
     {
         /// <summary>
-        /// ²éÑ¯Ç°¼¸ÌõÊı¾İ
+        /// æŸ¥è¯¢å‰å‡ æ¡æ•°æ®
         /// </summary>
         Task<IEnumerable<ArticleCommentsDto>> QueryListAsync(int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
             WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ²éÑ¯·ÖÒ³ÁĞ±í
+        /// æŸ¥è¯¢åˆ†é¡µåˆ—è¡¨
         /// </summary>
         Task<PaginationList<ArticleCommentsDto>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ²éÑ¯Ç°¼¸ÌõÊı¾İ(»º´æ)
+        /// æŸ¥è¯¢å‰å‡ æ¡æ•°æ®(ç¼“å­˜)
         /// </summary>
         Task<IEnumerable<ArticleCommentsDto>> QueryListByCacheAsync(string cacheKey, int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
             WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// ²éÑ¯·ÖÒ³ÁĞ±í(»º´æ)
+        /// æŸ¥è¯¢åˆ†é¡µåˆ—è¡¨(ç¼“å­˜)
         /// </summary>
         Task<PaginationList<ArticleCommentsDto>> QueryPageByCacheAsync(string cacheKey, int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// Ìí¼ÓÒ»ÌõÊı¾İ
+        /// æ·»åŠ ä¸€æ¡æ•°æ®
         /// </summary>
         Task<ArticleComments?> AddAsync(ArticleCommentsEditDto modelDto);
 

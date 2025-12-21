@@ -3,26 +3,26 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÎÄÕÂ±êÇ©¹ØÁª
+    /// æ–‡ç« æ ‡ç­¾å…³è”
     /// </summary>
     public class ArticleLabelRelationsDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public long Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÎÄÕÂID
+        /// æ‰€å±æ–‡ç« ID
         /// </summary>
-        [Display(Name = "ËùÊôÎÄÕÂ")]
+        [Display(Name = "æ‰€å±æ–‡ç« ")]
         public long ArticleId { get; set; }
 
         /// <summary>
-        /// ËùÊô±êÇ©ID
+        /// æ‰€å±æ ‡ç­¾ID
         /// </summary>
-        [Display(Name = "ËùÊô±êÇ©")]
+        [Display(Name = "æ‰€å±æ ‡ç­¾")]
         public int LabelId { get; set; }
 
     }

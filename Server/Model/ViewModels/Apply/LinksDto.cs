@@ -3,128 +3,128 @@ using System.ComponentModel.DataAnnotations;
 namespace Model.ViewModels
 {
     /// <summary>
-    /// ÓÑÇéÁ´½Ó(ÏÔÊ¾)
+    /// å‹æƒ…é“¾æ¥(æ˜¾ç¤º)
     /// </summary>
     public class LinksDto: LinksEditDto
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         public int Id { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
     }
 
     /// <summary>
-    /// ÓÑÇéÁ´½Ó(±à¼­)
+    /// å‹æƒ…é“¾æ¥(ç¼–è¾‘)
     /// </summary>
     public class LinksEditDto
     {
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÍøÕ¾±êÌâ
+        /// ç½‘ç«™æ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÍøÕ¾±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ç½‘ç«™æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÁªÏµµç»°
+        /// è”ç³»ç”µè¯
         /// </summary>
-        [Display(Name = "ÁªÏµµç»°")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(30, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "è”ç³»ç”µè¯")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(30, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? TelPhone { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÍøÖ·
+        /// ç½‘å€
         /// </summary>
-        [Display(Name = "ÍøÖ·")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ç½‘å€")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? SiteUrl { get; set; } = string.Empty;
 
 
         /// <summary>
-        /// ÍøÕ¾LOGO
+        /// ç½‘ç«™LOGO
         /// </summary>
-        [Display(Name = "ÍøÕ¾LOGO")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ç½‘ç«™LOGO")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? LogoUrl { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ÊÇ·ñÍÆ¼ö(0²»ÍÆ¼ö1ÍÆ¼ö)
+        /// æ˜¯å¦æ¨è(0ä¸æ¨è1æ¨è)
         /// </summary>
-        [Display(Name = "ÊÇ·ñÍÆ¼ö")]
+        [Display(Name = "æ˜¯å¦æ¨è")]
         public byte IsRecom { get; set; } = 0;
 
         /// <summary>
-        /// ×´Ì¬(0Î´ÉóºË1Õı³£)
+        /// çŠ¶æ€(0æœªå®¡æ ¸1æ­£å¸¸)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
     }
 
     /// <summary>
-    /// ÓÑÇéÁ´½Ó(Ç°¶Ë)
+    /// å‹æƒ…é“¾æ¥(å‰ç«¯)
     /// </summary>
     public class LinksClientDto : VerifyCode
     {
         /// <summary>
-        /// Õ¾µãID
+        /// ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// ÍøÕ¾±êÌâ
+        /// ç½‘ç«™æ ‡é¢˜
         /// </summary>
-        [Display(Name = "ÍøÕ¾±êÌâ")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(128, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ç½‘ç«™æ ‡é¢˜")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(128, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? Title { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÁªÏµµç»°
+        /// è”ç³»ç”µè¯
         /// </summary>
-        [Display(Name = "ÁªÏµµç»°")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(30, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "è”ç³»ç”µè¯")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(30, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? TelPhone { get; set; } = string.Empty;
 
         /// <summary>
-        /// ÍøÖ·
+        /// ç½‘å€
         /// </summary>
-        [Display(Name = "ÍøÖ·")]
-        [Required(ErrorMessage = "{0}²»¿ÉÎª¿Õ")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ç½‘å€")]
+        [Required(ErrorMessage = "{0}ä¸å¯ä¸ºç©º")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? SiteUrl { get; set; } = string.Empty;
 
 
         /// <summary>
-        /// ÍøÕ¾LOGO
+        /// ç½‘ç«™LOGO
         /// </summary>
-        [Display(Name = "ÍøÕ¾LOGO")]
-        [MaxLength(512, ErrorMessage = "{0}²»¿É³¬³ö{1}×Ö·û")]
+        [Display(Name = "ç½‘ç«™LOGO")]
+        [MaxLength(512, ErrorMessage = "{0}ä¸å¯è¶…å‡º{1}å­—ç¬¦")]
         public string? LogoUrl { get; set; } = string.Empty;
     }
 

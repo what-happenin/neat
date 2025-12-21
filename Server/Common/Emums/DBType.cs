@@ -5,7 +5,7 @@ using System.Text;
 namespace Common.Emums
 {
     /// <summary>
-    /// Êı¾İ¿âÀàĞÍ
+    /// æ•°æ®åº“ç±»å‹
     /// </summary>
     public enum DBType
     {
@@ -14,7 +14,7 @@ namespace Common.Emums
         /// </summary>
         MySql,
         /// <summary>
-        /// SqlServer2012¼°ÒÔÉÏ
+        /// SqlServer2012åŠä»¥ä¸Š
         /// </summary>
         SqlServer,
         /// <summary>
@@ -30,7 +30,7 @@ namespace Common.Emums
         /// </summary>
         PostgreSQL,
         /// <summary>
-        /// ´ïÃÎDM8
+        /// è¾¾æ¢¦DM8
         /// </summary>
         DM8,
     }

@@ -9,36 +9,36 @@ using System.Text;
 namespace Services.WeChat
 {
     /// <summary>
-    /// 微信支付通知实现
+    /// 寰俊鏀粯閫氱煡瀹炵幇
     /// </summary>
     public class WeChatNotifyService(ISitePaymentService sitePaymentService) : WeChatBase(sitePaymentService), IWeChatNotifyService
     {
         /// <summary>
-        /// 确认解密回调信息
+        /// 纭瑙ｅ瘑鍥炶皟淇℃伅
         /// </summary>
         public async Task<WeChatPayNotifyDecryptDto?> ConfirmAsync(HttpRequest request, int paymentId)
         {
-            //获取HEADERS和BODY内容
+            //鑾峰彇HEADERS鍜孊ODY鍐呭
             var headers = GetHeaders(request);
             using var reader = new StreamReader(request.Body, Encoding.UTF8, true, 1024, true);
             var body = await reader.ReadToEndAsync();
             var notify = body.ToObject<WeChatPayNotifyDto>();
 
-            //取得微信支付账户
+            //鍙栧緱寰俊鏀粯璐︽埛
             var wxAccount = await GetAccountAsync(paymentId);
 
-            //验证签名
+            //楠岃瘉绛惧悕
             await CheckNotifySign(headers, body, wxAccount);
-            //解密数据
+            //瑙ｅ瘑鏁版嵁
             var resourcePlaintext = AEADAES256GCM.Decrypt(notify?.Resource?.Nonce, notify?.Resource?.Ciphertext, notify?.Resource?.AssociatedData, wxAccount.Apiv3Key);
-            //throw new ResponseException($"解密结果：{resourcePlaintext}");
-            //返回成功信息
+            //throw new ResponseException($"瑙ｅ瘑缁撴灉锛歿resourcePlaintext}");
+            //杩斿洖鎴愬姛淇℃伅
             return resourcePlaintext.ToObject<WeChatPayNotifyDecryptDto>();
         }
 
-        #region 私有辅助方法
+        #region 绉佹湁杈呭姪鏂规硶
         /// <summary>
-        /// 返回通知的Header
+        /// 杩斿洖閫氱煡鐨凥eader
         /// </summary>
         private WeChatPayHeaderDto GetHeaders(HttpRequest request)
         {
@@ -67,7 +67,7 @@ namespace Services.WeChat
         }
 
         /// <summary>
-        /// 验证签名是否正确
+        /// 楠岃瘉绛惧悕鏄惁姝ｇ‘
         /// </summary>
         private async Task CheckNotifySign(WeChatPayHeaderDto headers, string body, WeChatPayAccountDto wxAccount)
         {

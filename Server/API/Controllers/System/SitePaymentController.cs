@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     /// <summary>
-    /// Õ¾µãÖ§¸¶·½Ê½½Ó¿Ú
+    /// ç«™ç‚¹æ”¯ä»˜æ–¹å¼æ¥å£
     /// </summary>
     [Route("admin/site/payment")]
     [ApiController]
@@ -24,54 +24,54 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
-        #region ¹ÜÀíÔ±µ÷ÓÃ½Ó¿Ú==========================
+        #region ç®¡ç†å‘˜è°ƒç”¨æ¥å£==========================
         /// <summary>
-        /// ¸ù¾İID»ñÈ¡Êı¾İ
-        /// Ê¾Àı£º/admin/site/payment/1
+        /// æ ¹æ®IDè·å–æ•°æ®
+        /// ç¤ºä¾‹ï¼š/admin/site/payment/1
         /// </summary>
         [HttpGet("{id}")]
         
         [AuthorizeFilter("Payment", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] PaymentParameter param)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (!param.Fields.IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //²éÑ¯Êı¾İ¿â»ñÈ¡ÊµÌå
+            //æŸ¥è¯¢æ•°æ®åº“è·å–å®ä½“
             var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id,
                 query => query.Include(p => p.Payment).Include(p => p.Site),
                 WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
-            //¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
+            //æ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var result = _mapper.Map<SitePaymentsDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
         /// <summary>
-        /// »ñÈ¡ÁĞ±í
-        /// Ê¾Àı£º/admin/site/payment/view/10
+        /// è·å–åˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/site/payment/view/10
         /// </summary>
         [HttpGet("view/{top}")]
         
         [AuthorizeFilter("Payment", ActionType.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] PaymentParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //½«½Ó¿ÚÀàĞÍ×ª»»³ÉIEnumerable
+            //å°†æ¥å£ç±»å‹è½¬æ¢æˆIEnumerable
             var listTypes = searchParam.Types.ToIEnumerable<string>();
 
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var list = await _sitePaymentService.QueryListAsync<SitePayments>(top,
                 x => (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (listTypes == null || listTypes.Contains(x.Type))
@@ -80,35 +80,35 @@ namespace API.Controllers
                 query => query.Include(p => p.Payment).Include(p => p.Site),
                 searchParam.OrderBy ?? "AddTime");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<SitePaymentsDto>>(list).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// »ñÈ¡·ÖÒ³ÁĞ±í
-        /// Ê¾Àı£º/admin/site/payment?pageSize=10&amp;pageIndex=1
+        /// è·å–åˆ†é¡µåˆ—è¡¨
+        /// ç¤ºä¾‹ï¼š/admin/site/payment?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         
         [AuthorizeFilter("Payment", ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] PaymentParameter searchParam, [FromQuery] PageParamater pageParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //½«½Ó¿ÚÀàĞÍ×ª»»³ÉIEnumerable
+            //å°†æ¥å£ç±»å‹è½¬æ¢æˆIEnumerable
             var listTypes = searchParam.Types.ToIEnumerable<string>();
 
-            //»ñÈ¡Êı¾İÁĞ±í£¬Èç¹ûÕ¾µãID´óÓÚ0Ôò²éÑ¯¸ÃÕ¾µãÏÂËùÓĞµÄÁĞ±í
+            //è·å–æ•°æ®åˆ—è¡¨ï¼Œå¦‚æœç«™ç‚¹IDå¤§äº0åˆ™æŸ¥è¯¢è¯¥ç«™ç‚¹ä¸‹æ‰€æœ‰çš„åˆ—è¡¨
             var list = await _sitePaymentService.QueryPageAsync<SitePayments>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
@@ -129,50 +129,50 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //Ó³Éä³ÉDTO
+            //æ˜ å°„æˆDTO
             var resultDto = _mapper.Map<IEnumerable<SitePaymentsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
         /// <summary>
-        /// Ìí¼ÓÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/payment
+        /// æ·»åŠ ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/payment
         /// </summary>
         [HttpPost]
         
         [AuthorizeFilter("Payment", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] SitePaymentsEditDto modelDto)
         {
-            //Ó³Éä³ÉÊµÌå
+            //æ˜ å°„æˆå®ä½“
             var model = _mapper.Map<SitePayments>(modelDto);
-            //²éÕÒÓÃ»§Ãû
+            //æŸ¥æ‰¾ç”¨æˆ·å
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
-            //Ğ´ÈëÊı¾İ¿â
+            //å†™å…¥æ•°æ®åº“
             await _sitePaymentService.AddAsync(model);
-            //Ó³Éä³ÉDTOÔÙ·µ»Ø£¬·ñÔò³ö´í
+            //æ˜ å°„æˆDTOå†è¿”å›ï¼Œå¦åˆ™å‡ºé”™
             var result = _mapper.Map<SitePaymentsDto>(model);
             return Ok(result);
         }
 
         /// <summary>
-        /// ĞŞ¸ÄÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/payment/1
+        /// ä¿®æ”¹ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/payment/1
         /// </summary>
         [HttpPut("{id}")]
         
         [AuthorizeFilter("Payment", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SitePaymentsEditDto modelDto)
         {
-            //²éÕÒ¼ÇÂ¼
+            //æŸ¥æ‰¾è®°å½•
             var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelDto, model);
             var result = await _sitePaymentService.SaveAsync();
 
-            //ÒòÎªÃ»ÓĞµ÷ÓÃ·½·¨£¬ËùÒÔÒªÊÖ¶¯É¾³ı»º´æ
+            //å› ä¸ºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰€ä»¥è¦æ‰‹åŠ¨åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await _sitePaymentService.RemoveCacheAsync<SitePayments>(true);
@@ -182,9 +182,9 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ¾Ö²¿¸üĞÂÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/payment/1
-        /// Body£º[{"op":"replace","path":"/title","value":"new title"}]
+        /// å±€éƒ¨æ›´æ–°ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/payment/1
+        /// Bodyï¼š[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
         
@@ -192,20 +192,20 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitePaymentsEditDto> patchDocument)
         {
             var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÒÑÉ¾³ı");
+                ?? throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–å·²åˆ é™¤");
 
             var modelToPatch = _mapper.Map<SitePaymentsEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
-            //ÑéÖ¤Êı¾İÊÇ·ñºÏ·¨
+            //éªŒè¯æ•°æ®æ˜¯å¦åˆæ³•
             if (!TryValidateModel(modelToPatch))
             {
                 return ValidationProblem(ModelState);
             }
-            //¸üĞÂ²Ù×÷AutoMapperÌæÎÒÃÇÍê³É£¬Ö»ĞèÒªµ÷ÓÃ±£´æ¼´¿É
+            //æ›´æ–°æ“ä½œAutoMapperæ›¿æˆ‘ä»¬å®Œæˆï¼Œåªéœ€è¦è°ƒç”¨ä¿å­˜å³å¯
             _mapper.Map(modelToPatch, model);
             var result = await _sitePaymentService.SaveAsync();
 
-            //ÒòÎªÃ»ÓĞµ÷ÓÃ·½·¨£¬ËùÒÔÒªÊÖ¶¯É¾³ı»º´æ
+            //å› ä¸ºæ²¡æœ‰è°ƒç”¨æ–¹æ³•ï¼Œæ‰€ä»¥è¦æ‰‹åŠ¨åˆ é™¤ç¼“å­˜
             if (result)
             {
                 await _sitePaymentService.RemoveCacheAsync<SitePayments>(true);
@@ -215,18 +215,18 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// É¾³ıÒ»Ìõ¼ÇÂ¼
-        /// Ê¾Àı£º/admin/site/payment/1
+        /// åˆ é™¤ä¸€æ¡è®°å½•
+        /// ç¤ºä¾‹ï¼š/admin/site/payment/1
         /// </summary>
         [HttpDelete("{id}")]
         
         [AuthorizeFilter("Payment", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            //¼ì²é²ÎÊıÊÇ·ñÕıÈ·
+            //æ£€æŸ¥å‚æ•°æ˜¯å¦æ­£ç¡®
             if (!await _sitePaymentService.ExistsAsync<SitePayments>(x => x.Id == id))
             {
-                throw new ResponseException($"Êı¾İ[{id}]²»´æÔÚ»òÎŞÈ¨É¾³ı");
+                throw new ResponseException($"æ•°æ®[{id}]ä¸å­˜åœ¨æˆ–æ— æƒåˆ é™¤");
             }
             var result = await _sitePaymentService.DeleteAsync<SitePayments>(x => x.Id == id);
 
@@ -234,51 +234,51 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// ÅúÁ¿É¾³ı¼ÇÂ¼
-        /// Ê¾Àı£º//admin/site/payment?ids=1,2,3
+        /// æ‰¹é‡åˆ é™¤è®°å½•
+        /// ç¤ºä¾‹ï¼š//admin/site/payment?ids=1,2,3
         /// </summary>
         [HttpDelete]
         
         [AuthorizeFilter("Payment", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
-            //¼ì²é²ÎÊıÊÇ·ñÎª¿Õ
+            //æ£€æŸ¥å‚æ•°æ˜¯å¦ä¸ºç©º
             if (Ids == null)
             {
-                throw new ResponseException("´«Êä²ÎÊı²»¿ÉÎª¿Õ");
+                throw new ResponseException("ä¼ è¾“å‚æ•°ä¸å¯ä¸ºç©º");
             }
-            //½«IDÁĞ±í×ª»»³ÉIEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("´«Êä²ÎÊı²»·ûºÏ¹æ·¶");
-            //Ö´ĞĞÅúÁ¿É¾³ı²Ù×÷
+            //å°†IDåˆ—è¡¨è½¬æ¢æˆIEnumerable
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("ä¼ è¾“å‚æ•°ä¸ç¬¦åˆè§„èŒƒ");
+            //æ‰§è¡Œæ‰¹é‡åˆ é™¤æ“ä½œ
             await _sitePaymentService.DeleteAsync<SitePayments>(x => listIds.Contains(x.Id));
             return NoContent();
         }
         #endregion
 
-        #region Ç°Ì¨µ÷ÓÃ½Ó¿Ú============================
+        #region å‰å°è°ƒç”¨æ¥å£============================
         /// <summary>
-        /// »ñÈ¡ÁĞ±í(»º´æ)
-        /// Ê¾Àı£º/client/payment/view/10
+        /// è·å–åˆ—è¡¨(ç¼“å­˜)
+        /// ç¤ºä¾‹ï¼š/client/payment/view/10
         /// </summary>
         [HttpGet("/client/payment/view/{top}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] PaymentParameter searchParam)
         {
-            //¼ì²â²ÎÊıÊÇ·ñºÏ·¨
+            //æ£€æµ‹å‚æ•°æ˜¯å¦åˆæ³•
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÅÅĞò²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„æ’åºå‚æ•°");
             }
             if (!searchParam.Fields.IsPropertyExists<SitePaymentsDto>())
             {
-                throw new ResponseException("ÇëÊäÈëÕıÈ·µÄÊôĞÔ²ÎÊı");
+                throw new ResponseException("è¯·è¾“å…¥æ­£ç¡®çš„å±æ€§å‚æ•°");
             }
-            //½«½Ó¿ÚÀàĞÍ×ª»»³ÉIEnumerable
+            //å°†æ¥å£ç±»å‹è½¬æ¢æˆIEnumerable
             var listTypes = searchParam.Types.ToIEnumerable<string>();
 
-            //»ñÈ¡»º´æKey
+            //è·å–ç¼“å­˜Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //»ñÈ¡Êı¾İ¿âÁĞ±í
+            //è·å–æ•°æ®åº“åˆ—è¡¨
             var resultFrom = await _sitePaymentService.QueryListAsync<SitePayments>(cacheKey, top,
                 x => x.Payment != null
                 && x.Payment.Status == 0
@@ -288,9 +288,9 @@ namespace API.Controllers
                 query => query.Include(p => p.Payment).Include(p => p.Site),
                 searchParam.OrderBy ?? "AddTime");
 
-            //Ê¹ÓÃAutoMapper×ª»»³ÉViewModel£¬¸ù¾İ×Ö¶Î½øĞĞËÜĞÎ
+            //ä½¿ç”¨AutoMapperè½¬æ¢æˆViewModelï¼Œæ ¹æ®å­—æ®µè¿›è¡Œå¡‘å½¢
             var resultDto = _mapper.Map<IEnumerable<SitePaymentsClientDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //·µ»Ø³É¹¦200
+            //è¿”å›æˆåŠŸ200
             return Ok(resultDto);
         }
         #endregion

@@ -6,7 +6,7 @@ using System.Security.Claims;
 namespace API.Filters
 {
     /// <summary>
-    /// ¹ÜÀíÈÕÖ¾¹ıÂËÆ÷
+    /// ç®¡ç†æ—¥å¿—è¿‡æ»¤å™¨
     /// </summary>
     public class GlobalRequestFilter(IManagerLogService managerLogService, IHttpContextAccessor httpContextAccessor) : IAsyncResourceFilter
     {
@@ -14,7 +14,7 @@ namespace API.Filters
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
-        /// ÊµÏÖ·½·¨
+        /// å®ç°æ–¹æ³•
         /// </summary>
         public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
         {
@@ -23,7 +23,7 @@ namespace API.Filters
             var path = context.HttpContext.Request.Path.ToString();
             var userName = _httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Name)?.Value;
 
-            //¼ÇÂ¼ÈÕÖ¾£¬Ö»¼ÇÂ¼¹ÜÀíÔ±½Ó¿ÚÇëÇó
+            //è®°å½•æ—¥å¿—ï¼Œåªè®°å½•ç®¡ç†å‘˜æ¥å£è¯·æ±‚
             if (!string.IsNullOrEmpty(path)
                 && userName != null
                 && (method.ToLower().Equals("post")

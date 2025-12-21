@@ -4,57 +4,57 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// »áÔ±³äÖµ
+    /// ä¼šå‘˜å……å€¼
     /// </summary>
     public class MemberRecharges
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÓÃ»§ID
+        /// æ‰€å±ç”¨æˆ·ID
         /// </summary>
-        [Display(Name = "ËùÊôÓÃ»§")]
+        [Display(Name = "æ‰€å±ç”¨æˆ·")]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
-        [Display(Name = "ÓÃ»§Ãû")]
+        [Display(Name = "ç”¨æˆ·å")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
         /// <summary>
-        /// ³äÖµ½ğ¶î
+        /// å……å€¼é‡‘é¢
         /// </summary>
-        [Display(Name = "³äÖµ½ğ¶î")]
+        [Display(Name = "å……å€¼é‡‘é¢")]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal Amount { get; set; } = 0;
 
         /// <summary>
-        /// ³äÖµ×´Ì¬(0´ı°ì1Íê³É2È¡Ïû)
+        /// å……å€¼çŠ¶æ€(0å¾…åŠ1å®Œæˆ2å–æ¶ˆ)
         /// </summary>
-        [Display(Name = "×´Ì¬")]
+        [Display(Name = "çŠ¶æ€")]
         public byte Status { get; set; } = 0;
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// ¶©µ¥Ö§¸¶ÁĞ±í
+        /// è®¢å•æ”¯ä»˜åˆ—è¡¨
         /// </summary>
         public ICollection<OrderPayments>? OrderPayments { get; set; }
 
         /// <summary>
-        /// ÓÃ»§ĞÅÏ¢
+        /// ç”¨æˆ·ä¿¡æ¯
         /// </summary>
         [ForeignKey("UserId")]
         public ApplicationUser? User { get; set; }

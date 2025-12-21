@@ -4,110 +4,110 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Model.Models
 {
     /// <summary>
-    /// Õ¾µãÖ§¸¶·½Ê½
+    /// ç«™ç‚¹æ”¯ä»˜æ–¹å¼
     /// </summary>
     public class SitePayments
     {
         /// <summary>
-        /// ×ÔÔöID
+        /// è‡ªå¢ID
         /// </summary>
-        [Display(Name = "×ÔÔöID")]
+        [Display(Name = "è‡ªå¢ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// ËùÊôÕ¾µãID
+        /// æ‰€å±ç«™ç‚¹ID
         /// </summary>
-        [Display(Name = "ËùÊôÕ¾µã")]
+        [Display(Name = "æ‰€å±ç«™ç‚¹")]
         public int SiteId { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ID
+        /// æ”¯ä»˜æ–¹å¼ID
         /// </summary>
-        [Display(Name = "Ö§¸¶·½Ê½")]
+        [Display(Name = "æ”¯ä»˜æ–¹å¼")]
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// ½Ó¿ÚÀàĞÍ
-        /// ÏßÏÂ¸¶¿î£ºcash
-        /// Óà¶îÖ§¸¶£ºbalance
-        /// Ö§¸¶±¦£ºpc(µçÄÔ)|h5(ÊÖ»ú)|app
-        /// Î¢ĞÅ£ºnative(É¨Âë)|h5(ÊÖ»ú)|mp(Ğ¡³ÌĞò)|jsapi(¹«ÖÚºÅ)|app
+        /// æ¥å£ç±»å‹
+        /// çº¿ä¸‹ä»˜æ¬¾ï¼šcash
+        /// ä½™é¢æ”¯ä»˜ï¼šbalance
+        /// æ”¯ä»˜å®ï¼špc(ç”µè„‘)|h5(æ‰‹æœº)|app
+        /// å¾®ä¿¡ï¼šnative(æ‰«ç )|h5(æ‰‹æœº)|mp(å°ç¨‹åº)|jsapi(å…¬ä¼—å·)|app
         /// </summary>
-        [Display(Name = "½Ó¿ÚÀàĞÍ")]
+        [Display(Name = "æ¥å£ç±»å‹")]
         [StringLength(30)]
         public string? Type { get; set; }
 
         /// <summary>
-        /// ±êÌâ
+        /// æ ‡é¢˜
         /// </summary>
-        [Display(Name = "±êÌâ")]
+        [Display(Name = "æ ‡é¢˜")]
         [StringLength(128)]
         public string? Title { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿1
+        /// é€šè®¯å¯†é’¥1
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿1")]
+        [Display(Name = "é€šè®¯å¯†é’¥1")]
         [StringLength(1024)]
         public string? Key1 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿2
+        /// é€šè®¯å¯†é’¥2
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿2")]
+        [Display(Name = "é€šè®¯å¯†é’¥2")]
         [StringLength(1024)]
         public string? Key2 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿3
+        /// é€šè®¯å¯†é’¥3
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿3")]
+        [Display(Name = "é€šè®¯å¯†é’¥3")]
         [StringLength(1024)]
         public string? Key3 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿3
+        /// é€šè®¯å¯†é’¥3
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿4")]
+        [Display(Name = "é€šè®¯å¯†é’¥4")]
         [StringLength(1024)]
         public string? Key4 { get; set; }
 
         /// <summary>
-        /// Í¨Ñ¶ÃÜÔ¿5
+        /// é€šè®¯å¯†é’¥5
         /// </summary>
-        [Display(Name = "Í¨Ñ¶ÃÜÔ¿5")]
+        [Display(Name = "é€šè®¯å¯†é’¥5")]
         [StringLength(1024)]
         public string? Key5 { get; set; }
 
         /// <summary>
-        /// ÅÅĞòÊı×Ö
+        /// æ’åºæ•°å­—
         /// </summary>
-        [Display(Name = "ÅÅĞòÊı×Ö")]
+        [Display(Name = "æ’åºæ•°å­—")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// ´´½¨ÈË
+        /// åˆ›å»ºäºº
         /// </summary>
-        [Display(Name = "´´½¨ÈË")]
+        [Display(Name = "åˆ›å»ºäºº")]
         [StringLength(30)]
         public string? AddBy { get; set; }
 
         /// <summary>
-        /// ´´½¨Ê±¼ä
+        /// åˆ›å»ºæ—¶é—´
         /// </summary>
-        [Display(Name = "´´½¨Ê±¼ä")]
+        [Display(Name = "åˆ›å»ºæ—¶é—´")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
-        /// Õ¾µãĞÅÏ¢
+        /// ç«™ç‚¹ä¿¡æ¯
         /// </summary>
         [ForeignKey("SiteId")]
         public Sites? Site { get; set; }
 
         /// <summary>
-        /// Ö§¸¶·½Ê½ĞÅÏ¢
+        /// æ”¯ä»˜æ–¹å¼ä¿¡æ¯
         /// </summary>
         [ForeignKey("PaymentId")]
         public Payments? Payment { get; set; }

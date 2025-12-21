@@ -4,17 +4,17 @@ using System.Text;
 namespace Common.Integrations.Weixin
 {
     /// <summary>
-    /// Ç©ÃûÑéÖ¤Àà
+    /// ç­¾åéªŒè¯ç±»
     /// </summary>
     public class CheckSignature
     {
         /// <summary>
-        /// ÔÚÍøÕ¾Ã»ÓĞÌá¹©Token£¨»ò´«ÈëÎªnull£©µÄÇé¿öÏÂµÄÄ¬ÈÏToken£¬½¨ÒéÔÚÍøÕ¾ÖĞ½øĞĞÅäÖÃ¡£
+        /// åœ¨ç½‘ç«™æ²¡æœ‰æä¾›Tokenï¼ˆæˆ–ä¼ å…¥ä¸ºnullï¼‰çš„æƒ…å†µä¸‹çš„é»˜è®¤Tokenï¼Œå»ºè®®åœ¨ç½‘ç«™ä¸­è¿›è¡Œé…ç½®ã€‚
         /// </summary>
         public const string Token = "weixin";
 
         /// <summary>
-        /// ¼ì²éÇ©ÃûÊÇ·ñÕıÈ·
+        /// æ£€æŸ¥ç­¾åæ˜¯å¦æ­£ç¡®
         /// </summary>
         /// <param name="signature"></param>
         /// <param name="timestamp"></param>
@@ -26,7 +26,7 @@ namespace Common.Integrations.Weixin
         }
 
         /// <summary>
-        /// ·µ»ØÕıÈ·µÄÇ©Ãû
+        /// è¿”å›æ­£ç¡®çš„ç­¾å
         /// </summary>
         /// <param name="timestamp"></param>
         /// <param name="nonce"></param>
