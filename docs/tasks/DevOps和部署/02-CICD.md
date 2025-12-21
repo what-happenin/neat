@@ -217,7 +217,7 @@ docker compose up -d
 docker compose ps
 
 # 查看关键日志（按需）
-docker compose logs -f edua-api
+docker compose logs --tail 200 edua-api
 docker compose logs -f sqlserver # 活 docker logs edua-sqlserver       
 docerker compose logs -f edua-admin
 ```
