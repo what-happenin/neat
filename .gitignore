@@ -401,3 +401,9 @@ fileList.bin
 /Server/API/wwwroot/upload/
 /Admin/dist
 /Server/DB
+
+# Docker data directories - runtime data should not be committed
+/deploy/data/mssql/*
+!/deploy/data/mssql/.gitkeep
+/deploy/logs/*
+!/deploy/logs/.gitkeep

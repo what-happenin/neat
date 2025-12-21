@@ -1,2 +1,3 @@
-# 占位文件：持久化 mssql 目录。构建镜像不需要此文件，部署时可忽略。
+# This file keeps the directory in Git
+# SQL Server data files will be stored here when running in Docker
 
