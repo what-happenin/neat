@@ -235,8 +235,16 @@ namespace Common.Helpers
             {
                 if (!string.IsNullOrWhiteSpace(defaultValue))
                 {
-                    defaultValue = defaultValue.Replace('，', ',').Trim().Trim(',');
-                    return defaultValue.Split(',');
+                    // 将全角逗号统一为半角，去除首尾空白
+                    var normalized = defaultValue.Replace("，", ",").Trim();
+
+                    // 以逗号切分，去除空项并逐项去空白；避免依赖 Trim(',') 的字符字面量
+                    var parts = normalized
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => s.Trim())
+                        .ToArray();
+
+                    return parts;
                 }
             }
             return defaultValue;
