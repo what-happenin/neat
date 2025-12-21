@@ -1,4 +1,4 @@
-# Ubuntu 20.04 部署操作步骤（EDUA）
+# Ubuntu20.04部署更新操作步骤
 
 目标：在 Ubuntu 20.04 上以“独立 compose + 内部统一入口 Nginx（18080，仅内网）”运行 EDUA；随后由现有 Hub/Nginx 统一对外发布（子域或子路径）。本指南仅覆盖服务器侧部署与联通，不包含本地构建细节（见《02_edua_docker构建指南》）。
 
@@ -65,6 +65,11 @@ cd /home/hongjy/edua
 mkdir -p deploy/logs/nginx deploy/data/mssql
 # 赋予当前用户写权限（如需要）
 chmod -R u+rwX deploy
+
+# 2) 把卷目录改给 UID 10001（官方镜像 mssql 用户）
+sudo chown -R 10001:0 ./deploy/data/mssql
+sudo chmod -R 770      ./deploy/data/mssql
+# 如用 macOS / WSL2 可省略 chmod，Linux 需保证 group 可写
 ```
 
 ### 2.x 使用 Git 拉取项目（免手动上传）
@@ -90,7 +95,7 @@ sudo apt-get update && sudo apt-get install -y git
 
 # HTTPS
 
-git clone --depth=1 --single-branch -b dev https://gitee.com/allenhong/edua.git .
+git clone --depth=1 --single-branch -b dev <https://gitee.com/allenhong/edua.git> .
 
 # 或 SSH
 
@@ -98,7 +103,7 @@ git clone --depth=1 --single-branch -b dev https://gitee.com/allenhong/edua.git 
 
 # 4) 确认前端产物（二选一）
 
-# A. 发布分支已包含构建产物：web/admin/dist 或 Admin/dist（推荐） → 无需额外操作
+# A. 发布分支已包含构建产物：web/dist 或 Admin/dist（推荐） → 无需额外操作
 
 # B. 若未包含 dist：需单独上传 dist 到上述目录（或在服务器安装 Node 构建，不推荐）
 
@@ -107,18 +112,82 @@ git clone --depth=1 --single-branch -b dev https://gitee.com/allenhong/edua.git 
 mkdir -p deploy/logs/nginx deploy/data/mssql
 chmod -R u+rwX deploy
 
+### 2.x 配置 Docker 镜像加速器（可选，国内网络推荐）
+
+#### <https://1ms.run/user?menu=10> 毫秒镜像加速
+
+#### <https://gist.github.com/y0ngb1n/7e8f16af3242c7815e7ca2f0833d3ea6> (国内镜像加速方案)
+>
+> 目的：解决从 Docker Hub 拉取镜像（如 nginx）超时的问题。以阿里云加速器为例，演示如何在 Linux 上“找到、编辑并保存” daemon.json。
+
+1) 获取阿里云专属加速地址  （不是阿里云的机器不让使用了。）
+
+- 登录“阿里云 ACR 控制台” → 找到“镜像加速器”页面  
+- 复制专属加速地址，形如：https://<你的ID>.mirror.aliyuncs.com
+
+2) 编辑 /etc/docker/daemon.json
+
+```bash
+# 创建配置目录（如不存在）
+sudo mkdir -p /etc/docker
+
+# 备份旧文件（若不存在会忽略错误）
+sudo cp /etc/docker/daemon.json /etc/docker/daemon.json.bak 2>/dev/null || true
+
+# 使用 nano 编辑（推荐新手；vim 用户可改用 sudo vim /etc/docker/daemon.json）
+sudo nano /etc/docker/daemon.json
+```
+
+将以下内容粘贴进去（注意：JSON 不允许注释；把 <你的ID> 替换为你的专属加速域名）：
+
+```json
+{
+  "registry-mirrors": [
+    "https://<你的ID>.mirror.aliyuncs.com",
+    "https://docker.m.daocloud.io"
+  ],
+  "dns": ["223.5.5.5", "8.8.8.8"]
+}
+```
+
+保存与退出：
+
+- nano：Ctrl+O 回车保存，Ctrl+X 退出
+- vim：输入 :wq 回车
+
+3) 使配置生效并验证
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+docker info | grep -i "Registry Mirrors" -A2
+```
+
+4) 可选：预拉常用镜像（减少首次超时）
+
+```bash
+docker pull nginx:1.25
+docker pull mcr.microsoft.com/dotnet/sdk:8.0
+docker pull mcr.microsoft.com/dotnet/aspnet:8.0
+docker pull mcr.microsoft.com/mssql/server:2019-CU23-ubuntu-20.04   -- 生产环境建议固定版本  2019-latest
+```
+
 # 6) 构建并启动
 
 docker compose build
--- 显式指定工程名
+
+# 显式指定工程名（避免与同机其他 compose 冲突）
+
 docker compose -p edua up -d
 
--- 构建指定的服务器
-docker compose build --no-cache edua-api
-docker compose up -d edua-api
+# 构建指定的服务（示例：仅重建 API）
+
+# docker compose build edua-api && docker compose up -d edua-api
 
 # 7) 后续更新（切换到新 tag/分支）
 
+-- 拉取最新的代码
+git pull
 git fetch --all --tags
 git checkout release/edua-v1.0.1   # 或 git checkout <tag>
 
@@ -149,16 +218,18 @@ docker compose ps
 
 # 查看关键日志（按需）
 docker compose logs -f edua-api
+docker compose logs -f sqlserver # 活 docker logs edua-sqlserver       
+docerker compose logs -f edua-admin
 ```
 
 验证：
 
 ```bash
 # 前端主页（Vue SPA）
-curl -I http://127.0.0.1:18080/
+curl -I http://192.168.233.129:18080/
 
 # API 反代（按需替换健康检查路径）
-curl -I http://127.0.0.1:18080/api/
+curl -I http://192.168.233.129:18080/api/
 ```
 
 ---
@@ -201,11 +272,19 @@ location /edua/ {
 
 ---
 
+## 5.1 数据库上传备份还原
+
+通过winscp 上传备份文件到 `deploy/data/mssql/backup` 目录下
+sudo chmod 775 ./deploy/data/mssql               # mssql 仍可写，others可读
+
 ## 5. 常用维护
 
 ```bash
 # 查看容器状态
 docker compose ps
+
+# 启动后台允许
+docker compose up -d
 
 # 查看/跟随日志
 docker compose logs -f edua-nginx
