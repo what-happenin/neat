@@ -399,3 +399,4 @@ project.nuget.cache
 DocumentLayout.json
 fileList.bin
 /Server/API/wwwroot/upload/
+/Admin/dist
