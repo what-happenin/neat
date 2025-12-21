@@ -288,17 +288,27 @@ docker compose up -d
 
 # 查看/跟随日志
 docker compose logs -f edua-nginx
+docker compose logs --tail 200 edua-api
+docker logs edua-nginx
+docker logs edua-api
+docker compose logs --tail 200 sqlserver
 
-# 重启单个服务
-docker compose restart edua-api
+
 
 # 重新构建 API 并上线（代码更新后）
 docker compose build edua-api && docker compose up -d edua-api
-
 docker compose build edua-nginx && docker compose up -d edua-nginx
 
 # 停止与移除（不删数据卷）
 docker compose down
+
+# 保存文件后热重载 nginx
+docker compose exec edua-nginx nginx -s reload
+
+
+# 或简单重启 # 重启单个服务
+docker compose restart edua-nginx
+docker compose restart edua-api
 ```
 
 ---
