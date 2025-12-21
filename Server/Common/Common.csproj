@@ -43,6 +43,9 @@
     <PackageReference Include="NPOI" Version="2.6.2" />
     <!-- HTML 解析 -->
     <PackageReference Include="HtmlAgilityPack" Version="1.11.57" />
+
+    <!-- 为 Linux 运行时注入原生 so 文件 -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.6" />
   </ItemGroup>
 
 </Project>

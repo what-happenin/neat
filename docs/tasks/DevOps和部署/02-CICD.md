@@ -295,6 +295,8 @@ docker compose restart edua-api
 # 重新构建 API 并上线（代码更新后）
 docker compose build edua-api && docker compose up -d edua-api
 
+docker compose build edua-nginx && docker compose up -d edua-nginx
+
 # 停止与移除（不删数据卷）
 docker compose down
 ```
