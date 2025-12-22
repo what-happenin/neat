@@ -184,11 +184,7 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] ManagersEditDto modelDto)
         {
             //查找记录
-            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId);
-            if (model == null)
-            {
-                throw new ResponseException($"管理员{userId}不存在或已删除");
-            }
+            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId) ?? throw new ResponseException($"管理员{userId}不存在或已删除");
             //如果用户名发生改变，则检查重复
             if (!string.IsNullOrWhiteSpace(modelDto.UserName)
                 && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.UserName == modelDto.UserName))
