@@ -2,6 +2,7 @@
 - 你的三点诉求是：1) 系统只允许一个活跃存储（本地或OSS）而非混合；2) 切到OSS时仍保存相对路径；3) IFileStorage 应按配置在容器中统一注入一次，业务侧无需关心；4) 前端 loadFile 统一解析，必要时由后端生成外链/签名。核心是“数据层存相对，运行期按Provider解析”，从而保证读流场景、URL展示和环境迁移都稳定。
 （结束）
 ```
+
 # 文件存储路径规范化 & OSS 切换改造 文件路径切换绝对路径展示改造。（图片附件富文本等）
 
 简要复述与建议（与之前方案一致）：
@@ -29,20 +30,20 @@
 
 - 公共读（OSS 桶公共读）推荐方案
   A. 后端内联拼接（强烈推荐，0 次额外请求）
-     
-    - 数据合同：数据库/接口内部统一保存相对路径 path（对象键），不存域名/协议。
-    - 后端输出：在 AutoMapper 层为需要展示的 DTO 增加 fileUrl 字段，使用 IFileUrlProvider 统一解析：
-    - Provider=OSS（公共读）：fileUrl = OssPublicDomain + path
-    - Provider=Local：fileUrl = baseUrl + path（或直接 path 交由静态中间件）
-    - 私有读/加密（可选）：fileUrl 使用短时签名 URL，并返回 expiresAt 便于前端刷新
-    - 前端：直接使用 DTO.fileUrl 渲染，无需逐个请求解析接口；性能开销≈0。
-    - 后台读流：仍使用 IFileStorage.GetAsync(path)，与 URL 拼接解耦，Provider 切换不影响处理。
+
+  - 数据合同：数据库/接口内部统一保存相对路径 path（对象键），不存域名/协议。
+  - 后端输出：在 AutoMapper 层为需要展示的 DTO 增加 fileUrl 字段，使用 IFileUrlProvider 统一解析：
+  - Provider=OSS（公共读）：fileUrl = OssPublicDomain + path
+  - Provider=Local：fileUrl = baseUrl + path（或直接 path 交由静态中间件）
+  - 私有读/加密（可选）：fileUrl 使用短时签名 URL，并返回 expiresAt 便于前端刷新
+  - 前端：直接使用 DTO.fileUrl 渲染，无需逐个请求解析接口；性能开销≈0。
+  - 后台读流：仍使用 IFileStorage.GetAsync(path)，与 URL 拼接解耦，Provider 切换不影响处理。
 - 兼容：若历史数据中存在绝对URL，URL Provider 直接透传或抽取 AbsolutePath 后再拼接。
 - 私有读/加密（需控制访问）推荐方案
   A. 后端内联签名（强烈推荐，0 次额外请求）
-     - 服务端在列表/详情输出中，为每个 path 直接生成短时效签名 URL（fileUrl + expiresAt）。
-     - 前端直接使用 fileUrl 渲染；过期后随下一次列表刷新重取；无需逐张发起解析调用。
-     - 适合强权限与可控刷新频次的页面（如列表或详情）。
+  - 服务端在列表/详情输出中，为每个 path 直接生成短时效签名 URL（fileUrl + expiresAt）。
+  - 前端直接使用 fileUrl 渲染；过期后随下一次列表刷新重取；无需逐张发起解析调用。
+  - 适合强权限与可控刷新频次的页面（如列表或详情）。
 - 说明：不管展示如何拼接，后台读流始终使用 IFileStorage.GetAsync(path)，与 URL 拼接解耦。
 
 影响范围与兼容
