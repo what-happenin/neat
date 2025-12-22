@@ -5,12 +5,8 @@
 # - 数据库：SQL Server 2019 Developer（可选）
 #
 # 提示：
-# - 建议用 “当前目录作为工程名”的隔离（或执行命令时 -p edua），避免与其他项目冲突
+# - 建议用 "当前目录作为工程名"的隔离（或执行命令时 -p edua），避免与其他项目冲突
 # - 删除旧版字段 `version`（Compose v2 已废弃）
-
-networks:
-  edua-net:
-    driver: bridge  # 自定义桥接网络，服务间用名称互访（edua-api、edua-nginx）
 
 services:
   # 可选：容器内 SQL Server（如使用外部数据库，可将此服务注释掉）
@@ -73,5 +69,11 @@ services:
       - edua-api
     networks:
       - edua-net
+      - hub_network  # 加入 hub 网络，允许 hub-nginx 直接访问
     restart: unless-stopped
 
+networks:
+  edua-net:
+    driver: bridge  # 自定义桥接网络，服务间用名称互访（edua-api、edua-nginx）
+  hub_network:
+    external: true  # 引用外部网络，与 hub 服务共享网络

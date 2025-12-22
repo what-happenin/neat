@@ -12,3 +12,4 @@ git pull
 # The data files are already ignored, no need to restore .gitkeep changes
 echo "Done! Data files in deploy/data/mssql/ are now ignored by git"
 
+
