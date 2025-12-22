@@ -125,6 +125,50 @@ namespace Services.Testing
         }
 
         /// <summary>
+        /// 获取题目列表用于导出（不分页，带数量限制）
+        /// 设计说明：
+        /// 1. 复用 BuildQuestionQuery 方法，确保筛选逻辑与列表查询一致
+        /// 2. 不使用分页参数，直接查询全部符合条件的数据
+        /// 3. 添加 maxRows 参数防止数据量过大，默认限制 50000 条
+        /// 4. 先 CountAsync 检查总数，避免查询大量数据后才报错
+        /// </summary>
+        /// <param name="searchParam">查询参数（与列表查询相同）</param>
+        /// <param name="maxRows">最大导出行数，默认 50000 条</param>
+        /// <returns>题目列表</returns>
+        /// <exception cref="InvalidOperationException">数据量超过限制时抛出</exception>
+        public async Task<List<QuestionDto>> GetAllForExportAsync(
+            QuestionParameter searchParam,
+            int maxRows = 50000)
+        {
+            // 初始化上下文（只读）
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+
+            // 复用筛选逻辑
+            var query = BuildQuestionQuery(searchParam);
+
+            // 先检查数据量，避免查询大量数据后才报错
+            var totalCount = await query.CountAsync();
+            if (totalCount > maxRows)
+            {
+                throw new InvalidOperationException(
+                    $"导出数据量过大（{totalCount} 条），超过最大限制（{maxRows} 条），请添加筛选条件"
+                );
+            }
+
+            // 排序（与列表查询保持一致）
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
+                ? searchParam.OrderBy
+                : "SortOrder,-Id";
+            query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
+
+            // 查询全部数据（不分页）
+            var questions = await query.ToListAsync();
+
+            // 映射为 DTO
+            return _mapper.Map<List<QuestionDto>>(questions);
+        }
+
+        /// <summary>
         /// 新增题目
         /// </summary>
         public async Task<Question> AddAsync(QuestionReqDto reqDto)

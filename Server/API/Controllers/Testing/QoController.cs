@@ -11,6 +11,7 @@ using Model.ViewModels.Testing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Services.BackgroundJobs.Jobs.Testing;
+using Common.Infrastructure.IO.Excel.Abstractions;
 
 namespace API.Controllers.Testing
 {
@@ -102,33 +103,6 @@ namespace API.Controllers.Testing
         {
             var progress = await _jobService.GetProgressAsync(id);
             return Ok(progress);
-        }
-
-        /// <summary>
-        /// 导出任务识别结果为 Excel（MVP：根据 JobItem.ResultJson 生成标准列）
-        /// </summary>
-        [HttpPost("jobs/{id:long}/export")] // format=excel（预留）
-        public async Task<IActionResult> Export([FromRoute] long id)
-        {
-            // 通过数据权限过滤确保只导出本人任务
-            var job = await _jobService.GetAsync(id) ?? throw new ResponseException($"任务[{id}]不存在或无权限");
-            var items = await _jobService.GetItemsAsync(id);
-
-            var rows = new List<IDictionary<string, object?>>();
-            foreach (var it in items)
-            {
-                var dict = TryParseResult(it.ResultJson);
-                // 附带 issues 信息，便于用户筛选
-                if (!string.IsNullOrWhiteSpace(it.IssuesJson))
-                {
-                    dict["issues"] = it.IssuesJson;
-                }
-                rows.Add(dict);
-            }
-
-            var stream = await _excelExporter.ExportAsync(rows);
-            var fileName = $"qo-job-{id}-{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
         }
 
         /// <summary>

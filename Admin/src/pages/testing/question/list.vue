@@ -59,6 +59,9 @@
           <div class="actions-row">
             <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
             <el-button type="danger" icon="Delete" @click="deleteCheckAll">删除</el-button>
+            <el-button type="warning" icon="Upload" @click="openImport">导入</el-button>
+            <el-button type="success" icon="Download" :loading="datas.exportLoading" @click="handleExport">导出</el-button>
+            
           </div>
         </div>
       </template>
@@ -130,6 +133,15 @@
 
     <!-- 编辑弹窗 -->
     <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
+
+    <!-- 导入对话框 -->
+    <ExcelImportDialog
+      v-model="datas.importDialogVisible"
+      title="导入题目"
+      import-url="/testing/question/import"
+      template-url="/testing/question/import/template"
+      @success="handleImportSuccess"
+    />
   </div>
 </template>
 
@@ -139,8 +151,10 @@ import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
+import ExcelImportDialog from '@/components/import/ExcelImportDialog.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
 import { toPlain } from '@/utils/stringUtils'
+import { exportFile } from '@/utils/fileUtils'
 
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
@@ -191,6 +205,10 @@ const datas = reactive({
   categoryTree: [],
   // 排序
   orderBy: '-CreatedTime', // 默认按创建时间倒序
+  // 导出状态
+  exportLoading: false,
+  // 导入状态
+  importDialogVisible: false,
 })
 
 // 加载题库选项（轻量 options）
@@ -222,19 +240,24 @@ const onBankChanged = async () => {
   await initData()
 }
 
+// 构建查询参数（列表和导出复用）
+const buildQueryParams = () => ({
+  keyword: datas.keyword,
+  questionBankId: datas.searchBankId,
+  categoryId: Array.isArray(datas.searchCategoryId) 
+    ? datas.searchCategoryId[datas.searchCategoryId.length - 1] 
+    : datas.searchCategoryId,
+  type: datas.searchType,
+  difficulty: datas.searchDifficulty,
+  isActive: datas.searchActive,
+  isVisible: datas.searchVisible,
+  orderBy: datas.orderBy,
+})
+
 // 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
   const baseUrl = `/testing/question`
-  const query = {
-    keyword: datas.keyword,
-    questionBankId: datas.searchBankId,
-    categoryId: Array.isArray(datas.searchCategoryId) ? datas.searchCategoryId[datas.searchCategoryId.length - 1] : datas.searchCategoryId,
-    type: datas.searchType,
-    difficulty: datas.searchDifficulty,
-    isActive: datas.searchActive,
-    isVisible: datas.searchVisible,
-    orderBy: datas.orderBy, // 关键：把前端排序传给后端
-  }
+  const query = buildQueryParams()
   await fetchPagedList({
     url: baseUrl,
     query,
@@ -307,6 +330,33 @@ const handleCurrentChange = (val) => onCurrentChange(val, initData)
 const openAdd = () => { datas.editId = 0; datas.dialogVisible = true }
 const openEdit = (id) => { datas.editId = id; datas.dialogVisible = true }
 const handleSaved = () => initData()
+
+// 导出功能（复用查询参数构建函数）
+const handleExport = async () => {
+  await exportFile({
+    url: '/testing/question/export',
+    params: buildQueryParams(), // 复用查询参数构建函数，确保与列表查询完全一致
+    onBefore: () => { datas.exportLoading = true },
+    onSuccess: (fileName) => {
+      proxy.$message.success(`导出成功：${fileName}`)
+    },
+    onFinally: () => { datas.exportLoading = false },
+    api: proxy.$api
+  })
+}
+
+// 打开导入对话框
+const openImport = () => {
+  datas.importDialogVisible = true
+}
+
+// 导入成功回调
+const handleImportSuccess = (result) => {
+  // 如果有成功导入的数据，刷新列表
+  if (result.successCount > 0) {
+    initData()
+  }
+}
 
 ;(async () => {
   await loadBankOptions()

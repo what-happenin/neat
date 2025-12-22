@@ -2,6 +2,7 @@ using AutoMapper;
 using API.Filters;
 using Common.Emums;
 using Common.Extensions;
+using Common.Infrastructure.IO.Excel.Abstractions;
 using IServices.Testing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
@@ -19,12 +20,20 @@ namespace API.Controllers.Testing
     /// </summary>
     [Route("testing/question")]
     [ApiController]
-    
+
     [ApiExplorerSettings(GroupName = "testing")] // 指定该控制器属于 'testing' 分组
-    public class QuestionController(IQuestionService questionService, IMapper mapper) : ControllerBase
+    public class QuestionController(
+        IQuestionService questionService,
+        IMapper mapper,
+        IExcelExporter excelExporter,
+        IExcelImporter excelImporter,
+        ILogger<QuestionController> logger) : ControllerBase
     {
         private readonly IQuestionService _questionService = questionService;
         private readonly IMapper _mapper = mapper;
+        private readonly IExcelExporter _excelExporter = excelExporter;
+        private readonly IExcelImporter _excelImporter = excelImporter;
+        private readonly ILogger<QuestionController> _logger = logger;
 
         #region 管理员接口
 
@@ -154,6 +163,180 @@ namespace API.Controllers.Testing
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException("参数不符合规范");
             await _questionService.DeleteAsync(x => idList.Contains(x.Id));
             return NoContent();
+        }
+
+        /// <summary>
+        /// 导出题目列表到 Excel
+        /// 功能说明：
+        /// 1. 支持与列表查询相同的筛选条件（题库、分类、题型、难度等）
+        /// 2. 支持排序（与列表查询保持一致）
+        /// 3. 自动应用数据权限（用户只能导出有权限的数据）
+        /// 4. 限制最大导出数量，防止数据过大
+        /// </summary>
+        /// <param name="searchParam">查询参数（与列表查询相同）</param>
+        /// <returns>Excel 文件</returns>
+        /// <response code="200">导出成功，返回 Excel 文件</response>
+        /// <response code="400">参数错误或数据量过大</response>
+        /// <response code="500">服务器错误</response>
+        [HttpGet("export")]
+        public async Task<IActionResult> Export([FromQuery] QuestionParameter searchParam)
+        {
+            try
+            {
+                // 1. 获取数据（复用查询逻辑，自动应用数据权限）
+                var questions = await _questionService.GetAllForExportAsync(searchParam);
+
+                // 2. 检查是否有数据
+                if (questions == null || !questions.Any())
+                {
+                    return BadRequest(new { message = "没有符合条件的数据" });
+                }
+
+                // 3. 调用 Excel 导出服务
+                var result = await _excelExporter.ExportAsync(
+                    questions,
+                    QuestionExportConfig.GetColumns(), // 使用配置类定义的列映射
+                    $"题目列表_{DateTime.Now:yyyyMMddHHmmss}" // 文件名带时间戳
+                );
+
+                // 4. 返回文件
+                return File(result.Stream, result.ContentType, result.FileName);
+            }
+            catch (InvalidOperationException ex)
+            {
+                // 业务异常（如：数据量超限）
+                _logger.LogWarning(ex, "导出题目失败：{Message}", ex.Message);
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                // 系统异常
+                _logger.LogError(ex, "导出题目时发生系统错误");
+                return StatusCode(500, new { message = "导出失败，请稍后重试" });
+            }
+        }
+
+        /// <summary>
+        /// 下载题目导入模板
+        /// 功能说明：
+        /// 1. 生成标准的 Excel 模板文件（只有表头，无数据）
+        /// 2. 用户下载后填写数据，再通过导入接口上传
+        /// 3. 避免用户导入时列名错误、顺序混乱等问题
+        /// </summary>
+        /// <returns>Excel 模板文件</returns>
+        /// <response code="200">模板下载成功</response>
+        /// <response code="500">服务器错误</response>
+        [HttpGet("import/template")]
+        public async Task<IActionResult> DownloadTemplate()
+        {
+            try
+            {
+                // 生成模板（使用导入配置的列映射）
+                var result = await _excelImporter.GenerateTemplateAsync<QuestionReqDto>(
+                    QuestionImportConfig.GetColumns()
+                );
+
+                return File(result.Stream, result.ContentType, result.FileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "生成导入模板失败");
+                return StatusCode(500, new { message = "生成模板失败，请稍后重试" });
+            }
+        }
+
+        /// <summary>
+        /// 从 Excel 导入题目
+        /// 功能说明：
+        /// 1. 支持批量导入题目
+        /// 2. 自动验证数据（基于 DataAnnotations）
+        /// 3. 收集所有错误，不会一行报错就停
+        /// 4. 返回详细的导入结果（成功条数、失败条数、错误详情）
+        /// </summary>
+        /// <param name="file">Excel 文件</param>
+        /// <returns>导入结果</returns>
+        /// <response code="200">导入完成（可能部分成功）</response>
+        /// <response code="400">文件为空或格式错误</response>
+        /// <response code="500">服务器错误</response>
+        [HttpPost("import")]
+        [RequestSizeLimit(10 * 1024 * 1024)] // 限制文件大小 10MB
+        public async Task<IActionResult> Import(IFormFile file)
+        {
+            try
+            {
+                // 1. 验证文件
+                if (file == null || file.Length == 0)
+                {
+                    return BadRequest(new { message = "请选择要导入的 Excel 文件" });
+                }
+
+                // 验证文件扩展名
+                var extension = Path.GetExtension(file.FileName).ToLower();
+                if (extension != ".xlsx" && extension != ".xls")
+                {
+                    return BadRequest(new { message = "只支持 .xlsx 或 .xls 格式的文件" });
+                }
+
+                // 2. 调用导入服务
+                var importResult = await _excelImporter.ImportAsync<QuestionReqDto>(
+                    file.OpenReadStream(),
+                    QuestionImportConfig.GetColumns()
+                );
+
+                // 3. 保存成功的数据
+                if (importResult.SuccessData.Any())
+                {
+                    foreach (var dto in importResult.SuccessData)
+                    {
+                        try
+                        {
+                            await _questionService.AddAsync(dto);
+                        }
+                        catch (Exception ex)
+                        {
+                            // 保存失败，记录错误
+                            _logger.LogError(ex, "保存题目失败：{Content}", dto.Content);
+                            importResult.Errors.Add(new Common.Infrastructure.IO.Excel.Models.ImportError(
+                                0, // 行号未知
+                                "保存",
+                                $"保存失败：{ex.Message}"
+                            ));
+                            importResult.SuccessCount--;
+                            importResult.FailureCount++;
+                        }
+                    }
+                }
+
+                // 4. 返回结果
+                return Ok(new
+                {
+                    totalCount = importResult.TotalCount,
+                    successCount = importResult.SuccessCount,
+                    failureCount = importResult.FailureCount,
+                    hasErrors = importResult.HasErrors,
+                    errors = importResult.Errors.Take(100).Select(e => new
+                    {
+                        rowNumber = e.RowNumber,
+                        fieldName = e.FieldName,
+                        errorMessage = e.ErrorMessage
+                    }),
+                    message = importResult.HasErrors
+                        ? $"导入完成，成功 {importResult.SuccessCount} 条，失败 {importResult.FailureCount} 条"
+                        : $"导入成功，共 {importResult.SuccessCount} 条"
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                // 业务异常
+                _logger.LogWarning(ex, "导入题目失败：{Message}", ex.Message);
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                // 系统异常
+                _logger.LogError(ex, "导入题目时发生系统错误");
+                return StatusCode(500, new { message = "导入失败，请稍后重试" });
+            }
         }
 
         #endregion

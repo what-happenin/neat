@@ -31,6 +31,8 @@ using Common.Infrastructure.Parsing;
 using Common.Infrastructure.IO.Excel;
 using Common.Infrastructure.Storage;
 using Common.Infrastructure.Urls;
+using Common.Infrastructure.IO.Excel.Abstractions;
+using Common.Infrastructure.IO.Excel.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -124,9 +126,15 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
            .SingleInstance();
 
     // 百炼客户端由 MS.DI 的 AddHttpClient 注册，并已通过桥接集成到 Autofac；无需在此重复映射
-    builder.RegisterType<NpoiExcelExporter>()
+
+    // Excel 导入导出服务注册（基于 MiniExcel）
+    builder.RegisterType<ExcelExportService>()
            .As<IExcelExporter>()
-           .SingleInstance();
+           .InstancePerLifetimeScope(); // 使用作用域生命周期，避免并发问题
+
+    builder.RegisterType<ExcelImportService>()
+           .As<IExcelImporter>()
+           .InstancePerLifetimeScope();
     // 注册 Docx 解析器
     builder.RegisterType<DocxParser>()
            .As<IDocxParser>()
@@ -231,7 +239,7 @@ builder.Services.AddSwaggerGen(options =>
     });
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
-        { 
+        {
             new OpenApiSecurityScheme
             {
                 Reference = new OpenApiReference
@@ -249,7 +257,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         // 如果是默认模块(v8)，则包含所有未明确分组的接口
         if (docName == "v8")
-        { 
+        {
             return !apiDesc.ActionDescriptor.EndpointMetadata.Any(m => m is ApiExplorerSettingsAttribute attr && !string.IsNullOrEmpty(attr.GroupName));
         }
 
@@ -397,18 +405,18 @@ try
     logger.Info("应用程序名称: {ApplicationName}", app.Environment.ApplicationName);
     logger.Info("内容根路径: {ContentRootPath}", app.Environment.ContentRootPath);
     logger.Info("启动时间: {StartTime}", DateTime.Now);
-    
+
     // 记录配置信息
     var cacheSettings = app.Configuration.GetSection("CacheSettings").Get<CacheSettingsDto>();
     if (cacheSettings != null)
     {
         logger.Info("缓存配置 - 启用: {Enabled}, 提供者: {Provider}", cacheSettings.Enabled, cacheSettings.Provider);
     }
-    
-    logger.Info("JWT配置 - 发行者: {Issuer}, 受众: {Audience}", 
-        app.Configuration["Authentication:Issuer"], 
+
+    logger.Info("JWT配置 - 发行者: {Issuer}, 受众: {Audience}",
+        app.Configuration["Authentication:Issuer"],
         app.Configuration["Authentication:Audience"]);
-    
+
     logger.Info("允许的主机: {AllowedHosts}", app.Configuration["AllowedHosts"]);
 }
 catch (Exception ex)
@@ -431,7 +439,7 @@ if (app.Environment.IsDevelopment())
         c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
         //设置默认不展开Model
         c.DefaultModelsExpandDepth(-1);
-        
+
     });
 }
 //使用静态文件

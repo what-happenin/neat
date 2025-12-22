@@ -26,6 +26,14 @@ namespace IServices.Testing
         Task<PaginationList<QuestionDto>> GetPageAsync(PageParamater pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
+        /// 获取题目列表用于导出（不分页，带数量限制）
+        /// </summary>
+        /// <param name="searchParam">查询参数</param>
+        /// <param name="maxRows">最大导出行数，默认 50000 条</param>
+        /// <returns>题目列表</returns>
+        Task<List<QuestionDto>> GetAllForExportAsync(QuestionParameter searchParam, int maxRows = 50000);
+
+        /// <summary>
         /// 新增题目
         /// </summary>
         Task<Question> AddAsync(QuestionReqDto reqDto);

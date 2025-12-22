@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Model.Models.Testing.Enums;
 
@@ -170,5 +171,120 @@ namespace Model.ViewModels.Testing
         /// 轻量下拉接口的条数上限
         /// </summary>
         public int Limit { get; set; } = 20;
+    }
+
+    /// <summary>
+    /// 题目导出配置
+    /// 说明：
+    /// 1. 集中管理导出列配置，便于维护
+    /// 2. 支持多语言扩展（预留）
+    /// 3. 可根据不同场景定制不同的列配置
+    /// </summary>
+    public static class QuestionExportConfig
+    {
+        /// <summary>
+        /// 获取导出列映射
+        /// </summary>
+        /// <param name="language">语言代码（zh-CN, en-US），默认中文</param>
+        /// <returns>列映射字典（属性名 -> 列标题）</returns>
+        public static Dictionary<string, string> GetColumns(string language = "zh-CN")
+        {
+            // 当前只实现中文，预留多语言扩展
+            // 未来可以根据 language 参数返回不同语言的列标题
+            return new Dictionary<string, string>
+            {
+                { nameof(QuestionDto.Id), "题目ID" },
+                { nameof(QuestionDto.Type), "题型" },
+                { nameof(QuestionDto.Title), "题目标题" },
+                { nameof(QuestionDto.Content), "题目内容" },
+                { nameof(QuestionDto.Options), "选项内容" },
+                { nameof(QuestionDto.Answer), "正确答案" },
+                { nameof(QuestionDto.Explanation), "答案解析" },
+                { nameof(QuestionDto.Difficulty), "难度" },
+                { nameof(QuestionDto.Score), "分值" },
+                { nameof(QuestionDto.QuestionBankId), "题库ID" },
+                { nameof(QuestionDto.CategoryId), "分类ID" },
+                { nameof(QuestionDto.CategoryFullPath), "分类路径" },
+                { nameof(QuestionDto.IsVisible), "是否显示" },
+                { nameof(QuestionDto.IsActive), "是否启用" },
+                { nameof(QuestionDto.SortOrder), "排序" },
+                { nameof(QuestionDto.Tags), "标签" },
+                { nameof(QuestionDto.UsageCount), "使用次数" },
+                { nameof(QuestionDto.CorrectRate), "正确率" },
+                { nameof(QuestionDto.CreatedTime), "创建时间" }
+            };
+        }
+
+        /// <summary>
+        /// 获取简化版导出列（常用字段）
+        /// </summary>
+        /// <returns>简化列映射</returns>
+        public static Dictionary<string, string> GetSimpleColumns()
+        {
+            return new Dictionary<string, string>
+            {
+                { nameof(QuestionDto.Id), "题目ID" },
+                { nameof(QuestionDto.Type), "题型" },
+                { nameof(QuestionDto.Content), "题目内容" },
+                { nameof(QuestionDto.Answer), "正确答案" },
+                { nameof(QuestionDto.Difficulty), "难度" },
+                { nameof(QuestionDto.Score), "分值" },
+                { nameof(QuestionDto.CreatedTime), "创建时间" }
+            };
+        }
+    }
+
+    /// <summary>
+    /// 题目导入配置
+    /// 说明：
+    /// 1. 定义导入时的列映射（Excel 列标题 -> 属性名）
+    /// 2. 注意：导入和导出的映射是反向的
+    ///    - 导出：属性名 -> Excel 列标题
+    ///    - 导入：Excel 列标题 -> 属性名
+    /// </summary>
+    public static class QuestionImportConfig
+    {
+        /// <summary>
+        /// 获取导入列映射
+        /// </summary>
+        /// <returns>列映射字典（Excel 列标题 -> 属性名）</returns>
+        public static Dictionary<string, string> GetColumns()
+        {
+            // 注意：这里的 Key 是 Excel 列标题，Value 是属性名
+            // 与导出配置相反
+            return new Dictionary<string, string>
+            {
+                { "题型", nameof(QuestionReqDto.Type) },
+                { "题目标题", nameof(QuestionReqDto.Title) },
+                { "题目内容", nameof(QuestionReqDto.Content) },
+                { "选项内容", nameof(QuestionReqDto.Options) },
+                { "正确答案", nameof(QuestionReqDto.Answer) },
+                { "答案解析", nameof(QuestionReqDto.Explanation) },
+                { "难度", nameof(QuestionReqDto.Difficulty) },
+                { "分值", nameof(QuestionReqDto.Score) },
+                { "题库ID", nameof(QuestionReqDto.QuestionBankId) },
+                { "分类ID", nameof(QuestionReqDto.CategoryId) },
+                { "是否显示", nameof(QuestionReqDto.IsVisible) },
+                { "是否启用", nameof(QuestionReqDto.IsActive) },
+                { "排序", nameof(QuestionReqDto.SortOrder) },
+                { "标签", nameof(QuestionReqDto.Tags) }
+            };
+        }
+
+        /// <summary>
+        /// 获取简化版导入列（必填字段）
+        /// </summary>
+        /// <returns>简化列映射</returns>
+        public static Dictionary<string, string> GetSimpleColumns()
+        {
+            return new Dictionary<string, string>
+            {
+                { "题型", nameof(QuestionReqDto.Type) },
+                { "题目内容", nameof(QuestionReqDto.Content) },
+                { "正确答案", nameof(QuestionReqDto.Answer) },
+                { "题库ID", nameof(QuestionReqDto.QuestionBankId) },
+                { "分类ID", nameof(QuestionReqDto.CategoryId) }
+            };
+        }
     }
 }
