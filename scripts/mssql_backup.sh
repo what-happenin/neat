@@ -26,7 +26,7 @@
 CONTAINER_NAME="edua-sqlserver"
 
 # 需要备份的数据库名称
-DB_NAME="EUDA" # !!! 请务必修改为您的实际数据库名 !!!
+DB_NAME="EDUA" # !!! 请务必修改为您的实际数据库名 !!!
 
 # 备份文件在宿主机上的存储目录
 # 建议与 docker-compose.yml 中的数据卷目录放在一起，方便管理
@@ -114,7 +114,6 @@ if [ $? -ne 0 ]; then
   # 清理容器内的备份文件
   docker exec "${CONTAINER_NAME}" rm -f "${CONTAINER_BACKUP_PATH}"
   exit 1
-  
 fi
 
 echo "${LOG_PREFIX} 文件复制成功。"

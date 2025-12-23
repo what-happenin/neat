@@ -11,7 +11,7 @@
 services:
   # 可选：容器内 SQL Server（如使用外部数据库，可将此服务注释掉）
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2019-latest
+    image: mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
     container_name: edua-sqlserver
     environment:
       - ACCEPT_EULA=Y
