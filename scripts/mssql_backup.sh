@@ -114,6 +114,7 @@ if [ $? -ne 0 ]; then
   # 清理容器内的备份文件
   docker exec "${CONTAINER_NAME}" rm -f "${CONTAINER_BACKUP_PATH}"
   exit 1
+  
 fi
 
 echo "${LOG_PREFIX} 文件复制成功。"
