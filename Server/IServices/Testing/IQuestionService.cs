@@ -38,6 +38,8 @@ namespace IServices.Testing
         /// </summary>
         Task<Question> AddAsync(QuestionReqDto reqDto);
 
+        Task<IEnumerable<Question>> AddBatchAsync(IEnumerable<QuestionReqDto> reqDtos);
+
         /// <summary>
         /// 更新题目（按ID）
         /// </summary>

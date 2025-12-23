@@ -1,37 +1,30 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
-using Common.Infrastructure.IO.Models;
 using Common.Infrastructure.IO.Abstractions;
+using Common.Infrastructure.IO.Helpers;
+using Common.Infrastructure.IO.Models;
 using MiniExcelLibs;
 
 namespace Common.Infrastructure.IO.Services
 {
     /// <summary>
     /// Excel 导入服务（基于 MiniExcel）
-    /// 核心功能：
-    /// 1. 从 Excel 读取数据并映射为实体对象
-    /// 2. 自动验证数据（基于 DataAnnotations）
-    /// 3. 收集所有错误，不要一行报错就停
-    /// 4. 生成导入模板
     /// </summary>
     public class ExcelImportService : IDataImporter
     {
         /// <summary>
         /// 从 Excel 导入数据
         /// </summary>
-        /// <typeparam name="T">数据类型</typeparam>
-        /// <param name="stream">Excel 文件流</param>
-        /// <param name="columnMapping">列映射（Excel 列标题 -> 属性名）</param>
-        /// <returns>导入结果</returns>
         public async Task<ImportResult<T>> ImportAsync<T>(
             Stream stream,
             Dictionary<string, string> columnMapping) where T : class, new()
         {
-            // 参数验证
             if (stream == null)
             {
                 throw new ArgumentNullException(nameof(stream));
@@ -46,41 +39,36 @@ namespace Common.Infrastructure.IO.Services
 
             try
             {
-                // 使用 MiniExcel 读取数据（第一行作为表头）
-                // 注意：使用 Dictionary<string, object> 避免类型映射问题
                 var rows = stream.Query(useHeaderRow: true).ToList();
 
-                // 遍历每一行数据
-                for (int i = 0; i < rows.Count; i++)
+                // 跳过说明行（如果存在）
+                var dataRows = rows.Skip(1).ToList();
+
+                for (int i = 0; i < dataRows.Count; i++)
                 {
-                    var row = rows[i] as IDictionary<string, object>;
+                    var row = dataRows[i] as IDictionary<string, object>;
                     if (row == null) continue;
 
-                    var rowNumber = i + 2; // Excel 行号（从 2 开始，1 是表头）
+                    var rowNumber = i + 3; // Excel 行号（1=表头，2=说明行，3开始是数据）
 
                     try
                     {
-                        // 将 Excel 行数据映射为实体对象
-                        var entity = MapRowToEntity<T>(row, columnMapping);
+                        var entity = MapRowToEntity<T>(row, columnMapping, rowNumber);
 
-                        // 数据验证（基于 DataAnnotations）
                         var validationResults = new List<ValidationResult>();
                         var validationContext = new ValidationContext(entity);
 
                         if (Validator.TryValidateObject(entity, validationContext, validationResults, validateAllProperties: true))
                         {
-                            // 验证通过，添加到成功列表
                             result.SuccessData.Add(entity);
                             result.SuccessCount++;
                         }
                         else
                         {
-                            // 验证失败，收集错误信息
                             foreach (var validationResult in validationResults)
                             {
                                 var fieldName = validationResult.MemberNames.FirstOrDefault() ?? "Unknown";
                                 var errorMessage = validationResult.ErrorMessage ?? "验证失败";
-
                                 result.Errors.Add(new ImportError(rowNumber, fieldName, errorMessage));
                             }
                             result.FailureCount++;
@@ -88,7 +76,6 @@ namespace Common.Infrastructure.IO.Services
                     }
                     catch (Exception ex)
                     {
-                        // 映射或其他异常，记录错误
                         result.Errors.Add(new ImportError(rowNumber, "Unknown", ex.Message));
                         result.FailureCount++;
                     }
@@ -96,7 +83,6 @@ namespace Common.Infrastructure.IO.Services
             }
             catch (Exception ex)
             {
-                // 文件读取失败
                 throw new InvalidOperationException($"读取 Excel 文件失败：{ex.Message}", ex);
             }
 
@@ -104,53 +90,141 @@ namespace Common.Infrastructure.IO.Services
         }
 
         /// <summary>
-        /// 生成导入模板（只有表头）
+        /// 生成导入模板（简单版本）
         /// </summary>
-        /// <param name="columnMapping">列映射（Excel 列标题 -> 属性名）</param>
-        /// <returns>模板文件</returns>
-        public async Task<ExportResult> GenerateTemplateAsync(Dictionary<string, string> columnMapping)
+        public Task<ExportResult> GenerateTemplateAsync(Dictionary<string, string> columnMapping)
         {
-            var stream = new MemoryStream();
-            await stream.SaveAsAsync(new[] { columnMapping.Keys.ToArray() });
-            stream.Position = 0;
-            return new ExportResult(stream, "模板.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            var options = new TemplateOptions
+            {
+                ColumnMapping = columnMapping,
+                GetFieldDescription = null // 不提供说明
+            };
+            return GenerateTemplateAsync(options);
         }
 
         /// <summary>
-        /// 将 Excel 行数据映射为实体对象
+        /// 生成导入模板（完整版本）
         /// </summary>
-        private T MapRowToEntity<T>(
-            IDictionary<string, object> row,
-            Dictionary<string, string> columnMapping) where T : new()
+        public async Task<ExportResult> GenerateTemplateAsync(TemplateOptions options)
+        {
+            if (options?.ColumnMapping == null || !options.ColumnMapping.Any())
+            {
+                throw new ArgumentNullException(nameof(options), "列映射不能为空");
+            }
+
+            try
+            {
+                var memoryStream = new MemoryStream();
+
+                // 创建模板数据
+                var templateData = new List<Dictionary<string, object>>
+                {
+                    // 第一行：表头
+                    options.ColumnMapping.Keys.ToDictionary(k => k, k => (object)k)
+                };
+
+                // 第二行：字段说明（如果提供了说明函数）
+                if (options.GetFieldDescription != null)
+                {
+                    var descriptionRow = new Dictionary<string, object>();
+                    foreach (var (excelColumn, propertyName) in options.ColumnMapping)
+                    {
+                        var description = options.GetFieldDescription(propertyName) ?? "可选";
+                        descriptionRow[excelColumn] = description;
+                    }
+                    templateData.Add(descriptionRow);
+                }
+
+                // 生成 Excel 文件
+                await memoryStream.SaveAsAsync(templateData);
+                memoryStream.Position = 0;
+
+                // 调整列宽
+                var adjustedStream = ExcelColumnHelper.AutoFitColumns(
+                    memoryStream,
+                    options.MinColumnWidth,
+                    options.MaxColumnWidth,
+                    options.ColumnMaxWidths
+                );
+
+                var fileName = $"导入模板_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+                var contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+                return new ExportResult(adjustedStream, fileName, contentType);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"生成导入模板失败：{ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// 将单行数据映射到实体对象
+        /// </summary>
+        private T MapRowToEntity<T>(IDictionary<string, object> row, Dictionary<string, string> columnMapping, int rowNumber) where T : class, new()
         {
             var entity = new T();
+            var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).ToDictionary(p => p.Name, p => p);
 
-            foreach (var (excelColumn, propName) in columnMapping)
+            foreach (var mapping in columnMapping)
             {
-                if (!row.TryGetValue(excelColumn, out var cellValue) || cellValue == null)
-                {
-                    continue;
-                }
+                var excelColumnName = mapping.Key;
+                var propertyName = mapping.Value;
 
-                var prop = typeof(T).GetProperty(propName);
-                if (prop == null || !prop.CanWrite)
+                if (row.TryGetValue(excelColumnName, out var cellValue) && cellValue != null && properties.TryGetValue(propertyName, out var propInfo))
                 {
-                    continue;
-                }
+                    try
+                    {
+                        var targetType = Nullable.GetUnderlyingType(propInfo.PropertyType) ?? propInfo.PropertyType;
+                        object convertedValue;
 
-                try
-                {
-                    var targetType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
-                    var convertedValue = Convert.ChangeType(cellValue, targetType);
-                    prop.SetValue(entity, convertedValue);
-                }
-                catch (Exception ex)
-                {
-                    throw new InvalidCastException($"字段 [{propName}] 类型转换失败：{ex.Message}");
+                        if (targetType.IsEnum)
+                        {
+                            var stringValue = cellValue?.ToString();
+                            convertedValue = ParseEnum(targetType, stringValue);
+                        }
+                        else
+                        {
+                            convertedValue = Convert.ChangeType(cellValue, targetType);
+                        }
+
+                        propInfo.SetValue(entity, convertedValue);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new InvalidOperationException($"行 {rowNumber} 的字段 [{excelColumnName}] 值 '{cellValue}' 转换为属性 '{propertyName}' 失败：{ex.Message}", ex);
+                    }
                 }
             }
 
             return entity;
+        }
+
+        /// <summary>
+        /// 解析枚举值
+        /// </summary>
+        private object ParseEnum(Type enumType, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+
+            try
+            {
+                return Enum.Parse(enumType, value, true);
+            }
+            catch (ArgumentException)
+            {
+                // 尝试按 Description 特性解析
+                foreach (var field in enumType.GetFields())
+                {
+                    var attribute = field.GetCustomAttribute<DescriptionAttribute>();
+                    if (attribute?.Description?.Equals(value, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        return field.GetValue(null);
+                    }
+                }
+
+                throw new ArgumentException($"无法将值 '{value}' 转换为枚举类型 {enumType.Name}。未找到匹配的名称或描述。");
+            }
         }
     }
 }

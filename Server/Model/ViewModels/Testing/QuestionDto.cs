@@ -311,5 +311,49 @@ namespace Model.ViewModels.Testing
                 { "分类ID", nameof(QuestionReqDto.CategoryId) }
             };
         }
+
+        /// <summary>
+        /// 获取字段说明（用于生成导入模板）
+        /// </summary>
+        /// <param name="propertyName">属性名</param>
+        /// <returns>字段说明文本</returns>
+        public static string GetFieldDescription(string propertyName)
+        {
+            var descriptions = new Dictionary<string, string>
+            {
+                { nameof(QuestionReqDto.Type), "必填，如：单选题/多选题/判断题/填空题/问答题" },
+                { nameof(QuestionReqDto.Content), "必填，题目内容，最多4000字" },
+                { nameof(QuestionReqDto.QuestionBankId), "必填，题库ID（数字）" },
+                { nameof(QuestionReqDto.CategoryId), "必填，分类ID（数字）" },
+                { nameof(QuestionReqDto.Title), "可选，题目标题，最多1000字" },
+                { nameof(QuestionReqDto.Options), "可选，选项内容（JSON格式）" },
+                { nameof(QuestionReqDto.Answer), "可选，正确答案" },
+                { nameof(QuestionReqDto.Explanation), "可选，答案解析" },
+                { nameof(QuestionReqDto.Difficulty), "可选，如：简单/中等/困难" },
+                { nameof(QuestionReqDto.Score), "可选，分值（数字），如：10" },
+                { nameof(QuestionReqDto.IsVisible), "可选，是否显示（true/false），默认true" },
+                { nameof(QuestionReqDto.IsActive), "可选，是否启用（true/false），默认true" },
+                { nameof(QuestionReqDto.SortOrder), "可选，排序（整数），默认0" },
+                { nameof(QuestionReqDto.Tags), "可选，标签，多个用逗号分隔" }
+            };
+
+            return descriptions.TryGetValue(propertyName, out var description) ? description : "可选";
+        }
+
+        /// <summary>
+        /// 获取关联数据导入说明
+        /// </summary>
+        /// <returns>导入说明文本</returns>
+        public static string GetRelationImportGuide()
+        {
+            return @"
+关联数据导入说明：
+1. 题库ID和分类ID：请先在系统中创建好题库和分类，然后填写对应的ID数字
+2. 如何获取ID：在题库管理和分类管理页面，可以查看每条记录的ID
+3. 推荐做法：先导出现有数据作为参考，查看ID格式
+4. 未来优化：可以支持填写名称自动匹配ID（需要额外开发）
+";
+        }
     }
+    
 }

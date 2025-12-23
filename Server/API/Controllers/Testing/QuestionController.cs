@@ -177,13 +177,12 @@ namespace API.Controllers.Testing
         /// 5. 限制最大导出数量，防止数据过大
         /// </summary>
         /// <param name="searchParam">查询参数（与列表查询相同）</param>
-        /// <param name="format">导出格式（xlsx, csv, pdf, docx），默认 xlsx</param>
         /// <returns>导出的文件</returns>
         /// <response code="200">导出成功，返回文件</response>
         /// <response code="400">参数错误、数据量过大或格式不支持</response>
         /// <response code="500">服务器错误</response>
         [HttpGet("export")]
-        public async Task<IActionResult> Export([FromQuery] QuestionParameter searchParam, [FromQuery] string format = "xlsx")
+        public async Task<IActionResult> Export([FromQuery] QuestionParameter searchParam)
         {
             try
             {
@@ -197,7 +196,7 @@ namespace API.Controllers.Testing
                 }
 
                 // 3. 获取导出器
-                var exporter = _exporterFactory.GetExporter(format);
+                var exporter = _exporterFactory.GetExporter(searchParam.Format ?? "xlsx");
 
                 // 4. 创建导出选项
                 var options = new ExportOptions
@@ -243,7 +242,17 @@ namespace API.Controllers.Testing
             try
             {
                 var importer = _importerFactory.GetImporter("." + format);
-                var result = await importer.GenerateTemplateAsync(QuestionImportConfig.GetColumns());
+
+                // 使用带选项的模板生成方法
+                var options = new TemplateOptions
+                {
+                    ColumnMapping = QuestionImportConfig.GetColumns(),
+                    GetFieldDescription = QuestionImportConfig.GetFieldDescription,
+                    MinColumnWidth = 15,
+                    MaxColumnWidth = 60
+                };
+
+                var result = await importer.GenerateTemplateAsync(options);
 
                 return File(result.Stream, result.ContentType, result.FileName);
             }
@@ -291,21 +300,26 @@ namespace API.Controllers.Testing
                     QuestionImportConfig.GetColumns()
                 );
 
+                // 批量保存数据（带事务）
                 if (importResult.SuccessData.Any())
                 {
-                    foreach (var dto in importResult.SuccessData)
+                    try
                     {
-                        try
+                        await _questionService.AddBatchAsync(importResult.SuccessData);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "批量保存题目失败");
+
+                        // 批量保存失败，将所有成功数据标记为失败
+                        var errorMessage = $"批量保存失败：{ex.Message}";
+                        foreach (var dto in importResult.SuccessData)
                         {
-                            await _questionService.AddAsync(dto);
+                            importResult.Errors.Add(new ImportError(0, "保存", errorMessage));
                         }
-                        catch (Exception ex)
-                        {
-                            _logger.LogError(ex, "保存题目失败：{Content}", dto.Content);
-                            importResult.Errors.Add(new ImportError(0, "保存", $"保存失败：{ex.Message}"));
-                            importResult.SuccessCount--;
-                            importResult.FailureCount++;
-                        }
+
+                        importResult.FailureCount += importResult.SuccessCount;
+                        importResult.SuccessCount = 0;
                     }
                 }
 

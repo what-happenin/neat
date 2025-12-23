@@ -132,25 +132,18 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<DataExporterFactory>().InstancePerLifetimeScope();
 
     // 注册具体的导出器实现
-    builder.RegisterType<ExcelExportService>().As<IDataExporter>().InstancePerLifetimeScope();
-    builder.RegisterType<CsvExportService>().As<IDataExporter>().InstancePerLifetimeScope();
-    builder.RegisterType<WordExportService>().As<IDataExporter>().InstancePerLifetimeScope();
-    builder.RegisterType<PdfExportService>().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<ExcelExportService>().AsSelf().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<CsvExportService>().AsSelf().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<WordExportService>().AsSelf().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<PdfExportService>().AsSelf().As<IDataExporter>().InstancePerLifetimeScope();
 
     // 注册导入器工厂
     builder.RegisterType<DataImporterFactory>().InstancePerLifetimeScope();
 
     // 注册具体的导入器实现
-    builder.RegisterType<ExcelImportService>().As<IDataImporter>().InstancePerLifetimeScope();
-    builder.RegisterType<CsvImportService>().As<IDataImporter>().InstancePerLifetimeScope();
+    builder.RegisterType<ExcelImportService>().AsSelf().As<IDataImporter>().InstancePerLifetimeScope();
+    builder.RegisterType<CsvImportService>().AsSelf().As<IDataImporter>().InstancePerLifetimeScope();
 
-    // 为了向后兼容，保留 IDataExporter 到 ExcelExportService 的映射
-    // 如果有旧代码直接依赖 IDataExporter，仍能正常工作
-    builder.RegisterType<ExcelExportService>().As<IDataExporter>().InstancePerLifetimeScope();
-
-    builder.RegisterType<ExcelImportService>()
-           .As<IDataImporter>()
-           .InstancePerLifetimeScope();
     // 注册 Docx 解析器
     builder.RegisterType<DocxParser>()
            .As<IDocxParser>()

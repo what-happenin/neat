@@ -31,5 +31,12 @@ namespace Common.Infrastructure.IO.Abstractions
         /// <param name="columnMapping">列映射 (文件头 -> 属性名)</param>
         /// <returns>模板文件</returns>
         Task<ExportResult> GenerateTemplateAsync(Dictionary<string, string> columnMapping);
+
+        /// <summary>
+        /// 生成导入模板（带选项）
+        /// </summary>
+        /// <param name="options">模板选项</param>
+        /// <returns>模板文件</returns>
+        Task<ExportResult> GenerateTemplateAsync(TemplateOptions options);
     }
 }

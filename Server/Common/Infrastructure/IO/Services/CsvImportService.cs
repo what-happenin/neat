@@ -69,5 +69,10 @@ namespace Common.Infrastructure.IO.Services
             stream.Position = 0;
             return new ExportResult(stream, "模板.csv", "text/csv");
         }
+
+        public Task<ExportResult> GenerateTemplateAsync(TemplateOptions options)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

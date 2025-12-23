@@ -1,3 +1,101 @@
+/* ========== Element Plus 主题变量覆盖 ========== */
+:root {
+   /* 主色调（Element Plus 默认  有需要可以修改这套颜色覆盖主题*/
+  --el-color-primary: #409EFF;
+  
+  /* 衍生色（Element Plus 默认） */
+  --el-color-primary-light-3: #79BBFF;
+  --el-color-primary-light-5: #A0CFFF;
+  --el-color-primary-light-7: #C6E2FF;
+  --el-color-primary-light-8: #D9ECFF;
+  --el-color-primary-light-9: #ECF5FF;
+  --el-color-primary-dark-2: #337ECC;
+  
+  /* 功能色（Element Plus 默认） */
+  --el-color-success: #67C23A;
+  --el-color-warning: #E6A23C;
+  --el-color-danger: #F56C6C;
+  --el-color-info: #909399;
+
+ /* 方案五：优雅蓝紫色 (独特且高雅) */
+  /* 主色调 */
+  --el-color-primary: #5A54A8;
+  
+  /* 衍生色 */
+  --el-color-primary-light-3: #908dbe;
+  --el-color-primary-light-5: #b1afd1;
+  --el-color-primary-light-7: #d0cfe4;
+  --el-color-primary-light-8: #e2e1ec;
+  --el-color-primary-light-9: #f2f2f7;
+  --el-color-primary-dark-2: #484386;
+  
+  /* 功能色（保持不变） */
+  --el-color-success: #52c41a;
+  --el-color-warning: #fa8c16;
+  --el-color-danger: #ff4d4f;
+  --el-color-info: #909399;
+
+ 
+
+  /* 方案一：沉稳商务蓝 (Ant Design 风格) */
+  /* 主色调 */
+  --el-color-primary: #1677ff;
+  
+  /* 衍生色 */
+  --el-color-primary-light-3: #69a1ff;
+  --el-color-primary-light-5: #91baff;
+  --el-color-primary-light-7: #b8d3ff;
+  --el-color-primary-light-8: #d2e4ff;
+  --el-color-primary-light-9: #ecf5ff;
+  --el-color-primary-dark-2: #115bcc;
+  
+  /* 功能色（保持不变） */
+  --el-color-success: #52c41a;
+  --el-color-warning: #fa8c16;
+  --el-color-danger: #ff4d4f;
+  --el-color-info: #909399;
+
+   /* 方案二：低饱和度灰蓝 (现代简约) */
+  /* 主色调 */
+  --el-color-primary: #4a6987;
+  
+  /* 衍生色 */
+  --el-color-primary-light-3: #839bb2;
+  --el-color-primary-light-5: #a5b7c8;
+  --el-color-primary-light-7: #c8d3de;
+  --el-color-primary-light-8: #dde3e9;
+  --el-color-primary-light-9: #eff2f5;
+  --el-color-primary-dark-2: #3a536b;
+  
+  /* 功能色（保持不变） */
+  --el-color-success: #52c41a;
+  --el-color-warning: #fa8c16;
+  --el-color-danger: #ff4d4f;
+  --el-color-info: #909399;
+  
+  /* ========== 菜单配色变量（跟随主题色） ========== */
+  /* 菜单主色 - 使用主题色 */
+  --menu-primary-color: var(--el-color-primary);
+  
+  /* 菜单激活背景色 - 使用主题色 */
+  --menu-active-bg: var(--el-color-primary);
+  
+  /* 菜单激活文字色 */
+  --menu-active-text: #f3f3f3;
+  
+  /* 菜单悬停背景色 - 使用主题浅色 */
+  --menu-hover-bg: var(--el-color-primary-light-9);
+  
+  /* 菜单图标色 - 使用主题色 */
+  --menu-icon-color: var(--el-color-primary);
+  
+  /* 菜单普通文字色 */
+  --menu-text-color: #606266;
+  
+  /* 菜单次要文字色 */
+  --menu-text-secondary: #c0c0c0;
+}
+
 /* 全局样式============================ */
 * {
 	padding: 0;

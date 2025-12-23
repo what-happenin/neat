@@ -1,53 +1,47 @@
 <template>
-  <el-dialog 
-    v-model="visible" 
-    :title="title" 
-    :width="width" 
-    :close-on-click-modal="false"
-    @close="handleClose"
-  >
-    <div class="excel-import-dialog">
-      <!-- 提示信息 -->
-      <el-alert type="info" :closable="false" style="margin-bottom: 20px;">
-        <template #title>
-          <div>
-            <p style="margin-bottom: 8px;">📋 导入说明：</p>
-            <p style="margin-bottom: 4px;">1. 请先<a href="javascript:void(0)" @click="handleDownloadTemplate" style="color: #409EFF; cursor: pointer; text-decoration: underline;">下载导入模板</a>，按照模板格式填写数据</p>
-            <p style="margin-bottom: 4px;">2. 支持 {{ acceptText }} 格式的文件</p>
-            <p style="margin-bottom: 4px;">3. 文件大小不超过 {{ maxSizeText }}</p>
-            <p>4. 导入完成后会显示成功和失败的详细信息</p>
-          </div>
-        </template>
-      </el-alert>
+  <el-dialog v-model="visible" :title="title" :width="width" :close-on-click-modal="false" @close="handleClose">
+    <!-- 视图容器 -->
+    <div class="import-dialog-container">
+      <!-- 上传视图 -->
+      <div v-if="view === 'upload'" class="view-upload">
+        <!-- 提示信息 -->
+        <el-alert type="info" :closable="false" style="margin-bottom: 20px;">
+          <template #title>
+            <div>
+              <p style="margin-bottom: 4px; display: flex; align-items: center;">
+                <span>1. 请先下载导入模板，按照模板格式填写数据</span>
+                <el-button-group size="small" style="margin-left: 10px;">
+                  <el-button v-for="format in templateFormats" :key="format" type="primary" link
+                    @click="handleDownloadTemplate(format)">
+                    下载 {{ format.toUpperCase() }} 模板
+                  </el-button>
+                </el-button-group>
+              </p>
+              <p style="margin-bottom: 4px;">2. 支持 {{ acceptText }} 格式的文件</p>
+              <p style="margin-bottom: 4px;">3. 文件大小不超过 {{ maxSizeText }}</p>
+              <p>4. 导入完成后会显示成功和失败的详细信息</p>
+            </div>
+          </template>
+        </el-alert>
 
-      <!-- 文件选择 -->
-      <el-upload
-        ref="uploadRef"
-        :auto-upload="false"
-        :show-file-list="true"
-        :limit="1"
-        :on-change="handleFileChange"
-        :on-exceed="handleExceed"
-        :accept="accept"
-        drag
-      >
-        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-        <div class="el-upload__text">
-          将文件拖到此处，或<em>点击选择文件</em>
-        </div>
-        <template #tip>
-          <div class="el-upload__tip">
-            只能上传 {{ acceptText }} 文件，且不超过 {{ maxSizeText }}
+        <!-- 文件选择 -->
+        <el-upload ref="uploadRef" :auto-upload="false" :show-file-list="true" :limit="1" :on-change="handleFileChange"
+          :on-exceed="handleExceed" :accept="accept" drag>
+          <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+          <div class="el-upload__text">
+            将文件拖到此处，或<em>点击选择文件</em>
           </div>
-        </template>
-      </el-upload>
+          <template #tip>
+            <div class="el-upload__tip">
+              只能上传 {{ acceptText }} 文件，且不超过 {{ maxSizeText }}
+            </div>
+          </template>
+        </el-upload>
+      </div>
 
-      <!-- 导入结果 -->
-      <div v-if="importResult" class="import-result" style="margin-top: 20px;">
-        <el-alert 
-          :type="importResult.hasErrors ? 'warning' : 'success'" 
-          :closable="false"
-        >
+      <!-- 结果视图 -->
+      <div v-else-if="view === 'result' && importResult" class="view-result">
+        <el-alert :type="importResult.hasErrors ? 'warning' : 'success'" :closable="false">
           <template #title>
             <div>
               <p style="font-weight: bold; margin-bottom: 8px;">
@@ -65,12 +59,7 @@
         <!-- 错误详情 -->
         <div v-if="importResult.hasErrors && importResult.errors?.length > 0" style="margin-top: 15px;">
           <el-divider content-position="left">错误详情（最多显示前 {{ maxErrorDisplay }} 条）</el-divider>
-          <el-table 
-            :data="importResult.errors.slice(0, maxErrorDisplay)" 
-            border 
-            size="small" 
-            max-height="300"
-          >
+          <el-table :data="importResult.errors.slice(0, maxErrorDisplay)" border size="small" max-height="300">
             <el-table-column prop="rowNumber" label="行号" width="80" align="center" />
             <el-table-column prop="fieldName" label="字段" width="120" />
             <el-table-column prop="errorMessage" label="错误信息" show-overflow-tooltip />
@@ -81,15 +70,18 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="handleClose">{{ importResult ? '关闭' : '取消' }}</el-button>
-        <el-button 
-          v-if="!importResult"
-          type="primary" 
-          :loading="importing" 
-          @click="handleImport"
-        >
-          开始导入
-        </el-button>
+        <!-- 上传视图的按钮 -->
+        <template v-if="view === 'upload'">
+          <el-button @click="handleClose">取消</el-button>
+          <el-button type="primary" :loading="importing" @click="handleImport">
+            开始导入
+          </el-button>
+        </template>
+        <!-- 结果视图的按钮 -->
+        <template v-else-if="view === 'result'">
+          <el-button @click="goBackToUpload">返回重新上传</el-button>
+          <el-button type="primary" @click="handleClose">关闭</el-button>
+        </template>
       </div>
     </template>
   </el-dialog>
@@ -103,35 +95,15 @@ import { importFile, exportFile } from '@/utils/fileUtils'
 const { proxy } = getCurrentInstance()
 
 /**
- * 通用 Excel 导入对话框组件
- * 
- * 功能特性：
- * 1. 支持拖拽上传和点击选择
- * 2. 自动文件类型和大小验证
- * 3. 导入结果展示（成功/失败条数、错误详情）
- * 4. 支持模板下载（弹框内链接）
- * 5. 可扩展支持其他文件格式（CSV、Word、PDF 等）
- * 
- * @props {boolean} modelValue - 对话框显示状态（v-model）
- * @props {string} title - 对话框标题（默认：'导入数据'）
- * @props {string} importUrl - 导入接口 URL（必填）
- * @props {string} templateUrl - 模板下载接口 URL（可选，不传则不显示下载链接）
- * @props {string} accept - 接受的文件类型（默认：'.xlsx,.xls'）
- * @props {number} maxSize - 最大文件大小（字节，默认：10MB）
- * @props {string} width - 对话框宽度（默认：'600px'）
- * @props {number} maxErrorDisplay - 最多显示错误条数（默认：20）
- * @props {Object} extraData - 额外的表单数据（可选）
- * 
- * @emits update:modelValue - 更新对话框显示状态
- * @emits success - 导入成功回调，参数：result（导入结果对象）
- * @emits error - 导入失败回调，参数：error（错误对象）
+ * 通用文件导入对话框组件
  * 
  * @example
- * <ExcelImportDialog
+ * <ImportDialog
  *   v-model="importVisible"
  *   title="导入题目"
  *   import-url="/testing/question/import"
  *   template-url="/testing/question/import/template"
+ *   accept=".xlsx,.csv"
  *   @success="handleImportSuccess"
  * />
  */
@@ -163,7 +135,7 @@ const props = defineProps({
   },
   width: {
     type: String,
-    default: '600px'
+    default: '800px'
   },
   maxErrorDisplay: {
     type: Number,
@@ -181,18 +153,22 @@ const uploadRef = ref(null)
 const importing = ref(false)
 const importResult = ref(null)
 const selectedFile = ref(null)
+const view = ref('upload') // 'upload' | 'result'
 
 const visible = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
 })
 
-// 接受的文件类型文本
+// 从 accept prop 动态计算支持的模板格式
+const templateFormats = computed(() => {
+  return props.accept.split(',').map(ext => ext.trim().replace('.', ''))
+})
+
 const acceptText = computed(() => {
   return props.accept.replace(/\./g, '').replace(/,/g, ' 和 ').toUpperCase()
 })
 
-// 最大文件大小文本
 const maxSizeText = computed(() => {
   const size = props.maxSize
   if (size < 1024) return `${size} B`
@@ -200,15 +176,14 @@ const maxSizeText = computed(() => {
   return `${(size / 1024 / 1024).toFixed(0)} MB`
 })
 
-// 监听对话框打开，重置状态
 watch(() => props.modelValue, (newVal) => {
   if (newVal) {
     resetState()
   }
 })
 
-// 重置状态
 const resetState = () => {
+  view.value = 'upload'
   importResult.value = null
   selectedFile.value = null
   if (uploadRef.value) {
@@ -216,15 +191,18 @@ const resetState = () => {
   }
 }
 
-// 下载模板
-const handleDownloadTemplate = async () => {
+const goBackToUpload = () => {
+  resetState()
+}
+
+const handleDownloadTemplate = async (format) => {
   if (!props.templateUrl) {
     proxy.$message.warning('未配置模板下载地址')
     return
   }
 
   await exportFile({
-    url: props.templateUrl,
+    url: `${props.templateUrl}?format=${format}`,
     params: {},
     loading: true,
     onSuccess: (fileName) => {
@@ -234,35 +212,29 @@ const handleDownloadTemplate = async () => {
   })
 }
 
-// 文件选择变化
 const handleFileChange = (file) => {
   selectedFile.value = file.raw
-  importResult.value = null // 清空之前的导入结果
 }
 
-// 文件超出限制
 const handleExceed = () => {
   proxy.$message.warning('只能选择一个文件')
 }
 
-// 验证文件
 const validateFile = () => {
   if (!selectedFile.value) {
     proxy.$message.warning('请先选择要导入的文件')
     return false
   }
 
-  // 验证文件类型
   const fileName = selectedFile.value.name
   const ext = fileName.substring(fileName.lastIndexOf('.')).toLowerCase()
   const acceptExts = props.accept.split(',').map(e => e.trim())
-  
+
   if (!acceptExts.includes(ext)) {
     proxy.$message.error(`只支持 ${acceptText.value} 格式的文件`)
     return false
   }
 
-  // 验证文件大小
   if (selectedFile.value.size > props.maxSize) {
     proxy.$message.error(`文件大小不能超过 ${maxSizeText.value}`)
     return false
@@ -271,29 +243,21 @@ const validateFile = () => {
   return true
 }
 
-// 开始导入
 const handleImport = async () => {
   if (!validateFile()) {
     return
   }
 
-  const result = await importFile({
+  await importFile({
     url: props.importUrl,
     file: selectedFile.value,
     extraData: props.extraData,
     onBefore: () => { importing.value = true },
     onSuccess: (result) => {
       importResult.value = result
-      
-      // 触发成功回调
+      view.value = 'result' // 切换到结果视图
       emit('success', result)
-      
-      // 显示提示
-      if (result.hasErrors) {
-        proxy.$message.warning(result.message)
-      } else {
-        proxy.$message.success(result.message)
-      }
+      // 不再在这里显示全局消息，因为结果视图已经足够清晰
     },
     onError: (error) => {
       console.error('导入失败:', error)
@@ -304,15 +268,14 @@ const handleImport = async () => {
   })
 }
 
-// 关闭对话框
 const handleClose = () => {
   visible.value = false
 }
 </script>
 
 <style scoped>
-.excel-import-dialog {
-  /* 可根据需要添加自定义样式 */
+.import-dialog-container {
+  min-height: 380px; /* 给一个最小高度，防止视图切换时对话框大小跳动 */
 }
 
 .el-upload__text em {
@@ -324,4 +287,3 @@ const handleClose = () => {
   line-height: 1.6;
 }
 </style>
-

@@ -179,6 +179,16 @@ namespace Services.Testing
         }
 
         /// <summary>
+        /// 批量新增题目（用于导入）
+        /// </summary>
+        public async Task<IEnumerable<Question>> AddBatchAsync(IEnumerable<QuestionReqDto> reqDtos)
+        {
+            var entities = _mapper.Map<IEnumerable<Question>>(reqDtos);
+            // 使用 BaseService 的批量 AddAsync，自动设置 CreateId/CreatedBy 并带事务
+            return await base.AddAsync(entities);
+        }
+
+        /// <summary>
         /// 更新题目（按ID）
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuestionReqDto reqDto)

@@ -60,8 +60,26 @@
             <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
             <el-button type="danger" icon="Delete" @click="deleteCheckAll">删除</el-button>
             <el-button type="warning" icon="Upload" @click="openImport">导入</el-button>
-            <el-button type="success" icon="Download" :loading="datas.exportLoading" @click="handleExport">导出</el-button>
             
+            <!-- 导出按钮组 -->
+            <el-button-group>
+              <el-button type="success" @click="handleExport('xlsx')" :loading="datas.exportLoading">
+                <el-icon class="el-icon--left"><Download /></el-icon>导出
+              </el-button>
+              <el-dropdown v-if="exportOptions.length > 0" @command="(format) => handleExport(format)" type="success">
+                <el-button type="success" class="el-dropdown__caret-button">
+                  <el-icon class="el-icon--right"><arrow-down /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item v-for="opt in exportOptions" :key="opt.command" :command="opt.command">
+                      {{ opt.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </el-button-group>
+
           </div>
         </div>
       </template>
@@ -135,7 +153,7 @@
     <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
 
     <!-- 导入对话框 -->
-    <ExcelImportDialog
+    <ImportDialog
       v-model="datas.importDialogVisible"
       title="导入题目"
       import-url="/testing/question/import"
@@ -151,7 +169,7 @@ import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import ExcelImportDialog from '@/components/import/ExcelImportDialog.vue'
+import ImportDialog from '@/components/import/ImportDialog.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
 import { toPlain } from '@/utils/stringUtils'
 import { exportFile } from '@/utils/fileUtils'
@@ -161,6 +179,12 @@ const tableRef = ref(null)
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
 const { fetchPagedList } = useListHelpers(proxy.$api)
+
+// 可配置的导出选项（下拉部分）
+const exportOptions = reactive([
+  { command: 'csv', label: '导出为 (.csv)' },
+  // { command: 'pdf', label: '导出为 PDF (.pdf)' }, // 未来可扩展
+])
 
 // 题目类型与难度枚举标签（仅本页面使用）
 const questionTypeMeta = {
@@ -332,10 +356,10 @@ const openEdit = (id) => { datas.editId = id; datas.dialogVisible = true }
 const handleSaved = () => initData()
 
 // 导出功能（复用查询参数构建函数）
-const handleExport = async () => {
+const handleExport = async (format = 'xlsx') => {
   await exportFile({
     url: '/testing/question/export',
-    params: buildQueryParams(), // 复用查询参数构建函数，确保与列表查询完全一致
+    params: { ...buildQueryParams(), Format: format }, // 参数名大写 F，匹配后端模型
     onBefore: () => { datas.exportLoading = true },
     onSuccess: (fileName) => {
       proxy.$message.success(`导出成功：${fileName}`)
@@ -369,4 +393,3 @@ const handleImportSuccess = (result) => {
 .name-cell { display: flex; align-items: center; min-width: 0; }
 .name-ellipsis { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
-

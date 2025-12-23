@@ -289,15 +289,15 @@
 			&:hover {
 				h1 {
 					border-radius: 4px;
-					background: #d4e3ff;
+					background: var(--menu-hover-bg); /* 使用主题变量 */
 				}
 			}
 			&.selected {
 				h1 {
 					border-radius: 4px;
-					background: #0e70d5;
+					background: var(--menu-active-bg); /* 使用主题变量 */
 					i {
-						color: #f3f3f3;
+						color: var(--menu-active-text); /* 使用主题变量 */
 					}
 				}
 				.list-wrap {
@@ -334,7 +334,7 @@
 				overflow: hidden;
 				i {
 					display: inline-block;
-					color: #0e70d5;
+					color: var(--menu-icon-color); /* 使用主题变量 */
 					font-size: 16px;
 					vertical-align: top;
 				}
@@ -344,7 +344,7 @@
 				display: block;
 				margin: 0 -10px;
 				padding: 0 10px;
-				color: #606266;
+				color: var(--menu-text-color); /* 使用主题变量 */
 				font-size: 14px;
 				font-weight: 500;
 				line-height: 46px;
@@ -355,7 +355,7 @@
 				i {
 					display: inline-block;
 					margin-right: 5px;
-					color: #0e70d5;
+					color: var(--menu-icon-color); /* 使用主题变量 */
 					font-size: 14px;
 					vertical-align: baseline;
 				}
@@ -366,7 +366,7 @@
 					right: 10px;
 					width: 20px;
 					height: 20px;
-					color: #c0c0c0;
+					color: var(--menu-text-secondary); /* 使用主题变量 */
 					font-size: 10px;
 					text-align: center;
 					line-height: 20px;
@@ -380,7 +380,7 @@
 						position: relative;
 						display: block;
 						padding: 8px 20px 8px 8px;
-						color: #606266;
+						color: var(--menu-text-color); /* 使用主题变量 */
 						font-size: 14px;
 						height: 20px;
 						line-height: 20px;
@@ -392,19 +392,19 @@
 						transition-duration: 0.3s;
 						overflow: hidden;
 						&.selected {
-							color: #f3f3f3;
+							color: var(--menu-active-text); /* 使用主题变量 */
 							border-radius: 4px;
-							background: #0e70d5;
+							background: var(--menu-active-bg); /* 使用主题变量 */
 							>i, >b {
-								color: #f3f3f3;
+								color: var(--menu-active-text); /* 使用主题变量 */
 							}
 							&:hover {
-								background: #0e70d5;
+								background: var(--menu-active-bg); /* 使用主题变量 */
 							}
 						}
 						&:hover {
 							border-radius: 4px;
-							background: #eef9fe;
+							background: var(--menu-hover-bg); /* 使用主题变量 */
 						}
 						> i {
 							display: block;
@@ -412,7 +412,7 @@
 							margin: 3px 5px 3px 0;
 							width: 14px;
 							height: 14px;
-							color: #0e70d5;
+							color: var(--menu-icon-color); /* 使用主题变量 */
 							font-size: 14px;
 							line-height: 14px;
 							text-align: center;
@@ -425,7 +425,7 @@
 							right: 4px;
 							width: 14px;
 							height: 14px;
-							color: #0e70d5;
+							color: var(--menu-icon-color); /* 使用主题变量 */
 							font-size: 12px;
 							text-align: center;
 							line-height: 14px;
@@ -444,7 +444,7 @@
 			&.selected {
 				&:hover {
 					h1 {
-						background: #0e70d5;
+						background: var(--menu-active-bg); /* 使用主题变量 */
 					}
 				}
 				.list-wrap {
@@ -453,7 +453,7 @@
 			}
 			&:hover {
 				h1 {
-					background: #d4e3ff;
+					background: var(--menu-hover-bg); /* 使用主题变量 */
 					border-radius: 4px;
 				}
 				.list-wrap {

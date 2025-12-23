@@ -262,7 +262,11 @@ export async function exportFile(options) {
       .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
       .join('&')
     
-    const fullUrl = queryParams ? `${url}?${queryParams}` : url
+    let fullUrl = url
+    if (queryParams) {
+      // 如果 URL 已有参数，则用 & 连接，否则用 ? 连接
+      fullUrl += (url.includes('?') ? '&' : '?') + queryParams
+    }
 
     // 3. 使用项目的 request 封装发起请求
     await api.request({
