@@ -12,11 +12,11 @@
 # 使用方法:
 # 1. 根据您的环境修改下面的 "可配置参数" 部分。
 # 2. 确保备份目录 (BACKUP_DIR) 存在且有写入权限。
-# 3. 赋予脚本执行权限: chmod +x mssql_backup.sh
-# 4. 手动执行测试: ./mssql_backup.sh
+# 3. 赋予脚本执行权限: chmod +x scripts/mssql_backup.sh
+# 4. 手动执行测试: ./scripts/mssql_backup.sh
 # 5. 添加到 cron 定时任务中，实现每日自动备份。
 #    例如，每天凌晨2点执行:
-#    0 2 * * * /path/to/your/project/edua/docs/sql/mssql_backup.sh >> /path/to/your/project/deploy/logs/sql_backup.log 2>&1
+#    0 2 * * * /home/honjgy/edua/scripts/mssql_backup.sh >> /home/honjgy/edua/deploy/logs/sql_backup.log 2>&1
 #
 # ==================================================================================
 
@@ -71,17 +71,34 @@ echo "${LOG_PREFIX} 准备备份数据库 '${DB_NAME}' 到文件 '${BACKUP_FILE_
 # -P "${SA_PASSWORD}" : 传入密码
 # -Q "BACKUP..." : 执行的 T-SQL 查询
 echo "${LOG_PREFIX} 正在执行 SQL Server 备份命令..."
-docker exec "${CONTAINER_NAME}" /opt/mssql-tools/bin/sqlcmd \
-  -S localhost \
-  -U sa \
-  -P "${SA_PASSWORD}" \
-  -Q "BACKUP DATABASE [${DB_NAME}] TO DISK = N'${CONTAINER_BACKUP_PATH}' WITH NOFORMAT, NOINIT, NAME = N'${DB_NAME}-full-backup', SKIP, NOREWIND, NOUNLOAD, STATS = 10"
+
+# 优先尝试在数据库容器内部调用 sqlcmd (路径应为 /opt/mssql-tools/bin/sqlcmd)
+if docker exec "${CONTAINER_NAME}" test -f /opt/mssql-tools/bin/sqlcmd ; then
+  docker exec "${CONTAINER_NAME}" /opt/mssql-tools/bin/sqlcmd \
+    -S localhost \
+    -U sa \
+    -P "${SA_PASSWORD}" \
+    -Q "BACKUP DATABASE [${DB_NAME}] TO DISK = N'${CONTAINER_BACKUP_PATH}' WITH NOFORMAT, NOINIT, NAME = N'${DB_NAME}-full-backup', SKIP, NOREWIND, NOUNLOAD, STATS = 10"
+  SQL_STATUS=$?
+else
+  echo "${LOG_PREFIX} 容器内未检测到 sqlcmd，改用临时 mssql-tools 容器执行备份..."
+  docker run --rm --network container:"${CONTAINER_NAME}" \
+    -e ACCEPT_EULA=Y \
+    -e MSSQL_CLI_TELEMETRY=0 \
+    mcr.microsoft.com/mssql-tools \
+    /opt/mssql-tools/bin/sqlcmd \
+      -S localhost \
+      -U sa \
+      -P "${SA_PASSWORD}" \
+      -Q "BACKUP DATABASE [${DB_NAME}] TO DISK = N'${CONTAINER_BACKUP_PATH}' WITH NOFORMAT, NOINIT, NAME = N'${DB_NAME}-full-backup', SKIP, NOREWIND, NOUNLOAD, STATS = 10"
+  SQL_STATUS=$?
+fi
 
 # 检查备份命令是否成功
-if [ $? -ne 0 ]; then
+if [ ${SQL_STATUS} -ne 0 ]; then
   echo "${LOG_PREFIX} 错误：数据库备份命令执行失败。"
   # 尝试清理容器内可能产生的失败的备份文件
-  docker exec "${CONTAINER_NAME}" rm -f "${CONTAINER_BACKUP_PATH}"
+  docker exec "${CONTAINER_NAME}" rm -f "${CONTAINER_BACKUP_PATH}" >/dev/null 2>&1
   exit 1
 fi
 
