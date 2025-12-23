@@ -23,7 +23,7 @@
           </div>
           <div class="actions-row">
             <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
-            <el-button type="danger" icon="Delete" @click="deleteCheckAll">删除</el-button>
+            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
           </div>
         </div>
       </template>
@@ -83,7 +83,7 @@
           <el-table-column fixed="right" label="操作" width="120">
             <template #default="scope">
               <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)" />
-              <el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)" />
+              <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row.id)" />
             </template>
           </el-table-column>
         </el-table>

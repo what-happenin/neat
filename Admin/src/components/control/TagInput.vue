@@ -134,9 +134,9 @@ const handleKeydown = (e) => {
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  border: 1px solid #dcdfe4;
+  border: 1px solid var(--el-border-color);
   border-radius: 4px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
   transition: border-color 0.3s;
   /* 重要：设置 min-height 确保输入框有足够高度 */
   min-height: 32px;
@@ -146,7 +146,7 @@ const handleKeydown = (e) => {
 
 /* 鼠标悬停时：边框变深 */
 .tag-input-container:hover {
-  border-color: #b1b3b9;
+  border-color: var(--el-border-color-hover);
 }
 
 /* 
@@ -155,8 +155,8 @@ const handleKeydown = (e) => {
   - 这样用户能清晰看到输入框被激活
 */
 .tag-input-container:focus-within {
-  border-color: #409eff;
-  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+  border-color: var(--el-color-primary);
+  box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
 }
 
 /* 

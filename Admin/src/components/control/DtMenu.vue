@@ -278,7 +278,7 @@
 	.sidebar-nav {
 		height: 100%;
 		padding-top: 8px;
-		background: #fff;
+		background: var(--menu-bg-color);
 		overflow: hidden;
 		.list-group{
 			display: block !important;
@@ -312,7 +312,7 @@
 				bottom: 0;
 				padding: 0 10px;
 				width: 160px;
-				background: #fff;
+				background: var(--menu-bg-color);
 				box-shadow: 0 2px 12px 0 rgba(0,0,0,.1);
 				z-index: 3;
 				overflow: auto;
@@ -351,7 +351,7 @@
 				height: 46px;
 				cursor: pointer;
 				box-shadow: 0px 1px 1px 0px rgba(0,0,0,.05);
-				background: #fff;
+				background: var(--menu-bg-color);
 				i {
 					display: inline-block;
 					margin-right: 5px;

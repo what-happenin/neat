@@ -25,6 +25,15 @@
 						</div> -->
 						<ul class="head-nav-right">
 							<li>
+								<el-switch
+									v-model="isDark"
+									inline-prompt
+									:active-icon="Moon"
+									:inactive-icon="Sunny"
+									style="margin: 8px 10px 0 0;"
+								/>
+							</li>
+							<li>
 								<div class="avatar">
 									<img :src="$api.loadFile(datas.adminInfo.avatar)" v-if="datas.adminInfo.avatar"/>
 									<i v-else><UserFilled /></i>
@@ -78,9 +87,12 @@
 	import router from "../../router"
 	import { useUserStore } from '../../stores/userStore.js'
 	import DtMenu from '../../components/control/DtMenu.vue'
+	import { useDark } from '@vueuse/core'
+	import { Moon, Sunny } from '@element-plus/icons-vue'
 	
 	const { proxy } = getCurrentInstance()
 	const userStore  = useUserStore()
+	const isDark = useDark()
 	
 	const datas = reactive({
 		isCollapse: true,
@@ -199,7 +211,7 @@
 		justify-content: space-between;
 		align-items: center;
 		min-width: 285px;
-		background: #fff;
+		background: var(--el-bg-color);
 		.head-nav-left {
 			flex-shrink: 0;
 			a {
@@ -208,7 +220,7 @@
 				align-items: center;
 				width: 46px;
 				height: 46px;
-				color: #0e70d5;
+				color: #7b8187;
 				text-align: center;
 				i {
 					font-size: 20px;
@@ -218,7 +230,7 @@
 				}
 			}
 			a:hover {
-				color: #409EFF;
+				color: var(--el-color-primary);
 			}
 		}
 		.head-nav-center {
@@ -243,7 +255,7 @@
 				h3 {
 					display: inline;
 					line-height: 46px;
-					color: #555;
+					color: var(--el-text-color-regular);
 					font-size: 14px;
 					font-weight: 600;
 				}
@@ -256,13 +268,13 @@
 					height: 30px;
 					line-height: 30px;
 					box-sizing: border-box;
-					border: 1px solid #ccc;
+					border: 1px solid var(--el-border-color);
 					border-radius: 50%;
-					background: #fff;
+					background: var(--el-bg-color);
 					text-align: center;
 					overflow: hidden;
 					i {
-						color: #ccc;
+						color: var(--el-text-color-placeholder);
 						font-size: 20px;
 						svg{
 							width: 20px;
@@ -279,11 +291,11 @@
 					align-items: center;
 					width: 46px;
 					height: 46px;
-					color: #333;
+					color: var(--el-text-color-primary);
 					text-align: center;
 					cursor: pointer;
 					&:hover {
-						color: #409EFF;
+						color: var(--el-color-primary);
 					}
 					i {
 						font-size: 20px;
@@ -298,7 +310,7 @@
 	.main-top,.main-top.el-header {
 		margin: 0;
 		padding: 0;
-		background: #fff;
+		background: var(--el-bg-color);
 		box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
 		z-index: 2;
 	}

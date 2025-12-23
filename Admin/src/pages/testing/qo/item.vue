@@ -13,7 +13,9 @@
           <el-descriptions-item label="总数">{{ job.total }}</el-descriptions-item>
           <el-descriptions-item label="成功">{{ job.succeeded }}</el-descriptions-item>
           <el-descriptions-item label="失败">{{ job.failed }}</el-descriptions-item>
-          <el-descriptions-item label="进度(%)">{{ job.progress }}</el-descriptions-item>
+          <el-descriptions-item label="进度(%)">
+            <el-progress :percentage="job.progress" :status="job.status === 3 ? 'exception' : (job.progress === 100 ? 'success' : '')" />
+          </el-descriptions-item>
           <el-descriptions-item label="开始时间">{{ job.startedAt }}</el-descriptions-item>
           <el-descriptions-item label="完成时间">{{ job.finishedAt }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">{{ job.createdTime }}</el-descriptions-item>
@@ -84,7 +86,7 @@
           <el-table-column fixed="right" label="操作" width="140">
             <template #default="scope">
               <el-button size="small" icon="Edit" @click="openEditItem(scope.row)"></el-button>
-              <el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row)"></el-button>
+              <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row)"></el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -149,7 +151,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
+import { ref, reactive, getCurrentInstance, computed, watch, onMounted, onUnmounted } from 'vue'
 import Pager from '@/components/table/Pager.vue'
 import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
 import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
@@ -157,6 +159,7 @@ import { usePagination, useListHelpers } from '@/utils/useListHelpers'
 import { getJobStatusText, getJobStatusTagType, getJobItemStatusText, getJobItemStatusTagType, jobItemStatusOptions } from './data.js'
 import QuestionForm from './item-edit.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import realtime from '@/utils/realtime.js'
 
 const { proxy } = getCurrentInstance()
 
@@ -413,10 +416,40 @@ const confirmImport = async () => {
   }
 }
 
+// 实时更新逻辑
+const handleJobProgress = (data) => {
+  if (data.jobId && data.jobId == currentId.value) {
+      if (typeof data.progress === 'number') job.progress = data.progress
+      // ... 更新其他字段
+  }
+}
+
+const handleJobCompleted = (data) => {
+  if (data.jobId && data.jobId == currentId.value) {
+      handleJobProgress(data)
+      initItems() // 刷新列表
+      initJob()   // 刷新状态
+      ElMessage.success('任务处理完成')
+  }
+}
+
+
 onMounted(async () => {
   p.pageIndex = 1
   await initJob()
   await initItems()
+  
+  // 注册实时监听
+  realtime.on('job.progress', handleJobProgress)
+  realtime.on('job.completed', handleJobCompleted)
+  realtime.on('job.failed', handleJobCompleted)
+  realtime.connect()
+})
+
+onUnmounted(() => {
+  realtime.off('job.progress', handleJobProgress)
+  realtime.off('job.completed', handleJobCompleted)
+  realtime.off('job.failed', handleJobCompleted)
 })
 
 watch(() => props.id, async () => {

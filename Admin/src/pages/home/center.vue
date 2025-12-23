@@ -82,7 +82,7 @@
 		&>:nth-child(1),
 		&>:nth-child(4) {
 			.el-card__body {
-				background: #409eff;
+				background: var(--el-color-primary);
 				h1 {
 					color: #fff;
 					span {
@@ -98,7 +98,7 @@
 			h1 {
 				padding: 13px 0;
 				text-align: center;
-				color: #303133;
+				color: var(--el-text-color-primary);
 				font-size: 24px;
 				font-weight: normal;
 				white-space: nowrap;
@@ -106,14 +106,14 @@
 				overflow: hidden;
 				span {
 					margin-left: 5px;
-					color: #999;
+					color: var(--el-text-color-secondary);
 					font-size: 12px;
 				}
 			}
 			p {
 				padding-bottom: 10px;
 				text-align: center;
-				color: #d6d3e6;
+				color: var(--el-text-color-placeholder);
 				font-size: 12px;
 			}
 		}
@@ -131,14 +131,14 @@
 				text-decoration: none;
 				border-radius: 4px;
 				text-align: center;
-				background: #E6A23C;
+				background: var(--el-color-warning);
 				cursor: pointer;
 				-webkit-transition-duration: 0.4s;
 				transition-duration: 0.4s;
 				box-sizing: border-box;
 				height: 73px;
 				&:hover {
-					background: #409eff;
+					background: var(--el-color-primary);
 					
 				}
 				i {
@@ -173,7 +173,7 @@
 				}
 				dd {
 					margin-left: 70px;
-					color: #909399;
+					color: var(--el-text-color-secondary);
 					white-space: nowrap;
 					text-overflow: ellipsis;
 					overflow: hidden;
@@ -190,7 +190,7 @@
 			padding: 5px 0;
 			height: 26px;
 			line-height: 26px;
-			color: #606266;
+			color: var(--el-text-color-regular);
 			dt {
 				display: flex;
 				flex-flow: row nowrap;
@@ -206,7 +206,7 @@
 					font-size: 12px;
 					font-weight: 600;
 					border-radius: 2px;
-					background: #E6A23C;
+					background: var(--el-color-warning);
 					width: 20px;
 					height: 20px;
 					line-height: 20px;
@@ -214,7 +214,7 @@
 				}
 				.title {
 					flex-grow: 1;
-					color: #909399;
+					color: var(--el-text-color-secondary);
 					white-space: nowrap;
 					text-overflow: ellipsis;
 					overflow: hidden;
@@ -224,7 +224,7 @@
 				flex-shrink: 0;
 				margin-left: 5px;
 				.count {
-					color: #888;
+					color: var(--el-text-color-secondary);
 					font-weight: 600;
 					white-space: nowrap;
 				}

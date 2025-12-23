@@ -34,6 +34,7 @@ using Common.Infrastructure.Urls;
 using Common.Infrastructure.IO.Abstractions;
 using Common.Infrastructure.IO.Services;
 using Common.Infrastructure.IO.Factories;
+using API.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -337,6 +338,17 @@ builder.Services.AddAuthentication(config =>
         };
         options.Events = new JwtBearerEvents
         {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    (path.StartsWithSegments("/api/realtime/connect")))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            },
             OnAuthenticationFailed = context =>
             {
                 //Token expired
@@ -401,6 +413,9 @@ builder.Services.AddHangfireServer(options =>
     options.Queues = new[] { "default" };
 });
 
+// 注册实时服务（SSE）
+builder.Services.AddRealtimeServices();
+
 var app = builder.Build();
 
 // 注册 Hangfire 全局过滤器：后台作业统一注入数据权限作用域（Bypass 行级过滤）
@@ -462,6 +477,9 @@ app.UseAuthentication();
 
 // 注入数据权限上下文（需在认证之后、授权之前）
 app.UseDataScopeMiddleware();
+
+// 启用实时通知中间件（处理SSE连接）
+app.UseRealtime();
 
 //授权服务
 app.UseAuthorization();

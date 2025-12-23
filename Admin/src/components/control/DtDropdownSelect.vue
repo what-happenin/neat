@@ -2,7 +2,7 @@
 	<div class="dropdown">
 		<el-dropdown ref="drop" :trigger="trigger" placement="bottom-start">
 			<el-button class="select" plain>
-				<span class="label">{{datas.title}}</span>
+				<span class="label" :class="{ 'is-placeholder': !hasValue }">{{datas.title}}</span>
 				<span class="icons">
 					<el-icon v-if="props.clearable && hasValue" @click.stop="handleClear"><CircleClose /></el-icon>
 					<el-icon><ArrowDown /></el-icon>
@@ -209,5 +209,9 @@
 .dropdown .select .label {
   flex: 1 1 auto;
   text-align: left;
+}
+
+.dropdown .select .label.is-placeholder {
+  color: var(--el-text-color-placeholder);
 }
 </style>

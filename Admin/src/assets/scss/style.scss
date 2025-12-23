@@ -1,100 +1,66 @@
 /* ========== Element Plus 主题变量覆盖 ========== */
 :root {
-   /* 主色调（Element Plus 默认  有需要可以修改这套颜色覆盖主题*/
-  --el-color-primary: #409EFF;
+  /* 主色调 - 黑色系 (更深的黑色) */
+  --el-color-primary: #1c1c1c;
   
-  /* 衍生色（Element Plus 默认） */
-  --el-color-primary-light-3: #79BBFF;
-  --el-color-primary-light-5: #A0CFFF;
-  --el-color-primary-light-7: #C6E2FF;
-  --el-color-primary-light-8: #D9ECFF;
-  --el-color-primary-light-9: #ECF5FF;
-  --el-color-primary-dark-2: #337ECC;
+  /* 衍生色 - 基于 #111111 计算 */
+  --el-color-primary-light-3: #585858;
+  --el-color-primary-light-5: #888888;
+  --el-color-primary-light-7: #b8b8b8;
+  --el-color-primary-light-8: #d0d0d0;
+  --el-color-primary-light-9: #e7e7e7;
+  --el-color-primary-dark-2: #000000;
   
-  /* 功能色（Element Plus 默认） */
+  /* 功能色 - 使用 Element Plus 标准色 */
   --el-color-success: #67C23A;
   --el-color-warning: #E6A23C;
   --el-color-danger: #F56C6C;
   --el-color-info: #909399;
-
- /* 方案五：优雅蓝紫色 (独特且高雅) */
-  /* 主色调 */
-  --el-color-primary: #5A54A8;
   
-  /* 衍生色 */
-  --el-color-primary-light-3: #908dbe;
-  --el-color-primary-light-5: #b1afd1;
-  --el-color-primary-light-7: #d0cfe4;
-  --el-color-primary-light-8: #e2e1ec;
-  --el-color-primary-light-9: #f2f2f7;
-  --el-color-primary-dark-2: #484386;
-  
-  /* 功能色（保持不变） */
-  --el-color-success: #52c41a;
-  --el-color-warning: #fa8c16;
-  --el-color-danger: #ff4d4f;
-  --el-color-info: #909399;
-
- 
-
-  /* 方案一：沉稳商务蓝 (Ant Design 风格) */
-  /* 主色调 */
-  --el-color-primary: #1677ff;
-  
-  /* 衍生色 */
-  --el-color-primary-light-3: #69a1ff;
-  --el-color-primary-light-5: #91baff;
-  --el-color-primary-light-7: #b8d3ff;
-  --el-color-primary-light-8: #d2e4ff;
-  --el-color-primary-light-9: #ecf5ff;
-  --el-color-primary-dark-2: #115bcc;
-  
-  /* 功能色（保持不变） */
-  --el-color-success: #52c41a;
-  --el-color-warning: #fa8c16;
-  --el-color-danger: #ff4d4f;
-  --el-color-info: #909399;
-
-   /* 方案二：低饱和度灰蓝 (现代简约) */
-  /* 主色调 */
-  --el-color-primary: #4a6987;
-  
-  /* 衍生色 */
-  --el-color-primary-light-3: #839bb2;
-  --el-color-primary-light-5: #a5b7c8;
-  --el-color-primary-light-7: #c8d3de;
-  --el-color-primary-light-8: #dde3e9;
-  --el-color-primary-light-9: #eff2f5;
-  --el-color-primary-dark-2: #3a536b;
-  
-  /* 功能色（保持不变） */
-  --el-color-success: #52c41a;
-  --el-color-warning: #fa8c16;
-  --el-color-danger: #ff4d4f;
-  --el-color-info: #909399;
-  
-  /* ========== 菜单配色变量（跟随主题色） ========== */
-  /* 菜单主色 - 使用主题色 */
+  /* ========== 菜单配色变量 ========== */
+  --menu-bg-color: #ffffff; /* 菜单背景 */
   --menu-primary-color: var(--el-color-primary);
-  
-  /* 菜单激活背景色 - 使用主题色 */
   --menu-active-bg: var(--el-color-primary);
-  
-  /* 菜单激活文字色 */
-  --menu-active-text: #f3f3f3;
-  
-  /* 菜单悬停背景色 - 使用主题浅色 */
+  --menu-active-text: #ffffff;
   --menu-hover-bg: var(--el-color-primary-light-9);
-  
-  /* 菜单图标色 - 使用主题色 */
   --menu-icon-color: var(--el-color-primary);
-  
-  /* 菜单普通文字色 */
   --menu-text-color: #606266;
-  
-  /* 菜单次要文字色 */
-  --menu-text-secondary: #c0c0c0;
+  --menu-text-secondary: #909399;
 }
+
+/* ========== 暗夜模式配置 ========== */
+html.dark {
+  /* 主色调 - 保持灰蓝，适配深色背景 */
+  --el-color-primary: #777a7d;
+  
+  /* 衍生色 */
+  --el-color-primary-light-3: #5a7085;
+  --el-color-primary-light-5: #3a536b;
+  --el-color-primary-light-7: #2f3031;
+  --el-color-primary-light-8: #252627;
+  --el-color-primary-light-9: #1d1e1f;
+  --el-color-primary-dark-2: #a5b7c8;
+  
+  /* 菜单配色 */
+  --menu-bg-color: #141414;
+  --menu-primary-color: #cfd3dc;
+  --menu-active-bg: #262727;
+  --menu-active-text: #839bb2;
+  --menu-hover-bg: #1d1e1f;
+  --menu-icon-color: #909399;
+  --menu-text-color: #cfd3dc;
+  --menu-text-secondary: #606266;
+
+  /* 基础背景色覆盖 */
+  --el-bg-color: #262525;
+  --el-bg-color-overlay: #1d1e1f;
+  --el-text-color-primary: #E5EAF3;
+  --el-text-color-regular: #CFD3DC;
+  --el-border-color: #4C4D4F;
+  --el-bg-color-page: #0a0a0a;
+}
+
+
 
 /* 全局样式============================ */
 * {
@@ -131,7 +97,7 @@ ol, ul {
 }
 .mainbody {
 	min-width: 320px;
-	background: #f5f5f5;
+	background: var(--el-bg-color-page);
 	height: 100%;
 	overflow-y: auto;
 }
@@ -164,7 +130,7 @@ ol, ul {
 	position: relative;            /* 作为“更多”按钮的定位参照 */
 	margin: 0 20px 8px 20px;      /* 与内容区左右保持 20px 的一致留白 */
 	padding: 0;
-	background: #f5f5f5;          /* 与主体背景一致，弱化工具栏存在感 */
+	background: var(--el-bg-color-page);          /* 与主体背景一致，弱化工具栏存在感 */
 
 	/* 左右两侧布局容器：左边放按钮，右边放搜索/更多 */
 	.list-box {
@@ -236,7 +202,7 @@ ol, ul {
 			flex-flow: row wrap;
 			margin: 10px 0 0;
 			padding: 10px 10px 0;
-			background: #fff;
+			background: var(--el-bg-color);
 			box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05);
 			border-radius: 4px;
 			dl {
@@ -864,7 +830,7 @@ ol, ul {
 		border-radius: 0 0 4px 4px;
 		border: 1px solid #E4E7ED;
 		border-top: none;
-		background: #fff;
+		background: var(--el-bg-color);
 		.el-form-item__content {
 			color: #606266;
 		}
@@ -1054,7 +1020,7 @@ ol, ul {
 			justify-content: flex-end; /* 右对齐操作按钮 */
 			gap: 4px;
 			margin-top: 8px;
-			background: #f6fafd; /* 区块背景色更协调 */
+			background: var(--menu-bg-color); 
 			border: 1px solid #EBEEF5;
 			border-radius: 6px;
 			padding: 10px 10px;

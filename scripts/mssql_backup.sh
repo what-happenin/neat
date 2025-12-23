@@ -16,7 +16,7 @@
 # 4. 手动执行测试: ./scripts/mssql_backup.sh
 # 5. 添加到 cron 定时任务中，实现每日自动备份。
 #    例如，每天凌晨2点执行:
-#    0 2 * * * /home/honjgy/edua/scripts/mssql_backup.sh >> /home/honjgy/edua/deploy/logs/sql_backup.log 2>&1
+#    0 2 * * * /home/hongjy/edua/scripts/mssql_backup.sh >> /home/hongjy/edua/deploy/logs/sql_backup.log 2>&1
 #
 # ==================================================================================
 

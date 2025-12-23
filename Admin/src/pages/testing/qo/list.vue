@@ -39,7 +39,11 @@
             <el-table-column label="总数" prop="total" width="100" sortable="custom" />
             <el-table-column label="成功" prop="succeeded" width="100" sortable="custom" />
             <el-table-column label="失败" prop="failed" width="100" sortable="custom" />
-            <el-table-column label="进度(%)" prop="progress" width="120" sortable="custom" />
+            <el-table-column label="进度(%)" prop="progress" width="180" sortable="custom">
+              <template #default="scope">
+                <el-progress :percentage="scope.row.progress" :status="scope.row.status === 3 ? 'exception' : (scope.row.progress === 100 ? 'success' : '')"></el-progress>
+              </template>
+            </el-table-column>
             <el-table-column label="开始时间" prop="startedAt" width="170" sortable="custom" />
             <el-table-column label="完成时间" prop="finishedAt" width="170" sortable="custom" />
             <el-table-column fixed="right" label="操作" width="120">
@@ -79,8 +83,9 @@
   </template>
   
   <script setup>
-  import { ref, reactive, getCurrentInstance, computed } from 'vue'
+  import { ref, reactive, getCurrentInstance, computed, onMounted, onUnmounted } from 'vue'
   import { ElMessage } from 'element-plus'
+  import realtime from '@/utils/realtime.js'
   import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
   import Pager from '@/components/table/Pager.vue'
   import DtUploadAttach from '@/components/upload/DtUploadAttach.vue'
@@ -217,6 +222,49 @@
       datas.creating = false
     }
   }
+
+  // 实时通知处理
+  const handleJobProgress = (data) => {
+    if (!data || !data.jobId) return
+    const job = datas.listData.find(j => j.id == data.jobId)
+    if (job) {
+      console.log('job.progress, data',data)
+      console.log('job.progress, connecting realtime...',data.progress)
+      if (data.progress !== undefined) job.progress = data.progress
+      if (data.total !== undefined) job.total = data.total
+      if (data.succeeded !== undefined) job.succeeded = data.succeeded
+      if (data.failed !== undefined) job.failed = data.failed
+    }
+  }
+
+  const handleJobStatusChange = (data) => {
+     // 任务完成或失败，刷新列表以获取最新状态和统计
+     if (data && data.jobId) {
+         // 简单优化：如果当前页有这个任务，先更新状态显示，再刷新
+         const job = datas.listData.find(j => j.id == data.jobId)
+         if (job) {
+             // 状态码参考后端 JobStatus 枚举
+             // Succeeded = 2, Failed = 3
+             // 这里暂时不硬编码状态，直接刷新
+         }
+         initData()
+     }
+  }
+
+  onMounted(() => {
+    
+    realtime.connect()
+    realtime.on('job.progress', handleJobProgress)
+    realtime.on('job.completed', handleJobStatusChange)
+    realtime.on('job.failed', handleJobStatusChange)
+  })
+
+  onUnmounted(() => {
+    console.log('job.progress, connecting realtime...',)
+    realtime.off('job.progress', handleJobProgress)
+    realtime.off('job.completed', handleJobStatusChange)
+    realtime.off('job.failed', handleJobStatusChange)
+  })
   </script>
   
   <style scoped>

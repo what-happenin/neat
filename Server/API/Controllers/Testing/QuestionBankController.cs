@@ -46,7 +46,7 @@ namespace API.Controllers.Testing
         /// 支持课程（CourseId）、启用状态（IsActive）、关键字（Keyword）；可自定义排序（OrderBy 如："SortOrder,-Id"）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] QuestionBankParameter searchParam, [FromQuery] Model.ViewModels.PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] QuestionBankParameter searchParam, [FromQuery] PageParamater pageParam)
         {
             // 参数校验（排序字段）
             if (searchParam.OrderBy != null

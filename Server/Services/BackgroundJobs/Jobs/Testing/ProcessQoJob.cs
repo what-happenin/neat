@@ -16,6 +16,8 @@ using Model.Models.System.Enums;
 using Services.Testing.Qo;
 using Model.ViewModels.Testing;
 using Common.Infrastructure.Urls;
+using Common.Infrastructure.Realtime.Abstractions;
+using Common.Infrastructure.Realtime.Constants;
 
 namespace Services.BackgroundJobs.Jobs.Testing
 {
@@ -31,6 +33,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
         private readonly IFileStorage _fileStorage;
         private readonly IDocxParser _docxParser;
         private readonly IBailianClient _bailianClient;
+        private readonly IRealtimeService _realtimeService;
 
         public ProcessQoJob(
             ILogger<ProcessQoJob> logger,
@@ -38,7 +41,8 @@ namespace Services.BackgroundJobs.Jobs.Testing
             IFileAssetService fileAssetService,
             IFileStorage fileStorage,
             IDocxParser docxParser,
-            IBailianClient bailianClient)
+            IBailianClient bailianClient,
+            IRealtimeService realtimeService)
         {
             _logger = logger;
             _jobService = jobService;
@@ -46,6 +50,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
             _fileStorage = fileStorage;
             _docxParser = docxParser;
             _bailianClient = bailianClient;
+            _realtimeService = realtimeService;
         }
 
         /// <summary>
@@ -56,6 +61,17 @@ namespace Services.BackgroundJobs.Jobs.Testing
             await SafeJobRunner.RunAsync(async () =>
             {
                 _logger.LogInformation("开始处理 QO 任务 {JobId}，文件数量：{Count}", jobId, fileAssetIds.Count);
+
+                // 获取任务信息以获取 UserId
+                var jobInfo = await _jobService.GetAsync(jobId);
+                var userId = jobInfo?.CreateId.ToString() ?? "";
+
+                // 发送开始通知
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    _logger.LogInformation("Sending job.started event to user {UserId} for Job {JobId}", userId, jobId);
+                    await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobStarted, new { jobId, status = "Running" });
+                }
 
                 // 1. 更新任务状态为 Running
                 await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Running, startedAt: DateTime.Now);
@@ -159,6 +175,24 @@ namespace Services.BackgroundJobs.Jobs.Testing
                         // 更新进度
                         var progress = (int)((i + 1) * 100.0 / items.Count);
                         await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, progress);
+
+                        // 发送进度通知
+                        if (!string.IsNullOrEmpty(userId))
+                        {
+                            // 仅每 5% 或完成时记录一次日志，避免刷屏
+                            if (progress % 5 == 0 || i == items.Count - 1)
+                            {
+                                _logger.LogInformation("Sending job.progress event to user {UserId} for Job {JobId}: {Progress}%", userId, jobId, progress);
+                            }
+                            await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobProgress, new
+                            {
+                                jobId,
+                                progress,
+                                succeeded,
+                                failed,
+                                total = items.Count
+                            });
+                        }
                     }
 
                     // 6. 更新任务最终状态
@@ -171,6 +205,20 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
                     _logger.LogInformation("任务 {JobId} 处理完成，成功：{Succeeded}，失败：{Failed}，状态：{Status}",
                         jobId, succeeded, failed, finalStatus);
+
+                    // 发送完成通知
+                    if (!string.IsNullOrEmpty(userId))
+                    {
+                        _logger.LogInformation("Sending job.completed event to user {UserId} for Job {JobId}", userId, jobId);
+                        await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobCompleted, new
+                        {
+                            jobId,
+                            status = finalStatus.ToString(),
+                            succeeded,
+                            failed,
+                            total = items.Count
+                        });
+                    }
 
                     // 7. 清理源文件与资产记录（最简策略：任务结束即删除）
                     foreach (var assetId in fileAssetIds)
@@ -196,10 +244,22 @@ namespace Services.BackgroundJobs.Jobs.Testing
                 {
                     _logger.LogError(ex, "任务 {JobId} 处理异常", jobId);
                     await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Failed, finishedAt: DateTime.Now);
+
+                    // 发送失败通知
+                    // 注意：这里假设 userId 在作用域内。如果因为作用域问题无法访问，需要重新获取
+                    var jobFail = await _jobService.GetAsync(jobId);
+                    var userIdFail = jobFail?.CreateId.ToString();
+
+                    if (!string.IsNullOrEmpty(userIdFail))
+                    {
+                        await _realtimeService.SendToUserAsync(userIdFail, RealtimeConstants.EventJobFailed, new { jobId, error = ex.Message });
+                    }
+
                     throw;
                 }
+                // TODO:这里需要jobname后续优化
+            }, _logger, jobId.ToString());
 
-            }, _logger, nameof(ProcessQoJob));
         }
 
         /// <summary>
