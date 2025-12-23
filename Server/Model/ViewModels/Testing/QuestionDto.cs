@@ -232,6 +232,33 @@ namespace Model.ViewModels.Testing
                 { nameof(QuestionDto.CreatedTime), "创建时间" }
             };
         }
+
+        /// <summary>
+        /// 获取 PDF 布局配置（占位）
+        /// </summary>
+        public static object GetPdfLayout()
+        {
+            // TODO: 定义 PDF 布局
+            return null;
+        }
+
+        /// <summary>
+        /// 获取 Word 模板配置（占位）
+        /// </summary>
+        public static object GetWordTemplate()
+        {
+            // TODO: 定义 Word 模板路径或配置
+            return null;
+        }
+
+        /// <summary>
+        /// 获取 CSV 选项配置（占位）
+        /// </summary>
+        public static object GetCsvOptions()
+        {
+            // TODO: 定义 CSV 分隔符、编码等
+            return null;
+        }
     }
 
     /// <summary>
@@ -250,8 +277,6 @@ namespace Model.ViewModels.Testing
         /// <returns>列映射字典（Excel 列标题 -> 属性名）</returns>
         public static Dictionary<string, string> GetColumns()
         {
-            // 注意：这里的 Key 是 Excel 列标题，Value 是属性名
-            // 与导出配置相反
             return new Dictionary<string, string>
             {
                 { "题型", nameof(QuestionReqDto.Type) },

@@ -4,12 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Common.Infrastructure.IO.Excel.Abstractions;
-using Common.Infrastructure.IO.Excel.Models;
+using Common.Infrastructure.IO.Abstractions;
+using Common.Infrastructure.IO.Models;
 using MiniExcelLibs;
 using MiniExcelLibs.OpenXml;
 
-namespace Common.Infrastructure.IO.Excel.Services
+namespace Common.Infrastructure.IO.Services
 {
     /// <summary>
     /// Excel 导出服务（基于 MiniExcel）
@@ -18,20 +18,26 @@ namespace Common.Infrastructure.IO.Excel.Services
     /// - API 简洁：代码量少，易维护
     /// - 完全免费：无商业授权风险
     /// </summary>
-    public class ExcelExportService : IExcelExporter
+    public class ExcelExportService : IDataExporter
     {
         /// <summary>
         /// 导出数据到 Excel
         /// </summary>
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="data">数据列表</param>
-        /// <param name="columnMapping">列映射（属性名 -> Excel 列标题）</param>
-        /// <param name="fileName">文件名（不含扩展名）</param>
-        /// <returns>导出结果</returns>
-        public async Task<ExportResult> ExportAsync<T>(
+        public string FileExtension => ".xlsx";
+        public string MimeType => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        /// <summary>
+        /// 导出数据到 Excel
+        /// </summary>
+        /// <typeparam name="T">数据类型</typeparam>
+        /// <param name="data">数据列表</param>
+        /// <param name="options">导出选项</param>
+        /// <returns>文件内容的 byte 数组</returns>
+        public async Task<byte[]> ExportAsync<T>(
             IEnumerable<T> data,
-            Dictionary<string, string> columnMapping,
-            string fileName)
+            ExportOptions options)
         {
             // 参数验证
             if (data == null)
@@ -39,14 +45,21 @@ namespace Common.Infrastructure.IO.Excel.Services
                 throw new ArgumentNullException(nameof(data));
             }
 
-            if (columnMapping == null || !columnMapping.Any())
+            if (options == null)
             {
-                throw new ArgumentNullException(nameof(columnMapping), "列映射不能为空");
+                throw new ArgumentNullException(nameof(options));
             }
 
+            var columnMapping = options.ColumnMapping;
+            if (columnMapping == null || !columnMapping.Any())
+            {
+                throw new ArgumentNullException(nameof(options.ColumnMapping), "列映射不能为空");
+            }
+
+            var fileName = options.FileName;
             if (string.IsNullOrWhiteSpace(fileName))
             {
-                throw new ArgumentNullException(nameof(fileName), "文件名不能为空");
+                throw new ArgumentNullException(nameof(options.FileName), "文件名不能为空");
             }
 
             // 转换数据格式：将对象属性映射为 Excel 列
@@ -79,8 +92,9 @@ namespace Common.Infrastructure.IO.Excel.Services
             stream.Position = 0;
             var adjustedStream = await AutoFitColumnsAsync(stream, columnMapping);
 
-            // 返回导出结果
-            return new ExportResult(adjustedStream, fileName);
+            // 返回字节数组
+            var bytes = adjustedStream.ToArray();
+            return bytes;
         }
 
         /// <summary>

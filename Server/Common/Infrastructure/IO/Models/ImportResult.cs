@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Common.Infrastructure.IO.Excel.Models
+namespace Common.Infrastructure.IO.Models
 {
     /// <summary>
     /// Excel 导入结果

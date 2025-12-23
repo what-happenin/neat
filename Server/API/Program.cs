@@ -28,11 +28,12 @@ using Services.BackgroundJobs.Scheduling;
 using API.Middlewares;
 using Common.Infrastructure.BackgroundJobs;
 using Common.Infrastructure.Parsing;
-using Common.Infrastructure.IO.Excel;
+using Common.Infrastructure.IO;
 using Common.Infrastructure.Storage;
 using Common.Infrastructure.Urls;
-using Common.Infrastructure.IO.Excel.Abstractions;
-using Common.Infrastructure.IO.Excel.Services;
+using Common.Infrastructure.IO.Abstractions;
+using Common.Infrastructure.IO.Services;
+using Common.Infrastructure.IO.Factories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -127,13 +128,28 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
 
     // 百炼客户端由 MS.DI 的 AddHttpClient 注册，并已通过桥接集成到 Autofac；无需在此重复映射
 
-    // Excel 导入导出服务注册（基于 MiniExcel）
-    builder.RegisterType<ExcelExportService>()
-           .As<IExcelExporter>()
-           .InstancePerLifetimeScope(); // 使用作用域生命周期，避免并发问题
+    // 注册导出器工厂
+    builder.RegisterType<DataExporterFactory>().InstancePerLifetimeScope();
+
+    // 注册具体的导出器实现
+    builder.RegisterType<ExcelExportService>().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<CsvExportService>().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<WordExportService>().As<IDataExporter>().InstancePerLifetimeScope();
+    builder.RegisterType<PdfExportService>().As<IDataExporter>().InstancePerLifetimeScope();
+
+    // 注册导入器工厂
+    builder.RegisterType<DataImporterFactory>().InstancePerLifetimeScope();
+
+    // 注册具体的导入器实现
+    builder.RegisterType<ExcelImportService>().As<IDataImporter>().InstancePerLifetimeScope();
+    builder.RegisterType<CsvImportService>().As<IDataImporter>().InstancePerLifetimeScope();
+
+    // 为了向后兼容，保留 IDataExporter 到 ExcelExportService 的映射
+    // 如果有旧代码直接依赖 IDataExporter，仍能正常工作
+    builder.RegisterType<ExcelExportService>().As<IDataExporter>().InstancePerLifetimeScope();
 
     builder.RegisterType<ExcelImportService>()
-           .As<IExcelImporter>()
+           .As<IDataImporter>()
            .InstancePerLifetimeScope();
     // 注册 Docx 解析器
     builder.RegisterType<DocxParser>()

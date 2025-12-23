@@ -1,5 +1,5 @@
 using Common.Helpers;
-using Common.Infrastructure.IO.Excel;
+using Common.Infrastructure.IO;
 using Hangfire;
 using IServices;
 using IServices.Testing;
@@ -11,7 +11,7 @@ using Model.ViewModels.Testing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Services.BackgroundJobs.Jobs.Testing;
-using Common.Infrastructure.IO.Excel.Abstractions;
+using Common.Infrastructure.IO.Abstractions;
 
 namespace API.Controllers.Testing
 {
@@ -27,7 +27,7 @@ namespace API.Controllers.Testing
         private readonly IJobService _jobService;
         private readonly IFileAssetService _fileAssetService;
         private readonly IUserService _userService;
-        private readonly IExcelExporter _excelExporter;
+        private readonly IDataExporter _excelExporter;
         private readonly IBackgroundJobClient _backgroundJobClient;
         private readonly IQuestionService _questionService;
         private readonly IMapper _mapper;
@@ -36,7 +36,7 @@ namespace API.Controllers.Testing
             IJobService jobService, 
             IFileAssetService fileAssetService, 
             IUserService userService, 
-            IExcelExporter excelExporter,
+            IDataExporter excelExporter,
             IBackgroundJobClient backgroundJobClient,
             IQuestionService questionService,
             IMapper mapper)

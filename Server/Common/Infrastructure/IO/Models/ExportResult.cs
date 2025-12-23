@@ -1,9 +1,9 @@
 using System.IO;
 
-namespace Common.Infrastructure.IO.Excel.Models
+namespace Common.Infrastructure.IO.Models
 {
     /// <summary>
-    /// Excel 导出结果
+    /// 通用导出结果
     /// </summary>
     public class ExportResult
     {
@@ -26,12 +26,13 @@ namespace Common.Infrastructure.IO.Excel.Models
         /// 构造函数
         /// </summary>
         /// <param name="stream">文件流</param>
-        /// <param name="fileName">文件名（自动添加 .xlsx 扩展名）</param>
-        public ExportResult(MemoryStream stream, string fileName)
+        /// <param name="fileName">文件名</param>
+        /// <param name="contentType">内容类型</param>
+        public ExportResult(MemoryStream stream, string fileName, string contentType)
         {
             Stream = stream;
-            ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            FileName = fileName.EndsWith(".xlsx") ? fileName : $"{fileName}.xlsx";
+            FileName = fileName;
+            ContentType = contentType;
         }
     }
 }
