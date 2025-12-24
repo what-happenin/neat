@@ -1,15 +1,17 @@
 using AutoMapper;
 using Common.Emums;
+using Common.Helpers;
 using DBFactory.Database;
+using DBFactory.Extensions;
 using IServices;
 using IServices.Learning;
-using Model.Models.Learning;
-using Common.Extensions;
-using Model.ViewModels.Learning;
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Common.Helpers;
+using Model.Models.Learning;
+using Model.ViewModels;
 using Model.ViewModels.Common;
+using Model.ViewModels.Learning;
+using Server.Common.Infrastructure.Localization.Abstractions;
+using System.Linq.Expressions;
 
 namespace Services.Learning
 {
@@ -88,13 +90,9 @@ namespace Services.Learning
 
             // 应用关键字过滤和数量限制
             var q = _context.Set<CourseCategory>().AsQueryable();
+            q = q.WhereNotDeleted();
 
-            if (!string.IsNullOrWhiteSpace(param.Keyword))
-            {
-                var kw = param.Keyword.Trim();
-                q = q.Where(c => (c.Name != null && c.Name.Contains(kw))
-                              || (c.Code != null && c.Code.Contains(kw)));
-            }
+            q = q.Search(param.Keyword);
 
             var finalLimit = Math.Min(Math.Max(param.Limit, 1), 500);
             var take = finalLimit + 1; // 多取 1 条用于判断 HasMore

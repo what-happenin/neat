@@ -12,7 +12,7 @@ namespace Model.Models.Testing
     /// 题目实体
     /// </summary>
     [Comment("题目表")]
-    public class Question : AuditableEntity
+    public class Question : FullAuditableEntity
     {
         /// <summary>
         /// 题目类型

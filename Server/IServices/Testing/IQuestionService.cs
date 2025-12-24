@@ -1,5 +1,6 @@
 using Common.Emums;
 using Common.Helpers;
+using Common.Infrastructure.IO.Models;
 using Model.Models;
 using Model.Models.Testing;
 using Model.ViewModels;
@@ -32,6 +33,21 @@ namespace IServices.Testing
         /// <param name="maxRows">最大导出行数，默认 50000 条</param>
         /// <returns>题目列表</returns>
         Task<List<QuestionDto>> GetAllForExportAsync(QuestionParameter searchParam, int maxRows = 50000);
+
+        /// <summary>
+        /// 导入题目
+        /// </summary>
+        /// <param name="fileStream">文件流</param>
+        /// <param name="fileExtension">文件扩展名（.xlsx, .csv）</param>
+        /// <returns>导入结果摘要</returns>
+        Task<ImportResult<QuestionReqDto>> ImportAsync(Stream fileStream, string fileExtension);
+
+        /// <summary>
+        /// 生成导入模板
+        /// </summary>
+        /// <param name="format">格式（xlsx, csv）</param>
+        /// <returns>模板文件结果</returns>
+        Task<ExportResult> GenerateTemplateAsync(string format);
 
         /// <summary>
         /// 新增题目

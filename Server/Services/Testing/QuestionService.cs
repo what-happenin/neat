@@ -2,15 +2,20 @@ using AutoMapper;
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.IO.Factories;
+using Common.Infrastructure.IO.Models;
 using DBFactory.Database;
+using DBFactory.Extensions;
 using IServices;
 using IServices.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Model.Models;
 using Model.Models.Testing;
 using Model.ViewModels;
 using Model.ViewModels.Common;
 using Model.ViewModels.Testing;
+using Server.Common.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
 
 namespace Services.Testing
@@ -21,12 +26,25 @@ namespace Services.Testing
     public class QuestionService : BaseService, IQuestionService
     {
         private readonly IMapper _mapper;
+        private readonly DataImporterFactory _importerFactory;
+        private readonly ITextProvider _textProvider;
+        private readonly ILogger<QuestionService> _logger;
 
-        public QuestionService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService)
+        public QuestionService(
+            IDbContextFactory contextFactory, 
+            ICacheService cacheService, 
+            IMapper mapper, 
+            IUserService userService,
+            DataImporterFactory importerFactory,
+            ITextProvider textProvider,
+            ILogger<QuestionService> logger)
             : base(contextFactory, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
+            _importerFactory = importerFactory;
+            _textProvider = textProvider;
+            _logger = logger;
         }
 
         /// <summary>
@@ -35,8 +53,9 @@ namespace Services.Testing
         private IQueryable<Question> BuildQuestionQuery(QuestionParameter? searchParam)
         {
             // 保障 _context 一定已由外层方法初始化（CreateContext）
-            var ctx = _context ?? throw new InvalidOperationException("DbContext 尚未初始化，请先调用 CreateContext。");
+            var ctx = _context ?? throw new InvalidOperationException(_textProvider.Get("Common.DbContextNotInitialized"));
             var q = ctx.Set<Question>().AsQueryable();
+            q = q.WhereNotDeleted();
 
             if (searchParam == null)
                 return q;
@@ -209,7 +228,7 @@ namespace Services.Testing
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Question>().Where(funcWhere).ToListAsync();
-            if (!list.Any()) return false;
+            if (list.Count == 0) return false;
 
             _context.Set<Question>().RemoveRange(list);
 
@@ -235,6 +254,61 @@ namespace Services.Testing
                             && q.CategoryId == categoryId
                             && (q.Content ?? "").Trim() == normStem
                             && ((q.Answer ?? "").Trim() == normAnswer));
+        }
+
+        /// <summary>
+        /// 导入题目
+        /// </summary>
+        public async Task<ImportResult<QuestionReqDto>> ImportAsync(Stream fileStream, string fileExtension)
+        {
+            var importer = _importerFactory.GetImporter(fileExtension);
+
+            var importResult = await importer.ImportAsync<QuestionReqDto>(
+                fileStream,
+                QuestionImportConfig.GetColumns()
+            );
+
+            if (importResult.SuccessData.Count > 0)
+            {
+                try
+                {
+                    await this.AddBatchAsync(importResult.SuccessData);
+                    // 清空数据，避免传输大量数据回前端（前端主要关注统计和错误）
+                    importResult.SuccessData.Clear();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "批量保存题目失败");
+                    var errorMessage = _textProvider.Get("Testing.Question.Import.BatchSaveFailed", ex.Message);
+                    foreach (var dto in importResult.SuccessData)
+                    {
+                        importResult.Errors.Add(new ImportError(0, "保存", errorMessage));
+                    }
+                    importResult.FailureCount += importResult.SuccessCount;
+                    importResult.SuccessCount = 0;
+                    importResult.SuccessData.Clear();
+                }
+            }
+
+            return importResult;
+        }
+
+        /// <summary>
+        /// 生成导入模板
+        /// </summary>
+        public async Task<ExportResult> GenerateTemplateAsync(string format)
+        {
+            var importer = _importerFactory.GetImporter("." + format);
+
+            var options = new TemplateOptions
+            {
+                ColumnMapping = QuestionImportConfig.GetColumns(),
+                GetFieldDescription = QuestionImportConfig.GetFieldDescription,
+                MinColumnWidth = 15,
+                MaxColumnWidth = 60
+            };
+
+            return await importer.GenerateTemplateAsync(options);
         }
     }
 }

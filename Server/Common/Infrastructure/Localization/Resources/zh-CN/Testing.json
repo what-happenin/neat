@@ -1,3 +1,8 @@
 {
-  "Testing.QuestionBank.NotFound": "题库[{0}]不存在或已删除"
+  "Testing.QuestionBank.NotFound": "题库[{0}]不存在或已删除",
+  "Testing.Question.NotFound": "题目[{0}]不存在或已删除",
+  "Testing.Question.Import.NoFile": "请选择要导入的文件",
+  "Testing.Question.Import.BatchSaveFailed": "批量保存失败：{0}",
+  "Testing.Question.Import.Success": "导入成功，共 {0} 条",
+  "Testing.Question.Import.PartialSuccess": "导入完成，成功 {0} 条，失败 {1} 条"
 }

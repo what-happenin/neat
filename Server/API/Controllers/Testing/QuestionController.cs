@@ -293,46 +293,19 @@ namespace API.Controllers.Testing
                 }
 
                 var extension = Path.GetExtension(file.FileName).ToLower();
-                var importer = _importerFactory.GetImporter(extension);
-
-                var importResult = await importer.ImportAsync<QuestionReqDto>(
-                    file.OpenReadStream(),
-                    QuestionImportConfig.GetColumns()
-                );
-
-                // 批量保存数据（带事务）
-                if (importResult.SuccessData.Any())
-                {
-                    try
-                    {
-                        await _questionService.AddBatchAsync(importResult.SuccessData);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "批量保存题目失败");
-
-                        // 批量保存失败，将所有成功数据标记为失败
-                        var errorMessage = $"批量保存失败：{ex.Message}";
-                        foreach (var dto in importResult.SuccessData)
-                        {
-                            importResult.Errors.Add(new ImportError(0, "保存", errorMessage));
-                        }
-
-                        importResult.FailureCount += importResult.SuccessCount;
-                        importResult.SuccessCount = 0;
-                    }
-                }
+                var result = await _questionService.ImportAsync(file.OpenReadStream(), extension);
 
                 return Ok(new
                 {
-                    totalCount = importResult.TotalCount,
-                    successCount = importResult.SuccessCount,
-                    failureCount = importResult.FailureCount,
-                    hasErrors = importResult.HasErrors,
-                    errors = importResult.Errors.Take(100),
-                    message = importResult.HasErrors
-                        ? $"导入完成，成功 {importResult.SuccessCount} 条，失败 {importResult.FailureCount} 条"
-                        : $"导入成功，共 {importResult.SuccessCount} 条"
+                    totalCount = result.TotalCount,
+                    successCount = result.SuccessCount,
+                    failureCount = result.FailureCount,
+                    hasErrors = result.HasErrors,
+                    errors = result.Errors.Take(100),
+                    // message 字段由前端根据 count 生成，或者在这里拼接
+                    message = result.HasErrors
+                        ? $"导入完成，成功 {result.SuccessCount} 条，失败 {result.FailureCount} 条"
+                        : $"导入成功，共 {result.SuccessCount} 条"
                 });
             }
             catch (NotSupportedException ex)

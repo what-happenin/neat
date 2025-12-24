@@ -3,13 +3,16 @@ using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
 using DBFactory.Database;
+using DBFactory.Extensions;
 using IServices;
 using IServices.Learning;
 using Microsoft.EntityFrameworkCore;
 using Model.Models;
+using Model.Models.Learning;
 using Model.Models.Learning.Enums;
 using Model.ViewModels;
 using Model.ViewModels.Learning;
+using Server.Common.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
 using Model.ViewModels.Common;
 
@@ -19,10 +22,11 @@ namespace Services.Learning
     /// 课程服务实现
     /// 说明：提供课程的查询/更新/删除等能力；默认采用软删除策略。
     /// </summary>
-    public class CourseService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
+    public class CourseService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
         : BaseService(contextFactory, cacheService), ICourseService
     {
         private readonly IMapper _mapper = mapper;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 统一构建课程查询（抽取公共筛选逻辑）
@@ -134,7 +138,7 @@ namespace Services.Learning
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
             var model = await _context.Set<Course>().FirstOrDefaultAsync(c => c.Id == id)
-                        ?? throw new ResponseException($"课程[{id}]不存在或已删除");
+                        ?? throw new ResponseException(_textProvider.Get("Learning.Course.NotFound", id));
 
             _mapper.Map(reqDto, model);
             var result = await SaveAsync();

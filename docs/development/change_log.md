@@ -4,6 +4,27 @@
 
 ---
 
+## [v0.0.2] - 2025-12-24
+
+### ✨ 新增功能
+
+#### 1. 后端多语言架构
+- 搭建多语言基础设施 (`ILanguageContext`, `ITextProvider`)
+- 实现基于 `Accept-Language` 的语言自动检测
+- 支持按模块拆分资源文件 (Common.json, Testing.json)
+- 完成题库模块 (`QuestionBankService`) 的多语言适配
+
+#### 2. 开发规范与 AI 配置
+- 制定 1-10 人团队适用的前后端开发规范
+- 配置 Trae/Cursor AI 助手规则 (`.trae/rules.md`, `.cursorrules`)
+- 优化项目忽略文件配置 (`.trae/.ignore`)
+
+### 🔧 优化改进
+
+- **架构优化方案**：产出控制器与服务层优化建议 (`01_控制器和服务层优化建议方案.md`)
+- **代码复用**：确立 "Extension 替代 Repository" 的查询复用策略
+- **导入导出**：明确了 Service 负责逻辑编排、Controller 负责文件流的职责边界
+
 ## [v0.0.1] - 2025-12-21
 
 ### 🎯 项目定位

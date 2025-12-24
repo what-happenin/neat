@@ -24,6 +24,24 @@ namespace Services
         protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
 
         /// <summary>
+        /// 封装一个执行器，自动处理 Context 生命周期（读操作）
+        /// </summary>
+        protected async Task<TResult> ExecuteReadAsync<TResult>(Func<DbContext, Task<TResult>> action)
+        {
+            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            return await action(context);
+        }
+
+        /// <summary>
+        /// 封装一个执行器，自动处理 Context 生命周期（写操作）
+        /// </summary>
+        protected async Task<TResult> ExecuteWriteAsync<TResult>(Func<DbContext, Task<TResult>> action)
+        {
+            using var context = _contextFactory.CreateContext(WriteRoRead.Write);
+            return await action(context);
+        }
+
+        /// <summary>
         /// 检查记录是否存在
         /// </summary>
         public virtual async Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
