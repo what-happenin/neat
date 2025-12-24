@@ -79,7 +79,7 @@ namespace Services.WeChat
                     {
                         switch (certificate?.EncryptCertificate?.Algorithm)
                         {
-                            case nameof(AEADAES256GCM):
+                            case "AEAD_AES_256_GCM":
                                 {
                                     if (certificate.EncryptCertificate != null)
                                     {

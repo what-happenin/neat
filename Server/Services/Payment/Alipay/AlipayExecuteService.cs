@@ -1,5 +1,6 @@
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.Security.Crypto;
 using IServices;
 using IServices.Alipay;
 using Model.Alipay;
@@ -14,11 +15,12 @@ namespace Services.Alipay
     /// <summary>
     /// 支付宝支付接口实现
     /// </summary>
-    public class AlipayExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService, HttpClientWrapper httpClient)
+    public class AlipayExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService, HttpClientWrapper httpClient, ISignatureService signatureService)
         : AlipayBase(sitePaymentService), IAlipayExecuteService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly HttpClientWrapper _http = httpClient;
+        private readonly ISignatureService _signatureService = signatureService;
 
         /// <summary>
         /// 电脑网站下单支付
@@ -76,7 +78,7 @@ namespace Services.Alipay
             dic.Add(AlipayConfig.BIZ_CONTENT, bizContent);
             // 添加签名参数
             var signContent = GetSignContent(dic);
-            dic.Add(AlipayConfig.SIGN, SHA256WithRSA.Sign(signContent, alipayAccount.AppPrivateKey));
+            dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, alipayAccount.AppPrivateKey));
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(dic);
             
             var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
@@ -128,7 +130,7 @@ namespace Services.Alipay
             dic.Add(AlipayConfig.BIZ_CONTENT, bizContent);
             // 添加签名参数
             var signContent = GetSignContent(dic);
-            dic.Add(AlipayConfig.SIGN, SHA256WithRSA.Sign(signContent, account.AppPrivateKey));
+            dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, account.AppPrivateKey));
             return dic;
         }
 

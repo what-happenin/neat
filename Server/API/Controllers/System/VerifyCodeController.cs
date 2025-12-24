@@ -66,7 +66,7 @@ namespace API.Controllers
                 throw new ResponseException("无法获取客户端IP");
             }
             //检查是否过于频繁请求
-            var cacheKey = MD5Helper.MD5Encrypt32($"code:{client}");
+            var cacheKey = _md5HashingService.Hash32($"code:{client}");
             var isCache = MemoryHelper.Get(cacheKey);
             if (isCache != null)
             {
@@ -124,7 +124,7 @@ namespace API.Controllers
             });
             //写入缓存
             var key = Guid.NewGuid().ToString(); //获取缓存Key
-            var secret = MD5Helper.MD5Encrypt32(mobile + code); //将key和手机号码加密放入缓存中，保证一致性
+            var secret = _md5HashingService.Hash32(mobile + code); //将key和手机号码加密放入缓存中，保证一致性
             MemoryHelper.Set(cacheKey, mobile, TimeSpan.FromMinutes(memberConfig.RegCodeCtrl)); //设置请求间隔限制
             MemoryHelper.Set(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
             return Ok(new

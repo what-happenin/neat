@@ -1,4 +1,5 @@
 using Common.Helpers;
+using Common.Infrastructure.Security.Crypto;
 using IServices;
 using IServices.Alipay;
 using Model.Alipay;
@@ -10,8 +11,10 @@ namespace Services.Alipay
     /// <summary>
     /// 支付宝支付通知实现
     /// </summary>
-    public class AlipayNotifyService(ISitePaymentService sitePaymentService) : AlipayBase(sitePaymentService), IAlipayNotifyService
+    public class AlipayNotifyService(ISitePaymentService sitePaymentService, ISignatureService signatureService) : AlipayBase(sitePaymentService), IAlipayNotifyService
     {
+        private readonly ISignatureService _signatureService = signatureService;
+
         /// <summary>
         /// 电脑支付回调通知
         /// </summary>
@@ -81,7 +84,7 @@ namespace Services.Alipay
             dic.Remove(AlipayConfig.SIGN);
             dic.Remove(AlipayConfig.SIGN_TYPE);
             var content = GetSignContent(dic);
-            if (!SHA256WithRSA.Verify(content, sign, alipayPublicKey))
+            if (!_signatureService.Verify(content, sign, alipayPublicKey))
             {
                 throw new ResponseException("sign check fail: check Sign and Data Fail!");
             }
