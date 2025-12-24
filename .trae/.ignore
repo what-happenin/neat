@@ -1,0 +1,39 @@
+# .traeignore - Files to exclude from Trae's context
+
+# Build results
+bin/
+obj/
+dist/
+build/
+
+# Dependencies
+node_modules/
+packages/
+
+# IDE files
+.idea/
+.vscode/
+.vs/
+*.suo
+*.user
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large assets
+*.mp4
+*.mov
+*.zip
+*.tar.gz
+*.rar
+wwwroot/upload/
