@@ -1,5 +1,6 @@
 using Common.Emums;
 using Common.Helpers;
+using Common.Infrastructure.Email;
 using IServices;
 using Model.Models;
 using Model.ViewModels;
@@ -14,13 +15,16 @@ namespace API.Controllers
     [Route("[controller]")]
     [ApiController]
     public class VerifyCodeController(IHttpContextAccessor httpContextAccessor, ISmsService smsService,
-        IConfigService configService, INotifyTemplateService notifyTemplateService, IUserService userService) : ControllerBase
+        IConfigService configService, 
+        IEmailSender emailSender,
+        INotifyTemplateService notifyTemplateService, IUserService userService) : ControllerBase
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISmsService _smsService = smsService;
         private readonly IConfigService _configService = configService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IUserService _userService = userService;
+        private readonly IEmailSender _emailSender = emailSender;
 
         #region 前台调用接口============================
         /// <summary>
@@ -177,9 +181,17 @@ namespace API.Controllers
             //发送邮件
             try
             {
-                MailHelper.Send(sysConfig.EmailSmtp, sysConfig.EmailPort.GetValueOrDefault(), sysConfig.EmailSSL > 0,
-                sysConfig.EmailUserName, sysConfig.EmailPassword, sysConfig.EmailNickname,
-                sysConfig.EmailFrom, email, template.Title, content);
+                var emailOptions = new EmailOptions
+                {
+                    Host = sysConfig.EmailSmtp,
+                    Port = sysConfig.EmailPort.GetValueOrDefault(),
+                    UseSsl = sysConfig.EmailSSL > 0,
+                    UserName = sysConfig.EmailUserName,
+                    Password = sysConfig.EmailPassword,
+                    FromName = sysConfig.EmailNickname,
+                    FromAddress = sysConfig.EmailFrom
+                };
+                await _emailSender.SendAsync(emailOptions, email, template.Title, content);
             }
             catch (Exception e)
             {

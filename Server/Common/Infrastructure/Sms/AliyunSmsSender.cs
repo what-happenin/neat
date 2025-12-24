@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace Common.Infrastructure.Sms
 {
+    /// <summary>
+    /// 阿里云短信服务 https://help.aliyun.com/zh/sms/
+    /// </summary>
     public class AliyunSmsSender : ISmsSender
     {
         public string ProviderName => "Aliyun";

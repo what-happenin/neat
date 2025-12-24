@@ -418,6 +418,8 @@ builder.Services.AddRealtimeServices();
 
 // 注册短信服务
 builder.Services.AddSmsServices();
+// 注册邮件服务
+builder.Services.AddEmailService();
 
 var app = builder.Build();
 

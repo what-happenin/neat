@@ -3,6 +3,7 @@ using API.Filters;
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.Email;
 using IServices;
 using Model.Models;
 using Model.ViewModels;
@@ -28,7 +29,8 @@ namespace API.Controllers
         , UserManager<ApplicationUser> userManager
         , IConfigService configService
         , INotifyTemplateService notifyTemplateService
-        , ILogger<ManagerController> logger) : ControllerBase
+        , ILogger<ManagerController> logger
+        , IEmailSender emailSender) : ControllerBase
     {
         private readonly IManagerService _managerService = managerService;
         private readonly IUserService _userService = userService;
@@ -38,6 +40,7 @@ namespace API.Controllers
         private readonly IConfigService _configService = configService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly ILogger<ManagerController> _logger = logger;
+        private readonly IEmailSender _emailSender = emailSender;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -423,16 +426,17 @@ namespace API.Controllers
 
             try
             {
-                MailHelper.Send(sysConfig.EmailSmtp,
-                    sysConfig.EmailPort.GetValueOrDefault(),
-                    sysConfig.EmailSSL > 0,
-                    sysConfig.EmailUserName,
-                    sysConfig.EmailPassword,
-                    sysConfig.EmailNickname,
-                    sysConfig.EmailFrom,
-                    dto.Email,
-                    subject,
-                    body);
+                var emailOptions = new EmailOptions
+                {
+                    Host = sysConfig.EmailSmtp,
+                    Port = sysConfig.EmailPort.GetValueOrDefault(),
+                    UseSsl = sysConfig.EmailSSL > 0,
+                    UserName = sysConfig.EmailUserName,
+                    Password = sysConfig.EmailPassword,
+                    FromName = sysConfig.EmailNickname,
+                    FromAddress = sysConfig.EmailFrom
+                };
+                await _emailSender.SendAsync(emailOptions, dto.Email, subject, body);
             }
             catch (Exception ex)
             {
