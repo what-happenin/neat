@@ -1,8 +1,10 @@
 using AutoMapper;
 using API.Filters;
 using Common.Emums;
-using Common.Extensions;
 using Common.Helpers;
+using Common.Exceptions;
+using Common.Extensions;
+using Common.Infrastructure.Cache;
 using IServices;
 using Model.Models;
 using Model.ViewModels;
@@ -17,10 +19,11 @@ namespace API.Controllers
     /// </summary>
     [Route("admin/link")]
     [ApiController]
-    public class LinkController(ILinkService linkService, IMapper mapper) : ControllerBase
+    public class LinkController(ILinkService linkService, IMapper mapper, ICacheService cacheService) : ControllerBase
     {
         private readonly ILinkService _linkService = linkService;
         private readonly IMapper _mapper = mapper;
+        private readonly ICacheService _cacheService = cacheService;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -347,13 +350,13 @@ namespace API.Controllers
         public async Task<IActionResult> ClientAdd([FromBody] LinksClientDto modelDto)
         {
             //检查验证码
-            var code = MemoryHelper.Get(modelDto.CodeKey) ?? throw new ResponseException("验证码已过期，请重试");
+            var code = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
             if (code.ToString()?.ToLower() != modelDto.CodeValue?.ToLower())
             {
                 throw new ResponseException("验证码有误，请重试");
             }
             //验证完毕，删除验证码
-            MemoryHelper.Remove(modelDto.CodeKey);
+            await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
             //映射成实体
             var model = _mapper.Map<Links>(modelDto);
             //写入数据库

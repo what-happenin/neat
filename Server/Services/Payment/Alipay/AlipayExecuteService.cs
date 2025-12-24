@@ -1,5 +1,7 @@
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.Cache;
+using Common.Exceptions;
 using Common.Infrastructure.Security.Crypto;
 using IServices;
 using IServices.Alipay;
@@ -78,7 +80,7 @@ namespace Services.Alipay
             dic.Add(AlipayConfig.BIZ_CONTENT, bizContent);
             // 添加签名参数
             var signContent = GetSignContent(dic);
-            dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, alipayAccount.AppPrivateKey));
+            dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, alipayAccount.AppPrivateKey ?? string.Empty));
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(dic);
             
             var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
@@ -130,7 +132,7 @@ namespace Services.Alipay
             dic.Add(AlipayConfig.BIZ_CONTENT, bizContent);
             // 添加签名参数
             var signContent = GetSignContent(dic);
-            dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, account.AppPrivateKey));
+            dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, account.AppPrivateKey ?? string.Empty));
             return dic;
         }
 

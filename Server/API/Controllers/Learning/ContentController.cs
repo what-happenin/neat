@@ -6,6 +6,7 @@ using IServices.Learning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Exceptions;
 using Model.Models.Learning;
 using Model.ViewModels.Learning;
 using Common.Helpers;

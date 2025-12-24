@@ -3,6 +3,8 @@ using API.Filters;
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Exceptions;
+using Common.Infrastructure.Cache;
 using IServices;
 using Model.Models;
 using Model.ViewModels;
@@ -17,11 +19,12 @@ namespace API.Controllers
     /// </summary>
     [Route("admin/feedback")]
     [ApiController]
-    public class FeedbacksController(IFeedbackService feedbackService, IUserService userService, IMapper mapper) : ControllerBase
+    public class FeedbacksController(IFeedbackService feedbackService, IUserService userService, IMapper mapper, ICacheService cacheService) : ControllerBase
     {
         private readonly IFeedbackService _feedbackService = feedbackService;
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
+        private readonly ICacheService _cacheService = cacheService;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -345,7 +348,7 @@ namespace API.Controllers
         public async Task<IActionResult> ClientAdd([FromBody] FeedbacksClientDto modelDto)
         {
             //检查验证码
-            var code = MemoryHelper.Get(modelDto.CodeKey);
+            var code = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty);
             if (code == null)
             {
                 throw new ResponseException("验证码已过期，请重试");
@@ -355,7 +358,7 @@ namespace API.Controllers
                 throw new ResponseException("验证码有误，请重试");
             }
             //验证完毕，删除验证码
-            MemoryHelper.Remove(modelDto?.CodeKey);
+            await _cacheService.RemoveAsync(modelDto?.CodeKey ?? string.Empty);
             //映射成实体
             var model = _mapper.Map<Feedbacks>(modelDto);
             //获取当前用户名

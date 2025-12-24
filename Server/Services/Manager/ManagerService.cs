@@ -1,4 +1,6 @@
 using AutoMapper;
+using Common.Infrastructure.Cache;
+using Common.Exceptions;
 using Common.Helpers;
 using DBFactory.Database;
 using IServices;

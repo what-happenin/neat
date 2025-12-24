@@ -1,4 +1,6 @@
 using Common.Helpers;
+using Common.Infrastructure.Cache;
+using Common.Exceptions;
 using Common.Infrastructure.Security.Crypto;
 using IServices;
 using IServices.Alipay;
@@ -84,7 +86,7 @@ namespace Services.Alipay
             dic.Remove(AlipayConfig.SIGN);
             dic.Remove(AlipayConfig.SIGN_TYPE);
             var content = GetSignContent(dic);
-            if (!_signatureService.Verify(content, sign, alipayPublicKey))
+            if (!_signatureService.Verify(content, sign, alipayPublicKey ?? string.Empty))
             {
                 throw new ResponseException("sign check fail: check Sign and Data Fail!");
             }

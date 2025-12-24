@@ -1,4 +1,5 @@
 using AutoMapper;
+using Common.Exceptions;
 using Common.Emums;
 using Common.Helpers;
 using DBFactory.Database;
@@ -9,6 +10,7 @@ using Model.ViewModels;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
+using Common.Infrastructure.Cache;
 
 namespace Services
 {

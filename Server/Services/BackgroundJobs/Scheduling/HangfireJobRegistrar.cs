@@ -1,4 +1,6 @@
 using Common.Infrastructure.BackgroundJobs;
+using Common.Infrastructure.Cache;
+using Common.Exceptions;
 using Hangfire;
 using Services.BackgroundJobs.Jobs.Content;
 using Services.BackgroundJobs.Jobs.Member;

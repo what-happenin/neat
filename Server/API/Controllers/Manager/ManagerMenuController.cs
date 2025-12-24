@@ -3,6 +3,7 @@ using API.Filters;
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Exceptions;
 using IServices;
 using Model.Models;
 using Model.ViewModels;

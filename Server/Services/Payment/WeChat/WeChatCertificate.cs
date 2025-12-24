@@ -1,4 +1,6 @@
 using Common.Helpers;
+using Common.Infrastructure.Cache;
+using Common.Exceptions;
 using Model.WeChat;
 using System.Collections.Concurrent;
 using System.Security.Cryptography.X509Certificates;

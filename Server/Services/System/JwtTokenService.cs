@@ -1,6 +1,8 @@
 using Common.Emums;
+using Common.Exceptions;
 using Common.Extensions;
-using Common.Helpers;
+using Common.Infrastructure.Cache;
+using ICacheService = Common.Infrastructure.Cache.ICacheService;
 using Common.Infrastructure.Security.Hash;
 using DBFactory.Database;
 using IServices;
@@ -43,13 +45,13 @@ namespace Services
             _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
 
             //检查验证码
-            var code = MemoryHelper.Get(loginDto.CodeKey) ?? throw new ResponseException("验证码已过期，请重试");
+            var code = await _cacheService.GetAsync<string>(loginDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
             if (code.ToString()?.ToLower() != loginDto.CodeValue?.ToLower())
             {
                 throw new ResponseException("验证码有误，请重试");
             }
             //验证完毕，删除验证码
-            MemoryHelper.Remove(loginDto.CodeKey);
+            await _cacheService.RemoveAsync(loginDto.CodeKey ?? string.Empty);
 
             //查找用户，AsNoTracking非跟踪查询
             var user = await _context.Set<ApplicationUser>().AsNoTracking()
@@ -86,7 +88,7 @@ namespace Services
             _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
 
             //检查验证码
-            var cacheObj = MemoryHelper.Get(modelDto.CodeKey) ?? throw new ResponseException("验证码已过期，请重试");
+            var cacheObj = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
             var cacheValue = cacheObj.ToString();
             var codeSecret = _md5HashingService.Hash32(modelDto.Phone + modelDto.CodeValue);
             if (codeSecret != cacheValue)
@@ -94,7 +96,7 @@ namespace Services
                 throw new ResponseException("验证码有误，请重新获取");
             }
             //验证完毕，删除验证码
-            MemoryHelper.Remove(modelDto.CodeKey);
+            await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
             //查找用户，AsNoTracking非跟踪查询
             var user = await _context.Set<ApplicationUser>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.PhoneNumber == modelDto.Phone)
@@ -152,7 +154,7 @@ namespace Services
             _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
 
             //检查验证码是否正确
-            var cacheObj = MemoryHelper.Get(modelDto.CodeKey);
+            var cacheObj = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty);
             if (cacheObj == null)
             {
                 throw new ResponseException("验证码已过期，请重新获取");
@@ -184,7 +186,7 @@ namespace Services
                 throw new ResponseException("新密码不能为空");
             }
             //验证完毕，删除验证码
-            MemoryHelper.Remove(modelDto.CodeKey);
+            await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
 
             //查找用户
             var user = await _userManager.Users

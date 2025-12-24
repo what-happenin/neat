@@ -1,5 +1,7 @@
 using Common.Emums;
 using Common.Helpers;
+using Common.Exceptions;
+using Common.Infrastructure.Cache;
 using Common.Infrastructure.Email;
 using Common.Infrastructure.Security.Hash;
 using IServices;
@@ -19,11 +21,13 @@ namespace API.Controllers
         IConfigService configService, 
         IEmailSender emailSender,
         INotifyTemplateService notifyTemplateService, IUserService userService,
+        ICacheService cacheService,
         IMd5HashingService md5HashingService) : ControllerBase
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISmsService _smsService = smsService;
         private readonly IConfigService _configService = configService;
+        private readonly ICacheService _cacheService = cacheService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IUserService _userService = userService;
         private readonly IEmailSender _emailSender = emailSender;
@@ -35,13 +39,13 @@ namespace API.Controllers
         /// 示例：/verifycode
         /// </summary>
         [HttpGet]
-        public IActionResult GetCode()
+        public async Task<IActionResult> GetCode()
         {
             string code = VerifyCodeHelper.RandomCode(4);
             using var stream = VerifyCodeHelper.Create(code, 80, 30);
             var key = Guid.NewGuid().ToString();
             var value = Convert.ToBase64String(stream.ToArray());
-            MemoryHelper.Set(key, code, TimeSpan.FromSeconds(120));
+            await _cacheService.SetAsync(key, code, TimeSpan.FromSeconds(120));
             return Ok(new
             {
                 Key = key,
@@ -67,7 +71,7 @@ namespace API.Controllers
             }
             //检查是否过于频繁请求
             var cacheKey = _md5HashingService.Hash32($"code:{client}");
-            var isCache = MemoryHelper.Get(cacheKey);
+            var isCache = await _cacheService.GetAsync<string>(cacheKey);
             if (isCache != null)
             {
                 throw new ResponseException("请求频繁，请稍候重试");
@@ -125,8 +129,8 @@ namespace API.Controllers
             //写入缓存
             var key = Guid.NewGuid().ToString(); //获取缓存Key
             var secret = _md5HashingService.Hash32(mobile + code); //将key和手机号码加密放入缓存中，保证一致性
-            MemoryHelper.Set(cacheKey, mobile, TimeSpan.FromMinutes(memberConfig.RegCodeCtrl)); //设置请求间隔限制
-            MemoryHelper.Set(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
+            await _cacheService.SetAsync(cacheKey, mobile, TimeSpan.FromMinutes(memberConfig.RegCodeCtrl)); //设置请求间隔限制
+            await _cacheService.SetAsync(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
             return Ok(new
             {
                 CodeKey = key
@@ -203,7 +207,7 @@ namespace API.Controllers
             //写入缓存
             var key = Guid.NewGuid().ToString(); //获取缓存Key
             var secret = _md5HashingService.Hash32(email + code); //将邮箱+验证码加密放入缓存中，保证一致性
-            MemoryHelper.Set(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
+            await _cacheService.SetAsync(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
             return Ok(new
             {
                 CodeKey = key
@@ -215,9 +219,9 @@ namespace API.Controllers
         /// 示例：/verifycode
         /// </summary>
         [HttpPost]
-        public IActionResult ValidateCode([FromBody] VerifyCode verifyCode)
+        public async Task<IActionResult> ValidateCode([FromBody] VerifyCode verifyCode)
         {
-            var code = MemoryHelper.Get(verifyCode.CodeKey)
+            var code = await _cacheService.GetAsync<string>(verifyCode.CodeKey ?? string.Empty)
                 ?? throw new ResponseException("验证码已过期，请重试");
 
             if (code.ToString()?.ToLower() != verifyCode.CodeValue?.ToLower())

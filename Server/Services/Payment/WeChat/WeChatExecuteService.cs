@@ -1,4 +1,6 @@
 using Common.Helpers;
+using Common.Infrastructure.Cache;
+using Common.Exceptions;
 using IServices;
 using IServices.WeChat;
 using Model.WeChat;

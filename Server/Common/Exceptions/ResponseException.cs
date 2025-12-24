@@ -1,6 +1,6 @@
 using Common.Emums;
 
-namespace Common.Helpers
+namespace Common.Exceptions
 {
     [Serializable]
     public class ResponseException : ApplicationException
