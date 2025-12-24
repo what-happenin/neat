@@ -1,6 +1,7 @@
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.Http;
 using IServices;
 using Model.ViewModels;
 using Microsoft.AspNetCore.Http;
@@ -120,9 +121,27 @@ namespace Services
                                     config.WatermarkImgQuality, config.WatermarkFont, config.WatermarkFontSize);
                                 break;
                             case 2:
-                                fileData = ImageHelper.ImageWatermark(fileData ?? byteData, fileExt,
-                                    FileHelper.GetWebPath(config.WatermarkPic), config.WatermarkPosition,
-                                    config.WatermarkImgQuality, config.WatermarkTransparency);
+                                // 获取水印图片数据 (不再依赖物理路径)
+                                if (!string.IsNullOrEmpty(config.WatermarkPic))
+                                {
+                                    byte[]? watermarkBytes = null;
+                                    using (var wStream = await _storage.GetAsync(config.WatermarkPic))
+                                    {
+                                        if (wStream != null)
+                                        {
+                                            using var wMs = new MemoryStream();
+                                            await wStream.CopyToAsync(wMs);
+                                            watermarkBytes = wMs.ToArray();
+                                        }
+                                    }
+
+                                    if (watermarkBytes != null)
+                                    {
+                                        fileData = ImageHelper.ImageWatermark(fileData ?? byteData, fileExt,
+                                            watermarkBytes, config.WatermarkPosition,
+                                            config.WatermarkImgQuality, config.WatermarkTransparency);
+                                    }
+                                }
                                 break;
                         }
                     }
@@ -193,7 +212,7 @@ namespace Services
         /// </summary>
         public async Task<FileDto> CropAsync(string fileUri, int cropWidth, int cropHeight, int X, int Y)
         {
-            string fileExt = Path.GetExtension(fileUri).Trim('.'); //文件扩展名，不含“.”
+            string fileExt = FileUtils.GetFileExt(fileUri); //文件扩展名，不含“.”
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
                 throw new ResponseException($"该文件不是图片");
@@ -206,10 +225,17 @@ namespace Services
                 using HttpClient client = new();
                 byteData = await client.GetByteArrayAsync(fileUri);
             }
-            else //本地源文件
+            else //本地源文件 (存储在当前配置的 Storage 中)
             {
-                string fullName = FileHelper.GetWebPath(fileUri);
-                byteData = await FileHelper.GetBinaryFileAsync(fullName);
+                // 解析 objectKey (去掉开头的 /)
+                string key = fileUri.TrimStart('/');
+                using var stream = await _storage.GetAsync(key);
+                if (stream != null)
+                {
+                    using var ms = new MemoryStream();
+                    await stream.CopyToAsync(ms);
+                    byteData = ms.ToArray();
+                }
             }
             if (byteData == null)
             {
@@ -279,7 +305,7 @@ namespace Services
         /// </summary>
         private async Task<FileDto> SaveImageAsync(byte[] byteData, string fileName)
         {
-            string fileExt = Path.GetExtension(fileName).Trim('.'); //文件扩展名，不含“.”
+            string fileExt = FileUtils.GetFileExt(fileName); //文件扩展名，不含“.”
             var config = await GetConfigAsync(); // 取得站点配置信息
             var fileDto = new FileDto(); // 返回信息
 

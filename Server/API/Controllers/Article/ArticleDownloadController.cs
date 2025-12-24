@@ -3,6 +3,7 @@ using Common.Helpers;
 using IServices;
 using Model.Models;
 using Microsoft.AspNetCore.Mvc;
+using Common.Infrastructure.Storage;
 
 namespace API.Controllers
 {
@@ -12,12 +13,12 @@ namespace API.Controllers
     [Route("admin/article/download")]
     [ApiController]
     public class ArticleDownloadController(IUserService userService,
-        IArticleAttachService attachService, IHttpClientFactory clientFactory, IWebHostEnvironment hostEnvironment) : ControllerBase
+        IArticleAttachService attachService, IHttpClientFactory clientFactory, IFileStorage fileStorage) : ControllerBase
     {
-        private readonly IWebHostEnvironment _hostEnvironment = hostEnvironment;
         private readonly IArticleAttachService _attachService = attachService;
         private readonly IUserService _userService = userService;
         private readonly IHttpClientFactory _clientFactory = clientFactory;
+        private readonly IFileStorage _fileStorage = fileStorage;
 
         #region 前台调用接口============================
         /// <summary>
@@ -53,24 +54,23 @@ namespace API.Controllers
                 {
                     throw new ResponseException("出错了，文件不存在或已删除");
                 }
-                byte[] byteData = FileHelper.ConvertStreamToByteBuffer(responseStream);
+                byte[] byteData = FileUtils.ConvertStreamToByteBuffer(responseStream);
                 //更新下载数量
                 await _attachService.UpdateDownCount(id);
                 return File(byteData, "application/octet-stream", model.FileName);
             }
             else
             {
-                string webRootPath = _hostEnvironment.WebRootPath;
-                //获取物理路径
-                string fullFileName = (webRootPath + model.FilePath).Replace("\\", @"/");
-                //检测文件是否存在  TODO:不知道为什么报错了后期修复
-                //if (!System.IO.File.Exists(fullFileName))
-                //{
-                //    throw new ResponseException("出错了，文件不存在或已删除！");
-                //}
+                // 使用 IFileStorage 获取文件流 (不再依赖物理路径)
+                var stream = await _fileStorage.GetAsync(model.FilePath);
+                if (stream == null)
+                {
+                    throw new ResponseException("出错了，文件不存在或已删除！");
+                }
+                
                 //更新下载数量
                 await _attachService.UpdateDownCount(id);
-                return File(model.FilePath, "application/octet-stream", model.FileName);
+                return File(stream, "application/octet-stream", model.FileName);
             }
         }
         #endregion

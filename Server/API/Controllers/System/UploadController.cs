@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Model.Models.System;
 using System.Net;
 using Common.Infrastructure.Urls;
+using Common.Infrastructure.Http;
+using HttpRequest = Common.Infrastructure.Http.HttpRequest;
 
 namespace API.Controllers
 {
@@ -14,13 +16,14 @@ namespace API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider) : ControllerBase
+    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider, HttpClientWrapper httpClient) : ControllerBase
     {
         private readonly IWebHostEnvironment _hostEnvironment = hostEnvironment;
         private readonly IFileService _fileService = fileService;
         private readonly IFileAssetService _fileAssetService = fileAssetService;
         private readonly IUserService _userService = userService;
         private readonly IFileUrlProvider _urlProvider = urlProvider;
+        private readonly HttpClientWrapper _httpClient = httpClient;
 
         /// <summary>
         /// 文件上传
@@ -46,12 +49,12 @@ namespace API.Controllers
                 string? fileExt = null;
                 if (file.FileName.IndexOf('.') != -1)
                 {
-                    fileExt = Path.GetExtension(file.FileName);
+                    fileExt = FileUtils.GetFileExt(file.FileName);
                 }
                 else
                 {
                     var dic = provider.Mappings.FirstOrDefault(x => x.Value.ToLower() == file.ContentType.ToLower());
-                    fileExt = dic.Key;
+                    fileExt = dic.Key?.Trim('.');
                 }
 
                 // 1) 保存文件并获取文件信息（含 contentType/sha256/storageProvider 等）
@@ -90,23 +93,29 @@ namespace API.Controllers
             {
                 throw new ResponseException("请填写正确的网址");
             }
-            using var response = await new HttpClient().GetAsync(uri);
-            if (response == null)
+            var request = new HttpRequest
             {
-                throw new ResponseException($"抓取文件错误");
-            }
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                throw new ResponseException($"错误码：{response?.StatusCode}, {response?.RequestMessage}");
-            }
-            if (response.Content.Headers.ContentType?.MediaType?.IndexOf("image") == -1)
+                Url = uri,
+                Method = HttpMethod.Get,
+                ResponseMode = HttpResponseMode.Stream
+            };
+            var response = await _httpClient.SendAsync(request);
+
+            if (response.ContentHeaders?.ContentType?.MediaType?.IndexOf("image") == -1)
             {
                 throw new ResponseException($"抓取的不是图片文件");
             }
-            byte[] byteData = await response.Content.ReadAsByteArrayAsync();
+            byte[] byteData;
+            using (var stream = response.Stream)
+            {
+                if (stream == null) throw new ResponseException("无法获取文件流");
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                byteData = ms.ToArray();
+            }
             string result = Convert.ToBase64String(byteData);
 
-            return Ok($"data:{response.Content.Headers.ContentType?.MediaType};base64,{result}");
+            return Ok($"data:{response.ContentHeaders?.ContentType?.MediaType};base64,{result}");
         }
     }
 }

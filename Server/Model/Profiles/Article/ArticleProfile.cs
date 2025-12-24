@@ -118,7 +118,7 @@ namespace Model.Profiles
                     dest => dest.Size,
                     opt =>
                     {
-                        opt.MapFrom(src => FileHelper.ByteConvertStorage(src.FileSize));
+                        opt.MapFrom(src => FileUtils.ByteConvertStorage(src.FileSize));
                     }
                 );
             CreateMap<ArticleAttachs, ArticleAttachsClientDto>()
@@ -126,7 +126,7 @@ namespace Model.Profiles
                     dest => dest.Size,
                     opt =>
                     {
-                        opt.MapFrom(src => FileHelper.ByteConvertStorage(src.FileSize));
+                        opt.MapFrom(src => FileUtils.ByteConvertStorage(src.FileSize));
                     }
                 );
             //文章附件，将DTO映射到源数据

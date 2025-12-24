@@ -22,5 +22,15 @@ namespace Common.Infrastructure.Http
         /// 响应流 (当 ResponseMode 为 Stream 时有值，需手动释放)
         /// </summary>
         public Stream? Stream { get; init; }
+
+        /// <summary>
+        /// 响应头
+        /// </summary>
+        public System.Net.Http.Headers.HttpResponseHeaders? Headers { get; init; }
+
+        /// <summary>
+        /// 内容头 (如 Content-Type)
+        /// </summary>
+        public System.Net.Http.Headers.HttpContentHeaders? ContentHeaders { get; init; }
     }
 }

@@ -78,14 +78,18 @@ namespace Common.Infrastructure.Http
                     return new HttpResponse
                     {
                         StatusCode = resp.StatusCode,
-                        Stream = await resp.Content.ReadAsStreamAsync()
+                        Stream = await resp.Content.ReadAsStreamAsync(),
+                        Headers = resp.Headers,
+                        ContentHeaders = resp.Content.Headers
                     };
                 }
 
                 return new HttpResponse
                 {
                     StatusCode = resp.StatusCode,
-                    Content = await resp.Content.ReadAsStringAsync()
+                    Content = await resp.Content.ReadAsStringAsync(),
+                    Headers = resp.Headers,
+                    ContentHeaders = resp.Content.Headers
                 };
             }
             catch (Exception ex)

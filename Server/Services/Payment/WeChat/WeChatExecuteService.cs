@@ -5,6 +5,7 @@ using Model.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
 using Common.Infrastructure.Security.Crypto;
+using Common.Infrastructure.Storage;
 using Common.Infrastructure.Http;
 
 namespace Services.WeChat
@@ -13,12 +14,13 @@ namespace Services.WeChat
     /// 微信支付接口实现
     /// </summary>
     public class WeChatExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService,
-        ISignatureService signatureService, HttpClientWrapper httpClient)
+        ISignatureService signatureService, HttpClientWrapper httpClient, IFileStorage fileStorage)
         : WeChatBase(sitePaymentService), IWeChatExecuteService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISignatureService _signatureService = signatureService;
         private readonly HttpClientWrapper _http = httpClient;
+        private readonly IFileStorage _fileStorage = fileStorage;
 
         /// <summary>
         /// 扫码下单支付
@@ -40,7 +42,11 @@ namespace Services.WeChat
             };
             var url = WeChatPayConfig.NativePayUrl;
             var content = model.ToJson();
-            var auth = BuildAuth(url, "POST", content, wxAccount.MchId, wxAccount.CertPath, wxAccount.MchId);
+            
+            // 获取证书数据
+            var certBytes = await GetCertBytesAsync(wxAccount.CertPath);
+            var auth = BuildAuth(url, "POST", content, wxAccount.MchId, certBytes, wxAccount.MchId);
+            
             //发送POST请求
             ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>();
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
@@ -100,7 +106,9 @@ namespace Services.WeChat
             };
             var url = WeChatPayConfig.RefundsUrl;
             var content = model.ToJson();
-            var auth = BuildAuth(url, "POST", content, wxAccount.MchId, wxAccount.CertPath, wxAccount.MchId);
+            // 获取证书数据
+            var certBytes = await GetCertBytesAsync(wxAccount.CertPath);
+            var auth = BuildAuth(url, "POST", content, wxAccount.MchId, certBytes, wxAccount.MchId);
             //发送POST请求
             ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>();
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
@@ -156,19 +164,35 @@ namespace Services.WeChat
         /// <summary>
         /// 生成头部Authorization
         /// </summary>
-        private string BuildAuth(string url, string method, string? body, string? mchId, string? certPath, string? certPwd)
+        private string BuildAuth(string url, string method, string? body, string? mchId, byte[] certBytes, string? certPwd)
         {
-            if (certPath == null)
+            if (certBytes == null || certBytes.Length == 0)
             {
-                throw new ResponseException($"证书路径有误，请检查后重试");
+                throw new ResponseException($"证书文件为空，请检查后重试");
             }
             var uri = new Uri(url).PathAndQuery;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var nonce = Guid.NewGuid().ToString("N");
             var message = $"{method}\n{uri}\n{timestamp}\n{nonce}\n{body}\n";
-            var certificate2 = new X509Certificate2(certPath, certPwd, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
+            var certificate2 = new X509Certificate2(certBytes, certPwd, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
             var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey()!, message);
             return $"mchid=\"{mchId}\",nonce_str=\"{nonce}\",timestamp=\"{timestamp}\",serial_no=\"{certificate2.GetSerialNumberString()}\",signature=\"{signature}\"";
+        }
+
+        private async Task<byte[]> GetCertBytesAsync(string? certPath)
+        {
+            if (string.IsNullOrEmpty(certPath))
+            {
+                 throw new ResponseException($"证书路径为空");
+            }
+            using var stream = await _fileStorage.GetAsync(certPath);
+            if (stream == null)
+            {
+                throw new ResponseException($"证书文件不存在: {certPath}");
+            }
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            return ms.ToArray();
         }
         #endregion
     }

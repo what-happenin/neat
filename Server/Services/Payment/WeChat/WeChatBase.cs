@@ -41,11 +41,9 @@ namespace Services.WeChat
             {
                 throw new ResponseException("支付方式设置有误，请联系客服");
             }
-            model.CertPath = FileHelper.GetRootPath(model.CertPath);
-            if (!FileHelper.FileExists(model.CertPath))
-            {
-                throw new ResponseException("证书文件不存在，请联系客服");
-            }
+            // 确保证书路径是相对路径 (ObjectKey)
+            model.CertPath = model.CertPath.TrimStart('/').Replace('\\', '/');
+            
             return model;
         }
     }

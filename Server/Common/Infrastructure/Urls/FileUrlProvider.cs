@@ -28,17 +28,14 @@ namespace Common.Infrastructure.Urls
         {
             if (string.IsNullOrWhiteSpace(pathOrKey)) return null;
             var u = pathOrKey.Trim();
-            // 绝对URL/浏览器源直通
-            if (u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-                u.StartsWith("blob:", StringComparison.OrdinalIgnoreCase) ||
-                u.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            
+            if (PathKeyHelper.IsAbsoluteUrl(u))
             {
                 return u;
             }
 
             // 归一化对象键
-            var key = u.TrimStart('/');
+            var key = PathKeyHelper.ToObjectKey(u);
 
             // 尝试使用OSS自定义域名
             var provider = (_config["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
@@ -61,4 +58,3 @@ namespace Common.Infrastructure.Urls
         }
     }
 }
-

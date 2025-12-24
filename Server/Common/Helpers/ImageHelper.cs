@@ -203,31 +203,40 @@ namespace Common.Helpers
 
         #region 图片水印
         /// <summary>
-        /// 图片水印
+        /// 图片水印 (支持文件路径)
         /// </summary>
-        /// <param name="byteData">图片字节数组</param>
-        /// <param name="fileExt">图片扩展名</param>
-        /// <param name="filePath">水印文件物理路径</param>
-        /// <param name="location">图片水印位置 0=不使用 1=左上 2=中上 3=右上 4=左中  9=右下</param>
-        /// <param name="quality">附加水印图片质量,0-100</param>
-        /// <param name="transparency">水印的透明度 1--10 10为不透明</param>
         public static byte[] ImageWatermark(byte[] byteData, string fileExt, string filePath, int location, int quality, int transparency)
         {
-            using MemoryStream memoryStream = new MemoryStream(byteData);
-            using SKBitmap imgBitmap = SKBitmap.Decode(memoryStream);
             if (!File.Exists(filePath))
             {
                 return byteData;
             }
+            using var watermarkBitmap = SKBitmap.Decode(filePath);
+            return ImageWatermarkInternal(byteData, fileExt, watermarkBitmap, location, quality, transparency);
+        }
 
-            using (SKBitmap watermarkBitmap = SKBitmap.Decode(filePath))
+        /// <summary>
+        /// 图片水印 (支持二进制流)
+        /// </summary>
+        public static byte[] ImageWatermark(byte[] byteData, string fileExt, byte[] watermarkData, int location, int quality, int transparency)
+        {
+            if (watermarkData == null || watermarkData.Length == 0) return byteData;
+            using var watermarkBitmap = SKBitmap.Decode(watermarkData);
+            return ImageWatermarkInternal(byteData, fileExt, watermarkBitmap, location, quality, transparency);
+        }
+
+        private static byte[] ImageWatermarkInternal(byte[] byteData, string fileExt, SKBitmap watermarkBitmap, int location, int quality, int transparency)
+        {
+            using MemoryStream memoryStream = new MemoryStream(byteData);
+            using SKBitmap imgBitmap = SKBitmap.Decode(memoryStream);
+            
+            if (watermarkBitmap.Height >= imgBitmap.Height || watermarkBitmap.Width >= imgBitmap.Width)
             {
-                if (watermarkBitmap.Height >= imgBitmap.Height || watermarkBitmap.Width >= imgBitmap.Width)
-                {
-                    return byteData;
-                }
+                return byteData;
+            }
 
-                using SKCanvas canvas = new SKCanvas(imgBitmap);
+            using (SKCanvas canvas = new SKCanvas(imgBitmap))
+            {
                 float toTransparency = 0.5f;
                 if (transparency >= 1 && transparency <= 10)
                 {

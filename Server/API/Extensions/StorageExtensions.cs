@@ -15,10 +15,6 @@ namespace API.Extensions
         {
             var logger = LogManager.GetCurrentClassLogger();
 
-            // FileHelper 静态初始化
-            FileHelper.Initialize(environment.ContentRootPath);
-            services.AddSingleton(new FileHelper(environment.ContentRootPath));
-
             // 单活文件存储配置读取
             var fileServerProvider = (configuration["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
             var ossEndpoint = configuration["Oss:Endpoint"];
@@ -35,8 +31,7 @@ namespace API.Extensions
                         string.IsNullOrWhiteSpace(ossAccessKeyId) ||
                         string.IsNullOrWhiteSpace(ossAccessKeySecret))
                     {
-                        logger.Warn("OSS参数不完整，回退到本地存储: Endpoint={Endpoint}, Bucket={Bucket}", ossEndpoint, ossBucket);
-                        services.AddSingleton<IFileStorage, LocalFileStorage>();
+                        throw new Exception("OSS参数不完整。请检查配置。");
                     }
                     else
                     {
@@ -46,9 +41,15 @@ namespace API.Extensions
                     }
                     break;
                 case "localhost":
-                default:
-                    services.AddSingleton<IFileStorage, LocalFileStorage>();
+                    var webRootPath = environment.WebRootPath;
+                    if (string.IsNullOrEmpty(webRootPath))
+                    {
+                        webRootPath = Path.Combine(environment.ContentRootPath, "wwwroot");
+                    }
+                    services.AddSingleton<IFileStorage>(new LocalFileStorage(webRootPath));
                     break;
+                default:
+                    throw new Exception($"不支持的文件存储类型: {fileServerProvider}。请配置 aliyun-oss 或 localhost。");
             }
 
             // URL 解析提供者
