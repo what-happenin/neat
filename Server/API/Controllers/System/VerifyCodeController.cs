@@ -1,6 +1,7 @@
 using Common.Emums;
 using Common.Helpers;
 using Common.Infrastructure.Email;
+using Common.Infrastructure.Security.Hash;
 using IServices;
 using Model.Models;
 using Model.ViewModels;
@@ -17,7 +18,8 @@ namespace API.Controllers
     public class VerifyCodeController(IHttpContextAccessor httpContextAccessor, ISmsService smsService,
         IConfigService configService, 
         IEmailSender emailSender,
-        INotifyTemplateService notifyTemplateService, IUserService userService) : ControllerBase
+        INotifyTemplateService notifyTemplateService, IUserService userService,
+        IMd5HashingService md5HashingService) : ControllerBase
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISmsService _smsService = smsService;
@@ -25,6 +27,7 @@ namespace API.Controllers
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IUserService _userService = userService;
         private readonly IEmailSender _emailSender = emailSender;
+        private readonly IMd5HashingService _md5HashingService = md5HashingService;
 
         #region 前台调用接口============================
         /// <summary>
@@ -199,7 +202,7 @@ namespace API.Controllers
             }
             //写入缓存
             var key = Guid.NewGuid().ToString(); //获取缓存Key
-            var secret = MD5Helper.MD5Encrypt32(email + code); //将邮箱+验证码加密放入缓存中，保证一致性
+            var secret = _md5HashingService.Hash32(email + code); //将邮箱+验证码加密放入缓存中，保证一致性
             MemoryHelper.Set(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
             return Ok(new
             {

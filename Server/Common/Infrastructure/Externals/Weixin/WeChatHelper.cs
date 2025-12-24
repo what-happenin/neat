@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Common.Helpers
+namespace Common.Infrastructure.External.Weixin
 {
     /// <summary>
     /// 微信解密帮助类

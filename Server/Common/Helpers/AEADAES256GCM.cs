@@ -6,6 +6,7 @@ namespace Common.Helpers
     /// <summary>
     /// AEAD_AES_256_GCM算法
     /// </summary>
+    [Obsolete("Use Common.Infrastructure.Security.Crypto.IEncryptionService instead")]
     public class AEADAES256GCM
     {
         /// <summary>

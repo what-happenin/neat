@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Common.Integrations.Weixin
+namespace Common.Infrastructure.External.Weixin
 {
     /// <summary>
     /// 签名验证类

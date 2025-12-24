@@ -1,6 +1,7 @@
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.Security.Hash;
 using DBFactory.Database;
 using IServices;
 using Model.Models;
@@ -25,12 +26,14 @@ namespace Services
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        ICacheService cacheService) : BaseService(contentFactory, cacheService), ITokenService
+        ICacheService cacheService,
+        IMd5HashingService md5HashingService) : BaseService(contentFactory, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
+        private readonly IMd5HashingService _md5HashingService = md5HashingService;
 
         /// <summary>
         /// 用户名密码登录
@@ -85,7 +88,7 @@ namespace Services
             //检查验证码
             var cacheObj = MemoryHelper.Get(modelDto.CodeKey) ?? throw new ResponseException("验证码已过期，请重试");
             var cacheValue = cacheObj.ToString();
-            var codeSecret = MD5Helper.MD5Encrypt32(modelDto.Phone + modelDto.CodeValue);
+            var codeSecret = _md5HashingService.Hash32(modelDto.Phone + modelDto.CodeValue);
             if (codeSecret != cacheValue)
             {
                 throw new ResponseException("验证码有误，请重新获取");
@@ -162,7 +165,7 @@ namespace Services
                 {
                     throw new ResponseException("请填写手机号码");
                 }
-                codeSecret = MD5Helper.MD5Encrypt32(modelDto.Phone + modelDto.CodeValue);
+                codeSecret = _md5HashingService.Hash32(modelDto.Phone + modelDto.CodeValue);
             }
             else if (modelDto.Method == 2)
             {
@@ -170,7 +173,7 @@ namespace Services
                 {
                     throw new ResponseException("请填写邮箱地址");
                 }
-                codeSecret = MD5Helper.MD5Encrypt32(modelDto.Email + modelDto.CodeValue);
+                codeSecret = _md5HashingService.Hash32(modelDto.Email + modelDto.CodeValue);
             }
             else
             {

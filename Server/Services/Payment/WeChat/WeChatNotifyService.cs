@@ -5,14 +5,20 @@ using Model.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Common.Infrastructure.Security.Crypto;
+using System.Security.Cryptography;
 
 namespace Services.WeChat
 {
     /// <summary>
     /// 微信支付通知实现
     /// </summary>
-    public class WeChatNotifyService(ISitePaymentService sitePaymentService) : WeChatBase(sitePaymentService), IWeChatNotifyService
+    public class WeChatNotifyService(ISitePaymentService sitePaymentService,
+        ISignatureService signatureService,
+        IEncryptionService encryptionService) : WeChatBase(sitePaymentService), IWeChatNotifyService
     {
+        private readonly ISignatureService _signatureService = signatureService;
+        private readonly IEncryptionService _encryptionService = encryptionService;
         /// <summary>
         /// 确认解密回调信息
         /// </summary>
@@ -30,7 +36,7 @@ namespace Services.WeChat
             //验证签名
             await CheckNotifySign(headers, body, wxAccount);
             //解密数据
-            var resourcePlaintext = AEADAES256GCM.Decrypt(notify?.Resource?.Nonce, notify?.Resource?.Ciphertext, notify?.Resource?.AssociatedData, wxAccount.Apiv3Key);
+            var resourcePlaintext = _encryptionService.Decrypt(notify?.Resource?.Nonce, notify?.Resource?.Ciphertext, notify?.Resource?.AssociatedData, wxAccount.Apiv3Key);
             //throw new ResponseException($"解密结果：{resourcePlaintext}");
             //返回成功信息
             return resourcePlaintext.ToObject<WeChatPayNotifyDecryptDto>();
@@ -83,9 +89,9 @@ namespace Services.WeChat
             {
                 throw new ResponseException("sign check fail: body is empty!");
             }
-            var cert = await new WeChatCertificate().GetCertificateAsync(wxAccount, headers.Serial);
+            var cert = await new WeChatCertificate(_encryptionService, _signatureService).GetCertificateAsync(wxAccount, headers.Serial);
             var message = $"{headers.Timestamp}\n{headers.Nonce}\n{body}\n";
-            var signCheck = SHA256WithRSA.Verify(cert?.Certificate?.GetRSAPublicKey(), message, headers.Signature);
+            var signCheck = _signatureService.Verify(cert?.Certificate?.GetRSAPublicKey()!, message, headers.Signature);
             if (!signCheck)
             {
                 throw new ResponseException("sign check fail: check Sign and Data Fail!" + headers.ToJson() + ",,," + body);

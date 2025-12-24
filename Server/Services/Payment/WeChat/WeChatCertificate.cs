@@ -3,6 +3,7 @@ using Model.WeChat;
 using System.Collections.Concurrent;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Common.Infrastructure.Security.Crypto;
 
 namespace Services.WeChat
 {
@@ -11,7 +12,15 @@ namespace Services.WeChat
     /// </summary>
     public class WeChatCertificate
     {
+        private readonly IEncryptionService _encryptionService;
+        private readonly ISignatureService _signatureService;
         private readonly ConcurrentDictionary<string, WeChatPayCertificateDto> _certs = new();
+
+        public WeChatCertificate(IEncryptionService encryptionService, ISignatureService signatureService)
+        {
+            _encryptionService = encryptionService;
+            _signatureService = signatureService;
+        }
 
         /// <summary>
         /// 获取微信支付平台证书信息(指定证书序列号)。
@@ -62,7 +71,7 @@ namespace Services.WeChat
                         {
                             case nameof(AEADAES256GCM):
                                 {
-                                    var certStr = AEADAES256GCM.Decrypt(certificate.EncryptCertificate.Nonce,
+                                    var certStr = _encryptionService.Decrypt(certificate.EncryptCertificate.Nonce,
                                         certificate.EncryptCertificate.Ciphertext, certificate.EncryptCertificate.AssociatedData, wxAccount.Apiv3Key);
 
                                     var cert = new WeChatPayCertificateDto
@@ -108,7 +117,7 @@ namespace Services.WeChat
             var nonce = Guid.NewGuid().ToString("N");
             var message = $"{method}\n{uri}\n{timestamp}\n{nonce}\n{body}\n";
             var certificate2 = new X509Certificate2(certPath, certPwd, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
-            var signature = SHA256WithRSA.Sign(certificate2.GetRSAPrivateKey(), message);
+            var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey()!, message);
             return $"mchid=\"{mchId}\",nonce_str=\"{nonce}\",timestamp=\"{timestamp}\",serial_no=\"{certificate2.GetSerialNumberString()}\",signature=\"{signature}\"";
         }
     }

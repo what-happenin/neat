@@ -6,6 +6,7 @@ namespace Common.Helpers
     /// <summary>
     /// MD5加密
     /// </summary>
+    [Obsolete("Use Common.Infrastructure.Security.Hash.IMd5HashingService instead")]
     public class MD5Helper
     {
         /// <summary>

@@ -6,6 +6,7 @@ namespace Common.Helpers
     /// <summary>
     /// SHA256 with RSA签名
     /// </summary>
+    [Obsolete("Use Common.Infrastructure.Security.Crypto.ISignatureService instead")]
     public class SHA256WithRSA
     {
         /// <summary>

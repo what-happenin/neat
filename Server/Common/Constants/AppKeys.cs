@@ -2,23 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Common.Helpers
+namespace Common.Constants
 {
-    public class DTKeys
+    public class AppKeys
     {
         //系统版本===================================================
         /// <summary>
         /// 产品名称
         /// </summary>
-        public const string ASSEMBLY_NAME = "DTcms";
+        public const string ASSEMBLY_NAME = "Edua";
         /// <summary>
         /// 版本号全称
         /// </summary>
-        public const string ASSEMBLY_VERSION = "8.0.0";
+        public const string ASSEMBLY_VERSION = "0.0.1";
         /// <summary>
         /// 版本年号
         /// </summary>
-        public const string ASSEMBLY_YEAR = "2024";
+        public const string ASSEMBLY_YEAR = "2025";
 
         //Directory==================================================
         /// <summary>

@@ -4,16 +4,19 @@ using IServices.WeChat;
 using Model.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
+using Common.Infrastructure.Security.Crypto;
 
 namespace Services.WeChat
 {
     /// <summary>
     /// 微信支付接口实现
     /// </summary>
-    public class WeChatExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService)
+    public class WeChatExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService,
+        ISignatureService signatureService)
         : WeChatBase(sitePaymentService), IWeChatExecuteService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+        private readonly ISignatureService _signatureService = signatureService;
 
         /// <summary>
         /// 扫码下单支付
@@ -156,7 +159,7 @@ namespace Services.WeChat
             var nonce = Guid.NewGuid().ToString("N");
             var message = $"{method}\n{uri}\n{timestamp}\n{nonce}\n{body}\n";
             var certificate2 = new X509Certificate2(certPath, certPwd, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
-            var signature = SHA256WithRSA.Sign(certificate2.GetRSAPrivateKey(), message);
+            var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey()!, message);
             return $"mchid=\"{mchId}\",nonce_str=\"{nonce}\",timestamp=\"{timestamp}\",serial_no=\"{certificate2.GetSerialNumberString()}\",signature=\"{signature}\"";
         }
         #endregion

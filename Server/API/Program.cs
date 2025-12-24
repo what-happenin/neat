@@ -420,6 +420,8 @@ builder.Services.AddRealtimeServices();
 builder.Services.AddSmsServices();
 // 注册邮件服务
 builder.Services.AddEmailService();
+// 注册安全服务
+builder.Services.AddSecurityServices();
 
 var app = builder.Build();
 

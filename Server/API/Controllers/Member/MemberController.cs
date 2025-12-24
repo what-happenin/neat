@@ -3,6 +3,7 @@ using API.Filters;
 using Common.Emums;
 using Common.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.Security.Hash;
 using IServices;
 using Model.Models;
 using Model.ViewModels;
@@ -20,7 +21,7 @@ namespace API.Controllers
     [Route("admin/member")]
     [ApiController]
     public class MemberController(IMemberService memberService, IUserService userService, IConfigService configService, ISiteService siteService,
-        IHttpContextAccessor httpContextAccessor, IMapper mapper) : ControllerBase
+        IHttpContextAccessor httpContextAccessor, IMapper mapper, IMd5HashingService md5HashingService) : ControllerBase
     {
         private readonly IMemberService _memberService = memberService;
         private readonly IUserService _userService = userService;
@@ -28,6 +29,7 @@ namespace API.Controllers
         private readonly ISiteService _siteService = siteService;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IMapper _mapper = mapper;
+        private readonly IMd5HashingService _md5HashingService = md5HashingService;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -294,7 +296,7 @@ namespace API.Controllers
                 {
                     throw new ResponseException("请填写手机号码");
                 }
-                codeSecret = MD5Helper.MD5Encrypt32(registerDto.Phone + registerDto.CodeValue);
+                codeSecret = _md5HashingService.Hash32(registerDto.Phone + registerDto.CodeValue);
             }
             else if (registerDto.Method == 2)
             {
@@ -302,7 +304,7 @@ namespace API.Controllers
                 {
                     throw new ResponseException("请填写邮箱地址");
                 }
-                codeSecret = MD5Helper.MD5Encrypt32(registerDto.Email + registerDto.CodeValue);
+                codeSecret = _md5HashingService.Hash32(registerDto.Email + registerDto.CodeValue);
             }
             else
             {
@@ -470,7 +472,7 @@ namespace API.Controllers
                 ?? throw new ResponseException("验证码已过期，请重新获取");
             var cacheValue = cacheObj.ToString();
             var codeSecret = string.Empty;
-            codeSecret = MD5Helper.MD5Encrypt32(modelDto.Phone + modelDto.CodeValue);
+            codeSecret = _md5HashingService.Hash32(modelDto.Phone + modelDto.CodeValue);
             if (cacheValue?.ToLower() != codeSecret?.ToLower())
             {
                 throw new ResponseException("验证码有误，请重新获取");
@@ -512,7 +514,7 @@ namespace API.Controllers
                 ?? throw new ResponseException("验证码已过期，请重新获取");
             var cacheValue = cacheObj.ToString();
             var codeSecret = string.Empty;
-            codeSecret = MD5Helper.MD5Encrypt32(modelDto.Email + modelDto.CodeValue);
+            codeSecret = _md5HashingService.Hash32(modelDto.Email + modelDto.CodeValue);
             if (cacheValue?.ToLower() != codeSecret?.ToLower())
             {
                 throw new ResponseException("验证码有误，请重新获取");

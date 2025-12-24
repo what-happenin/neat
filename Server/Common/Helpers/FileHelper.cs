@@ -1,3 +1,4 @@
+using Common.Constants;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -51,7 +52,7 @@ namespace Common.Helpers
         /// <param name="fileName">文件路径</param>
         public static string GetWebPath(string? fileName)
         {
-            return Path.GetFullPath(_contentPath + $"/{DTKeys.DIRECTORY_WEB_PATH}/" + fileName);
+            return Path.GetFullPath(_contentPath + $"/{AppKeys.DIRECTORY_WEB_PATH}/" + fileName);
         }
 
         /// <summary>
