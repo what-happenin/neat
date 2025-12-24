@@ -10,6 +10,6 @@ namespace Common.Infrastructure.IO.Models
         /// <summary>
         /// 列映射（文件列标题 -> 属性名）
         /// </summary>
-        public Dictionary<string, string> ColumnMapping { get; set; }
+        public Dictionary<string, string> ColumnMapping { get; set; } = new Dictionary<string, string>();
     }
 }

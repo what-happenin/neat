@@ -22,7 +22,7 @@ namespace Common.Infrastructure.IO.Models
         /// <summary>
         /// 特定格式的选项
         /// </summary>
-        public object FormatSpecificOptions { get; set; } = new object();
+        public object? FormatSpecificOptions { get; set; } = new object();
     }
 }
 

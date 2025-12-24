@@ -6,6 +6,7 @@ namespace Common.Helpers
     /// <summary>
     /// appsettings.json操作类
     /// </summary>
+    [Obsolete("调整为使用官网ICofigration的用法可以切换环境的方式")]
     public class Appsettings
     {
         static IConfiguration? configuration { get; set; }

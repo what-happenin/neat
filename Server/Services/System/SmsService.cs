@@ -1,5 +1,6 @@
 using Common.Emums;
 using Common.Helpers;
+using Common.Infrastructure.Sms;
 using DBFactory.Database;
 using IServices;
 using Model.ViewModels;
@@ -9,10 +10,11 @@ namespace Services
     /// <summary>
     /// 手机短信接口实现
     /// </summary>
-    public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService)
+    public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory)
         : BaseService(contentFactory, cacheService), ISmsService
     {
         private readonly IConfigService _configService = configService;
+        private readonly Func<string, ISmsSender> _smsSenderFactory = smsSenderFactory;
 
         /// <summary>
         /// 发送短信
@@ -46,33 +48,34 @@ namespace Services
             }
 
             //检查短信平台
-            string? requestId;
-            switch (config.SmsProvider)
+            string providerKey = config.SmsProvider switch
             {
-                //阿里云
-                case 1:
-                    requestId = AliyunSmsHelper.Send(config.SmsSecretId, config.SmsSecretKey, config.SmsSignTxt,
-                        modelDto.PhoneNumbers, modelDto.TemplateId, modelDto.TemplateParam);
-                    break;
-                //腾讯云
-                case 2:
-                    //手机号转换成数组
-                    string[] phoneNumbers = modelDto.PhoneNumbers.Split(',');
-                    //模板参数转换成数组
-                    string[] templateParam = modelDto.TemplateParam.Split(",");
-                    requestId = TencentSmsHelper.Send(config.SmsSecretId, config.SmsSecretKey, config.SmsAppId, config.SmsSignTxt,
-                        phoneNumbers, modelDto.TemplateId, templateParam);
-                    break;
-                default:
-                    throw new ResponseException($"无法确认短信服务商，请联系管理员");
-            }
+                1 => "Aliyun",
+                2 => "Tencent",
+                _ => throw new ResponseException($"无法确认短信服务商，请联系管理员")
+            };
 
-            //返回状态
-            if (requestId == null)
+            var sender = _smsSenderFactory(providerKey);
+
+            var context = new SmsSenderContext
             {
-                throw new ResponseException($"短信发送出现未知错误，请联系管理员");
+                AccessKey = config.SmsSecretId,
+                SecretKey = config.SmsSecretKey,
+                AppId = config.SmsAppId,
+                SignName = config.SmsSignTxt,
+                PhoneNumbers = modelDto.PhoneNumbers,
+                TemplateId = modelDto.TemplateId,
+                TemplateParams = modelDto.TemplateParam
+            };
+
+            try 
+            {
+                return await sender.SendAsync(context);
             }
-            return requestId;
+            catch (Exception ex)
+            {
+                throw new ResponseException(ex.Message);
+            }
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Common.Infrastructure.IO.Helpers
             MemoryStream originalStream,
             int minWidth = 10,
             int maxWidth = 80,
-            Dictionary<int, int> columnMaxWidths = null)
+            Dictionary<int, int>? columnMaxWidths = null)
         {
             try
             {

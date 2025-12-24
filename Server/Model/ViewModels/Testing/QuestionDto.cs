@@ -236,7 +236,7 @@ namespace Model.ViewModels.Testing
         /// <summary>
         /// 获取 PDF 布局配置（占位）
         /// </summary>
-        public static object GetPdfLayout()
+        public static object? GetPdfLayout()
         {
             // TODO: 定义 PDF 布局
             return null;
@@ -245,7 +245,7 @@ namespace Model.ViewModels.Testing
         /// <summary>
         /// 获取 Word 模板配置（占位）
         /// </summary>
-        public static object GetWordTemplate()
+        public static object? GetWordTemplate()
         {
             // TODO: 定义 Word 模板路径或配置
             return null;
@@ -254,7 +254,7 @@ namespace Model.ViewModels.Testing
         /// <summary>
         /// 获取 CSV 选项配置（占位）
         /// </summary>
-        public static object GetCsvOptions()
+        public static object? GetCsvOptions()
         {
             // TODO: 定义 CSV 分隔符、编码等
             return null;

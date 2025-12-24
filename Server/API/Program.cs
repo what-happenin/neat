@@ -416,6 +416,9 @@ builder.Services.AddHangfireServer(options =>
 // 注册实时服务（SSE）
 builder.Services.AddRealtimeServices();
 
+// 注册短信服务
+builder.Services.AddSmsServices();
+
 var app = builder.Build();
 
 // 注册 Hangfire 全局过滤器：后台作业统一注入数据权限作用域（Bypass 行级过滤）

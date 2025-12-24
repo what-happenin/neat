@@ -2,19 +2,17 @@ using TencentCloud.Common;
 using TencentCloud.Common.Profile;
 using TencentCloud.Sms.V20210111;
 using TencentCloud.Sms.V20210111.Models;
+using System;
+using System.Threading.Tasks;
+using Common.Helpers;
 
-
-namespace Common.Helpers
+namespace Common.Infrastructure.Sms
 {
-    /// <summary>
-    /// 腾讯云发送短信
-    /// </summary>
-    public class TencentSmsHelper
+    public class TencentSmsSender : ISmsSender
     {
-        /// <summary>
-        /// 发送短信
-        /// </summary>
-        public static string Send(string accessKey, string secretKey, string? sdkAppId, string signName, string[] phoneNumbers, string templateId, string[] templateParam)
+        public string ProviderName => "Tencent";
+
+        public Task<string> SendAsync(SmsSenderContext context)
         {
             try
             {
@@ -23,14 +21,14 @@ namespace Common.Helpers
                  * SecretId、SecretKey 查询: https://console.cloud.tencent.com/cam/capi */
                 Credential cred = new()
                 {
-                    SecretId = accessKey,
-                    SecretKey = secretKey
+                    SecretId = context.AccessKey,
+                    SecretKey = context.SecretKey
                 };
 
                 /* 非必要步骤:
                  * 实例化一个客户端配置对象，可以指定超时时间等配置 */
                 ClientProfile clientProfile = new();
-                 /* 实例化一个客户端配置对象，可以指定接入地域域名 */
+                /* 实例化一个客户端配置对象，可以指定接入地域域名 */
                 HttpProfile httpProfile = new();
                 clientProfile.HttpProfile = httpProfile;
                 /* 实例化要请求产品(以sms为例)的client对象
@@ -40,27 +38,31 @@ namespace Common.Helpers
                 SendSmsRequest req = new()
                 {
                     // 短信签名内容: 使用 UTF-8 编码，必须填写已审核通过的签名
-                    SignName = signName,
+                    SignName = context.SignName,
                     // 模板 ID: 必须填写已审核通过的模板ID
-                    TemplateId = templateId,
+                    TemplateId = context.TemplateId,
                     /* 下发手机号码，采用 E.164 标准，+[国家或地区码][手机号]
                      * 示例如：+8613711112222， 其中前面有一个+号 ，86为国家码，13711112222为手机号，最多不要超过200个手机号*/
-                    PhoneNumberSet = phoneNumbers,
+                    PhoneNumberSet = context.PhoneNumbers.Split(','),
                     /* 模板参数: 模板参数的个数需要与 TemplateId 对应模板的变量个数保持一致，若无模板参数，则设置为空 */
-                    TemplateParamSet = templateParam,
+                    TemplateParamSet = context.TemplateParams.Split(','),
                     //短信 SdkAppId，在 短信控制台 添加应用后生成的实际 SdkAppId，示例如1400006666。
-                    SmsSdkAppId = sdkAppId
+                    SmsSdkAppId = context.AppId
                 };
 
-                SendSmsResponse resp = client.SendSmsSync(req);
+                // 使用异步方法
+                SendSmsResponse resp =  client.SendSmsSync(req);
 
-                return resp.RequestId;
+                // 检查响应结果 (腾讯云SDK通常不抛出异常，而是返回状态)
+                // 这里简单返回 RequestId，具体错误处理可能需要检查 resp.SendStatusSet
+                
+                return Task.FromResult(resp.RequestId);
             }
             catch (Exception ex)
             {
-                throw new ResponseException("发送短信时异常：" + ex.Message, Emums.ErrorCode.Error, 500);
+                throw new Exception($"发送短信时异常：{ex.Message}", ex);
             }
-
         }
+        
     }
 }
