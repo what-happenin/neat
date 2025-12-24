@@ -56,6 +56,8 @@
     <!-- 为 Linux 运行时注入原生 so 文件 -->
     <!-- 静态链接版本，已自带依赖，无需系统级字体库 -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.6" />
+    <!-- 全局唯一ID生成（Snowflake算法封装） -->
+    <PackageReference Include="IdGen" Version="3.0.7" />
   </ItemGroup>
 
 </Project>

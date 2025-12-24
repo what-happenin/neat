@@ -8,6 +8,7 @@ namespace Common.Helpers
     /// <summary>
     /// 缓存帮助类
     /// </summary>
+    [Obsolete("请改用 IServices.ICacheService（统一缓存接口）。")]
     public class MemoryHelper
     {
         private static readonly MemoryCache Cache = new(new MemoryCacheOptions());
