@@ -90,6 +90,20 @@ app.UseHangfireModule(app.Configuration, app.Environment);
 //映射路由
 app.MapControllers();
 
+// 数据种子初始化
+using (var scope = app.Services.CreateScope())
+{
+    try 
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<DBFactory.Seeders.IDataSeeder>();
+        await seeder.SeedAsync();
+    }
+    catch (Exception ex)
+    {
+        logger.Error(ex, "数据种子初始化失败");
+    }
+}
+
 // 记录程序启动完成日志
 logger.Info("========== 应用程序启动完成，开始监听请求 ==========");
 

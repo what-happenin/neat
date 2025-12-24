@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using Microsoft.Extensions.Options;
 using Common.Infrastructure.Security.DataScope;
+using DBFactory.Interceptors;
 
 namespace DBFactory.Database
 {
@@ -13,6 +14,7 @@ namespace DBFactory.Database
         private readonly IOptions<DbContextOption> _dbOptions;
         private readonly IHttpContextAccessor? _httpContextAccessor;
         private readonly IDataScopeContextAccessor? _dataScopeAccessor; // 新增：Ambient 数据权限上下文访问器（无 HttpContext 时回退）
+        private readonly AuditInterceptor? _auditInterceptor;
         
         private DbContextOption Options => _dbOptions.Value;
 
@@ -26,14 +28,17 @@ namespace DBFactory.Database
         /// <param name="dbOptions">数据库配置选项（自动绑定 appsettings）</param>
         /// <param name="httpContextAccessor">HTTP 上下文访问器（请求态注入数据权限）</param>
         /// <param name="dataScopeAccessor">Ambient 数据权限访问器（后台作业/控制台等无 HttpContext 时回退）</param>
+        /// <param name="auditInterceptor">审计拦截器</param>
         public DbContextFactory(
             IOptions<DbContextOption> dbOptions,
             IHttpContextAccessor? httpContextAccessor, 
-            IDataScopeContextAccessor? dataScopeAccessor)
+            IDataScopeContextAccessor? dataScopeAccessor,
+            AuditInterceptor? auditInterceptor = null)
         {
             _dbOptions = dbOptions;
             _httpContextAccessor = httpContextAccessor;
             _dataScopeAccessor = dataScopeAccessor;
+            _auditInterceptor = auditInterceptor;
 
             //保证第一次初始化时对其赋值
             if (_isSet)
@@ -55,11 +60,11 @@ namespace DBFactory.Database
             {
                 ///写数据
                 case WriteRoRead.Write:
-                    content = new AppDbContext(Options?.DBType, Options?.WriteConnection);
+                    content = new AppDbContext(Options?.DBType, Options?.WriteConnection, _auditInterceptor);
                     break;
                 //读数据
                 case WriteRoRead.Read:
-                    content = new AppDbContext(Options?.DBType, QueryStrategy());
+                    content = new AppDbContext(Options?.DBType, QueryStrategy(), _auditInterceptor);
                     //如果是读则不踪，优化性能
                     content.ChangeTracker.QueryTrackingBehavior = Microsoft.EntityFrameworkCore.QueryTrackingBehavior.NoTracking;
                     break;
