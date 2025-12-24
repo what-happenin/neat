@@ -71,18 +71,24 @@ namespace Services.WeChat
                         {
                             case nameof(AEADAES256GCM):
                                 {
-                                    var certStr = _encryptionService.Decrypt(certificate.EncryptCertificate.Nonce,
-                                        certificate.EncryptCertificate.Ciphertext, certificate.EncryptCertificate.AssociatedData, wxAccount.Apiv3Key);
-
-                                    var cert = new WeChatPayCertificateDto
+                                    if (certificate.EncryptCertificate != null)
                                     {
-                                        SerialNo = certificate.SerialNo,
-                                        EffectiveTime = DateTime.Parse(certificate.EffectiveTime),
-                                        ExpireTime = DateTime.Parse(certificate.ExpireTime),
-                                        Certificate = new X509Certificate2(Encoding.ASCII.GetBytes(certStr))
-                                    };
+                                        var certStr = _encryptionService.Decrypt(
+                                            certificate.EncryptCertificate.Nonce ?? string.Empty,
+                                            certificate.EncryptCertificate.Ciphertext ?? string.Empty,
+                                            certificate.EncryptCertificate.AssociatedData ?? string.Empty,
+                                            wxAccount.Apiv3Key ?? string.Empty);
 
-                                    _certs.TryAdd(certificate.SerialNo, cert);
+                                        var cert = new WeChatPayCertificateDto
+                                        {
+                                            SerialNo = certificate.SerialNo,
+                                            EffectiveTime = DateTime.Parse(certificate.EffectiveTime),
+                                            ExpireTime = DateTime.Parse(certificate.ExpireTime),
+                                            Certificate = new X509Certificate2(Encoding.ASCII.GetBytes(certStr))
+                                        };
+
+                                        _certs.TryAdd(certificate.SerialNo, cert);
+                                    }
                                 }
                                 break;
                             default:

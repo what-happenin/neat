@@ -55,7 +55,9 @@ namespace Services.WeChat
                 throw new ResponseException($"无法获取二维码地址");
             }
             //生成Base64图片
+#pragma warning disable CA1416 // Validate platform compatibility
             var codeData = QRCodeHelper.GenerateToString(codeUrl);
+#pragma warning restore CA1416 // Validate platform compatibility
             return new WeChatPayNativeParamDto { CodeData = codeData };
         }
 

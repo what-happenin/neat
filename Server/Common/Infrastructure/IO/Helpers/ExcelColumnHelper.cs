@@ -32,7 +32,9 @@ namespace Common.Infrastructure.IO.Helpers
                 using (var package = SpreadsheetDocument.Open(newStream, true))
                 {
                     var workbookPart = package.WorkbookPart;
-                    var worksheetPart = workbookPart?.WorksheetParts.FirstOrDefault();
+                    if (workbookPart == null) return newStream;
+
+                    var worksheetPart = workbookPart.WorksheetParts.FirstOrDefault();
 
                     if (worksheetPart == null)
                     {
@@ -111,7 +113,7 @@ namespace Common.Infrastructure.IO.Helpers
             Dictionary<int, double> columnWidths,
             int minWidth,
             int maxWidth,
-            Dictionary<int, int> columnMaxWidths)
+            Dictionary<int, int>? columnMaxWidths)
         {
             var columns = worksheet.GetFirstChild<Columns>();
             if (columns == null)

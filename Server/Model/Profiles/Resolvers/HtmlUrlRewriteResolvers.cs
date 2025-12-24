@@ -22,6 +22,23 @@ namespace Model.Profiles.Resolvers
     }
 
     /// <summary>
+    /// 将富文本中的相对路径（src/href/srcset）重写为可访问URL，针对非空字符串目标属性。
+    /// </summary>
+    public class HtmlToPublicUrlStringResolver<TSource, TDestination> : IMemberValueResolver<TSource, TDestination, string?, string>
+    {
+        private readonly IFileUrlProvider _provider;
+        public HtmlToPublicUrlStringResolver(IFileUrlProvider provider) { _provider = provider; }
+
+        public string Resolve(TSource source, TDestination destination, string? sourceMember, string destMember, ResolutionContext context)
+        {
+            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember ?? string.Empty;
+            // 借助 HtmlAgilityPack 进行DOM解析与改写
+            var result = HtmlHelper.RewriteHtmlToPublicUrls(sourceMember, url => _provider.ToPublicUrl(url) ?? url, handleSrcset: true);
+            return result ?? string.Empty;
+        }
+    }
+
+    /// <summary>
     /// 将富文本中的绝对URL重写为相对路径（对象键）（HtmlAgilityPack 实现）。
     /// </summary>
     public class HtmlToRelativePathResolver<TSource, TDestination> : IMemberValueResolver<TSource, TDestination, string?, string?>
@@ -31,6 +48,20 @@ namespace Model.Profiles.Resolvers
             if (string.IsNullOrWhiteSpace(sourceMember)) return destMember;
             // 将绝对URL与相对路径统一归一化为 "/key" 形式
             return HtmlHelper.RewriteHtmlToRelativePaths(sourceMember, PathKeyHelper.ToRelativePath, handleSrcset: true);
+        }
+    }
+
+    /// <summary>
+    /// 将富文本中的绝对URL重写为相对路径（对象键），针对非空字符串目标属性。
+    /// </summary>
+    public class HtmlToRelativePathStringResolver<TSource, TDestination> : IMemberValueResolver<TSource, TDestination, string?, string>
+    {
+        public string Resolve(TSource source, TDestination destination, string? sourceMember, string destMember, ResolutionContext context)
+        {
+            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember ?? string.Empty;
+            // 将绝对URL与相对路径统一归一化为 "/key" 形式
+            var result = HtmlHelper.RewriteHtmlToRelativePaths(sourceMember, PathKeyHelper.ToRelativePath, handleSrcset: true);
+            return result ?? string.Empty;
         }
     }
 

@@ -36,7 +36,15 @@ namespace Services.WeChat
             //验证签名
             await CheckNotifySign(headers, body, wxAccount);
             //解密数据
-            var resourcePlaintext = _encryptionService.Decrypt(notify?.Resource?.Nonce, notify?.Resource?.Ciphertext, notify?.Resource?.AssociatedData, wxAccount.Apiv3Key);
+            if (notify?.Resource == null)
+            {
+                throw new ResponseException("Notify Resource is null");
+            }
+            var resourcePlaintext = _encryptionService.Decrypt(
+                notify.Resource.Nonce ?? string.Empty, 
+                notify.Resource.Ciphertext ?? string.Empty, 
+                notify.Resource.AssociatedData ?? string.Empty, 
+                wxAccount.Apiv3Key ?? string.Empty);
             //throw new ResponseException($"解密结果：{resourcePlaintext}");
             //返回成功信息
             return resourcePlaintext.ToObject<WeChatPayNotifyDecryptDto>();

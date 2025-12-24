@@ -25,10 +25,10 @@ namespace Model.Profiles.Testing
 
             // 实体 -> DTO（显示）
             CreateMap<Question, QuestionDto>()
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Question, QuestionDto>, string?>(src => src.Content));
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlStringResolver<Question, QuestionDto>, string?>(src => src.Content));
             // DTO（新增/编辑） -> 实体（富文本入库归一化）
             CreateMap<QuestionReqDto, Question>()
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<QuestionReqDto, Question>, string?>(src => src.Content));
+                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathStringResolver<QuestionReqDto, Question>, string?>(src => src.Content));
             CreateMap<Question, QuestionReqDto>();
 
             // 题目分类 -> 树/选项树/客户端

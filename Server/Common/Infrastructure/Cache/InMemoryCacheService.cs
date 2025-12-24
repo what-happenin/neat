@@ -30,7 +30,7 @@ namespace Common.Infrastructure.Cache
                 catch
                 {
                     // 兼容旧数据非JSON格式
-                    if (typeof(T) == typeof(string)) return Task.FromResult((T)(object)s);
+                    if (typeof(T) == typeof(string)) return Task.FromResult((T?)(object)s);
                     return Task.FromResult<T?>(default);
                 }
             }

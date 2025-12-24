@@ -194,7 +194,7 @@ namespace API.Controllers
                     FromName = sysConfig.EmailNickname,
                     FromAddress = sysConfig.EmailFrom
                 };
-                await _emailSender.SendAsync(emailOptions, email, template.Title, content);
+                await _emailSender.SendAsync(emailOptions, email, template.Title ?? "验证码", content);
             }
             catch (Exception e)
             {

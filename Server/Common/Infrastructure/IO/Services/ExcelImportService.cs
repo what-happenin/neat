@@ -176,7 +176,7 @@ namespace Common.Infrastructure.IO.Services
                     try
                     {
                         var targetType = Nullable.GetUnderlyingType(propInfo.PropertyType) ?? propInfo.PropertyType;
-                        object convertedValue;
+                        object? convertedValue;
 
                         if (targetType.IsEnum)
                         {
@@ -203,7 +203,7 @@ namespace Common.Infrastructure.IO.Services
         /// <summary>
         /// 解析枚举值
         /// </summary>
-        private object ParseEnum(Type enumType, string value)
+        private object? ParseEnum(Type enumType, string? value)
         {
             if (string.IsNullOrWhiteSpace(value)) return null;
 
