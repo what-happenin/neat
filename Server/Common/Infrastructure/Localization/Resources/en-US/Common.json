@@ -1,0 +1,5 @@
+{
+  "Common.DbContextNotInitialized": "DbContext not initialized, please call CreateContext first.",
+  "Common.InvalidParameter": "Invalid parameter",
+  "Common.InvalidSortParameter": "Please enter valid sort parameters"
+}

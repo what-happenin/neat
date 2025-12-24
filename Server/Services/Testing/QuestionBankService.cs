@@ -11,6 +11,7 @@ using Model.ViewModels;
 using Model.ViewModels.Testing;
 using Model.ViewModels.Common;
 using System.Linq.Expressions;
+using Server.Common.Infrastructure.Localization.Abstractions;
 
 namespace Services.Testing
 {
@@ -23,12 +24,15 @@ namespace Services.Testing
     public class QuestionBankService : BaseService, IQuestionBankService
     {
         private readonly IMapper _mapper;
-        public QuestionBankService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard)
+        private readonly ITextProvider _textProvider;
+
+        public QuestionBankService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard, ITextProvider textProvider)
             : base(contextFactory, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
             _dataPermissionGuard = dataPermissionGuard;
+            _textProvider = textProvider;
         }
 
         /// <summary>
@@ -149,7 +153,7 @@ namespace Services.Testing
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
             var model = await _context.Set<QuestionBank>().FirstOrDefaultAsync(q => q.Id == id)
-                        ?? throw new ResponseException($"题库[{id}]不存在或已删除");
+                        ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
             _mapper.Map(reqDto, model);
             // 通过基类方法，统一做数据权限与审计处理

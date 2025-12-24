@@ -57,6 +57,7 @@ builder.Services.AddSecurityServices();
 builder.Services.AddCacheModule(builder.Configuration);
 builder.Services.AddHangfireModule(builder.Configuration);
 builder.Services.AddSwaggerModule();
+builder.Services.AddCustomLocalization(builder.Environment);
 
 var app = builder.Build();
 

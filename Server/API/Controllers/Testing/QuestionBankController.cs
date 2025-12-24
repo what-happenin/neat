@@ -11,6 +11,7 @@ using Model.Models.Testing;
 using Model.ViewModels.Testing;
 using Common.Helpers;
 using Model.ViewModels;
+using Server.Common.Infrastructure.Localization.Abstractions;
 
 namespace API.Controllers.Testing
 {
@@ -21,10 +22,11 @@ namespace API.Controllers.Testing
     [ApiController]
     
     [ApiExplorerSettings(GroupName = "testing")]
-    public class QuestionBankController(IQuestionBankService questionBankService, IMapper mapper) : ControllerBase
+    public class QuestionBankController(IQuestionBankService questionBankService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         private readonly IQuestionBankService _questionBankService = questionBankService;
         private readonly IMapper _mapper = mapper;
+        private readonly ITextProvider _textProvider = textProvider;
 
         #region 管理员接口
 
@@ -52,7 +54,7 @@ namespace API.Controllers.Testing
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<QuestionBankDto>())
             {
-                throw new ResponseException("请输入正确的排序参数");
+                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
             }
 
             var page = await _questionBankService.GetPageAsync(pageParam, searchParam);
@@ -77,7 +79,7 @@ namespace API.Controllers.Testing
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
             var qb = await _questionBankService.QueryAsync<QuestionBank>(q => q.Id == id)
-                     ?? throw new ResponseException($"题库[{id}]不存在或已删除");
+                     ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
             var result = _mapper.Map<QuestionBankDto>(qb);
             return Ok(result);
         }
@@ -120,7 +122,7 @@ namespace API.Controllers.Testing
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<QuestionBankReqDto> patchDocument)
         {
             var qb = await _questionBankService.QueryAsync<QuestionBank>(q => q.Id == id, null, WriteRoRead.Write)
-                     ?? throw new ResponseException($"题库[{id}]不存在或已删除");
+                     ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
             var dtoToPatch = _mapper.Map<QuestionBankReqDto>(qb);
             patchDocument.ApplyTo(dtoToPatch, ModelState);
@@ -153,7 +155,7 @@ namespace API.Controllers.Testing
         [HttpDelete]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
-            var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException("参数不符合规范");
+            var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             await _questionBankService.DeleteAsync(q => idList.Contains(q.Id));
             return NoContent();
         }
