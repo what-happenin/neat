@@ -1,0 +1,52 @@
+nerPerformer, PerformContext context, PerformingContext preContext) in C:\projects\hangfire-525\src\Hangfire.Core\Server\BackgroundJobPerformer.cs:line 147
+11:36:27.3756|WARN|AutomaticRetryAttribute|Failed to process the job '11358': an exception occurred. Retry attempt 1 of 10 will be performed in 00:00:33. ComponentNotRegisteredException
+11:36:32.2270|TRACE|ServerJobCancellationWatcher|Checking for aborted jobs...
+11:36:32.2270|TRACE|ServerJobCancellationWatcher|No newly aborted jobs found.
+11:36:37.2359|TRACE|ServerJobCancellationWatcher|Checking for aborted jobs...
+11:36:37.2359|TRACE|ServerJobCancellationWatcher|No newly aborted jobs found.
+11:36:42.2506|TRACE|ServerJobCancellationWatcher|Checking for aborted jobs...
+11:36:42.2506|TRACE|ServerJobCancellationWatcher|No newly aborted jobs found.
+fail: Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]
+      An unhandled exception has occurred while executing the request.
+      Autofac.Core.DependencyResolutionException: An exception was thrown while activating Services.UserService -> DBFactory.Database.DbContextFactory.
+       ---> Autofac.Core.DependencyResolutionException: None of the constructors found on type 'DBFactory.Database.DbContextFactory' can be invoked with the available services and parameters:
+      Cannot resolve parameter 'Common.Security.IDataScopeContextAccessor dataScopeAccessor' of constructor 'Void .ctor(Microsoft.Extensions.Options.IOptions`1[DBFactory.Database.DbContextOption], Microsoft.AspNetCore.Http.IHttpContextAccessor, Common.Security.IDataScopeContextAccessor)'.
+
+See  for more info.
+         at Autofac.Core.Activators.Reflection.ReflectionActivator.<>c__DisplayClass14_0.<UseSingleConstructorActivation>b__0(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Middleware.DelegateMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Resolving.Middleware.DisposalTrackingMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Resolving.Middleware.ActivatorErrorHandlingMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         --- End of inner exception stack trace ---
+         at Autofac.Core.Resolving.Middleware.ActivatorErrorHandlingMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Pipeline.ResolvePipeline.Invoke(ResolveRequestContext context)
+         at Autofac.Core.Resolving.Middleware.RegistrationPipelineInvokeMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Resolving.Middleware.SharingMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Resolving.Middleware.CircularDependencyDetectorMiddleware.Execute(ResolveRequestContext context, Action`1 next)
+         at Autofac.Core.Resolving.Pipeline.ResolvePipelineBuilder.<>c__DisplayClass14_0.<BuildPipeline>b__1(ResolveRequestContext context)
+         at Autofac.Core.Pipeline.ResolvePipeline.Invoke(ResolveRequestContext context)
+         at Autofac.Core.Resolving.ResolveOperation.GetOrCreateInstance(ISharingLifetimeScope currentOperationScope, ResolveRequest request)
+         at Autofac.Core.Resolving.ResolveOperation.ExecuteOperation(ResolveRequest request)
+         at Autofac.Core.Resolving.ResolveOperation.Execute(ResolveRequest request)
+         at Autofac.Core.Lifetime.LifetimeScope.ResolveComponent(ResolveRequest request)
+         at Autofac.ResolutionExtensions.TryResolveService(IComponentContext context, Service service, IEnumerable`1 parameters, Object& instance)
+         at Autofac.ResolutionExtensions.ResolveOptionalService(IComponentContext context, Service service, IEnumerable`1 parameters)
+         at Autofac.ResolutionExtensions.ResolveOptional(IComponentContext context, Type serviceType, IEnumerable`1 parameters)
+         at Autofac.ResolutionExtensions.ResolveOptional(IComponentContext context, Type serviceType)
+         at Autofac.Extensions.DependencyInjection.AutofacServiceProvider.GetService(Type serviceType)
+         at lambda_method685(Closure, Object, HttpContext, IServiceProvider)
+         at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+         at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+         at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+         at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+fail: Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]
+      An unhandled exception has occurred while executing the request.
+      Autofac.Core.DependencyResolutionException: An exception was thrown while activating Services.UserService -> DBFactory.Database.DbContextFactory.
+       ---> Autofac.Core.DependencyResolutionException: None of the constructors found on type 'DBFactory.Database.DbContextFactory' can be invoked with the available services and parameters:
+      Cannot resolve parameter 
