@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Hangfire;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
-using Common.Security;
 using DBFactory.Database;
 using Common.Emums;
 using Model.Models.System;
@@ -13,6 +12,7 @@ using System.Reflection;
 using Common.Infrastructure.BackgroundJobs;
 using Hangfire.Server;
 using Hangfire.Common;
+using Common.Infrastructure.Security.DataScope;
 
 namespace API.Filters
 {

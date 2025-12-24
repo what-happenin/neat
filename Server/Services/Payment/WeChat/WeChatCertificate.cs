@@ -4,6 +4,8 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Common.Infrastructure.Security.Crypto;
+using Common.Infrastructure.Http;
+using System.Net.Http;
 
 namespace Services.WeChat
 {
@@ -14,12 +16,14 @@ namespace Services.WeChat
     {
         private readonly IEncryptionService _encryptionService;
         private readonly ISignatureService _signatureService;
+        private readonly HttpClientWrapper _http;
         private readonly ConcurrentDictionary<string, WeChatPayCertificateDto> _certs = new();
 
-        public WeChatCertificate(IEncryptionService encryptionService, ISignatureService signatureService)
+        public WeChatCertificate(IEncryptionService encryptionService, ISignatureService signatureService, HttpClientWrapper http)
         {
             _encryptionService = encryptionService;
             _signatureService = signatureService;
+            _http = http;
         }
 
         /// <summary>
@@ -43,17 +47,23 @@ namespace Services.WeChat
             // 否则重新下载新的微信支付平台证书并更新缓存
             var url = WeChatPayConfig.CertificateUrl;
             var auth = BuildAuth(url, "GET", null, wxAccount.MchId, wxAccount.CertPath, wxAccount.MchId);
-            ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>
+            Dictionary<string, string> headers = new()
             {
-                new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"),
-                new KeyValuePair<string, string>("User-Agent", "Unknown"),
-                new KeyValuePair<string, string>("Accept", "application/json")
+                { "Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}" },
+                { "User-Agent", "Unknown" },
+                { "Accept", "application/json" }
             };
-            var (statusCode, reHeaders, reBody) = await RequestHelper.GetAsync(url, headers);
-            //throw new ResponseException($"Download certificates failed!Code：{statusCode},Head：{reHeaders},Body：{reBody},Auth：{auth}");
-            if (statusCode == 200)
+            
+            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
             {
-                var certList = reBody.ToObject<CertificateList>();
+                Method = HttpMethod.Get,
+                Url = url,
+                Headers = headers
+            });
+
+            if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                var certList = JsonHelper.ToJson<CertificateList>(resp.Content);
                 if (certList == null)
                 {
                     throw new ResponseException($"微信平台上没有找到对应的证书");
@@ -99,7 +109,7 @@ namespace Services.WeChat
             }
             else
             {
-                throw new ResponseException($"Download certificates failed!Code：{statusCode},Body：{reBody},Auth：{auth}");
+                throw new ResponseException($"Download certificates failed!Code：{resp.StatusCode},Body：{resp.Content},Auth：{auth}");
             }
 
             // 重新从缓存获取证书

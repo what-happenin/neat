@@ -5,6 +5,7 @@ using Model.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
 using Common.Infrastructure.Security.Crypto;
+using Common.Infrastructure.Http;
 
 namespace Services.WeChat
 {
@@ -12,11 +13,12 @@ namespace Services.WeChat
     /// 微信支付接口实现
     /// </summary>
     public class WeChatExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService,
-        ISignatureService signatureService)
+        ISignatureService signatureService, HttpClientWrapper httpClient)
         : WeChatBase(sitePaymentService), IWeChatExecuteService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISignatureService _signatureService = signatureService;
+        private readonly HttpClientWrapper _http = httpClient;
 
         /// <summary>
         /// 扫码下单支付
@@ -44,12 +46,14 @@ namespace Services.WeChat
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
             headers.Add(new KeyValuePair<string, string>("Accept", "application/json"));
-            var (statusCode, reHeaders, reBody) = await RequestHelper.PostAsync(url, headers, content);
-            if (statusCode != 200)
+            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
             {
-                throw new ResponseException($"微信下单失败，错误代码：{statusCode},{reBody}");
-            }
-            var codeUrl = JsonHelper.ToJson<WeChatPayNativeResultDto>(reBody)?.CodeUrl;
+                Method = HttpMethod.Post,
+                Url = url,
+                Body = model,
+                Headers = headers.ToDictionary(h => h.Key, h => h.Value)
+            });
+            var codeUrl = JsonHelper.ToJson<WeChatPayNativeResultDto>(resp.Content)?.CodeUrl;
             if (codeUrl == null)
             {
                 throw new ResponseException($"无法获取二维码地址");
@@ -102,12 +106,14 @@ namespace Services.WeChat
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
             headers.Add(new KeyValuePair<string, string>("Accept", "application/json"));
-            var (statusCode, reHeaders, reBody) = await RequestHelper.PostAsync(url, headers, content);
-            if (statusCode != 200)
+            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
             {
-                throw new ResponseException($"微信申请退款失败，错误代码：{statusCode},{reBody}");
-            }
-            var result = JsonHelper.ToJson<WeChatPayRefundResultDto>(reBody);
+                Method = HttpMethod.Post,
+                Url = url,
+                Body = model,
+                Headers = headers.ToDictionary(h => h.Key, h => h.Value)
+            });
+            var result = JsonHelper.ToJson<WeChatPayRefundResultDto>(resp.Content);
             if (result != null && result.Status != null && (result.Status.Equals("SUCCESS") || result.Status.Equals("PROCESSING")))
             {
                 return true;
@@ -123,8 +129,8 @@ namespace Services.WeChat
         private async Task<string> JsOAuthOpenId(string? appId, string? appSecret, string? jsCode)
         {
             string url = $"{WeChatPayConfig.JsOAuthUrl}?appid={appId}&secret={appSecret}&js_code={jsCode}";
-            var result = await RequestHelper.GetAsync(url);
-            var dic = JsonHelper.ToJson<Dictionary<string, string>>(result);
+            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = url });
+            var dic = JsonHelper.ToJson<Dictionary<string, string>>(resp.Content);
             if (dic != null && dic.ContainsKey("openid"))
             {
                 return dic["openid"];
@@ -138,13 +144,13 @@ namespace Services.WeChat
         private async Task<string> OAuth2OpenId(string? appId, string? appSecret, string? code)
         {
             string url = $"{WeChatPayConfig.AccessTokenUrl}?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
-            var result = await RequestHelper.GetAsync(url);
-            var dic = JsonHelper.ToJson<Dictionary<string, string>>(result);
+            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = url });
+            var dic = JsonHelper.ToJson<Dictionary<string, string>>(resp.Content);
             if (dic != null && dic.ContainsKey("openid"))
             {
                 return dic["openid"];
             }
-            throw new ResponseException($"获取OpenId出错：{code}，{result}");
+            throw new ResponseException($"获取OpenId出错：{code}，{resp.Content}");
         }
 
         /// <summary>

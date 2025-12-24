@@ -5,6 +5,8 @@ using Model.OAuth.WeChat;
 using Model.ViewModels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Common.Infrastructure.Http;
+using System.Net.Http;
 
 namespace Services
 {
@@ -17,13 +19,16 @@ namespace Services
         private readonly ISiteOAuthService _oAuthService;
         private readonly ISiteOAuthLoginService _oAuthLoginService;
         private readonly IMemberService _menberService;
+        private readonly HttpClientWrapper _http;
+
         public WeChatAuthService(IHttpContextAccessor httpContextAccessor, ISiteOAuthService oAuthService, 
-            ISiteOAuthLoginService oAuthLoginService, IMemberService menberService)
+            ISiteOAuthLoginService oAuthLoginService, IMemberService menberService, HttpClientWrapper httpClient)
         {
             _httpContextAccessor = httpContextAccessor;
             _oAuthService = oAuthService;
             _oAuthLoginService = oAuthLoginService;
             _menberService = menberService;
+            _http = httpClient;
         }
 
         /// <summary>
@@ -59,11 +64,11 @@ namespace Services
             }
             //第一步：通过Authorization Code获取Access Token
             var tokenUrl = $"{WeChatConfig.TokenEndpoint}?appid={model.ClientId}&secret={model.ClientSecret}&code={code}&grant_type=authorization_code";
-            var tokenResult = await RequestHelper.GetAsync(tokenUrl);
-            var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResult);
+            var tokenResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = tokenUrl });
+            var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResp.Content);
             if (tokenDto?.AccessToken == null)
             {
-                var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResult);
+                var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResp.Content);
                 throw new ResponseException($"获取AccessToken失败，错误码：{dic?["errcode"]}，请联系客服");
             }
             //如果用户已授权，则直接返回
@@ -74,11 +79,11 @@ namespace Services
             }
             //第二步：获取用户信息
             var userUrl = $"{WeChatConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&openid={tokenDto.OpenId}&lang=zh_CN";
-            var userResult = await RequestHelper.GetAsync(userUrl);
-            var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResult);
+            var userResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = userUrl });
+            var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResp.Content);
             if (userDto?.OpenId == null)
             {
-                var dic = JsonHelper.ToJson<Dictionary<string, string>>(userResult);
+                var dic = JsonHelper.ToJson<Dictionary<string, string>>(userResp.Content);
                 throw new ResponseException($"获取用户信息失败，错误码：{dic?["errcode"]}，错误消息：{dic?["errmsg"]}，请联系客服");
             }
             //第三步：新增会员

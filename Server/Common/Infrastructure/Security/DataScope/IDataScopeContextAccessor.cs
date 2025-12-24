@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Collections.Generic;
 
-namespace Common.Security
+namespace Common.Infrastructure.Security.DataScope
 {
     /// <summary>
     /// 后台/非请求态下的“数据权限上下文”Ambient 访问器。

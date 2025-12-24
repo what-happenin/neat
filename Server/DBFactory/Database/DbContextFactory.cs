@@ -1,9 +1,9 @@
 using Common.Emums;
 using Common.Helpers;
 using Microsoft.AspNetCore.Http;
-using Common.Security;
 using System.Collections.Generic;
 using Microsoft.Extensions.Options;
+using Common.Infrastructure.Security.DataScope;
 
 namespace DBFactory.Database
 {

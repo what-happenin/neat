@@ -17,7 +17,7 @@ namespace IServices
         /// <param name="entity">要操作的实体</param>
         /// <param name="currentUserId">当前用户ID</param>
         /// <param name="isSuperAdmin">是否为超级管理员</param>
-        /// <exception cref="Common.Helpers.ResponseException">当用户无权限操作该资源时抛出</exception>
+        /// <exception cref="Common.Exceptions.ResponseException">当用户无权限操作该资源时抛出</exception>
         /// <remarks>
         /// 超级管理员直接放行，普通用户必须是数据拥有者才能操作
         /// </remarks>

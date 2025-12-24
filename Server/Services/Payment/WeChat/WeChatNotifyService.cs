@@ -15,10 +15,11 @@ namespace Services.WeChat
     /// </summary>
     public class WeChatNotifyService(ISitePaymentService sitePaymentService,
         ISignatureService signatureService,
-        IEncryptionService encryptionService) : WeChatBase(sitePaymentService), IWeChatNotifyService
+        IEncryptionService encryptionService, Common.Infrastructure.Http.HttpClientWrapper httpClient) : WeChatBase(sitePaymentService), IWeChatNotifyService
     {
         private readonly ISignatureService _signatureService = signatureService;
         private readonly IEncryptionService _encryptionService = encryptionService;
+        private readonly Common.Infrastructure.Http.HttpClientWrapper _http = httpClient;
         /// <summary>
         /// 确认解密回调信息
         /// </summary>
@@ -97,7 +98,7 @@ namespace Services.WeChat
             {
                 throw new ResponseException("sign check fail: body is empty!");
             }
-            var cert = await new WeChatCertificate(_encryptionService, _signatureService).GetCertificateAsync(wxAccount, headers.Serial);
+            var cert = await new WeChatCertificate(_encryptionService, _signatureService, _http).GetCertificateAsync(wxAccount, headers.Serial);
             var message = $"{headers.Timestamp}\n{headers.Nonce}\n{body}\n";
             var signCheck = _signatureService.Verify(cert?.Certificate?.GetRSAPublicKey()!, message, headers.Signature);
             if (!signCheck)

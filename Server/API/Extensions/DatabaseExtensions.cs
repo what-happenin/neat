@@ -1,5 +1,5 @@
 using Common.Emums;
-using Common.Security;
+using Common.Infrastructure.Security.DataScope;
 using DBFactory.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;

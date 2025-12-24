@@ -15,7 +15,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Security\**" />
+    <EmbeddedResource Remove="Security\**" />
+    <None Remove="Security\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Remove="Helpers\Appsettings.cs" />
+    <Compile Remove="Helpers\RequestHelper.cs" />
     <Compile Remove="Infrastructure\AI\Bailian\BailianClient33.cs" />
     <Compile Remove="Infrastructure\AI\Bailian\IAigcClient.cs" />
   </ItemGroup>

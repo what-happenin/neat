@@ -6,16 +6,19 @@ using Model.Alipay;
 using Microsoft.AspNetCore.Http;
 using System.Net;
 using System.Text;
+using Common.Infrastructure.Http;
+using System.Net.Http;
 
 namespace Services.Alipay
 {
     /// <summary>
     /// 支付宝支付接口实现
     /// </summary>
-    public class AlipayExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService)
+    public class AlipayExecuteService(IHttpContextAccessor httpContextAccessor, ISitePaymentService sitePaymentService, HttpClientWrapper httpClient)
         : AlipayBase(sitePaymentService), IAlipayExecuteService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+        private readonly HttpClientWrapper _http = httpClient;
 
         /// <summary>
         /// 电脑网站下单支付
@@ -75,15 +78,22 @@ namespace Services.Alipay
             var signContent = GetSignContent(dic);
             dic.Add(AlipayConfig.SIGN, SHA256WithRSA.Sign(signContent, alipayAccount.AppPrivateKey));
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(dic);
-            var reBody = await RequestHelper.PostAsync(url, string.Empty, "application/x-www-form-urlencoded");
-            var result = JsonHelper.ToJson<AlipayRefundParamDto>(reBody);
+            
+            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
+            {
+                Method = HttpMethod.Post,
+                Url = url,
+                Body = new StringContent(string.Empty, Encoding.UTF8, "application/x-www-form-urlencoded")
+            });
+            
+            var result = JsonHelper.ToJson<AlipayRefundParamDto>(resp.Content);
             if (result == null)
             {
                 throw new ResponseException($"申请退款失败，请求接口失败");
             }
             if (result.Response == null)
             {
-                throw new ResponseException($"申请退款失败：{reBody}");
+                throw new ResponseException($"申请退款失败：{resp.Content}");
             }
 
             if (result.Response.FundChange != null && result.Response.FundChange.Equals("Y"))

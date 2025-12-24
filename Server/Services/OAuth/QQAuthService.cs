@@ -4,6 +4,8 @@ using Model.Models;
 using Model.OAuth.QQ;
 using Model.ViewModels;
 using Microsoft.AspNetCore.Http;
+using Common.Infrastructure.Http;
+using System.Net.Http;
 
 namespace Services
 {
@@ -11,12 +13,13 @@ namespace Services
     /// QQ授权接口实现
     /// </summary>
     public class QQAuthService(IHttpContextAccessor httpContextAccessor, ISiteOAuthService oAuthService,
-        ISiteOAuthLoginService oAuthLoginService, IMemberService menberService) : IQQAuthService
+        ISiteOAuthLoginService oAuthLoginService, IMemberService menberService, HttpClientWrapper httpClient) : IQQAuthService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISiteOAuthService _oAuthService = oAuthService;
         private readonly ISiteOAuthLoginService _oAuthLoginService = oAuthLoginService;
         private readonly IMemberService _menberService = menberService;
+        private readonly HttpClientWrapper _http = httpClient;
 
         /// <summary>
         /// OAuth2生成授权跳转链接
@@ -46,20 +49,20 @@ namespace Services
             }
             //第一步：通过Authorization Code获取Access Token
             var tokenUrl = $"{QQConfig.TokenEndpoint}?grant_type=authorization_code&client_id={model.ClientId}&client_secret={model.ClientSecret}&code={code}&redirect_uri={redirectUri}&fmt=json";
-            var tokenResult = await RequestHelper.GetAsync(tokenUrl);
-            var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResult);
+            var tokenResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = tokenUrl });
+            var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResp.Content);
             if (tokenDto?.AccessToken == null)
             {
-                var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResult);
+                var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResp.Content);
                 throw new ResponseException($"获取AccessToken失败，错误码：{dic?["error"]}，请联系客服");
             }
             //第二步：获取用户OpenID
             var openUrl = $"{QQConfig.UserIdentityEndpoint}?access_token={tokenDto.AccessToken}&fmt=json";
-            var openResult = await RequestHelper.GetAsync(openUrl);
-            var openDto = JsonHelper.ToJson<OpenIdResultDto>(openResult);
+            var openResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = openUrl });
+            var openDto = JsonHelper.ToJson<OpenIdResultDto>(openResp.Content);
             if (openDto?.OpenId == null)
             {
-                var dic = JsonHelper.ToJson<Dictionary<string, string>>(openResult);
+                var dic = JsonHelper.ToJson<Dictionary<string, string>>(openResp.Content);
                 throw new ResponseException($"获取用户OpenId失败，错误码：{dic?["error"]}，请联系客服");
             }
             //如果用户已授权，则直接返回
@@ -70,8 +73,8 @@ namespace Services
             }
             //第三步：获取用户信息
             var userUrl = $"{QQConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&oauth_consumer_key={model.ClientId}&openid={openDto.OpenId}";
-            var userResult = await RequestHelper.GetAsync(userUrl);
-            var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResult);
+            var userResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = userUrl });
+            var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResp.Content);
             if (userDto?.Ret != "0")
             {
                 throw new ResponseException($"获取用户信息失败，错误码：{userDto?.Ret}，错误消息：{userDto?.Msg}，请联系客服");

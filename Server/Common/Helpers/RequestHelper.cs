@@ -2,6 +2,7 @@ using RestSharp;
 
 namespace Common.Helpers
 {
+    [Obsolete("已过时，请使用 Common.Infrastructure.Http.HttpClientWrapper")]
     /// <summary>
     /// 基于RestSharp帮助类
     /// </summary>

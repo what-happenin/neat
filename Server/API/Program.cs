@@ -47,6 +47,7 @@ builder.Services.AddDatabaseModule(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddControllersModule();
 builder.Services.AddCorsModule(builder.Configuration);
+builder.Services.AddHttpModule();
 builder.Services.AddStorageModule(builder.Configuration, builder.Environment);
 builder.Services.AddAiModule(builder.Configuration);
 builder.Services.AddRealtimeServices();
