@@ -27,7 +27,7 @@ namespace Model.ViewModels
         /// <summary>
         /// 附件上传类型
         /// </summary>
-        public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt";
+        public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt,docx";
 
         /// <summary>
         /// 视频上传类型

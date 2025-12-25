@@ -12,11 +12,14 @@ import './assets/iconfont/iconfont.css'
 import './assets/scss/style.scss'
 import App from './App.vue'
 import DtLocation from "./components/layout/DtLocation.vue"
+import JsonViewer from 'vue3-json-viewer'
+import "vue3-json-viewer/dist/vue3-json-viewer.css"
 
 
 const app = createApp(App)
 app.use(store)
 app.use(router)
+app.use(JsonViewer)
 //全局引入El图标
 Object.keys(ElIcon).forEach((key) => {
   app.component(key, ElIcon[key])

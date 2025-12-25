@@ -618,7 +618,7 @@ export default {
 					}
 				},
 				{
-					path: '/testing/tools/import',
+					path: '/testing/qo/list',
 					component: () => import('../pages/testing/qo/list.vue'),
 					meta: {
 						requiresAuth: true,

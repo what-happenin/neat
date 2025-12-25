@@ -4,9 +4,9 @@ using Common.Exceptions;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Model.ViewModels.Testing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Model.ViewModels.Testing;
 
 namespace Services.Testing.Qo
 {

@@ -210,7 +210,13 @@ export default{
 					if(typeof (err.response.data) != "undefined" && err.response.data.message) {
 						message = err.response.data.message
 					}
-					ElMessage.error(message)
+					// ElMessage.error(message)
+					ElMessage({
+						showClose: true,
+						message: message,
+						duration: 3000,
+						type: 'error'
+					})
 				}
 				//执行完成之后的回调函数
 				if (params.error) params.error(err)

@@ -49,9 +49,70 @@ namespace Model.ViewModels
         public string? StatusCode { get; set; }
 
         /// <summary>
+        /// 客户端IP
+        /// </summary>
+        [Display(Name = "客户端IP")]
+        [StringLength(50)]
+        public string? IP { get; set; }
+
+        /// <summary>
+        /// 耗时(毫秒)
+        /// </summary>
+        [Display(Name = "耗时(毫秒)")]
+        public long Duration { get; set; }
+
+        /// <summary>
+        /// 请求体(JSON)
+        /// </summary>
+        [Display(Name = "请求体")]
+        public string? Body { get; set; }
+
+        /// <summary>
+        /// 异常信息
+        /// </summary>
+        [Display(Name = "异常信息")]
+        public string? ErrorMessage { get; set; }
+
+        /// <summary>
         /// 记录时间
         /// </summary>
         [Display(Name = "记录时间")]
-        public DateTime AddTime { get; set; } = DateTime.Now;
+        public DateTime CreatedTime { get; set; }
+
+        /// <summary>
+        /// 控制器名称
+        /// </summary>
+        [Display(Name = "控制器名称")]
+        public string? ControllerName { get; set; }
+
+        /// <summary>
+        /// Action名称
+        /// </summary>
+        [Display(Name = "Action名称")]
+        public string? ActionName { get; set; }
+
+        /// <summary>
+        /// 浏览器信息
+        /// </summary>
+        [Display(Name = "浏览器信息")]
+        public string? BrowserInfo { get; set; }
+
+        /// <summary>
+        /// 操作系统信息
+        /// </summary>
+        [Display(Name = "操作系统信息")]
+        public string? OsInfo { get; set; }
+
+        /// <summary>
+        /// 请求头信息
+        /// </summary>
+        [Display(Name = "请求头信息")]
+        public string? RequestHeaders { get; set; }
+
+        /// <summary>
+        /// 响应体(JSON)
+        /// </summary>
+        [Display(Name = "响应体")]
+        public string? ResponseBody { get; set; }
     }
 }

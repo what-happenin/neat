@@ -64,17 +64,70 @@ namespace DBFactory.Seeders
                 var data = JsonHelper.ToJson<List<T>>(content);
                 if (data != null && data.Any())
                 {
-                    // 对于自增主键，通常需要在插入前开启 IDENTITY_INSERT，或者依赖 EF Core 的处理
-                    // EF Core AddRangeAsync 对于显式设置了主键值的实体，
-                    // 如果数据库是 Identity 列，可能需要额外配置。
-                    // 简单起见，这里假设 JSON 数据与数据库策略兼容，或者这是初始化数据。
+                    // 检测是否存在自增主键
+                    var entityType = _context.Model.FindEntityType(typeof(T));
+                    var tableName = entityType?.GetTableName();
+                    var schema = entityType?.GetSchema() ?? "dbo";
                     
-                    // 注意：对于 SqlServer，显式插入 Identity 列需要开启 IDENTITY_INSERT
-                    // 但 EF Core 在 SaveChanges 时会自动处理（如果是显式值，它会尝试插入）
-                    // 前提是 DatabaseGeneratedOption 设置正确。
-                    
-                    await _context.Set<T>().AddRangeAsync(data);
-                    await _context.SaveChangesAsync();
+                    bool hasIdentity = false;
+                    var pk = entityType?.FindPrimaryKey();
+                    if (pk != null && pk.Properties.Count == 1)
+                    {
+                        var pkProp = pk.Properties[0];
+                        // 判断是否为自增: int/long 且 ValueGenerated.OnAdd
+                        if (pkProp.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd && 
+                            (pkProp.ClrType == typeof(int) || pkProp.ClrType == typeof(long)))
+                        {
+                            hasIdentity = true;
+                        }
+                    }
+
+                    // 使用显式事务确保 IDENTITY_INSERT 在同一个会话/事务中生效
+                    var strategy = _context.Database.CreateExecutionStrategy();
+                    await strategy.ExecuteAsync(async () =>
+                    {
+                        using var transaction = await _context.Database.BeginTransactionAsync();
+                        try
+                        {
+                            // 开启 IDENTITY_INSERT
+                            if (hasIdentity && !string.IsNullOrEmpty(tableName))
+                            {
+                                try
+                                {
+                                    // 针对 SQL Server
+                                    await _context.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT [{schema}].[{tableName}] ON");
+                                }
+                                catch
+                                {
+                                    // 忽略错误（可能是权限不足或非 SQL Server）
+                                }
+                            }
+
+                            await _context.Set<T>().AddRangeAsync(data);
+                            await _context.SaveChangesAsync();
+
+                            // 关闭 IDENTITY_INSERT
+                            if (hasIdentity && !string.IsNullOrEmpty(tableName))
+                            {
+                                try
+                                {
+                                    await _context.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT [{schema}].[{tableName}] OFF");
+                                }
+                                catch
+                                {
+                                    // 忽略
+                                }
+                            }
+                            
+                            await transaction.CommitAsync();
+                        }
+                        catch
+                        {
+                            // 回滚事务
+                            await transaction.RollbackAsync();
+                            throw; // 重新抛出异常以便外部捕获
+                        }
+                    });
                 }
             }
             catch (Exception ex)

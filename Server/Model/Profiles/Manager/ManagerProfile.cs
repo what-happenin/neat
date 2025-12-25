@@ -69,9 +69,11 @@ namespace Model.Profiles
             CreateMap<ManagerRolesEditDto, ApplicationRole>();
 
             //管理日志,将源数据映射到DTO
-            CreateMap<ManagerLogs, ManagerLogsDto>();
+            CreateMap<ManagerLogs, ManagerLogsDto>()
+                .ForMember(dest => dest.CreatedTime, opt => opt.MapFrom(src => src.CreatedTime));
             //管理日志,将DTO映射到源数据
-            CreateMap<ManagerLogsDto, ManagerLogs>();
+            CreateMap<ManagerLogsDto, ManagerLogs>()
+                .ForMember(dest => dest.CreatedTime, opt => opt.Ignore());
 
             //管理菜单,将源数据映射到DTO
             CreateMap<ManagerMenus, ManagerMenusDto>();

@@ -26,7 +26,7 @@ namespace Model.ViewModels
         /// </summary>
         [Display(Name = "主站域名")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebUrl { get; set; } = "http://demo.dtcms.net";
+        public string WebUrl { get; set; } = "http://demo.edua.xxx";
 
         /// <summary>
         /// 系统版本号
@@ -160,7 +160,7 @@ namespace Model.ViewModels
         /// <summary>
         /// 附件上传类型
         /// </summary>
-        public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt";
+        public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt,docx";
 
         /// <summary>
         /// 视频上传类型
@@ -210,7 +210,7 @@ namespace Model.ViewModels
         /// <summary>
         /// 图片水印类型
         /// </summary>
-        public int WatermarkType { get; set; } = 2;
+        public int WatermarkType { get; set; } = 0;
 
         /// <summary>
         /// 图片水印位置
@@ -235,7 +235,7 @@ namespace Model.ViewModels
         /// <summary>
         /// 水印文字
         /// </summary>
-        public string WatermarkText { get; set; } = "动力启航";
+        public string WatermarkText { get; set; } = "Edua";
 
         /// <summary>
         /// 文字字体
@@ -310,14 +310,14 @@ namespace Model.ViewModels
         /// </summary>
         [Display(Name = "主站域名")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebUrl { get; set; } = "http://demo.dtcms.net";
+        public string WebUrl { get; set; } = "http://demo.edua.xxx";
 
         /// <summary>
         /// 系统版本号
         /// </summary>
         [Display(Name = "系统版本号")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebVersion { get; set; } = "VCore 8.0";
+        public string WebVersion { get; set; } = "edua 0.0.1";
 
         /// <summary>
         /// 公司名称
