@@ -9,7 +9,9 @@ using Model.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace Services
+using Services.System;
+
+namespace Services.Member
 {
     /// <summary>
     /// 会员充值接口实现

@@ -3,7 +3,9 @@ using IServices;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 
-namespace Services
+using Services.System;
+
+namespace Services.Member
 {
     /// <summary>
     /// 站内消息接口实现

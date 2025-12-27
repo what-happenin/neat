@@ -56,7 +56,7 @@ namespace API.Filters
             // 2) 从作业参数中提取 jobId（约定：第一个参数为 long jobId），据此查询 Job.CreateId 作为执行期用户
             int? userId = null;
             long jobId = 0;
-            if (job.Args != null && job.Args.Count > 0)
+            if (job.Args != null && job.Args.Any())
             {
                 var arg0 = job.Args[0];
                 if (arg0 is long l) jobId = l;
@@ -94,9 +94,9 @@ namespace API.Filters
                     {
                         userName = user.UserName;
                         var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
-                        roles = r?.ToList() ?? new List<string>();
+                        roles = r?.ToList() ?? [];
                         // 聚合所有角色的 Claims
-                        roleClaims = new List<string>();
+                        roleClaims = [];
                         foreach (var rn in roles)
                         {
                             var role = roleManager.FindByNameAsync(rn).GetAwaiter().GetResult();

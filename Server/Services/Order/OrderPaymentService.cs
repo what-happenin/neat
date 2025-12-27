@@ -11,7 +11,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 
-namespace Services
+using Services.System;
+
+namespace Services.Order
 {
     /// <summary>
     /// 订单收款接口实现

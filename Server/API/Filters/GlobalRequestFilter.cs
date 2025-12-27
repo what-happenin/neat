@@ -8,16 +8,16 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using UAParser;
 using System.Text.RegularExpressions;
+using Common.Helpers;
 
 namespace API.Filters
 {
     /// <summary>
     /// 管理日志过滤器 (增强版)
     /// </summary>
-    public class GlobalRequestFilter(IManagerLogService managerLogService, IHttpContextAccessor httpContextAccessor) : IAsyncResourceFilter
+    public class GlobalRequestFilter(IManagerLogService managerLogService) : IAsyncResourceFilter
     {
         private readonly IManagerLogService _managerLogService = managerLogService;
-        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
         /// 实现方法
@@ -73,12 +73,12 @@ namespace API.Filters
                 // 注意：如果 next() 抛出未捕获异常，executedContext 可能为 null，需要处理
                 if (executedContext != null) 
                 {
-                    await LogRequestAsync(context, executedContext, sw.ElapsedMilliseconds, responseBodyContent);
+                    await LogRequestAsync(context, executedContext, sw.ElapsedMilliseconds, responseBodyContent, _managerLogService);
                 }
             }
         }
 
-        private async Task LogRequestAsync(ResourceExecutingContext context, ResourceExecutedContext executedContext, long durationMs, string? responseBodyContent)
+        private static async Task LogRequestAsync(ResourceExecutingContext context, ResourceExecutedContext executedContext, long durationMs, string? responseBodyContent, IManagerLogService managerLogService)
         {
             try
             {
@@ -86,7 +86,7 @@ namespace API.Filters
                 var response = context.HttpContext.Response;
                 var method = request.Method.ToUpper();
                 var path = request.Path.ToString();
-                var userName = _httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Name)?.Value;
+                var userName = context.HttpContext.User.FindFirst(ClaimTypes.Name)?.Value;
 
                 // 判定记录规则
                 // 规则：必须是已登录用户 (UserName != null)
@@ -95,7 +95,10 @@ namespace API.Filters
                 // B. 响应异常 (StatusCode >= 400)
                 // C. 发生未捕获异常 (Exception != null)
                 
-                bool isWrite = method == "POST" || method == "PUT" || method == "PATCH" || method == "DELETE";
+                bool isWrite = method.Equals("POST", StringComparison.OrdinalIgnoreCase) 
+                            || method.Equals("PUT", StringComparison.OrdinalIgnoreCase) 
+                            || method.Equals("PATCH", StringComparison.OrdinalIgnoreCase) 
+                            || method.Equals("DELETE", StringComparison.OrdinalIgnoreCase);
                 bool isError = response.StatusCode >= 400;
                 bool isException = executedContext.Exception != null;
 
@@ -121,7 +124,7 @@ namespace API.Filters
                         // 长度截断
                         if (!string.IsNullOrEmpty(body) && body.Length > 4000)
                         {
-                            body = body.Substring(0, 4000) + "...(truncated)";
+                            body = body[..4000] + "...(truncated)";
                         }
                     }
                     catch
@@ -143,10 +146,10 @@ namespace API.Filters
                         try
                         {
                             // 简单查找 msg 或 message 字段
-                            var msgMatch = Regex.Match(responseBodyContent, "\"msg\"\\s*:\\s*\"(.*?)\"", RegexOptions.IgnoreCase);
+                            var msgMatch = MyRegex.MsgRegex().Match(responseBodyContent);
                             if (!msgMatch.Success)
                             {
-                                msgMatch = Regex.Match(responseBodyContent, "\"message\"\\s*:\\s*\"(.*?)\"", RegexOptions.IgnoreCase);
+                                msgMatch = MyRegex.MessageRegex().Match(responseBodyContent);
                             }
 
                             if (msgMatch.Success)
@@ -156,7 +159,7 @@ namespace API.Filters
                             else
                             {
                                 // 如果没找到特定字段，但状态码是错误，且内容不长，直接记录前1000个字符
-                                errorMessage = responseBodyContent.Length > 1000 ? responseBodyContent.Substring(0, 1000) : responseBodyContent;
+                                errorMessage = responseBodyContent.Length > 1000 ? responseBodyContent[..1000] : responseBodyContent;
                             }
                         }
                         catch
@@ -181,7 +184,7 @@ namespace API.Filters
 
                     if (!string.IsNullOrEmpty(userAgent))
                     {
-                        try 
+                        try
                         {
                             var uaParser = Parser.GetDefault();
                             var clientInfo = uaParser.Parse(userAgent);
@@ -210,57 +213,56 @@ namespace API.Filters
                         responseBodyContent = responseBodyContent.Substring(0, 4000) + "...(truncated)";
                     }
 
-                    // 构建日志实体
-                    ManagerLogs model = new()
+                    // 入库
+                    await managerLogService.AddAsync(new ManagerLogs
                     {
                         UserName = userName,
                         Method = method,
                         Path = path,
-                        Query = request.QueryString.HasValue ? request.QueryString.ToString() : null,
-                        StatusCode = response.StatusCode.ToString(),
-                        CreatedTime = DateTime.Now,
-                        CreatedBy = userName,
-                        
-                        // 增强字段
+                        Query = request.QueryString.ToString(),
                         Body = body,
-                        ErrorMessage = errorMessage,
-                        IP = context.HttpContext.Connection.RemoteIpAddress?.ToString(),
+                        StatusCode = response.StatusCode.ToString(),
                         Duration = durationMs,
-                        
+                        IP = IpUtils.GetClientIp(context.HttpContext),
+                        OsInfo = osInfo,
+                        BrowserInfo = request.Headers.UserAgent.ToString(),
                         ControllerName = controllerName,
                         ActionName = actionName,
-                        BrowserInfo = browserInfo,
-                        OsInfo = osInfo,
-                        RequestHeaders = headers.ToString(),
-                        ResponseBody = responseBodyContent
-                    };
-
-                    // 入库
-                    await _managerLogService.AddAsync<ManagerLogs>(model);
+                        ErrorMessage = errorMessage,
+                        CreatedTime = DateTime.Now
+                    });
                 }
-            }
-            catch (Exception)
-            {
-                // 日志记录本身不应影响主业务流程
-            }
-        }
-
-        /// <summary>
-        /// 简单的敏感数据脱敏
-        /// </summary>
-        private string MaskSensitiveData(string json)
-        {
-            try 
-            {
-                // 简单的正则替换，匹配 "password": "..." 或 "pwd": "..." 等
-                // 注意：这只是一个简单的实现，对于复杂的 JSON 结构可能不够完美
-                string pattern = "\"(password|pwd|confirmPassword|oldPassword|newPassword)\"\\s*:\\s*\"(.*?)\"";
-                return Regex.Replace(json, pattern, "\"$1\": \"***\"", RegexOptions.IgnoreCase);
             }
             catch
             {
-                return json;
+                // 日志记录失败不应影响主业务，直接忽略
             }
         }
+
+        private static string MaskSensitiveData(string body)
+        {
+            // 简单脱敏 password 字段
+            // "password": "..." -> "password": "***"
+            try
+            {
+                return MyRegex.PasswordRegex().Replace(body, "\"password\": \"***\"");
+            }
+            catch
+            {
+                return body;
+            }
+        }
+    }
+
+    internal static partial class MyRegex
+    {
+        [GeneratedRegex("\"msg\"\\s*:\\s*\"(.*?)\"", RegexOptions.IgnoreCase)]
+        public static partial Regex MsgRegex();
+
+        [GeneratedRegex("\"message\"\\s*:\\s*\"(.*?)\"", RegexOptions.IgnoreCase)]
+        public static partial Regex MessageRegex();
+
+        [GeneratedRegex("\"password\"\\s*:\\s*\".*?\"", RegexOptions.IgnoreCase)]
+        public static partial Regex PasswordRegex();
     }
 }

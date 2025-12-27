@@ -7,8 +7,9 @@ using Microsoft.EntityFrameworkCore;
 using Model.Models.System;
 using System.Collections.Concurrent;
 using System.Threading;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 文件资产服务实现

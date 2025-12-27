@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
 
-namespace API.Controllers
+namespace API.Controllers.System
 {
     /// <summary>
     /// 系统参数配置
@@ -33,7 +33,7 @@ namespace API.Controllers
         [AuthorizeFilter("Setting", ActionType.View, "type")]
         public async Task<IActionResult> Get([FromRoute] ConfigType type)
         {
-            var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type.ToLower() == type.ToString(), null, WriteRoRead.Write)
+            var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type.Equals(type.ToString(), StringComparison.OrdinalIgnoreCase), null, WriteRoRead.Write)
                 ?? throw new ResponseException($"系统参数{type}无法找到");
             if (model.Type == ConfigType.SysConfig.ToString())
             {

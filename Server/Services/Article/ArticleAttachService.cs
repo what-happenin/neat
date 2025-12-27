@@ -7,7 +7,9 @@ using IServices;
 using Model.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services
+using Services.System;
+
+namespace Services.Article
 {
     /// <summary>
     /// 文章附件接口实现

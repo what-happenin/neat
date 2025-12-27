@@ -50,7 +50,7 @@ namespace Services.Testing.Qo
 
                     if (!string.IsNullOrWhiteSpace(dto?.answer))
                     {
-                        var answerKeys = dto!.answer!.Split(new[] { ',', '，' }, System.StringSplitOptions.RemoveEmptyEntries)
+                        var answerKeys = dto!.answer!.Split(new[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries)
                                                        .Select(x => x.Trim().ToUpper()).ToList();
                         var validLetters = Enumerable.Range(0, trimmed.Count).Select(i => ((char)('A' + i)).ToString()).ToHashSet();
                         var invalid = answerKeys.Where(a => !validLetters.Contains(a)).ToList();

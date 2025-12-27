@@ -12,8 +12,9 @@ using System.Collections;
 using System.Net;
 using Common.Infrastructure.Storage;
 using System.Security.Cryptography;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 文件上传接口实现（单活Provider：通过DI注入IFileStorage）
@@ -471,7 +472,7 @@ namespace Services
                     foreach (IPAddress ipAddress in ipHostEntry.AddressList)
                     {
                         byte[] ipBytes = ipAddress.GetAddressBytes();
-                        if (ipAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                        if (ipAddress.AddressFamily == global::System.Net.Sockets.AddressFamily.InterNetwork)
                         {
                             if (!IsPrivateIP(ipAddress))
                             {
@@ -490,7 +491,7 @@ namespace Services
         private bool IsPrivateIP(IPAddress myIPAddress)
         {
             if (IPAddress.IsLoopback(myIPAddress)) return true;
-            if (myIPAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+            if (myIPAddress.AddressFamily == global::System.Net.Sockets.AddressFamily.InterNetwork)
             {
                 byte[] ipBytes = myIPAddress.GetAddressBytes();
                 if (ipBytes[0] == 10)

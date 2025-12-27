@@ -19,7 +19,7 @@ namespace DBFactory.Interceptors
             return base.SavingChangesAsync(eventData, result, cancellationToken);
         }
 
-        private void ApplyAudit(DbContext? context)
+        private static void ApplyAudit(DbContext? context)
         {
             if (context is not AppDbContext dbContext) return;
 

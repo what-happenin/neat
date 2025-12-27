@@ -10,7 +10,7 @@ using Model.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers
+namespace API.Controllers.Manager
 {
     /// <summary>
     /// 管理日志

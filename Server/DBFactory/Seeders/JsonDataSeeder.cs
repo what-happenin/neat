@@ -7,14 +7,9 @@ using DBFactory.Database;
 
 namespace DBFactory.Seeders
 {
-    public class JsonDataSeeder : IDataSeeder
+    public class JsonDataSeeder(AppDbContext context) : IDataSeeder
     {
-        private readonly AppDbContext _context;
-
-        public JsonDataSeeder(AppDbContext context)
-        {
-            _context = context;
-        }
+        private readonly AppDbContext _context = context;
 
         public async Task SeedAsync()
         {
@@ -95,7 +90,9 @@ namespace DBFactory.Seeders
                                 try
                                 {
                                     // 针对 SQL Server
+#pragma warning disable EF1002
                                     await _context.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT [{schema}].[{tableName}] ON");
+#pragma warning restore EF1002
                                 }
                                 catch
                                 {
@@ -111,7 +108,10 @@ namespace DBFactory.Seeders
                             {
                                 try
                                 {
+                                    //抑制 EF Core SQL 注入警告 由于这是一个 Seeder（数据种子），表名来自代码配置而非用户输入
+#pragma warning disable EF1002
                                     await _context.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT [{schema}].[{tableName}] OFF");
+#pragma warning restore EF1002
                                 }
                                 catch
                                 {

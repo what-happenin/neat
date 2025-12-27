@@ -9,7 +9,9 @@ using Model.Models;
 using Model.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services
+using Services.System;
+
+namespace Services.Article
 {
     /// <summary>
     /// 文章投稿接口实现

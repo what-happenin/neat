@@ -7,6 +7,7 @@ using Common.Exceptions;
 using Common.Infrastructure.Email;
 using IServices;
 using Model.Models;
+using Model.Models.Manager;
 using Model.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
@@ -19,7 +20,7 @@ using Microsoft.Extensions.Logging;
 using Common.Infrastructure.IO.Factories;
 using Common.Infrastructure.IO.Models;
 
-namespace API.Controllers
+namespace API.Controllers.Manager
 {
     /// <summary>
     /// 管理员
@@ -187,7 +188,7 @@ namespace API.Controllers
         [AuthorizeFilter("Manager", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagersEditDto modelDto)
         {
-            var result = await _managerService.UpdateAsync(id, modelDto);
+            await _managerService.UpdateAsync(id, modelDto);
             return NoContent();
         }
 
@@ -261,7 +262,7 @@ namespace API.Controllers
 
         /// <summary>
         /// 批量更新状态
-        /// 示例：/admin/manager/status/batch?ids=1,2,3&status=0
+        /// 示例：/admin/manager/status/batch?ids=1,2,3&amp;status=0
         /// </summary>
         [HttpPatch("status/batch")]
         [AuthorizeFilter("Manager", ActionType.Edit)]

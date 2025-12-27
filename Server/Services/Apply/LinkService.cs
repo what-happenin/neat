@@ -3,7 +3,9 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using IServices;
 
-namespace Services
+using Services.System;
+
+namespace Services.Apply
 {
     /// <summary>
     /// 友情链接接口实现

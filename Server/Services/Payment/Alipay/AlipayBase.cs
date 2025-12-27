@@ -6,7 +6,7 @@ using Model.Alipay;
 using Model.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services.Alipay
+namespace Services.Payment.Alipay
 {
     /// <summary>
     /// 支付宝支付基类

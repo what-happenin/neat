@@ -9,6 +9,7 @@ using Model.Models.Learning;
 using Model.Models.Testing;
 using Model.Abstractions.Entities;
 using Model.Models.System;
+using Model.Models.Manager;
 using System.Reflection;
 using DBFactory.Interceptors;
 

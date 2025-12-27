@@ -10,7 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Common.Extensions;
 using Common.Helpers;
 
-namespace Services
+using Services.System;
+
+namespace Services.Manager
 {
     /// <summary>
     /// 管理日志实现

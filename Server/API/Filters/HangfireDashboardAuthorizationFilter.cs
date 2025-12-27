@@ -17,21 +17,10 @@ namespace API.Filters
     /// - 验证签名/颁发者/受众/有效期
     /// - 仅当包含 SuperAdmin 角色时放行
     /// </summary>
-    public class HangfireDashboardAuthorizationFilter : IDashboardAuthorizationFilter
+    public class HangfireDashboardAuthorizationFilter(IConfiguration config, IHostEnvironment env) : IDashboardAuthorizationFilter
     {
-        private readonly IConfiguration _config;
-        private readonly IHostEnvironment _env;
-
-        /// <summary>
-        /// 构造函数
-        /// </summary>
-        /// <param name="config">配置</param>
-        /// <param name="env">环境</param>
-        public HangfireDashboardAuthorizationFilter(IConfiguration config, IHostEnvironment env)
-        {
-            _config = config;
-            _env = env;
-        }
+        private readonly IConfiguration _config = config;
+        private readonly IHostEnvironment _env = env;
 
         /// <summary>
         /// 授权
@@ -44,10 +33,10 @@ namespace API.Filters
 
             // 1) 读取 Token：Header > Query > Cookie
             string? token = null;
-            var authHeader = http.Request.Headers["Authorization"].FirstOrDefault();
+            var authHeader = http.Request.Headers.Authorization.FirstOrDefault();
             if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             {
-                token = authHeader.Substring("Bearer ".Length).Trim();
+                token = authHeader["Bearer ".Length..].Trim();
             }
 
             // 首次以 access_token=... 访问 /admin/hangfire 时，仅页面请求带了 token，但后续加载的 css/js 是同域再次请求，若没有携带凭证就会被 Dashboard 鉴权拦截成 401。

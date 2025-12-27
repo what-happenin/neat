@@ -6,7 +6,9 @@ using IServices;
 using Model.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services
+using Services.System;
+
+namespace Services.Article
 {
     /// <summary>
     /// 评论点赞接口实现

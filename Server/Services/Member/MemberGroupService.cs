@@ -3,7 +3,9 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using IServices;
 
-namespace Services
+using Services.System;
+
+namespace Services.Member
 {
     /// <summary>
     /// 会员组接口实现

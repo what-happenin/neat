@@ -11,8 +11,11 @@ using Model.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using Model.Models.System;
 
-namespace Services
+using Services.System;
+
+namespace Services.Manager
 {
     /// <summary>
     /// 管理员角色接口实现
@@ -34,11 +37,7 @@ namespace Services
             _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
 
             //获取角色信息
-            var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere);
-            if (role == null)
-            {
-                throw new ResponseException("管理角色不存在或已删除");
-            }
+            var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere) ?? throw new ResponseException("管理角色不存在或已删除");
             //获取导航菜单列表
             var navList = await _navigationService.QueryListByRoleIdAsync(role.Id);
             //映射成实体
@@ -83,7 +82,7 @@ namespace Services
                 throw new ResponseException("角色标识不能为空");
             }
             //检查名称是否重复
-            if (await _context.Set<ApplicationRole>().FirstOrDefaultAsync(x => x.Name != null && x.Name.ToLower() == modelDto.Name.ToLower()) != null)
+            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && string.Equals(x.Name, modelDto.Name, StringComparison.OrdinalIgnoreCase)))
             {
                 throw new ResponseException("角色名称已重复，请更正");
             }
@@ -114,12 +113,7 @@ namespace Services
                 throw new ResponseException("角色标识不能为空");
             }
             //根据ID获取记录,非踪查询
-            var model = await _context.Set<ApplicationRole>().Include(x => x.RoleClaims).FirstOrDefaultAsync(x => x.Id == id);
-            //如果不存在则抛出异常
-            if (model == null)
-            {
-                throw new ResponseException("数据不存在或已删除");
-            }
+            var model = await _context.Set<ApplicationRole>().Include(x => x.RoleClaims).FirstOrDefaultAsync(x => x.Id == id) ?? throw new ResponseException("数据不存在或已删除");
             //检查名称是否重复
             if (await _context.Set<ApplicationRole>().FirstOrDefaultAsync(x => x.Name != null && x.Id != id && x.Name.ToLower() == modelDto.Name.ToLower()) != null)
             {
@@ -177,7 +171,7 @@ namespace Services
         /// </summary>
         private async Task<List<ApplicationRoleClaim>> GetRoleClaim(IEnumerable<ManagerMenuRolesDto> navList)
         {
-            List<ApplicationRoleClaim> roleClaims = new List<ApplicationRoleClaim>();
+            List<ApplicationRoleClaim> roleClaims = [];
             foreach (var modelt in navList)
             {
                 foreach (var resourceModelt in modelt.Resource)

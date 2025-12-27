@@ -9,7 +9,7 @@ using Common.Infrastructure.Security.Crypto;
 using Common.Infrastructure.Http;
 using System.Net.Http;
 
-namespace Services.WeChat
+namespace Services.Payment.WeChat
 {
     /// <summary>
     /// 微信平台证书获取(回调验签)
@@ -63,7 +63,7 @@ namespace Services.WeChat
                 Headers = headers
             });
 
-            if (resp.StatusCode == System.Net.HttpStatusCode.OK)
+            if (resp.StatusCode == global::System.Net.HttpStatusCode.OK)
             {
                 var certList = JsonHelper.ToJson<CertificateList>(resp.Content);
                 if (certList == null)

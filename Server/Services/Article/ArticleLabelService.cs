@@ -3,7 +3,9 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using IServices;
 
-namespace Services
+using Services.System;
+
+namespace Services.Article
 {
     /// <summary>
     /// 文章标签接口实现

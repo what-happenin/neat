@@ -8,7 +8,7 @@ using Model.Alipay;
 using Microsoft.AspNetCore.Http;
 using System.Text;
 
-namespace Services.Alipay
+namespace Services.Payment.Alipay
 {
     /// <summary>
     /// 支付宝支付通知实现

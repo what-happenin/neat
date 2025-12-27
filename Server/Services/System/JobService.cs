@@ -11,8 +11,9 @@ using Model.Models.System.Enums;
 using System.Linq.Expressions;
 using Common.Extensions;
 using Model.ViewModels;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 通用任务服务实现（统一任务域）

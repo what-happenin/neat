@@ -98,6 +98,54 @@ csharp_style_expression_bodied_methods = false:silent
 csharp_style_expression_bodied_constructors = false:silent
 csharp_style_expression_bodied_operators = false:silent
 csharp_style_expression_bodied_properties = true:silent
+
+# --------------------------------------------------------
+# 团队定制忽略规则 (针对小团队/个人开发优化)
+# --------------------------------------------------------
+
+# [样式/语法糖] 忽略 C# 12 集合表达式建议 ([])
+dotnet_diagnostic.IDE0300.severity = none
+dotnet_diagnostic.IDE0305.severity = none
+dotnet_diagnostic.IDE0028.severity = none
+
+# [样式] 忽略主构造函数建议
+dotnet_diagnostic.IDE0290.severity = none
+
+# [样式] 忽略复合赋值建议 (x += y)
+dotnet_diagnostic.IDE0074.severity = none
+
+# [样式] 忽略 Null 检查简化建议 (?? throw)
+dotnet_diagnostic.IDE0270.severity = none
+
+# [样式] 忽略 Substring 范围建议 (x[..])
+dotnet_diagnostic.IDE0057.severity = none
+
+# [样式] 忽略条件表达式简化建议
+dotnet_diagnostic.IDE0075.severity = none
+
+# [代码清理] 忽略未使用赋值
+dotnet_diagnostic.IDE0059.severity = none
+
+# [性能/微优化] 忽略 Count vs Any 建议
+dotnet_diagnostic.CA1860.severity = none
+
+# [性能] 忽略静态只读数组建议
+dotnet_diagnostic.CA1861.severity = none
+
+# [性能] 忽略成员标记为 static 建议
+dotnet_diagnostic.CA1822.severity = none
+
+# [性能] 忽略 Span 拼接建议
+dotnet_diagnostic.CA1845.severity = none
+
+# [规范] 忽略不区分大小写比较建议 (StringComparison)
+dotnet_diagnostic.CA1862.severity = none
+
+# [Web] 忽略 UserAgent 强类型建议
+dotnet_diagnostic.ASP0015.severity = none
+
+# [Web] 忽略未使用的路由参数 (常见于通用路由模板)
+dotnet_diagnostic.ASP0018.severity = none
 csharp_style_expression_bodied_indexers = true:silent
 csharp_style_expression_bodied_accessors = true:silent
 csharp_style_expression_bodied_lambdas = true:silent

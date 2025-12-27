@@ -10,16 +10,15 @@ using Common.Infrastructure.Urls;
 using Common.Infrastructure.Http;
 using HttpRequest = Common.Infrastructure.Http.HttpRequest;
 
-namespace API.Controllers
+namespace API.Controllers.System
 {
     /// <summary>
     /// 文件上传
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class UploadController(IWebHostEnvironment hostEnvironment, IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider, HttpClientWrapper httpClient) : ControllerBase
+    public class UploadController(IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider, HttpClientWrapper httpClient) : ControllerBase
     {
-        private readonly IWebHostEnvironment _hostEnvironment = hostEnvironment;
         private readonly IFileService _fileService = fileService;
         private readonly IFileAssetService _fileAssetService = fileAssetService;
         private readonly IUserService _userService = userService;
@@ -48,13 +47,13 @@ namespace API.Controllers
             foreach (IFormFile file in formCollection.Files)
             {
                 string? fileExt = null;
-                if (file.FileName.IndexOf('.') != -1)
+                if (file.FileName.Contains('.'))
                 {
                     fileExt = FileUtils.GetFileExt(file.FileName);
                 }
                 else
                 {
-                    var dic = provider.Mappings.FirstOrDefault(x => x.Value.ToLower() == file.ContentType.ToLower());
+                    var dic = provider.Mappings.FirstOrDefault(x => x.Value.Equals(file.ContentType, StringComparison.OrdinalIgnoreCase));
                     fileExt = dic.Key?.Trim('.');
                 }
 

@@ -12,7 +12,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace Services
+using Services.System;
+
+namespace Services.Member
 {
     /// <summary>
     /// 会员信息接口实现

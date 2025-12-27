@@ -7,7 +7,9 @@ using IServices;
 using Model.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services
+using Services.System;
+
+namespace Services.Member
 {
     /// <summary>
     /// 会员积分记录接口实现

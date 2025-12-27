@@ -6,6 +6,7 @@ using DBFactory.Database;
 using DBFactory.Extensions;
 using IServices;
 using Model.Models;
+using Model.Models.Manager;
 using Model.ViewModels;
 using Model.ViewModels.Common;
 using Microsoft.AspNetCore.Identity;
@@ -17,11 +18,13 @@ using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using Common.Extensions;
 
-namespace Services
+using Services.System;
+
+namespace Services.Manager
 {
     public class ManagerService(IDbContextFactory contextFactory, ICacheService cacheService,
         IMapper mapper, IUserService userService, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
-        DataImporterFactory importerFactory, ITextProvider textProvider, ILogger<ManagerService> logger)
+        DataImporterFactory importerFactory, ITextProvider textProvider)
         : BaseService(contextFactory, cacheService), IManagerService
     {
         private readonly IMapper _mapper = mapper;
@@ -30,7 +33,6 @@ namespace Services
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly DataImporterFactory _importerFactory = importerFactory;
         private readonly ITextProvider _textProvider = textProvider;
-        private readonly ILogger<ManagerService> _logger = logger;
 
         /// <summary>
         /// 统一构建管理员查询
@@ -41,7 +43,9 @@ namespace Services
             var q = ctx.Set<Managers>().AsQueryable();
 
             // 包含关联数据
+#pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
             q = q.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role);
+#pragma warning restore CS8620
 
             if (searchParam == null)
                 return q;

@@ -11,7 +11,9 @@ using Model.ViewModels;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services
+using Services.System;
+
+namespace Services.Article
 {
     /// <summary>
     /// 文章类别接口实现

@@ -11,7 +11,9 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Security.Claims;
 
-namespace Services
+using Services.System;
+
+namespace Services.Manager
 {
     /// <summary>
     /// 导航菜单接口实现

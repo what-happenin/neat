@@ -12,7 +12,7 @@ using System.Text;
 using Common.Infrastructure.Http;
 using System.Net.Http;
 
-namespace Services.Alipay
+namespace Services.Payment.Alipay
 {
     /// <summary>
     /// 支付宝支付接口实现

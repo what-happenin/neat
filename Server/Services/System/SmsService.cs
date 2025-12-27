@@ -6,8 +6,9 @@ using Common.Infrastructure.Sms;
 using DBFactory.Database;
 using IServices;
 using Model.ViewModels;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 手机短信接口实现

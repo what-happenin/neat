@@ -10,7 +10,7 @@ using Model.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers
+namespace API.Controllers.Manager
 {
     /// <summary>
     /// 管理角色
@@ -174,7 +174,7 @@ namespace API.Controllers
         [AuthorizeFilter("ManagerRole", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagerRolesEditDto modelDto)
         {
-            var result = await _managerRoleService.UpdateAsync(id, modelDto);
+            await _managerRoleService.UpdateAsync(id, modelDto);
             return NoContent();
         }
 

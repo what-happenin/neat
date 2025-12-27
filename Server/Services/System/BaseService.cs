@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Model.Abstractions.Entities;
 using System.Linq.Expressions;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 构造函数
@@ -293,7 +293,7 @@ namespace Services
             // 无论是否登录，均更新时间戳
             if (t is IAuditableEntity auditableOnly)
             {
-                auditableOnly.ModifiedTime = System.DateTime.Now;
+                auditableOnly.ModifiedTime = DateTime.Now;
             }
 
             _context.Set<T>().Attach(t);
@@ -329,7 +329,7 @@ namespace Services
                     if (t is IAuditableEntity auditable)
                     {
                         auditable.ModifiedBy = currentUserName;
-                        auditable.ModifiedTime = System.DateTime.Now;
+                        auditable.ModifiedTime = DateTime.Now;
                     }
                     _context.Set<T>().Attach(t);
                     _context.Entry<T>(t).State = EntityState.Modified;

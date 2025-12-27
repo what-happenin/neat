@@ -4,8 +4,9 @@ using Common.Exceptions;
 using DBFactory.Database;
 using IServices;
 using Model.Abstractions.Entities;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 数据权限守卫服务实现

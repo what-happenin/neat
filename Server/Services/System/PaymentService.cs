@@ -7,8 +7,9 @@ using IServices;
 using Model.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 支付方式接口实现

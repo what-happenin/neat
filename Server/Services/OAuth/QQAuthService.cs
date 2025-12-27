@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Http;
 using Common.Infrastructure.Http;
 using System.Net.Http;
 
-namespace Services
+using Services.System;
+
+namespace Services.OAuth
 {
     /// <summary>
     /// QQ授权接口实现

@@ -9,7 +9,9 @@ using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 using System.Linq.Expressions;
 
-namespace Services
+using Services.System;
+
+namespace Services.Apply
 {
     /// <summary>
     /// 广告位接口实现

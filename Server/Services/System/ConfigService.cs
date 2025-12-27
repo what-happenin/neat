@@ -5,8 +5,9 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Model.Models;
 using Microsoft.EntityFrameworkCore;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 系统配置接口实现

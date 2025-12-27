@@ -9,8 +9,9 @@ using Model.Models;
 using Model.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 全国省市区接口实现

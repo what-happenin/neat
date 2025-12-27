@@ -9,8 +9,9 @@ using Model.Models;
 using Model.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using Services;
 
-namespace Services
+namespace Services.System
 {
     /// <summary>
     /// 站点菜单接口实现

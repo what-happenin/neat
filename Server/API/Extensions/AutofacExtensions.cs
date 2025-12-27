@@ -17,7 +17,7 @@ namespace API.Extensions
                 .InstancePerDependency(); //生命周期
 
             // 显式注册未以 "Service" 结尾但需要用到的服务 //TODO： 后续DataPermissionGuard改成以Service结尾的类
-            builder.RegisterType<Services.DataPermissionGuard>()
+            builder.RegisterType<Services.System.DataPermissionGuard>()
                    .As<IServices.IDataPermissionGuard>()
                    .InstancePerLifetimeScope();
         }

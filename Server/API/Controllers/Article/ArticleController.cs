@@ -6,6 +6,7 @@ using Common.Helpers;
 using Common.Exceptions;
 using IServices;
 using Model.Models;
+using Model.Models.Manager;
 using Model.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;

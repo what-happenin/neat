@@ -10,7 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Common.Infrastructure.Http;
 using System.Net.Http;
 
-namespace Services
+using Services.System;
+
+namespace Services.OAuth
 {
     /// <summary>
     /// 微信授权接口实现

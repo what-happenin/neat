@@ -10,7 +10,7 @@ using Common.Infrastructure.Security.Crypto;
 using Common.Infrastructure.Storage;
 using Common.Infrastructure.Http;
 
-namespace Services.WeChat
+namespace Services.Payment.WeChat
 {
     /// <summary>
     /// 微信支付接口实现

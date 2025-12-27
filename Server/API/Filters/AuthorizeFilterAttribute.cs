@@ -58,8 +58,7 @@ namespace API.Filters
                 return;
             }
             //注意判断及检查权限是否满足在PermissionAuthorizationHandler里面
-            IAuthorizationService? authorizationService = context.HttpContext.RequestServices.GetService(typeof(IAuthorizationService)) as IAuthorizationService;
-            if (authorizationService == null)
+            if (context.HttpContext.RequestServices.GetService(typeof(IAuthorizationService)) is not IAuthorizationService authorizationService)
             {
                 HandlerAuthenticationFailed(context, "认证失败，无法获取授权服务", ErrorCode.AuthFailed);
                 return;

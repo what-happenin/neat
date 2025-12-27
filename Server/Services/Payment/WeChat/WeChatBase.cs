@@ -6,7 +6,7 @@ using Model.Models;
 using Model.WeChat;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services.WeChat
+namespace Services.Payment.WeChat
 {
     /// <summary>
     /// 微信支付基类
