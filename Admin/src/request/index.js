@@ -88,6 +88,12 @@ instance.interceptors.response.use(response => {
 	if (resp && resp.status === 401 && resp.headers['token-expired']) {
 		return refreshToken(error)
 	}
+	
+	// // 处理400错误及其他业务错误提示
+	// if (resp && resp.data && resp.data.message) {
+	// 	ElMessage.error(resp.data.message)
+	// } 
+
 	return Promise.reject(error)
 });
 
@@ -183,7 +189,8 @@ export default{
 				if (loadingInstance) loadingInstance.close()
 				//网络错误
 				if (!err.response) {
-					ElMessage.error('语法错误：' + err)
+					console.log("!err.response",err);
+					ElMessage.error('连接服务器失败，请检查网络或联系管理员' + err)
 				}
 				//401:没有权限
 				else if (err.response.status === 401 && err.response.data.code === 405) {
@@ -207,8 +214,23 @@ export default{
 				else {
 					console.log(err.message)
 					let message = err.message
-					if(typeof (err.response.data) != "undefined" && err.response.data.message) {
-						message = err.response.data.message
+					if(typeof (err.response.data) != "undefined") {
+						if (err.response.data.errors && typeof err.response.data.errors === 'object') {
+							// 处理 ASP.NET Core Validation Problem Details
+							let errorMessages = [];
+							for (const key in err.response.data.errors) {
+								if (Array.isArray(err.response.data.errors[key])) {
+									errorMessages.push(err.response.data.errors[key].join('; '));
+								}
+							}
+							if (errorMessages.length > 0) {
+								message = errorMessages.join('; ');
+							} else if (err.response.data.title) {
+								message = err.response.data.title;
+							}
+						} else if (err.response.data.message) {
+							message = err.response.data.message
+						}
 					}
 					// ElMessage.error(message)
 					ElMessage({

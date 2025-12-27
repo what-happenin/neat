@@ -68,7 +68,6 @@ namespace Model.Entities.System
     public class ApplicationRole : IdentityRole<int>
     {
         /// <summary>
-        /// 0普通会员
         /// 1普通管理员
         /// 2超级管理员
         /// 3普通用户

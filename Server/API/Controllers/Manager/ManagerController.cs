@@ -126,7 +126,7 @@ namespace API.Controllers.Manager
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
+            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role))
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -474,7 +474,7 @@ namespace API.Controllers.Manager
         /// 示例：/account/manager/info
         /// </summary>
         [HttpGet("/account/manager/info")]
-
+        [Authorize]
         public async Task<IActionResult> GetInfo([FromQuery] BaseParameter param)
         {
             //检测参数是否合法

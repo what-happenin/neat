@@ -223,6 +223,14 @@ namespace DBFactory.Database
             // 配置数据权限全局查询过滤器
             ConfigureDataScopeFilters(modelBuilder);
 
+            // TODO: 临时处理后续优化 bugfix：Managers 实体需要允许用户访问自己的记录，即使 CreateId 不是自己
+            modelBuilder.Entity<Managers>().HasQueryFilter(e =>
+                BypassQueryFilters
+                || IsSuperAdmin
+                || e.CreateId == CurrentUserId
+                || e.UserId == CurrentUserId
+            );
+
             // 配置业务雪花ID全局查询过滤器
             GenSnowIdIndex(modelBuilder);
 

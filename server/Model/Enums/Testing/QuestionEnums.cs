@@ -76,7 +76,7 @@ namespace Model.Enums.Testing
         /// 问答题
         /// </summary>
         [Description("问答题")]
-        [EnumMeta(TagType = "primary")]
+        [EnumMeta(TagType = "")]
         Essay = 6,
 
         /// <summary>

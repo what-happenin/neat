@@ -59,7 +59,7 @@
   })
   const initData = () => {
     proxy.$api.request({
-      url: '/verifycode',
+      url: `/verifycode?t=${new Date().getTime()}`,
       success(res) { datas.model.codeKey = res.data.key; datas.imgSrc = res.data.data }
     });
   }

@@ -7,9 +7,10 @@
 					<div class="tab-content">
 						<el-form-item label="角色类型">
 							<el-select v-model="datas.model.roleType" placeholder="请选择...">
-								<el-option label="系统管理员" :value="1"></el-option>
-								<el-option label="超级管理员" :value="2"></el-option>
-							</el-select>
+							<el-option label="普通会员" :value="3"></el-option>
+							<el-option label="系统管理员" :value="1"></el-option>
+							<el-option label="超级管理员" :value="2"></el-option>
+						</el-select>
 						</el-form-item>
 						<el-form-item prop="name" label="角色标识">
 							<el-input v-model="datas.model.name" placeholder="唯一名称，不可重复"></el-input>

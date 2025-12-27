@@ -221,6 +221,7 @@ namespace API.Filters
                         Path = path,
                         Query = request.QueryString.ToString(),
                         Body = body,
+                        RequestHeaders = headers.ToString(),
                         StatusCode = response.StatusCode.ToString(),
                         Duration = durationMs,
                         IP = IpUtils.GetClientIp(context.HttpContext),

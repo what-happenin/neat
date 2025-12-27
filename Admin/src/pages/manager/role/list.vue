@@ -31,7 +31,7 @@
 					<el-table-column prop="title" label="角色名称" min-width="150"></el-table-column>
 					<el-table-column prop="roleType" label="角色类型" width="120">
 						<template #default="scope">
-							<el-tag size="small" type="info" effect="dark" v-if="scope.row.roleType==0">普通会员</el-tag>
+							<el-tag size="small" type="info" effect="dark" v-if="scope.row.roleType==3">普通会员</el-tag>
 							<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.roleType==1">系统管理员</el-tag>
 							<el-tag size="small" type="success" effect="dark" v-else-if="scope.row.roleType==2">超级管理员</el-tag>
 						</template>

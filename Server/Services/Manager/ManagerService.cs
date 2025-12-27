@@ -176,18 +176,15 @@ namespace Services.Manager
                 }
             };
             //将用户管理员信息关联
-            if (role.RoleType > 0)
+            //始终创建管理员信息表，即使是普通用户(RoleType=0)，以确保GetInfo等接口可用
+            user.Manager = new Managers()
             {
-                //否则新增管理员信息表
-                user.Manager = new Managers()
-                {
-                    UserId = user.Id,
-                    Avatar = modelDto.Avatar,
-                    RealName = modelDto.RealName,
-                    IsAudit = modelDto.IsAudit,
-                    AddTime = DateTime.Now
-                };
-            }
+                UserId = user.Id,
+                Avatar = modelDto.Avatar,
+                RealName = modelDto.RealName,
+                IsAudit = modelDto.IsAudit,
+                AddTime = DateTime.Now
+            };
             //HASH密码，保存用户
             var result = await _userManager.CreateAsync(user, modelDto.Password);
             if (!result.Succeeded)

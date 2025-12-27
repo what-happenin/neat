@@ -21,7 +21,16 @@ export const useUserStore = defineStore('userStore', {
 			http.setToken(token.accessToken, token.refreshToken)
 			router.push({path: '/'})
 		},
-		logout() {
+		async logout() {
+			//调用后端注销接口
+			try {
+				await http.request({
+					url: '/auth/logout',
+					method: 'get'
+				});
+			} catch (e) {
+				console.error('Logout failed:', e);
+			}
 			this.token = {};
 			http.removeToken()
 			router.replace({path: '/login'})
