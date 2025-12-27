@@ -1,18 +1,18 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'会员日志'},{title:'编辑消息'}]"></dt-location>
+		<location-bar :data="[{title:'会员日志'},{title:'编辑消息'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="消息内容" name="info">
 					<div class="tab-content">
 						<el-form-item prop="userId" label="会员账户">
-							<dt-member-select v-model="datas.model.userId"></dt-member-select>
+							<member-select v-model="datas.model.userId"></member-select>
 						</el-form-item>
 						<el-form-item prop="title" label="消息标题">
 							<el-input v-model="datas.model.title" placeholder="必填，128字符内"></el-input>
 						</el-form-item>
 						<el-form-item prop="content" label="消息内容">
-							<dt-editor mini v-model="datas.model.content" placeholder="请输入内容"></dt-editor>
+							<editor mini v-model="datas.model.content" placeholder="请输入内容"></editor>
 						</el-form-item>
 						<el-form-item label="发送时间" v-if="datas.model.id>0">
 							{{datas.model.addTime}}
@@ -22,7 +22,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -36,9 +36,9 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
-	import DtMemberSelect from '../../../components/control/DtMemberSelect.vue'
-	import DtEditor from '../../../components/control/DtEditor.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
+	import MemberSelect from '../../../components/control/MemberSelect.vue'
+	import Editor from '../../../components/control/Editor.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

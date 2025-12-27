@@ -17,13 +17,13 @@
 使用方法：
     方法1 - 处理 Server 目录（推荐）:
         cd edua
-        python scripts/convert_to_utf8_lf.py Server
+        python scripts/dev/convert_encoding.py Server
     
     方法2 - 处理指定目录:
-        python scripts/convert_to_utf8_lf.py /path/to/directory
+        python scripts/dev/convert_encoding.py /path/to/directory
     
     方法3 - 处理脚本所在目录:
-        python scripts/convert_to_utf8_lf.py
+        python scripts/dev/convert_encoding.py
 
 环境要求：
     Python 版本: Python 3.7 及以上（推荐 Python 3.13.3）

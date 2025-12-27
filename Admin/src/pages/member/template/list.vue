@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'会员日志'},{title:'模板列表'}]"></dt-location>
-		<dt-toolbar-box>
+		<location-bar :data="[{title:'会员日志'},{title:'模板列表'}]"></location-bar>
+		<toolbar-box>
 			<template #default>
 				<div class="list-box">
 					<div class="l-list">
@@ -21,7 +21,7 @@
 					</div>
 				</div>
 			</template>
-		</dt-toolbar-box>
+		</toolbar-box>
 		
 		<div class="content-box">
 			<el-card class="table-card">
@@ -62,7 +62,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtToolbarBox from '../../../components/layout/DtToolbarBox.vue'
+	import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

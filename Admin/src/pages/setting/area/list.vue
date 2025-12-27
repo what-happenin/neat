@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统功能'},{title:'地区管理'}]"></dt-location>
-		<dt-toolbar-box>
+		<location-bar :data="[{title:'系统功能'},{title:'地区管理'}]"></location-bar>
+		<toolbar-box>
 			<template #default>
 				<div class="list-box">
 					<div class="l-list">
@@ -22,7 +22,7 @@
 					</div>
 				</div>
 			</template>
-		</dt-toolbar-box>
+		</toolbar-box>
 		
 		<div class="content-box">
 			<el-card class="tree-card">
@@ -43,7 +43,7 @@
 			</el-card>
 			
 			<el-dialog v-model="datas.showImportDialog" title="批量导入" fullscreen>
-				<dt-form-box ref="importFormRef" v-model="datas.importModel" :rules="datas.rules" activeName="info">
+				<form-box ref="importFormRef" v-model="datas.importModel" :rules="datas.rules" activeName="info">
 					<el-tab-pane label="地区导入" name="info">
 						<div class="tab-content">
 							<el-form-item label="导入说明">
@@ -55,7 +55,7 @@
 							</el-form-item>
 						</div>
 					</el-tab-pane>
-				</dt-form-box>
+				</form-box>
 				
 				<template #footer>
 					<div class="dialog-footer">
@@ -71,8 +71,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtToolbarBox from '../../../components/layout/DtToolbarBox.vue'
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
+	import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

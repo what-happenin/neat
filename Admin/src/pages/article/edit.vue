@@ -1,15 +1,15 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'文章管理'},{title:'编辑内容'}]"></dt-location>
+		<location-bar :data="[{title:'文章管理'},{title:'编辑内容'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item label="允许评论">
 							<el-switch :active-value="1" :inactive-value="0" v-model="datas.model.isComment"></el-switch>
 						</el-form-item>
 						<el-form-item label="选择类别">
-							<dt-dropdown-check v-model="datas.form.categoryCheckedNodes"
+							<dropdown-check v-model="datas.form.categoryCheckedNodes"
 								:data="datas.form.categoryList"
 								:checked="datas.form.categoryCheckedKeys" />
 						</el-form-item>
@@ -31,10 +31,10 @@
 							</el-checkbox-group>
 						</el-form-item>
 						<el-form-item prop="imgUrl" label="封面图片">
-							<dt-upload-image v-model="datas.model.imgUrl" :size="datas.uploadConfig.imgSize" title="上传封面" />
+							<upload-image v-model="datas.model.imgUrl" :size="datas.uploadConfig.imgSize" title="上传封面" />
 						</el-form-item>
 						<el-form-item prop="videoUrl" label="上传视频">
-							<dt-upload-text v-model="datas.model.videoUrl" placeholder="支持URL或本地上传" exts="datas.uploadConfig.videoExtension" :size="datas.uploadConfig.videoSize" />
+							<upload-text v-model="datas.model.videoUrl" placeholder="支持URL或本地上传" exts="datas.uploadConfig.videoExtension" :size="datas.uploadConfig.videoSize" />
 						</el-form-item>
 						<el-form-item prop="title" label="文章标题">
 						    <el-input v-model="datas.model.title" placeholder="必填，250字符内" show-word-limit maxlength="512"></el-input>
@@ -52,12 +52,12 @@
 						    <el-input v-model="datas.model.author" placeholder="文章作者"></el-input>
 						</el-form-item>
 						<el-form-item v-if="datas.form.channelModel.isAttach==1" label="附件上传">
-							<dt-upload-attach v-model="datas.form.attachList" 
+							<upload-attach v-model="datas.form.attachList" 
 								:size="datas.uploadConfig.attachSize" 
 								:exts="datas.uploadConfig.fileExtension" />
 						</el-form-item>
 						<el-form-item v-if="datas.form.channelModel.isAlbum==1" label="相册上传">
-							<dt-upload-album v-model="datas.form.albumList"
+							<upload-album v-model="datas.form.albumList"
 								:twidth="datas.uploadConfig.thumbnailWidth"
 								:theight="datas.uploadConfig.thumbnailHeight"
 								:size="datas.uploadConfig.imgSize" />
@@ -88,16 +88,16 @@
 							<!--编辑器-->
 							<template v-else-if="field.controlType=='editor'">
 								<div style="min-height:230px;">
-									<dt-editor :mini="field.editorType==1" v-if="field.editorType==0" v-model="field.fieldValue" :placeholder="field.validTipMsg" />
+									<editor :mini="field.editorType==1" v-if="field.editorType==0" v-model="field.fieldValue" :placeholder="field.validTipMsg" />
 								</div>
 							</template>
 							<!--图片上传-->
 							<template v-else-if="field.controlType=='images'">
-								<dt-upload-image v-model="field.fieldValue" :title="field.title" :size="datas.uploadConfig.imgSize" />
+								<upload-image v-model="field.fieldValue" :title="field.title" :size="datas.uploadConfig.imgSize" />
 							</template>
 							<!--视频上传-->
 							<template v-else-if="field.controlType=='video'">
-								<dt-upload-text v-model="field.fieldValue" :placeholder="field.validTipMsg" :exts="datas.uploadConfig.videoExtension" :size="datas.uploadConfig.videoSize" />
+								<upload-text v-model="field.fieldValue" :placeholder="field.validTipMsg" :exts="datas.uploadConfig.videoExtension" :size="datas.uploadConfig.videoSize" />
 							</template>
 							<!--日期时间-->
 							<template v-else-if="field.controlType=='datetime'">
@@ -130,7 +130,7 @@
 							<el-input type="textarea" :row="3" v-model="datas.model.zhaiyao" show-word-limit maxlength="255"></el-input>
 						</el-form-item>
 						<el-form-item prop="content" label="内容介绍">
-							<dt-editor v-model="datas.model.content" placeholder="请输入内容介绍"></dt-editor>
+							<editor v-model="datas.model.content" placeholder="请输入内容介绍"></editor>
 						</el-form-item>
 					</div>
 				</el-tab-pane>
@@ -147,7 +147,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<!-- 公共底部操作区：按钮居中，随内容滚动到页面底部后吸附。样式见 style.scss 的 .footer-box/.footer-btn 注释 -->
@@ -162,13 +162,13 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../components/layout/DtFormBox.vue'
-	import DtEditor from '../../components/control/DtEditor.vue'
-	import DtDropdownCheck from '../../components/control/DtDropdownCheck.vue'
-	import DtUploadImage from '../../components/upload/DtUploadImage.vue'
-	import DtUploadText from '../../components/upload/DtUploadText.vue'
-	import DtUploadAlbum from '../../components/upload/DtUploadAlbum.vue'
-	import DtUploadAttach from '../../components/upload/DtUploadAttach.vue'
+	import FormBox from '../../components/layout/FormBox.vue'
+	import Editor from '../../components/control/Editor.vue'
+	import DropdownCheck from '../../components/control/DropdownCheck.vue'
+	import UploadImage from '../../components/upload/UploadImage.vue'
+	import UploadText from '../../components/upload/UploadText.vue'
+	import UploadAlbum from '../../components/upload/UploadAlbum.vue'
+	import UploadAttach from '../../components/upload/UploadAttach.vue'
 	
 	
 	//获取全局属性

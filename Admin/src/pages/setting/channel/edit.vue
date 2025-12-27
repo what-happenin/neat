@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统管理'},{title:'编辑频道'}]"></dt-location>
+		<location-bar :data="[{title:'系统管理'},{title:'编辑频道'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="siteId" label="所属站点">
@@ -81,7 +81,7 @@
 						</el-card>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -93,7 +93,7 @@
 		
 		<el-dialog v-model="datas.fieldShowDialog" title="扩展字段" @close="resetDialog" destroy-on-close append-to-body fullscreen>
 			<div class="dialog-box">
-				<dt-form-box ref="fieldFormRef" v-model="datas.field" :rules="datas.rules" activeName="info">
+				<form-box ref="fieldFormRef" v-model="datas.field" :rules="datas.rules" activeName="info">
 					<el-tab-pane label="字段信息" name="info">
 						<div class="tab-content">
 							<el-form-item label="字段列名" prop="name" :rules="datas.rules.fields.name">
@@ -146,7 +146,7 @@
 							</el-form-item>
 						</div>
 					</el-tab-pane>
-				</dt-form-box>
+				</form-box>
 			</div>
 			
 			<template #footer>
@@ -162,7 +162,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance,nextTick } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

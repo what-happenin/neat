@@ -1,6 +1,6 @@
 <template>
   <div class="mainbody">
-    <dt-location :data="[{ title: '题库工具' }, { title: '题目整理' }, { title: `任务 #${currentId}` }]" />
+    <location-bar :data="[{ title: '题库工具' }, { title: '题目整理' }, { title: `任务 #${currentId}` }]" />
 
     <div class="content-box">
       <el-card class="mb-10">
@@ -22,7 +22,7 @@
         </el-descriptions>
       </el-card>
 
-      <dt-toolbar-box style="margin: 0 0px 8px 0px;">
+      <toolbar-box style="margin: 0 0px 8px 0px;">
         <template #default>
           <div class="lc-toolbar">
             <div class="filters-row">
@@ -49,7 +49,7 @@
             </div>
           </div>
         </template>
-      </dt-toolbar-box>
+      </toolbar-box>
 
       <el-card>
         <el-table v-loading="loadingItems" :data="items" row-key="id" stripe>
@@ -132,7 +132,7 @@
         </el-select>
       </el-form-item>
       <el-form-item required prop="categoryId" label="题目分类">
-        <dt-dropdown-select
+        <dropdown-select
           v-model="importForm.categoryId"
           :data="importCategoryTree"
           :props-options="{ label: 'name' }"
@@ -153,8 +153,8 @@
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted, onUnmounted } from 'vue'
 import Pager from '@/components/table/Pager.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
-import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import { usePagination, useListHelpers } from '@/utils/useListHelpers'
 import { getJobStatusText, getJobStatusTagType, getJobItemStatusText, getJobItemStatusTagType, jobItemStatusOptions } from './data.js'
 import QuestionForm from './item-edit.vue'

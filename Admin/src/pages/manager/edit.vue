@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统管理'},{title:'编辑管理员'}]"></dt-location>
+		<location-bar :data="[{title:'系统管理'},{title:'编辑管理员'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-row :gutter="20">
@@ -37,7 +37,7 @@
 							</el-col>
 							<el-col :span="12">
 								<el-form-item label="上传头像">
-									<dt-upload-image v-model="datas.model.avatar"></dt-upload-image>
+									<upload-image v-model="datas.model.avatar"></upload-image>
 								</el-form-item>
 								
 								<el-form-item label="账号状态">
@@ -67,7 +67,7 @@
 						</el-row>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -81,8 +81,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '@/components/layout/DtFormBox.vue'
-	import DtUploadImage from '@/components/upload/DtUploadImage.vue'
+	import FormBox from '@/components/layout/FormBox.vue'
+	import UploadImage from '@/components/upload/UploadImage.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

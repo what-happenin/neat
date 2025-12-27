@@ -1,7 +1,7 @@
 <template>
   <div class="dialog-box">
     <el-dialog :title="dialogTitle" top="5vh" width="1280px" v-model="dialogVisible" append-to-body destroy-on-close @closed="handleClosed">
-      <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="basic">
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="basic">
         <!-- 基本信息（必填优先） -->
         <el-tab-pane label="基本信息" name="basic">
           <div class="tab-content content-form">
@@ -205,7 +205,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item prop="coverUrl" label="封面">
-                    <dt-upload-image v-model="datas.model.coverUrl" />
+                    <upload-image v-model="datas.model.coverUrl" />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -309,7 +309,7 @@
             </div>
           </div>
         </el-tab-pane>
-      </dt-form-box>
+      </form-box>
 
       <template #footer>
         <div class="dialog-footer">
@@ -323,8 +323,8 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
-import DtUploadImage from '@/components/upload/DtUploadImage.vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import UploadImage from '@/components/upload/UploadImage.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import {
   quizTypeOptions, practiceTypeOptions, quizContentTypeOptions, quizStatusOptions

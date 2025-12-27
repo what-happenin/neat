@@ -1,14 +1,14 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'教学管理'},{title:'课程分类'}]"></dt-location>
-		<dt-toolbar-box style="margin-bottom: 0px;">
+		<location-bar :data="[{title:'教学管理'},{title:'课程分类'}]"></location-bar>
+		<toolbar-box style="margin-bottom: 0px;">
 			<template #default>
 				<!-- 学习分类专用工具栏布局：上方筛选，下方操作按钮 -->
 				<div class="lc-toolbar">
 					<div class="filters-row">
 						<el-input class="w-240" placeholder="输入关键字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
 						<!-- 父级分类筛选 -->
-						<dt-dropdown-select
+						<dropdown-select
 							v-model="datas.searchParentId"
 							:data="datas.parentList"
 							:props-options="{label:'name'}"
@@ -30,7 +30,7 @@
 					</div>
 				</div>
 			</template>
-		</dt-toolbar-box>
+		</toolbar-box>
 		
 		<div class="content-box">
 			<el-card class="table-card">
@@ -84,9 +84,9 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import EditPage from './edit.vue'
-	import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+	import DropdownSelect from '@/components/control/DropdownSelect.vue'
 	import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
 	
 	//获取全局属性

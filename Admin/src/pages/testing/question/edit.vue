@@ -10,7 +10,7 @@
       destroy-on-close
       @closed="handleClosed"
     >
-      <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
@@ -26,7 +26,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="categoryId" label="题目分类">
-                    <dt-dropdown-select
+                    <dropdown-select
                       v-model="datas.model.categoryId"
                       :data="datas.categoryTree"
                       :props-options="{label:'name'}"
@@ -70,7 +70,7 @@
                 <el-col :span="12">
                   <el-form-item prop="categoryId" label="题目分类">
                     <!-- 暂复用课程分类树；如后续有题库分类，替换为对应接口即可 -->
-                    <dt-dropdown-select
+                    <dropdown-select
                       v-model="datas.model.categoryId"
                       :data="datas.categoryTree"
                       :props-options="{label:'name'}"
@@ -102,7 +102,7 @@
 
               <!-- 内容与答案 -->
               <el-form-item class="editor-item" prop="content" label="题目内容">
-                <dt-editor v-model="datas.model.content" placeholder="请输入题目内容（支持富文本，4000字符内）" />
+                <editor v-model="datas.model.content" placeholder="请输入题目内容（支持富文本，4000字符内）" />
               </el-form-item>
               <el-form-item prop="options">
                 <template #label>
@@ -173,7 +173,7 @@
             </div>
           </div>
         </el-tab-pane>
-      </dt-form-box>
+      </form-box>
 
       <template #footer>
         <div class="dialog-footer">
@@ -187,9 +187,9 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
-import DtEditor from '@/components/control/DtEditor.vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import Editor from '@/components/control/Editor.vue'
 import TagInput from '@/components/control/TagInput.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'

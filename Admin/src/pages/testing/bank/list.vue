@@ -1,8 +1,8 @@
 <template>
   <div class="mainbody">
-    <dt-location :data="[{title:'测评管理'},{title:'题库管理'}]"></dt-location>
+    <location-bar :data="[{title:'测评管理'},{title:'题库管理'}]"></location-bar>
 
-    <dt-toolbar-box style="margin-bottom: 0px;">
+    <toolbar-box style="margin-bottom: 0px;">
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">
@@ -29,7 +29,7 @@
           </div>
         </div>
       </template>
-    </dt-toolbar-box>
+    </toolbar-box>
 
     <div class="content-box">
       <el-card class="table-card">
@@ -119,7 +119,7 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance } from 'vue'
-import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 // 通用分页与删除封装
 import Pager from '@/components/table/Pager.vue'

@@ -9,7 +9,7 @@
       destroy-on-close
       @closed="handleClosed"
     >
-      <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
           <div class="tab-content">
             <div class="form-wrapper" style="width:100%">
@@ -58,7 +58,7 @@
               </el-row>
 
               <el-form-item prop="cover" label="题库封面">
-                <dt-upload-image v-model="datas.model.cover" />
+                <upload-image v-model="datas.model.cover" />
               </el-form-item>
 
               <el-form-item prop="description" label="题库描述">
@@ -80,7 +80,7 @@
             </div>
           </div>
         </el-tab-pane>
-      </dt-form-box>
+      </form-box>
 
       <template #footer>
         <div class="dialog-footer">
@@ -94,8 +94,8 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
-import DtUploadImage from '@/components/upload/DtUploadImage.vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import UploadImage from '@/components/upload/UploadImage.vue'
 import TagInput from '@/components/control/TagInput.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 

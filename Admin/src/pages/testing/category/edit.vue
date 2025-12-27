@@ -8,7 +8,7 @@
       destroy-on-close
       @closed="handleClosed"
     >
-      <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
@@ -23,7 +23,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="parentId" label="所属父类:">
-                    <dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" :disabled="!datas.model.questionBankId" :clearable="true" placeholder="请选择"></dt-dropdown-select>
+                    <dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :props-options="{label:'name'}" :disabled-id="datas.model.id" :disabled="!datas.model.questionBankId" :clearable="true" placeholder="请选择"></dropdown-select>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -66,7 +66,7 @@
             </div>
           </div>
         </el-tab-pane>
-      </dt-form-box>
+      </form-box>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">取 消</el-button>
@@ -79,8 +79,8 @@
 
 <script setup>
   import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-  import DtFormBox from '@/components/layout/DtFormBox.vue'
-  import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+  import FormBox from '@/components/layout/FormBox.vue'
+  import DropdownSelect from '@/components/control/DropdownSelect.vue'
 
   const { proxy } = getCurrentInstance()
   const editFormRef = ref(null)

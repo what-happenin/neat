@@ -1,8 +1,8 @@
 <template>
     <div class="mainbody">
-        <dt-location :data="[{ title: '教学管理' }, { title: '章节管理' }]"></dt-location>
+        <location-bar :data="[{ title: '教学管理' }, { title: '章节管理' }]"></location-bar>
 
-        <dt-toolbar-box style="margin-bottom: 0px;">
+        <toolbar-box style="margin-bottom: 0px;">
             <template #default>
                 <!-- 章节管理工具栏：上方筛选，下方操作按钮 -->
                 <div class="lc-toolbar">
@@ -17,7 +17,7 @@
                         </el-select>
 
                         <!-- 父级章节筛选（仅当选择了课程后可选） -->
-                        <dt-dropdown-select v-model="datas.searchParentId" :data="datas.parentList"
+                        <dropdown-select v-model="datas.searchParentId" :data="datas.parentList"
                             :props-options="{ label: 'name' }" placeholder="所属章节" :disabled="!datas.searchCourseId"
                             :clearable="true" @change="initData" />
 
@@ -36,7 +36,7 @@
                     </div>
                 </div>
             </template>
-        </dt-toolbar-box>
+        </toolbar-box>
 
         <div class="content-box">
             <!-- 未选择课程：展示引导占位 -->
@@ -105,9 +105,9 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance } from 'vue'
-import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
 
 // 获取全局属性

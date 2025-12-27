@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'文章管理'},{title:'内容列表'}]"></dt-location>
-		<dt-toolbar-box>
+		<location-bar :data="[{title:'文章管理'},{title:'内容列表'}]"></location-bar>
+		<toolbar-box>
 			<template #default>
 				<div class="list-box">
 					<div class="l-list">
@@ -78,7 +78,7 @@
 					</dl>
 				</div>
 			</template>
-		</dt-toolbar-box>
+		</toolbar-box>
 		
 		<div class="content-box">
 			<!--图片列表-->
@@ -189,7 +189,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance,nextTick,watch } from "vue"
-	import DtToolbarBox from '../../components/layout/DtToolbarBox.vue'
+	import ToolbarBox from '../../components/layout/ToolbarBox.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

@@ -4,7 +4,7 @@
 	import router from "../../router"
 	
 	export default {
-		name: 'DtMenu',
+		name: 'TreeMenu',
 		props: {
 			mini: {
 				type: Boolean,

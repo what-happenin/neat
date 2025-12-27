@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'应用管理'},{title:'编辑链接'}]"></dt-location>
+		<location-bar :data="[{title:'应用管理'},{title:'编辑链接'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item label="是否启用">
@@ -12,7 +12,7 @@
 							<el-switch :active-value="1" :inactive-value="0" v-model="datas.model.isRecom"></el-switch>
 						</el-form-item>
 						<el-form-item label="网站LOGO">
-							<dt-upload-image v-model="datas.model.logoUrl"></dt-upload-image>
+							<upload-image v-model="datas.model.logoUrl"></upload-image>
 						</el-form-item>
 						<el-form-item prop="siteId" label="所属站点">
 							<el-select v-model="datas.model.siteId" placeholder="请选择...">
@@ -37,7 +37,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -51,8 +51,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
-	import DtUploadImage from '../../../components/upload/DtUploadImage.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
+	import UploadImage from '../../../components/upload/UploadImage.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

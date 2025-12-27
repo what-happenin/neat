@@ -2,7 +2,7 @@
     <div class="dialog-box">
         <el-dialog :title="dialogTitle" class="dt-dialog--padded" top="5vh" width="1200px" v-model="dialogVisible" append-to-body destroy-on-close
             @closed="handleClosed">
-            <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" >
+            <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" >
                 <el-tab-pane label="基本信息" name="info">
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
@@ -18,7 +18,7 @@
                                 </el-col>
                                 <el-col :span="12">
                                     <el-form-item prop="chapterId" label="所属章节">
-                                        <dt-dropdown-select v-model="datas.model.chapterId" :data="datas.chapterTree" :props-options="{label:'name'}"
+                                        <dropdown-select v-model="datas.model.chapterId" :data="datas.chapterTree" :props-options="{label:'name'}"
                                             :disabled="!datas.courseId" :clearable="false" placeholder="请选择" />
                                     </el-form-item>
                                 </el-col>
@@ -80,7 +80,7 @@
                             <el-row :gutter="20">
                                 <el-col :span="24">
                                     <el-form-item prop="attachment" label="附件">
-                                        <dt-upload-text v-model="datas.model.attachment" placeholder="支持URL或本地上传"
+                                        <upload-text v-model="datas.model.attachment" placeholder="支持URL或本地上传"
                                             :exts="datas.uploadConfig.attachExtension"
                                             :size="datas.uploadConfig.attachSize" />
                                     </el-form-item>
@@ -89,7 +89,7 @@
 
                             <!-- 内容（富文本） -->
                             <el-form-item class="editor-item" prop="contentData" label="内容">
-                                <dt-editor v-model="datas.model.contentData" :enableSourceToggle="true" placeholder="请输入内容（支持富文本）" />
+                                <editor v-model="datas.model.contentData" :enableSourceToggle="true" placeholder="请输入内容（支持富文本）" />
                             </el-form-item>
 
                         </div>
@@ -149,7 +149,7 @@
                     </div>
                 </el-tab-pane>
 
-            </dt-form-box>
+            </form-box>
 
             <template #footer>
                 <div class="dialog-footer">
@@ -163,10 +163,10 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted, nextTick } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
-import DtEditor from '@/components/control/DtEditor.vue'
-import DtUploadText from '@/components/upload/DtUploadText.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import Editor from '@/components/control/Editor.vue'
+import UploadText from '@/components/upload/UploadText.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
 // 内容模块内的枚举封装（仅本模块使用）
 import { contentTypeOptions, taskTypeOptions } from './data.js'
 

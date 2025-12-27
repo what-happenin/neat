@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统功能'},{title:'编辑支付'}]"></dt-location>
+		<location-bar :data="[{title:'系统功能'},{title:'编辑支付'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="siteId" label="所属站点">
@@ -68,7 +68,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -82,7 +82,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

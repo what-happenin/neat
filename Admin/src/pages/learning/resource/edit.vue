@@ -2,7 +2,7 @@
     <div class="dialog-box">
         <el-dialog :title="dialogTitle" class="dt-dialog--padded" top="5vh" width="1200px" v-model="dialogVisible" append-to-body destroy-on-close
             @closed="handleClosed">
-            <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+            <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
                 <el-tab-pane label="基本信息" name="info">
                     <div class="tab-content content-form">
                         <div class="form-wrapper" style="width:100%">
@@ -68,7 +68,7 @@
                             <el-row :gutter="20">
                                 <el-col :span="24">
                                     <el-form-item prop="filePath" label="附件">
-                                        <dt-upload-text v-model="datas.model.filePath" placeholder="支持URL或本地上传"
+                                        <upload-text v-model="datas.model.filePath" placeholder="支持URL或本地上传"
                                             :exts="datas.uploadConfig.attachExtension"
                                             :size="datas.uploadConfig.attachSize" />
                                     </el-form-item>
@@ -77,13 +77,13 @@
 
                             <!-- 资源内容（富文本） -->
                             <el-form-item class="editor-item" prop="content" label="资源内容">
-                                <dt-editor v-model="datas.model.content" :enableSourceToggle="true" placeholder="请输入资源内容/描述（支持富文本）" />
+                                <editor v-model="datas.model.content" :enableSourceToggle="true" placeholder="请输入资源内容/描述（支持富文本）" />
                             </el-form-item>
 
                         </div>
                     </div>
                 </el-tab-pane>
-            </dt-form-box>
+            </form-box>
 
             <template #footer>
                 <div class="dialog-footer">
@@ -97,11 +97,11 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
-import DtEditor from '@/components/control/DtEditor.vue'
-import DtUploadText from '@/components/upload/DtUploadText.vue'
-import DtUploadAttach from '@/components/upload/DtUploadAttach.vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import Editor from '@/components/control/Editor.vue'
+import UploadText from '@/components/upload/UploadText.vue'
+import UploadAttach from '@/components/upload/UploadAttach.vue'
 // 资源模块内的枚举封装（仅本模块使用）
 import { resourceTypeMeta, getResourceTypeMeta, resourceTypeOptions } from './data.js'
 

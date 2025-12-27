@@ -1,8 +1,8 @@
 <template>
     <div class="mainbody">
-        <dt-location :data="[{ title: '教学管理' }, { title: '章节内容管理' }]"></dt-location>
+        <location-bar :data="[{ title: '教学管理' }, { title: '章节内容管理' }]"></location-bar>
 
-        <dt-toolbar-box style="margin-bottom: 0px;">
+        <toolbar-box style="margin-bottom: 0px;">
             <template #default>
                 <div class="lc-toolbar">
                     <div class="filters-row">
@@ -15,7 +15,7 @@
                         </el-select>
 
                         <!-- 章节筛选（树，受课程约束） -->
-                        <dt-dropdown-select v-model="datas.searchChapterId" :data="datas.chapterOptions" :props-options="{label:'name'}" :disabled="!datas.searchCourseId" :clearable="true" placeholder="所属章节"
+                        <dropdown-select v-model="datas.searchChapterId" :data="datas.chapterOptions" :props-options="{label:'name'}" :disabled="!datas.searchCourseId" :clearable="true" placeholder="所属章节"
                             @change="initData" />
 
                         <!-- 内容类型（仅文档/实训任务） -->
@@ -35,7 +35,7 @@
                     </div>
                 </div>
             </template>
-        </dt-toolbar-box>
+        </toolbar-box>
 
         <div class="content-box">
             <el-card class="table-card">
@@ -101,9 +101,9 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
-import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
-// 全局注册的 DtLocation 直接使用，无需本地导入
+import ToolbarBox from '@/components/layout/ToolbarBox.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+// 全局注册的 LocationBar 直接使用，无需本地导入
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'

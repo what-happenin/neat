@@ -1,7 +1,7 @@
 <template>
 	<el-col :span="24" class="mab-20">
 		<el-card v-loading="datas.loading">
-			<dt-chart-line :type="props.type" height="259px" :data="datas.listData" :node="{name:'title', value:'total'}"
+			<chart-line :type="props.type" height="259px" :data="datas.listData" :node="{name:'title', value:'total'}"
 				:title="{text:'会员注册情况',subtext:'默认显示当月统计数据',valtext:'新增用户'}" />
 		</el-card>
 	</el-col>
@@ -9,7 +9,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtChartLine from "../echart/DtChartLine.vue"
+	import ChartLine from "../echart/ChartLine.vue"
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

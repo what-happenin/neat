@@ -1,15 +1,15 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'文章管理'},{title:'编辑类别'}]"></dt-location>
+		<location-bar :data="[{title:'文章管理'},{title:'编辑类别'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item label="是否启用">
 							<el-switch :active-value="0" :inactive-value="1" v-model="datas.model.status"></el-switch>
 						</el-form-item>
 						<el-form-item prop="parentId" label="所属父类">
-							<dt-dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :disabled="datas.model.id" placeholder="请选择"></dt-dropdown-select>
+							<dropdown-select v-model="datas.model.parentId" :data="datas.parentList" :disabled="datas.model.id" placeholder="请选择"></dropdown-select>
 						</el-form-item>
 						<el-form-item prop="title" label="类别名称">
 							<el-input v-model="datas.model.title" placeholder="必填，128字符内"></el-input>
@@ -28,13 +28,13 @@
 				<el-tab-pane label="扩展选项" name="expand">
 					<div class="tab-content">
 						<el-form-item label="显示图片">
-							<dt-upload-image v-model="datas.model.imgUrl"></dt-upload-image>
+							<upload-image v-model="datas.model.imgUrl"></upload-image>
 						</el-form-item>
 						<el-form-item prop="linkUrl" label="外部链接">
 							<el-input type="text" v-model="datas.model.linkUrl"></el-input>
 						</el-form-item>
 						<el-form-item label="类别介绍">
-							<dt-editor v-model="datas.model.content" :mini="true" placeholder="请输入内容介绍"></dt-editor>
+							<editor v-model="datas.model.content" :mini="true" placeholder="请输入内容介绍"></editor>
 						</el-form-item>
 					</div>
 				</el-tab-pane>
@@ -51,7 +51,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -65,10 +65,10 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
-	import DtDropdownSelect from '../../../components/control/DtDropdownSelect.vue'
-	import DtEditor from '../../../components/control/DtEditor.vue'
-	import DtUploadImage from '../../../components/upload/DtUploadImage.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
+	import DropdownSelect from '../../../components/control/DropdownSelect.vue'
+	import Editor from '../../../components/control/Editor.vue'
+	import UploadImage from '../../../components/upload/UploadImage.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

@@ -1,8 +1,8 @@
 <template>
     <div class="mainbody">
-      <dt-location :data="[{ title: '题库工具' }, { title: '题目整理' }]"></dt-location>
+      <location-bar :data="[{ title: '题库工具' }, { title: '题目整理' }]"></location-bar>
   
-      <dt-toolbar-box style="margin-bottom: 0px;">
+      <toolbar-box style="margin-bottom: 0px;">
         <template #default>
           <div class="lc-toolbar">
             <div class="filters-row">
@@ -19,7 +19,7 @@
             </div>
           </div>
         </template>
-      </dt-toolbar-box>
+      </toolbar-box>
   
       <div class="content-box">
         <el-card class="table-card">
@@ -64,7 +64,7 @@
         <div class="create-job-tip">
           <p>帮您将word中排版混乱的题目整理成标准格式，支持单选、多选、判断、填空、问答等多种题型。</p>
         </div>
-        <DtUploadAttach
+        <UploadAttach
           v-model="datas.uploadedFiles"
           :action="uploadAction"
           :limit="3"
@@ -86,9 +86,9 @@
   import { ref, reactive, getCurrentInstance, computed, onMounted, onUnmounted } from 'vue'
   import { ElMessage } from 'element-plus'
   import realtime from '@/utils/realtime.js'
-  import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+  import ToolbarBox from '@/components/layout/ToolbarBox.vue'
   import Pager from '@/components/table/Pager.vue'
-  import DtUploadAttach from '@/components/upload/DtUploadAttach.vue'
+  import UploadAttach from '@/components/upload/UploadAttach.vue'
   import { usePagination, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
   import { jobStatusOptions, getJobStatusText, getJobStatusTagType } from './data.js'
   

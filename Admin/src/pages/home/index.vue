@@ -4,7 +4,7 @@
 			<el-aside class="main-left" :width="datas.isCollapse?'46px':'226px'">
 				<div class="menu-container" v-loading="datas.menuLoading">
 					<transition name="el-fade-in-linear">
-						<dt-menu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav"></dt-menu>
+						<tree-menu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav"></tree-menu>
 					</transition>
 				</div>
 			</el-aside>
@@ -86,7 +86,7 @@
 	import { ref,reactive,computed,onMounted,getCurrentInstance,nextTick } from "vue"
 	import router from "../../router"
 	import { useUserStore } from '../../stores/userStore.js'
-	import DtMenu from '../../components/control/DtMenu.vue'
+	import TreeMenu from '../../components/control/TreeMenu.vue'
 	import { useDark } from '@vueuse/core'
 	import { Moon, Sunny } from '@element-plus/icons-vue'
 	

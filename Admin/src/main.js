@@ -11,7 +11,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import './assets/iconfont/iconfont.css'
 import './assets/scss/style.scss'
 import App from './App.vue'
-import DtLocation from "./components/layout/DtLocation.vue"
+import LocationBar from "./components/layout/LocationBar.vue"
 import JsonViewer from 'vue3-json-viewer'
 import "vue3-json-viewer/dist/vue3-json-viewer.css"
 
@@ -28,7 +28,7 @@ app.use(ElementPlus, { locale: zhCn })
 app.config.globalProperties.$api = http
 app.config.globalProperties.$common = common
 //全局注册自定义组件
-app.component('DtLocation', DtLocation)
+app.component('LocationBar', LocationBar)
 app.mount('#app')
 
 //打印VITE_BASE_API

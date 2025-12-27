@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'会员管理'},{title:'编辑会员'}]"></dt-location>
+		<location-bar :data="[{title:'会员管理'},{title:'编辑会员'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="account">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="account">
 				<el-tab-pane label="账户信息" name="account">
 					<div class="tab-content">
 						<el-form-item label="所属站点">
@@ -32,7 +32,7 @@
 							</el-radio-group>
 						</el-form-item>
 						<el-form-item label="推荐会员">
-							<dt-member-select v-model="datas.model.referrerId"></dt-member-select>
+							<member-select v-model="datas.model.referrerId"></member-select>
 						</el-form-item>
 						<el-form-item prop="userName" label="用 户 名">
 							<el-input v-model="datas.model.userName" placeholder="唯一名称，不可重复"></el-input>
@@ -72,7 +72,7 @@
 				<el-tab-pane label="个人资料" name="info">
 					<div class="tab-content">
 						<el-form-item label="会员头像">
-							<dt-upload-image v-model="datas.model.avatar"></dt-upload-image>
+							<upload-image v-model="datas.model.avatar"></upload-image>
 						</el-form-item>
 						<el-form-item label="真实姓名">
 							<el-input v-model="datas.model.realName" placeholder="非必填，可空"></el-input>
@@ -101,7 +101,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -115,9 +115,9 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../components/layout/DtFormBox.vue'
-	import DtMemberSelect from '../../components/control/DtMemberSelect.vue'
-	import DtUploadImage from '../../components/upload/DtUploadImage.vue'
+	import FormBox from '../../components/layout/FormBox.vue'
+	import MemberSelect from '../../components/control/MemberSelect.vue'
+	import UploadImage from '../../components/upload/UploadImage.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

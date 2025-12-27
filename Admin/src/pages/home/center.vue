@@ -1,6 +1,6 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'首页'}]"></dt-location>
+		<location-bar :data="[{title:'首页'}]"></location-bar>
 		<div class="content-box">
 			<el-row :gutter="20">
 				<el-col :span="16" :xs="24">
@@ -8,10 +8,10 @@
 						<el-col :xs="24" :md="10">
 							<!--统计信息-->
 							<el-row :gutter="20" class="count-box">
-								<dt-site-count title="站点数量" unit="个" uri="/admin/site/view/count" />
-								<dt-site-count title="会员数量" unit="位" uri="/admin/member/view/count?status=0" />
-								<dt-site-count title="今日充值" unit="条" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
-								<dt-site-count title="今日收入" unit="元" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
+								<site-count title="站点数量" unit="个" uri="/admin/site/view/count" />
+								<site-count title="会员数量" unit="位" uri="/admin/member/view/count?status=0" />
+								<site-count title="今日充值" unit="条" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
+								<site-count title="今日收入" unit="元" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
 							</el-row>
 							<!--/统计信息-->
 						</el-col>
@@ -26,21 +26,21 @@
 								</template>
 								<div class="ibtn-box">
 									<el-row :gutter="20">
-										<dt-site-need title="待审会员" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
-										<dt-site-need title="待审文章" icon="Memo" uri="/admin/article/view/count?status=1" />
-										<dt-site-need title="待审搞件" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
-										<dt-site-need title="待支付充值" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
+										<site-need title="待审会员" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
+										<site-need title="待审文章" icon="Memo" uri="/admin/article/view/count?status=1" />
+										<site-need title="待审搞件" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
+										<site-need title="待支付充值" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
 									</el-row>
 								</div>
 							</el-card>
 							<!--/待办事件-->
 						</el-col>
-						<dt-user-chart type="bar" />
+						<user-chart type="bar" />
 					</el-row>
 				</el-col>
 				<el-col :span="8" :xs="24">
 					<el-row>
-						<dt-config :user="props.user" :config="props.config" />
+						<site-config :user="props.user" :config="props.config" />
 					</el-row>
 				</el-col>
 			</el-row>
@@ -50,10 +50,10 @@
 
 <script setup>
 	import { reactive,onMounted,getCurrentInstance } from "vue"
-	import DtConfig from "../../components/certer/DtConfig.vue"
-	import DtSiteCount from "../../components/certer/DtSiteCount.vue"
-	import DtSiteNeed from "../../components/certer/DtSiteNeed.vue"
-	import DtUserChart from "../../components/certer/DtUserChart.vue"
+	import SiteConfig from "../../components/certer/SiteConfig.vue"
+	import SiteCount from "../../components/certer/SiteCount.vue"
+	import SiteNeed from "../../components/certer/SiteNeed.vue"
+	import UserChart from "../../components/certer/UserChart.vue"
 	
 	const { proxy } = getCurrentInstance()
 	

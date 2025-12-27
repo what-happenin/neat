@@ -2,7 +2,7 @@
   <div class="dialog-box">
     <el-dialog :title="dialogTitle" top="5vh" width="860px" v-model="dialogVisible" append-to-body destroy-on-close
       @closed="handleClosed">
-      <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
@@ -24,7 +24,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="categoryId" label="课程分类">
-                    <dt-dropdown-select v-model="datas.model.categoryId" :data="datas.categoryTree"
+                    <dropdown-select v-model="datas.model.categoryId" :data="datas.categoryTree"
                       :props-options="{ label: 'name' }" placeholder="请选择" :clearable="true" />
                   </el-form-item>
                 </el-col>
@@ -111,7 +111,7 @@
 
               <!-- 第六行：课程封面（单独一行） -->
               <el-form-item prop="cover" label="课程封面">
-                <dt-upload-image v-model="datas.model.cover" />
+                <upload-image v-model="datas.model.cover" />
               </el-form-item>
 
               <!-- 第七行：课程简介（单独一行） -->
@@ -121,7 +121,7 @@
             </div>
           </div>
         </el-tab-pane>
-      </dt-form-box>
+      </form-box>
 
       <template #footer>
         <div class="dialog-footer">
@@ -135,9 +135,9 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
-import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
-import DtUploadImage from '@/components/upload/DtUploadImage.vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import UploadImage from '@/components/upload/UploadImage.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 
 const { proxy } = getCurrentInstance()

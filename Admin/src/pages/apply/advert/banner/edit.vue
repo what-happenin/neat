@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'应用管理'},{title:'广告管理'},{title:'编辑内容'}]"></dt-location>
+		<location-bar :data="[{title:'应用管理'},{title:'广告管理'},{title:'编辑内容'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item label="是否启用">
@@ -24,12 +24,12 @@
 							<el-date-picker v-model="datas.model.endTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" placeholder="结束时间"></el-date-picker>
 						</el-form-item>
 						<el-form-item prop="filePath" label="上传文件">
-							<dt-upload-text v-model="datas.model.filePath"
+							<upload-text v-model="datas.model.filePath"
 								placeholder="请上传视频或图片文件"
 								:exts="datas.uploadConfig.fileExtension"
 								:size="datas.uploadConfig.attachSize"
 								action="/upload">
-							</dt-upload-text>
+							</upload-text>
 						</el-form-item>
 						<el-form-item prop="title" label="内容标题">
 							<el-input v-model="datas.model.title" placeholder="广告内容的标题，128字符内"></el-input>
@@ -45,7 +45,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -59,8 +59,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../../components/layout/DtFormBox.vue'
-	import DtUploadText from '../../../../components/upload/DtUploadText.vue'
+	import FormBox from '../../../../components/layout/FormBox.vue'
+	import UploadText from '../../../../components/upload/UploadText.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

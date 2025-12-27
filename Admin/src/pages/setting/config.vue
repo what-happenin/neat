@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统管理'},{title:'系统设置'}]"></dt-location>
+		<location-bar :data="[{title:'系统管理'},{title:'系统设置'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="computedRules" v-model:activeName="datas.activeTab">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="computedRules" v-model:activeName="datas.activeTab">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="webName" label="主站名称">
@@ -12,7 +12,7 @@
 							<el-input v-model="datas.model.webUrl" placeholder="必填，以http://开头"></el-input>
 						</el-form-item>
 						<el-form-item prop="webLogo" label="主站LOGO">
-							<dt-upload-text v-model="datas.model.webLogo" placeholder="请上传文件" exts="jpg,jpeg,png,gif,webp" :size="1024" />
+							<upload-text v-model="datas.model.webLogo" placeholder="请上传文件" exts="jpg,jpeg,png,gif,webp" :size="1024" />
 						</el-form-item>
 						<el-form-item prop="webVersion" label="系统版本">
 							<el-input v-model="datas.model.webVersion" placeholder="必填，系统版本号"></el-input>
@@ -269,7 +269,7 @@
 					</div>
 
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -281,7 +281,7 @@
 		
 		<el-dialog v-model="datas.smsShowDialog" title="发送测试短信" destroy-on-close append-to-body>
 			<div class="dialog-box">
-				<dt-form-box ref="sendFormRef" v-model="datas.smsModel" :rules="datas.smsRules" activeName="info">
+				<form-box ref="sendFormRef" v-model="datas.smsModel" :rules="datas.smsRules" activeName="info">
 					<el-tab-pane label="字段信息" name="info">
 						<div class="tab-content">
 							<el-form-item prop="phoneNumbers" label="手机号码">
@@ -295,7 +295,7 @@
 							</el-form-item>
 						</div>
 					</el-tab-pane>
-				</dt-form-box>
+				</form-box>
 			</div>
 			<template #footer>
 				<div class="dialog-footer">
@@ -310,8 +310,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance, computed } from "vue"
-	import DtFormBox from '@/components/layout/DtFormBox.vue'
-	import DtUploadText from '@/components/upload/DtUploadText.vue'
+	import FormBox from '@/components/layout/FormBox.vue'
+	import UploadText from '@/components/upload/UploadText.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

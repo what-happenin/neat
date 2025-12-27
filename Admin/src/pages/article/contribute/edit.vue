@@ -1,8 +1,8 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'投稿管理'},{title:'编辑投稿'}]"></dt-location>
+		<location-bar :data="[{title:'投稿管理'},{title:'编辑投稿'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="channelId" label="所属频道">
@@ -15,7 +15,7 @@
 							</el-select>
 						</el-form-item>
 						<el-form-item prop="imgUrl" label="封面图片">
-							<dt-upload-image v-model="datas.model.imgUrl" :size="datas.uploadConfig.imgSize"></dt-upload-image>
+							<upload-image v-model="datas.model.imgUrl" :size="datas.uploadConfig.imgSize"></upload-image>
 						</el-form-item>
 						<el-form-item prop="title" label="文章标题">
 							<el-input v-model="datas.model.title" placeholder="必填，512字符内"></el-input>
@@ -27,13 +27,13 @@
 							<el-input v-model="datas.model.author" placeholder="必填，128字符内"></el-input>
 						</el-form-item>
 						<el-form-item v-show="datas.channelModel.isAlbum==1" label="相册上传">
-							<dt-upload-album v-model="datas.form.albumList"></dt-upload-album>
+							<upload-album v-model="datas.form.albumList"></upload-album>
 						</el-form-item>
 						<el-form-item v-show="datas.channelModel.isAttach==1" label="附件上传">
-							<dt-upload-attach v-model="datas.form.attachList" :size="datas.uploadConfig.attachSize" :exts="datas.uploadConfig.fileExtension"></dt-upload-attach>
+							<upload-attach v-model="datas.form.attachList" :size="datas.uploadConfig.attachSize" :exts="datas.uploadConfig.fileExtension"></upload-attach>
 						</el-form-item>
 						<el-form-item prop="content" label="内容介绍">
-							<dt-editor v-model="datas.model.content" placeholder="请输入内容介绍"></dt-editor>
+							<editor v-model="datas.model.content" placeholder="请输入内容介绍"></editor>
 						</el-form-item>
 						<el-form-item label="状态" v-if="datas.model.id>0">
 							<el-radio-group v-model="datas.model.status" @change="handleChangeStatus">
@@ -43,10 +43,10 @@
 							</el-radio-group>
 						</el-form-item>
 						<el-form-item v-if="datas.status!=1&&datas.model.status==1&&datas.model.id>0" label="选择类别">
-							<dt-dropdown-check v-model="datas.form.categoryCheckedNodes"
+							<dropdown-check v-model="datas.form.categoryCheckedNodes"
 								:data="datas.form.categoryList"
 								:checked="datas.form.categoryCheckedKeys">
-							</dt-dropdown-check>
+							</dropdown-check>
 						</el-form-item>
 						<el-form-item label="创建时间" v-if="datas.model.id>0">
 							{{datas.model.userName}} {{datas.model.addTime}}
@@ -75,16 +75,16 @@
 							<!--编辑器-->
 							<template v-else-if="field.controlType=='editor'">
 								<div style="min-height:230px;">
-									<dt-editor :mini="field.editorType==1" v-if="field.editorType==0" v-model="field.fieldValue" :placeholder="field.validTipMsg" />
+									<editor :mini="field.editorType==1" v-if="field.editorType==0" v-model="field.fieldValue" :placeholder="field.validTipMsg" />
 								</div>
 							</template>
 							<!--图片上传-->
 							<template v-else-if="field.controlType=='images'">
-								<dt-upload-image v-model="field.fieldValue" :title="field.title" :size="datas.uploadConfig.imgSize" />
+								<upload-image v-model="field.fieldValue" :title="field.title" :size="datas.uploadConfig.imgSize" />
 							</template>
 							<!--视频上传-->
 							<template v-else-if="field.controlType=='video'">
-								<dt-upload-text v-model="field.fieldValue" :placeholder="field.validTipMsg" :exts="datas.uploadConfig.videoExtension" :size="datas.uploadConfig.videoSize" />
+								<upload-text v-model="field.fieldValue" :placeholder="field.validTipMsg" :exts="datas.uploadConfig.videoExtension" :size="datas.uploadConfig.videoSize" />
 							</template>
 							<!--日期时间-->
 							<template v-else-if="field.controlType=='datetime'">
@@ -105,7 +105,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -119,13 +119,13 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
-	import DtEditor from '../../../components/control/DtEditor.vue'
-	import DtDropdownCheck from '../../../components/control/DtDropdownCheck.vue'
-	import DtUploadText from '../../../components/upload/DtUploadText.vue'
-	import DtUploadImage from '../../../components/upload/DtUploadImage.vue'
-	import DtUploadAlbum from '../../../components/upload/DtUploadAlbum.vue'
-	import DtUploadAttach from '../../../components/upload/DtUploadAttach.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
+	import Editor from '../../../components/control/Editor.vue'
+	import DropdownCheck from '../../../components/control/DropdownCheck.vue'
+	import UploadText from '../../../components/upload/UploadText.vue'
+	import UploadImage from '../../../components/upload/UploadImage.vue'
+	import UploadAlbum from '../../../components/upload/UploadAlbum.vue'
+	import UploadAttach from '../../../components/upload/UploadAttach.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

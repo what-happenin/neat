@@ -1,7 +1,7 @@
 <template>
   <div class="dialog-box">
     <el-dialog :title="dialogTitle" top="5vh" width="860px" v-model="dialogVisible" append-to-body destroy-on-close @closed="handleClosed">
-      <dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
@@ -80,7 +80,7 @@
             </div>
           </div>
         </el-tab-pane>
-      </dt-form-box>
+      </form-box>
 
       <template #footer>
         <div class="dialog-footer">
@@ -94,7 +94,7 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import DtFormBox from '@/components/layout/DtFormBox.vue'
+import FormBox from '@/components/layout/FormBox.vue'
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)

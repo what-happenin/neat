@@ -1,16 +1,16 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统功能'},{title:'编辑地区'}]"></dt-location>
+		<location-bar :data="[{title:'系统功能'},{title:'编辑地区'}]"></location-bar>
 		<div class="content-box">
-			<dt-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="parentId" label="所属地区">
-							<dt-dropdown-select v-model="datas.model.parentId"
+							<dropdown-select v-model="datas.model.parentId"
 								:disabled="datas.model.id"
 								:data="datas.listData"
 								placeholder="请选择">
-							</dt-dropdown-select>
+							</dropdown-select>
 						</el-form-item>
 						<el-form-item prop="title" label="地区名称">
 							<el-input v-model="datas.model.title" placeholder="必填，128字符内"></el-input>
@@ -20,7 +20,7 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
-			</dt-form-box>
+			</form-box>
 		</div>
 		
 		<div class="footer-box">
@@ -34,8 +34,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtFormBox from '../../../components/layout/DtFormBox.vue'
-	import DtDropdownSelect from '../../../components/control/DtDropdownSelect.vue'
+	import FormBox from '../../../components/layout/FormBox.vue'
+	import DropdownSelect from '../../../components/control/DropdownSelect.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

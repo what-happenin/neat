@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'测评管理'},{title:'题目分类'}]"></dt-location>
-		<dt-toolbar-box style="margin-bottom: 0px;">
+		<location-bar :data="[{title:'测评管理'},{title:'题目分类'}]"></location-bar>
+		<toolbar-box style="margin-bottom: 0px;">
 			<template #default>
 				<div class="lc-toolbar">
 					<div class="filters-row">
@@ -11,7 +11,7 @@
 							<el-option v-for="b in datas.bankOptions" :key="b.id" :label="b.name" :value="b.id" />
 						</el-select>
 						<!-- 父级分类筛选（仅当选择了题库后可选） -->
-						<dt-dropdown-select
+						<dropdown-select
 							v-model="datas.searchParentId"
 							:data="datas.parentList"
 							:props-options="{label:'name'}"
@@ -33,7 +33,7 @@
 					</div>
 				</div>
 			</template>
-		</dt-toolbar-box>
+		</toolbar-box>
 		
 		<div class="content-box">
 			<!-- 未选择题库：展示引导占位 -->
@@ -97,9 +97,9 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import EditPage from './edit.vue'
-	import DtDropdownSelect from '@/components/control/DtDropdownSelect.vue'
+	import DropdownSelect from '@/components/control/DropdownSelect.vue'
 	import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
 	
 	const { proxy } = getCurrentInstance()

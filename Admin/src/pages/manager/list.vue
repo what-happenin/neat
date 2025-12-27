@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
-		<dt-location :data="[{title:'系统管理'},{title:'管理员列表'}]"></dt-location>
-		<dt-toolbar-box style="margin-bottom: 0px;">
+		<location-bar :data="[{title:'系统管理'},{title:'管理员列表'}]"></location-bar>
+		<toolbar-box style="margin-bottom: 0px;">
 			<template #default>
 				<div class="lc-toolbar">
 					<div class="filters-row">
@@ -78,7 +78,7 @@
 					</div>
 				</div>
 			</template>
-		</dt-toolbar-box>
+		</toolbar-box>
 		
 		<div class="content-box">
 			<el-card class="table-card">
@@ -218,7 +218,7 @@
 
 <script setup>
 	import { ref, reactive, getCurrentInstance, onMounted } from "vue"
-	import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import ImportDialog from '@/components/import/ImportDialog.vue'
 	import Pager from '@/components/table/Pager.vue'
 	import DateRangePicker from '@/components/control/DateRangePicker.vue'
