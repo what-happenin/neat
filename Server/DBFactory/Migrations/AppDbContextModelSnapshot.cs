@@ -195,18 +195,25 @@ namespace DBFactory.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<string>("LastIp")
+                    b.Property<string>("LastLoginIp")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<DateTime?>("LastTime")
+                    b.Property<DateTime?>("LastLoginTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("LastUserAgent")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("LoginCount")
+                        .HasColumnType("int");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -2590,8 +2597,48 @@ namespace DBFactory.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)");
 
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
                     b.Property<byte>("IsAudit")
                         .HasColumnType("tinyint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<bool>("IsSuperAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ManagerCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<int?>("OrgId")
+                        .HasColumnType("int")
+                        .HasComment("组织ID（预留）");
 
                     b.Property<string>("RealName")
                         .HasMaxLength(30)
@@ -2605,7 +2652,18 @@ namespace DBFactory.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Managers", (string)null);
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("Managers", null, t =>
+                        {
+                            t.HasComment("完整审计实体基类");
+                        });
                 });
 
             modelBuilder.Entity("Model.Models.MemberAttachRecords", b =>

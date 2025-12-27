@@ -16,6 +16,8 @@ using Microsoft.AspNetCore.Identity;
 using System.Net;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
+using Common.Infrastructure.IO.Factories;
+using Common.Infrastructure.IO.Models;
 
 namespace API.Controllers
 {
@@ -31,7 +33,8 @@ namespace API.Controllers
         , IConfigService configService
         , INotifyTemplateService notifyTemplateService
         , ILogger<ManagerController> logger
-        , IEmailSender emailSender) : ControllerBase
+        , IEmailSender emailSender
+        , DataExporterFactory exporterFactory) : ControllerBase
     {
         private readonly IManagerService _managerService = managerService;
         private readonly IUserService _userService = userService;
@@ -42,16 +45,78 @@ namespace API.Controllers
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly ILogger<ManagerController> _logger = logger;
         private readonly IEmailSender _emailSender = emailSender;
+        private readonly DataExporterFactory _exporterFactory = exporterFactory;
+
+        #region 导入导出接口 ==========================
+
+        /// <summary>
+        /// 导出管理员列表
+        /// </summary>
+        [HttpGet("export")]
+        [AuthorizeFilter("Manager", ActionType.View)]
+        public async Task<IActionResult> Export([FromQuery] ManagerParameter searchParam)
+        {
+            try
+            {
+                var list = await _managerService.GetAllForExportAsync(searchParam);
+                if (list == null || !list.Any())
+                {
+                    return BadRequest(new { message = "没有符合条件的数据" });
+                }
+
+                var exporter = _exporterFactory.GetExporter(searchParam.Format ?? "xlsx");
+                var options = new ExportOptions
+                {
+                    ColumnMapping = ManagerExportConfig.GetColumns(),
+                    FileName = $"管理员列表_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}",
+                };
+
+                var bytes = await exporter.ExportAsync(list, options);
+                return File(bytes, exporter.MimeType, options.FileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "导出管理员失败");
+                return StatusCode(500, new { message = "导出失败，请稍后重试" });
+            }
+        }
+
+        /// <summary>
+        /// 导入管理员数据
+        /// </summary>
+        [HttpPost("import")]
+        [AuthorizeFilter("Manager", ActionType.Add)]
+        public async Task<IActionResult> Import(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { message = "请上传文件" });
+
+            using var stream = file.OpenReadStream();
+            var result = await _managerService.ImportAsync(stream, Path.GetExtension(file.FileName));
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 下载导入模板
+        /// </summary>
+        [HttpGet("import/template")]
+        [AuthorizeFilter("Manager", ActionType.View)]
+        public async Task<IActionResult> ImportTemplate([FromQuery] string format = "xlsx")
+        {
+            var result = await _managerService.GenerateTemplateAsync(format);
+            return File(result.Stream, result.ContentType, result.FileName);
+        }
+
+        #endregion
 
         #region 管理员调用接口==========================
         /// <summary>
-        /// 根据用户ID获取数据
+        /// 根据ID获取数据
         /// 示例：/admin/manager/1
         /// </summary>
-        [HttpGet("{userId}")]
-
+        [HttpGet("{id}")]
         [AuthorizeFilter("Manager", ActionType.View)]
-        public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] BaseParameter param)
+        public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<ManagersDto>())
@@ -59,8 +124,8 @@ namespace API.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
-                ?? throw new ResponseException($"用户{userId}不存在或已删除");
+            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
+                ?? throw new ResponseException($"数据{id}不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<ManagersDto>(model).ShapeData(param.Fields);
@@ -72,9 +137,8 @@ namespace API.Controllers
         /// 示例：/admin/manager?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-
         [AuthorizeFilter("Manager", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] ManagerParameter searchParam, [FromQuery] PageParamater pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -86,26 +150,8 @@ namespace API.Controllers
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            //获取当前用户是否超管
-            byte roleType = 1; //系统管理员
-            if (await _userService.IsSuperAdminAsync())
-            {
-                roleType = 2; //超级管理员
-            }
-            //获取数据列表
-            var list = await _managerService.QueryPageAsync<Managers>(
-                pageParam.PageSize,
-                pageParam.PageIndex,
-                x => x.User != null
-                && x.User.UserRoles != null
-                && x.User.UserRoles.Any(x => x.Role!.RoleType <= roleType)
-                && (string.IsNullOrWhiteSpace(searchParam.Keyword)
-                    || (x.User.UserName != null && x.User.UserName.Contains(searchParam.Keyword))
-                    || (x.User.Email != null && x.User.Email.Contains(searchParam.Keyword))
-                    || (x.User.PhoneNumber != null && x.User.PhoneNumber.Contains(searchParam.Keyword))
-                    || (x.RealName != null && x.RealName.Contains(searchParam.Keyword))),
-                query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles),
-                searchParam.OrderBy ?? "AddTime,Id");
+            
+            var list = await _managerService.GetPageAsync(pageParam, searchParam);
 
             //x-pagination
             var paginationMetadata = new
@@ -117,9 +163,7 @@ namespace API.Controllers
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //映射成DTO
-            var resultDto = _mapper.Map<IEnumerable<ManagersDto>>(list.Items).ShapeData(searchParam.Fields);
-            return Ok(resultDto);
+            return Ok(list.Items);
         }
 
         /// <summary>
@@ -127,53 +171,9 @@ namespace API.Controllers
         /// 示例：/admin/manager
         /// </summary>
         [HttpPost]
-
         [AuthorizeFilter("Manager", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagersEditDto modelDto)
         {
-            //判断用户名邮箱手机是否为空
-            if (string.IsNullOrWhiteSpace(modelDto.UserName)
-                && string.IsNullOrWhiteSpace(modelDto.Email) && string.IsNullOrWhiteSpace(modelDto.Phone))
-            {
-                throw new ResponseException("用户名、邮箱、手机至少填写一项");
-            }
-            //判断密码是否为空
-            if (string.IsNullOrWhiteSpace(modelDto.Password))
-            {
-                throw new ResponseException("请输入登录密码");
-            }
-            //如果用户名为空，则自动生成用户名
-            if (string.IsNullOrWhiteSpace(modelDto.UserName))
-            {
-                modelDto.UserName = UtilConvert.GetGuidToString();
-            }
-            //判断用户名是否重复
-            if(await _managerService.ExistsAsync<ApplicationUser>(x => x.UserName == modelDto.UserName))
-            {
-                throw new ResponseException("用户名已重复，请更换");
-            }
-            //判断邮箱是否重复
-            if(!string.IsNullOrWhiteSpace(modelDto.Email)
-                && await _managerService.ExistsAsync<ApplicationUser>(x => x.Email == modelDto.Email))
-            {
-                throw new ResponseException("邮箱地址已重复，请更换");
-            }
-            //判断手机号是否重复
-            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
-                && await _managerService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == modelDto.Phone))
-            {
-                throw new ResponseException("手机号码已重复，请更换");
-            }
-            var roleModel = await _managerService.QueryAsync<ApplicationRole>(x => x.Id == modelDto.RoleId);
-            if (roleModel == null)
-            {
-                throw new ResponseException("管理角色不存在或已删除");
-            }
-            //超管才能添加超级管理员
-            if (roleModel.RoleType == (byte)RoleType.SuperAdmin && !await _userService.IsSuperAdminAsync())
-            {
-                throw new ResponseException("没有权限添加超级管理员");
-            }
             var result = await _managerService.AddAsync(modelDto);
             return Ok(result);
         }
@@ -182,44 +182,11 @@ namespace API.Controllers
         /// 修改一条记录
         /// 示例：/admin/manager/1
         /// </summary>
-        [HttpPut("{userId}")]
-
+        [HttpPut("{id}")]
         [AuthorizeFilter("Manager", ActionType.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] ManagersEditDto modelDto)
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagersEditDto modelDto)
         {
-            //查找记录
-            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId) ?? throw new ResponseException($"管理员{userId}不存在或已删除");
-            //如果用户名发生改变，则检查重复
-            if (!string.IsNullOrWhiteSpace(modelDto.UserName)
-                && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.UserName == modelDto.UserName))
-            {
-                throw new ResponseException("用户名已重复，请更换");
-            }
-            //如果邮箱发生改变，则检查重复
-            if (!string.IsNullOrWhiteSpace(modelDto.Email)
-                && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.Email == modelDto.Email))
-            {
-                throw new ResponseException("邮箱地址已重复，请更换");
-            }
-            //如果手机号发生改变，刚检查重复
-            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
-                && await _managerService.ExistsAsync<ApplicationUser>(x => x.Id != userId && x.PhoneNumber == modelDto.Phone))
-            {
-                throw new ResponseException("手机号码已重复，请更换");
-            }
-            //如果角色发生改变，则检查是否有权限
-            var roleModel = await _managerService.QueryAsync<ApplicationRole>(x => x.Id == modelDto.RoleId);
-            if (roleModel == null)
-            {
-                throw new ResponseException("管理角色不存在或已删除");
-            }
-            //超管才能添加超级管理员
-            if (roleModel.RoleType == (byte)RoleType.SuperAdmin && !await _userService.IsSuperAdminAsync())
-            {
-                throw new ResponseException("没有权限添加超级管理员");
-            }
-
-            var result = await _managerService.UpdateAsync(userId, modelDto);
+            var result = await _managerService.UpdateAsync(id, modelDto);
             return NoContent();
         }
 
@@ -228,13 +195,12 @@ namespace API.Controllers
         /// 示例：/admin/manager/1
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
-        [HttpPatch("{userId}")]
-
+        [HttpPatch("{id}")]
         [AuthorizeFilter("Manager", ActionType.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<ManagersDto> patchDocument)
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ManagersDto> patchDocument)
         {
-            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"数据[{userId}]不存在或已删除");
+            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, null, WriteRoRead.Write)
+                ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<ManagersDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
@@ -250,21 +216,25 @@ namespace API.Controllers
         }
 
         /// <summary>
+        /// 解锁账号
+        /// </summary>
+        [HttpPost("{id}/unlock")]
+        [AuthorizeFilter("Manager", ActionType.Edit)]
+        public async Task<IActionResult> Unlock([FromRoute] int id)
+        {
+            await _managerService.UnlockAsync(id);
+            return NoContent();
+        }
+
+        /// <summary>
         /// 删除一条记录
         /// 示例：/admin/manager/1
         /// </summary>
-        [HttpDelete("{userId}")]
-
+        [HttpDelete("{id}")]
         [AuthorizeFilter("Manager", ActionType.Delete)]
-        public async Task<IActionResult> Delete([FromRoute] int userId)
+        public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            //系统默认不允许删除
-            if (!await _managerService.ExistsAsync<Managers>(x => x.UserId == userId))
-            {
-                throw new ResponseException($"数据[{userId}]不存在或无权删除");
-            }
-            var result = await _managerService.DeleteAsync(userId);
-
+            await _managerService.DeleteAsync(id);
             return NoContent();
         }
 
@@ -272,23 +242,19 @@ namespace API.Controllers
         /// 批量删除记录(级联数据)
         /// 示例：/admin/manager?ids=1,2,3
         /// </summary>
-        [HttpDelete]
-
+        [HttpDelete("batch")]
         [AuthorizeFilter("Manager", ActionType.Delete)]
-        public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
+        public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
-            if (Ids == null)
+            if (string.IsNullOrEmpty(ids))
             {
                 throw new ResponseException("传输参数不可为空");
             }
             //将ID列表转换成IEnumerable
-            var listIds = Ids.ToIEnumerable<int>()
+            var listIds = ids.ToIEnumerable<int>()
                 ?? throw new ResponseException("传输参数不符合规范");
-            //执行批量删除操作
-            foreach (var userId in listIds)
-            {
-                await _managerService.DeleteAsync(userId);
-            }
+            
+            await _managerService.DeleteBatchAsync(listIds);
             return NoContent();
         }
         #endregion

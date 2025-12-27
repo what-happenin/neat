@@ -85,13 +85,13 @@ namespace Model.ViewModels
         /// </summary>
         [Display(Name = "最后登录IP")]
         [MaxLength(128)]
-        public string? LastIp { get; set; }
+        public string? LastLoginIp { get; set; }
 
         /// <summary>
         /// 最后登录时间
         /// </summary>
         [Display(Name = "最后登录时间")]
-        public DateTime? LastTime { get; set; }
+        public DateTime? LastLoginTime { get; set; }
     }
 
     /// <summary>

@@ -44,16 +44,36 @@ namespace Model.Profiles
                         opt.MapFrom(src => src.User != null ? src.User.Status : 0);
                     }
                 ).ForMember(
-                    dest => dest.LastIp,
+                    dest => dest.LastLoginIp,
                     opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastIp : null);
+                        opt.MapFrom(src => src.User != null ? src.User.LastLoginIp : null);
                     }
                 ).ForMember(
-                    dest => dest.LastTime,
+                    dest => dest.LastLoginTime,
                     opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastTime : null);
+                        opt.MapFrom(src => src.User != null ? src.User.LastLoginTime : null);
+                    }
+                ).ForMember(
+                    dest => dest.RoleTitle,
+                    opt =>
+                    {
+                        opt.MapFrom(src => (src.User != null && src.User.UserRoles != null && src.User.UserRoles.Any()) 
+                            ? src.User.UserRoles.First().Role!.Title 
+                            : string.Empty);
+                    }
+                ).ForMember(
+                    dest => dest.LockoutEnd,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null ? src.User.LockoutEnd : null);
+                    }
+                ).ForMember(
+                    dest => dest.LockoutEnabled,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null ? src.User.LockoutEnabled : false);
                     }
                 );
             CreateMap<Managers, ManagersEditDto>();

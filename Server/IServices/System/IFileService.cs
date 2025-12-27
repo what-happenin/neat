@@ -30,5 +30,10 @@ namespace IServices
         /// <param name="sourceUri">URI地址</param>
         /// <returns>上传后的路径</returns>
         Task<FileDto> RemoteAsync(string sourceUri);
+
+        /// <summary>
+        /// 删除文件（兼容绝对URL与相对路径）
+        /// </summary>
+        Task<bool> DeleteAsync(string fileUri);
     }
 }

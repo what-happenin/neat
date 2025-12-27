@@ -44,16 +44,16 @@ namespace Model.Profiles
                         opt.MapFrom(src => src.User != null ? src.User.Status : 0);
                     }
                 ).ForMember(
-                    dest => dest.LastIp,
+                    dest => dest.LastLoginIp,
                     opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastIp : null);
+                        opt.MapFrom(src => src.User != null ? src.User.LastLoginIp : null);
                     }
                 ).ForMember(
-                    dest => dest.LastTime,
+                    dest => dest.LastLoginTime,
                     opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastTime : null);
+                        opt.MapFrom(src => src.User != null ? src.User.LastLoginTime : null);
                     }
                 );
             CreateMap<Members, MembersClientDto>()

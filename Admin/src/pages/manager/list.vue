@@ -1,23 +1,82 @@
 <template>
 	<div class="mainbody">
 		<dt-location :data="[{title:'系统管理'},{title:'管理员列表'}]"></dt-location>
-		<dt-toolbar-box>
+		<dt-toolbar-box style="margin-bottom: 0px;">
 			<template #default>
-				<div class="list-box">
-					<div class="l-list">
-						<el-button-group>
-							<el-button icon="Plus" @click="$common.linkUrl('/manager/edit')">新增</el-button>
-							<el-button icon="Delete" @click="deleteCheckAll">删除</el-button>
-						</el-button-group>
-					</div>
-					<div class="r-list">
-						<div class="search-box">
-							<el-input placeholder="输入关健字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable>
-								<template #append>
-									<el-button icon="Search" @click="initData"></el-button>
-								</template>
-							</el-input>
+				<div class="lc-toolbar">
+					<div class="filters-row">
+						<el-input class="w-240" placeholder="用户名/姓名/手机/邮箱" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
+						
+						<!-- 角色筛选 -->
+						<el-select class="w-160" v-model="datas.roleId" placeholder="角色" clearable @change="initData">
+							<el-option v-for="item in datas.roleList" :key="item.id" :label="item.title" :value="item.id" />
+						</el-select>
+
+						<!-- 状态筛选 -->
+						<el-select class="w-160" v-model="datas.status" placeholder="状态" clearable @change="initData">
+							<el-option label="正常" :value="0" />
+							<el-option label="待验证" :value="1" />
+							<el-option label="待审核" :value="2" />
+							<el-option label="禁用" :value="3" />
+						</el-select>
+
+						<!-- 锁定筛选 -->
+						<el-select class="w-160" v-model="datas.isLocked" placeholder="锁定状态" clearable @change="initData">
+							<el-option label="已锁定" :value="true" />
+							<el-option label="未锁定" :value="false" />
+						</el-select>
+
+						<!-- 创建时间范围 -->
+						<div class="ctrl">
+							<el-date-picker
+								class="block"
+								v-model="datas.createTimeRange"
+								type="datetimerange"
+								range-separator="~"
+								start-placeholder="创建开始"
+								end-placeholder="创建结束"
+								value-format="YYYY-MM-DD HH:mm:ss"
+								@change="initData"
+							/>
 						</div>
+
+						<!-- 登录时间范围 -->
+						<div class="ctrl">
+							<el-date-picker
+								class="block"
+								v-model="datas.loginTimeRange"
+								type="datetimerange"
+								range-separator="~"
+								start-placeholder="登录开始"
+								end-placeholder="登录结束"
+								value-format="YYYY-MM-DD HH:mm:ss"
+								@change="initData"
+							/>
+						</div>
+
+						<el-button type="primary" icon="Search" @click="initData">搜索</el-button>
+					</div>
+					<div class="actions-row">
+						<el-button type="primary" icon="Plus" @click="$common.linkUrl('/manager/edit')">新增</el-button>
+						<el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+						<el-button type="warning" icon="Upload" @click="openImport">导入</el-button>
+						
+						<!-- 导出按钮组 -->
+						<el-button-group>
+							<el-button type="success" @click="handleExport('xlsx')" :loading="datas.exportLoading">
+								<el-icon class="el-icon--left"><Download /></el-icon>导出
+							</el-button>
+							<el-dropdown @command="(format) => handleExport(format)" type="success">
+								<el-button type="success" class="el-dropdown__caret-button">
+									<el-icon class="el-icon--right"><arrow-down /></el-icon>
+								</el-button>
+								<template #dropdown>
+									<el-dropdown-menu>
+										<el-dropdown-item command="csv">CSV (.csv)</el-dropdown-item>
+									</el-dropdown-menu>
+								</template>
+							</el-dropdown>
+						</el-button-group>
 					</div>
 				</div>
 			</template>
@@ -25,158 +84,311 @@
 		
 		<div class="content-box">
 			<el-card class="table-card">
-				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange" @sort-change="onSortChange">
 					<el-table-column type="selection" width="45"></el-table-column>
-					<el-table-column prop="userName" label="用户名" min-width="100"></el-table-column>
-					<el-table-column prop="email" label="邮箱" min-width="150"></el-table-column>
-					<el-table-column prop="phone" label="手机" min-width="110"></el-table-column>
-					<el-table-column prop="realName" label="姓名" width="100"></el-table-column>
-					<el-table-column prop="status" label="状态" width="90">
+					<el-table-column label="头像" width="70" align="center">
 						<template #default="scope">
-							<el-tag size="small" type="success" effect="dark" v-if="scope.row.status==0">正常</el-tag>
-							<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.status==1">待验证</el-tag>
-							<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.status==2">待审核</el-tag>
-							<el-tag size="small" type="info" effect="dark" v-else>黑名单</el-tag>
+							<el-image 
+								v-if="scope.row.avatar"
+								style="width: 40px; height: 40px; border-radius: 4px;"
+								:src="$api.loadFile(scope.row.avatar)" 
+								:preview-src-list="[$api.loadFile(scope.row.avatar)]"
+								:preview-teleported="true"
+								fit="cover"
+							/>
+							<el-icon v-else :size="30" color="#909399"><UserFilled /></el-icon>
 						</template>
 					</el-table-column>
-					<el-table-column prop="addTime" label="创建时间" width="160"></el-table-column>
-					<el-table-column fixed="right" label="操作" width="90">
+					<el-table-column label="管理员信息" min-width="160">
 						<template #default="scope">
-							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/edit/${scope.row.userId}`)"></el-button>
-							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.userId)"></el-button>
+							<div class="user-info-row">
+								<span style="font-weight: bold;">{{ scope.row.userName }}</span>
+								<el-tag v-if="scope.row.isSuperAdmin" size="small" type="danger" effect="plain" style="margin-left: 5px;">超级</el-tag>
+								
+								<span v-if="scope.row.lockoutEnabled" effect="plain" class="lock-icon">
+									<el-tooltip placement="top" v-if="isLocked(scope.row)">
+										<template #content>
+											<div>已锁定</div>
+											<div>解锁时间: {{ formatTime(scope.row.lockoutEnd) }}</div>
+											<div>失败次数: {{ scope.row.accessFailedCount }}</div>
+										</template>
+										<el-icon color="red"><Lock /></el-icon>
+									</el-tooltip>
+									<el-tooltip placement="top" v-else-if="scope.row.accessFailedCount > 0">
+										<template #content>
+											<div>失败次数: {{ scope.row.accessFailedCount }}</div>
+										</template>
+										<el-icon color="orange"><Warning /></el-icon>
+									</el-tooltip>
+								</span>
+							</div>
+							<div style="font-size: 12px; color: #999;">{{ scope.row.realName || '-' }}</div>
+							<div style="font-size: 12px; color: #999;" v-if="scope.row.managerCode">编码: {{ scope.row.managerCode }}</div>
+						</template>
+					</el-table-column>
+					<el-table-column prop="roleTitle" label="角色" width="120" show-overflow-tooltip></el-table-column>
+					<el-table-column label="联系方式" width="160" show-overflow-tooltip>
+						<template #default="scope">
+							<div v-if="scope.row.phone"><el-icon><Iphone /></el-icon> {{ scope.row.phone }}</div>
+							<div v-if="scope.row.email"><el-icon><Message /></el-icon> {{ scope.row.email }}</div>
+						</template>
+					</el-table-column>
+					<el-table-column label="状态" width="120" align="center">
+						<template #default="scope">
+							<div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+								<el-tag size="small" type="success" effect="dark" v-if="scope.row.status==0">正常</el-tag>
+								<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.status==1">待验证</el-tag>
+								<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.status==2">待审核</el-tag>
+								<el-tag size="small" type="danger" effect="dark" v-else>禁用</el-tag>
+							</div>
+						</template>
+					</el-table-column>
+					<el-table-column label="最后登录" width="180" sortable="custom" prop="lastLoginTime">
+						<template #default="scope">
+							<div v-if="scope.row.lastLoginTime">{{ formatTime(scope.row.lastLoginTime) }}</div>
+							<div style="font-size: 12px; color: #999;" v-if="scope.row.lastLoginIp">IP: {{ scope.row.lastLoginIp }}</div>
+							<div style="font-size: 12px; color: #999;" v-if="scope.row.loginCount">次数: {{ scope.row.loginCount }}</div>
+						</template>
+					</el-table-column>
+					<el-table-column prop="addTime" label="创建时间" width="160" sortable="custom">
+						<template #default="scope">
+							{{ formatTime(scope.row.addTime) }}
+						</template>
+					</el-table-column>
+					<el-table-column fixed="right" label="操作" width="160">
+						<template #default="scope">
+							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/edit/${scope.row.id}`)" title="编辑"></el-button>
+							<el-button size="small" type="warning" icon="Unlock" v-if="isLocked(scope.row)" @click="handleUnlock(scope.row.id)" title="解锁"></el-button>
+							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)" title="删除"></el-button>
 						</template>
 					</el-table-column>
 				</el-table>
 			</el-card>
 			
-			<div class="pager-box">
-				<el-pagination background
-					@size-change="handleSizeChange"
-					@current-change="handleCurrentChange"
-					:current-page="datas.pageIndex"
-					:page-sizes="[10, 20, 50, 100]"
-					:page-size="datas.pageSize"
-					layout="total, sizes, prev, pager, next, jumper"
-					:total="datas.totalCount">
-				</el-pagination>
-			</div>
+			<Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
+				@update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
 		</div>
+
+		<!-- 导入对话框 -->
+		<ImportDialog
+			v-model="datas.importDialogVisible"
+			title="导入管理员"
+			import-url="/admin/manager/import"
+			template-url="/admin/manager/import/template"
+			@success="handleImportSuccess"
+		/>
 	</div>
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance } from "vue"
-	import DtToolbarBox from '../../components/layout/DtToolbarBox.vue'
+	import { ref, reactive, getCurrentInstance, onMounted } from "vue"
+	import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
+	import ImportDialog from '@/components/import/ImportDialog.vue'
+	import Pager from '@/components/table/Pager.vue'
+	import { usePagination, useListHelpers, useConfirmDelete } from '@/utils/useListHelpers'
+	import { exportFile } from '@/utils/fileUtils'
+	import { dayjs } from 'element-plus'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)
 	
+	// 分页与列表助手
+	const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
+	const { buildQueryParams, fetchPagedList } = useListHelpers(proxy.$api)
+	const { confirmDelete } = useConfirmDelete(proxy)
+
 	//定义属性
 	const datas = reactive({
 		loading: false,
+		exportLoading: false,
+		importDialogVisible: false,
 		keyword: '',
-		totalCount: 0,
-		pageSize: 10,
-		pageIndex: 1,
+		roleId: null,
+		status: null,
+		createTimeRange: [],
+		loginTimeRange: [],
+		roleList: [], // 角色列表
 		listData: [],
 		multipleSelection: [],
 	})
 	
+	// 格式化时间
+	const formatTime = (time) => {
+		return time ? time : '-'
+	}
+
+	// 是否锁定
+	const isLocked = (row) => {
+		if (!row.lockoutEnabled || !row.lockoutEnd) return false
+		return new Date(row.lockoutEnd) > new Date()
+	}
+
+	//加载角色列表
+	const loadRoles = async () => {
+		await proxy.$api.request({
+			url: '/admin/manager/role/view/0',
+			success(res) {
+				datas.roleList = res.data || []
+			}
+		});
+	}
+
+	// 排序变化
+	const onSortChange = ({ prop, order }) => {
+		if (!order) {
+			datas.orderBy = ''
+		} else {
+			const prefix = order === 'descending' ? '-' : ''
+			let field = prop
+			// 字段映射
+			if(prop === 'addTime') field = 'AddTime'
+			if(prop === 'lastLoginTime') field = 'LastLoginTime'
+			
+			datas.orderBy = `${prefix}${field}`
+		}
+		p.pageIndex = 1
+		initData()
+	}
+
+	// 构建查询参数
+	const buildListParams = () => {
+		const query = {
+			Keyword: datas.keyword,
+			RoleId: datas.roleId,
+			Status: datas.status,
+			IsLocked: datas.isLocked,
+			OrderBy: datas.orderBy
+		}
+		if (datas.createTimeRange && datas.createTimeRange.length === 2) {
+			query.CreateTimeStart = datas.createTimeRange[0]
+			query.CreateTimeEnd = datas.createTimeRange[1]
+		}
+		if (datas.loginTimeRange && datas.loginTimeRange.length === 2) {
+			query.LoginTimeStart = datas.loginTimeRange[0]
+			query.LoginTimeEnd = datas.loginTimeRange[1]
+		}
+		return query
+	}
+
 	//初始化数据
 	const initData = async() => {
-		let sendUrl = `/admin/manager?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
-		if (datas.keyword.length > 0) {
-			sendUrl += `&keyword=${encodeURI(datas.keyword)}`
+		await fetchPagedList({
+			url: '/admin/manager',
+			query: buildListParams(),
+			makeBaseParams: () => attachParams([]),
+			onBefore: () => { datas.loading = true },
+			onSuccess: ({ items, headers }) => {
+				datas.listData = items || []
+				setFromHeaders(headers['x-pagination'])
+			},
+			onError: () => { datas.listData = [] },
+			onFinally: () => { datas.loading = false }
+		})
+	}
+
+	// 导出
+	const handleExport = async (format = 'xlsx') => {
+		await exportFile({
+			url: '/admin/manager/export',
+			params: { ...buildListParams(), Format: format },
+			onBefore: () => { datas.exportLoading = true },
+			onSuccess: (fileName) => {
+				proxy.$message.success(`导出成功：${fileName}`)
+			},
+			onFinally: () => { datas.exportLoading = false },
+			api: proxy.$api
+		})
+	}
+
+	// 打开导入对话框
+	const openImport = () => {
+		datas.importDialogVisible = true
+	}
+
+	// 导入成功回调
+	const handleImportSuccess = (result) => {
+		if (result.successCount > 0) {
+			initData()
 		}
-		//获取分页列表
-		await proxy.$api.request({
-			url: sendUrl,
-			beforeSend() {
-				datas.loading = true
-			},
-			success(res) {
-				datas.listData = res.data;
-				let pageInfo = JSON.parse(res.headers["x-pagination"])
-				datas.totalCount = pageInfo.totalCount
-				datas.pageSize = pageInfo.pageSize
-				datas.pageIndex = pageInfo.pageIndex
-			},
-			error(err) {
-				datas.listData = []
-			},
-			complete() {
-				datas.loading = false
+	}
+
+	// 解锁账号
+	const handleUnlock = (id) => {
+		proxy.$confirm('确认要解锁该账号吗？', '提示', {
+			confirmButtonText: '确定',
+			cancelButtonText: '取消',
+			type: 'warning'
+		}).then(() => {
+			proxy.$api.request({
+				method: 'post',
+				url: `/admin/manager/${id}/unlock`,
+				successMsg: '解锁成功',
+				success() {
+					initData()
+				}
+			})
+		}).catch(() => {})
+	}
+
+	// 删除
+	const deleteByIds = async (ids) => {
+		if (!ids?.length) {
+			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
+			return
+		}
+		await confirmDelete({
+			url: `/admin/manager/batch?ids=${ids.join(',')}`,
+			method: 'delete',
+			successMsg: '删除成功',
+			onSuccess: () => {
+				tableRef.value?.clearSelection?.()
+				initData()
 			}
 		})
 	}
-	//多选删除
+	const deleteItem = (id) => deleteByIds([id])
 	const deleteCheckAll = () => {
-		//拿到选中的数据
-		let list = datas.multipleSelection
-		//检查是否有选中
-		if (!list.length) {
-			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
-			return false;
-		}
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			let ids = list.map(obj => obj.userId)
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/manager?ids=${ids.toString()}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					tableRef.value.clearSelection() //清除选中状态
-					initData() //重新加载列表
-				}
-			})
-		}).catch(() => { })
+		const ids = (datas.multipleSelection || []).map(x => x.id)
+		deleteByIds(ids)
 	}
-	//单项删除
-	const deleteItem = (val) => {
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/manager/${val}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					initData() //重新加载列表
-				}
-			})
-			
-		}).catch(() => { })
-	}
-	//选中第几行
+
+	// 表格选择
 	const handleSelectionChange = (val) => {
 		datas.multipleSelection = val
 	}
-	//每页显示数量
-	const handleSizeChange = (val) => {
-		if (datas.pageSize != val) {
-			datas.pageSize = val
-			initData()
-		}
-	}
-	//跳转到第几页
-	const handleCurrentChange = (val) => {
-		if (datas.pageIndex != val) {
-			datas.pageIndex = val
-			initData()
-		}
-	}
-	
-	//执行初始化方法
-	initData()
+
+	// 分页事件
+	const handleSizeChange = (val) => onSizeChange(val, initData)
+	const handleCurrentChange = (val) => onCurrentChange(val, initData)
+
+	// 初始加载
+	onMounted(() => {
+		loadRoles()
+		initData()
+	})
+
 </script>
+
+<style scoped>
+.user-info-row {
+  display: flex;
+  align-items: center;
+  line-height: 1; /* 关键：干掉 el-table 的 line-height 干扰 */
+}
+
+/* el-table / el-icon 必须 deep */
+:deep(.user-info-row .el-icon) {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  margin-right: 5px;
+}
+
+:deep(.user-info-row .el-tag) {
+  display: flex;
+  align-items: center;
+}
+
+
+</style>

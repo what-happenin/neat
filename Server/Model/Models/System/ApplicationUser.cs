@@ -25,12 +25,25 @@ namespace Model.Models
         /// 最后登录IP
         /// </summary>
         [StringLength(30)]
-        public string? LastIp { get; set; }
+        public string? LastLoginIp { get; set; }
 
         /// <summary>
         /// 最后登录时间
         /// </summary>
-        public DateTime? LastTime { get; set; }
+        public DateTime? LastLoginTime { get; set; }
+
+        /// <summary>
+        /// 最后登录用户代理
+        /// </summary>
+        [Display(Name = "最后登录用户代理")]
+        [StringLength(512)]
+        public string? LastUserAgent { get; set; }
+
+        /// <summary>
+        /// 登录次数
+        /// </summary>
+        [Display(Name = "登录次数")]
+        public int LoginCount { get; set; } = 0;
 
         //定义导航属性
         public virtual Members? Member { get; set; }

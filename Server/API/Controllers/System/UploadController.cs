@@ -84,6 +84,21 @@ namespace API.Controllers
         }
 
         /// <summary>
+        /// 删除文件
+        /// </summary>
+        [HttpDelete]
+        [Authorize]
+        public async Task<IActionResult> DeleteFile([FromQuery] string fileUri)
+        {
+            if (string.IsNullOrWhiteSpace(fileUri))
+            {
+                throw new ResponseException("文件路径不能为空");
+            }
+            await _fileService.DeleteAsync(fileUri);
+            return Ok();
+        }
+
+        /// <summary>
         /// 加载远程图片返回Base64
         /// </summary>
         [HttpGet("remote")]

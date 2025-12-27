@@ -218,7 +218,7 @@ namespace Services
                 .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken)
                 ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
 
-            if (DateTime.Compare(user.LastTime.GetValueOrDefault(), DateTime.Now) > new TimeSpan(30, 0, 0, 0).Ticks)
+            if (DateTime.Compare(user.LastLoginTime.GetValueOrDefault(), DateTime.Now) > new TimeSpan(30, 0, 0, 0).Ticks)
             {
                 throw new ResponseException("认证过期，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
             }
@@ -282,8 +282,8 @@ namespace Services
 
             //更新用户信息
             user.RefreshToken = refreshToken;
-            user.LastIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress.ToString();
-            user.LastTime = DateTime.Now;
+            user.LastLoginIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress.ToString();
+            user.LastLoginTime = DateTime.Now;
             _context.Set<ApplicationUser>().Update(user);
             var result = await this.SaveAsync();
             //异常错误提示

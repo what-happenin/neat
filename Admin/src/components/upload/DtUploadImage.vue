@@ -2,6 +2,7 @@
 	<div class="dt-upload-image">
 		<div class="image-box" @click="datas.showDialog=true" :style="'width:'+props.boxwh+'px;height:'+props.boxwh+'px;'">
 			<img v-if="datas.imgSrc" :src="datas.imgSrc" />
+			<el-icon v-if="datas.imgSrc" class="delete-icon" @click.stop="handleDelete"><CircleCloseFilled /></el-icon>
 			<el-icon v-else-if="!datas.uploadFlag"><Plus /></el-icon>
 			<el-progress v-if="datas.uploadFlag" type="circle" :percentage="datas.uploadPercent" :width="props.boxwh-22" />
 		</div>
@@ -85,6 +86,7 @@
 <script setup>
 	import { ref,reactive,watch,nextTick,onMounted,getCurrentInstance,watchEffect } from "vue"
 	import { ElMessage } from 'element-plus'
+	import { CircleCloseFilled } from '@element-plus/icons-vue'
 	import { VueCropper } from 'vue-cropper'
 	import 'vue-cropper/dist/index.css'
 	
@@ -126,6 +128,24 @@
 		uploadFlag: false,
 		uploadPercent: 0
 	})
+	
+	// 删除图片
+	const handleDelete = () => {
+		if (datas.imgSrc) {
+			 if(props.modelValue) {
+				 proxy.$api.request({
+					url: `${props.action}?fileUri=${props.modelValue}`,
+					method: 'delete',
+					success: () => {
+						ElMessage.success('删除成功')
+					}
+				 })
+			 }
+			 datas.imgSrc = ''
+			 emit('update:modelValue', '')
+		}
+	}
+
 	//定义裁剪属性
 	const options = reactive({
 		remoteType: 0, // 远程代理
@@ -358,6 +378,21 @@
 			max-width: 100%;
 			max-height: 100%
 		}
+		.delete-icon {
+			position: absolute;
+			top: -8px;
+			right: -8px;
+			font-size: 20px;
+			color: #f56c6c;
+			background: #fff;
+			border-radius: 50%;
+			cursor: pointer;
+			z-index: 10;
+            display: none;
+		}
+        &:hover .delete-icon {
+            display: block;
+        }
 		.el-progress{
 			position: absolute;
 			top: 0;

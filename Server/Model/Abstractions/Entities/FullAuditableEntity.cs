@@ -5,11 +5,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Model.Abstractions.Entities
 {
     /// <summary>
-    /// 完整审计实体抽象类 - 包含创建时间、修改时间和软删除
+    /// 完整审计实体抽象类 (泛型) - 包含创建时间、修改时间和软删除
     /// </summary>
+    /// <typeparam name="TKey">主键类型</typeparam>
     [Comment("完整审计实体基类")]
     [Index(nameof(IsDeleted), Name = "IX_IsDeleted")]
-    public abstract class FullAuditableEntity : AuditableEntity, ISoftDeletable
+    public abstract class FullAuditableEntity<TKey> : AuditableEntity<TKey>, ISoftDeletable
     {
         /// <summary>
         /// 是否已删除
@@ -24,5 +25,12 @@ namespace Model.Abstractions.Entities
         [Display(Name = "删除时间")]
         [Comment("删除时间")]
         public virtual DateTime? DeletedTime { get; set; }
+    }
+
+    /// <summary>
+    /// 完整审计实体抽象类 (默认 long)
+    /// </summary>
+    public abstract class FullAuditableEntity : FullAuditableEntity<long>
+    {
     }
 }

@@ -30,13 +30,74 @@ namespace Model.ViewModels
         /// </summary>
         [Display(Name = "最后登录IP")]
         [MaxLength(128)]
-        public string? LastIp { get; set; }
+        public string? LastLoginIp { get; set; }
 
         /// <summary>
         /// 最后登录时间
         /// </summary>
         [Display(Name = "最后登录时间")]
-        public DateTime? LastTime { get; set; }
+        public DateTime? LastLoginTime { get; set; }
+
+        /// <summary>
+        /// 角色名称 (显示)
+        /// </summary>
+        [Display(Name = "角色")]
+        public string? RoleTitle { get; set; }
+
+        /// <summary>
+        /// 是否超级管理员
+        /// </summary>
+        [Display(Name = "是否超级管理员")]
+        public bool IsSuperAdmin { get; set; }
+
+        /// <summary>
+        /// 管理员编码
+        /// </summary>
+        [Display(Name = "管理员编码")]
+        public string? ManagerCode { get; set; }
+
+        /// <summary>
+        /// 最后登录用户代理
+        /// </summary>
+        [Display(Name = "最后登录用户代理")]
+        public string? LastUserAgent { get; set; }
+
+        /// <summary>
+        /// 登录次数
+        /// </summary>
+        [Display(Name = "登录次数")]
+        public int LoginCount { get; set; }
+
+        /// <summary>
+        /// 登录失败次数
+        /// </summary>
+        [Display(Name = "登录失败次数")]
+        public int AccessFailedCount { get; set; }
+
+        /// <summary>
+        /// 锁定结束时间
+        /// </summary>
+        [Display(Name = "锁定结束时间")]
+        public DateTimeOffset? LockoutEnd { get; set; }
+
+        /// <summary>
+        /// 是否允许锁定
+        /// </summary>
+        [Display(Name = "是否允许锁定")]
+        public bool LockoutEnabled { get; set; }
+
+        /// <summary>
+        /// 状态文本
+        /// </summary>
+        [Display(Name = "状态")]
+        public string StatusLabel => Status switch
+        {
+            0 => "正常",
+            1 => "待验证",
+            2 => "待审核",
+            3 => "锁定",
+            _ => "未知"
+        };
     }
 
     /// <summary>

@@ -7,13 +7,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Model.Abstractions.Entities
 {
     /// <summary>
-    /// 可审计实体抽象类 - 包含创建和修改时间及数据权限字段
+    /// 可审计实体抽象类 (泛型) - 包含创建和修改时间及数据权限字段
     /// </summary>
+    /// <typeparam name="TKey">主键类型</typeparam>
     [Comment("可审计实体基类")]
     [Index(nameof(CreatedTime), Name = "IX_CreatedTime")]
     [Index(nameof(CreateId), Name = "IX_CreateId")]
     [Index(nameof(OrgId), Name = "IX_OrgId")]
-    public abstract class AuditableEntity : Entity, IAuditableEntity, IDataScoped
+    public abstract class AuditableEntity<TKey> : Entity<TKey>, IAuditableEntity, IDataScoped
     {
         /// <summary>
         /// 创建时间
@@ -56,5 +57,12 @@ namespace Model.Abstractions.Entities
         [Display(Name = "组织ID")]
         [Comment("组织ID（预留）")]
         public virtual int? OrgId { get; set; }
+    }
+
+    /// <summary>
+    /// 可审计实体抽象类 (默认 long)
+    /// </summary>
+    public abstract class AuditableEntity : AuditableEntity<long>
+    {
     }
 }

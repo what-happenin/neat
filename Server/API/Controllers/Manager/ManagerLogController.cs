@@ -25,7 +25,7 @@ namespace API.Controllers
         #region 管理员调用接口==========================
         /// <summary>
         /// 获取分页列表
-        /// 示例：/admin/manager/log?pageSize=10&pageIndex=1
+        /// 示例：/admin/manager/log?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         [AuthorizeFilter("ManagerLog", ActionType.View)]
