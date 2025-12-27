@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using Model.Abstractions.Entities;
 using Model.Enums.Learning;
 
@@ -9,8 +10,15 @@ namespace Model.Entities.Learning
     /// <summary>
     /// 章节内容
     /// </summary>
-    public class Content : AuditableEntity
+    public class Content : AuditableEntity, IBusinessSnowflakeId
     {
+        /// <summary>
+        /// 业务唯一标识 (雪花ID)
+        /// </summary>
+        [Display(Name = "业务ID")]
+        [Comment("业务唯一ID (Snowflake)")]
+        public long SnowId { get; set; }
+
         /// <summary>
         /// 所属章节ID
         /// </summary>

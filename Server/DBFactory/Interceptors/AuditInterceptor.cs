@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Model.Abstractions.Entities;
 using DBFactory.Database;
+using Common.Infrastructure.Id;
 
 namespace DBFactory.Interceptors
 {
@@ -67,6 +68,15 @@ namespace DBFactory.Interceptors
                     // 当 CreateId 尚未正确赋值时，自动按当前上下文用户填充
                     if (scoped.CreateId <= 0 && currentUserId > 0)
                         scoped.CreateId = currentUserId;
+                }
+
+                // 3) 业务雪花ID（IBusinessSnowflakeId）
+                if (entity is IBusinessSnowflakeId snow && entry.State == EntityState.Added)
+                {
+                    if (snow.SnowId <= 0)
+                    {
+                        snow.SnowId = Snowflake.Next();
+                    }
                 }
             }
         }

@@ -223,6 +223,9 @@ namespace DBFactory.Database
             // 配置数据权限全局查询过滤器
             ConfigureDataScopeFilters(modelBuilder);
 
+            // 配置业务雪花ID全局查询过滤器
+            GenSnowIdIndex(modelBuilder);
+
             // 自动加载所有模块配置 (Configurations/*.cs)
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
@@ -283,6 +286,28 @@ namespace DBFactory.Database
             );
         }
 
+        #endregion
+
+        #region 业务雪花ID配置
+
+        /// <summary>
+        /// 配置生成雪花Id数据库唯一索引
+        /// </summary>
+        /// <param name="modelBuilder">模型构建器</param>
+        /// <remarks>
+        /// </remarks>
+        protected void GenSnowIdIndex(ModelBuilder modelBuilder)
+        {
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(IBusinessSnowflakeId).IsAssignableFrom(entityType.ClrType))
+                {
+                    modelBuilder.Entity(entityType.ClrType)
+                        .HasIndex(nameof(IBusinessSnowflakeId.SnowId))
+                        .IsUnique();
+                }
+            }
+        }
         #endregion
     }
 }

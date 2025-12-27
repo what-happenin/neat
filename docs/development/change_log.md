@@ -4,6 +4,37 @@
 
 ---
 
+## [v0.0.3] - 2025-12-27
+
+### 🏗️ 架构与重构
+
+#### 1. Model 层深度重构
+- **目录结构标准化**：完成 `Models` → `Entities`、`ViewModels` → `Dtos` 的迁移
+- **命名空间规范化**：统一命名空间，修复所有引用，清理 GlobalUsings
+- **参数对象整合**：合并分散的 Parameter 类至 `Abstractions/Dtos`
+
+#### 2. 前端组件去 DtCMS 化
+- **组件重命名**：移除 Admin 端组件的 `Dt` 前缀 (e.g. `DtEditor` → `Editor`)
+- **自动化工具**：提供 Python 脚本 (`scripts/dev/refactor_frontend.py`) 自动处理重命名与引用替换
+- **代码清理**：移除冗余的 DtCMS 相关残留代码
+
+#### 3. 分布式雪花 ID 集成
+- **双主键策略**：确立 "物理主键(Id) + 业务主键(SnowId)" 的双 ID 机制
+- **自动化生成**：实现 `IBusinessSnowflakeId` 接口与 EF Core 拦截器 (`AuditInterceptor`)，支持 Insert 时自动赋值
+- **数据库集成**：完成 `Content` 表的 SnowId 字段添加与唯一索引约束
+
+### 🛠️ 工程化与规范
+
+#### 1. 目录结构优化
+- **职能分离**：重组根目录，设立 `database` (备份/种子) 与 `scripts` (dev/ops) 独立目录
+- **脚本规范**：制定脚本命名与分类规范 (`07_工程目录结构与脚本规范.md`)
+
+#### 2. 文档沉淀
+- **Service 层重构建议**：产出服务层生命周期管理与依赖注入优化方案 (`02_service层重构建议.md`)
+- **雪花 ID 规范**：发布分布式 ID 集成与前端精度处理规范 (`01_分布式雪花ID集成规范.md`)
+
+---
+
 ## [v0.0.2] - 2025-12-24
 
 ### ✨ 新增功能

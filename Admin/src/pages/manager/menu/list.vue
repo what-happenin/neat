@@ -8,6 +8,9 @@
 						<el-button-group>
 							<el-button icon="Plus" @click="$common.linkUrl('/manager/menu/edit')">新增</el-button>
 							<el-button icon="Delete" @click="deleteCheckAll">删除</el-button>
+							<!-- <el-button :icon="datas.expandAll ? 'Fold' : 'Expand'" @click="toggleExpand(!datas.expandAll)">
+								{{ datas.expandAll ? '收起' : '展开' }}
+							</el-button> -->
 						</el-button-group>
 					</div>
 					<div class="r-list">
@@ -71,7 +74,8 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
+	import * as treeUtils from '@/utils/treeUtils.js'
+	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
@@ -85,8 +89,18 @@
 		keyword: '',
 		listData: [],
 		multipleSelection: [],
+		expandAll: false,
+		tableKey: 0
 	})
 	
+	// 展开/收起全部
+	const toggleExpand = (val) => {
+		datas.expandAll = !!val
+		datas.tableKey++
+		console.log(datas.listData)
+		
+	}
+
 	//初始化数据
 	const initData = async() => {
 		let sendUrl = '/admin/manager/menu'
