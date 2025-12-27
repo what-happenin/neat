@@ -93,18 +93,27 @@ app.UseHangfireModule(app.Configuration, app.Environment);
 app.MapControllers();
 
 // 数据种子初始化
-using (var scope = app.Services.CreateScope())
-{
-    try 
+    using (var scope = app.Services.CreateScope())
     {
-        var seeder = scope.ServiceProvider.GetRequiredService<DBFactory.Seeders.IDataSeeder>();
-        await seeder.SeedAsync();
+        try 
+        {
+            var seeders = scope.ServiceProvider.GetServices<DBFactory.Seeders.IDataSeeder>()
+                .OrderBy(s => s.Order);
+            
+            foreach (var seeder in seeders)
+            {
+                // 检查环境匹配
+                if (seeder.Environment == "All" || seeder.Environment.Equals(app.Environment.EnvironmentName, StringComparison.OrdinalIgnoreCase))
+                {
+                    await seeder.SeedAsync();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.Error(ex, "数据种子初始化失败");
+        }
     }
-    catch (Exception ex)
-    {
-        logger.Error(ex, "数据种子初始化失败");
-    }
-}
 
 // 记录程序启动完成日志
 logger.Info("========== 应用程序启动完成，开始监听请求 ==========");

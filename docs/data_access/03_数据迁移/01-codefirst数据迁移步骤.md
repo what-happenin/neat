@@ -1,4 +1,4 @@
-# Code-First 数据迁移步骤
+# Code-First 数据迁移步骤（旧版）
 
 本文档用于指导开发人员如何使用 Entity Framework Core 的 Code-First 迁移功能来更新数据库结构。
 

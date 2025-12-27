@@ -27,6 +27,8 @@ namespace API.Extensions
 
             // 注册数据种子服务
             services.AddScoped<IDataSeeder, JsonDataSeeder>();
+            services.AddScoped<IDataSeeder, MenuSeeder>();
+            services.AddScoped<IDataSeeder, DemoDataSeeder>();
 
             // 禁止迁移创建外键：以工程法覆盖默认 SqlServer Migrations SQL 生成器
             services.Replace(ServiceDescriptor.Singleton<IMigrationsSqlGenerator, DBFactory.Database.MigrationsSqlGenerator>());

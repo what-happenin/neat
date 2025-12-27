@@ -11,6 +11,11 @@ namespace DBFactory.Seeders
     {
         private readonly AppDbContext _context = context;
 
+        // JSON 数据通常作为基础数据，优先级较低（先执行）或作为默认数据
+        // 这里设定为 1，确保最先执行
+        public int Order => 1;
+        public string Environment => "All";
+
         public async Task SeedAsync()
         {
             // 确保数据库已创建
@@ -33,7 +38,6 @@ namespace DBFactory.Seeders
             await SeedEntityAsync<SiteChannels>(seedPath, "site_channels.json");
             await SeedEntityAsync<SiteMenus>(seedPath, "site_menus.json");
             await SeedEntityAsync<ManagerMenuModels>(seedPath, "manager_menu_models.json");
-            await SeedEntityAsync<ManagerMenus>(seedPath, "manager_menus.json");
             await SeedEntityAsync<Payments>(seedPath, "payments.json");
             await SeedEntityAsync<NotifyTemplates>(seedPath, "notify_templates.json");
             await SeedEntityAsync<MemberGroups>(seedPath, "member_groups.json");

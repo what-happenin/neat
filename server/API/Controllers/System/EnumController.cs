@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace API.Controllers
+namespace API.Controllers.System
 {
     /// <summary>
     /// 通用枚举接口

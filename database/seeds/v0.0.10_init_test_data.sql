@@ -1,3 +1,4 @@
+-- 后续废弃 使用code first 的方式来生成演示数据
 USE [EDUA];
 GO
 
