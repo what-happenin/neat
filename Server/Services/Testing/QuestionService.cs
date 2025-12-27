@@ -12,11 +12,11 @@ using IServices;
 using IServices.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Model.Models;
-using Model.Models.Testing;
-using Model.ViewModels;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
+using Model.Entities;
+using Model.Entities.Testing;
+using Model.Dtos;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
 using Server.Common.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
 
@@ -134,7 +134,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取题目列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<QuestionDto>> GetPageAsync(PageParamater pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<QuestionDto>> GetPageAsync(PageParameter pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildQuestionQuery(searchParam);
@@ -316,3 +316,4 @@ namespace Services.Testing
         }
     }
 }
+

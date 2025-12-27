@@ -3,7 +3,7 @@ using DBFactory.Database;
 using IServices;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
-using Model.Models;
+using Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using Services;
 

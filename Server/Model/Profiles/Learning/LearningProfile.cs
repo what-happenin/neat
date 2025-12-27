@@ -1,9 +1,9 @@
 using AutoMapper;
-using Model.Models.Learning;
-using Model.ViewModels.Common;
-using Model.ViewModels.Learning;
+using Model.Entities.Learning;
+using Model.Dtos.Common;
+using Model.Dtos.Learning;
 using Model.Profiles.Resolvers;
-using Model.Models;
+using Model.Entities;
 
 namespace Model.Profiles.Learning
 {
@@ -26,13 +26,13 @@ namespace Model.Profiles.Learning
             CreateMap<CourseCategory, CourseCategoryReqDto>();
 
             // 课程，将源数据（实体）映射到DTO（封面URL由通用解析器生成）
-            CreateMap<Model.Models.Course, CourseDto>()
+            CreateMap<Course, CourseDto>()
                 .ForMember(d => d.Cover, opt => opt.MapFrom<UrlFromPathResolver<Course, CourseDto>, string?>(src => src.Cover));
             // 课程，将DTO映射到源数据（实体）（封面入库归一化）
-            CreateMap<CourseReqDto, Model.Models.Course>()
-                .ForMember(d => d.Cover, opt => opt.MapFrom<PathNormalizeResolver<CourseReqDto, Model.Models.Course>, string?>(src => src.Cover));
+            CreateMap<CourseReqDto, Course>()
+                .ForMember(d => d.Cover, opt => opt.MapFrom<PathNormalizeResolver<CourseReqDto, Course>, string?>(src => src.Cover));
             // 课程，双向映射（PATCH操作需要）
-            CreateMap<Model.Models.Course, CourseReqDto>();
+            CreateMap<Course, CourseReqDto>();
 
             // 课程资源，将源数据（实体）映射到DTO  使用auto里面匹配塑形，简化服务层代码
             CreateMap<Resource, ResourceDto>()
@@ -80,3 +80,4 @@ namespace Model.Profiles.Learning
         }
     }
 }
+

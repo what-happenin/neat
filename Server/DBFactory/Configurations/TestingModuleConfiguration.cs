@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Model.Models.Testing;
+using Model.Entities.Testing;
 
 namespace DBFactory.Configurations
 {

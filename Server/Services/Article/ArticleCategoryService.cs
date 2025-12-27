@@ -4,10 +4,10 @@ using Common.Exceptions;
 using Common.Emums;
 using DBFactory.Database;
 using IServices;
-using Model.Models;
+using Model.Entities;
 using Common.Extensions;
 using Common.Helpers;
-using Model.ViewModels;
+using Model.Dtos;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 

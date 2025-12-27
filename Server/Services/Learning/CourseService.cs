@@ -9,14 +9,14 @@ using DBFactory.Extensions;
 using IServices;
 using IServices.Learning;
 using Microsoft.EntityFrameworkCore;
-using Model.Models;
-using Model.Models.Learning;
-using Model.Models.Learning.Enums;
-using Model.ViewModels;
-using Model.ViewModels.Learning;
+using Model.Entities;
+using Model.Entities.Learning;
+using Model.Enums.Learning;
+using Model.Dtos;
+using Model.Dtos.Learning;
 using Server.Common.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
-using Model.ViewModels.Common;
+using Model.Dtos.Common;
 using Services.System;
 
 namespace Services.Learning
@@ -99,7 +99,7 @@ namespace Services.Learning
          /// <summary>
         /// 分页获取课程列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<CourseDto>> GetPageAsync(PageParamater pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildCourseQuery(searchParam);
@@ -173,4 +173,5 @@ namespace Services.Learning
         }
     }
 }
+
 

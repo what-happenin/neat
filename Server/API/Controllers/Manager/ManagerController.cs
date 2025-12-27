@@ -6,9 +6,9 @@ using Common.Helpers;
 using Common.Exceptions;
 using Common.Infrastructure.Email;
 using IServices;
-using Model.Models;
-using Model.Models.Manager;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Entities.Manager;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -139,7 +139,7 @@ namespace API.Controllers.Manager
         /// </summary>
         [HttpGet]
         [AuthorizeFilter("Manager", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] ManagerParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] ManagerParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             // OrderBy 校验改为针对 Entity (Managers) 而非 DTO，以支持嵌套属性排序 (e.g. User.LastLoginTime)
@@ -505,3 +505,4 @@ namespace API.Controllers.Manager
         #endregion
     }
 }
+

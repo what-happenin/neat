@@ -4,7 +4,7 @@ using IServices;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.System;
+using Model.Entities.System;
 using System.Collections.Concurrent;
 using System.Threading;
 using Services;

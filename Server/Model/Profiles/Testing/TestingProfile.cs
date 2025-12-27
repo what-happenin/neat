@@ -1,10 +1,12 @@
 using AutoMapper;
-using Model.Models.Testing;
-using Model.ViewModels.Testing;
-using Model.Models.Testing.Enums;
+using Model.Entities.Testing;
+using Model.Dtos.Testing;
+using Model.Enums.Testing;
 using Newtonsoft.Json;
 using System;
 using Model.Profiles.Resolvers;
+using Model.Entities.Learning;
+using Model.Dtos.Common;
 
 namespace Model.Profiles.Testing
 {
@@ -35,7 +37,7 @@ namespace Model.Profiles.Testing
             CreateMap<QuestionCategory, QuestionCategoryDto>();
             CreateMap<QuestionCategoryReqDto, QuestionCategory>();
             CreateMap<QuestionCategory, QuestionCategoryReqDto>();
-            CreateMap<QuestionCategory, Model.ViewModels.Common.OptionTreeDto>();
+            CreateMap<QuestionCategory, Model.Dtos.Common.OptionTreeDto>();
 
             // 试卷
             CreateMap<TestPaper, TestPaperDto>();
@@ -104,3 +106,4 @@ namespace Model.Profiles.Testing
         }
     }
 }
+

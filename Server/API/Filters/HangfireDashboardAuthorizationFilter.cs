@@ -20,7 +20,7 @@ namespace API.Filters
     public class HangfireDashboardAuthorizationFilter(IConfiguration config, IHostEnvironment env) : IDashboardAuthorizationFilter
     {
         private readonly IConfiguration _config = config;
-        private readonly IHostEnvironment _env = env;
+        //private readonly IHostEnvironment _env = env;
 
         /// <summary>
         /// 授权

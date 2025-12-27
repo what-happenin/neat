@@ -5,8 +5,8 @@ using Common.Extensions;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -58,7 +58,7 @@ namespace API.Controllers
         [HttpGet("{channelId}")]
         
         [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
-        public async Task<IActionResult> GetList([FromRoute] int channelId, [FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromRoute] int channelId, [FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy!=null
@@ -281,7 +281,7 @@ namespace API.Controllers
         /// 示例：/client/article/comment/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/article/comment/{articleId}")]
-        public async Task<IActionResult> GetByArticlePageList([FromRoute] int articleId, [FromQuery] BaseParameter param, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetByArticlePageList([FromRoute] int articleId, [FromQuery] BaseParameter param, [FromQuery] PageParameter pageParam)
         {
             param.Fields = "Id,ParentId,RootId,UserName,UserAvatar,AtUserName," +
                 "Content,LikeCount,DateDescription,Children";
@@ -325,3 +325,4 @@ namespace API.Controllers
         #endregion
     }
 }
+

@@ -1,10 +1,10 @@
 using IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Model.Models.System;
-using Model.Models.System.Enums;
+using Model.Entities.System;
+using Model.Enums.System;
 using Newtonsoft.Json;
-using Model.ViewModels.System;
+using Model.Dtos.System;
 
 namespace API.Controllers.System
 {
@@ -29,7 +29,7 @@ namespace API.Controllers.System
         /// 分页查询任务列表（对象化查询参数）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetJobs([FromQuery] JobParameter searchParam, [FromQuery] Model.ViewModels.PageParamater pageParam)
+        public async Task<IActionResult> GetJobs([FromQuery] JobParameter searchParam, [FromQuery] Model.Abstractions.Dtos.PageParameter pageParam)
         {
             var page = await _jobService.QueryJobsAsync(pageParam, searchParam);
             WritePaginationHeader(page.TotalCount, pageParam.PageIndex, pageParam.PageSize, page.TotalPages);
@@ -52,7 +52,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpGet("{id:long}/items")]
         public async Task<IActionResult> GetJobItems([FromRoute] long id, [FromQuery] JobItemParameter searchParam,
-            [FromQuery] Model.ViewModels.PageParamater pageParam)
+            [FromQuery] Model.Abstractions.Dtos.PageParameter pageParam)
         {
             var page = await _jobService.QueryJobItemsAsync(id, pageParam, searchParam);
             WritePaginationHeader(page.TotalCount, pageParam.PageIndex, pageParam.PageSize, page.TotalPages);
@@ -82,3 +82,4 @@ namespace API.Controllers.System
         }
     }
 }
+

@@ -5,8 +5,8 @@ using Common.Emums;
 using Common.Helpers;
 using DBFactory.Database;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.EntityFrameworkCore;
 
 using Services.System;

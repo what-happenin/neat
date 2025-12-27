@@ -4,7 +4,7 @@ using Common.Exceptions;
 using IServices;
 using IServices.Alipay;
 using Model.Alipay;
-using Model.Models;
+using Model.Entities;
 using Microsoft.AspNetCore.Mvc;
 using System.Web;
 

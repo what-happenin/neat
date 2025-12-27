@@ -1,8 +1,8 @@
-using Model.Models.System;
-using Model.Models.System.Enums;
-using Model.ViewModels.System;
+using Model.Entities.System;
+using Model.Enums.System;
+using Model.Dtos.System;
 using Common.Helpers;
-using Model.ViewModels;
+using Model.Dtos;
 
 namespace IServices
 {
@@ -34,12 +34,12 @@ namespace IServices
         /// <summary>
         /// 分页查询任务列表（系统管理）
         /// </summary>
-        Task<PaginationList<Job>> QueryJobsAsync(PageParamater pageParam, JobParameter searchParam);
+        Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam);
 
         /// <summary>
         /// 分页查询任务明细列表
         /// </summary>
-        Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, PageParamater pageParam, JobItemParameter searchParam);
+        Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, PageParameter pageParam, JobItemParameter searchParam);
 
         /// <summary>
         /// 更新任务状态
@@ -77,4 +77,5 @@ namespace IServices
         Task SetJobTotalAsync(long jobId, int total);
     }
 }
+
 

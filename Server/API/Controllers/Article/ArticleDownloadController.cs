@@ -2,7 +2,7 @@ using Common.Emums;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
+using Model.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Common.Infrastructure.Storage;
 

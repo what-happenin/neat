@@ -3,15 +3,15 @@ using API.Filters;
 using Common.Emums;
 using Common.Extensions;
 using IServices.Learning;
-using Model.Models.Learning;
-using Model.ViewModels;
-using Model.ViewModels.Learning;
+using Model.Entities.Learning;
+using Model.Dtos;
+using Model.Dtos.Learning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Common.Exceptions;
 using Microsoft.AspNetCore.JsonPatch;
 using Common.Helpers;
-using Model.ViewModels.Common;
+using Model.Dtos.Common;
 
 namespace API.Controllers.Learning
 {

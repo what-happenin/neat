@@ -1,8 +1,12 @@
 using AutoMapper;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
+using Model.Entities.Member;
+using Model.Entities.Order;
+using Model.Dtos.Member;
+using Model.Dtos.Login;
 
-namespace Model.Profiles
+namespace Model.Profiles.Member
 {
     /// <summary>
     /// 会员实体映射
@@ -88,7 +92,7 @@ namespace Model.Profiles
                     dest => dest.PaymentId,
                     opt =>
                     {
-                        opt.MapFrom(src => src.OrderPayments != null ? (int?)src.OrderPayments.First().PaymentId : null);
+                        opt.MapFrom(src => src.OrderPayments != null ? src.OrderPayments.First().PaymentId : null);
                     }
                 ).ForMember(
                     dest => dest.PaymentTitle,
@@ -101,7 +105,7 @@ namespace Model.Profiles
             //会员充值，将DTO映射到源数据
             CreateMap<MemberRechargesEditDto, MemberRecharges>();
 
-            
+
 
             //余额记录，将源数据映射到DTO
             CreateMap<MemberBalanceRecords, MemberBalanceRecordsDto>();

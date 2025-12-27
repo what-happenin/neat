@@ -5,8 +5,8 @@ using Common.Extensions;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,7 +31,7 @@ namespace API.Controllers.Application
         [HttpGet]
         
         [AuthorizeFilter("OAuth", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy!=null
@@ -109,3 +109,4 @@ namespace API.Controllers.Application
         #endregion
     }
 }
+

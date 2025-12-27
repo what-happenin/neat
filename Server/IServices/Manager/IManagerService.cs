@@ -1,5 +1,5 @@
-using Model.ViewModels;
-using Model.ViewModels.Common;
+using Model.Dtos;
+using Model.Dtos.Common;
 using Common.Infrastructure.IO.Models;
 using Common.Helpers;
 
@@ -13,7 +13,7 @@ namespace IServices
         /// <summary>
         /// 分页获取管理员列表
         /// </summary>
-        Task<PaginationList<ManagersDto>> GetPageAsync(PageParamater pageParam, ManagerParameter searchParam);
+        Task<PaginationList<ManagersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam);
 
         /// <summary>
         /// 添加管理员
@@ -61,3 +61,4 @@ namespace IServices
         Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status);
     }
 }
+

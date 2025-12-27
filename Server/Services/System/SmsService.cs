@@ -5,7 +5,7 @@ using Common.Exceptions;
 using Common.Infrastructure.Sms;
 using DBFactory.Database;
 using IServices;
-using Model.ViewModels;
+using Model.Dtos;
 using Services;
 
 namespace Services.System

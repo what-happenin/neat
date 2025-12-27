@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Model.ViewModels.Testing;
+using Model.Dtos.Testing;
 
 namespace Services.Testing.Qo
 {

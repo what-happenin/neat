@@ -1,4 +1,4 @@
-using Model.ViewModels;
+using Model.Dtos;
 using Microsoft.AspNetCore.Http;
 
 namespace IServices

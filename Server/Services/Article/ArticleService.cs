@@ -6,7 +6,7 @@ using Common.Extensions;
 using Common.Helpers;
 using DBFactory.Database;
 using IServices;
-using Model.Models;
+using Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 

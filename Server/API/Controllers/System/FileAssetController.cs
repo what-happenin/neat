@@ -4,8 +4,8 @@ using Common.Exceptions;
 using IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Model.Models.System;
-using Model.ViewModels.System;
+using Model.Entities.System;
+using Model.Dtos.System;
 
 namespace API.Controllers.System
 {

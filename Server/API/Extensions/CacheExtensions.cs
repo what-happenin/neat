@@ -1,6 +1,6 @@
 using Common.Helpers;
 using Common.Infrastructure.Cache;
-using Model.ViewModels;
+using Model.Dtos;
 
 namespace API.Extensions
 {

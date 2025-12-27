@@ -8,10 +8,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Common.Exceptions;
-using Model.Models;
-using Model.Models.Testing;
-using Model.ViewModels;
-using Model.ViewModels.Testing;
+using Model.Entities;
+using Model.Entities.Testing;
+using Model.Dtos;
+using Model.Dtos.Testing;
 using Common.Helpers;
 using Common.Infrastructure.IO.Models;
 using Common.Infrastructure.IO.Factories;
@@ -58,7 +58,7 @@ namespace API.Controllers.Testing
         /// 获取题目列表（分页 + 对象化查询参数）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] QuestionParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] QuestionParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 校验排序字段（如：SortOrder,-Id）
             if (searchParam.OrderBy != null
@@ -328,4 +328,5 @@ namespace API.Controllers.Testing
         #endregion
     }
 }
+
 

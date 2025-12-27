@@ -1,6 +1,6 @@
 using Common.Emums;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using System.Linq.Expressions;
 
 namespace IServices

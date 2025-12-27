@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Model.ViewModels
+namespace Model.Dtos
 {
     /// <summary>
     /// 通用分类请求DTO基类

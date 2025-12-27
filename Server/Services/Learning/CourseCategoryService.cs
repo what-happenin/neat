@@ -8,10 +8,10 @@ using DBFactory.Extensions;
 using IServices;
 using IServices.Learning;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.Learning;
-using Model.ViewModels;
-using Model.ViewModels.Common;
-using Model.ViewModels.Learning;
+using Model.Entities.Learning;
+using Model.Dtos;
+using Model.Dtos.Common;
+using Model.Dtos.Learning;
 using Server.Common.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
 
@@ -218,7 +218,7 @@ namespace Services.Learning
                 }
 
                 // 2) 课程关联校验
-                var hasCourses = await _context.Set<Model.Models.Course>().AnyAsync(c => c.CategoryId == category.Id);
+                var hasCourses = await _context.Set<Course>().AnyAsync(c => c.CategoryId == category.Id);
                 if (hasCourses)
                 {
                     var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name!;
@@ -318,3 +318,4 @@ namespace Services.Learning
         #endregion
     }
 }
+

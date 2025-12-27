@@ -1,5 +1,5 @@
 using Common.Emums;
-using Model.Models;
+using Model.Entities;
 
 namespace IServices
 {

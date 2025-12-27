@@ -6,8 +6,8 @@ using Common.Exceptions;
 using Common.Extensions;
 using Common.Infrastructure.Cache;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -59,7 +59,7 @@ namespace API.Controllers
         [HttpGet]
         
         [AuthorizeFilter("Link", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<LinksDto>())
@@ -299,7 +299,7 @@ namespace API.Controllers
         /// 示例：/client/link?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/link")]
-        public async Task<IActionResult> ClientGetList([FromQuery] LinkParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> ClientGetList([FromQuery] LinkParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -368,3 +368,4 @@ namespace API.Controllers
         #endregion
     }
 }
+

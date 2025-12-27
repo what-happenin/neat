@@ -1,5 +1,6 @@
 using AutoMapper;
-using Model.ViewModels;
+using Model.Dtos;
+using Model.Dtos.Config;
 
 namespace Model.Profiles
 {

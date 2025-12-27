@@ -1,5 +1,5 @@
 using IServices;
-using Model.Models;
+using Model.Entities;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;

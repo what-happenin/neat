@@ -1,4 +1,4 @@
-using Model.Models;
+using Model.Entities;
 using System.Linq.Expressions;
 
 namespace IServices

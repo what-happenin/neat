@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Common.Exceptions;
-using Model.Models.Testing;
-using Model.ViewModels;
-using Model.ViewModels.Testing;
+using Model.Entities.Testing;
+using Model.Dtos;
+using Model.Dtos.Testing;
 using Common.Helpers;
 
 namespace API.Controllers.Testing
@@ -46,7 +46,7 @@ namespace API.Controllers.Testing
         /// 支持答卷ID（AnswerSheetId）、试卷ID（TestPaperId）、题目ID（QuestionId）、是否正确（IsCorrect）、评分状态（ScoreStatus）；排序（OrderBy 如：-Id）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] AnswerSheetItemParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] AnswerSheetItemParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 校验排序字段
             if (searchParam.OrderBy != null
@@ -159,4 +159,5 @@ namespace API.Controllers.Testing
         #endregion
     }
 }
+
 

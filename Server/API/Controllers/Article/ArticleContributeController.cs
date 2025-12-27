@@ -5,8 +5,8 @@ using Common.Extensions;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
@@ -122,7 +122,7 @@ namespace API.Controllers
         [HttpGet("{channelId}")]
         
         [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam, [FromRoute] long channelId)
+        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] long channelId)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -372,7 +372,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("/account/article/contribute")]
         [Authorize]
-        public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -528,3 +528,4 @@ namespace API.Controllers
         #endregion
     }
 }
+

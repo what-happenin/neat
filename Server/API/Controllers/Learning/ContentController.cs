@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Common.Exceptions;
-using Model.Models.Learning;
-using Model.ViewModels.Learning;
+using Model.Entities.Learning;
+using Model.Dtos.Learning;
 using Common.Helpers;
-using Model.ViewModels;
+using Model.Dtos;
 
 namespace API.Controllers.Learning
 {
@@ -51,7 +51,7 @@ namespace API.Controllers.Learning
         /// <param name="pageParam">分页参数</param>
         /// <returns>分页内容列表</returns>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] ContentParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] ContentParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 校验排序字段
             if (searchParam.OrderBy != null
@@ -194,3 +194,4 @@ namespace API.Controllers.Learning
         #endregion
     }
 }
+

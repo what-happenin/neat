@@ -1,8 +1,8 @@
 using Common.Emums;
-using Model.Models.Learning;
-using Model.ViewModels.Learning;
+using Model.Entities.Learning;
+using Model.Dtos.Learning;
 using System.Linq.Expressions;
-using Model.ViewModels.Common;
+using Model.Dtos.Common;
 
 namespace IServices.Learning
 {

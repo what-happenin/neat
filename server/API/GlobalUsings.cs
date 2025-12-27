@@ -1,11 +1,26 @@
-//global using Model.Models.Learning;
-//global using Model.Models.Manager;
-//global using Model.Models.Member;
-//global using Model.Models.System;
-//global using Model.Models.Testing;
-//global using Model.ViewModels.Common;
-//global using Model.ViewModels.Learning;
-//global using Model.ViewModels.System;
-//global using Model.ViewModels.Testing;
+// Model Layer - Base
+global using Model.Entities;
+global using Model.Dtos;
+global using Model.Abstractions;
+global using Model.Abstractions.Dtos;
+global using Model.Abstractions.Entities;
 
-// 禁止golbal using 具体业务模块的代码
+global using Model.Entities.Apply;
+global using Model.Entities.Article;
+global using Model.Entities.Learning;
+global using Model.Entities.Manager;
+global using Model.Entities.Member;
+global using Model.Entities.Order;
+global using Model.Entities.System;
+global using Model.Entities.Testing;
+global using Model.Dtos.Apply;
+global using Model.Dtos.Article;
+global using Model.Dtos.Common;
+global using Model.Dtos.Config;
+global using Model.Dtos.Learning;
+global using Model.Dtos.Login;
+global using Model.Dtos.Manager;
+global using Model.Dtos.Member;
+global using Model.Dtos.Order;
+global using Model.Dtos.System;
+global using Model.Dtos.Testing;

@@ -1,6 +1,6 @@
-using Model.Models;
-using Model.ViewModels;
-using Model.ViewModels.Common;
+using Model.Entities;
+using Model.Dtos;
+using Model.Dtos.Common;
 using Common.Helpers;
 
 namespace IServices
@@ -16,7 +16,7 @@ namespace IServices
         /// <param name="searchParam"></param>
         /// <param name="pageParam"></param>
         /// <returns></returns>
-        Task<PaginationList<ManagerLogs>> GetPagedListAsync(ManagerLogParameter searchParam, PageParamater pageParam);
+        Task<PaginationList<ManagerLogs>> GetPagedListAsync(ManagerLogParameter searchParam, PageParameter pageParam);
 
         /// <summary>
         /// 获取日志详情
@@ -33,3 +33,4 @@ namespace IServices
         Task<int> CleanupLogsAsync(int daysAgo = 30);
     }
 }
+

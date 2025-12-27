@@ -5,10 +5,10 @@ using Common.Helpers;
 using DBFactory.Database;
 using DBFactory.Extensions;
 using IServices;
-using Model.Models;
-using Model.Models.Manager;
-using Model.ViewModels;
-using Model.ViewModels.Common;
+using Model.Entities;
+using Model.Entities.Manager;
+using Model.Dtos;
+using Model.Dtos.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Common.Infrastructure.IO.Factories;
@@ -113,7 +113,7 @@ namespace Services.Manager
         /// <summary>
         /// 分页获取管理员列表
         /// </summary>
-        public async Task<PaginationList<ManagersDto>> GetPageAsync(PageParamater pageParam, ManagerParameter searchParam)
+        public async Task<PaginationList<ManagersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam)
         {
             _context = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Read);
             

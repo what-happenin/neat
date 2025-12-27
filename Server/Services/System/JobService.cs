@@ -1,16 +1,16 @@
 using DBFactory.Database;
 using IServices;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.System;
-using Model.ViewModels.System;
+using Model.Entities.System;
+using Model.Dtos.System;
 using Common.Helpers;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Common.Emums;
-using Model.Models.System.Enums;
+using Model.Enums.System;
 using System.Linq.Expressions;
 using Common.Extensions;
-using Model.ViewModels;
+using Model.Dtos;
 using Services;
 
 namespace Services.System
@@ -22,7 +22,7 @@ namespace Services.System
         : BaseService(contextFactory, cacheService), IJobService
     {
 
-         public async Task<PaginationList<Job>> QueryJobsAsync(PageParamater pageParam, JobParameter searchParam)
+         public async Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<Job>().AsQueryable();
@@ -49,7 +49,7 @@ namespace Services.System
             return page;
         }
 
-        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Model.ViewModels.PageParamater pageParam, JobItemParameter searchParam)
+        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Model.Abstractions.Dtos.PageParameter pageParam, JobItemParameter searchParam)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<JobItem>().Where(x => x.JobId == jobId);
@@ -226,4 +226,5 @@ namespace Services.System
         }
     }
 }
+
 

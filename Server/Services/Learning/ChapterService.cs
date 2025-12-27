@@ -8,9 +8,9 @@ using DBFactory.Database;
 using IServices;
 using IServices.Learning;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.Learning;
-using Model.ViewModels.Learning;
-using Model.ViewModels.Common;
+using Model.Entities.Learning;
+using Model.Dtos.Learning;
+using Model.Dtos.Common;
 using System.Linq.Expressions;
 
 using Services.System;

@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 using System.Linq.Expressions;
 using Common.Emums;
 using Common.Helpers;
-using Model.Models.Learning;
-using Model.ViewModels;
-using Model.ViewModels.Learning;
-using Model.ViewModels.Common;
+using Model.Entities.Learning;
+using Model.Dtos;
+using Model.Dtos.Learning;
+using Model.Dtos.Common;
 
 namespace IServices.Learning
 {
@@ -34,7 +34,7 @@ namespace IServices.Learning
         /// <param name="searchParam">搜索参数</param>
         /// <param name="writeAndRead">读写模式</param>
         /// <returns>分页内容列表</returns>
-        Task<PaginationList<ContentDto>> GetPageAsync(PageParamater pageParam, ContentParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<ContentDto>> GetPageAsync(PageParameter pageParam, ContentParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 新增内容（支持同时维护关联关系）
@@ -66,3 +66,4 @@ namespace IServices.Learning
         Task<bool> DeleteAsync(Expression<Func<Content, bool>> funcWhere);
     }
 }
+

@@ -1,10 +1,10 @@
 using Common.Emums;
-using Model.Models.Testing;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
+using Model.Entities.Testing;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
 using System.Linq.Expressions;
 using Common.Helpers;
-using Model.ViewModels;
+using Model.Dtos;
 
 namespace IServices.Testing
 {
@@ -22,7 +22,7 @@ namespace IServices.Testing
         /// <summary>
         /// 分页获取测验列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<QuizDto>> GetPageAsync(PageParamater pageParam, QuizParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<QuizDto>> GetPageAsync(PageParameter pageParam, QuizParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 新增测验
@@ -40,4 +40,5 @@ namespace IServices.Testing
         Task<bool> DeleteAsync(Expression<Func<Quiz, bool>> funcWhere);
     }
 }
+
 

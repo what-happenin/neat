@@ -5,7 +5,7 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Common.Infrastructure.Http;
 using IServices;
-using Model.ViewModels;
+using Model.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.Tokens;
 using System.Collections;

@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Common.Exceptions;
-using Model.Models.Learning;
-using Model.ViewModels.Learning;
-using Model.ViewModels.Common;
-using Model.ViewModels;
+using Model.Entities.Learning;
+using Model.Dtos.Learning;
+using Model.Dtos.Common;
+using Model.Dtos;
 using Common.Helpers;
 
 namespace API.Controllers.Learning

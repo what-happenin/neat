@@ -3,7 +3,7 @@ using Common.Helpers;
 using Common.Exceptions;
 using IServices;
 using Model.Balance;
-using Model.Models;
+using Model.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers

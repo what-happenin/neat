@@ -1,4 +1,4 @@
-using Model.Models.System;
+using Model.Entities.System;
 
 namespace IServices
 {

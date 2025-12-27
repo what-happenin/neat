@@ -3,7 +3,7 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using IServices;
 using Model.Alipay;
-using Model.Models;
+using Model.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Services.Payment.Alipay

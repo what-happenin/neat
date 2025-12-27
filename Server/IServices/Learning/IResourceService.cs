@@ -1,9 +1,9 @@
 using Common.Emums;
 using Common.Helpers;
-using Model.Models.Learning;
-using Model.ViewModels;
-using Model.ViewModels.Learning;
-using Model.ViewModels.Common;
+using Model.Entities.Learning;
+using Model.Dtos;
+using Model.Dtos.Learning;
+using Model.Dtos.Common;
 using System;
 using System.Linq.Expressions;
 
@@ -22,7 +22,7 @@ namespace IServices.Learning
         /// <summary>
         /// 分页获取资源列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<ResourceDto>> GetPageAsync(PageParamater pageParam, ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<ResourceDto>> GetPageAsync(PageParameter pageParam, ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 更新资源（按ID）
@@ -50,3 +50,4 @@ namespace IServices.Learning
         Task<bool> DeleteAsync(Expression<Func<Resource, bool>> funcWhere);
     }
 }
+

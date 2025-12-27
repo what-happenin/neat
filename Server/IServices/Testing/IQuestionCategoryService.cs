@@ -1,7 +1,7 @@
 using Common.Emums;
-using Model.Models.Testing;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
+using Model.Entities.Testing;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
 using System.Linq.Expressions;
 
 namespace IServices.Testing

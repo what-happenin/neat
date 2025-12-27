@@ -4,7 +4,7 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using DBFactory.Database;
 using IServices;
-using Model.Models;
+using Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using Services;

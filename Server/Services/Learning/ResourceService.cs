@@ -8,13 +8,13 @@ using DBFactory.Database;
 using IServices;
 using IServices.Learning;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.Learning;
-using Model.ViewModels;
-using Model.ViewModels.Learning;
+using Model.Entities.Learning;
+using Model.Dtos;
+using Model.Dtos.Learning;
 using System.Linq.Expressions;
-using Model.ViewModels.Common;
+using Model.Dtos.Common;
 using System.Linq;
-using Model.Models;
+using Model.Entities;
 
 using Services.System;
 
@@ -102,7 +102,7 @@ namespace Services.Learning
         /// <summary>
         /// 分页获取资源列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<ResourceDto>> GetPageAsync(PageParamater pageParam, ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<ResourceDto>> GetPageAsync(PageParameter pageParam, ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildResourceQuery(searchParam);
@@ -234,3 +234,4 @@ namespace Services.Learning
         }
     }
 }
+

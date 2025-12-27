@@ -3,15 +3,15 @@ using Common.Emums;
 using DBFactory.Database;
 using IServices;
 using IServices.Testing;
-using Model.Models.Testing;
+using Model.Entities.Testing;
 using Common.Extensions;
-using Model.ViewModels.Testing;
+using Model.Dtos.Testing;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Common.Helpers;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
-using Model.ViewModels.Common;
+using Model.Dtos.Common;
 
 using Services.System;
 

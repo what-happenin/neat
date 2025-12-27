@@ -1,10 +1,10 @@
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.ViewModels;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Model.Models.System;
+using Model.Entities.System;
 using System.Net;
 using Common.Infrastructure.Urls;
 using Common.Infrastructure.Http;

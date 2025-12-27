@@ -1,11 +1,11 @@
 using Common.Emums;
 using Common.Helpers;
 using Common.Infrastructure.IO.Models;
-using Model.Models;
-using Model.Models.Testing;
-using Model.ViewModels;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
+using Model.Entities;
+using Model.Entities.Testing;
+using Model.Dtos;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
 using System;
 using System.Linq.Expressions;
 
@@ -24,7 +24,7 @@ namespace IServices.Testing
         /// <summary>
         /// 分页获取题目列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<QuestionDto>> GetPageAsync(PageParamater pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<QuestionDto>> GetPageAsync(PageParameter pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 获取题目列表用于导出（不分页，带数量限制）
@@ -72,3 +72,4 @@ namespace IServices.Testing
         Task<bool> ExistsAsync(long questionBankId, long categoryId, string stem, string? answer);
     }
 }
+

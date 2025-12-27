@@ -5,9 +5,9 @@ using Common.Extensions;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
-using Model.Models.Manager;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Entities.Manager;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -101,7 +101,7 @@ namespace API.Controllers
         [HttpGet("{channelId}")]
         
         [AuthorizeFilter("Article", ActionType.View, "channelId")]
-        public async Task<IActionResult> GetList([FromQuery] ArticleParameter searchParam, [FromQuery] PageParamater pageParam, [FromRoute] int channelId)
+        public async Task<IActionResult> GetList([FromQuery] ArticleParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] int channelId)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -632,7 +632,7 @@ namespace API.Controllers
         /// 示例：/client/article/channel/news?siteId=1&amp;pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("/client/article/channel/{channelKey}")]
-        public async Task<IActionResult> ClientGetList([FromRoute] string channelKey, [FromQuery] ArticleParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> ClientGetList([FromRoute] string channelKey, [FromQuery] ArticleParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -765,3 +765,4 @@ namespace API.Controllers
         #endregion
     }
 }
+

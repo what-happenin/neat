@@ -5,8 +5,8 @@ using Common.Extensions;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -59,7 +59,7 @@ namespace API.Controllers
         [HttpGet]
 
         [AuthorizeFilter("AdvertBanner", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParamater pageParam, [FromQuery] int parentId = 0)
+        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam, [FromQuery] int parentId = 0)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<AdvertBannersDto>())
@@ -223,3 +223,4 @@ namespace API.Controllers
         #endregion
     }
 }
+

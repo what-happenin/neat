@@ -1,7 +1,9 @@
 using AutoMapper;
 using Common.Helpers;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
+using Model.Entities.System;
+using Model.Dtos.System;
 
 namespace Model.Profiles
 {

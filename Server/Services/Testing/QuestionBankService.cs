@@ -8,10 +8,10 @@ using DBFactory.Database;
 using IServices;
 using IServices.Testing;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.Testing;
-using Model.ViewModels;
-using Model.ViewModels.Testing;
-using Model.ViewModels.Common;
+using Model.Entities.Testing;
+using Model.Dtos;
+using Model.Dtos.Testing;
+using Model.Dtos.Common;
 using System.Linq.Expressions;
 using Server.Common.Infrastructure.Localization.Abstractions;
 using Services.System;
@@ -95,7 +95,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取题库列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParamater pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildQuestionBankQuery(searchParam);
@@ -186,3 +186,4 @@ namespace Services.Testing
         }
     }
 }
+

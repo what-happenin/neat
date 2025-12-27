@@ -14,13 +14,13 @@ using IServices;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Model.Models.System.Enums;
-using Model.Models.System;
-using Model.ViewModels.Testing;
+using Model.Enums.System;
+using Model.Entities.System;
+using Model.Dtos.Testing;
 using Common.Infrastructure.Urls;
 using Common.Infrastructure.Realtime.Abstractions;
 using Common.Infrastructure.Realtime.Constants;
-using Model.Models.Testing;
+using Model.Entities.Testing;
 using Services.Testing.Qo;
 
 namespace Services.BackgroundJobs.Jobs.Testing

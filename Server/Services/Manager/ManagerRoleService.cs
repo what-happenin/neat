@@ -6,12 +6,12 @@ using Common.Extensions;
 using Common.Helpers;
 using DBFactory.Database;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Model.Models.System;
+using Model.Entities.System;
 
 using Services.System;
 
@@ -24,7 +24,7 @@ namespace Services.Manager
         UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager, IManagerMenuService navigationService, IMapper mapper)
         : BaseService(contentFactory, cacheService), IManagerRoleService
     {
-        private readonly UserManager<ApplicationUser> _userManager = userManager;
+        //private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IManagerMenuService _navigationService = navigationService;
         private readonly IMapper _mapper = mapper;

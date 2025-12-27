@@ -7,11 +7,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Common.Exceptions;
-using Model.Models;
-using Model.Models.Testing;
-using Model.ViewModels.Testing;
+using Model.Entities;
+using Model.Entities.Testing;
+using Model.Dtos.Testing;
 using Common.Helpers;
-using Model.ViewModels;
+using Model.Dtos;
 using Server.Common.Infrastructure.Localization.Abstractions;
 
 namespace API.Controllers.Testing
@@ -49,7 +49,7 @@ namespace API.Controllers.Testing
         /// 支持课程（CourseId）、启用状态（IsActive）、关键字（Keyword）；可自定义排序（OrderBy 如："SortOrder,-Id"）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetList([FromQuery] QuestionBankParameter searchParam, [FromQuery] PageParamater pageParam)
+        public async Task<IActionResult> GetList([FromQuery] QuestionBankParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 参数校验（排序字段）
             if (searchParam.OrderBy != null
@@ -164,3 +164,4 @@ namespace API.Controllers.Testing
         #endregion
     }
 }
+

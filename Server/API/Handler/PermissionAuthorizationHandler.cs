@@ -1,5 +1,5 @@
 using Common.Emums;
-using Model.Models;
+using Model.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Identity;

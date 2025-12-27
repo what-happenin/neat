@@ -1,7 +1,7 @@
 using Model.Abstractions.Entities;
-using Model.Models;
-using Model.Models.Learning;
-using Model.Models.Testing;
+using Model.Entities;
+using Model.Entities.Learning;
+using Model.Entities.Testing;
 using System.Linq;
 
 namespace DBFactory.Extensions

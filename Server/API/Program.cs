@@ -3,7 +3,7 @@ using API.Middlewares;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http.Features;
-using Model.ViewModels;
+using Model.Dtos;
 using NLog;
 using NLog.Web;
 

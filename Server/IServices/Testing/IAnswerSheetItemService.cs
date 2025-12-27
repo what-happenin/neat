@@ -1,8 +1,8 @@
 using Common.Emums;
-using Model.Models.Testing;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
-using Model.ViewModels;
+using Model.Entities.Testing;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
+using Model.Dtos;
 using System.Linq.Expressions;
 using Common.Helpers;
 
@@ -22,7 +22,7 @@ namespace IServices.Testing
         /// <summary>
         /// 分页获取答卷明细列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<AnswerSheetItemDto>> GetPageAsync(PageParamater pageParam, AnswerSheetItemParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<AnswerSheetItemDto>> GetPageAsync(PageParameter pageParam, AnswerSheetItemParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 新增答卷明细
@@ -40,4 +40,5 @@ namespace IServices.Testing
         Task<bool> DeleteAsync(Expression<Func<AnswerSheetItem, bool>> funcWhere);
     }
 }
+
 

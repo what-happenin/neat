@@ -1,8 +1,8 @@
 using Common.Helpers;
 using Microsoft.EntityFrameworkCore;
-using Model.Models;
-using Model.Models.System;
-using Model.Models.Manager;
+using Model.Entities;
+using Model.Entities.System;
+using Model.Entities.Manager;
 using DBFactory.Database;
 
 namespace DBFactory.Seeders

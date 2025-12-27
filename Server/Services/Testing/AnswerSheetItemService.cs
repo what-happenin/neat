@@ -8,10 +8,10 @@ using DBFactory.Database;
 using IServices;
 using IServices.Testing;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.Testing;
-using Model.ViewModels;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
+using Model.Entities.Testing;
+using Model.Dtos;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
 using System.Linq.Expressions;
 
 using Services.System;
@@ -96,7 +96,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取答卷明细列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<AnswerSheetItemDto>> GetPageAsync(PageParamater pageParam, AnswerSheetItemParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<AnswerSheetItemDto>> GetPageAsync(PageParameter pageParam, AnswerSheetItemParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildAnswerSheetItemQuery(searchParam);
@@ -164,4 +164,5 @@ namespace Services.Testing
         }
     }
 }
+
 

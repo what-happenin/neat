@@ -8,11 +8,11 @@ using DBFactory.Database;
 using IServices;
 using IServices.Testing;
 using Microsoft.EntityFrameworkCore;
-using Model.Models.Testing;
-using Model.Models.Testing.Enums;
-using Model.ViewModels;
-using Model.ViewModels.Common;
-using Model.ViewModels.Testing;
+using Model.Entities.Testing;
+using Model.Enums.Testing;
+using Model.Dtos;
+using Model.Dtos.Common;
+using Model.Dtos.Testing;
 using System.Linq.Expressions;
 using Services.System;
 
@@ -94,7 +94,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取试卷列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<TestPaperDto>> GetPageAsync(PageParamater pageParam, TestPaperParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<TestPaperDto>> GetPageAsync(PageParameter pageParam, TestPaperParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildTestPaperQuery(searchParam);
@@ -167,4 +167,5 @@ namespace Services.Testing
         }
     }
 }
+
 

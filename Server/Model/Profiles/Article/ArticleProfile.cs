@@ -1,9 +1,12 @@
 using AutoMapper;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Common.Helpers;
 using Common.Extensions;
 using Model.Profiles.Resolvers;
+using Model.Entities.Article;
+using Model.Entities.Learning;
+using Model.Dtos.Article;
 
 namespace Model.Profiles
 {

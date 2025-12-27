@@ -1,5 +1,7 @@
 using Newtonsoft.Json;
 using System.ComponentModel.DataAnnotations;
+using Model.Entities.Learning;
+using Model.Alipay;
 
 namespace Model.WeChat
 {

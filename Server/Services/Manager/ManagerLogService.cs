@@ -2,9 +2,9 @@ using DBFactory.Database;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
-using Model.ViewModels.Common;
+using Model.Entities;
+using Model.Dtos;
+using Model.Dtos.Common;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Common.Extensions;
@@ -23,7 +23,7 @@ namespace Services.Manager
         /// <summary>
         /// 分页查询日志
         /// </summary>
-        public async Task<PaginationList<ManagerLogs>> GetPagedListAsync(ManagerLogParameter searchParam, PageParamater pageParam)
+        public async Task<PaginationList<ManagerLogs>> GetPagedListAsync(ManagerLogParameter searchParam, PageParameter pageParam)
         {
             // 构建查询条件
             Expression<Func<ManagerLogs, bool>> predicate = x => true;
@@ -116,3 +116,4 @@ namespace Services.Manager
         }
     }
 }
+

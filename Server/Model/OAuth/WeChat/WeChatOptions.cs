@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using Model.OAuth.QQ;
 
 namespace Model.OAuth.WeChat
 {

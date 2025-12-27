@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using Common.Infrastructure.Realtime.Abstractions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Model.ViewModels.System;
+using Model.Dtos.System;
 
 namespace API.Controllers.System
 {

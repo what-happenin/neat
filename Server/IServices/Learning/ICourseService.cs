@@ -1,10 +1,10 @@
 using Common.Emums;
 using Common.Helpers;
-using Model.Models; // Course 实体位于 Model.Models 命名空间
-using Model.ViewModels;
-using Model.ViewModels.Learning;
-using Model.ViewModels.Common;
-using Model.Models.Learning.Enums;
+using Model.Entities; // Course 实体位于 Model.Entities 命名空间
+using Model.Dtos;
+using Model.Dtos.Learning;
+using Model.Dtos.Common;
+using Model.Enums.Learning;
 using System.Linq.Expressions;
 
 using System;
@@ -25,7 +25,7 @@ namespace IServices.Learning
         /// <summary>
         /// 分页获取课程列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<CourseDto>> GetPageAsync(PageParamater pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 新增课程
@@ -50,4 +50,5 @@ namespace IServices.Learning
         Task<bool> DeleteAsync(Expression<Func<Course, bool>> funcWhere);
     }
 }
+
 

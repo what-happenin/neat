@@ -1,5 +1,5 @@
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using System.Security.Claims;
 
 namespace IServices

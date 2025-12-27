@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Model.Models;
-using Model.Models.Learning;
+using Model.Entities;
+using Model.Entities.Learning;
 
 namespace DBFactory.Configurations
 {

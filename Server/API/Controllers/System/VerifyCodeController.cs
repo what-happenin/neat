@@ -5,8 +5,8 @@ using Common.Infrastructure.Cache;
 using Common.Infrastructure.Email;
 using Common.Infrastructure.Security.Hash;
 using IServices;
-using Model.Models;
-using Model.ViewModels;
+using Model.Entities;
+using Model.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 

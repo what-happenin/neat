@@ -2,7 +2,7 @@ using Common.Helpers;
 using Common.Exceptions;
 using Common.Extensions;
 using IServices;
-using Model.ViewModels;
+using Model.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 

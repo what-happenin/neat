@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using DBFactory.Database;
 using Common.Emums;
-using Model.Models.System;
-using Model.Models;
+using Model.Entities.System;
+using Model.Entities;
 using System.Reflection;
 using Common.Infrastructure.BackgroundJobs;
 using Hangfire.Server;
@@ -71,7 +71,7 @@ namespace API.Filters
                 using (accessor.Use(new DataScopeContext { BypassQueryFilters = true }))
                 {
                     var db = dbFactory.CreateContext(WriteRoRead.Read);
-                    var jobEntity = db.Set<Model.Models.System.Job>().FirstOrDefault(x => x.Id == jobId);
+                    var jobEntity = db.Set<Model.Entities.System.Job>().FirstOrDefault(x => x.Id == jobId);
                     if (jobEntity != null) userId = jobEntity.CreateId;
                 }
             }

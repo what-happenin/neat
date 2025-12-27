@@ -4,7 +4,7 @@ using Common.Exceptions;
 using Common.Emums;
 using DBFactory.Database;
 using IServices;
-using Model.Models;
+using Model.Entities;
 using Microsoft.EntityFrameworkCore;
 
 using Services.System;
