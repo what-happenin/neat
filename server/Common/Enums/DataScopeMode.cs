@@ -1,4 +1,4 @@
-namespace Common.Emums
+namespace Common.Enums
 {
     /// <summary>
     /// 数据范围模式枚举

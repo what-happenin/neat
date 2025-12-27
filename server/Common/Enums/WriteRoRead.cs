@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Common.Emums
+namespace Common.Enums
 {
     /// <summary>
-    /// 数据库集群策略枚举
+    /// 数据库读写枚举
     /// </summary>
-    public enum DBStrategy
+    public enum WriteRoRead
     {
         /// <summary>
-        /// 输循策略
+        /// 写数据库(主库)
         /// </summary>
-        Polling,
+        Write,
         /// <summary>
-        /// 随机策略
+        /// 读数据库(从库)
         /// </summary>
-        Random
+        Read
     }
 }

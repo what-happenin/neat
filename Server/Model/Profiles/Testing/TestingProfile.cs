@@ -8,6 +8,8 @@ using Model.Profiles.Resolvers;
 using Model.Entities.Learning;
 using Model.Dtos.Common;
 
+using Common.Helpers;
+
 namespace Model.Profiles.Testing
 {
     /// <summary>
@@ -81,28 +83,13 @@ namespace Model.Profiles.Testing
 
         private static QuestionType MapQuestionType(string? type)
         {
-            var t = (type ?? string.Empty).Trim();
-            return t switch
-            {
-                "单选" => QuestionType.SingleChoice,
-                "多选" => QuestionType.MultipleChoice,
-                "判断" => QuestionType.TrueFalse,
-                "填空" => QuestionType.FillInBlank,
-                "简答" => QuestionType.Essay,
-                _ => QuestionType.SingleChoice
-            };
+            // 使用 EnumHelper 进行模糊匹配（如 "单选" -> "单选题"）
+            return EnumHelper.ParseEnum<QuestionType>(type) ?? QuestionType.SingleChoice;
         }
 
         private static QuestionDifficulty? MapDifficulty(string? difficulty)
         {
-            var d = (difficulty ?? string.Empty).Trim();
-            return d switch
-            {
-                "简单" => QuestionDifficulty.Easy,
-                "中等" => QuestionDifficulty.Medium,
-                "困难" => QuestionDifficulty.Hard,
-                _ => null
-            };
+            return EnumHelper.ParseEnum<QuestionDifficulty>(difficulty);
         }
     }
 }

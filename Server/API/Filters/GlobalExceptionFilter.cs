@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Common.Exceptions;
 using Microsoft.AspNetCore.Mvc;

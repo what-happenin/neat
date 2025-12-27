@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq.Expressions;
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Model.Entities.Learning;
 using Model.Dtos;

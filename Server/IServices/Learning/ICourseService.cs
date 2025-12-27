@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Model.Entities; // Course 实体位于 Model.Entities 命名空间
 using Model.Dtos;

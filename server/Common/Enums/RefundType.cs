@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Common.Emums
+namespace Common.Enums
 {
     /// <summary>
-    /// 数据库读写枚举
+    /// 售后类型
     /// </summary>
-    public enum WriteRoRead
+    public enum RefundType
     {
         /// <summary>
-        /// 写数据库(主库)
+        /// 退款
         /// </summary>
-        Write,
+        Refund = 1,
         /// <summary>
-        /// 读数据库(从库)
+        /// 换货
         /// </summary>
-        Read
+        Exchange = 2
     }
 }

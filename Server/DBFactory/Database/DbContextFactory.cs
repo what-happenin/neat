@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;

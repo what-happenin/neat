@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Common.Helpers;

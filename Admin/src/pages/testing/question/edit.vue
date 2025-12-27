@@ -43,23 +43,14 @@
                 <el-col :span="12">
                   <el-form-item prop="type" label="题目类型">
                     <el-select v-model="datas.model.type" placeholder="请选择">
-                      <el-option label="判断题" :value="1" />
-                      <el-option label="单选题" :value="2" />
-                      <el-option label="多选题" :value="3" />
-                      <el-option label="填空题" :value="4" />
-                      <el-option label="计算题" :value="5" />
-                      <el-option label="问答题" :value="6" />
-                      <el-option label="B型题"  :value="7" />
-                      <el-option label="实操题" :value="8" />
+                      <el-option v-for="item in questionTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="difficulty" label="题目难度">
                     <el-select v-model="datas.model.difficulty" placeholder="请选择">
-                      <el-option label="简单" :value="1" />
-                      <el-option label="中等" :value="2" />
-                      <el-option label="困难" :value="3" />
+                      <el-option v-for="item in questionDifficultyOptions" :key="item.value" :label="item.label" :value="item.value" />
                     </el-select>
                   </el-form-item>
                 </el-col>
@@ -193,9 +184,13 @@ import Editor from '@/components/control/Editor.vue'
 import TagInput from '@/components/control/TagInput.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import { useEnumStore } from '@/stores/enums'
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
+const enumStore = useEnumStore()
+const questionTypeOptions = ref([])
+const questionDifficultyOptions = ref([])
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -258,6 +253,11 @@ const loadBankOptions = async () => {
   })
 }
 
+const loadEnums = async () => {
+  questionTypeOptions.value = await enumStore.getEnum('QuestionType')
+  questionDifficultyOptions.value = await enumStore.getEnum('QuestionDifficulty')
+}
+
 // 根据题库加载分类 options tree（轻量）
 const loadCategoryOptions = async () => {
   if (!datas.model.questionBankId) { datas.categoryTree = []; return }
@@ -278,6 +278,7 @@ const onBankChanged = async () => {
 // 初始化：题库 options + 分类树 + 详情
 const initData = async () => {
   await loadBankOptions()
+  await loadEnums()
 
   // 编辑时加载详情
   if (currentId.value) {

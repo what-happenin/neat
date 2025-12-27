@@ -38,7 +38,7 @@ namespace API.Controllers.System
                 throw new ResponseException("请选择要上传文件");
             }
             var userId = _userService.GetUserId();
-            if (userId <= 0) { throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Emums.ErrorCode.TokenExpired); }
+            if (userId <= 0) { throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Enums.ErrorCode.TokenExpired); }
 
             List<FileDto> listFileDto = [];
             //创建MIME类型映射的提供程序

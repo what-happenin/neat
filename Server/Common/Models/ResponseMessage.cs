@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;

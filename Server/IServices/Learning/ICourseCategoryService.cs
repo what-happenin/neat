@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Model.Entities.Learning;
 using Model.Dtos.Learning;
 using System.Linq.Expressions;

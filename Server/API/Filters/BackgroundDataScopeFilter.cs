@@ -5,7 +5,7 @@ using Hangfire;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using DBFactory.Database;
-using Common.Emums;
+using Common.Enums;
 using Model.Entities.System;
 using Model.Entities;
 using System.Reflection;

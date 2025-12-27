@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Common.Emums
+namespace Common.Enums
 {
     /// <summary>
-    /// 售后类型
+    /// 数据库集群策略枚举
     /// </summary>
-    public enum RefundType
+    public enum DBStrategy
     {
         /// <summary>
-        /// 退款
+        /// 输循策略
         /// </summary>
-        Refund = 1,
+        Polling,
         /// <summary>
-        /// 换货
+        /// 随机策略
         /// </summary>
-        Exchange = 2
+        Random
     }
 }

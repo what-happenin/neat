@@ -1,6 +1,6 @@
 using AutoMapper;
 using Common.Exceptions;
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using DBFactory.Database;
 using IServices;

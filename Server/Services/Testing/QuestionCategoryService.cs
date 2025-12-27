@@ -1,5 +1,5 @@
 using AutoMapper;
-using Common.Emums;
+using Common.Enums;
 using DBFactory.Database;
 using IServices;
 using IServices.Testing;

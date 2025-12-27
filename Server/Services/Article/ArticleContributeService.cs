@@ -1,7 +1,7 @@
 using AutoMapper;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using DBFactory.Database;
 using IServices;

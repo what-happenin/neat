@@ -1,6 +1,6 @@
 using AutoMapper;
 using API.Filters;
-using Common.Emums;
+using Common.Enums;
 using Common.Extensions;
 using IServices.Testing;
 using Model.Entities.Testing;

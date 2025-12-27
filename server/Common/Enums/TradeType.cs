@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Common.Emums
+namespace Common.Enums
 {
     /// <summary>
     /// 交易类型

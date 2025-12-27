@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Common.Emums
+namespace Common.Enums
 {
     public enum ErrorCode
     {

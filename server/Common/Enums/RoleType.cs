@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Common.Emums
+namespace Common.Enums
 {
     /// <summary>
     /// 用户角色类型枚举

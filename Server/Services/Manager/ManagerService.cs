@@ -115,7 +115,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<PaginationList<ManagersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam)
         {
-            _context = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Read);
+            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Read);
             
             // 权限控制：获取当前用户是否超管
             byte roleType = 1; //系统管理员
@@ -203,7 +203,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ManagersEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Write);
+            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
 
             //检查管理员信息是否存在
             var manager = await this.QueryAsync<Managers>(x => x.Id == id)
@@ -271,7 +271,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> DeleteAsync(int id)
         {
-            _context = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Write);
+            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
             var manager = await this.QueryAsync<Managers>(x => x.Id == id);
             if (manager == null) return false;
             
@@ -306,7 +306,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UnlockAsync(int id)
         {
-            _context = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Write);
+            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
             var manager = await this.QueryAsync<Managers>(x => x.Id == id);
             if (manager == null) return false;
             
@@ -326,7 +326,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<List<ManagersDto>> GetAllForExportAsync(ManagerParameter searchParam)
         {
-            _context = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Read);
+            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Read);
             
             //获取当前用户是否超管
             byte roleType = 1; //系统管理员
@@ -437,7 +437,7 @@ namespace Services.Manager
                         };
 
                         // 使用当前服务的上下文保存管理员信息
-                        var ctx = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Write);
+                        var ctx = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
                         await ctx.Set<Managers>().AddAsync(manager);
                         await ctx.SaveChangesAsync();
                     }
@@ -474,7 +474,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
         {
-            var ctx = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Write);
+            var ctx = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
             var userIds = await ctx.Set<Managers>()
                 .Where(x => ids.Contains(x.Id))
                 .Select(x => x.UserId)

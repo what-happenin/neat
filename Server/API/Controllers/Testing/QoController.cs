@@ -64,7 +64,7 @@ namespace API.Controllers.Testing
             var userId = _userService.GetUserId();
             if (userId <= 0)
             {
-                throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Emums.ErrorCode.TokenExpired);
+                throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Enums.ErrorCode.TokenExpired);
             }
 
             // 校验文件资产归属
@@ -119,7 +119,7 @@ namespace API.Controllers.Testing
             var userId = _userService.GetUserId();
             if (userId <= 0)
             {
-                throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Emums.ErrorCode.TokenExpired);
+                throw new ResponseException("尚未登录或已超时，请登录后操作", Common.Enums.ErrorCode.TokenExpired);
             }
 
             // 权限校验

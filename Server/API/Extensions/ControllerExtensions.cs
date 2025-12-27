@@ -1,5 +1,5 @@
 using API.Filters;
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Serialization;

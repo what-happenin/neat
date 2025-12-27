@@ -1,5 +1,5 @@
 using AutoMapper;
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;

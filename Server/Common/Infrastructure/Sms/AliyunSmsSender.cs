@@ -1,7 +1,7 @@
 using AlibabaCloud.OpenApiClient.Models;
 using AlibabaCloud.SDK.Dysmsapi20170525;
 using AlibabaCloud.SDK.Dysmsapi20170525.Models;
-using Common.Emums;
+using Common.Enums;
 using System;
 using System.Threading.Tasks;
 

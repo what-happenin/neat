@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using DBFactory.Database;
 using IServices;
 using Common.Infrastructure.Cache;

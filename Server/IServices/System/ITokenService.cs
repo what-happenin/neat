@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Model.Dtos;
 
 namespace IServices

@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Common.Helpers;
 using Common.Extensions;
 using Microsoft.Extensions.Options;

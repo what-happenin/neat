@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 using Common.Infrastructure.Security.DataScope;
 using DBFactory.Database;
 using DBFactory.Interceptors;

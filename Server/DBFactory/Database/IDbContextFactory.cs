@@ -1,4 +1,4 @@
-using Common.Emums;
+using Common.Enums;
 
 namespace DBFactory.Database
 {

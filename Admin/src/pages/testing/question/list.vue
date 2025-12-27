@@ -27,31 +27,20 @@
 
             <!-- 题目类型（与后端枚举保持一致） -->
             <el-select class="w-160" v-model="datas.searchType" placeholder="题目类型" clearable @change="initData">
-              <el-option label="判断题" :value="1" />
-              <el-option label="单选题" :value="2" />
-              <el-option label="多选题" :value="3" />
-              <el-option label="填空题" :value="4" />
-              <el-option label="计算题" :value="5" />
-              <el-option label="问答题" :value="6" />
-              <el-option label="B型题" :value="7" />
-              <el-option label="实操题" :value="8" />
+              <el-option v-for="item in questionTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
 
             <!-- 难度（与后端枚举保持一致） -->
             <el-select class="w-160" v-model="datas.searchDifficulty" placeholder="难度" clearable @change="initData">
-              <el-option label="简单" :value="1" />
-              <el-option label="中等" :value="2" />
-              <el-option label="困难" :value="3" />
+              <el-option v-for="item in questionDifficultyOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
 
             <!-- 状态筛选 -->
             <el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
-              <el-option label="启用" :value="true" />
-              <el-option label="禁用" :value="false" />
+              <el-option v-for="item in activeStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
             <el-select class="w-160" v-model="datas.searchVisible" placeholder="显示状态" clearable @change="initData">
-              <el-option label="显示" :value="true" />
-              <el-option label="隐藏" :value="false" />
+              <el-option v-for="item in visibleStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
 
             <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
@@ -173,6 +162,7 @@ import ImportDialog from '@/components/import/ImportDialog.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
 import { toPlain } from '@/utils/stringUtils'
 import { exportFile } from '@/utils/fileUtils'
+import { useEnumStore } from '@/stores/enums'
 
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
@@ -186,25 +176,37 @@ const exportOptions = reactive([
   // { command: 'pdf', label: '导出为 PDF (.pdf)' }, // 未来可扩展
 ])
 
-// 题目类型与难度枚举标签（仅本页面使用）
-const questionTypeMeta = {
-  1: { label: '判断题', tag: 'info' },
-  2: { label: '单选题', tag: '' },
-  3: { label: '多选题', tag: 'success' },
-  4: { label: '填空题', tag: 'warning' },
-  5: { label: '计算题', tag: 'danger' },
-  6: { label: '问答题', tag: '' },
-  7: { label: 'B型题', tag: 'info' },
-  8: { label: '实操题', tag: 'danger' },
-}
-const getQuestionTypeMeta = (v) => questionTypeMeta[v] || { label: '-', tag: '' }
+// 题目类型与难度枚举 (Store)
+const enumStore = useEnumStore()
+const questionTypeOptions = ref([])
+const questionDifficultyOptions = ref([])
+const activeStatusOptions = ref([])
+const visibleStatusOptions = ref([])
 
-const questionDifficultyMeta = {
-  1: { label: '简单', tag: 'success' },
-  2: { label: '中等', tag: 'warning' },
-  3: { label: '困难', tag: 'danger' },
+// 题目类型标签颜色映射 (可选：前端覆盖后端配置)
+// 如果后端配置了 Color，优先使用后端；如果此处有定义，则覆盖后端。
+const questionTypeTags = {
+  // 示例：覆盖 ID=1 的颜色
+  // 1: 'danger', 
 }
-const getQuestionDifficultyMeta = (v) => questionDifficultyMeta[v] || { label: '-', tag: '' }
+const getQuestionTypeMeta = (v) => {
+  const item = questionTypeOptions.value.find(x => x.value === v)
+  const label = item ? item.label : '-'
+  // 优先取前端映射，其次取后端 tag/color，最后为空
+  const tag = questionTypeTags[v] || (item ? (item.tag || item.color) : '')
+  return { label, tag }
+}
+
+// 难度标签颜色映射 (可选：前端覆盖)
+const questionDifficultyTags = {
+  // 1: 'success',
+}
+const getQuestionDifficultyMeta = (v) => {
+  const item = questionDifficultyOptions.value.find(x => x.value === v)
+  const label = item ? item.label : '-'
+  const tag = questionDifficultyTags[v] || (item ? (item.tag || item.color) : '')
+  return { label, tag }
+}
 
 
 // 计算序号
@@ -273,8 +275,9 @@ const buildQueryParams = () => ({
     : datas.searchCategoryId,
   type: datas.searchType,
   difficulty: datas.searchDifficulty,
-  isActive: datas.searchActive,
-  isVisible: datas.searchVisible,
+  // 将枚举值 (1/0) 转换为布尔值，或者直接传值如果后端支持
+  isActive: datas.searchActive === null ? null : (datas.searchActive === 1),
+  isVisible: datas.searchVisible === null ? null : (datas.searchVisible === 1),
   orderBy: datas.orderBy,
 })
 
@@ -369,6 +372,14 @@ const handleExport = async (format = 'xlsx') => {
   })
 }
 
+const loadEnums = async () => {
+  await enumStore.getEnums(['QuestionType', 'QuestionDifficulty', 'ActiveStatus', 'VisibleStatus'])
+  questionTypeOptions.value = enumStore.dict['QuestionType'] || []
+  questionDifficultyOptions.value = enumStore.dict['QuestionDifficulty'] || []
+  activeStatusOptions.value = enumStore.dict['ActiveStatus'] || []
+  visibleStatusOptions.value = enumStore.dict['VisibleStatus'] || []
+}
+
 // 打开导入对话框
 const openImport = () => {
   datas.importDialogVisible = true
@@ -385,6 +396,7 @@ const handleImportSuccess = (result) => {
 ;(async () => {
   await loadBankOptions()
   await loadCategoryOptions()
+  await loadEnums()
   await initData()
 })()
 </script>
