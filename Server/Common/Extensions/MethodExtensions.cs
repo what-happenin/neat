@@ -145,7 +145,7 @@ namespace Common.Extensions
 
         /// <summary>
         /// 检查字符串是否在T属性中
-        /// 字符串以逗号分隔
+        /// 字符串以逗号分隔，支持嵌套属性 (e.g. User.UserName)
         /// </summary>
         public static bool IsPropertyExists<T>(this string? @this)
         {
@@ -158,10 +158,24 @@ namespace Common.Extensions
             foreach (var field in fieldsAfterSplit)
             {
                 // 获得属性名称字符串
-                var propertyName = field.Trim();
-                var propertyInfo = typeof(T).GetProperty(propertyName, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-                // 如果T中没找到对应的属性
-                if (propertyInfo == null)
+                var propertyPath = field.Trim().TrimStart('-'); // 支持 -Desc 格式
+                
+                // 处理嵌套属性
+                var currentType = typeof(T);
+                bool found = true;
+                
+                foreach (var propertyName in propertyPath.Split('.'))
+                {
+                    var propertyInfo = currentType.GetProperty(propertyName, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+                    if (propertyInfo == null)
+                    {
+                        found = false;
+                        break;
+                    }
+                    currentType = propertyInfo.PropertyType;
+                }
+                
+                if (!found)
                 {
                     return false;
                 }

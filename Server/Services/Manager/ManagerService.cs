@@ -439,7 +439,7 @@ namespace Services
                     }
                     catch (Exception ex)
                     {
-                        result.Errors.Add(new ImportError(rowIndex, "Unknown", ex.Message));
+                        result.Errors.Add(new ImportError(rowIndex, "系统错误", ex.Message));
                     }
                 }
                 
@@ -463,6 +463,32 @@ namespace Services
                 MaxColumnWidth = 40
             };
             return await importer.GenerateTemplateAsync(options);
+        }
+
+        /// <summary>
+        /// 批量更新状态
+        /// </summary>
+        public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
+        {
+            var ctx = _contextFactory.CreateContext(Common.Emums.WriteRoRead.Write);
+            var userIds = await ctx.Set<Managers>()
+                .Where(x => ids.Contains(x.Id))
+                .Select(x => x.UserId)
+                .ToListAsync();
+
+            if (!userIds.Any()) return false;
+
+            var users = await ctx.Set<ApplicationUser>()
+                .Where(x => userIds.Contains(x.Id))
+                .ToListAsync();
+
+            foreach (var user in users)
+            {
+                user.Status = (byte)status;
+            }
+
+            await ctx.SaveChangesAsync();
+            return true;
         }
     }
 }

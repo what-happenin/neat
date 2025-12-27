@@ -54,5 +54,10 @@ namespace IServices
         /// 生成导入模板
         /// </summary>
         Task<ExportResult> GenerateTemplateAsync(string format);
+
+        /// <summary>
+        /// 批量更新状态
+        /// </summary>
+        Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status);
     }
 }

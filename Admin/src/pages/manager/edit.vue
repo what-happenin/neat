@@ -40,7 +40,7 @@
 									<dt-upload-image v-model="datas.model.avatar"></dt-upload-image>
 								</el-form-item>
 								
-								<el-form-item label="账户状态">
+								<el-form-item label="账号状态">
 									<el-radio-group v-model="datas.model.status">
 										<el-radio-button label="0">正常</el-radio-button>
 										<el-radio-button label="1">待验证</el-radio-button>

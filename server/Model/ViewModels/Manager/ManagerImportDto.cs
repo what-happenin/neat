@@ -63,7 +63,7 @@ namespace Model.ViewModels
                 { "StatusLabel", "状态" }, // 特殊处理
                 { nameof(ManagersDto.LastLoginIp), "最后登录IP" },
                 { nameof(ManagersDto.LastLoginTime), "最后登录时间" },
-                { nameof(ManagersDto.AddTime), "创建时间" }
+                { nameof(ManagersDto.CreatedTime), "创建时间" }
             };
         }
     }

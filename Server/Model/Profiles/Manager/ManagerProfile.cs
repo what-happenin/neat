@@ -75,6 +75,30 @@ namespace Model.Profiles
                     {
                         opt.MapFrom(src => src.User != null ? src.User.LockoutEnabled : false);
                     }
+                ).ForMember(
+                    dest => dest.AccessFailedCount,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null ? src.User.AccessFailedCount : 0);
+                    }
+                ).ForMember(
+                    dest => dest.PhoneNumberConfirmed,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null ? src.User.PhoneNumberConfirmed : false);
+                    }
+                ).ForMember(
+                    dest => dest.EmailConfirmed,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null ? src.User.EmailConfirmed : false);
+                    }
+                ).ForMember(
+                    dest => dest.ModifiedTime,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.ModifiedTime);
+                    }
                 );
             CreateMap<Managers, ManagersEditDto>();
             //管理员,将DTO映射到源数据

@@ -13,7 +13,7 @@
 						</el-select>
 
 						<!-- 状态筛选 -->
-						<el-select class="w-160" v-model="datas.status" placeholder="状态" clearable @change="initData">
+						<el-select class="w-160" v-model="datas.status" placeholder="账号状态" clearable @change="initData">
 							<el-option label="正常" :value="0" />
 							<el-option label="待验证" :value="1" />
 							<el-option label="待审核" :value="2" />
@@ -28,28 +28,20 @@
 
 						<!-- 创建时间范围 -->
 						<div class="ctrl">
-							<el-date-picker
-								class="block"
+							<DateRangePicker
 								v-model="datas.createTimeRange"
-								type="datetimerange"
-								range-separator="~"
 								start-placeholder="创建开始"
 								end-placeholder="创建结束"
-								value-format="YYYY-MM-DD HH:mm:ss"
 								@change="initData"
 							/>
 						</div>
 
 						<!-- 登录时间范围 -->
 						<div class="ctrl">
-							<el-date-picker
-								class="block"
+							<DateRangePicker
 								v-model="datas.loginTimeRange"
-								type="datetimerange"
-								range-separator="~"
 								start-placeholder="登录开始"
 								end-placeholder="登录结束"
-								value-format="YYYY-MM-DD HH:mm:ss"
 								@change="initData"
 							/>
 						</div>
@@ -59,6 +51,12 @@
 					<div class="actions-row">
 						<el-button type="primary" icon="Plus" @click="$common.linkUrl('/manager/edit')">新增</el-button>
 						<el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+						
+						<!-- 批量状态 -->
+						<el-button type="warning" plain :disabled="!datas.multipleSelection.length" style="margin-left: 10px; margin-right: 10px;" @click="openBatchStatusDialog">
+							批量状态
+						</el-button>
+
 						<el-button type="warning" icon="Upload" @click="openImport">导入</el-button>
 						
 						<!-- 导出按钮组 -->
@@ -126,11 +124,23 @@
 							<div style="font-size: 12px; color: #999;" v-if="scope.row.managerCode">编码: {{ scope.row.managerCode }}</div>
 						</template>
 					</el-table-column>
-					<el-table-column prop="roleTitle" label="角色" width="120" show-overflow-tooltip></el-table-column>
-					<el-table-column label="联系方式" width="160" show-overflow-tooltip>
+					<el-table-column prop="roleTitle" label="角色" width="120" show-overflow-tooltip>
 						<template #default="scope">
-							<div v-if="scope.row.phone"><el-icon><Iphone /></el-icon> {{ scope.row.phone }}</div>
-							<div v-if="scope.row.email"><el-icon><Message /></el-icon> {{ scope.row.email }}</div>
+							<el-tag type="info" size="small" effect="plain" v-if="scope.row.roleTitle">{{ scope.row.roleTitle }}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column label="联系方式" width="200" show-overflow-tooltip>
+						<template #default="scope">
+							<div v-if="scope.row.phone" class="contact-info-row">
+								<el-icon><Iphone /></el-icon> {{ scope.row.phone }}
+								<el-icon v-if="scope.row.phoneNumberConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;"><CircleCheck /></el-icon>
+								<el-icon v-else  title="未验证" style="margin-left: 5px;"><CircleClose /></el-icon>
+							</div>
+							<div v-if="scope.row.email" class="contact-info-row">
+								<el-icon><Message /></el-icon> {{ scope.row.email }}
+								<el-icon v-if="scope.row.emailConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;"><CircleCheck /></el-icon>
+								<el-icon v-else  title="未验证" style="margin-left: 5px;"><CircleClose /></el-icon>
+							</div>
 						</template>
 					</el-table-column>
 					<el-table-column label="状态" width="120" align="center">
@@ -150,9 +160,14 @@
 							<div style="font-size: 12px; color: #999;" v-if="scope.row.loginCount">次数: {{ scope.row.loginCount }}</div>
 						</template>
 					</el-table-column>
-					<el-table-column prop="addTime" label="创建时间" width="160" sortable="custom">
+					<el-table-column prop="createdTime" label="创建时间" width="160" sortable="custom">
 						<template #default="scope">
-							{{ formatTime(scope.row.addTime) }}
+							{{ formatTime(scope.row.createdTime) }}
+						</template>
+					</el-table-column>
+					<el-table-column prop="modifiedTime" label="修改时间" width="160" sortable="custom">
+						<template #default="scope">
+							{{ formatTime(scope.row.modifiedTime) }}
 						</template>
 					</el-table-column>
 					<el-table-column fixed="right" label="操作" width="160">
@@ -177,6 +192,27 @@
 			template-url="/admin/manager/import/template"
 			@success="handleImportSuccess"
 		/>
+
+		<!-- 批量状态对话框 -->
+		<el-dialog v-model="datas.batchStatusDialogVisible" title="批量修改状态" width="400px">
+			<el-form label-width="80px">
+				<el-form-item label="账户状态">
+					<el-radio-group v-model="datas.batchStatus">
+						<el-radio-button :label="0">正常</el-radio-button>
+						<el-radio-button :label="1">待验证</el-radio-button>
+						<el-radio-button :label="2">待审核</el-radio-button>
+						<el-radio-button :label="3">禁用</el-radio-button>
+					</el-radio-group>
+				</el-form-item>
+				
+			</el-form>
+			<template #footer>
+				<span class="dialog-footer">
+					<el-button @click="datas.batchStatusDialogVisible = false">取消</el-button>
+					<el-button type="primary" @click="handleBatchStatus">确定</el-button>
+				</span>
+			</template>
+		</el-dialog>
 	</div>
 </template>
 
@@ -185,9 +221,11 @@
 	import DtToolbarBox from '@/components/layout/DtToolbarBox.vue'
 	import ImportDialog from '@/components/import/ImportDialog.vue'
 	import Pager from '@/components/table/Pager.vue'
+	import DateRangePicker from '@/components/control/DateRangePicker.vue'
 	import { usePagination, useListHelpers, useConfirmDelete } from '@/utils/useListHelpers'
 	import { exportFile } from '@/utils/fileUtils'
 	import { dayjs } from 'element-plus'
+	import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
@@ -203,6 +241,8 @@
 		loading: false,
 		exportLoading: false,
 		importDialogVisible: false,
+		batchStatusDialogVisible: false,
+		batchStatus: 0,
 		keyword: '',
 		roleId: null,
 		status: null,
@@ -242,8 +282,7 @@
 			const prefix = order === 'descending' ? '-' : ''
 			let field = prop
 			// 字段映射
-			if(prop === 'addTime') field = 'AddTime'
-			if(prop === 'lastLoginTime') field = 'LastLoginTime'
+			if(prop === 'lastLoginTime' || prop === 'LastLoginTime') field = 'User.LastLoginTime'
 			
 			datas.orderBy = `${prefix}${field}`
 		}
@@ -347,6 +386,29 @@
 			}
 		})
 	}
+	// 打开批量状态对话框
+	const openBatchStatusDialog = () => {
+		datas.batchStatusDialogVisible = true
+	}
+
+	// 批量修改状态
+	const handleBatchStatus = async () => {
+		const status = datas.batchStatus
+		const ids = (datas.multipleSelection || []).map(x => x.id)
+		if (!ids.length) return
+		
+		await proxy.$api.request({
+			method: 'patch',
+			url: `/admin/manager/status/batch?ids=${ids.join(',')}&status=${status}`,
+			successMsg: '更新成功',
+			success: () => {
+				datas.batchStatusDialogVisible = false
+				tableRef.value?.clearSelection?.()
+				initData()
+			}
+		})
+	}
+
 	const deleteItem = (id) => deleteByIds([id])
 	const deleteCheckAll = () => {
 		const ids = (datas.multipleSelection || []).map(x => x.id)

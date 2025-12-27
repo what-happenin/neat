@@ -141,8 +141,9 @@ namespace API.Controllers
         public async Task<IActionResult> GetList([FromQuery] ManagerParameter searchParam, [FromQuery] PageParamater pageParam)
         {
             //检测参数是否合法
+            // OrderBy 校验改为针对 Entity (Managers) 而非 DTO，以支持嵌套属性排序 (e.g. User.LastLoginTime)
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ManagersDto>())
+                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<Managers>())
             {
                 throw new ResponseException("请输入正确的排序参数");
             }
@@ -255,6 +256,26 @@ namespace API.Controllers
                 ?? throw new ResponseException("传输参数不符合规范");
             
             await _managerService.DeleteBatchAsync(listIds);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 批量更新状态
+        /// 示例：/admin/manager/status/batch?ids=1,2,3&status=0
+        /// </summary>
+        [HttpPatch("status/batch")]
+        [AuthorizeFilter("Manager", ActionType.Edit)]
+        public async Task<IActionResult> UpdateStatusBatch([FromQuery] string ids, [FromQuery] int status)
+        {
+            if (string.IsNullOrEmpty(ids))
+            {
+                throw new ResponseException("传输参数不可为空");
+            }
+            //将ID列表转换成IEnumerable
+            var listIds = ids.ToIEnumerable<int>()
+                ?? throw new ResponseException("传输参数不符合规范");
+            
+            await _managerService.UpdateStatusBatchAsync(listIds, status);
             return NoContent();
         }
         #endregion

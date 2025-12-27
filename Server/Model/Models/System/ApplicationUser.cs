@@ -45,6 +45,11 @@ namespace Model.Models
         [Display(Name = "登录次数")]
         public int LoginCount { get; set; } = 0;
 
+        /// <summary>
+        /// 强制修改密码(0:不强制 1:强制) - 预留字段
+        /// </summary>
+        //public bool ForceChangePassword { get; set; } = false;
+
         //定义导航属性
         public virtual Members? Member { get; set; }
         public virtual Managers? Manager { get; set; }

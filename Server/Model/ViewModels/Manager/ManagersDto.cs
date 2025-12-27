@@ -23,7 +23,7 @@ namespace Model.ViewModels
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime AddTime { get; set; } = DateTime.Now;
+        public DateTime CreatedTime { get; set; } = DateTime.Now;
 
         /// <summary>
         /// 最后登录IP
@@ -98,6 +98,21 @@ namespace Model.ViewModels
             3 => "锁定",
             _ => "未知"
         };
+
+        /// <summary>
+        /// 手机号码是否验证
+        /// </summary>
+        public bool PhoneNumberConfirmed { get; set; }
+
+        /// <summary>
+        /// 邮箱是否验证
+        /// </summary>
+        public bool EmailConfirmed { get; set; }
+
+        /// <summary>
+        /// 修改时间
+        /// </summary>
+        public DateTime? ModifiedTime { get; set; }
     }
 
     /// <summary>
