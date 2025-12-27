@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 友情链接
     /// </summary>
     [Route("admin/link")]
+    [Route("api/application/links")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "application")]
     public class LinkController(ILinkService linkService, IMapper mapper, ICacheService cacheService) : ControllerBase
     {
         private readonly ILinkService _linkService = linkService;

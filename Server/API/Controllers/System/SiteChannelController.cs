@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 频道接口
     /// </summary>
     [Route("admin/channel")]
+    [Route("api/system/site-channels")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class SiteChannelController(ISiteChannelService channelService, IMapper mapper) : ControllerBase
     {
         private readonly ISiteChannelService _channelService = channelService;

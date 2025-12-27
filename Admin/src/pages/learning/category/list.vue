@@ -115,7 +115,7 @@
 	// 加载父级分类（用于筛选）
 	const loadParentList = async() => {
 		await proxy.$api.request({
-			url: `/learning/category`,
+			url: `/api/learning/course-categories`,
 			data: {
 				includeNone: false
 			},
@@ -127,7 +127,7 @@
 	
 	// 初始化数据（带筛选；使用通用封装）
 	const initData = async () => {
-		const baseUrl = `/learning/category`
+		const baseUrl = `/api/learning/course-categories`
 		let parentId = datas.searchParentId
 		if (Array.isArray(parentId)) parentId = parentId[parentId.length - 1]
 		const query = {
@@ -152,7 +152,7 @@
 		return
 	}
 	await confirmDelete({
-		url: `/learning/category?ids=${ids.join(',')}`,
+		url: `/api/learning/course-categories?ids=${ids.join(',')}`,
 		method: 'delete',
 		successMsg: '已删除成功',
 		onSuccess: () => {
@@ -170,7 +170,7 @@
 	const updateField = (id, path, val) => {
 		proxy.$api.request({
 			method: 'patch',
-			url: `/learning/category/${id}`,
+			url: `/api/learning/course-categories/${id}`,
 			data: [{ "op": "replace", "path": path, "value": val }],
 			loading: true,
 			success (res) { initData() }// 可以在这里添加成功后的处理逻辑}

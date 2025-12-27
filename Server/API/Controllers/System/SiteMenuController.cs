@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 站点菜单
     /// </summary>
     [Route("admin/site/menu")]
+    [Route("api/system/site-menus")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class SiteMenuController(ISiteMenuService siteMenuService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly ISiteMenuService _siteMenuService = siteMenuService;

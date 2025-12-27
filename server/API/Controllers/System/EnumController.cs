@@ -9,7 +9,9 @@ namespace API.Controllers.System
     /// 通用枚举接口
     /// </summary>
     [Route("api/common/enums")]
+    [Route("api/system/enums")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class EnumController : ControllerBase
     {
         // Cache: EnumName -> EnumType

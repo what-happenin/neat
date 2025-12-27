@@ -16,7 +16,9 @@ namespace API.Controllers.System
     /// 文件上传
     /// </summary>
     [Route("[controller]")]
+    [Route("api/system/uploads")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class UploadController(IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider, HttpClientWrapper httpClient) : ControllerBase
     {
         private readonly IFileService _fileService = fileService;

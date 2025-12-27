@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 会员余额记录
     /// </summary>
     [Route("admin/member/balance")]
+    [Route("api/member/balance-records")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberBalanceController(IMemberBalanceRecordService memberBalanceRecordService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IMemberBalanceRecordService _memberBalanceRecordService = memberBalanceRecordService;

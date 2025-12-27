@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 文章投稿
     /// </summary>
     [Route("admin/article/contribute")]
+    [Route("api/article/contributes")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "article")]
     public class ArticleContributeController(IArticleContributeService articleContributeService,
         IUserService userService, IMapper mapper) : ControllerBase
     {

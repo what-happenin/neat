@@ -9,7 +9,9 @@ namespace API.Controllers
     /// 微信支付回调
     /// </summary>
     [Route("wechatpay/notify")]
+    [Route("api/system/wechat-pay/notify")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class WeChatPayNotifyController(IWeChatNotifyService weChatNotifyService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly IWeChatNotifyService _weChatNotifyService = weChatNotifyService;

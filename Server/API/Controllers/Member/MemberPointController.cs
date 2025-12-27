@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 会员积分记录
     /// </summary>
     [Route("admin/member/point")]
+    [Route("api/member/point-records")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberPointController(IMemberPointRecordService memberPointRecord, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IMemberPointRecordService _memberPointRecord = memberPointRecord;

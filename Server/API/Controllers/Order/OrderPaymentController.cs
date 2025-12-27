@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 订单收款
     /// </summary>
     [Route("admin/order/payment")]
+    [Route("api/order/payments")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "order")]
     public class OrderPaymentController(IOrderPaymentService orderPaymentService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IOrderPaymentService _orderPaymentService = orderPaymentService;

@@ -15,6 +15,7 @@ namespace API.Controllers.System
     /// </summary>
     [ApiController]
     [Route("system/file-assets")]
+    [Route("api/system/file-assets")]
     [ApiExplorerSettings(GroupName = "system")]
     [Authorize]
     public class FileAssetController : ControllerBase

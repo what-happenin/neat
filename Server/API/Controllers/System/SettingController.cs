@@ -16,7 +16,9 @@ namespace API.Controllers.System
     /// 系统参数配置
     /// </summary>
     [Route("admin/setting")]
+    [Route("api/system/settings")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class SettingController(IConfigService configService, ISmsService smsService, IMapper mapper) : ControllerBase
     {
         private readonly IConfigService _configService = configService;

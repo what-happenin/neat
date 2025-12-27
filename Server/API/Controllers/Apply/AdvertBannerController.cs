@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 广告内容
     /// </summary>
     [Route("admin/advert/banner")]
+    [Route("api/application/advert-banners")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "application")]
     public class AdvertBannersController(IAdvertBannerService advertBannersService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IAdvertBannerService _advertBannersService = advertBannersService;

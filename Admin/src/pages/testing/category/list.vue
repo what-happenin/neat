@@ -124,7 +124,7 @@
 	
 	const loadBankOptions = async() => {
 		await proxy.$api.request({
-			url: `/testing/question-bank/options?limit=500`,
+			url: `/api/testing/question-banks/options?limit=500`,
 			success(res) {
 				const items = res.data?.items || res.data || []
 				datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -138,7 +138,7 @@
 			return
 		}
 		await proxy.$api.request({
-		url: `/testing/question-category/options?questionBankId=${datas.searchBankId}&includeNone=false`,
+		url: `/api/testing/question-categories/options?questionBankId=${datas.searchBankId}&includeNone=false`,
 		success(res) {
 			datas.parentList = res.data.items || []
 		}
@@ -156,7 +156,7 @@
 			datas.listData = []
 			return
 		}
-		const baseUrl = `/testing/question-category`
+		const baseUrl = `/api/testing/question-categories`
 		let parentId = datas.searchParentId
 		if (Array.isArray(parentId)) parentId = parentId[parentId.length - 1]
 		const query = {
@@ -182,7 +182,7 @@
 			return
 		}
 		await confirmDelete({
-			url: `/testing/question-category?ids=${ids.join(',')}`,
+			url: `/api/testing/question-categories?ids=${ids.join(',')}`,
 			method: 'delete',
 			successMsg: '已删除成功',
 			onSuccess: () => {
@@ -200,7 +200,7 @@
 	const updateField = (id, path, val) => {
 		proxy.$api.request({
 			method: 'patch',
-			url: `/testing/question-category/${id}`,
+			url: `/api/testing/question-categories/${id}`,
 			data: [{ "op": "replace", "path": path, "value": val }],
 			loading: true,
 			success () { initData() }

@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 会员附件下载记录
     /// </summary>
     [Route("member/attach")]
+    [Route("api/member/attach-records")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberAttachController(IMemberAttachRecordService memberAttachRecordService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IMemberAttachRecordService _memberAttachRecordService = memberAttachRecordService;

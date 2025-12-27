@@ -14,7 +14,9 @@ namespace API.Controllers
     /// 支付宝支付下单
     /// </summary>
     [Route("[controller]")]
+    [Route("api/system/alipay")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class AlipayController(IAlipayExecuteService alipayExecuteService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly IAlipayExecuteService _alipayExecuteService = alipayExecuteService;

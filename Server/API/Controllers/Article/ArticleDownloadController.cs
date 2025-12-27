@@ -12,7 +12,9 @@ namespace API.Controllers
     /// 用户下载数据
     /// </summary>
     [Route("admin/article/download")]
+    [Route("api/article/downloads")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "article")]
     public class ArticleDownloadController(IUserService userService,
         IArticleAttachService attachService, IHttpClientFactory clientFactory, IFileStorage fileStorage) : ControllerBase
     {

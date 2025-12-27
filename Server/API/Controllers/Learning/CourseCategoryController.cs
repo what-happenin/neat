@@ -19,8 +19,8 @@ namespace API.Controllers.Learning
     /// 课程分类管理
     /// </summary>
     [Route("learning/category")]
+    [Route("api/learning/course-categories")]
     [ApiController]
-    
     [ApiExplorerSettings(GroupName = "learning")]
     public class CourseCategoryController(ICourseCategoryService categoryService, IMapper mapper) : ControllerBase
     {

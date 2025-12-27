@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 文章类别
     /// </summary>
     [Route("admin/article/category")]
+    [Route("api/article/categories")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "article")]
     public class ArticleCategoryController(IArticleCategoryService categoryService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IArticleCategoryService _categoryService = categoryService;

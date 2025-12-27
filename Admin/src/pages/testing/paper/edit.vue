@@ -133,12 +133,12 @@ const datas = reactive({
 const currentId = computed(() => props.id || 0)
 
 const loadBankOptions = async () => {
-  await proxy.$api.request({ url: `/testing/question-bank/options?limit=200`, success(res) { const items = res.data?.items || res.data || []; datas.bankOptions = items.map(x => ({ id: x.id, name: x.name })) } })
+  await proxy.$api.request({ url: `/api/testing/question-banks/options?limit=200`, success(res) { const items = res.data?.items || res.data || []; datas.bankOptions = items.map(x => ({ id: x.id, name: x.name })) } })
 }
 
 const initData = async () => {
   if (currentId.value) {
-    await proxy.$api.request({ url: `/testing/paper/${currentId.value}`, loading: true, success(res) { datas.model = res.data } })
+    await proxy.$api.request({ url: `/api/testing/test-papers/${currentId.value}`, loading: true, success(res) { datas.model = res.data } })
   }
   await loadBankOptions()
 }
@@ -150,7 +150,7 @@ const submitForm = () => {
     const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
     const targetId = currentId.value || payload.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/testing/paper/${targetId}` : `/testing/paper`
+    const url = isEdit ? `/api/testing/test-papers/${targetId}` : `/api/testing/test-papers`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({ method, url, data: payload, successMsg, beforeSend: () => datas.loading = true, success(res) { emits('saved', res.data); closeDialog() }, complete: () => datas.loading = false })

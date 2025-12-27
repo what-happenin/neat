@@ -16,7 +16,9 @@ namespace API.Controllers.Manager
     /// 管理日志
     /// </summary>
     [Route("admin/manager/log")]
+    [Route("api/system/manager-logs")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class ManagerLogController(IManagerLogService managerLogService, IMapper mapper) : ControllerBase
     {
         private readonly IManagerLogService _managerLogService = managerLogService;

@@ -204,7 +204,7 @@ const buildQuery = () => {
 const initJob = async () => {
   if (!currentId.value) return
   await proxy.$api.request({
-    url: `/system/jobs/${currentId.value}`,
+    url: `/api/system/jobs/${currentId.value}`,
     loading: true,
     success(res) {
       Object.assign(job, res.data || {})
@@ -214,7 +214,7 @@ const initJob = async () => {
 
 const initItems = async () => {
   if (!currentId.value) return
-  const baseUrl = `/system/jobs/${currentId.value}/items`
+  const baseUrl = `/api/system/jobs/${currentId.value}/items`
   await fetchPagedList({
     url: baseUrl,
     query: buildQuery(),
@@ -304,7 +304,7 @@ const saveItem = async () => {
   const issuesJson = JSON.stringify(issues)
   await proxy.$api.request({
     method: 'patch',
-    url: `/system/jobs/items/${editForm.itemId}`,
+    url: `/api/system/jobs/items/${editForm.itemId}`,
     data: { resultJson, issuesJson },
     successMsg: '已保存',
     success() {
@@ -351,7 +351,7 @@ const importCategoryTree = ref([])    // 分类树下拉
 // 加载题库 options（与题目编辑页相同接口）
 const loadImportBankOptions = async () => {
   await proxy.$api.request({
-    url: `/testing/question-bank/options?limit=200`,
+    url: `/api/testing/question-banks/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       importBankOptions.value = items.map(x => ({ id: x.id, name: x.name }))
@@ -362,7 +362,7 @@ const loadImportBankOptions = async () => {
 const loadImportCategoryOptions = async () => {
   if (!importForm.questionBankId) { importCategoryTree.value = []; return }
   await proxy.$api.request({
-    url: `/testing/question-category/options?questionBankId=${importForm.questionBankId}&includeNone=false&limit=500`,
+    url: `/api/testing/question-categories/options?questionBankId=${importForm.questionBankId}&includeNone=false&limit=500`,
     success(res) {
       const items = res.data?.items || res.data || []
       importCategoryTree.value = items
@@ -400,7 +400,7 @@ const confirmImport = async () => {
   try {
     const res = await proxy.$api.request({
       method: 'post',
-      url: `/testing/qo/jobs/${currentId.value}/import`,
+      url: `/api/testing/qo/jobs/${currentId.value}/import`,
       data: { questionBankId: importForm.questionBankId, categoryId: importForm.categoryId },
       loading: true
     })

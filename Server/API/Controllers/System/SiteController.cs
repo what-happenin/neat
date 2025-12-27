@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 站点接口
     /// </summary>
     [Route("admin/site")]
+    [Route("api/system/sites")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class SiteController(ISiteService siteService, IMapper mapper) : ControllerBase
     {
         private readonly ISiteService _siteService = siteService;

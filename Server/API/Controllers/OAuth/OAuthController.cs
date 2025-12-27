@@ -12,7 +12,9 @@ namespace API.Controllers
     /// 第三方授权接口
     /// </summary>
     [Route("[controller]")]
+    [Route("api/system/oauth")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class OAuthController(ITokenService tokenService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
     {
         private readonly ITokenService _tokenService = tokenService;

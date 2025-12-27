@@ -12,20 +12,40 @@ namespace API.Filters
     /// 验证授权过滤器
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-    public class AuthorizeFilterAttribute(string module, ActionType method, string? param = null) : Attribute, IAsyncAuthorizationFilter
+    public class AuthorizeFilterAttribute : Attribute, IAsyncAuthorizationFilter
     {
         /// <summary>
-        /// 模块名
+        /// 资源名（对应控制器名称）
         /// </summary>
-        public string Module { get; } = module;
+        public string Resource { get; }
         /// <summary>
         /// 操作名
         /// </summary>
-        public ActionType Method { get; } = method;
+        public string Method { get; }
         /// <summary>
         /// 参数名
         /// </summary>
-        public string? Param { get; } = param;
+        public string? Param { get; }
+
+        /// <summary>
+        /// 构造函数 (支持 ActionType 枚举)
+        /// </summary>
+        public AuthorizeFilterAttribute(string resource, ActionType method, string? param = null)
+        {
+            Resource = resource;
+            Method = method.ToString();
+            Param = param;
+        }
+
+        /// <summary>
+        /// 构造函数 (支持自定义字符串操作)
+        /// </summary>
+        public AuthorizeFilterAttribute(string resource, string method, string? param = null)
+        {
+            Resource = resource;
+            Method = method;
+            Param = param;
+        }
 
         /// <summary>
         /// 实现过滤器方法
@@ -33,19 +53,19 @@ namespace API.Filters
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
             //检测是否有路由参数
-            //有路由形式为Module@RouteData.Method组合成权限码
-            //无路由形式为Module.Method组合成权限码
-            string Permission = $"{Module}.{Method}";
+            //有路由形式为Resource@RouteData.Method组合成权限码
+            //无路由形式为Resource.Method组合成权限码
+            string Permission = $"{Resource}.{Method}";
             if (!string.IsNullOrWhiteSpace(Param))
             {
                 var routeData = context.RouteData.Values[Param];
                 if (routeData != null)
                 {
-                    Permission = $"{Module}@{routeData}.{Method}";
+                    Permission = $"{Resource}@{routeData}.{Method}";
                 }
                 else
                 {
-                    Permission = $"{Module}@{Param}.{Method}";
+                    Permission = $"{Resource}@{Param}.{Method}";
                 }
             }
 
@@ -69,7 +89,7 @@ namespace API.Filters
             if (!authorizationResult.Succeeded)
             {
                 //通过报业务异常，统一返回结果，平均执行速度在500ms以上，直接返回无权限，则除第一次访问慢外，基本在80ms左右
-                HandlerAuthenticationFailed(context, $"您没有权限：{Module}-{Method}", ErrorCode.NoPermission);
+                HandlerAuthenticationFailed(context, $"您没有权限：{Resource}-{Method}", ErrorCode.NoPermission);
             }
         }
 

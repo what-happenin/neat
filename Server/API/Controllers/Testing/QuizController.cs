@@ -18,6 +18,7 @@ namespace API.Controllers.Testing
     /// 测验管理
     /// </summary>
     [Route("testing/quiz")]
+    [Route("api/testing/quizzes")]
     [ApiController]
     
     [ApiExplorerSettings(GroupName = "testing")]

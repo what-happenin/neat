@@ -16,7 +16,9 @@ namespace API.Controllers
     /// 验证码接口
     /// </summary>
     [Route("[controller]")]
+    [Route("api/system/verify-codes")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class VerifyCodeController(IHttpContextAccessor httpContextAccessor, ISmsService smsService,
         IConfigService configService, 
         IEmailSender emailSender,

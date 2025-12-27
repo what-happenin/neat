@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 消息模板
     /// </summary>
     [Route("admin/notify/template")]
+    [Route("api/system/notify-templates")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class NotifyTemplateController(INotifyTemplateService notifyTemplateService, IMapper mapper) : ControllerBase
     {
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;

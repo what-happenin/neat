@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 在线留言
     /// </summary>
     [Route("admin/feedback")]
+    [Route("api/application/feedbacks")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "application")]
     public class FeedbacksController(IFeedbackService feedbackService, IUserService userService, IMapper mapper, ICacheService cacheService) : ControllerBase
     {
         private readonly IFeedbackService _feedbackService = feedbackService;

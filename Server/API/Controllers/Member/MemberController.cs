@@ -21,7 +21,9 @@ namespace API.Controllers
     /// 会员信息
     /// </summary>
     [Route("admin/member")]
+    [Route("api/member/members")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberController(IMemberService memberService, IUserService userService, IConfigService configService, ISiteService siteService,
         IHttpContextAccessor httpContextAccessor, IMapper mapper, IMd5HashingService md5HashingService, ICacheService cacheService) : ControllerBase
     {

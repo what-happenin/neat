@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 站点支付方式接口
     /// </summary>
     [Route("admin/site/payment")]
+    [Route("api/system/site-payments")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class SitePaymentsController(ISitePaymentService sitePaymentService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly ISitePaymentService _sitePaymentService = sitePaymentService;

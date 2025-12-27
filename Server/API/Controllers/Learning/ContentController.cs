@@ -18,8 +18,8 @@ namespace API.Controllers.Learning
     /// 章节内容管理
     /// </summary>
     [Route("learning/content")]
+    [Route("api/learning/contents")]
     [ApiController]
-    
     [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于 'learning' 分组
     public class ContentController(IContentService contentService, IMapper mapper) : ControllerBase
     {

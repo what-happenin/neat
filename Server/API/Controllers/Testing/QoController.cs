@@ -21,6 +21,7 @@ namespace API.Controllers.Testing
     /// </summary>
     [ApiController]
     [Route("testing/qo")]
+    [Route("api/testing/qo")]
     [ApiExplorerSettings(GroupName = "testing")]
     [Authorize]
     public class QoController : ControllerBase

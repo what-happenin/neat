@@ -330,7 +330,7 @@ const submitForm = () => {
         const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
         const targetId = currentId.value || datas.model.id || 0
         const method = isEdit ? 'put' : 'post'
-        const url = isEdit ? `/learning/content/${targetId}` : `/learning/content`
+        const url = isEdit ? `/api/learning/contents/${targetId}` : `/api/learning/contents`
         const successMsg = isEdit ? '修改成功' : '新增成功'
 
         proxy.$api.request({

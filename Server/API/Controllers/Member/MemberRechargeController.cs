@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 会员充值记录
     /// </summary>
     [Route("admin/member/recharge")]
+    [Route("api/member/recharge-records")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberRechargeController(IMemberRechargeService memberRechargeService, IOrderPaymentService orderPaymentService,
         IUserService userService, IMapper mapper) : ControllerBase
     {

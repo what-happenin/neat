@@ -19,7 +19,9 @@ namespace API.Controllers
     /// 文章接口
     /// </summary>
     [Route("admin/article")]
+    [Route("api/article/articles")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "article")]
     public class ArticleController(IArticleService articlesService, IArticleCategoryService categoryService,
         IArticleLikeService likeService, IUserService userService, IMapper mapper) : ControllerBase
     {

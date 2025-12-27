@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 省市区接口
     /// </summary>
     [Route("admin/area")]
+    [Route("api/system/areas")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class AreaController(IAreaService areaService, IMapper mapper) : ControllerBase
     {
         private readonly IAreaService _areaService = areaService;

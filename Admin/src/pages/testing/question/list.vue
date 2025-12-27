@@ -145,8 +145,8 @@
     <ImportDialog
       v-model="datas.importDialogVisible"
       title="导入题目"
-      import-url="/testing/question/import"
-      template-url="/testing/question/import/template"
+      import-url="/api/testing/questions/import"
+      template-url="/api/testing/questions/import/template"
       @success="handleImportSuccess"
     />
   </div>
@@ -240,7 +240,7 @@ const datas = reactive({
 // 加载题库选项（轻量 options）
 const loadBankOptions = async () => {
   await proxy.$api.request({
-    url: `/testing/question-bank/options?limit=200`,
+    url: `/api/testing/question-banks/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -252,7 +252,7 @@ const loadBankOptions = async () => {
 const loadCategoryOptions = async () => {
   if (!datas.searchBankId) { datas.categoryTree = []; return }
   await proxy.$api.request({
-    url: `/testing/question-category/options?questionBankId=${datas.searchBankId}&includeNone=false&limit=500`,
+    url: `/api/testing/question-categories/options?questionBankId=${datas.searchBankId}&includeNone=false&limit=500`,
     success(res) {
       const items = res.data?.items || []
       datas.categoryTree = items
@@ -283,7 +283,7 @@ const buildQueryParams = () => ({
 
 // 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  const baseUrl = `/testing/question`
+  const baseUrl = `/api/testing/questions`
   const query = buildQueryParams()
   await fetchPagedList({
     url: baseUrl,
@@ -317,7 +317,7 @@ const onSortChange = ({ prop, order }) => {
 const updateField = (id, path, val) => {
   proxy.$api.request({
     method: 'patch',
-    url: `/testing/question/${id}`,
+    url: `/api/testing/questions/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success () { /* 本地已更新，无需刷新 */ }
@@ -334,7 +334,7 @@ const deleteByIds = async (ids) => {
     return
   }
   await confirmDelete({
-    url: `/testing/question?ids=${ids.join(',')}`,
+    url: `/api/testing/questions?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {

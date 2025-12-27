@@ -17,7 +17,9 @@ namespace API.Controllers.Application
     /// 授权记录
     /// </summary>
     [Route("admin/site/oauth/login")]
+    [Route("api/system/site-oauth-logins")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class SiteOAuthLoginController(ISiteOAuthLoginService siteOAuthLoginService, IMapper mapper) : ControllerBase
     {
         private readonly ISiteOAuthLoginService _siteOAuthLoginService = siteOAuthLoginService;

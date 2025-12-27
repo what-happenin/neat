@@ -20,6 +20,7 @@ namespace API.Controllers.Testing
     /// 题库管理
     /// </summary>
     [Route("testing/question-bank")]
+    [Route("api/testing/question-banks")]
     [ApiController]
     
     [ApiExplorerSettings(GroupName = "testing")]

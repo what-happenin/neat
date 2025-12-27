@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 文章评论
     /// </summary>
     [Route("admin/article/comment")]
+    [Route("api/article/comments")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "article")]
     public class ArticleCommentController(IArticleCommentService commentService, IArticleCommentLikeService likeService, IArticleService articleService,
         IUserService userService, IMapper mapper) : ControllerBase
     {

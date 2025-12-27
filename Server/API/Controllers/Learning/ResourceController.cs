@@ -18,8 +18,8 @@ namespace API.Controllers.Learning
     /// 课程资源管理
     /// </summary>
     [Route("learning/resource")]
+    [Route("api/learning/resources")]
     [ApiController]
-    
     [ApiExplorerSettings(GroupName = "learning")] // 指定该控制器属于 'learning' 分组
     public class ResourceController(IResourceService resourceService, IMapper mapper) : ControllerBase
     {

@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 支付方式接口
     /// </summary>
     [Route("admin/payment")]
+    [Route("api/system/payment-configs")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class PaymentController(IPaymentService paymentService, IMapper mapper) : ControllerBase
     {
         private readonly IPaymentService _paymentService = paymentService;

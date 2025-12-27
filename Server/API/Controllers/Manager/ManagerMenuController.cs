@@ -17,7 +17,9 @@ namespace API.Controllers.Manager
     /// 管理菜单
     /// </summary>
     [Route("admin/manager/menu")]
+    [Route("api/system/manager-menus")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class ManagerMenuController(IManagerMenuService managerMenuService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IManagerMenuService _managerMenuService = managerMenuService;

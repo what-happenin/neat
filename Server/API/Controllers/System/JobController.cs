@@ -14,6 +14,7 @@ namespace API.Controllers.System
     /// </summary>
     [ApiController]
     [Route("system/jobs")]
+    [Route("api/system/jobs")]
     [ApiExplorerSettings(GroupName = "system")]
     [Authorize] // 如需限制仅 SuperAdmin，可改为 [Authorize(Roles = "SuperAdmin")]
     public class JobController : ControllerBase

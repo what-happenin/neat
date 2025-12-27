@@ -12,7 +12,9 @@ namespace API.Controllers
     /// 余额支付接口
     /// </summary>
     [Route("[controller]")]
+    [Route("api/system/balance-pay")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class BalancePayController(ISitePaymentService sitePaymentService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly ISitePaymentService _sitePaymentService = sitePaymentService;

@@ -15,6 +15,7 @@ using Model.Dtos.Testing;
 using Common.Helpers;
 using Common.Infrastructure.IO.Models;
 using Common.Infrastructure.IO.Factories;
+using Common.Constants;
 
 namespace API.Controllers.Testing
 {
@@ -22,6 +23,7 @@ namespace API.Controllers.Testing
     /// 题目管理
     /// </summary>
     [Route("testing/question")]
+    [Route("api/testing/questions")]
     [ApiController]
 
     [ApiExplorerSettings(GroupName = "testing")] // 指定该控制器属于 'testing' 分组
@@ -44,6 +46,7 @@ namespace API.Controllers.Testing
         /// 题目下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
         [HttpGet("options")]
+        [AuthorizeFilter(Permissions.Question, ActionType.View)]
         public async Task<IActionResult> Options([FromQuery] QuestionParameter query)
         {
             if (query == null) query = new QuestionParameter();
@@ -58,6 +61,7 @@ namespace API.Controllers.Testing
         /// 获取题目列表（分页 + 对象化查询参数）
         /// </summary>
         [HttpGet]
+        [AuthorizeFilter(Permissions.Question, ActionType.View)]
         public async Task<IActionResult> GetList([FromQuery] QuestionParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 校验排序字段（如：SortOrder,-Id）
@@ -86,6 +90,7 @@ namespace API.Controllers.Testing
         /// 根据ID获取单个题目
         /// </summary>
         [HttpGet("{id}")]
+        [AuthorizeFilter(Permissions.Question, ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
             var entity = await _questionService.QueryAsync<Question>(x => x.Id == id)
@@ -98,6 +103,7 @@ namespace API.Controllers.Testing
         /// 新增题目
         /// </summary>
         [HttpPost]
+        [AuthorizeFilter(Permissions.Question, ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] QuestionReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -114,6 +120,7 @@ namespace API.Controllers.Testing
         /// 修改题目
         /// </summary>
         [HttpPut("{id}")]
+        [AuthorizeFilter(Permissions.Question, ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] QuestionReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -129,6 +136,7 @@ namespace API.Controllers.Testing
         /// 局部更新字段（JSON Patch）
         /// </summary>
         [HttpPatch("{id}")]
+        [AuthorizeFilter(Permissions.Question, ActionType.Edit)]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<QuestionReqDto> patchDocument)
         {
             var entity = await _questionService.QueryAsync<Question>(x => x.Id == id, null, WriteRoRead.Write)
@@ -151,6 +159,7 @@ namespace API.Controllers.Testing
         /// 删除题目（支持单个）
         /// </summary>
         [HttpDelete("{id}")]
+        [AuthorizeFilter(Permissions.Question, ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             await _questionService.DeleteAsync(x => x.Id == id);
@@ -161,6 +170,7 @@ namespace API.Controllers.Testing
         /// 批量删除题目
         /// </summary>
         [HttpDelete]
+        [AuthorizeFilter(Permissions.Question, ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException("参数不符合规范");
@@ -183,6 +193,7 @@ namespace API.Controllers.Testing
         /// <response code="400">参数错误、数据量过大或格式不支持</response>
         /// <response code="500">服务器错误</response>
         [HttpGet("export")]
+        [AuthorizeFilter(Permissions.Question, ActionType.View)]
         public async Task<IActionResult> Export([FromQuery] QuestionParameter searchParam)
         {
             try
@@ -238,6 +249,7 @@ namespace API.Controllers.Testing
         /// <response code="200">模板下载成功</response>
         /// <response code="500">服务器错误</response>
         [HttpGet("import/template")]
+        [AuthorizeFilter(Permissions.Question, ActionType.View)]
         public async Task<IActionResult> DownloadTemplate([FromQuery] string format = "xlsx")
         {
             try
@@ -284,6 +296,7 @@ namespace API.Controllers.Testing
 
         [HttpPost("import")]
         [RequestSizeLimit(10 * 1024 * 1024)] // 限制文件大小 10MB
+        [AuthorizeFilter(Permissions.Question, ActionType.Add)]
         public async Task<IActionResult> Import(IFormFile file)
         {
             try

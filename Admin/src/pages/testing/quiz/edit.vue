@@ -446,7 +446,7 @@ function diffMinutes(s, e) {
 // 依赖的“试卷选项”
 const loadPaperOptions = async () => {
   await proxy.$api.request({
-    url: `/testing/paper/options?limit=200`,
+    url: `/api/testing/test-papers/options?limit=200`,
     success(res) {
       const items = res.data?.items || res.data || []
       datas.paperOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -458,7 +458,7 @@ const loadPaperOptions = async () => {
 const initData = async () => {
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/testing/quiz/${currentId.value}`,
+      url: `/api/testing/quizzes/${currentId.value}`,
       loading: true,
       success(res) {
         const m = res.data || {}
@@ -533,7 +533,7 @@ const submitForm = () => {
     const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
     const targetId = currentId.value || payload.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/testing/quiz/${targetId}` : `/testing/quiz`
+    const url = isEdit ? `/api/testing/quizzes/${targetId}` : `/api/testing/quizzes`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({ method, url, data: payload, successMsg, beforeSend: () => datas.loading = true, success(res) { emits('saved', res.data); closeDialog() }, complete: () => datas.loading = false })

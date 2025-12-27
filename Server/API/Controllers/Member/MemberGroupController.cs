@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 会员组别
     /// </summary>
     [Route("admin/member/group")]
+    [Route("api/member/groups")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberGroupController(IMemberGroupService memberGroupService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IMemberGroupService _memberGroupService = memberGroupService;

@@ -18,7 +18,9 @@ namespace API.Controllers
     /// 会员站内消息
     /// </summary>
     [Route("admin/member/message")]
+    [Route("api/member/messages")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "member")]
     public class MemberMessageController(IMemberMessageService memberMessageService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IMemberMessageService _memberMessageService = memberMessageService;

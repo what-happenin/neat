@@ -202,7 +202,7 @@
       const jobRes = await new Promise((resolve, reject) => {
         proxy.$api.request({
           method: 'post',
-          url: '/testing/qo/jobs',
+          url: '/api/testing/qo/jobs',
           data: { fileAssetIds },
           success(res) { resolve(res) },
           error(err) { reject(err) }

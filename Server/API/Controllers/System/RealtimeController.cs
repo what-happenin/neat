@@ -11,6 +11,7 @@ namespace API.Controllers.System
     /// </summary>
     [ApiController]
     [Route("api/system/realtime")]
+    [ApiExplorerSettings(GroupName = "system")]
     [Authorize]
     public class RealtimeController : ControllerBase
     {

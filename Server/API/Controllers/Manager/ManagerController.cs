@@ -26,8 +26,9 @@ namespace API.Controllers.Manager
     /// 管理员
     /// </summary>
     [Route("admin/manager")]
+    [Route("api/system/managers")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "admin")] // 指定该控制器属于'admin'分组
+    [ApiExplorerSettings(GroupName = "system")] // 指定该控制器属于'admin'分组
     public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper
         , RoleManager<ApplicationRole> roleManager
         , UserManager<ApplicationUser> userManager

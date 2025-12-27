@@ -18,6 +18,7 @@ namespace API.Controllers.Testing
     /// 试卷管理
     /// </summary>
     [Route("testing/paper")]
+    [Route("api/testing/test-papers")]
     [ApiController]
     
     [ApiExplorerSettings(GroupName = "testing")]

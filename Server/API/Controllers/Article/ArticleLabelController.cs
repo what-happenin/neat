@@ -17,7 +17,9 @@ namespace API.Controllers
     /// 文章标签
     /// </summary>
     [Route("admin/article/label")]
+    [Route("api/article/labels")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "article")]
     public class ArticleLabelController(IArticleLabelService articleLabelService, IUserService userService, IMapper mapper, ILogger<ArticleLabelController> logger) : ControllerBase
     {
         private readonly IArticleLabelService _articleLabelService = articleLabelService;

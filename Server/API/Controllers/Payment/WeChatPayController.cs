@@ -13,7 +13,9 @@ namespace API.Controllers
     /// 微信支付下单
     /// </summary>
     [Route("[controller]")]
+    [Route("api/system/wechat-pay")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class WeChatPayController(IWeChatExecuteService weChatExecuteService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly IWeChatExecuteService _weChatExecuteService = weChatExecuteService;

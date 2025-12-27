@@ -8,7 +8,9 @@ namespace API.Controllers
     /// 支付宝支付回调
     /// </summary>
     [Route("alipay/notify")]
+    [Route("api/system/alipay/notify")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class AlipayNotifyController(IAlipayNotifyService alipayNotifyService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly IAlipayNotifyService _alipayNotifyService = alipayNotifyService;

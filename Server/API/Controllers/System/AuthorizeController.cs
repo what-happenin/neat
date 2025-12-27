@@ -11,7 +11,9 @@ namespace API.Controllers
     /// 用户登录接口
     /// </summary>
     [Route("auth")]
+    [Route("api/system/auth")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "system")]
     public class AuthorizeController(
         ITokenService tokenService,
         UserManager<ApplicationUser> userManager,
