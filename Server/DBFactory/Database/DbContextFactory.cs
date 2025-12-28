@@ -5,6 +5,9 @@ using System.Collections.Generic;
 using Microsoft.Extensions.Options;
 using Common.Infrastructure.Security.DataScope;
 using DBFactory.Interceptors;
+using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace DBFactory.Database
 {
@@ -12,6 +15,7 @@ namespace DBFactory.Database
     {
         private AppDbContext? content;
         private readonly IOptions<DbContextOption> _dbOptions;
+        private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor? _httpContextAccessor;
         private readonly IDataScopeContextAccessor? _dataScopeAccessor; // 新增：Ambient 数据权限上下文访问器（无 HttpContext 时回退）
         private readonly AuditInterceptor? _auditInterceptor;
@@ -26,16 +30,19 @@ namespace DBFactory.Database
         /// 构造函数：支持请求态(HttpContext)与非请求态(Ambient DataScope)两种注入来源
         /// </summary>
         /// <param name="dbOptions">数据库配置选项（自动绑定 appsettings）</param>
+        /// <param name="configuration">配置根接口</param>
         /// <param name="httpContextAccessor">HTTP 上下文访问器（请求态注入数据权限）</param>
         /// <param name="dataScopeAccessor">Ambient 数据权限访问器（后台作业/控制台等无 HttpContext 时回退）</param>
         /// <param name="auditInterceptor">审计拦截器</param>
         public DbContextFactory(
             IOptions<DbContextOption> dbOptions,
+            IConfiguration configuration,
             IHttpContextAccessor? httpContextAccessor, 
             IDataScopeContextAccessor? dataScopeAccessor,
             AuditInterceptor? auditInterceptor = null)
         {
             _dbOptions = dbOptions;
+            _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
             _dataScopeAccessor = dataScopeAccessor;
             _auditInterceptor = auditInterceptor;
@@ -64,7 +71,15 @@ namespace DBFactory.Database
                     break;
                 //读数据
                 case WriteRoRead.Read:
-                    content = new AppDbContext(Options?.DBType, QueryStrategy(), _auditInterceptor);
+                    // 读库列表为空时自动降级为写库
+                    if (Options?.ReadConnectionList == null || !Options.ReadConnectionList.Any())
+                    {
+                        content = new AppDbContext(Options?.DBType, Options?.WriteConnection, _auditInterceptor);
+                    }
+                    else
+                    {
+                        content = new AppDbContext(Options?.DBType, GetReadConnection(Options.Strategy, Options.ReadConnectionList), _auditInterceptor);
+                    }
                     //如果是读则不踪，优化性能
                     content.ChangeTracker.QueryTrackingBehavior = Microsoft.EntityFrameworkCore.QueryTrackingBehavior.NoTracking;
                     break;
@@ -78,6 +93,65 @@ namespace DBFactory.Database
             InjectDataScopeContext(content);
 
             return content;
+        }
+
+        /// <summary>
+        /// 创建指定类型的 DbContext
+        /// </summary>
+        public TContext Create<TContext>(string? instanceName = null, WriteRoRead type = WriteRoRead.Read) where TContext : DbContext
+        {
+            // 1. 获取配置名称
+            string configName = instanceName;
+            if (string.IsNullOrWhiteSpace(configName))
+            {
+                configName = typeof(TContext).Name.Replace("Context", "");
+            }
+
+            // 2. 读取配置
+            var dbConfig = _configuration.GetSection($"ConnectionStrings:{configName}").Get<DbContextOption>();
+            if (dbConfig == null)
+            {
+                // 尝试直接读取 ConnectionStrings 下的同名节点
+                var simpleConnStr = _configuration.GetConnectionString(configName);
+                if (!string.IsNullOrWhiteSpace(simpleConnStr))
+                {
+                    dbConfig = new DbContextOption 
+                    { 
+                        DBType = DBType.SqlServer, 
+                        WriteConnection = simpleConnStr,
+                        ReadConnectionList = new List<string>()
+                    };
+                }
+                else
+                {
+                    throw new InvalidOperationException($"Configuration 'ConnectionStrings:{configName}' not found.");
+                }
+            }
+
+            // 3. 确定连接字符串
+            string connStr;
+            if (type == WriteRoRead.Write)
+            {
+                connStr = dbConfig.WriteConnection;
+            }
+            else
+            {
+                // 读写分离降级逻辑
+                if (dbConfig.ReadConnectionList != null && dbConfig.ReadConnectionList.Any())
+                {
+                    connStr = GetReadConnection(dbConfig.Strategy, dbConfig.ReadConnectionList);
+                }
+                else
+                {
+                    // 降级：复用写库
+                    connStr = dbConfig.WriteConnection;
+                }
+            }
+
+            // 4. 实例化
+            // 注意：这里假设所有 TContext 都有 (DBType, string) 类型的构造函数
+            // 如果是 AppDbContext，建议仍使用 CreateContext 方法以获得完整的依赖注入支持
+            return (TContext)Activator.CreateInstance(typeof(TContext), dbConfig.DBType, connStr)!;
         }
 
         /// <summary>
@@ -148,39 +222,39 @@ namespace DBFactory.Database
         /// <summary>
         /// 选择策略
         /// </summary>
-        private string QueryStrategy()
+        private string GetReadConnection(DBStrategy strategy, List<string> connections)
         {
-            switch (Options?.Strategy)
+            switch (strategy)
             {
                 case DBStrategy.Polling:
                     //轮循策略
-                    return Polling();
+                    return Polling(connections);
                 case DBStrategy.Random:
                     //随机策略
-                    return Random();
+                    return Random(connections);
                 default:
-                    throw new Exception("分库查询策略不存在");
+                    return connections.FirstOrDefault() ?? string.Empty;
             }
         }
 
         /// <summary>
         /// 随机策略
         /// </summary>
-        private string Random()
+        private string Random(List<string> connections)
         {
-            int i = new Random().Next(0, Options?.ReadConnectionList?.Count ?? 0);
-            return Options?.ReadConnectionList?[i] ?? String.Empty;
+            int i = new Random().Next(0, connections.Count);
+            return connections[i];
         }
 
         /// <summary>
         /// 轮循策略
         /// </summary>
         /// <returns></returns>
-        private string Polling()
+        private string Polling(List<string> connections)
         {
-            int count = Options?.ReadConnectionList?.Count ?? 0;
+            int count = connections.Count;
             int i = _iSeed++ % count;
-            return Options?.ReadConnectionList?[i] ?? String.Empty;
+            return connections[i];
         }
         #endregion
     }
