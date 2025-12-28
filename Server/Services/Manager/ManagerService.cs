@@ -158,6 +158,19 @@ namespace Services.Manager
                 throw new ResponseException("密码不能为空");
             }
 
+            // 新增前唯一性检查（必须）
+            if (!string.IsNullOrWhiteSpace(modelDto.UserName)
+                && await _userManager.FindByNameAsync(modelDto.UserName) != null)
+                throw new ResponseException("用户名已存在");
+
+            if (!string.IsNullOrWhiteSpace(modelDto.Email)
+                && await _userManager.FindByEmailAsync(modelDto.Email) != null)
+                throw new ResponseException("邮箱已存在");
+
+            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
+                && await _userManager.Users.AnyAsync(u => u.PhoneNumber == modelDto.Phone))
+                throw new ResponseException("手机号已存在");
+
             //创建用户对象
             var user = new ApplicationUser()
             {
@@ -166,15 +179,7 @@ namespace Services.Manager
                 PhoneNumber = modelDto.Phone,
                 Status = modelDto.Status
             };
-            //将用户与角色关联
-            user.UserRoles = new List<ApplicationUserRole>()
-            {
-                new()
-                {
-                    RoleId=role.Id,
-                    UserId=user.Id
-                }
-            };
+            
             //将用户管理员信息关联
             //始终创建管理员信息表，即使是普通用户(RoleType=0)，以确保GetInfo等接口可用
             user.Manager = new Managers()
@@ -191,6 +196,10 @@ namespace Services.Manager
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
+
+            // 在 CreateAsync 成功后添加角色
+            await _userManager.AddToRoleAsync(user, role.Name!);
+
             //映射成DTO
             return _mapper.Map<ManagersDto>(user.Manager);
         }
@@ -213,23 +222,36 @@ namespace Services.Manager
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                 ?? throw new ResponseException("指定的角色不存在");
 
-            // 检查重复 (UserName, Email, Phone) - 排除当前用户
-            if (!string.IsNullOrWhiteSpace(modelDto.UserName) && await _userManager.Users.AnyAsync(u => u.Id != user.Id && u.UserName == modelDto.UserName))
-                throw new ResponseException("用户名已存在");
-
-            if (!string.IsNullOrWhiteSpace(modelDto.Email) && await _userManager.Users.AnyAsync(u => u.Id != user.Id && u.Email == modelDto.Email))
-                throw new ResponseException("邮箱已存在");
-
-            if (!string.IsNullOrWhiteSpace(modelDto.Phone) && await _userManager.Users.AnyAsync(u => u.Id != user.Id && u.PhoneNumber == modelDto.Phone))
-                throw new ResponseException("手机号已存在");
-
-            //用户信息
-            if (!string.IsNullOrWhiteSpace(modelDto.UserName))
+            // 1. 使用 Identity 的 SetXXXAsync 方法更新字段 (会自动处理 Normalized 字段和唯一性检查)
+            
+            // UserName
+            if (!string.IsNullOrWhiteSpace(modelDto.UserName)
+                && modelDto.UserName != user.UserName)
             {
-                user.UserName = modelDto.UserName;
+                var r = await _userManager.SetUserNameAsync(user, modelDto.UserName);
+                if (!r.Succeeded)
+                    throw new ResponseException(r.Errors.First().Description);
             }
-            user.Email = modelDto.Email;
-            user.PhoneNumber = modelDto.Phone;
+
+            // Email
+            if (!string.IsNullOrWhiteSpace(modelDto.Email)
+                && modelDto.Email != user.Email)
+            {
+                var r = await _userManager.SetEmailAsync(user, modelDto.Email);
+                if (!r.Succeeded)
+                    throw new ResponseException(r.Errors.First().Description);
+            }
+
+            // Phone
+            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
+                && modelDto.Phone != user.PhoneNumber)
+            {
+                var r = await _userManager.SetPhoneNumberAsync(user, modelDto.Phone);
+                if (!r.Succeeded)
+                    throw new ResponseException(r.Errors.First().Description);
+            }
+
+            // 2. 更新自定义字段
             user.Status = modelDto.Status;
             
             //管理员信息
@@ -239,6 +261,7 @@ namespace Services.Manager
 
             user.Manager = manager; 
             
+            // 确保 Status 和 Manager 字段被保存
             var result = await _userManager.UpdateAsync(user);
             //异常错误提示
             if (!result.Succeeded)

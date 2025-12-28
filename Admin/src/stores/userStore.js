@@ -26,7 +26,7 @@ export const useUserStore = defineStore('userStore', {
 			try {
 				await http.request({
 					url: '/auth/logout',
-					method: 'get'
+					method: 'post'
 				});
 			} catch (e) {
 				console.error('Logout failed:', e);

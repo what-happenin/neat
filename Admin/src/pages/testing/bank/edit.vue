@@ -108,59 +108,67 @@ const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 
 const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  asDialog: { type: Boolean, default: true },
-  id: { type: Number, default: 0 }
+  modelValue: { type: Boolean, default: false }, // 控制弹窗显示
+  asDialog: { type: Boolean, default: true },    // 是否作为弹窗使用（可复用于页面嵌入）
+  id: { type: Number, default: 0 }               // 编辑对象的ID，0表示新增
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 
+// 计算属性：控制弹窗显隐（双向绑定）
 const dialogVisible = computed({
   get: () => props.modelValue,
   set: (val) => emits('update:modelValue', val),
 })
+// 计算属性：动态标题
 const dialogTitle = computed(() => (datas.model.id > 0 ? t('testing.bank.dialog.edit') : t('testing.bank.dialog.add')))
 
+// 工厂方法：创建默认实体模型
 const createDefaultModel = (id = 0) => ({
   id,
-  name: '',
-  description: '',
-  cover: '',
-  tags: '',
-  courseId: null,
-  isActive: true,
-  sortOrder: 100,
+  name: '',           // 题库名称
+  description: '',    // 描述
+  cover: '',          // 封面图URL
+  tags: '',           // 标签（逗号分隔）
+  courseId: null,     // 关联课程ID（可选）
+  isActive: true,     // 是否启用
+  sortOrder: 100,     // 排序值（默认100）
 })
 
 const datas = reactive({
   loading: false,
-  courseOptions: [],
+  courseOptions: [], // 课程下拉选项缓存
   model: createDefaultModel(props.id),
+  // 表单验证规则
   rules: {
     name: [
       { required: true, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
-      // { max: 200, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
+      { max: 200, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
     ],
     sortOrder: [
       { required: true, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' },
-      { pattern: /^[+]{0,1}(\d+)$/, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' },
+      { pattern: /^[+]{0,1}(\d+)$/, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' }, // 仅允许正整数
     ],
   },
 })
 
 const currentId = computed(() => props.id || 0)
 
+// API: 加载课程下拉列表
 const loadCourseOptions = async () => {
   await proxy.$api.request({
     url: `/api/learning/courses`,
     success(res) {
       const list = res.data || []
+      // 仅保留 id 和 name，减少内存占用
       datas.courseOptions = list.map(x => ({ id: x.id, name: x.name }))
     }
   })
 }
 
+// 初始化数据：加载字典 + 获取详情
 const initData = async () => {
   await loadCourseOptions()
+  // 如果是编辑模式，拉取后端最新数据
   if (currentId.value) {
     await proxy.$api.request({
       url: `/api/testing/question-banks/${currentId.value}`,
@@ -172,13 +180,17 @@ const initData = async () => {
   }
 }
 
+// 提交表单
 const submitForm = () => {
   editFormRef.value.form.validate((valid) => {
     if (!valid) return
 
     const payload = { ...datas.model }
+    // 判断新增还是修改
     const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
     const targetId = currentId.value || datas.model.id || 0
+    
+    // RESTful 约定：新增用 POST，修改用 PUT
     const method = isEdit ? 'put' : 'post'
     const url = isEdit ? `/api/testing/question-banks/${targetId}` : `/api/testing/question-banks`
     const successMsg = t('common.success')
@@ -190,7 +202,7 @@ const submitForm = () => {
       successMsg,
       beforeSend() { datas.loading = true },
       success(res) {
-        emits('saved', res.data)
+        emits('saved', res.data) // 通知父组件刷新列表
         closeDialog()
       },
       complete() { datas.loading = false }
@@ -206,6 +218,7 @@ const handleClosed = () => {
   emits('closed')
 }
 
+// 监听 ID 或 弹窗显示状态变化，重置表单
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {
     datas.model = createDefaultModel(nid || 0)
@@ -213,6 +226,7 @@ watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   }
 })
 
+// 非弹窗模式下（如页面嵌入），挂载时直接初始化
 onMounted(async () => {
   if (!props.asDialog) {
     await initData()

@@ -72,7 +72,7 @@ namespace API.Controllers
         /// <summary>
         /// 注销登录
         /// </summary>
-        [HttpGet("logout")]
+        [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();

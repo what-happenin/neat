@@ -49,68 +49,6 @@ namespace API.Controllers.Manager
         private readonly IEmailSender _emailSender = emailSender;
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
 
-        #region 导入导出接口 ==========================
-
-        /// <summary>
-        /// 导出管理员列表
-        /// </summary>
-        [HttpGet("export")]
-        [AuthorizeFilter("Manager", ActionType.View)]
-        public async Task<IActionResult> Export([FromQuery] ManagerParameter searchParam)
-        {
-            try
-            {
-                var list = await _managerService.GetAllForExportAsync(searchParam);
-                if (list == null || !list.Any())
-                {
-                    return BadRequest(new { message = "没有符合条件的数据" });
-                }
-
-                var exporter = _exporterFactory.GetExporter(searchParam.Format ?? "xlsx");
-                var options = new ExportOptions
-                {
-                    ColumnMapping = ManagerExportConfig.GetColumns(),
-                    FileName = $"管理员列表_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}",
-                };
-
-                var bytes = await exporter.ExportAsync(list, options);
-                return File(bytes, exporter.MimeType, options.FileName);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "导出管理员失败");
-                return StatusCode(500, new { message = "导出失败，请稍后重试" });
-            }
-        }
-
-        /// <summary>
-        /// 导入管理员数据
-        /// </summary>
-        [HttpPost("import")]
-        [AuthorizeFilter("Manager", ActionType.Add)]
-        public async Task<IActionResult> Import(IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-                return BadRequest(new { message = "请上传文件" });
-
-            using var stream = file.OpenReadStream();
-            var result = await _managerService.ImportAsync(stream, Path.GetExtension(file.FileName));
-            return Ok(result);
-        }
-
-        /// <summary>
-        /// 下载导入模板
-        /// </summary>
-        [HttpGet("import/template")]
-        [AuthorizeFilter("Manager", ActionType.View)]
-        public async Task<IActionResult> ImportTemplate([FromQuery] string format = "xlsx")
-        {
-            var result = await _managerService.GenerateTemplateAsync(format);
-            return File(result.Stream, result.ContentType, result.FileName);
-        }
-
-        #endregion
-
         #region 管理员调用接口==========================
         /// <summary>
         /// 根据ID获取数据
@@ -281,6 +219,70 @@ namespace API.Controllers.Manager
             return NoContent();
         }
         #endregion
+
+        
+        #region 导入导出接口 ==========================
+
+        /// <summary>
+        /// 导出管理员列表
+        /// </summary>
+        [HttpGet("export")]
+        [AuthorizeFilter("Manager", ActionType.View)]
+        public async Task<IActionResult> Export([FromQuery] ManagerParameter searchParam)
+        {
+            try
+            {
+                var list = await _managerService.GetAllForExportAsync(searchParam);
+                if (list == null || !list.Any())
+                {
+                    return BadRequest(new { message = "没有符合条件的数据" });
+                }
+
+                var exporter = _exporterFactory.GetExporter(searchParam.Format ?? "xlsx");
+                var options = new ExportOptions
+                {
+                    ColumnMapping = ManagerExportConfig.GetColumns(),
+                    FileName = $"管理员列表_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}",
+                };
+
+                var bytes = await exporter.ExportAsync(list, options);
+                return File(bytes, exporter.MimeType, options.FileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "导出管理员失败");
+                return StatusCode(500, new { message = "导出失败，请稍后重试" });
+            }
+        }
+
+        /// <summary>
+        /// 导入管理员数据
+        /// </summary>
+        [HttpPost("import")]
+        [AuthorizeFilter("Manager", ActionType.Add)]
+        public async Task<IActionResult> Import(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { message = "请上传文件" });
+
+            using var stream = file.OpenReadStream();
+            var result = await _managerService.ImportAsync(stream, Path.GetExtension(file.FileName));
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 下载导入模板
+        /// </summary>
+        [HttpGet("import/template")]
+        [AuthorizeFilter("Manager", ActionType.View)]
+        public async Task<IActionResult> ImportTemplate([FromQuery] string format = "xlsx")
+        {
+            var result = await _managerService.GenerateTemplateAsync(format);
+            return File(result.Stream, result.ContentType, result.FileName);
+        }
+
+        #endregion
+
 
         #region 公开接口：注册/找回密码 ========================
 
