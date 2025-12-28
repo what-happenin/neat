@@ -16,6 +16,8 @@ using System.Linq.Expressions;
 using Server.Common.Infrastructure.Localization.Abstractions;
 using Services.System;
 
+using DBFactory.Extensions;
+
 namespace Services.Testing
 {
     /// <summary>
@@ -39,37 +41,6 @@ namespace Services.Testing
         }
 
         /// <summary>
-        /// 统一构建题库查询（抽取公共筛选逻辑）
-        /// </summary>
-        private IQueryable<QuestionBank> BuildQuestionBankQuery(QuestionBankParameter? searchParam)
-        {
-            var ctx = _context ?? throw new InvalidOperationException("DbContext 尚未初始化，请先调用 CreateContext。");
-            var q = ctx.Set<QuestionBank>().AsQueryable();
-
-            if (searchParam == null)
-            {
-                return q;
-            }
-
-            if (searchParam.CourseId.HasValue)
-            {
-                q = q.Where(qb => qb.CourseId == searchParam.CourseId.Value);
-            }
-            if (searchParam.IsActive.HasValue)
-            {
-                q = q.Where(qb => qb.IsActive == searchParam.IsActive.Value);
-            }
-            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
-            {
-                var kw = searchParam.Keyword!.Trim();
-                q = q.Where(qb => (qb.Name != null && qb.Name.Contains(kw))
-                                || (qb.Description != null && qb.Description.Contains(kw))
-                                || (qb.Tags != null && qb.Tags.Contains(kw)));
-            }
-            return q;
-        }
-
-        /// <summary>
         /// 获取题库列表（可筛选）
         /// </summary>
         public async Task<IEnumerable<QuestionBankDto>> GetListAsync(long? courseId = null, bool? isActive = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read)
@@ -83,7 +54,8 @@ namespace Services.Testing
                 Keyword = keyword
             };
 
-            var query = BuildQuestionBankQuery(searchParam);
+            // 使用扩展方法构建查询 (moved logic to Extensions/QuestionBankExtensions.cs)
+            var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 默认排序：SortOrder ASC, Id DESC
             query = LinqExtensions.OrderByBatch<QuestionBank>(query, "SortOrder,-Id");
@@ -98,7 +70,7 @@ namespace Services.Testing
         public async Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
-            var query = BuildQuestionBankQuery(searchParam);
+            var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -116,7 +88,7 @@ namespace Services.Testing
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
-            var q = BuildQuestionBankQuery(searchParam);
+            var q = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
             q = LinqExtensions.OrderByBatch<QuestionBank>(q, "SortOrder,-Id");
@@ -144,7 +116,9 @@ namespace Services.Testing
         public async Task<QuestionBank> AddAsync(QuestionBankReqDto reqDto)
         {
             var entity = _mapper.Map<QuestionBank>(reqDto);
-            // 通过基类方法，统一设置 CreateId/CreatedBy 等审计与权限字段
+            // 可以调用基类 AddAsync：
+            // 1. 初始化 DbContext (Write)
+            // 2. 自动清除相关缓存
             return await base.AddAsync(entity);
         }
 
@@ -153,13 +127,17 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuestionBankReqDto reqDto)
         {
+            // 注意：这里创建了 Context，base.UpdateAsync 会复用它
+            // 读写分离设计说明：在同一 Service 方法内复用 Context 是安全的，但跨 Service 调用需注意事务一致性。
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
             var model = await _context.Set<QuestionBank>().FirstOrDefaultAsync(q => q.Id == id)
                         ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
             _mapper.Map(reqDto, model);
-            // 通过基类方法，统一做数据权限与审计处理
+            // 可以调用基类 UpdateAsync：
+            // 1. 数据权限检查 (GuardOwnershipBeforeWrite)
+            // 2. 提交事务 (SaveAsync)
             return await base.UpdateAsync(model);
         }
 

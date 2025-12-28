@@ -76,6 +76,8 @@ instance.interceptors.request.use(config => {
 	if (accessToken) {
 		config.headers.Authorization = `Bearer ${accessToken}`
 	}
+	// 多语言请求头
+	config.headers['Accept-Language'] = localStorage.getItem('app_lang') || 'zh-CN'
 	return config
 }, error => {
 	return Promise.reject(error);

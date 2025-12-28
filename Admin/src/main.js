@@ -14,6 +14,7 @@ import App from './App.vue'
 import LocationBar from "./components/layout/LocationBar.vue"
 import JsonViewer from 'vue3-json-viewer'
 import "vue3-json-viewer/dist/vue3-json-viewer.css"
+import i18n from './locales/index.js'
 
 
 const app = createApp(App)
@@ -24,7 +25,8 @@ app.use(JsonViewer)
 Object.keys(ElIcon).forEach((key) => {
   app.component(key, ElIcon[key])
 })
-app.use(ElementPlus, { locale: zhCn })
+app.use(ElementPlus)
+app.use(i18n)
 app.config.globalProperties.$api = http
 app.config.globalProperties.$common = common
 //全局注册自定义组件

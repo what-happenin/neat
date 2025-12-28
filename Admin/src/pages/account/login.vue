@@ -2,7 +2,11 @@
   <div class="account-body">
     <div class="bg-blur"></div>
     <div class="box">
-      <el-card>
+      <el-card class="login-card">
+        <div class="lang-switch-container">
+          <lang-switch colorClass="login-lang-switch" />
+        </div>
+        
         <div class="title">教学助手</div>
         <el-form ref="loginForm" :model="datas.model" :rules="datas.rules" @submit.native.prevent>
           <el-form-item prop="username">
@@ -34,6 +38,7 @@
 <script setup>
   import { ref,reactive,getCurrentInstance } from 'vue'
   import { useUserStore } from '../../stores/userStore.js'
+  import LangSwitch from '../../components/common/LangSwitch.vue'
   const { proxy } = getCurrentInstance()
   const userStore  = useUserStore()
   const loginForm = ref(null)
@@ -87,4 +92,23 @@
 
 <style lang="scss" scoped>
 @use '../../styles/modules/account.scss' as *;
+
+.account-body .box {
+  position: relative;
+}
+
+.lang-switch-container {
+  position: absolute;
+  top: -24px;
+  right: 15px;
+  z-index: 10;
+}
+
+:deep(.login-lang-switch) {
+  color: #000000;
+  font-size: 14px;
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
 </style>

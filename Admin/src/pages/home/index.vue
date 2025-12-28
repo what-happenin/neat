@@ -25,6 +25,9 @@
 						</div> -->
 						<ul class="head-nav-right">
 							<li>
+								<lang-switch style="padding: 0 10px;" />
+							</li>
+							<li>
 								<el-switch
 									v-model="isDark"
 									inline-prompt
@@ -49,22 +52,22 @@
 										<el-dropdown-menu class="menu-dropdown">
 											<el-dropdown-item>
 												<el-link :underline="false" icon="Cloudy" :href="datas.config.webUrl" target="_blank">
-													预览网站
+													{{ $t('menu.preview') }}
 												</el-link>
 											</el-dropdown-item>
 											<el-dropdown-item>
 												<el-link :underline="false" icon="House" @click="$common.linkUrl('/')">
-													管理中心
+													{{ $t('menu.center') }}
 												</el-link>
 											</el-dropdown-item>
 											<el-dropdown-item>
 												<el-link :underline="false" icon="Lock" @click="$common.linkUrl('/manager/password')">
-													修改密码
+													{{ $t('menu.password') }}
 												</el-link>
 											</el-dropdown-item>
 											<el-dropdown-item>
 												<el-link :underline="false" icon="SwitchButton" @click="handleLogout">
-													注销登录
+													{{ $t('menu.logout') }}
 												</el-link>
 											</el-dropdown-item>
 										</el-dropdown-menu>
@@ -87,9 +90,10 @@
 	import router from "../../router"
 	import { useUserStore } from '../../stores/userStore.js'
 	import TreeMenu from '../../components/control/TreeMenu.vue'
+	import LangSwitch from '@/components/common/LangSwitch.vue'
 	import { useDark } from '@vueuse/core'
 	import { Moon, Sunny } from '@element-plus/icons-vue'
-	
+
 	const { proxy } = getCurrentInstance()
 	const userStore  = useUserStore()
 	const isDark = useDark()

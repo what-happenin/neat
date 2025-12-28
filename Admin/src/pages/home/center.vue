@@ -1,6 +1,6 @@
 <template>
 	<div class="mainbody">
-		<location-bar :data="[{title:'首页'}]"></location-bar>
+		<location-bar :data="[{title:$t('menu.home')}]"></location-bar>
 		<div class="content-box">
 			<el-row :gutter="20">
 				<el-col :span="16" :xs="24">
@@ -8,10 +8,10 @@
 						<el-col :xs="24" :md="10">
 							<!--统计信息-->
 							<el-row :gutter="20" class="count-box">
-								<site-count title="站点数量" unit="个" uri="/admin/site/view/count" />
-								<site-count title="会员数量" unit="位" uri="/admin/member/view/count?status=0" />
-								<site-count title="今日充值" unit="条" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
-								<site-count title="今日收入" unit="元" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
+								<site-count :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/admin/site/view/count" />
+								<site-count :title="$t('dashboard.memberCount')" :unit="$t('dashboard.unit.wei')" uri="/admin/member/view/count?status=0" />
+								<site-count :title="$t('dashboard.todayRecharge')" :unit="$t('dashboard.unit.tiao')" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
+								<site-count :title="$t('dashboard.todayIncome')" :unit="$t('dashboard.unit.yuan')" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
 							</el-row>
 							<!--/统计信息-->
 						</el-col>
@@ -21,15 +21,15 @@
 								<template #header>
 									<div class="card-header clearfix">
 										<el-icon><Timer /></el-icon>
-										<span>待办事件</span>
+										<span>{{ $t('dashboard.todo') }}</span>
 									</div>
 								</template>
 								<div class="ibtn-box">
 									<el-row :gutter="20">
-										<site-need title="待审会员" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
-										<site-need title="待审文章" icon="Memo" uri="/admin/article/view/count?status=1" />
-										<site-need title="待审搞件" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
-										<site-need title="待支付充值" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
+										<site-need :title="$t('dashboard.pendingMember')" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
+										<site-need :title="$t('dashboard.pendingArticle')" icon="Memo" uri="/admin/article/view/count?status=1" />
+										<site-need :title="$t('dashboard.pendingContribute')" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
+										<site-need :title="$t('dashboard.pendingPay')" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
 									</el-row>
 								</div>
 							</el-card>

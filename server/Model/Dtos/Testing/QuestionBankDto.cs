@@ -37,11 +37,11 @@ namespace Model.Dtos.Testing
     {
         [Display(Name = "题库名称")]
         [Required]
-        [StringLength(200)]
+        [StringLength(200, ErrorMessage = "名称长度不能超过200个字符")]
         public string Name { get; set; } = string.Empty;
 
         [Display(Name = "题库描述")]
-        [StringLength(1000)]
+        [StringLength(1000, ErrorMessage = "描述长度不能超过1000个字符")]
         public string? Description { get; set; }
 
         [Display(Name = "所属课程")]
@@ -54,11 +54,11 @@ namespace Model.Dtos.Testing
         public int SortOrder { get; set; } = 0;
 
         [Display(Name = "封面图片")]
-        [StringLength(512)]
+        [StringLength(512, ErrorMessage = "封面图片长度不能超过512个字符")]
         public string? Cover { get; set; }
 
         [Display(Name = "题库标签")]
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "标签长度不能超过500个字符")]
         public string? Tags { get; set; }
     }
 

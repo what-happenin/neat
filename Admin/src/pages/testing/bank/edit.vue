@@ -10,27 +10,30 @@
       @closed="handleClosed"
     >
       <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
-        <el-tab-pane label="基本信息" name="info">
+        <el-tab-pane :label="$t('common.tips')" name="info">
+          <template #label>
+             <span>{{ $t('testing.bank.title') }}</span> 
+          </template>
           <div class="tab-content">
             <div class="form-wrapper" style="width:100%">
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item prop="name" label="题库名称">
-                    <el-input v-model="datas.model.name" placeholder="必填，200字符内"></el-input>
+                  <el-form-item prop="name" :label="$t('testing.bank.name')">
+                    <el-input v-model="datas.model.name" :placeholder="$t('testing.bank.placeholder.inputName')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="courseId">
                     <template #label>
                       <span class="label-help">
-                        <span>所属课程</span>
+                        <span>{{ $t('testing.bank.course') }}</span>
                         <el-tooltip placement="top" effect="dark"
-                          content="可选项。关联课程后，该题库可被课程引用；不关联课程则为独立题库。">
+                          :content="$t('testing.bank.tips.course')">
                           <el-icon class="qtip"><QuestionFilled /></el-icon>
                         </el-tooltip>
                       </span>
                     </template>
-                    <el-select v-model="datas.model.courseId" placeholder="请选择" clearable filterable>
+                    <el-select v-model="datas.model.courseId" :placeholder="$t('common.placeholder.select')" clearable filterable>
                       <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                     </el-select>
                   </el-form-item>
@@ -39,37 +42,37 @@
 
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item prop="isActive" label="是否启用">
+                  <el-form-item prop="isActive" :label="$t('testing.bank.isActive')">
                     <el-switch v-model="datas.model.isActive"></el-switch>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item prop="sortOrder" label="排序数字">
+                  <el-form-item prop="sortOrder" :label="$t('testing.bank.sortOrder')">
                     <el-input-number
                       v-model="datas.model.sortOrder"
                       :min="0"
                       :max="99999999"
                       :step="1"
                       :precision="0"
-                      placeholder="数字越小越前"
+                      :placeholder="$t('testing.bank.placeholder.inputSort')"
                     />
                   </el-form-item>
                 </el-col>
               </el-row>
 
-              <el-form-item prop="cover" label="题库封面">
+              <el-form-item prop="cover" :label="$t('testing.bank.cover')">
                 <upload-image v-model="datas.model.cover" />
               </el-form-item>
 
-              <el-form-item prop="description" label="题库描述">
-                <el-input type="textarea" v-model="datas.model.description" placeholder="1000字符内" :rows="3"></el-input>
+              <el-form-item prop="description" :label="$t('testing.bank.description')">
+                <el-input type="textarea" v-model="datas.model.description" :placeholder="$t('testing.bank.placeholder.inputDesc')" :rows="3"></el-input>
               </el-form-item>
               <el-form-item prop="tags">
                 <template #label>
                   <span class="label-help">
-                    <span>标签</span>
+                    <span>{{ $t('testing.bank.tags') }}</span>
                     <el-tooltip placement="top" effect="dark"
-                      content="输入标签后按 Enter 或逗号添加，支持多个标签；点击标签右侧 × 可删除。">
+                      :content="$t('testing.bank.tips.tags')">
                       <el-icon class="qtip"><QuestionFilled /></el-icon>
                     </el-tooltip>
                   </span>
@@ -84,8 +87,8 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="closeDialog">取 消</el-button>
-          <el-button type="primary" :loading="datas.loading" @click="submitForm">确 认</el-button>
+          <el-button @click="closeDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">{{ $t('common.confirm') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -98,7 +101,9 @@ import FormBox from '@/components/layout/FormBox.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 import TagInput from '@/components/control/TagInput.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 
@@ -113,7 +118,7 @@ const dialogVisible = computed({
   get: () => props.modelValue,
   set: (val) => emits('update:modelValue', val),
 })
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑题库' : '新增题库'))
+const dialogTitle = computed(() => (datas.model.id > 0 ? t('testing.bank.dialog.edit') : t('testing.bank.dialog.add')))
 
 const createDefaultModel = (id = 0) => ({
   id,
@@ -132,12 +137,12 @@ const datas = reactive({
   model: createDefaultModel(props.id),
   rules: {
     name: [
-      { required: true, message: '请输入题库名称', trigger: 'blur' },
-      { max: 200, message: '名称不可超过200字符', trigger: 'blur' },
+      { required: true, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
+      // { max: 200, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
     ],
     sortOrder: [
-      { required: true, message: '请输入排序数字', trigger: 'blur' },
-      { pattern: /^[+]{0,1}(\d+)$/, message: '只能为正整数', trigger: 'blur' },
+      { required: true, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' },
+      { pattern: /^[+]{0,1}(\d+)$/, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' },
     ],
   },
 })
@@ -176,7 +181,7 @@ const submitForm = () => {
     const targetId = currentId.value || datas.model.id || 0
     const method = isEdit ? 'put' : 'post'
     const url = isEdit ? `/api/testing/question-banks/${targetId}` : `/api/testing/question-banks`
-    const successMsg = isEdit ? '修改成功' : '新增成功'
+    const successMsg = t('common.success')
 
     proxy.$api.request({
       method,
@@ -214,4 +219,3 @@ onMounted(async () => {
   }
 })
 </script>
-

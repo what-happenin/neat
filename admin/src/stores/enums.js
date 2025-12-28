@@ -8,6 +8,13 @@ export const useEnumStore = defineStore('enums', {
   }),
   actions: {
     /**
+     * 清空枚举缓存 (通常用于切换语言后)
+     */
+    clear() {
+      this.dict = {}
+    },
+
+    /**
      * 获取单个枚举列表
      * @param {string} enumName 枚举名称
      * @returns {Promise<Array>}

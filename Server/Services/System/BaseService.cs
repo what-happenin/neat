@@ -210,17 +210,10 @@ namespace Services.System
         public virtual async Task<T> AddAsync<T>(T t) where T : class
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            
-            // 自动设置数据权限字段（如果实体实现了 IDataScoped）
-            if (t is IDataScoped dataScopedEntity && _userService != null && _dataPermissionGuard != null)
-            {
-                var currentUserId = _userService.GetUserId();
-                var currentUserName = _userService.GetUserName();
-                var isSuperAdmin = await _userService.IsSuperAdminAsync();
-                
-                _dataPermissionGuard.SetOwnershipOnCreate(dataScopedEntity, currentUserId, currentUserName, isSuperAdmin);
-            }
-            
+
+            // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
+            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
+
             await _context.Set<T>().AddAsync(t);
             await this.SaveAsync();
 
@@ -237,21 +230,8 @@ namespace Services.System
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             
-            // 自动设置数据权限字段（如果实体实现了 IDataScoped）
-            if (_userService != null && _dataPermissionGuard != null)
-            {
-                var currentUserId = _userService.GetUserId();
-                var currentUserName = _userService.GetUserName();
-                var isSuperAdmin = await _userService.IsSuperAdminAsync();
-                
-                foreach (var item in tList)
-                {
-                    if (item is IDataScoped dataScopedEntity)
-                    {
-                        _dataPermissionGuard.SetOwnershipOnCreate(dataScopedEntity, currentUserId, currentUserName, isSuperAdmin);
-                    }
-                }
-            }
+            // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
+            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
             
             await _context.Set<T>().AddRangeAsync(tList);
             await this.SaveAsync();
@@ -267,37 +247,22 @@ namespace Services.System
         /// </summary>
         public virtual async Task<bool> UpdateAsync<T>(T t) where T : class
         {
-            //注意：如果已经连接则不需再连接数据库
-            _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
-            if (t == null)
-            {
-                throw new ResponseException("数据不能为NULL");
-            }
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
-            // 数据权限守卫 + 审计字段
-            if (_userService != null)
+            // 数据权限检查：确保当前用户有权限修改此数据
+            if (t is IDataScoped dataScopedEntity && _userService != null && _dataPermissionGuard != null)
             {
                 var currentUserId = _userService.GetUserId();
-                var currentUserName = _userService.GetUserName();
                 var isSuperAdmin = await _userService.IsSuperAdminAsync();
-
-                if (t is IDataScoped dataScoped && _dataPermissionGuard != null)
-                {
-                    _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScoped, currentUserId, isSuperAdmin);
-                }
-                if (t is IAuditableEntity auditable)
-                {
-                    auditable.ModifiedBy = currentUserName;
-                }
-            }
-            // 无论是否登录，均更新时间戳
-            if (t is IAuditableEntity auditableOnly)
-            {
-                auditableOnly.ModifiedTime = DateTime.Now;
+                
+                // 仅检查权限，不修改字段
+                _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScopedEntity, currentUserId, isSuperAdmin);
             }
 
-            _context.Set<T>().Attach(t);
-            _context.Entry<T>(t).State = EntityState.Modified;
+            // 注意：审计字段(ModifiedBy/Time)
+            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
+
+            _context.Set<T>().Update(t);
             var result = await this.SaveAsync();
 
             //删除缓存(列表和详情)
@@ -314,36 +279,26 @@ namespace Services.System
             //注意：如果已经连接则不需再连接数据库
             _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
 
-            if (_userService != null)
+            // 数据权限检查：确保当前用户有权限修改此数据
+            if (_userService != null && _dataPermissionGuard != null)
             {
                 var currentUserId = _userService.GetUserId();
-                var currentUserName = _userService.GetUserName();
                 var isSuperAdmin = await _userService.IsSuperAdminAsync();
 
                 foreach (var t in tList)
                 {
-                    if (t is IDataScoped dataScoped && _dataPermissionGuard != null)
+                    if (t is IDataScoped dataScoped)
                     {
+                        // 仅检查权限
                         _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScoped, currentUserId, isSuperAdmin);
                     }
-                    if (t is IAuditableEntity auditable)
-                    {
-                        auditable.ModifiedBy = currentUserName;
-                        auditable.ModifiedTime = DateTime.Now;
-                    }
-                    _context.Set<T>().Attach(t);
-                    _context.Entry<T>(t).State = EntityState.Modified;
-                }
-            }
-            else
-            {
-                foreach (var t in tList)
-                {
-                    _context.Set<T>().Attach(t);
-                    _context.Entry<T>(t).State = EntityState.Modified;
                 }
             }
 
+            // 注意：审计字段(ModifiedBy/Time)
+            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
+
+            _context.Set<T>().UpdateRange(tList);
             var result = await this.SaveAsync();
 
             //删除缓存(列表和详情)

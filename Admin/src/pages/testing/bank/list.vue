@@ -1,6 +1,6 @@
 <template>
   <div class="mainbody">
-    <location-bar :data="[{title:'测评管理'},{title:'题库管理'}]"></location-bar>
+    <location-bar :data="[{title:'测评管理'},{title:$t('testing.bank.title')}]"></location-bar>
 
     <toolbar-box style="margin-bottom: 0px;">
       <template #default>
@@ -8,24 +8,24 @@
           <div class="filters-row">
             <el-input
               class="w-240"
-              placeholder="名称/描述/标签"
+              :placeholder="$t('testing.bank.placeholder.name')"
               v-model="datas.keyword"
               @clear="initData"
               @keyup.enter.native="initData"
               clearable
             />
-            <el-select class="w-200" v-model="datas.searchCourseId" placeholder="所属课程" clearable @change="initData">
+            <el-select class="w-200" v-model="datas.searchCourseId" :placeholder="$t('testing.bank.placeholder.course')" clearable @change="initData">
               <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
             </el-select>
-            <el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
-              <el-option label="启用" :value="true" />
-              <el-option label="禁用" :value="false" />
+            <el-select class="w-160" v-model="datas.searchActive" :placeholder="$t('testing.bank.placeholder.active')" clearable @change="initData">
+              <el-option :label="$t('common.status.enable')" :value="true" />
+              <el-option :label="$t('common.status.disable')" :value="false" />
             </el-select>
-            <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
+            <el-button type="primary" icon="Search" @click="initData">{{ $t('common.search') }}</el-button>
           </div>
           <div class="actions-row">
-            <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+            <el-button type="primary" icon="Plus" @click="openAdd">{{ $t('common.add') }}</el-button>
+            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">{{ $t('common.delete') }}</el-button>
           </div>
         </div>
       </template>
@@ -44,13 +44,13 @@
           @sort-change="onSortChange"
         >
           <el-table-column type="selection" width="45"></el-table-column>
-          <el-table-column label="题库ID" prop="id" width="120">
+          <el-table-column label="ID" prop="id" width="120">
             <template #default="scope">
               <span class="grey">{{ scope.row.id }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="题库名称" prop="name" min-width="200"></el-table-column>
-          <el-table-column label="封面" min-width="220">
+          <el-table-column :label="$t('testing.bank.name')" prop="name" min-width="200"></el-table-column>
+          <el-table-column :label="$t('testing.bank.cover')" min-width="220">
             <template #default="scope">
               <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)" :preview-teleported="true" :preview-src-list="[$api.loadFile(scope.row.cover)]">
                 <template #error>
@@ -61,12 +61,12 @@
               </el-image>
             </template>
           </el-table-column>
-          <el-table-column label="所属课程" min-width="200">
+          <el-table-column :label="$t('testing.bank.course')" min-width="200">
             <template #default="scope">
               {{ courseName(scope.row.courseId) }}
             </template>
           </el-table-column>
-          <el-table-column label="启用" width="80" align="center">
+          <el-table-column :label="$t('testing.bank.isActive')" width="80" align="center">
             <template #default="scope">
               <el-switch
                 :active-value="true"
@@ -76,7 +76,7 @@
               ></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="排序" width="120" prop="sortOrder" :sortable="'custom'">
+          <el-table-column :label="$t('testing.bank.sortOrder')" width="120" prop="sortOrder" :sortable="'custom'">
             <template #default="scope">
               <el-input-number
                 size="small"
@@ -87,8 +87,8 @@
               ></el-input-number>
             </template>
           </el-table-column>
-          <el-table-column prop="createdTime" label="创建时间" width="160" :sortable="'custom'"></el-table-column>
-          <el-table-column fixed="right" label="操作" width="120">
+          <el-table-column prop="createdTime" :label="$t('testing.bank.createdTime')" width="160" :sortable="'custom'"></el-table-column>
+          <el-table-column fixed="right" :label="$t('common.edit')" width="120">
             <template #default="scope">
               <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
               <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
@@ -124,6 +124,9 @@ import EditPage from './edit.vue'
 // 通用分页与删除封装
 import Pager from '@/components/table/Pager.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -230,13 +233,13 @@ const handleSelectionChange = (val) => {
 // 统一删除（单个/批量）
 const deleteByIds = async (ids) => {
   if (!ids?.length) {
-    proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
+    proxy.$message({ type: 'warning', message: t('common.tips') }) // Simplified message or need key
     return
   }
   await confirmDelete({
     url: `/api/testing/question-banks?ids=${ids.join(',')}`,
     method: 'delete',
-    successMsg: '已删除成功',
+    successMsg: t('common.success'),
     onSuccess: () => {
       tableRef.value?.clearSelection?.()
       initData()
@@ -276,4 +279,3 @@ const handleCurrentChange = (val) => onCurrentChange(val, initData)
   await initData()
 })()
 </script>
-
