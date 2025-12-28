@@ -10,6 +10,9 @@ namespace Model.Entities.Testing
     /// <summary>
     /// 题库
     /// </summary>
+    [Table("QuestionBank", Schema = "testing")]
+    [Comment("题库表")]
+    [Index(nameof(CourseId))]
     public class QuestionBank : AuditableEntity
     {
         /// <summary>

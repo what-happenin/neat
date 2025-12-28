@@ -19,70 +19,70 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<Course> builder)
         {
             #region Course 配置
-            builder.ToTable("Courses");
+            builder.ToTable("Course", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<CourseCategory> builder)
         {
             #region CourseCategory 配置
-            builder.ToTable("CourseCategories");
+            builder.ToTable("CourseCategory", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Chapter> builder)
         {
             #region Chapter 配置
-            builder.ToTable("Chapters");
+            builder.ToTable("Chapter", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Resource> builder)
         {
             #region Resource 配置
-            builder.ToTable("Resources");
+            builder.ToTable("Resource", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<CourseResourceMap> builder)
         {
             #region CourseResourceMap 配置
-            builder.ToTable("CourseResourceMaps");
+            builder.ToTable("CourseResourceMap", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Content> builder)
         {
             #region Content 配置
-            builder.ToTable("Contents");
+            builder.ToTable("Content", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Work> builder)
         {
             #region Work 配置
-            builder.ToTable("Works");
+            builder.ToTable("Work", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<WorkReview> builder)
         {
             #region WorkReview 配置
-            builder.ToTable("WorkReviews");
+            builder.ToTable("WorkReview", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<WorkSubmit> builder)
         {
             #region WorkSubmit 配置
-            builder.ToTable("WorkSubmits");
+            builder.ToTable("WorkSubmit", "learning");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<WorkTemplate> builder)
         {
             #region WorkTemplate 配置
-            builder.ToTable("WorkTemplates");
+            builder.ToTable("WorkTemplate", "learning");
             #endregion
         }
     }

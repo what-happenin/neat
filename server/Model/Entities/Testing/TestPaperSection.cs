@@ -4,12 +4,16 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
 using Model.Enums.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Testing
 {
     /// <summary>
     /// 试卷大题
     /// </summary>
+    [Table("PaperSection", Schema = "testing")]
+    [Comment("试卷大题表")]
+    [Index(nameof(TestPaperId))]
     public class TestPaperSection : FullAuditableEntity
     {
         #region 基本信息

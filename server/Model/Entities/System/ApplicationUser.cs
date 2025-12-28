@@ -3,18 +3,23 @@ using System.ComponentModel.DataAnnotations;
 using Model.Entities.Manager;
 using Model.Entities.Member;
 using Model.Dtos.Login;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.System
 {
     /// <summary>
     /// 1.用户表主健设置为int
     /// </summary>
+    [Comment("应用用户")]
+    [Index(nameof(Status))]
+    [Index(nameof(LoginCount))]
     public class ApplicationUser : IdentityUser<int>
     {
         /// <summary>
         /// 状态(0正常1待验证2待审核3锁定)
         /// </summary>
         [Display(Name = "账户状态")]
+        [Comment("账户状态")]
         [Range(0, 9)]
         public byte Status { get; set; } = 0;
 
@@ -22,23 +27,27 @@ namespace Model.Entities.System
         /// 用于登录刷新的Token
         /// </summary>
         [StringLength(512)]
+        [Comment("刷新Token")]
         public string? RefreshToken { get; set; }
 
         /// <summary>
         /// 最后登录IP
         /// </summary>
         [StringLength(30)]
+        [Comment("最后登录IP")]
         public string? LastLoginIp { get; set; }
 
         /// <summary>
         /// 最后登录时间
         /// </summary>
+        [Comment("最后登录时间")]
         public DateTime? LastLoginTime { get; set; }
 
         /// <summary>
         /// 最后登录用户代理
         /// </summary>
         [Display(Name = "最后登录用户代理")]
+        [Comment("最后登录用户代理")]
         [StringLength(512)]
         public string? LastUserAgent { get; set; }
 
@@ -46,6 +55,7 @@ namespace Model.Entities.System
         /// 登录次数
         /// </summary>
         [Display(Name = "登录次数")]
+        [Comment("登录次数")]
         public int LoginCount { get; set; } = 0;
 
         /// <summary>
@@ -65,6 +75,9 @@ namespace Model.Entities.System
     /// <summary>
     /// 2.角色表主健设置为int
     /// </summary>
+    [Comment("应用角色")]
+    [Index(nameof(RoleType))]
+    [Index(nameof(IsSystem))]
     public class ApplicationRole : IdentityRole<int>
     {
         /// <summary>
@@ -73,6 +86,7 @@ namespace Model.Entities.System
         /// 3普通用户
         /// </summary>
         [Display(Name = "角色类型")]
+        [Comment("角色类型")]
         [Range(0, 9)]
         public byte RoleType { get; set; } = 0;
 
@@ -80,6 +94,7 @@ namespace Model.Entities.System
         /// 角色备注名
         /// </summary>
         [Display(Name = "备注名")]
+        [Comment("备注名")]
         [Required]
         [StringLength(128)]
         public string? Title { get; set; }
@@ -89,6 +104,7 @@ namespace Model.Entities.System
         /// 系统默认不可删除
         /// </summary>
         [Display(Name = "系统默认")]
+        [Comment("系统默认")]
         [Range(0, 9)]
         public byte IsSystem { get; set; } = 0;
 

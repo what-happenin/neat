@@ -1,30 +1,25 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Article
 {
-    /// <summary>
-    /// 文章类别关联
-    /// </summary>
+    [Comment("文章类别关联")]
+    [Index(nameof(ArticleId))]
+    [Index(nameof(CategoryId))]
     public class ArticleCategoryRelations
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
         [Display(Name = "自增ID")]
+        [Comment("自增ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long Id { get; set; }
 
-        /// <summary>
-        /// 所属文章ID
-        /// </summary>
         [Display(Name = "所属文章")]
+        [Comment("所属文章ID")]
         public long ArticleId { get; set; }
 
-        /// <summary>
-        /// 所属分类ID
-        /// </summary>
         [Display(Name = "所属分类")]
+        [Comment("所属分类ID")]
         public int CategoryId { get; set; }
 
 

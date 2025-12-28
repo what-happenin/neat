@@ -2,113 +2,87 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Entities.Learning;
 using Model.Entities.System;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Article
 {
-    /// <summary>
-    /// 文章评论
-    /// </summary>
+    [Comment("文章评论")]
+    [Index(nameof(SiteId))]
+    [Index(nameof(ChannelId))]
+    [Index(nameof(ArticleId))]
+    [Index(nameof(ParentId))]
+    [Index(nameof(UserId))]
+    [Index(nameof(Status))]
+    [Index(nameof(IsDelete))]
     public class ArticleComments
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
         [Display(Name = "自增ID")]
+        [Comment("自增ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        /// <summary>
-        /// 所属站点ID
-        /// </summary>
         [Display(Name = "所属站点")]
+        [Comment("所属站点ID")]
         public int SiteId { get; set; }
 
-        /// <summary>
-        /// 所属频道ID
-        /// </summary>
         [Display(Name = "所属频道")]
+        [Comment("所属频道ID")]
         public int ChannelId { get; set; }
 
-        /// <summary>
-        /// 所属文章ID
-        /// </summary>
         [Display(Name = "所属文章")]
+        [Comment("所属文章ID")]
         public long ArticleId { get; set; }
 
-        /// <summary>
-        /// 首层主键
-        /// </summary>
         [Display(Name = "首层主键")]
+        [Comment("首层主键ID")]
         public int RootId { get; set; }
 
-        /// <summary>
-        /// 所属父类ID
-        /// </summary>
         [Display(Name = "所属父类")]
+        [Comment("所属父类ID")]
         public int ParentId { get; set; }
 
-        /// <summary>
-        /// 评论用户ID
-        /// </summary>
         [Display(Name = "评论用户")]
+        [Comment("评论用户ID")]
         public int UserId { get; set; } = 0;
 
-        /// <summary>
-        /// 评论用户名
-        /// </summary>
         [Display(Name = "用户名")]
+        [Comment("用户名")]
         [StringLength(128)]
         public string? UserName { get; set; }
 
-        /// <summary>
-        /// 用户IP
-        /// </summary>
         [Display(Name = "用户IP")]
+        [Comment("用户IP")]
         [StringLength(128)]
         public string? UserIp { get; set; }
 
-        /// <summary>
-        /// 被评论人ID
-        /// </summary>
         [Display(Name = "被评论人")]
+        [Comment("被评论人ID")]
         public int AtUserId { get; set; } = 0;
 
-        /// <summary>
-        /// 被评论人用户名
-        /// </summary>
         [Display(Name = "被评论人用户名")]
+        [Comment("被评论人用户名")]
         [StringLength(128)]
         public string? AtUserName { get; set; }
 
-        /// <summary>
-        /// 评论内容
-        /// </summary>
         [Display(Name = "评论内容")]
+        [Comment("评论内容")]
         [StringLength(512)]
         public string? Content { get; set; }
 
-        /// <summary>
-        /// 点赞数量
-        /// </summary>
         [Display(Name = "点赞数量")]
+        [Comment("点赞数量")]
         public int LikeCount { get; set; } = 0;
 
-        /// <summary>
-        /// 状态(0正常1隐藏)
-        /// </summary>
         [Display(Name = "状态")]
+        [Comment("状态(0正常1隐藏)")]
         public byte Status { get; set; } = 0;
 
-        /// <summary>
-        /// 是否已删除(0否1是)
-        /// </summary>
         [Display(Name = "是否已删除")]
+        [Comment("是否已删除(0否1是)")]
         public byte IsDelete { get; set; } = 0;
 
-        /// <summary>
-        /// 创建时间
-        /// </summary>
         [Display(Name = "创建时间")]
+        [Comment("创建时间")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 

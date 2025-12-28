@@ -27,7 +27,7 @@ namespace DBFactory.Seeders
                     var isSqlServer = _context.Database.IsSqlServer();
                     if (isSqlServer)
                     {
-                        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [ManagerMenus] ON");
+                        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [system].[ManagerMenu] ON");
                     }
 
                     // 递归同步逻辑 (实际上是扁平列表的幂等更新)
@@ -70,7 +70,7 @@ namespace DBFactory.Seeders
 
                     if (isSqlServer)
                     {
-                        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [ManagerMenus] OFF");
+                        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [system].[ManagerMenu] OFF");
                     }
 
                     await transaction.CommitAsync();

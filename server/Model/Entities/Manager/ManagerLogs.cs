@@ -8,6 +8,7 @@ namespace Model.Entities.Manager
     /// <summary>
     /// 管理日志
     /// </summary>
+    [Comment("管理日志")]
     [Index(nameof(CreatedTime))]
     [Index(nameof(ControllerName))]
     [Index(nameof(ActionName))]
@@ -18,6 +19,7 @@ namespace Model.Entities.Manager
         /// 自增ID
         /// </summary>
         [Display(Name = "自增ID")]
+        [Comment("自增ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public new int Id { get; set; }
 
@@ -25,6 +27,7 @@ namespace Model.Entities.Manager
         /// 用户名
         /// </summary>
         [Display(Name = "用户名")]
+        [Comment("用户名")]
         [StringLength(128)]
         public string? UserName { get; set; }
 

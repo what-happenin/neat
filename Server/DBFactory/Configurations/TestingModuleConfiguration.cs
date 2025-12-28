@@ -11,52 +11,46 @@ namespace DBFactory.Configurations
                                               IEntityTypeConfiguration<TestPaperQuestion>,
                                               IEntityTypeConfiguration<Quiz>,
                                               IEntityTypeConfiguration<AnswerSheet>,
-                                              IEntityTypeConfiguration<AnswerSheetItem>
+                                              IEntityTypeConfiguration<AnswerSheetItem>,
+                                              IEntityTypeConfiguration<TestPaperSection>,
+                                              IEntityTypeConfiguration<TestPaperStrategy>
     {
         public void Configure(EntityTypeBuilder<QuestionBank> builder)
         {
             #region QuestionBank 配置
-            builder.ToTable("QuestionBanks");
-            builder.HasIndex(x => x.CourseId);
+            // builder.ToTable("QuestionBank", "testing");
+            // builder.HasIndex(x => x.CourseId);
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<QuestionCategory> builder)
         {
             #region QuestionCategory 配置
-            builder.ToTable("QuestionCategories");
-            builder.HasIndex(x => x.QuestionBankId);
-            builder.HasIndex(x => x.ParentId);
-            builder.HasIndex(x => x.CourseId);
+            builder.ToTable("QuestionCategory", "testing");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Question> builder)
         {
             #region Question 配置
-            builder.ToTable("Questions");
-            builder.HasIndex(x => x.CategoryId);
-            builder.HasIndex(x => x.CourseId);
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<TestPaper> builder)
         {
             #region TestPaper 配置
-            builder.ToTable("TestPapers");
-            builder.HasIndex(x => x.QuestionBankId);
-            builder.HasIndex(x => x.Code);
+            
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<TestPaperQuestion> builder)
         {
             #region TestPaperQuestion 配置
-            builder.ToTable("TestPaperQuestions");
-            builder.HasIndex(x => x.TestPaperId);
-            builder.HasIndex(x => x.SectionId);
-            builder.HasIndex(x => x.QuestionId);
-            builder.HasIndex(x => x.QuestionCategoryId);
+            // builder.ToTable("PaperQuestion", "testing");
+            // builder.HasIndex(x => x.TestPaperId);
+            // builder.HasIndex(x => x.SectionId);
+            // builder.HasIndex(x => x.QuestionId);
+            // builder.HasIndex(x => x.QuestionCategoryId);
 
             // TestPaperQuestion -> TestPaper（可级联删除大题目）
             builder.HasOne<TestPaper>()
@@ -75,9 +69,9 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<Quiz> builder)
         {
             #region Quiz 配置
-            builder.ToTable("Quizzes");
-            builder.HasIndex(x => x.TestPaperId);
-            builder.HasIndex(x => x.CourseId);
+            // builder.ToTable("Quiz", "testing");
+            // builder.HasIndex(x => x.TestPaperId);
+            // builder.HasIndex(x => x.CourseId);
 
             // Quiz -> TestPaper（不级联，避免从 TestPaper 触发多路径级联）
             builder.HasOne<TestPaper>()
@@ -90,7 +84,7 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<AnswerSheet> builder)
         {
             #region AnswerSheet 配置
-            builder.ToTable("AnswerSheets");
+            builder.ToTable("AnswerSheet", "testing");
             builder.HasIndex(x => x.TestPaperId);
             builder.HasIndex(x => x.QuizId);
             builder.HasIndex(x => x.MemberId);
@@ -112,7 +106,7 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<AnswerSheetItem> builder)
         {
             #region AnswerSheetItem 配置
-            builder.ToTable("AnswerSheetItems");
+            builder.ToTable("AnswerSheetItem", "testing");
             builder.HasIndex(x => x.AnswerSheetId);
             builder.HasIndex(x => x.TestPaperId);
             builder.HasIndex(x => x.TestPaperQuestionId);
@@ -139,6 +133,22 @@ namespace DBFactory.Configurations
                    .WithMany()
                    .HasForeignKey(x => x.QuestionId)
                    .OnDelete(DeleteBehavior.NoAction);
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<TestPaperSection> builder)
+        {
+            #region PaperSection 配置
+            // builder.ToTable("PaperSection", "testing");
+            // builder.HasIndex(x => x.TestPaperId);
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<TestPaperStrategy> builder)
+        {
+            #region TestPaperStrategy 配置
+            // builder.ToTable("PaperStrategy", "testing");
+            // builder.HasIndex(x => x.TestPaperId);
             #endregion
         }
     }

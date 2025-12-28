@@ -10,6 +10,9 @@ namespace Model.Entities.Testing
     /// <summary>
     /// 组卷策略配置
     /// </summary>
+    [Table("PaperStrategy", Schema = "testing")]
+    [Comment("组卷策略表")]
+    [Index(nameof(TestPaperId))]
     public class TestPaperStrategy : AuditableEntity
     {
         #region 基本信息

@@ -3,12 +3,19 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
 using Model.Enums.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Testing
 {
     /// <summary>
     /// 试卷题目
     /// </summary>
+    [Table("PaperQuestion", Schema = "testing")]
+    [Comment("试卷题目表")]
+    [Index(nameof(TestPaperId))]
+    [Index(nameof(SectionId))]
+    [Index(nameof(QuestionId))]
+    [Index(nameof(QuestionCategoryId))]
     public class TestPaperQuestion : AuditableEntity
     {
         #region 基本信息

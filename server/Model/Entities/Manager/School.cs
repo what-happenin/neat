@@ -3,18 +3,24 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Abstractions.Entities;
 using Model.Entities.Member.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Manager
 {
     /// <summary>
     /// 学校信息实体
     /// </summary>
+    [Comment("学校信息")]
+    [Index(nameof(Code))]
+    [Index(nameof(Status))]
+    [Index(nameof(IsActive))]
     public class School : FullAuditableEntity
     {
         /// <summary>
         /// 学校名称
         /// </summary>
         [Display(Name = "学校名称")]
+        [Comment("学校名称")]
         [Required]
         [StringLength(200)]
         public string Name { get; set; } = string.Empty;
@@ -23,6 +29,7 @@ namespace Model.Entities.Manager
         /// 学校简称
         /// </summary>
         [Display(Name = "学校简称")]
+        [Comment("学校简称")]
         [StringLength(100)]
         public string? ShortName { get; set; }
 
@@ -30,6 +37,7 @@ namespace Model.Entities.Manager
         /// 学校编码 - 唯一标识
         /// </summary>
         [Display(Name = "学校编码")]
+        [Comment("学校编码")]
         [StringLength(50)]
         public string? Code { get; set; }
 
@@ -37,18 +45,21 @@ namespace Model.Entities.Manager
         /// 学校类型
         /// </summary>
         [Display(Name = "学校类型")]
+        [Comment("学校类型")]
         public SchoolType Type { get; set; } = SchoolType.University;
 
         /// <summary>
         /// 学校状态
         /// </summary>
         [Display(Name = "学校状态")]
+        [Comment("学校状态")]
         public SchoolStatus Status { get; set; } = SchoolStatus.Active;
 
         /// <summary>
         /// 学校地址
         /// </summary>
         [Display(Name = "学校地址")]
+        [Comment("学校地址")]
         [StringLength(500)]
         public string? Address { get; set; }
 
@@ -56,6 +67,7 @@ namespace Model.Entities.Manager
         /// 联系电话
         /// </summary>
         [Display(Name = "联系电话")]
+        [Comment("联系电话")]
         [StringLength(20)]
         public string? Phone { get; set; }
 
@@ -63,6 +75,7 @@ namespace Model.Entities.Manager
         /// 学校网站
         /// </summary>
         [Display(Name = "学校网站")]
+        [Comment("学校网站")]
         [StringLength(200)]
         public string? Website { get; set; }
 
@@ -70,30 +83,35 @@ namespace Model.Entities.Manager
         /// 学校描述
         /// </summary>
         [Display(Name = "学校描述")]
+        [Comment("学校描述")]
         public string? Description { get; set; }
 
         /// <summary>
         /// 排序权重
         /// </summary>
         [Display(Name = "排序")]
+        [Comment("排序")]
         public int SortOrder { get; set; } = 0;
 
         /// <summary>
         /// 是否启用
         /// </summary>
         [Display(Name = "是否启用")]
+        [Comment("是否启用")]
         public bool IsActive { get; set; } = true;
 
         /// <summary>
         /// 授权到期时间
         /// </summary>
         [Display(Name = "授权到期时间")]
+        [Comment("授权到期时间")]
         public DateTime? ExpiredTime { get; set; }
 
         /// <summary>
         /// 最大用户数量
         /// </summary>
         [Display(Name = "最大用户数量")]
+        [Comment("最大用户数量")]
         public int MaxUsers { get; set; } = 1000;
 
         /// <summary>

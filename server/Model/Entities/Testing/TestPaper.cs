@@ -11,6 +11,10 @@ namespace Model.Entities.Testing
     /// <summary>
     /// 试卷
     /// </summary>
+    [Table("Paper", Schema = "testing")]
+    [Comment("试卷表")]
+    [Index(nameof(QuestionBankId))]
+    [Index(nameof(Code), IsUnique = true)]
     public class TestPaper : AuditableEntity
     {
         /// <summary>

@@ -1,31 +1,26 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Model.Entities.Member;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Article
 {
-    /// <summary>
-    /// 文章会员组权限
-    /// </summary>
+    [Comment("文章会员组权限")]
+    [Index(nameof(ArticleId))]
+    [Index(nameof(GroupId))]
     public class ArticleGroups
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
         [Display(Name = "自增ID")]
+        [Comment("自增ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        /// <summary>
-        /// 所属文章ID
-        /// </summary>
         [Display(Name = "所属文章")]
+        [Comment("所属文章ID")]
         public long ArticleId { get; set; }
 
-        /// <summary>
-        /// 所属会员组ID
-        /// </summary>
         [Display(Name = "所属会员组")]
+        [Comment("所属会员组ID")]
         public int GroupId { get; set; }
 
 

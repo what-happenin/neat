@@ -12,7 +12,11 @@ namespace Model.Entities.Testing
     /// <summary>
     /// 题目实体
     /// </summary>
+    [Table("Question", Schema = "testing")]
     [Comment("题目表")]
+    [Index(nameof(QuestionBankId))]
+    [Index(nameof(CategoryId))]
+    [Index(nameof(CourseId))]
     public class Question : FullAuditableEntity
     {
         /// <summary>

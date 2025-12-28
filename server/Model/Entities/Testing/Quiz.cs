@@ -12,8 +12,11 @@ namespace Model.Entities.Testing
     /// <summary>
     /// 测验(包括:考试/练习/比赛等
     /// </summary>
+    [Table("Quiz", Schema = "testing")]
     [Comment("测验(包括:考试/作业/练习/比赛等所有类型的测验)")]
     [Index(nameof(Code), IsUnique = true)]
+    [Index(nameof(TestPaperId))]
+    [Index(nameof(CourseId))]
     public class Quiz : AuditableEntity
     {
         #region 基本信息

@@ -2,12 +2,15 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Model.Entities.Member;
 using Model.Entities.System;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Order
 {
     /// <summary>
     /// 订单收款单
     /// </summary>
+    [Table("OrderPayments", Schema = "order")]
+    [Comment("订单收款单")]
     public class OrderPayments
     {
         /// <summary>

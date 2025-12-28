@@ -1,37 +1,30 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Model.Entities.System;
+using Microsoft.EntityFrameworkCore;
 
 namespace Model.Entities.Article
 {
-    /// <summary>
-    /// 文章点赞
-    /// </summary>
+    [Comment("文章点赞")]
+    [Index(nameof(ArticleId))]
+    [Index(nameof(UserId))]
     public class ArticleLikes
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
         [Display(Name = "自增ID")]
+        [Comment("自增ID")]
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        /// <summary>
-        /// 所属文章ID
-        /// </summary>
         [Display(Name = "所属文章")]
+        [Comment("所属文章ID")]
         public long ArticleId { get; set; }
 
-        /// <summary>
-        /// 所属用户ID
-        /// </summary>
         [Display(Name = "所属用户")]
+        [Comment("所属用户ID")]
         public int UserId { get; set; }
 
-        /// <summary>
-        /// 点赞时间
-        /// </summary>
         [Display(Name = "点赞时间")]
+        [Comment("点赞时间")]
         public DateTime AddTime { get; set; } = DateTime.Now;
 
 

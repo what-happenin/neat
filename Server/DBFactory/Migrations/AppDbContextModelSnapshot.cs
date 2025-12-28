@@ -38,40 +38,52 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("AdvertId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属广告位ID");
 
                     b.Property<string>("Content")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("广告内容");
 
                     b.Property<DateTime?>("EndTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("结束时间");
 
                     b.Property<string>("FilePath")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("上传文件");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("链接地址");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<DateTime?>("StartTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("开始时间");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0关闭1开启)");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("广告名称");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AdvertId");
 
-                    b.ToTable("AdvertBanners");
+                    b.ToTable("AdvertBanner", "app", t =>
+                        {
+                            t.HasComment("广告内容");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Apply.Adverts", b =>
@@ -84,28 +96,39 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("CallIndex")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("调用标识");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("站点ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("广告位名称");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Adverts");
+                    b.HasIndex("SiteId");
+
+                    b.ToTable("Advert", "app", t =>
+                        {
+                            t.HasComment("广告位");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Apply.Feedbacks", b =>
@@ -118,33 +141,46 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("留言时间");
 
                     b.Property<string>("Content")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("留言内容");
 
                     b.Property<string>("ReplyBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("回复人");
 
                     b.Property<string>("ReplyContent")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("回复内容");
 
                     b.Property<DateTime?>("ReplyTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("回复时间");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0未审核1正常)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Feedbacks");
+                    b.HasIndex("SiteId");
+
+                    b.ToTable("Feedback", "app", t =>
+                        {
+                            t.HasComment("留言反馈");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Apply.Links", b =>
@@ -156,135 +192,179 @@ namespace DBFactory.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<byte>("IsRecom")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否推荐(0不推荐1推荐)");
 
                     b.Property<string>("LogoUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("网站LOGO");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("站点ID");
 
                     b.Property<string>("SiteUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("网址");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0未审核1正常)");
 
                     b.Property<string>("TelPhone")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("联系电话");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("网站标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Links");
+                    b.ToTable("Links", "app", t =>
+                        {
+                            t.HasComment("友情链接");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleAlbums", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<string>("OriginalPath")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("原图");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图片描述");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<string>("ThumbPath")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("缩略图");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ArticleId");
 
-                    b.ToTable("ArticleAlbums");
+                    b.HasIndex("SortId");
+
+                    b.ToTable("Album", "article", t =>
+                        {
+                            t.HasComment("文章相册");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleAttachs", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("DownCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("下载次数");
 
                     b.Property<string>("FileExt")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("扩展名");
 
                     b.Property<string>("FileName")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("文件名");
 
                     b.Property<string>("FilePath")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("文件路径");
 
                     b.Property<int>("FileSize")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("文件大小");
 
                     b.Property<int>("Point")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("下载所需积分");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ArticleId");
 
-                    b.ToTable("ArticleAttachs");
+                    b.HasIndex("DownCount");
+
+                    b.HasIndex("SortId");
+
+                    b.ToTable("Attach", "article", t =>
+                        {
+                            t.HasComment("文章附件");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleCategoryRelations", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("CategoryId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属分类ID");
 
                     b.HasKey("Id");
 
@@ -292,280 +372,392 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("ArticleCategoryRelations");
+                    b.ToTable("CategoryRelation", "article", t =>
+                        {
+                            t.HasComment("文章类别关联");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleCategorys", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("CallIndex")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("调用标识");
 
                     b.Property<int>("ChannelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属频道ID");
 
                     b.Property<string>("Content")
                         .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasColumnType("nvarchar(1024)")
+                        .HasComment("内容介绍");
 
                     b.Property<string>("ImgUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图片地址");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("外部链接");
 
                     b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属父类ID");
 
                     b.Property<string>("SeoDescription")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO描述");
 
                     b.Property<string>("SeoKeyword")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO关健字");
 
                     b.Property<string>("SeoTitle")
                         .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("SEO标题");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0正常1禁用)");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ArticleCategorys");
+                    b.HasIndex("CallIndex");
+
+                    b.HasIndex("ChannelId");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("SiteId");
+
+                    b.HasIndex("SortId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Category", "article", t =>
+                        {
+                            t.HasComment("文章类别");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleCommentLikes", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("点赞时间");
 
                     b.Property<int>("CommentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属评论ID");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CommentId");
 
-                    b.ToTable("ArticleCommentLikes");
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CommentLike", "article", t =>
+                        {
+                            t.HasComment("评论点赞");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleComments", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("AtUserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("被评论人ID");
 
                     b.Property<string>("AtUserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("被评论人用户名");
 
                     b.Property<int>("ChannelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属频道ID");
 
                     b.Property<string>("Content")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("评论内容");
 
                     b.Property<byte>("IsDelete")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否已删除(0否1是)");
 
                     b.Property<int>("LikeCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("点赞数量");
 
                     b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属父类ID");
 
                     b.Property<int>("RootId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("首层主键ID");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0正常1隐藏)");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("评论用户ID");
 
                     b.Property<string>("UserIp")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户IP");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ArticleId");
 
+                    b.HasIndex("ChannelId");
+
+                    b.HasIndex("IsDelete");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("SiteId");
+
+                    b.HasIndex("Status");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("ArticleComments");
+                    b.ToTable("Comment", "article", t =>
+                        {
+                            t.HasComment("文章评论");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleContributes", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("AlbumMeta")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("相册扩展字段值");
 
                     b.Property<string>("AttachMeta")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("附件扩展字段值");
 
                     b.Property<string>("Author")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("文章作者");
 
                     b.Property<int>("ChannelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属频道ID");
 
                     b.Property<string>("Content")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("文章内容");
 
                     b.Property<string>("FieldMeta")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("扩展字段集合");
 
                     b.Property<string>("ImgUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图片地址");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<string>("Source")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("文章来源");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0待审1通过2返回)");
 
                     b.Property<string>("Title")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("文章标题");
 
                     b.Property<string>("UpdateBy")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("更新人");
 
                     b.Property<DateTime?>("UpdateTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("更新时间");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("投稿用户ID");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.Property<string>("Zhaiyao")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("内容摘要");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ChannelId");
 
-                    b.ToTable("ArticleContributes");
+                    b.HasIndex("SiteId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Contribute", "article", t =>
+                        {
+                            t.HasComment("文章投稿");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleFieldValues", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("FieldId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属字段ID");
 
                     b.Property<string>("FieldName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("字段名");
 
                     b.Property<string>("FieldValue")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("字段值");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ArticleId");
 
-                    b.ToTable("ArticleFieldValues");
+                    b.HasIndex("FieldId");
+
+                    b.ToTable("FieldValue", "article", t =>
+                        {
+                            t.HasComment("文章扩展字段值");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleGroups", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("GroupId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属会员组ID");
 
                     b.HasKey("Id");
 
@@ -573,22 +765,28 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("GroupId");
 
-                    b.ToTable("ArticleGroups");
+                    b.ToTable("Group", "article", t =>
+                        {
+                            t.HasComment("文章会员组权限");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleLabelRelations", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("LabelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属标签ID");
 
                     b.HasKey("Id");
 
@@ -596,55 +794,75 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("LabelId");
 
-                    b.ToTable("ArticleLabelRelations");
+                    b.ToTable("LabelRelation", "article", t =>
+                        {
+                            t.HasComment("文章标签关联");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleLabels", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0正常1禁用)");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标签标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ArticleLabels");
+                    b.HasIndex("SortId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Label", "article", t =>
+                        {
+                            t.HasComment("文章标签");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.ArticleLikes", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("点赞时间");
 
                     b.Property<long>("ArticleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属文章ID");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.HasKey("Id");
 
@@ -652,108 +870,151 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ArticleLikes");
+                    b.ToTable("Like", "article", t =>
+                        {
+                            t.HasComment("文章点赞");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Article.Articles", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Author")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("作者");
 
                     b.Property<string>("CallIndex")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("调用标识");
 
                     b.Property<int>("ChannelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属频道ID");
 
                     b.Property<int>("Click")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("浏览总数");
 
                     b.Property<int>("CommentCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("评论总数");
 
                     b.Property<string>("Content")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("内容");
 
                     b.Property<string>("ImgUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图片地址");
 
                     b.Property<byte>("IsComment")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否评论(0禁止1允许)");
 
                     b.Property<int>("LikeCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("点赞总数");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("外部链接");
 
                     b.Property<string>("SeoDescription")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO描述");
 
                     b.Property<string>("SeoKeyword")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO关健字");
 
                     b.Property<string>("SeoTitle")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("SEO标题");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<string>("Source")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("来源");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0正常1待审2已删)");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("标题");
 
                     b.Property<string>("UpdateBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("更新人");
 
                     b.Property<DateTime?>("UpdateTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("更新时间");
 
                     b.Property<string>("VideoUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("视频地址");
 
                     b.Property<string>("Zhaiyao")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("内容摘要");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CallIndex");
+
                     b.HasIndex("ChannelId");
 
-                    b.ToTable("Articles");
+                    b.HasIndex("Click");
+
+                    b.HasIndex("IsComment");
+
+                    b.HasIndex("SiteId");
+
+                    b.HasIndex("SortId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Article", "article", t =>
+                        {
+                            t.HasComment("文章主表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Learning.Chapter", b =>
@@ -880,7 +1141,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Chapters", null, t =>
+                    b.ToTable("Chapter", "learning", t =>
                         {
                             t.HasComment("分类实体基类");
                         });
@@ -991,13 +1252,16 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("ChapterId");
 
+                    b.HasIndex("SnowId")
+                        .IsUnique();
+
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
                     b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Contents", null, t =>
+                    b.ToTable("Content", "learning", t =>
                         {
                             t.HasComment("可审计实体基类");
                         });
@@ -1190,7 +1454,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Courses", null, t =>
+                    b.ToTable("Course", "learning", t =>
                         {
                             t.HasComment("课程表");
                         });
@@ -1325,7 +1589,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("CourseCategories", null, t =>
+                    b.ToTable("CourseCategory", "learning", t =>
                         {
                             t.HasComment("课程分类表");
                         });
@@ -1382,7 +1646,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("CourseResourceMaps", null, t =>
+                    b.ToTable("CourseResourceMap", "learning", t =>
                         {
                             t.HasComment("可审计实体基类");
                         });
@@ -1470,7 +1734,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Resources", null, t =>
+                    b.ToTable("Resource", "learning", t =>
                         {
                             t.HasComment("完整审计实体基类");
                         });
@@ -1601,7 +1865,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Works", null, t =>
+                    b.ToTable("Work", "learning", t =>
                         {
                             t.HasComment("完整审计实体基类");
                         });
@@ -1693,7 +1957,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("WorkReviews", null, t =>
+                    b.ToTable("WorkReview", "learning", t =>
                         {
                             t.HasComment("完整审计实体基类");
                         });
@@ -1794,7 +2058,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("WorkSubmits", null, t =>
+                    b.ToTable("WorkSubmit", "learning", t =>
                         {
                             t.HasComment("完整审计实体基类");
                         });
@@ -1883,7 +2147,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("WorkTemplates", null, t =>
+                    b.ToTable("WorkTemplate", "learning", t =>
                         {
                             t.HasComment("完整审计实体基类");
                         });
@@ -1900,11 +2164,13 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("AuthorizedCourseGroupIds")
                         .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasColumnType("nvarchar(2000)")
+                        .HasComment("授权课程组ID列表");
 
                     b.Property<string>("Code")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("班级编码");
 
                     b.Property<int>("CreateId")
                         .HasColumnType("int")
@@ -1927,29 +2193,35 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("班级描述");
 
                     b.Property<DateTime?>("ExpiredTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("授权到期时间");
 
                     b.Property<string>("ExtendedConfig")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasComment("是否已删除");
 
                     b.Property<bool>("IsLiveStreamRestricted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("限制直播功能");
 
                     b.Property<bool>("IsShowCorrectAnswer")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("显示正确答案");
 
                     b.Property<bool>("IsTrainingAIEnabled")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("启用实训AI");
 
                     b.Property<int?>("MaxStudents")
                         .HasColumnType("int");
@@ -1965,31 +2237,42 @@ namespace DBFactory.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("班级名称");
 
                     b.Property<int?>("OrgId")
                         .HasColumnType("int")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long>("SchoolId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属学校ID");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("班级状态");
 
                     b.Property<string>("TeacherName")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("班级类型");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code");
+
+                    b.HasIndex("IsActive");
+
                     b.HasIndex("SchoolId");
+
+                    b.HasIndex("Status");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
@@ -1999,9 +2282,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("ClassInfos", null, t =>
+                    b.ToTable("ClassInfo", "system", t =>
                         {
-                            t.HasComment("完整审计实体基类");
+                            t.HasComment("班级信息");
                         });
                 });
 
@@ -2015,10 +2298,12 @@ namespace DBFactory.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime?>("AssignedTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("分配时间");
 
                     b.Property<long>("ClassId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("班级ID");
 
                     b.Property<int>("CreateId")
                         .HasColumnType("int")
@@ -2037,20 +2322,24 @@ namespace DBFactory.Migrations
                         .HasComment("删除时间");
 
                     b.Property<DateTime?>("EffectiveTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("生效时间");
 
                     b.Property<DateTime?>("ExpiryTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("失效时间");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasComment("是否已删除");
 
                     b.Property<long>("ManagerId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("管理员ID");
 
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)")
@@ -2066,14 +2355,20 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("Remarks")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("备注");
 
                     b.Property<long>("RoleId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("角色ID");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ClassId");
+
+                    b.HasIndex("ManagerId");
+
+                    b.HasIndex("RoleId");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
@@ -2083,9 +2378,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("ManagerClasses", null, t =>
+                    b.ToTable("ManagerClass", "system", t =>
                         {
-                            t.HasComment("完整审计实体基类");
+                            t.HasComment("管理员班级关联");
                         });
                 });
 
@@ -2093,7 +2388,8 @@ namespace DBFactory.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
@@ -2188,7 +2484,8 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.HasKey("Id");
 
@@ -2206,9 +2503,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("ManagerLogs", null, t =>
+                    b.ToTable("ManagerLog", "system", t =>
                         {
-                            t.HasComment("可审计实体基类");
+                            t.HasComment("管理日志");
                         });
                 });
 
@@ -2216,58 +2513,77 @@ namespace DBFactory.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Controller")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("控制器名称");
 
                     b.Property<string>("IconUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图标地址");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("链接地址");
 
                     b.Property<string>("Name")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("导航标识");
 
                     b.Property<string>("NavType")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("导航类型");
 
                     b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("父节点ID");
 
                     b.Property<string>("Resource")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("资源权限");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<string>("SubTitle")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("副标题");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ManagerMenuModels");
+                    b.HasIndex("NavType");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("ManagerMenuModel", "system", t =>
+                        {
+                            t.HasComment("导航菜单生成模型");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Manager.ManagerMenus", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
@@ -2279,55 +2595,78 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("ChannelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属频道ID");
 
                     b.Property<string>("Controller")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("控制器名称");
 
                     b.Property<string>("IconUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图标地址");
 
                     b.Property<byte>("IsSystem")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("系统默认");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("链接地址");
 
                     b.Property<string>("Name")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("导航标识");
 
                     b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("父导航ID");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("备注说明");
 
                     b.Property<string>("Resource")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
 
                     b.Property<string>("SubTitle")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("副标题");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ManagerMenus");
+                    b.HasIndex("ChannelId");
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("ManagerMenu", "system", t =>
+                        {
+                            t.HasComment("导航菜单");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Manager.Managers", b =>
@@ -2340,11 +2679,13 @@ namespace DBFactory.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Avatar")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("头像");
 
                     b.Property<int>("CreateId")
                         .HasColumnType("int")
@@ -2363,19 +2704,22 @@ namespace DBFactory.Migrations
                         .HasComment("删除时间");
 
                     b.Property<byte>("IsAudit")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("启用发布审核");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasComment("是否已删除");
 
                     b.Property<bool>("IsSuperAdmin")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否超级管理员");
 
                     b.Property<string>("ManagerCode")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("管理员编码");
 
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)")
@@ -2391,12 +2735,18 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("RealName")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("姓名");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsAudit");
+
+                    b.HasIndex("IsSuperAdmin");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -2409,9 +2759,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Managers", null, t =>
+                    b.ToTable("Manager", "system", t =>
                         {
-                            t.HasComment("完整审计实体基类");
+                            t.HasComment("管理员信息");
                         });
                 });
 
@@ -2426,7 +2776,8 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("Address")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("学校地址");
 
                     b.Property<string>("AuthorizedCourseIds")
                         .HasColumnType("nvarchar(max)");
@@ -2436,7 +2787,8 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("Code")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("学校编码");
 
                     b.Property<byte>("CourseNavTemplate")
                         .HasColumnType("tinyint");
@@ -2465,7 +2817,8 @@ namespace DBFactory.Migrations
                         .HasComment("删除时间");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("学校描述");
 
                     b.Property<byte>("Edition")
                         .HasColumnType("tinyint");
@@ -2481,13 +2834,15 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("ExpiredTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("授权到期时间");
 
                     b.Property<string>("ExtendedConfig")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
@@ -2504,7 +2859,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(512)");
 
                     b.Property<int>("MaxUsers")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("最大用户数量");
 
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)")
@@ -2517,7 +2873,8 @@ namespace DBFactory.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("学校名称");
 
                     b.Property<int?>("OrgId")
                         .HasColumnType("int")
@@ -2525,23 +2882,27 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("联系电话");
 
                     b.Property<bool>("RequirePostAudit")
                         .HasColumnType("bit");
 
                     b.Property<string>("ShortName")
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("学校简称");
 
                     b.Property<bool>("ShowLiveStream")
                         .HasColumnType("bit");
 
                     b.Property<int>("SortOrder")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("学校状态");
 
                     b.Property<int?>("StudentCount")
                         .HasColumnType("int");
@@ -2550,13 +2911,21 @@ namespace DBFactory.Migrations
                         .HasColumnType("int");
 
                     b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("学校类型");
 
                     b.Property<string>("Website")
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("学校网站");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Status");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
@@ -2566,9 +2935,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Schools", null, t =>
+                    b.ToTable("School", "system", t =>
                         {
-                            t.HasComment("完整审计实体基类");
+                            t.HasComment("学校信息");
                         });
                 });
 
@@ -2576,287 +2945,390 @@ namespace DBFactory.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<long>("AttachId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属附件ID");
 
                     b.Property<string>("FileName")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("文件名称");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AttachId");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("MemberAttachRecords");
+                    b.ToTable("AttachRecord", "member", t =>
+                        {
+                            t.HasComment("会员附件记录表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Member.MemberBalanceRecords", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<decimal>("CurrAmount")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("当前金额");
 
                     b.Property<string>("Description")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("备注说明");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.Property<decimal>("Value")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("增减金额");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AddTime");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("MemberBalanceRecords");
+                    b.ToTable("BalanceRecord", "member", t =>
+                        {
+                            t.HasComment("会员余额记录表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Member.MemberGroups", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("升级所需预存款");
 
                     b.Property<int>("Exp")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("升级所需经验值");
 
                     b.Property<int>("Grade")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("等级排序");
 
                     b.Property<byte>("IsDefault")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否默认");
 
                     b.Property<byte>("IsUpgrade")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否参与升级");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0正常1不启用)");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("组名称");
 
                     b.HasKey("Id");
 
-                    b.ToTable("MemberGroups", (string)null);
+                    b.HasIndex("IsDefault");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Group", "member", t =>
+                        {
+                            t.HasComment("会员组表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Member.MemberMessages", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Content")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasComment("内容");
 
                     b.Property<byte>("IsRead")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否已读");
 
                     b.Property<DateTime?>("ReadTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("读取时间");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("接收用户ID");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AddTime");
+
+                    b.HasIndex("IsRead");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("MemberMessages");
+                    b.ToTable("Message", "member", t =>
+                        {
+                            t.HasComment("站内消息表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Member.MemberPointRecords", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<int>("CurrPoint")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("当前积分");
 
                     b.Property<string>("Description")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("备注说明");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.Property<int>("Value")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("增减积分");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AddTime");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("MemberPointRecords");
+                    b.ToTable("PointRecord", "member", t =>
+                        {
+                            t.HasComment("会员积分记录表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Member.MemberRecharges", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("充值金额");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("充值状态(0待办1完成2取消)");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AddTime");
+
+                    b.HasIndex("Status");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("MemberRecharges");
+                    b.ToTable("Recharge", "member", t =>
+                        {
+                            t.HasComment("会员充值表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Member.Members", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("余额");
 
                     b.Property<string>("Avatar")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("会员头像");
 
                     b.Property<DateTime?>("Birthday")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("生日");
 
                     b.Property<decimal>("CommAmount")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("佣金总金额");
 
                     b.Property<int>("Exp")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("经验值");
 
                     b.Property<DateTime?>("ExpiryTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("到期时间");
 
                     b.Property<int>("GroupId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属会员组ID");
 
                     b.Property<byte>("IsReseller")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否分销商");
 
                     b.Property<decimal>("OrderAmount")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasColumnType("decimal(18, 2)")
+                        .HasComment("消费总金额");
 
                     b.Property<int>("Point")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("积分");
 
                     b.Property<string>("RealName")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("姓名");
 
                     b.Property<int>("ReferrerId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("推荐用户ID");
 
                     b.Property<string>("RegIp")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("注册IP");
 
                     b.Property<DateTime>("RegTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("注册时间");
 
                     b.Property<string>("Sex")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("性别");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态(0正常1待审2黑名单)");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GroupId");
+
+                    b.HasIndex("ReferrerId");
 
                     b.HasIndex("SiteId");
 
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Members", (string)null);
+                    b.ToTable("Member", "member", t =>
+                        {
+                            t.HasComment("会员主表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Order.OrderPayments", b =>
@@ -2913,7 +3385,10 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("OrderPayments");
+                    b.ToTable("OrderPayments", "order", t =>
+                        {
+                            t.HasComment("订单收款单");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationRole", b =>
@@ -2929,7 +3404,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<byte>("IsSystem")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("系统默认");
 
                     b.Property<string>("Name")
                         .HasMaxLength(256)
@@ -2940,21 +3416,30 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<byte>("RoleType")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("角色类型");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("备注名");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsSystem");
 
                     b.HasIndex("NormalizedName")
                         .IsUnique()
                         .HasDatabaseName("RoleNameIndex")
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
-                    b.ToTable("Roles", (string)null);
+                    b.HasIndex("RoleType");
+
+                    b.ToTable("Role", "system", t =>
+                        {
+                            t.HasComment("应用角色");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationRoleClaim", b =>
@@ -2978,7 +3463,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("RoleClaims", (string)null);
+                    b.ToTable("RoleClaim", "system");
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUser", b =>
@@ -3005,14 +3490,17 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("LastLoginIp")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("最后登录IP");
 
                     b.Property<DateTime?>("LastLoginTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("最后登录时间");
 
                     b.Property<string>("LastUserAgent")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("最后登录用户代理");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -3021,7 +3509,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<int>("LoginCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("登录次数");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -3042,13 +3531,15 @@ namespace DBFactory.Migrations
 
                     b.Property<string>("RefreshToken")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("刷新Token");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("账户状态");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
@@ -3059,6 +3550,8 @@ namespace DBFactory.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LoginCount");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -3067,7 +3560,12 @@ namespace DBFactory.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.ToTable("Users", (string)null);
+                    b.HasIndex("Status");
+
+                    b.ToTable("User", "system", t =>
+                        {
+                            t.HasComment("应用用户");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserClaim", b =>
@@ -3091,7 +3589,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserClaims", (string)null);
+                    b.ToTable("UserClaim", "system");
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserLogin", b =>
@@ -3112,7 +3610,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserLogins", (string)null);
+                    b.ToTable("UserLogin", "system");
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserRole", b =>
@@ -3127,7 +3625,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("UserRoles", (string)null);
+                    b.ToTable("UserRole", "system");
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserToken", b =>
@@ -3146,30 +3644,41 @@ namespace DBFactory.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("UserTokens", (string)null);
+                    b.ToTable("UserToken", "system");
                 });
 
             modelBuilder.Entity("Model.Entities.System.Areas", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("父级ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Areas", (string)null);
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("SortId");
+
+                    b.ToTable("Area", "system", t =>
+                        {
+                            t.HasComment("全国省市区");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.FileAsset", b =>
@@ -3261,7 +3770,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("FileAssets", t =>
+                    b.ToTable("FileAsset", "system", t =>
                         {
                             t.HasComment("通用文件资产");
                         });
@@ -3358,7 +3867,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Jobs", t =>
+                    b.ToTable("Job", "system", t =>
                         {
                             t.HasComment("通用任务表");
                         });
@@ -3441,7 +3950,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("JobItems", t =>
+                    b.ToTable("JobItem", "system", t =>
                         {
                             t.HasComment("通用任务明细表");
                         });
@@ -3451,410 +3960,558 @@ namespace DBFactory.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("CallIndex")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("调用名称");
 
                     b.Property<string>("Content")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("内容");
 
                     b.Property<byte>("IsSystem")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("系统默认");
 
                     b.Property<string>("TemplateId")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("模板标识");
 
                     b.Property<string>("Title")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("标题");
 
                     b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("模板类型");
 
                     b.Property<DateTime?>("UpdateTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("更新时间");
 
                     b.HasKey("Id");
 
-                    b.ToTable("NotifyTemplates");
+                    b.HasIndex("CallIndex");
+
+                    b.HasIndex("IsSystem");
+
+                    b.HasIndex("Type");
+
+                    b.ToTable("NotifyTemplate", "system", t =>
+                        {
+                            t.HasComment("系统通知模板");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.Payments", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ImgUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("显示图片");
 
                     b.Property<string>("NotifyUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("支付通知页面");
 
                     b.Property<string>("PayUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("支付接口页面");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("备注说明");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("支付名称");
 
                     b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("收款类型");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Payments", (string)null);
+                    b.HasIndex("SortId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Type");
+
+                    b.ToTable("Payment", "system", t =>
+                        {
+                            t.HasComment("支付方式");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SiteChannelFields", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ChannelId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属频道ID");
 
                     b.Property<string>("ControlType")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("控件类型");
 
                     b.Property<string>("DefaultValue")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("默认值");
 
                     b.Property<byte>("EditorType")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("编辑器");
 
                     b.Property<byte>("IsPassword")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否密码框");
 
                     b.Property<byte>("IsRequired")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否必填");
 
                     b.Property<string>("ItemOption")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("选项列表");
 
                     b.Property<string>("Name")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("字段名");
 
                     b.Property<int?>("SortId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.Property<string>("ValidErrorMsg")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("验证失败提示信息");
 
                     b.Property<string>("ValidPattern")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("验证正则表达式");
 
                     b.Property<string>("ValidTipMsg")
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasComment("验证提示信息");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ChannelId");
 
-                    b.ToTable("SiteChannelFields");
+                    b.HasIndex("Name");
+
+                    b.ToTable("SiteChannelField", "system", t =>
+                        {
+                            t.HasComment("频道扩展字段");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SiteChannels", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<byte>("IsAlbum")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否开启相册");
 
                     b.Property<byte>("IsAttach")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否开启附件");
 
                     b.Property<byte>("IsComment")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否开启评论");
 
                     b.Property<byte>("IsContribute")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否允许投稿");
 
                     b.Property<string>("Name")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("频道名称");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("频道标题");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name");
+
                     b.HasIndex("SiteId");
 
-                    b.ToTable("SiteChannels", (string)null);
+                    b.HasIndex("SortId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Channel", "system", t =>
+                        {
+                            t.HasComment("站点频道");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SiteDomains", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Domain")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("站点域名");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("备注说明");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Domain");
+
                     b.HasIndex("SiteId");
 
-                    b.ToTable("SiteDomains");
+                    b.ToTable("SiteDomain", "system", t =>
+                        {
+                            t.HasComment("站点域名");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SiteMenus", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("IconUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("图标地址");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("链接地址");
 
                     b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属父级");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("备注说明");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
 
                     b.Property<string>("SubTitle")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("副标题");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("菜单标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SiteMenus", (string)null);
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("SortId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Menu", "system", t =>
+                        {
+                            t.HasComment("站点菜单");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SiteOAuthLogins", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<int>("OAuthId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属平台ID");
 
                     b.Property<string>("OpenId")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("OpenId");
 
                     b.Property<string>("Provider")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("平台标识");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.HasKey("Id");
 
                     b.HasIndex("OAuthId");
 
+                    b.HasIndex("OpenId");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("SiteOAuthLogins");
+                    b.ToTable("SiteOAuthLogin", "system", t =>
+                        {
+                            t.HasComment("开放平台授权");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SiteOAuths", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("ClientId")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("AppId");
 
                     b.Property<string>("ClientSecret")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("AppKey");
 
                     b.Property<string>("ImgUrl")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("显示图标");
 
                     b.Property<string>("Provider")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("平台标识");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.Property<string>("Type")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("接口类型");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Provider");
+
                     b.HasIndex("SiteId");
 
-                    b.ToTable("SiteOAuths");
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Type");
+
+                    b.ToTable("SiteOAuth", "system", t =>
+                        {
+                            t.HasComment("第三方开放平台");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SitePayments", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Key1")
                         .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasColumnType("nvarchar(1024)")
+                        .HasComment("通讯密钥1");
 
                     b.Property<string>("Key2")
                         .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasColumnType("nvarchar(1024)")
+                        .HasComment("通讯密钥2");
 
                     b.Property<string>("Key3")
                         .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasColumnType("nvarchar(1024)")
+                        .HasComment("通讯密钥3");
 
                     b.Property<string>("Key4")
                         .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasColumnType("nvarchar(1024)")
+                        .HasComment("通讯密钥4");
 
                     b.Property<string>("Key5")
                         .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasColumnType("nvarchar(1024)")
+                        .HasComment("通讯密钥5");
 
                     b.Property<int>("PaymentId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("支付方式ID");
 
                     b.Property<int>("SiteId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.Property<string>("Type")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("接口类型");
 
                     b.HasKey("Id");
 
@@ -3862,115 +4519,157 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("SiteId");
 
-                    b.ToTable("SitePayments");
+                    b.HasIndex("Type");
+
+                    b.ToTable("SitePayment", "system", t =>
+                        {
+                            t.HasComment("站点支付方式");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.Sites", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddBy")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
 
                     b.Property<DateTime?>("AddTime")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<string>("Address")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("单位地址");
 
                     b.Property<string>("Company")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("单位名称");
 
                     b.Property<string>("Copyright")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("版权信息");
 
                     b.Property<string>("Crod")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("备案号");
 
                     b.Property<string>("DirPath")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("模板目录名");
 
                     b.Property<string>("Email")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("电子邮箱");
 
                     b.Property<string>("Fax")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("传真号码");
 
                     b.Property<byte>("IsDefault")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("是否默认站");
 
                     b.Property<string>("Logo")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("网站LOGO");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("站点英文名");
 
                     b.Property<string>("SeoDescription")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO描述");
 
                     b.Property<string>("SeoKeyword")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO关健字");
 
                     b.Property<string>("SeoTitle")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("SEO标题");
 
                     b.Property<int>("SortId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
 
                     b.Property<string>("Tel")
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("联系电话");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Sites", (string)null);
+                    b.HasIndex("IsDefault");
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Site", "system", t =>
+                        {
+                            t.HasComment("站点列表");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.System.SysConfig", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("JsonData")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("Json格式数据");
 
                     b.Property<string>("Type")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("配置类型");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SysConfigs", (string)null);
+                    b.HasIndex("Type");
+
+                    b.ToTable("Config", "system", t =>
+                        {
+                            t.HasComment("系统配置");
+                        });
                 });
 
             modelBuilder.Entity("Model.Entities.Testing.AnswerSheet", b =>
@@ -4138,7 +4837,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("AnswerSheets", null, t =>
+                    b.ToTable("AnswerSheet", "testing", t =>
                         {
                             t.HasComment("可审计实体基类");
                         });
@@ -4272,7 +4971,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("AnswerSheetItems", null, t =>
+                    b.ToTable("AnswerSheetItem", "testing", t =>
                         {
                             t.HasComment("完整审计实体基类");
                         });
@@ -4398,6 +5097,8 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("CourseId");
 
+                    b.HasIndex("QuestionBankId");
+
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
                     b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
@@ -4406,7 +5107,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Questions", null, t =>
+                    b.ToTable("Question", "testing", t =>
                         {
                             t.HasComment("题目表");
                         });
@@ -4492,9 +5193,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("QuestionBanks", null, t =>
+                    b.ToTable("QuestionBank", "testing", t =>
                         {
-                            t.HasComment("可审计实体基类");
+                            t.HasComment("题库表");
                         });
                 });
 
@@ -4513,7 +5214,8 @@ namespace DBFactory.Migrations
                         .HasComment("分类编码");
 
                     b.Property<long?>("CourseId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属课程ID");
 
                     b.Property<string>("Cover")
                         .HasMaxLength(512)
@@ -4595,10 +5297,12 @@ namespace DBFactory.Migrations
                         .HasComment("分类路径");
 
                     b.Property<long>("QuestionBankId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasComment("所属题库ID");
 
                     b.Property<int>("QuestionCount")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("题目数量");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int")
@@ -4620,9 +5324,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("QuestionCategories", null, t =>
+                    b.ToTable("QuestionCategory", "testing", t =>
                         {
-                            t.HasComment("分类实体基类");
+                            t.HasComment("题目分类");
                         });
                 });
 
@@ -4839,7 +5543,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Quizzes", null, t =>
+                    b.ToTable("Quiz", "testing", t =>
                         {
                             t.HasComment("测验(包括:考试/作业/练习/比赛等所有类型的测验)");
                         });
@@ -4946,7 +5650,8 @@ namespace DBFactory.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Code");
+                    b.HasIndex("Code")
+                        .IsUnique();
 
                     b.HasIndex("QuestionBankId");
 
@@ -4956,9 +5661,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("TestPapers", null, t =>
+                    b.ToTable("Paper", "testing", t =>
                         {
-                            t.HasComment("可审计实体基类");
+                            t.HasComment("试卷表");
                         });
                 });
 
@@ -5065,9 +5770,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("TestPaperQuestions", null, t =>
+                    b.ToTable("PaperQuestion", "testing", t =>
                         {
-                            t.HasComment("可审计实体基类");
+                            t.HasComment("试卷题目表");
                         });
                 });
 
@@ -5208,9 +5913,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("TestPaperSection", t =>
+                    b.ToTable("PaperSection", "testing", t =>
                         {
-                            t.HasComment("完整审计实体基类");
+                            t.HasComment("试卷大题表");
                         });
                 });
 
@@ -5344,9 +6049,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("TestPaperStrategies", t =>
+                    b.ToTable("PaperStrategy", "testing", t =>
                         {
-                            t.HasComment("可审计实体基类");
+                            t.HasComment("组卷策略表");
                         });
                 });
 
