@@ -407,3 +407,9 @@ fileList.bin
 !/deploy/data/mssql/.gitkeep
 /deploy/logs/*
 !/deploy/logs/.gitkeep
+
+# Nuxt build output
+.nuxt/
+.output/
+web/.nuxt/
+
