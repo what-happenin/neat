@@ -4,6 +4,7 @@ export default {
   add: '新增',
   edit: '编辑',
   delete: '删除',
+  confirmDelete: '确认删除选中项吗？',
   save: '保存',
   cancel: '取消',
   confirm: '确定',

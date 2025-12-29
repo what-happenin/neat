@@ -73,8 +73,8 @@
             :sortable="'custom'"></el-table-column>
           <el-table-column fixed="right" :label="$t('common.edit')" width="120">
             <template #default="scope">
-              <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
-              <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)"></el-button>
+              <el-button size="small" plain type="danger" icon="Delete" :title="$t('common.delete')" @click="deleteItem(scope.row.id)"></el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -96,9 +96,10 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 // 通用分页与删除封装
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
 import { useEnumStore } from '@/stores/enums'
+import { TestingApi } from '@/api/testing'
 
 const { t } = useI18n()
 
@@ -110,7 +111,7 @@ const { confirmDelete } = useConfirmDelete(proxy)
 // 通用分页
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
 // 通用列表请求工具
-const { fetchPagedList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers(proxy.$api)
 
 // 枚举 (Store)
 const enumStore = useEnumStore()
@@ -162,20 +163,21 @@ const courseName = (id) => {
 
 // 初始化数据（带筛选；使用通用封装）
 const initData = async () => {
-  const baseUrl = `/api/testing/question-banks`
   const query = {
     keyword: datas.keyword,
     courseId: datas.searchCourseId,
     // 将枚举值 (1/0) 转换为布尔值，或者直接传值如果后端支持
-  isActive: datas.searchActive === null ? null : (datas.searchActive === 1),
+    isActive: datas.searchActive === null ? null : (datas.searchActive === 1),
     orderBy: datas.orderBy, // 关键：把前端排序传给后端
   }
-  await fetchPagedList({
-    url: baseUrl,
-    query,
-    makeBaseParams: () => attachParams([]),
+  
+  await fetchApiList({
+    apiMethod: TestingApi.getBanks,
+    params: query,
+    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
+      console.log('API Response:', items)
       datas.listData = items || []
       setFromHeaders(headers && headers['x-pagination'])
     },
@@ -199,14 +201,16 @@ const onSortChange = ({ prop, order }) => {
 }
 
 // 修改部分字段（JSON Patch）
-const updateField = (id, path, val) => {
-  proxy.$api.request({
-    method: 'patch',
-    url: `/api/testing/question-banks/${id}`,
-    data: [{ op: 'replace', path, value: val }],
-    loading: true,
-    success() { /* 提交成功后列表已本地更新，无需刷新 */ }
-  })
+const updateField = async (id, path, val) => {
+  try {
+    datas.loading = true
+    await TestingApi.patchBank(id, [{ op: 'replace', path, value: val }])
+    // 提交成功后列表已本地更新，无需刷新，或可选择刷新
+  } catch (e) {
+    // error handled by request interceptor usually
+  } finally {
+    datas.loading = false
+  }
 }
 
 // 多选
@@ -220,21 +224,29 @@ const deleteByIds = async (ids) => {
     proxy.$message({ type: 'warning', message: t('common.tips') }) // Simplified message or need key
     return
   }
-  await confirmDelete({
-    url: `/api/testing/question-banks?ids=${ids.join(',')}`,
-    method: 'delete',
-    successMsg: t('common.success'),
-    onSuccess: () => {
+  
+  proxy.$confirm(t('common.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  }).then(async () => {
+    try {
+      await TestingApi.deleteBanks(ids)
+      proxy.$message.success(t('common.success'))
       tableRef.value?.clearSelection?.()
       initData()
+    } catch (e) {
+      // handled
     }
-  })
+  }).catch(() => {})
 }
+
 const deleteItem = (id) => deleteByIds([id])
 const deleteCheckAll = () => {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   deleteByIds(ids)
 }
+
 
 // 打开新增弹框
 const openAdd = () => {

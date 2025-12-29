@@ -222,7 +222,7 @@
 	import ImportDialog from '@/components/import/ImportDialog.vue'
 	import Pager from '@/components/table/Pager.vue'
 	import DateRangePicker from '@/components/control/DateRangePicker.vue'
-	import { usePagination, useListHelpers, useConfirmDelete } from '@/utils/useListHelpers'
+	import { usePagination, useListHelpers, useConfirmDelete } from '@/composables/useListHelpers'
 	import { exportFile } from '@/utils/fileUtils'
 	import { dayjs } from 'element-plus'
 	import { CircleCheck, CircleClose } from '@element-plus/icons-vue'

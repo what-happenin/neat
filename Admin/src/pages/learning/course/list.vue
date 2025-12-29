@@ -99,7 +99,7 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 // ... 其它 import 保持不变 ...
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()

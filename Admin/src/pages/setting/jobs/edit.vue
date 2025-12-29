@@ -79,7 +79,7 @@
   <script setup>
   import { ref, reactive, getCurrentInstance, computed, watch } from 'vue'
   import Pager from '@/components/table/Pager.vue'
-  import { usePagination, useListHelpers } from '@/utils/useListHelpers'
+  import { usePagination, useListHelpers } from '@/composables/useListHelpers'
   
   const { proxy } = getCurrentInstance()
   

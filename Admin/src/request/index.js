@@ -192,7 +192,7 @@ export default{
 				//网络错误
 				if (!err.response) {
 					console.log("!err.response",err);
-					ElMessage.error('连接服务器失败，请检查网络或联系管理员' + err)
+					ElMessage.error('连接服务器失败，请检查网络或联系管理员。')
 				}
 				//401:没有权限
 				else if (err.response.status === 401 && err.response.data.code === 405) {
@@ -256,32 +256,38 @@ export default{
 			}
 			if (!method || method === "get") {
 				if (params.data) {
-					instance.get(url, params.data).then(res => {
-						resolve(callback(res))
+					instance.get(url, { params: params.data }).then(res => {
+						callback(res)
+						resolve(res)
 					}).catch(handleError)
 				} else {
 					instance.get(url).then(res => {
-						resolve(callback(res))
+						callback(res)
+						resolve(res)
 					}).catch(handleError)
 				}
 			} else {
 				if (method === "post" || method === "delete" || method === "put" || method === "patch") {
 					instance[method](url, params.data).then(res => {
-						resolve(callback(res))
+						callback(res)
+						resolve(res)
 					}).catch(handleError)
 				} else if (method === "file") {
 					if (params.progress) {
 						instance.post(url, params.data, {...config, onUploadProgress: params.progress}).then(res => {
-							resolve(callback(res))
+							callback(res)
+							resolve(res)
 						}).catch(handleError)
 					} else {
 						instance.post(url, params.data, config).then(res => {
-							resolve(callback(res))
+							callback(res)
+							resolve(res)
 						}).catch(handleError)
 					}
 				} else if (method === "down") {
 					instance.get(url, { responseType: 'blob' }).then(res => {
-						resolve(callback(res))
+						callback(res)
+						resolve(res)
 					}).catch(handleError)
 				}
 			}

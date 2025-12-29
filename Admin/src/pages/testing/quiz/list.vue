@@ -102,7 +102,7 @@ import { ref, reactive, getCurrentInstance } from 'vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 import { quizStatusOptions, getQuizStatusMeta, getQuizContentTypeMeta, getQuizTypeMeta } from './data.js'
 import { orderBy } from 'element-plus/es/components/table/src/util'
 

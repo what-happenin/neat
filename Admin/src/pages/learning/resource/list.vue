@@ -104,7 +104,7 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 // 全局注册的 LocationBar 直接使用，无需本地导入
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 import { formatFileSize } from '@/utils/fileUtils'
 // 资源模块内的枚举封装（仅本模块使用）
 import { resourceTypeMeta, getResourceTypeMeta, resourceTypeOptions } from './data.js'

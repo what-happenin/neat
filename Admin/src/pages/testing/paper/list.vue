@@ -61,7 +61,7 @@ import { ref, reactive, getCurrentInstance } from 'vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
 
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)

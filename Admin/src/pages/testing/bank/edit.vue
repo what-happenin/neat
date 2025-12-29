@@ -102,6 +102,7 @@ import UploadImage from '@/components/upload/UploadImage.vue'
 import TagInput from '@/components/control/TagInput.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
+import { TestingApi } from '@/api/testing'
 
 const { t } = useI18n()
 const { proxy } = getCurrentInstance()
@@ -170,19 +171,19 @@ const initData = async () => {
   await loadCourseOptions()
   // 如果是编辑模式，拉取后端最新数据
   if (currentId.value) {
-    await proxy.$api.request({
-      url: `/api/testing/question-banks/${currentId.value}`,
-      loading: true,
-      success(res) {
-        datas.model = res.data
-      }
-    })
+    datas.loading = true
+    try {
+      const res = await TestingApi.getBank(currentId.value)
+      datas.model = res.data
+    } finally {
+      datas.loading = false
+    }
   }
 }
 
 // 提交表单
 const submitForm = () => {
-  editFormRef.value.form.validate((valid) => {
+  editFormRef.value.form.validate(async (valid) => {
     if (!valid) return
 
     const payload = { ...datas.model }
@@ -190,23 +191,21 @@ const submitForm = () => {
     const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
     const targetId = currentId.value || datas.model.id || 0
     
-    // RESTful 约定：新增用 POST，修改用 PUT
-    const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/api/testing/question-banks/${targetId}` : `/api/testing/question-banks`
-    const successMsg = t('common.success')
-
-    proxy.$api.request({
-      method,
-      url,
-      data: payload,
-      successMsg,
-      beforeSend() { datas.loading = true },
-      success(res) {
-        emits('saved', res.data) // 通知父组件刷新列表
-        closeDialog()
-      },
-      complete() { datas.loading = false }
-    })
+    datas.loading = true
+    try {
+      if (isEdit) {
+        await TestingApi.updateBank(targetId, payload)
+      } else {
+        await TestingApi.createBank(payload)
+      }
+      proxy.$message.success(t('common.success'))
+      emits('saved', payload) // 通知父组件刷新列表
+      closeDialog()
+    } catch (e) {
+      // handled
+    } finally {
+      datas.loading = false
+    }
   })
 }
 

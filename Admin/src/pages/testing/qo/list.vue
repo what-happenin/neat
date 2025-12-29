@@ -89,7 +89,7 @@
   import ToolbarBox from '@/components/layout/ToolbarBox.vue'
   import Pager from '@/components/table/Pager.vue'
   import UploadAttach from '@/components/upload/UploadAttach.vue'
-  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers.js'
   import { jobStatusOptions, getJobStatusText, getJobStatusTagType } from './data.js'
   
   const { proxy } = getCurrentInstance()

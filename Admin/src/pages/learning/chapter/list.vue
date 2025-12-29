@@ -108,7 +108,7 @@ import { ref, reactive, getCurrentInstance } from 'vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
+import { useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()

@@ -100,7 +100,7 @@
 	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import EditPage from './edit.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
-	import { useConfirmDelete, useListHelpers } from '@/utils/useListHelpers'
+	import { useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
 	
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)

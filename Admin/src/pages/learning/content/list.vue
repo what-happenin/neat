@@ -106,7 +106,7 @@ import DropdownSelect from '@/components/control/DropdownSelect.vue'
 // 全局注册的 LocationBar 直接使用，无需本地导入
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 // 内容模块内的枚举封装（仅本模块使用）
 import { contentTypeMeta, getContentTypeMeta, contentTypeOptions, difficultyLevelOptions, getDifficultyLevelMeta } from './data.js'
 

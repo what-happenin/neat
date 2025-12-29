@@ -67,7 +67,7 @@
   import ToolbarBox from '@/components/layout/ToolbarBox.vue'
   import EditPage from './edit.vue'
   import Pager from '@/components/table/Pager.vue'
-  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/utils/useListHelpers'
+  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
   
   const { proxy } = getCurrentInstance()
   const tableRef = ref(null)

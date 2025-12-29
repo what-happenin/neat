@@ -120,7 +120,52 @@ export function useListHelpers(api) {
     }
   }
 
-  return { buildQueryParams, fetchPagedList }
+  // 统一发起 API 函数请求 (支持封装好的 API 方法)
+  const fetchApiList = async ({
+    apiMethod, // 封装好的 API 方法，例如 TestingApi.getBanks
+    params = {}, // 查询参数对象
+    makeBaseParams, // () => Object 例如 () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize })
+    onBefore,
+    onSuccess,
+    onError,
+    onFinally
+  }) => {
+    try {
+      onBefore && onBefore()
+      
+      // 合并基础参数
+      let finalParams = { ...params }
+      if (typeof makeBaseParams === 'function') {
+        const base = makeBaseParams() || {}
+        finalParams = { ...base, ...finalParams }
+      }
+
+      const res = await apiMethod(finalParams)
+      console.log('API Response:', res)
+      
+      // 智能提取列表数据
+      // 1. 如果 res.data 本身是数组，直接使用
+      // 2. 如果 res.data.items 是数组，使用 res.data.items
+      // 3. 否则默认为空数组
+      let items = []
+      const body = res?.data
+      if (Array.isArray(body)) {
+        items = body
+      } else if (body && Array.isArray(body.items)) {
+        items = body.items
+      }
+      
+      const headers = res?.headers ?? {}
+      onSuccess && onSuccess({ items, headers, raw: res })
+      
+    } catch (err) {
+      onError && onError(err)
+    } finally {
+      onFinally && onFinally()
+    }
+  }
+
+  return { buildQueryParams, fetchPagedList, fetchApiList }
 }
 
 // 通用：从 Element Plus sort-change 事件生成后端 OrderBy 字符串
