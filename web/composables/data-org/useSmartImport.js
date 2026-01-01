@@ -1,7 +1,8 @@
 import { ref, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import realtime from '../../utils/realtime'
-import { createRefineTask, startRefineTask, getRefineTaskResult, downloadRefineTaskResult } from '../../api/data-org'
+import { exportFile } from '../../utils/fileUtils' // 引入工具类
+import { createRefineTask, startRefineTask, getRefineTaskResult, analyzeTemplate } from '../../api/data-org'
 
 /**
  * 智能导入逻辑
@@ -43,6 +44,16 @@ export const useSmartImport = () => {
         
         // 断开实时连接
         realtime.close()
+    }
+
+    // 上一步 (流程回退)
+    const goBack = () => {
+        if (currentStep.value === 'check') {
+            currentStep.value = 'upload'
+            checkResult.value = null
+        } else if (currentStep.value === 'confirm') {
+            currentStep.value = 'check'
+        }
     }
 
     // 设置模板文件
@@ -113,8 +124,23 @@ export const useSmartImport = () => {
         try {
             // 1. 上传模板文件
             if (!templateAssetId.value) { // 避免重复上传
+                console.log('正在上传模板文件...', templateFile.value)
                 const tmplRes = await uploadSingleFile(templateFile.value)
+                console.log('模板上传结果:', tmplRes)
+                
+                if (!tmplRes || !tmplRes.assetId) {
+                    throw new Error('模板上传失败: 未能获取到 Asset ID')
+                }
                 templateAssetId.value = tmplRes.assetId
+            }
+
+            // 1.5 分析模板文件 (新增)
+            console.log('正在分析模板...', templateAssetId.value)
+            const analysisRes = await analyzeTemplate(templateAssetId.value)
+            const analysisData = analysisRes.data || analysisRes
+            
+            if (!analysisData.isValid) {
+                 throw new Error('模板校验失败: ' + analysisData.message)
             }
 
             // 2. 上传源文件
@@ -128,16 +154,18 @@ export const useSmartImport = () => {
 
             loadingInstance.close()
             
-            // 3. 模拟校验结果 (实际可以在后端增加校验接口)
+            // 3. 构造校验结果 (结合模板分析)
             checkResult.value = {
-                passed: true,
+                passed: analysisData.isValid,
+                message: analysisData.message,
+                fields: analysisData.fields, // 模板字段
                 files: fileList.value.map(f => ({
                     ...f,
                     valid: true,
                     pages: 1, 
                     msg: '格式正确，可解析'
                 })),
-                warnings: []
+                warnings: analysisData.warnings || []
             }
             
             currentStep.value = 'check'
@@ -260,7 +288,8 @@ export const useSmartImport = () => {
 
         try {
             // 仅查询极少量数据以获取状态
-            const res = await getRefineTaskResult(jid, { page: 1, pageSize: 1 })
+            // 注意: 后端 PageParameter 使用 PageIndex
+            const res = await getRefineTaskResult(jid, { pageIndex: 1, pageSize: 1 })
             const data = res.data || res 
 
             if (data) {
@@ -293,9 +322,10 @@ export const useSmartImport = () => {
     }
 
     // 第五步: 获取结果
-    const fetchResult = async (jid, page = 1, pageSize = 20, status = -1) => {
+    const fetchResult = async (jid, pageIndex = 1, pageSize = 20, status = -1) => {
         try {
-            const res = await getRefineTaskResult(jid, { page, pageSize, status })
+            // 注意: 后端 PageParameter 使用 PageIndex
+            const res = await getRefineTaskResult(jid, { pageIndex, pageSize, status })
             
             previewData.value = {
                 total: res.data.total,
@@ -304,7 +334,7 @@ export const useSmartImport = () => {
                 pagedTotal: res.data.pagedTotal,
                 columns: res.data.columns,
                 rows: res.data.rows,
-                page,
+                pageIndex,
                 pageSize,
                 status
             }
@@ -318,22 +348,20 @@ export const useSmartImport = () => {
     
     // 下载结果文件
     const downloadResultFile = async (jid) => {
-        try {
-            const res = await downloadRefineTaskResult(jid)
-            // Blob 处理
-            const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-            const url = window.URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', `task_result_${jid}.xlsx`)
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            window.URL.revokeObjectURL(url)
-        } catch (e) {
-            console.error(e)
-            ElMessage.error('下载失败')
-        }
+        await exportFile({
+            url: `/api/data-org/refine/tasks/${jid}/download`,
+            params: {},
+            fileName: `task_result_${jid}.xlsx`,
+            loading: true,
+            api: useHttp,
+            onSuccess: (fileName) => {
+                ElMessage.success(`下载成功：${fileName}`)
+            },
+            onError: (err) => {
+                console.error(err)
+                ElMessage.error('下载失败')
+            }
+        })
     }
 
     onUnmounted(() => {
@@ -357,6 +385,7 @@ export const useSmartImport = () => {
         startFlow,
         uploadFiles,
         reset,
+        goBack,
         goConfirm,
         startProcessing,
         processingLogs,

@@ -11,6 +11,8 @@ using Model.Dtos.System;
 using Common.Infrastructure.IO.Factories;
 using Common.Infrastructure.IO.Models;
 
+using Services.DataOrg.SmartRefine;
+
 namespace API.Controllers.DataOrg
 {
     /// <summary>
@@ -26,17 +28,30 @@ namespace API.Controllers.DataOrg
         private readonly IUserService _userService;
         private readonly IBackgroundJobClient _backgroundJobClient;
         private readonly DataExporterFactory _dataExporterFactory;
+        private readonly ISmartRefineService _smartRefineService;
 
         public SmartRefineController(
             IJobService jobService,
             IUserService userService,
             IBackgroundJobClient backgroundJobClient,
-            DataExporterFactory dataExporterFactory)
+            DataExporterFactory dataExporterFactory,
+            ISmartRefineService smartRefineService)
         {
             _jobService = jobService;
             _userService = userService;
             _backgroundJobClient = backgroundJobClient;
             _dataExporterFactory = dataExporterFactory;
+            _smartRefineService = smartRefineService;
+        }
+
+        /// <summary>
+        /// 分析模板文件
+        /// </summary>
+        [HttpPost("template/analyze")]
+        public async Task<IActionResult> AnalyzeTemplate([FromQuery] long fileId)
+        {
+            var result = await _smartRefineService.AnalyzeTemplateAsync(fileId);
+            return Ok(result);
         }
 
         /// <summary>
@@ -75,111 +90,12 @@ namespace API.Controllers.DataOrg
         [HttpGet("tasks/{id}/result")]
         public async Task<IActionResult> GetResult(
             [FromRoute] long id,
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 20,
-            [FromQuery] int status = -1) // -1=全部, 2=成功, 3=失败
+            [FromQuery] SmartRefineResultQuery query)
         {
-            var job = await _jobService.GetAsync(id);
-            if (job == null) return NotFound();
+            var result = await _smartRefineService.GetPagedResultAsync(id, query);
+            if (result == null) return NotFound();
 
-            var pageParam = new PageParameter { PageIndex = page, PageSize = pageSize };
-            var searchParam = new JobItemParameter { Status = status, OrderBy = "Id" };
-
-            var pagedItems = await _jobService.QueryJobItemsAsync(id, pageParam, searchParam);
-            
-            var result = new
-            {
-                job.Total, 
-                Success = job.Succeeded, // 使用任务统计作为全局计数
-                Failed = job.Failed,
-                Status = job.Status.ToString(),
-                job.Progress,
-                PagedTotal = pagedItems.TotalCount, // 匹配过滤条件的总数
-                Columns = new List<object>(), 
-                Rows = new List<object>()
-            };
-
-            var rows = new List<Dictionary<string, object>>();
-            var columns = new List<Dictionary<string, string>>();
-            bool columnsInferred = false;
-
-            // Include "Issues" in rows if status is Failed or All
-            bool includeIssues = status == -1 || status == (int)Model.Enums.System.JobItemStatus.Failed;
-
-            foreach (var item in pagedItems.Items)
-            {
-                Dictionary<string, object>? rowData = null;
-
-                if (item.Status == Model.Enums.System.JobItemStatus.Succeeded && !string.IsNullOrEmpty(item.ResultJson))
-                {
-                    try 
-                    {
-                        rowData = JsonConvert.DeserializeObject<Dictionary<string, object>>(item.ResultJson);
-                    }
-                    catch { /* Ignore parse error */ }
-                }
-                else if (item.Status == Model.Enums.System.JobItemStatus.Failed)
-                {
-                    // For failed items, try to show original payload + error
-                    try
-                    {
-                        // Payload might be the original row JSON
-                        if (!string.IsNullOrEmpty(item.PayloadJson))
-                        {
-                            rowData = JsonConvert.DeserializeObject<Dictionary<string, object>>(item.PayloadJson);
-                        }
-                    }
-                    catch { }
-
-                    if (rowData == null) rowData = new Dictionary<string, object>();
-                    
-                    // Append issues
-                    if (!string.IsNullOrEmpty(item.IssuesJson))
-                    {
-                        rowData["_Error"] = item.IssuesJson; // Special column for error
-                    }
-                }
-
-                if (rowData != null)
-                {
-                    // Add Status column for clarity if viewing mixed
-                    rowData["_Status"] = item.Status.ToString();
-                    rows.Add(rowData);
-
-                    if (!columnsInferred && rowData.Keys.Count > 0)
-                    {
-                        foreach (var key in rowData.Keys)
-                        {
-                            if (key == "_Error" || key == "_Status") continue; // Skip system columns in auto-inference if preferred, or include them
-
-                            columns.Add(new Dictionary<string, string> 
-                            { 
-                                { "prop", key }, 
-                                { "label", key } 
-                            });
-                        }
-                        
-                        // Add system columns at the end
-                        columns.Add(new Dictionary<string, string> { { "prop", "_Status" }, { "label", "状态" } });
-                        if (includeIssues)
-                        {
-                            columns.Add(new Dictionary<string, string> { { "prop", "_Error" }, { "label", "错误信息" } });
-                        }
-
-                        columnsInferred = true;
-                    }
-                }
-            }
-
-            return Ok(new 
-            {
-                result.Total,
-                result.Success,
-                result.Failed,
-                result.PagedTotal,
-                Columns = columns,
-                Rows = rows
-            });
+            return Ok(result);
         }
 
         /// <summary>
@@ -188,85 +104,34 @@ namespace API.Controllers.DataOrg
         [HttpGet("tasks/{id}/download")]
         public async Task<IActionResult> DownloadResult([FromRoute] long id)
         {
-            var job = await _jobService.GetAsync(id);
-            if (job == null) return NotFound();
+            var exportRows = await _smartRefineService.GetExportDataAsync(id);
 
-            // Fetch all succeeded items
-            var searchParam = new JobItemParameter { Status = (int)Model.Enums.System.JobItemStatus.Succeeded };
-            // Use a large page size or separate method to get all. 
-            // QueryJobItemsAsync is paginated. JobService.GetItemsAsync gets all but no filter.
-            // Let's use GetItemsAsync and filter in memory (assuming result set fits in memory, which is requirement)
-            var allItems = await _jobService.GetItemsAsync(id);
-            var successItems = allItems.Where(x => x.Status == Model.Enums.System.JobItemStatus.Succeeded).ToList();
-
-            if (!successItems.Any())
+            if (exportRows == null || !exportRows.Any())
             {
                 return BadRequest("没有可导出的成功数据");
             }
 
-            // Parse data
-            var exportRows = new List<Dictionary<string, object>>();
-            HashSet<string> headers = new HashSet<string>();
-
-            foreach (var item in successItems)
-            {
-                if (!string.IsNullOrEmpty(item.ResultJson))
-                {
-                    try
-                    {
-                        var row = JsonConvert.DeserializeObject<Dictionary<string, object>>(item.ResultJson);
-                        if (row != null)
-                        {
-                            exportRows.Add(row);
-                            foreach (var key in row.Keys) headers.Add(key);
-                        }
-                    }
-                    catch { }
-                }
-            }
-
-            if (exportRows.Count == 0)
-            {
-                return BadRequest("数据解析为空");
-            }
-
-            // Prepare export options
-            var columnMapping = new Dictionary<string, string>();
-            foreach (var header in headers)
-            {
-                columnMapping[header] = header; // Prop -> Display Name
-            }
-
+            // 使用统一导出基础设施
+            // 1. 获取导出器 (目前支持 xlsx)
+            var exporter = _dataExporterFactory.GetExporter("xlsx");
+            
+            // 2. 准备文件名
+            var fileName = $"任务结果_{id}_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}";
+            
+            // 3. 准备导出选项
             var options = new ExportOptions
             {
-                FileName = $"任务结果_{job.Id}_{DateTime.Now:yyyyMMddHHmmss}",
-                ColumnMapping = columnMapping
+                FileName = fileName,
+                // 对于动态 Dictionary 数据，不传递 ColumnMapping，
+                // 让 ExcelExportService 自动处理 (我们已优化该服务支持 IDictionary)
+                ColumnMapping = new Dictionary<string, string>() 
             };
 
-            // Use generic dictionary export
-            // ExcelExportService expects IEnumerable<T>. Since we have List<Dictionary<string, object>>, 
-            // we need to check if ExcelExportService supports dynamic or Dictionary.
-            // Looking at ExcelExportService.ExportAsync<T>, it uses reflection "typeof(T).GetProperty".
-            // So it does NOT support Dictionary<string, object> directly if T is Dictionary.
-            // However, MiniExcel supports dynamic/Dictionary directly if we use SaveAsAsync directly.
-            // But ExcelExportService encapsulates it.
-            
-            // If ExcelExportService is strict about T properties, we might need to bypass it or update it.
-            // ExcelExportService code:
-            // var prop = typeof(T).GetProperty(propName);
-            // This implies it ONLY works with strongly typed objects.
-            
-            // So we cannot use _dataExporterFactory.GetExporter("xlsx") directly if it's strictly typed.
-            // We should use MiniExcel directly here or add support in ExcelExportService.
-            
-            // Since I cannot easily change ExcelExportService to support Dictionary (it would require changing logic),
-            // I will use MiniExcel directly here for simplicity and robustness.
-            
-            var stream = new MemoryStream();
-            await MiniExcelLibs.MiniExcel.SaveAsAsync(stream, exportRows);
-            stream.Position = 0;
+            // 4. 执行导出
+            var bytes = await exporter.ExportAsync(exportRows, options);
 
-            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"{options.FileName}.xlsx");
+            // 5. 返回文件
+            return File(bytes, exporter.MimeType, fileName);
         }
     }
 }

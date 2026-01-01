@@ -32,3 +32,11 @@ export const downloadRefineTaskResult = (id) => {
         responseType: 'blob'
     })
 }
+
+// 分析模板
+export const analyzeTemplate = (fileId) => {
+    return useHttp({
+        method: 'post',
+        url: `/api/data-org/refine/template/analyze?fileId=${fileId}`
+    })
+}

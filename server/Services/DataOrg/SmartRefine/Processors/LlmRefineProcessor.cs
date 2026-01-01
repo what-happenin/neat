@@ -79,6 +79,106 @@ namespace Services.DataOrg.SmartRefine.Processors
             return result;
         }
 
+        public async Task<List<RefineResult>> ProcessBatchAsync(List<object> rawDataList, RefineConfig config)
+        {
+            var results = new List<RefineResult>();
+            if (rawDataList == null || !rawDataList.Any()) return results;
+
+            try
+            {
+                // 1. 构建 Prompt
+                string dataJson = JsonConvert.SerializeObject(rawDataList);
+                string? prompt = config.PromptTemplate;
+
+                if (string.IsNullOrWhiteSpace(prompt))
+                {
+                    prompt = $"请批量整理以下数据，纠正错误并标准化的格式。直接返回 JSON 数组，数组长度必须与输入一致。\n数据: {dataJson}";
+                }
+                else
+                {
+                    if (prompt.Contains("{data}"))
+                        prompt = prompt.Replace("{data}", dataJson);
+                    else
+                        prompt = $"{prompt}\n数据: {dataJson}";
+                }
+
+                // 2. 调用百炼大模型
+                var request = new BailianRequestDto
+                {
+                    Messages = new List<BailianMessageDto>
+                    {
+                        new() { Role = "system", Content = "你是一个专业的数据处理助手。请按要求处理数据并仅输出 JSON 格式的结果 (JSON Array)。确保返回的数组长度与输入数据一致。" },
+                        new() { Role = "user", Content = prompt }
+                    }
+                };
+
+                var response = await _bailianClient.ChatAsync(request);
+                var content = response.Choices?.FirstOrDefault()?.Message?.Content;
+
+                if (string.IsNullOrWhiteSpace(content))
+                {
+                    // 全部标记为失败
+                    return CreateFailedResults(rawDataList.Count, "EmptyResponse", "大模型返回内容为空");
+                }
+
+                // 3. 解析结果
+                var jsonContent = ExtractJson(content);
+                List<object>? processedList;
+                try
+                {
+                    processedList = JsonConvert.DeserializeObject<List<object>>(jsonContent);
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(ex, "Batch JSON 解析失败。原始内容: {Content}", content);
+                    return CreateFailedResults(rawDataList.Count, "JsonParseError", "无法解析大模型返回的 JSON 数组");
+                }
+
+                if (processedList == null)
+                {
+                     return CreateFailedResults(rawDataList.Count, "NullResponse", "解析结果为空");
+                }
+
+                // 4. 映射结果
+                // 如果长度不一致，尝试对齐 (Min length)
+                int count = Math.Min(rawDataList.Count, processedList.Count);
+                for (int i = 0; i < count; i++)
+                {
+                    results.Add(new RefineResult { IsSuccess = true, Data = processedList[i] });
+                }
+                
+                // 处理缺失的项
+                if (processedList.Count < rawDataList.Count)
+                {
+                    for (int i = processedList.Count; i < rawDataList.Count; i++)
+                    {
+                         results.Add(new RefineResult { IsSuccess = false, Issues = { new RefineIssue { Message = "Batch processing mismatch: Item missing in response", Severity = "Error" } } });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LLM Batch 处理异常");
+                return CreateFailedResults(rawDataList.Count, "SystemError", ex.Message);
+            }
+
+            return results;
+        }
+
+        private List<RefineResult> CreateFailedResults(int count, string code, string message)
+        {
+            var list = new List<RefineResult>();
+            for (int i = 0; i < count; i++)
+            {
+                list.Add(new RefineResult
+                {
+                    IsSuccess = false,
+                    Issues = new List<RefineIssue> { new RefineIssue { Code = code, Message = message, Severity = "Error" } }
+                });
+            }
+            return list;
+        }
+
         private string BuildPrompt(object rawData, RefineConfig config)
         {
             var dataJson = JsonConvert.SerializeObject(rawData);

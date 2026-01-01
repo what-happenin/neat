@@ -101,13 +101,31 @@ import {
 } from '@element-plus/icons-vue'
 
 const props = defineProps({
-  loading: Boolean
+  loading: Boolean,
+  existingTemplate: Object,
+  existingSources: Array
 })
 
 const emit = defineEmits(['update:template', 'update:source', 'next', 'cancel'])
 
 const templateFileList = ref([])
 const sourceFileList = ref([])
+
+watch(() => props.existingTemplate, (val) => {
+    if (val && templateFileList.value.length === 0) {
+        templateFileList.value = [{ name: val.name, raw: val }]
+    }
+}, { immediate: true })
+
+watch(() => props.existingSources, (val) => {
+    if (val && val.length > 0 && sourceFileList.value.length === 0) {
+         sourceFileList.value = val.map(f => ({ 
+             name: f.name, 
+             size: f.size, 
+             raw: f.raw || f
+         }))
+    }
+}, { immediate: true })
 
 const handleTemplateChange = (file, fileList) => {
     templateFileList.value = fileList.slice(-1) // Keep only last one

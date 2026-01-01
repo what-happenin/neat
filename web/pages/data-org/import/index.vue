@@ -56,6 +56,8 @@
                     <div v-if="currentStep === 'upload' || currentStep === 'uploading_sim'" class="step-wrapper fade-in">
                         <DataOrgStepUpload 
                             :loading="currentStep === 'uploading_sim'" 
+                            :existingTemplate="templateFile"
+                            :existingSources="fileList"
                             @update:template="setTemplateFile"
                             @update:source="setSourceFiles"
                             @next="validateAndProceedToCheck"
@@ -67,6 +69,7 @@
                         <DataOrgStepCheck 
                             :checkResult="checkResult" 
                             @next="goConfirm" 
+                            @back="goBack"
                             @cancel="reset" 
                         />
                     </div>
@@ -76,7 +79,7 @@
                         <DataOrgStepConfirm 
                             :fileList="fileList" 
                             @start="startProcessing" 
-                            @back="reset" 
+                            @back="goBack" 
                         />
                     </div>
 
@@ -138,8 +141,10 @@ const {
     previewData, 
     errorMsg, 
     fileList,
+    templateFile,
     uploadFiles, 
     reset,
+    goBack,
     goConfirm,
     startProcessing,
     setTemplateFile,
@@ -151,18 +156,30 @@ const {
     downloadResultFile
 } = useSmartImport()
 
-// 计算当前步骤索引
-const activeStepIndex = computed(() => {
-    switch(currentStep.value) {
-        case 'upload': return 0
-        case 'uploading_sim': return 0
-        case 'check': return 1
-        case 'confirm': return 2
-        case 'processing': return 3
-        case 'result': return 5 // 完成
-        default: return 0
+const activeStepIndex = ref(0)
+
+watch(currentStep, (newVal) => {
+    switch(newVal) {
+        case 'upload': 
+        case 'uploading_sim': 
+            activeStepIndex.value = 0
+            break
+        case 'check': 
+            activeStepIndex.value = 1
+            break
+        case 'confirm': 
+            activeStepIndex.value = 2
+            break
+        case 'processing': 
+            activeStepIndex.value = 3
+            break
+        case 'result': 
+            activeStepIndex.value = 5 // 完成
+            break
+        default: 
+            activeStepIndex.value = 0
     }
-})
+}, { immediate: true })
 
 // 当前步骤引导文案配置
 
@@ -172,9 +189,9 @@ const downloadResult = () => {
     }
 }
 
-const handleResultRefresh = ({ page, pageSize, status }) => {
+const handleResultRefresh = ({ pageIndex, pageSize, status }) => {
     if (taskId.value) {
-        fetchResult(taskId.value, page, pageSize, status)
+        fetchResult(taskId.value, pageIndex, pageSize, status)
     }
 }
 </script>

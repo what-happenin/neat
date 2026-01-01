@@ -97,9 +97,11 @@ export const useHttp = (params) => {
 	
 	//成功回调
 	const handleSuccess = (res) => {
+		console.log('res', res.headers)
 		const message = {
 			status: res.status,
 			contentType: res.headers['content-type'],
+            //headers: res.headers, // 暴露完整 headers 以支持 Content-Disposition 获取
 			pagination: res.headers['x-pagination'] ? JSON.parse(res.headers['x-pagination']) : {},
 			data: res.data
 		}
@@ -161,6 +163,9 @@ export const useHttp = (params) => {
 		}
 		if(params.data) config.data = params.data
 		
+		// 响应类型 (如 blob)
+		if(params.responseType) config.responseType = params.responseType
+
 		//加载ElLoading(服务端禁用)
 		if(process.client && params.loading && !httpConfig.loadingInstance) {
 			httpConfig.loadingInstance = ElLoading.service({ body: true, lock: true })

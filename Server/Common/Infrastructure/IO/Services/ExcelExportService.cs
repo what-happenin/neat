@@ -46,7 +46,11 @@ namespace Common.Infrastructure.IO.Services
             }
 
             var columnMapping = options.ColumnMapping;
-            if (columnMapping == null || !columnMapping.Any())
+            
+            // 如果是字典类型，允许不传递列映射 (直接使用字典的 Key)
+            bool isDictionary = typeof(System.Collections.IDictionary).IsAssignableFrom(typeof(T));
+            
+            if (!isDictionary && (columnMapping == null || !columnMapping.Any()))
             {
                 throw new ArgumentNullException(nameof(options.ColumnMapping), "列映射不能为空");
             }
@@ -57,24 +61,37 @@ namespace Common.Infrastructure.IO.Services
                 throw new ArgumentNullException(nameof(options.FileName), "文件名不能为空");
             }
 
-            // 转换数据格式：将对象属性映射为 Excel 列
-            var exportData = data.Select(item =>
+            // 转换数据格式
+            IEnumerable<Dictionary<string, object>> exportData;
+
+            if (isDictionary)
             {
-                var dict = new Dictionary<string, object>();
-
-                foreach (var (propName, displayName) in columnMapping)
+                // 如果已经是字典，直接转换
+                // 注意：这里假设 T 是 Dictionary<string, object> 或兼容类型
+                // 如果需要支持列映射重命名，可以在这里处理
+                exportData = data.Cast<Dictionary<string, object>>();
+            }
+            else
+            {
+                // 对象属性映射为 Excel 列
+                exportData = data.Select(item =>
                 {
-                    // 通过反射获取属性值
-                    var prop = typeof(T).GetProperty(propName);
-                    if (prop != null)
-                    {
-                        var value = prop.GetValue(item);
-                        dict[displayName] = value ?? string.Empty;
-                    }
-                }
+                    var dict = new Dictionary<string, object>();
 
-                return dict;
-            }).ToList();
+                    foreach (var (propName, displayName) in columnMapping)
+                    {
+                        // 通过反射获取属性值
+                        var prop = typeof(T).GetProperty(propName);
+                        if (prop != null)
+                        {
+                            var value = prop.GetValue(item);
+                            dict[displayName] = value ?? string.Empty;
+                        }
+                    }
+
+                    return dict;
+                });
+            }
 
             // 使用 MiniExcel 生成 Excel 文件
             var stream = new MemoryStream();
@@ -82,26 +99,32 @@ namespace Common.Infrastructure.IO.Services
 
             // 调整列宽（使用公共辅助类）
             stream.Position = 0;
-
-            // 计算特定列的最大宽度限制
-            var columnMaxWidths = new Dictionary<int, int>();
-            var columnNames = columnMapping.Values.ToList();
-            for (int i = 0; i < columnNames.Count; i++)
+            
+            // 如果没有列映射（动态字典），尝试从第一行获取列名用于列宽计算
+            var columnNames = columnMapping?.Values?.ToList();
+            if (columnNames == null && exportData.Any())
             {
-                var columnName = columnNames[i];
-                if (columnName?.Contains("内容") == true ||
-                    columnName?.Contains("选项") == true ||
-                    columnName?.Contains("解析") == true)
+                columnNames = exportData.First().Keys.ToList();
+            }
+
+            var columnMaxWidths = new Dictionary<int, int>();
+            if (columnNames != null)
+            {
+                for (int i = 0; i < columnNames.Count; i++)
                 {
-                    columnMaxWidths[i] = 50;
+                    var columnName = columnNames[i];
+                    if (columnName?.Contains("内容") == true ||
+                        columnName?.Contains("选项") == true ||
+                        columnName?.Contains("解析") == true)
+                    {
+                        columnMaxWidths[i] = 50;
+                    }
                 }
             }
 
             var adjustedStream = ExcelColumnHelper.AutoFitColumns(stream, 10, 80, columnMaxWidths);
-
-            // 返回字节数组
-            var bytes = adjustedStream.ToArray();
-            return bytes;
+            
+            return adjustedStream.ToArray();
         }
     }
 }
