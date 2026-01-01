@@ -29,10 +29,27 @@
 
                 <!-- 预览表格：内部滚动核心区域 -->
                 <div class="preview-table-container" v-if="data && data.rows">
-                    <div class="table-header-title">数据预览</div>
+                    <div class="table-header-title">
+                        <span>数据预览</span>
+                        <el-radio-group v-model="filterStatus" size="small" @change="handleFilterChange">
+                            <el-radio-button :label="-1">全部</el-radio-button>
+                            <el-radio-button :label="2">成功</el-radio-button>
+                            <el-radio-button :label="3">失败</el-radio-button>
+                        </el-radio-group>
+                    </div>
                     <el-table :data="data.rows" border stripe height="100%" style="width: 100%" class="custom-table">
                         <el-table-column v-for="col in data.columns" :key="col.prop" :prop="col.prop" :label="col.label" />
                     </el-table>
+                    <div class="pagination-bar">
+                        <el-pagination
+                            v-model:current-page="currentPage"
+                            v-model:page-size="pageSize"
+                            :total="data.pagedTotal || data.total"
+                            layout="total, prev, pager, next, sizes"
+                            @current-change="handlePageChange"
+                            @size-change="handlePageChange"
+                        />
+                    </div>
                 </div>
             </div>
         </div>
@@ -40,17 +57,52 @@
         <!-- 步骤统一骨架：底部操作区 -->
         <div class="step-footer">
             <el-button @click="$emit('retry')">整理其他文件</el-button>
-            <el-button type="primary" @click="$emit('download')">下载结果 (Excel)</el-button>
+            <el-button type="primary" @click="handleDownload">下载结果 (Excel)</el-button>
         </div>
     </div>
 </template>
 
 <script setup>
-defineProps({
+import { ref, watch } from 'vue'
+
+const props = defineProps({
     data: Object
 })
 
-defineEmits(['download', 'retry'])
+const emit = defineEmits(['download', 'retry', 'refresh'])
+
+const filterStatus = ref(-1)
+const currentPage = ref(1)
+const pageSize = ref(20)
+
+watch(() => props.data, (newVal) => {
+    if (newVal) {
+        if (newVal.page) currentPage.value = newVal.page
+        if (newVal.pageSize) pageSize.value = newVal.pageSize
+        if (newVal.status !== undefined) filterStatus.value = newVal.status
+    }
+}, { immediate: true })
+
+const handleFilterChange = () => {
+    currentPage.value = 1
+    emitRefresh()
+}
+
+const handlePageChange = () => {
+    emitRefresh()
+}
+
+const emitRefresh = () => {
+    emit('refresh', {
+        page: currentPage.value,
+        pageSize: pageSize.value,
+        status: filterStatus.value
+    })
+}
+
+const handleDownload = () => {
+    emit('download')
+}
 </script>
 
 <style scoped lang="scss">
@@ -129,10 +181,20 @@ defineEmits(['download', 'retry'])
             font-weight: 600;
             font-size: 14px;
             color: #606266;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .custom-table {
             flex: 1;
+        }
+        
+        .pagination-bar {
+            padding: 10px;
+            border-top: 1px solid #ebeef5;
+            display: flex;
+            justify-content: flex-end;
         }
     }
 }

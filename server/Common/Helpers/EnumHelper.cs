@@ -57,13 +57,13 @@ namespace Common.Helpers
             foreach (var e in Enum.GetValues(typeof(T)))
             {
                 var val = e as Enum;
-                var field = typeof(T).GetField(e.ToString());
+                var field = typeof(T).GetField(e.ToString()!);
                 var metaAttr = field?.GetCustomAttribute<EnumMetaAttribute>();
 
                 result.Add(new
                 {
                     value = Convert.ToInt32(e),
-                    label = val.DisplayName(),
+                    label = val!.DisplayName(),
                     name = e.ToString(),
                     tag = metaAttr?.TagType, // 兼容前端常用 tag 属性
                     tagType = metaAttr?.TagType,

@@ -38,5 +38,12 @@ namespace Common.Infrastructure.IO.Abstractions
         /// <param name="options">模板选项</param>
         /// <returns>模板文件</returns>
         Task<ExportResult> GenerateTemplateAsync(TemplateOptions options);
+
+        /// <summary>
+        /// 动态导入数据（不依赖特定实体类型）
+        /// </summary>
+        /// <param name="stream">文件流</param>
+        /// <returns>字典列表 (Key: 列名, Value: 单元格值)</returns>
+        Task<List<Dictionary<string, object>>> ImportDynamicAsync(Stream stream);
     }
 }

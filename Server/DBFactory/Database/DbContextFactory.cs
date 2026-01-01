@@ -78,7 +78,7 @@ namespace DBFactory.Database
                     }
                     else
                     {
-                        content = new AppDbContext(Options?.DBType, GetReadConnection(Options.Strategy, Options.ReadConnectionList), _auditInterceptor);
+                        content = new AppDbContext(Options?.DBType, GetReadConnection(Options!.Strategy, Options.ReadConnectionList!), _auditInterceptor);
                     }
                     //如果是读则不踪，优化性能
                     content.ChangeTracker.QueryTrackingBehavior = Microsoft.EntityFrameworkCore.QueryTrackingBehavior.NoTracking;
@@ -101,7 +101,7 @@ namespace DBFactory.Database
         public TContext Create<TContext>(string? instanceName = null, WriteRoRead type = WriteRoRead.Read) where TContext : DbContext
         {
             // 1. 获取配置名称
-            string configName = instanceName;
+            string? configName = instanceName;
             if (string.IsNullOrWhiteSpace(configName))
             {
                 configName = typeof(TContext).Name.Replace("Context", "");
@@ -112,7 +112,7 @@ namespace DBFactory.Database
             if (dbConfig == null)
             {
                 // 尝试直接读取 ConnectionStrings 下的同名节点
-                var simpleConnStr = _configuration.GetConnectionString(configName);
+                var simpleConnStr = _configuration.GetConnectionString(configName!);
                 if (!string.IsNullOrWhiteSpace(simpleConnStr))
                 {
                     dbConfig = new DbContextOption 

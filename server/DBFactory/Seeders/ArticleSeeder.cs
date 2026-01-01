@@ -129,7 +129,6 @@ namespace DBFactory.Seeders
                 for (int i = 1; i <= 5; i++)
                 {
                     // 为所有文章生成随机封面图，确保看起来完整
-                    var hasImage = true; 
                     var currentImgUrl = $"{baseImgUrl}{channelId}{i}";
                     
                     var title = GetTitle(channelId, i);

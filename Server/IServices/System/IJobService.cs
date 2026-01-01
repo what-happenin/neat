@@ -44,7 +44,7 @@ namespace IServices
         /// <summary>
         /// 更新任务状态
         /// </summary>
-        Task UpdateJobStatusAsync(long jobId, JobStatus status, DateTime? startedAt = null, DateTime? finishedAt = null);
+        Task UpdateJobStatusAsync(long jobId, JobStatus status, string? message = null, DateTime? startedAt = null, DateTime? finishedAt = null);
 
         /// <summary>
         /// 更新任务进度

@@ -146,6 +146,13 @@ dotnet_diagnostic.ASP0015.severity = none
 
 # [Web] 忽略未使用的路由参数 (常见于通用路由模板)
 dotnet_diagnostic.ASP0018.severity = none
+
+# [常规] 忽略未使用参数 (接口实现或保留签名常见)
+dotnet_diagnostic.IDE0060.severity = none
+
+# [常规] 忽略非空属性未初始化警告 (DTO/Entity 常见)
+dotnet_diagnostic.CS8618.severity = none
+
 csharp_style_expression_bodied_indexers = true:silent
 csharp_style_expression_bodied_accessors = true:silent
 csharp_style_expression_bodied_lambdas = true:silent

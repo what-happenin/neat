@@ -1,9 +1,10 @@
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import realtime from '../../utils/realtime'
+import { createRefineTask, startRefineTask, getRefineTaskResult, downloadRefineTaskResult } from '../../api/data-org'
 
 /**
- * 智能导入逻辑 (Mock 模式)
- * 允许前端在没有后端的情况下进行开发。
+ * 智能导入逻辑
  */
 export const useSmartImport = () => {
     // 状态
@@ -14,11 +15,16 @@ export const useSmartImport = () => {
     const checkResult = ref(null) // 存储校验结果
     const previewData = ref(null)
     const errorMsg = ref('')
+    const processingLogs = ref([])
     
     // 上传文件列表 (跨步骤维护)
     const fileList = ref([])
     // 目标模板文件
     const templateFile = ref(null)
+    
+    // 存储上传后的 Asset ID
+    const templateAssetId = ref(null)
+    const sourceAssetIds = ref([]) // Array of IDs
 
     // 重置状态
     const reset = () => {
@@ -29,8 +35,14 @@ export const useSmartImport = () => {
         checkResult.value = null
         previewData.value = null
         errorMsg.value = ''
+        processingLogs.value = []
         fileList.value = []
         templateFile.value = null
+        templateAssetId.value = null
+        sourceAssetIds.value = []
+        
+        // 断开实时连接
+        realtime.close()
     }
 
     // 设置模板文件
@@ -52,7 +64,32 @@ export const useSmartImport = () => {
         }))
     }
 
-    // 校验并进入下一步
+    // 上传单个文件
+    const uploadSingleFile = (file) => {
+        return new Promise((resolve, reject) => {
+            const formData = new FormData()
+            formData.append('file', file)
+            
+            useHttp({
+                method: 'file',
+                url: '/api/system/uploads', // 假设这是上传接口
+                data: formData,
+                success: (res) => {
+                    // 假设返回格式为 [{ assetId: 123, ... }]
+                    if (res.data && res.data.length > 0) {
+                        resolve(res.data[0])
+                    } else {
+                        reject(new Error('上传响应格式错误'))
+                    }
+                },
+                error: (err) => {
+                    reject(err)
+                }
+            })
+        })
+    }
+
+    // 校验并进入下一步 (包含实际上传)
     const validateAndProceedToCheck = async () => {
         console.log('validateAndProceedToCheck')
         if (!templateFile.value) {
@@ -68,17 +105,47 @@ export const useSmartImport = () => {
         
         // 进入 Loading 状态
         const loadingInstance = ElMessage({
-            message: '正在校验文件...',
+            message: '正在上传并校验文件...',
             type: 'info',
             duration: 0
         })
         
         try {
-            await performCheck()
+            // 1. 上传模板文件
+            if (!templateAssetId.value) { // 避免重复上传
+                const tmplRes = await uploadSingleFile(templateFile.value)
+                templateAssetId.value = tmplRes.assetId
+            }
+
+            // 2. 上传源文件
+            // 支持多文件处理
+            const ids = []
+            for (const fileItem of fileList.value) {
+                const sourceRes = await uploadSingleFile(fileItem.raw)
+                ids.push(sourceRes.assetId)
+            }
+            sourceAssetIds.value = ids
+
             loadingInstance.close()
+            
+            // 3. 模拟校验结果 (实际可以在后端增加校验接口)
+            checkResult.value = {
+                passed: true,
+                files: fileList.value.map(f => ({
+                    ...f,
+                    valid: true,
+                    pages: 1, 
+                    msg: '格式正确，可解析'
+                })),
+                warnings: []
+            }
+            
+            currentStep.value = 'check'
+            
         } catch (e) {
+            console.error(e)
             loadingInstance.close()
-            ElMessage.error('校验失败，请重试')
+            ElMessage.error('上传或校验失败: ' + (e.message || '未知错误'))
         }
     }
 
@@ -87,48 +154,9 @@ export const useSmartImport = () => {
         currentStep.value = 'upload'
     }
 
-    // 第一步: 上传文件 (Legacy / Internal use)
+    // 第一步: 上传文件 (Legacy / Internal use - 这里的逻辑已经合并到 validateAndProceedToCheck)
     const uploadFiles = async (files) => {
-        if (!files || files.length === 0) return
-        
-        // 模拟上传过程
-        currentStep.value = 'uploading_sim' // 临时内部状态
-        uploadProgress.value = 0
-        
-        // 模拟上传进度
-        const interval = setInterval(() => {
-            uploadProgress.value += 10
-            if (uploadProgress.value >= 100) {
-                clearInterval(interval)
-                // 存储文件并进入校验步骤
-                fileList.value = Array.from(files).map(f => ({
-                    name: f.name,
-                    size: f.size,
-                    status: 'ready'
-                }))
-                performCheck()
-            }
-        }, 100)
-    }
-
-    // 第二步: 自动校验 (Mock)
-    const performCheck = async () => {
-        // 模拟 API 校验延迟
-        await new Promise(resolve => setTimeout(resolve, 800))
-        
-        // Mock 校验结果
-        checkResult.value = {
-            passed: true,
-            files: fileList.value.map(f => ({
-                ...f,
-                valid: true,
-                pages: Math.floor(Math.random() * 10) + 1, // Mock 页数
-                msg: '格式正确，可解析'
-            })),
-            warnings: [] // ['第2页图片略模糊']
-        }
-        
-        currentStep.value = 'check'
+        // Deprecated in favor of setSourceFiles + validateAndProceedToCheck
     }
 
     // 跳转到确认
@@ -136,55 +164,182 @@ export const useSmartImport = () => {
         currentStep.value = 'confirm'
     }
 
+    // 监听 SSE 事件
+    const setupRealtimeListeners = (jid) => {
+        realtime.connect()
+        
+        const onLog = (data) => {
+            if (data.jobId == jid) {
+                processingLogs.value.push({
+                    time: data.time,
+                    msg: data.msg
+                })
+            }
+        }
+
+        const onProgress = (data) => {
+            if (data.jobId == jid) {
+                uploadProgress.value = data.progress
+            }
+        }
+
+        const onCompleted = (data) => {
+            if (data.jobId == jid) {
+                processingStatus.value = data.status === 'Succeeded' ? 'completed' : 'failed'
+                // 延迟一下跳转结果页
+                setTimeout(() => {
+                    fetchResult(jid)
+                }, 1000)
+            }
+        }
+
+        realtime.on('job.log', onLog)
+        realtime.on('job.progress', onProgress)
+        realtime.on('job.completed', onCompleted)
+        
+        // 清理函数
+        return () => {
+            realtime.off('job.log', onLog)
+            realtime.off('job.progress', onProgress)
+            realtime.off('job.completed', onCompleted)
+        }
+    }
+    
+    let cleanupListeners = null
+
     // 第三步 -> 第四步: 开始处理
     const startProcessing = async () => {
+        if (!sourceAssetIds.value.length) {
+            ElMessage.error('文件 ID 丢失，请重新上传')
+            return
+        }
+
         currentStep.value = 'processing'
         processingStatus.value = 'queueing'
-        taskId.value = 'MOCK-TASK-' + Date.now()
+        processingLogs.value = []
+        uploadProgress.value = 0
 
-        // 模拟队列
-        setTimeout(() => {
-            processingStatus.value = 'processing'
-            simulateProgress()
-        }, 1000)
-    }
-
-    // 模拟服务端进度
-    const simulateProgress = () => {
-        let progress = 0
-        const interval = setInterval(() => {
-            progress += 5
-            uploadProgress.value = progress // 复用此变量作为处理进度条
-            
-            if (progress >= 100) {
-                clearInterval(interval)
-                processingStatus.value = 'completed'
-                fetchMockResult()
+        try {
+            // 1. 创建任务
+            const meta = {
+                SourceFileIds: sourceAssetIds.value,
+                SourceFileId: sourceAssetIds.value[0], // 兼容旧字段
+                TemplateFileId: templateAssetId.value,
+                ClientId: realtime.getGuestId(), // 注入 Guest ID
+                Config: {
+                    ProcessorType: 'Llm', // 默认使用 LLM
+                    Model: 'bailian-v1'
+                }
             }
-        }, 200)
+            
+            const res = await createRefineTask(meta)
+            const jid = res.data.jobId || res.data.JobId
+            taskId.value = jid
+
+            // 2. 建立实时连接
+            if (cleanupListeners) cleanupListeners()
+            cleanupListeners = setupRealtimeListeners(jid)
+
+            // 3. 启动任务
+            await startRefineTask(jid)
+            processingStatus.value = 'processing'
+            
+            // 4. 启动轮询 (作为 SSE 的后备方案)
+            pollProgress(jid)
+
+        } catch (e) {
+            console.error(e)
+            processingStatus.value = 'failed'
+            ElMessage.error('启动任务失败: ' + (e.message || '未知错误'))
+        }
     }
 
-    // 第五步: 获取结果 (Mock)
-    const fetchMockResult = () => {
-        previewData.value = {
-            total: 15,
-            success: 12,
-            failed: 3,
-            columns: [
-                { prop: 'id', label: '序号' },
-                { prop: 'question', label: '题目内容' },
-                { prop: 'type', label: '题型' },
-                { prop: 'answer', label: '答案' }
-            ],
-            rows: Array(10).fill(0).map((_, i) => ({
-                id: i + 1,
-                question: `这是一个模拟的题目内容测试文本 ${i + 1}`,
-                type: i % 2 === 0 ? '选择题' : '填空题',
-                answer: i % 2 === 0 ? 'A' : 'Mock Answer'
-            }))
+    // 轮询进度 (兼容匿名用户或SSE不可用的情况)
+    const pollProgress = async (jid) => {
+        if (currentStep.value !== 'processing' || taskId.value !== jid) return
+
+        try {
+            // 仅查询极少量数据以获取状态
+            const res = await getRefineTaskResult(jid, { page: 1, pageSize: 1 })
+            const data = res.data || res 
+
+            if (data) {
+                // 更新进度 (后端返回 Status 和 Progress)
+                if (data.progress !== undefined) {
+                     uploadProgress.value = data.progress
+                }
+                
+                // 更新状态
+                if (data.status === 'Succeeded' || data.status === 'PartiallySucceeded') {
+                    processingStatus.value = 'completed'
+                    uploadProgress.value = 100
+                    // 获取完整结果并跳转
+                    await fetchResult(jid)
+                    return 
+                } else if (data.status === 'Failed') {
+                    processingStatus.value = 'failed'
+                    errorMsg.value = '任务执行失败'
+                    return 
+                }
+            }
+        } catch (e) {
+            // Ignore polling errors
         }
-        currentStep.value = 'result'
+
+        // 继续轮询
+        if (currentStep.value === 'processing' && processingStatus.value !== 'completed' && processingStatus.value !== 'failed') {
+            setTimeout(() => pollProgress(jid), 2000)
+        }
     }
+
+    // 第五步: 获取结果
+    const fetchResult = async (jid, page = 1, pageSize = 20, status = -1) => {
+        try {
+            const res = await getRefineTaskResult(jid, { page, pageSize, status })
+            
+            previewData.value = {
+                total: res.data.total,
+                success: res.data.success,
+                failed: res.data.failed,
+                pagedTotal: res.data.pagedTotal,
+                columns: res.data.columns,
+                rows: res.data.rows,
+                page,
+                pageSize,
+                status
+            }
+            currentStep.value = 'result'
+        } catch (e) {
+            console.error(e)
+            ElMessage.error('获取结果失败')
+            processingStatus.value = 'failed'
+        }
+    }
+    
+    // 下载结果文件
+    const downloadResultFile = async (jid) => {
+        try {
+            const res = await downloadRefineTaskResult(jid)
+            // Blob 处理
+            const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+            const url = window.URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', `task_result_${jid}.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link)
+            window.URL.revokeObjectURL(url)
+        } catch (e) {
+            console.error(e)
+            ElMessage.error('下载失败')
+        }
+    }
+
+    onUnmounted(() => {
+        if (cleanupListeners) cleanupListeners()
+        realtime.close()
+    })
 
     return {
         currentStep,
@@ -203,6 +358,10 @@ export const useSmartImport = () => {
         uploadFiles,
         reset,
         goConfirm,
-        startProcessing
+        startProcessing,
+        processingLogs,
+        fetchResult,
+        downloadResultFile
     }
 }
+

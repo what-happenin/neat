@@ -68,6 +68,13 @@ namespace API.Middlewares
         {
             // 获取当前认证用户的 ID
             var userId = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            
+            // 如果未认证，尝试从 Query 参数获取 client_id (用于匿名用户或特殊客户端)
+            if (string.IsNullOrEmpty(userId))
+            {
+                userId = context.Request.Query["client_id"];
+            }
+
             if (string.IsNullOrEmpty(userId))
             {
                 context.Response.StatusCode = 401;

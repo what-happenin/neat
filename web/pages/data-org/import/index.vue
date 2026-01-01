@@ -85,6 +85,8 @@
                         <DataOrgStepProgress 
                             :progress="uploadProgress" 
                             :status="processingStatus" 
+                            :logs="processingLogs"
+                            @restart="startProcessing"
                         />
                     </div>
 
@@ -94,6 +96,7 @@
                             :data="previewData" 
                             @download="downloadResult" 
                             @retry="reset" 
+                            @refresh="handleResultRefresh"
                         />
                     </div>
                 </div>
@@ -142,7 +145,10 @@ const {
     setTemplateFile,
     setSourceFiles,
     validateAndProceedToCheck,
-    startFlow
+    startFlow,
+    processingLogs,
+    fetchResult,
+    downloadResultFile
 } = useSmartImport()
 
 // 计算当前步骤索引
@@ -161,7 +167,15 @@ const activeStepIndex = computed(() => {
 // 当前步骤引导文案配置
 
 const downloadResult = () => {
-    ElMessageBox.alert('Mock 下载：结果文件已生成。', '下载成功')
+    if (taskId.value) {
+        downloadResultFile(taskId.value)
+    }
+}
+
+const handleResultRefresh = ({ page, pageSize, status }) => {
+    if (taskId.value) {
+        fetchResult(taskId.value, page, pageSize, status)
+    }
 }
 </script>
 

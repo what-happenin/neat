@@ -29,45 +29,35 @@
 
         <!-- 步骤统一骨架：底部操作区 (进度中通常无操作，可放取消按钮) -->
         <div class="step-footer">
-            <!-- 预留取消按钮 -->
+            <el-button v-if="status === 'failed'" type="primary" @click="$emit('restart')">重试任务</el-button>
         </div>
     </div>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, nextTick } from 'vue'
 
 const props = defineProps({
   progress: Number,
-  status: String // queueing, processing, completed, failed
-})
-
-// Mock Logs
-const logs = ref([])
-
-watch(() => props.progress, (newVal) => {
-  if (newVal > 0 && logs.value.length === 0) {
-    addLog('开始解析文件结构...')
-  }
-  if (newVal > 30 && logs.value.length === 1) {
-    addLog('正在识别文本内容...')
-  }
-  if (newVal > 60 && logs.value.length === 2) {
-    addLog('进行智能数据提取...')
-  }
-  if (newVal >= 100 && logs.value.length === 3) {
-    addLog('整理完成！')
+  status: String, // queueing, processing, completed, failed
+  logs: {
+    type: Array,
+    default: () => []
   }
 })
 
-function addLog(msg) {
-  const now = new Date()
-  const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`
-  logs.value.push({
-    time: timeStr,
-    msg
-  })
-}
+const emit = defineEmits(['restart'])
+
+// 自动滚动到底部
+const logScrollArea = ref(null)
+
+watch(() => props.logs, () => {
+    nextTick(() => {
+        if (logScrollArea.value) {
+            logScrollArea.value.scrollTop = logScrollArea.value.scrollHeight
+        }
+    })
+}, { deep: true })
 </script>
 
 <style scoped lang="scss">

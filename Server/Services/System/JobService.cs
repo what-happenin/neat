@@ -146,7 +146,7 @@ namespace Services.System
             };
         }
 
-        public async Task UpdateJobStatusAsync(long jobId, JobStatus status, DateTime? startedAt = null, DateTime? finishedAt = null)
+        public async Task UpdateJobStatusAsync(long jobId, JobStatus status, string? message = null, DateTime? startedAt = null, DateTime? finishedAt = null)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             // 后台作业环境无 HttpContext/数据权限上下文，需绕过全局查询过滤器（租户/数据权限）
@@ -154,6 +154,7 @@ namespace Services.System
                                      .FirstOrDefaultAsync(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Status = status;
+            // if (message != null) job.Remark = message; // TODO: Add Remark field to Job entity
             if (startedAt.HasValue) job.StartedAt = startedAt;
             if (finishedAt.HasValue) job.FinishedAt = finishedAt;
             await SaveAsync();

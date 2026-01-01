@@ -27,6 +27,9 @@ namespace API.Extensions
             // 默认 IDataExporter 指向 Excel (为了兼容直接注入 IDataExporter 的旧代码)
             services.AddScoped<IDataExporter>(sp => sp.GetRequiredService<ExcelExportService>());
 
+            // 默认 IDataImporter 指向 Excel
+            services.AddScoped<IDataImporter>(sp => sp.GetRequiredService<ExcelImportService>());
+
             return services;
         }
     }

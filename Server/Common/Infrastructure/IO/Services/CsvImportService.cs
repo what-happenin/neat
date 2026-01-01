@@ -36,5 +36,10 @@ namespace Common.Infrastructure.IO.Services
         {
             throw new NotImplementedException();
         }
+
+        public Task<List<Dictionary<string, object>>> ImportDynamicAsync(Stream stream)
+        {
+            throw new NotSupportedException("暂不支持 CSV 动态导入，请使用 Excel 格式。");
+        }
     }
 }

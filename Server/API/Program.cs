@@ -57,6 +57,7 @@ builder.Services.AddSecurityServices();
 builder.Services.AddCacheModule(builder.Configuration);
 builder.Services.AddHangfireModule(builder.Configuration);
 builder.Services.AddIOModule();
+builder.Services.AddDataOrgModule();
 builder.Services.AddSwaggerModule();
 builder.Services.AddCustomLocalization(builder.Environment);
 

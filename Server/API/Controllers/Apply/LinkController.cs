@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers
+namespace API.Controllers.Apply
 {
     /// <summary>
     /// 友情链接
@@ -159,7 +159,7 @@ namespace API.Controllers
             var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
             //找出符合条件的记录
             var list = await _linkService.QueryListAsync<Links>(1000, x => x.Status == 0 && arrIds.Contains(x.Id), null, null, WriteRoRead.Write);
-            if (list == null || list.Count() == 0)
+            if (list == null || !list.Any())
             {
                 throw new ResponseException("暂无需要审核的记录");
             }

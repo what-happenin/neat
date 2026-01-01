@@ -43,7 +43,7 @@
                 <span class="title">2. 上传待整理原始文件</span>
             </div>
             <div class="section-desc">
-                支持 PDF、Word、Excel、图片等，支持批量上传。
+                仅支持 Excel 文件，支持批量上传。
             </div>
 
             <div class="upload-box source-box">
@@ -53,6 +53,7 @@
                     drag
                     multiple
                     action="#"
+                    accept=".xlsx,.xls"
                     :auto-upload="false"
                     :on-change="handleSourceChange"
                     :on-remove="handleSourceRemove"
@@ -60,8 +61,8 @@
                 >
                     <el-icon class="el-icon--upload"><ElIconFolderAdd /></el-icon>
                     <div class="el-upload__text">
-                        拖拽多个文件到此处<br>
-                        <em>支持批量上传 / 文件夹</em>
+                        拖拽 Excel 文件到此处<br>
+                        <em>支持批量上传</em>
                     </div>
                 </el-upload>
             </div>
@@ -69,7 +70,7 @@
              <!-- 提示区域 -->
             <div class="upload-tips-container">
                 <ul class="tips-list">
-                    <li>支持 .xlsx, .xls, .csv, .pdf, .docx, .png, .jpg 格式</li>
+                    <li>仅支持 .xlsx, .xls 格式</li>
                     <li>单文件大小不超过 50MB，总页数不超过 100 页</li>
                 </ul>
             </div>

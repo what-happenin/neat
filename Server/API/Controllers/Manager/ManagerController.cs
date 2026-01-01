@@ -64,8 +64,10 @@ namespace API.Controllers.Manager
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
+#pragma warning disable CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
             var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role))
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
+#pragma warning restore CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<ManagersDto>(model).ShapeData(param.Fields);

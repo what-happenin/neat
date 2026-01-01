@@ -29,7 +29,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
     /// QO 题目整理任务后台处理器
     /// 流程：读取 FileAsset → DocxParser 解析 → AI 识别 → 质量检查 → 生成 JobItem → 更新进度
     /// </summary>
-    public class ProcessQoJob
+    public partial class ProcessQoJob
     {
         private readonly ILogger<ProcessQoJob> _logger;
         private readonly IJobService _jobService;
@@ -326,7 +326,7 @@ JSON 结构如下：
             if (string.IsNullOrWhiteSpace(content)) throw new Exception("AI 返回内容为空");
 
             // 简单提取首个 {...}
-            var match = Regex.Match(content, @"\{[\s\S]*\}");
+            var match = JsonMatcher().Match(content);
             if (match.Success)
             {
                 return match.Value;
@@ -334,5 +334,8 @@ JSON 结构如下：
 
             throw new Exception("无法从 AI 响应中提取有效 JSON");
         }
+
+        [GeneratedRegex(@"\{[\s\S]*\}")]
+        private static partial Regex JsonMatcher();
     }
 }

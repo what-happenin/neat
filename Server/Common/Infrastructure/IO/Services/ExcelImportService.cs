@@ -159,6 +159,37 @@ namespace Common.Infrastructure.IO.Services
         }
 
         /// <summary>
+        /// 动态导入数据（不依赖特定实体类型）
+        /// </summary>
+        public async Task<List<Dictionary<string, object>>> ImportDynamicAsync(Stream stream)
+        {
+            if (stream == null) throw new ArgumentNullException(nameof(stream));
+
+            try
+            {
+                // 使用 MiniExcel 直接读取为动态对象列表
+                var rows = stream.Query(useHeaderRow: true).ToList();
+                var result = new List<Dictionary<string, object>>();
+
+                foreach (IDictionary<string, object> row in rows)
+                {
+                    // 过滤掉空行或无效数据
+                    if (row != null && row.Keys.Count > 0)
+                    {
+                        // 转换为 Dictionary<string, object> 以便后续处理
+                        result.Add(new Dictionary<string, object>(row));
+                    }
+                }
+
+                return await Task.FromResult(result);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"读取 Excel 文件失败：{ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
         /// 将单行数据映射到实体对象
         /// </summary>
         private T MapRowToEntity<T>(IDictionary<string, object> row, Dictionary<string, string> columnMapping, int rowNumber) where T : class, new()
