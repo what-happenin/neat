@@ -1,0 +1,236 @@
+<template>
+    <div class="smart-import-page-container">
+        <!-- 欢迎页 / Intro Screen -->
+        <div v-if="currentStep === 'intro'" class="intro-screen fade-in">
+            <div class="intro-content">
+                <div class="intro-hero-text">
+                    <h1 class="main-title">智能数据整理</h1>
+                    <h2 class="sub-title">一键生成标准格式</h2>
+                    <p class="desc">
+                        上传任意格式原始文件，系统自动按【目标模板】清洗、去重、结构化，<br>直接生成可用数据。
+                    </p>
+                </div>
+                
+                <div class="intro-action">
+                    <el-button type="primary" size="large" class="start-btn" @click="startFlow">
+                        开始整理数据 <el-icon class="el-icon--right"><ArrowRight /></el-icon>
+                    </el-button>
+                </div>
+
+                <div class="intro-features">
+                    <div class="feature-item">
+                        <el-icon><Lightning /></el-icon>
+                        <span>极速处理</span>
+                    </div>
+                    <div class="feature-item">
+                        <el-icon><MagicStick /></el-icon>
+                        <span>智能识别</span>
+                    </div>
+                    <div class="feature-item">
+                        <el-icon><Download /></el-icon>
+                        <span>一键导出</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 正式流程区域 (非 Intro 状态显示) -->
+        <template v-else>
+            <!-- 步骤导航区域 -->
+            <div class="page-steps-nav">
+                <ClientOnly v-if="mounted">
+                    <el-steps :active="activeStepIndex" finish-status="success" align-center class="custom-steps">
+                        <el-step title="上传资料" :icon="UploadFilled" />
+                        <el-step title="校验设置" :icon="CircleCheck" />
+                        <el-step title="确认任务" :icon="List" />
+                        <el-step title="智能整理" :icon="Cpu" />
+                        <el-step title="完成" :icon="SuccessFilled" />
+                    </el-steps>
+                </ClientOnly>
+            </div>
+
+            <!-- 主内容区域 -->
+            <div class="page-main-card">
+                <div class="card-scroll-area">
+                    <!-- Step 1: 上传 -->
+                    <div v-if="currentStep === 'upload' || currentStep === 'uploading_sim'" class="step-wrapper fade-in">
+                        <DataOrgStepUpload 
+                            :loading="currentStep === 'uploading_sim'" 
+                            @update:template="setTemplateFile"
+                            @update:source="setSourceFiles"
+                            @next="validateAndProceedToCheck"
+                        />
+                    </div>
+
+                    <!-- Step 2: 校验 -->
+                    <div v-if="currentStep === 'check'" class="step-wrapper centered-wrapper fade-in">
+                        <DataOrgStepCheck 
+                            :checkResult="checkResult" 
+                            @next="goConfirm" 
+                            @cancel="reset" 
+                        />
+                    </div>
+
+                    <!-- Step 3: 确认 -->
+                    <div v-if="currentStep === 'confirm'" class="step-wrapper centered-wrapper fade-in">
+                        <DataOrgStepConfirm 
+                            :fileList="fileList" 
+                            @start="startProcessing" 
+                            @back="reset" 
+                        />
+                    </div>
+
+                    <!-- Step 4: 处理中 -->
+                    <div v-if="currentStep === 'processing'" class="step-wrapper centered-wrapper fade-in">
+                        <DataOrgStepProgress 
+                            :progress="uploadProgress" 
+                            :status="processingStatus" 
+                        />
+                    </div>
+
+                    <!-- Step 5: 结果 -->
+                    <div v-if="currentStep === 'result'" class="step-wrapper fade-in">
+                        <DataOrgStepResult 
+                            :data="previewData" 
+                            @download="downloadResult" 
+                            @retry="reset" 
+                        />
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
+
+<script setup>
+import { computed, ref, onMounted } from 'vue'
+import { ElMessageBox } from 'element-plus'
+// 使用相对路径导入，确保能够正确找到文件
+import { useSmartImport } from '../../composables/data-org/useSmartImport'
+
+// 引入图标
+import { 
+    UploadFilled, 
+    CircleCheck, 
+    List, 
+    Cpu, 
+    SuccessFilled,
+    Lightning,
+    MagicStick,
+    Download,
+    ArrowRight
+} from '@element-plus/icons-vue'
+
+const mounted = ref(false)
+onMounted(() => {
+    mounted.value = true
+})
+
+const { 
+    currentStep, 
+    uploadProgress, 
+    processingStatus, 
+    taskId, 
+    checkResult,
+    previewData, 
+    errorMsg, 
+    fileList,
+    uploadFiles, 
+    reset,
+    goConfirm,
+    startProcessing,
+    setTemplateFile,
+    setSourceFiles,
+    validateAndProceedToCheck,
+    startFlow
+} = useSmartImport()
+
+// 计算当前步骤索引
+const activeStepIndex = computed(() => {
+    switch(currentStep.value) {
+        case 'upload': return 0
+        case 'uploading_sim': return 0
+        case 'check': return 1
+        case 'confirm': return 2
+        case 'processing': return 3
+        case 'result': return 5 // 完成
+        default: return 0
+    }
+})
+
+// 当前步骤引导文案配置
+
+const downloadResult = () => {
+    ElMessageBox.alert('Mock 下载：结果文件已生成。', '下载成功')
+}
+</script>
+
+<style scoped lang="scss">
+// 通用样式已抽离至 assets/scss/_smart-import.scss
+
+.page-steps-nav {
+    .step-guide-card {
+        background: #f0f7ff;
+        border: 1px solid #d9ecff;
+        border-radius: 8px;
+        padding: 20px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        .guide-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            
+            .guide-icon {
+                color: #409EFF;
+                background: #fff;
+                border-radius: 50%;
+                padding: 12px;
+                width: 48px;
+                height: 48px;
+                box-sizing: border-box;
+                box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
+            }
+
+            .guide-text {
+                display: flex;
+                flex-direction: column;
+                strong { font-size: 1.25rem; color: #303133; margin-bottom: 6px; }
+                span { font-size: 1rem; color: #606266; }
+            }
+        }
+    }
+}
+
+.content-scroll-area {
+    // 确保子组件占满
+    .step-wrapper {
+        height: 100%;
+    }
+}
+
+.features-section {
+    margin-top: auto; /* 推到底部 */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        
+        .feature-card {
+            text-align: center;
+            padding: 30px;
+            background: #f9faFC;
+            border-radius: 8px;
+            transition: transform 0.3s;
+            
+            &:hover { transform: translateY(-5px); }
+            
+            .icon { font-size: 3rem; color: #409EFF; margin-bottom: 20px; }
+            h3 { font-size: 1.2rem; margin-bottom: 10px; }
+            p { color: #666; line-height: 1.6; }
+        }
+    }
+}
+</style>

@@ -221,7 +221,9 @@
 		},
 		render() {
 			let self = this;
+			console.log(self.datas.listData)
 			return h('div', { 'class': self.props.mini ? 'mini' : '' }, [
+				
 				//循环遍历
 				self.datas.listData.map((item, index) => {
 					//如果是第一层，需要添加DIV

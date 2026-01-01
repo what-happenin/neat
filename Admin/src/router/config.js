@@ -6,6 +6,7 @@ import ManagerRoutes from './modules/manager'
 import MemberRoutes from './modules/member'
 import ArticleRoutes from './modules/article'
 import ApplyRoutes from './modules/apply'
+import DataOrgRoutes from './modules/data-org'
 import SettingRoutes from './modules/setting'
 
 export default {
@@ -34,6 +35,8 @@ export default {
 				
 				//应用模块
 				...ApplyRoutes,
+                //数字整理
+                ...DataOrgRoutes,
 				
 				// 教学模块
 				...LearningRoutes,

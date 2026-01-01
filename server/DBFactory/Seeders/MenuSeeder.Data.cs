@@ -12,7 +12,9 @@ namespace DBFactory.Seeders
             new ManagerMenus { Id = 3, ParentId = 0, ChannelId = 0, Name = "sys_members", Title = "会员管理", SubTitle = "会员", IconUrl = "iconfont icon-user-full", SortId = 103, Status = 0, IsSystem = 1, Remark = "系统默认导航，请勿更改", Controller = "Member", Resource = "Show" },
             new ManagerMenus { Id = 200, ParentId = 0, ChannelId = 0, Name = "sys_learning", Title = "教学管理", SubTitle = "教学", IconUrl = "iconfont icon-plugin-full", SortId = 104, Status = 0, IsSystem = 0, Remark = "教学相关功能模块", Controller = "Learning", Resource = "Show" },
             new ManagerMenus { Id = 300, ParentId = 0, ChannelId = 0, Name = "sys_testing", Title = "测评管理", SubTitle = "测评", IconUrl = "iconfont icon-list-img", SortId = 105, Status = 0, IsSystem = 0, Remark = "题库、试卷、考试等测评相关功能模块", Controller = "Testing", Resource = "Show" },
-            new ManagerMenus { Id = 6, ParentId = 0, ChannelId = 0, Name = "sys_Controller", Title = "控制面板", SubTitle = "控制面板", IconUrl = "iconfont icon-setting-full", SortId = 106, Status = 0, IsSystem = 0, Remark = "系统默认导航，请勿更改", Controller = "Setting", Resource = "Show" },
+            // DataOrg (Digital Organization)
+            new ManagerMenus { Id = 800, ParentId = 0, ChannelId = 0, Name = "sys_data_org", Title = "数字整理", SubTitle = "整理", IconUrl = "iconfont icon-folder", SortId = 110, Status = 0, IsSystem = 1, Remark = "数字整理相关功能模块", Controller = "DataOrg", Resource = "Show" },
+            new ManagerMenus { Id = 6, ParentId = 0, ChannelId = 0, Name = "sys_Controller", Title = "控制面板", SubTitle = "控制面板", IconUrl = "iconfont icon-setting-full", SortId = 120, Status = 0, IsSystem = 0, Remark = "系统默认导航，请勿更改", Controller = "Setting", Resource = "Show" },
             
             new ManagerMenus { Id = 10, ParentId = 1, ChannelId = 0, Name = "site_main", Title = "默认站点", SortId = 99, Status = 0, IsSystem = 0, Controller = "Channel", Resource = "Show" },
             
@@ -154,7 +156,18 @@ namespace DBFactory.Seeders
             
             new ManagerMenus { Id = 501, ParentId = 300, ChannelId = 0, Name = "cert_manage", Title = "证书管理", SubTitle = "证书", SortId = 99, Status = 0, IsSystem = 0, Controller = "Cert", Resource = "Show" },
             new ManagerMenus { Id = 502, ParentId = 501, ChannelId = 0, Name = "cert_template_list", Title = "证书模板", LinkUrl = "/cert/template/list", SortId = 99, Controller = "CertTemplate", Resource = "Show,View,Add,Edit,Delete" },
-            new ManagerMenus { Id = 503, ParentId = 501, ChannelId = 0, Name = "cert_issue_list", Title = "发证记录", LinkUrl = "/cert/issue/list", SortId = 100, Controller = "CertIssue", Resource = "Show,View,Add,Edit,Delete" }
+            new ManagerMenus { Id = 503, ParentId = 501, ChannelId = 0, Name = "cert_issue_list", Title = "发证记录", LinkUrl = "/cert/issue/list", SortId = 100, Controller = "CertIssue", Resource = "Show,View,Add,Edit,Delete" },
+            
+            
+            
+            // Group: DataOrg Import (Smart Import)
+            new ManagerMenus { Id = 801, ParentId = 800, ChannelId = 0, Name = "data_org_import", Title = "智能导入", SortId = 99, Status = 0, IsSystem = 0, Controller = "DataOrgImport", Resource = "Show" },
+            new ManagerMenus { Id = 802, ParentId = 801, ChannelId = 0, Name = "data_org_import_list", Title = "导入任务", LinkUrl = "/data-org/import/list", SortId = 99, Controller = "DataOrgImport", Resource = "Show,View,Add,Edit,Delete" },
+            new ManagerMenus { Id = 803, ParentId = 801, ChannelId = 0, Name = "data_org_import_history", Title = "历史记录", LinkUrl = "/data-org/import/history", SortId = 100, Controller = "DataOrgImportHistory", Resource = "Show,View,Delete" },
+
+            // Group: DataOrg Center (Reserved)
+            new ManagerMenus { Id = 810, ParentId = 800, ChannelId = 0, Name = "data_org_center", Title = "整理中心", SortId = 100, Status = 0, IsSystem = 0, Controller = "DataOrgCenter", Resource = "Show" },
+            new ManagerMenus { Id = 811, ParentId = 810, ChannelId = 0, Name = "data_org_workspace", Title = "功能工作台", LinkUrl = "/data-org/workspace", SortId = 99, Controller = "DataOrgWorkspace", Resource = "Show,View" }
         };
     }
 }
