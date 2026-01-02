@@ -1,27 +1,29 @@
 <template>
     <div class="mainbody">
-      <location-bar :data="[{ title: '系统管理' }, { title: '任务管理' }]"></location-bar>
+      <location-bar :data="[{ title: $t('jobs.system') }, { title: $t('jobs.title') }]"></location-bar>
   
       <toolbar-box style="margin-bottom: 0px;">
         <template #default>
           <div class="lc-toolbar">
             <div class="filters-row">
-              <el-input class="w-240" placeholder="关键字（类别/元数据）" v-model="datas.keyword" @clear="initData"
+              <el-input class="w-240" :placeholder="$t('jobs.keywords')" v-model="datas.keyword" @clear="initData"
                         @keyup.enter.native="initData" clearable />
-              <el-input class="w-160" placeholder="任务类别（如 QO）" v-model="datas.category" @keyup.enter.native="initData" clearable />
-              <el-select class="w-160" v-model="datas.searchStatus" placeholder="任务状态" clearable @change="initData">
-                <el-option label="Pending" :value="0" />
-                <el-option label="Running" :value="1" />
-                <el-option label="Succeeded" :value="2" />
-                <el-option label="Failed" :value="3" />
-                <el-option label="PartiallySucceeded" :value="4" />
-                <el-option label="Canceled" :value="5" />
-              </el-select>
-              <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
+              <el-input class="w-160" :placeholder="$t('jobs.categoryPlaceholder')" v-model="datas.category" @keyup.enter.native="initData" clearable />
+              <el-select class="w-160" v-model="datas.searchStatus" :placeholder="$t('jobs.statusPlaceholder')" clearable @change="initData">
+              <el-option v-for="opt in jobStatusOptions" :key="opt.value" :label="$t(opt.label)" :value="opt.value" />
+            </el-select>
+            <div class="ctrl">
+              <DateRangePicker
+                v-model="datas.startedRange"
+                :start-placeholder="$t('jobs.startTime')"
+                :end-placeholder="$t('jobs.endTime')"
+                @change="onFiltersChanged"
+              />
+            </div>
+            <el-button type="primary" icon="Search" @click="initData">{{ $t('jobs.search') }}</el-button>
             </div>
             <div class="actions-row">
-              <!-- 任务为后台创建/触发，这里仅提供刷新 -->
-              <el-button icon="Refresh" @click="initData">刷新</el-button>
+              <el-button icon="Refresh" @click="initData">{{ $t('jobs.refresh') }}</el-button>
             </div>
           </div>
         </template>
@@ -31,23 +33,35 @@
         <el-card class="table-card">
           <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list"
                     @sort-change="onSortChange">
-            <el-table-column label="ID" prop="id" width="100" sortable="custom" />
-            <el-table-column label="类别" prop="jobCategory" />
-            <el-table-column label="状态" prop="status" width="140">
+          <el-table-column :label="$t('jobs.id')" prop="id" width="100" sortable="custom" />
+          <el-table-column label="显示名称" prop="jobCategory">
+            <template #default="scope">
+              {{ getJobCategoryText(scope.row.jobCategory) }}
+            </template>
+          </el-table-column>
+          <el-table-column :label="$t('jobs.category')" prop="jobCategory">
+            <template #default="scope">
+            </template>
+          </el-table-column>
+          <el-table-column :label="$t('jobs.status')" prop="status" width="140">
               <template #default="scope">
-                <el-tag :type="statusTagType(scope.row.status)">{{ statusText(scope.row.status) }}</el-tag>
+                <el-tag :type="getJobStatusTagType(scope.row.status)">{{ $t(getJobStatusText(scope.row.status)) }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="总数" prop="total" width="100" sortable="custom" />
-            <el-table-column label="成功" prop="succeeded" width="100" sortable="custom" />
-            <el-table-column label="失败" prop="failed" width="100" sortable="custom" />
-            <el-table-column label="进度(%)" prop="progress" width="120" sortable="custom" />
-            <el-table-column label="开始时间" prop="startedAt" width="170" sortable="custom" />
-            <el-table-column label="完成时间" prop="finishedAt" width="170" sortable="custom" />
-            <el-table-column prop="createdTime" label="创建时间" width="170" sortable="custom" />
-            <el-table-column fixed="right" label="操作" width="120">
+            <el-table-column :label="$t('jobs.total')" prop="total" width="100" sortable="custom" />
+            <el-table-column :label="$t('jobs.succeeded')" prop="succeeded" width="100" sortable="custom" />
+            <el-table-column :label="$t('jobs.failed')" prop="failed" width="100" sortable="custom" />
+            <el-table-column :label="$t('jobs.progress')" prop="progress" width="180" sortable="custom">
               <template #default="scope">
-                <el-button size="small" icon="View" @click="openDetail(scope.row.id)">详情</el-button>
+                <el-progress :percentage="scope.row.progress" :status="scope.row.status === 3 ? 'exception' : (scope.row.progress === 100 ? 'success' : '')"></el-progress>
+              </template>
+            </el-table-column>
+            <el-table-column :label="$t('jobs.startedAt')" prop="startedAt" width="170" sortable="custom" />
+            <el-table-column :label="$t('jobs.finishedAt')" prop="finishedAt" width="170" sortable="custom" />
+            <el-table-column :label="$t('jobs.createdTime')" prop="createdTime" width="170" sortable="custom" />
+            <el-table-column fixed="right" :label="$t('jobs.operation')" width="120">
+              <template #default="scope">
+                <el-button size="small" icon="View" @click="openDetail(scope.row.id)">{{ $t('jobs.viewDetail') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -57,17 +71,17 @@
                @update:pageSize="val => handleSizeChange(val)"
                @update:pageIndex="val => handleCurrentChange(val)" />
       </div>
-  
-      <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
     </div>
   </template>
   
   <script setup>
-  import { ref, reactive, getCurrentInstance } from 'vue'
+  import { ref, reactive, getCurrentInstance, onMounted, onUnmounted } from 'vue'
+  import realtime from '@/utils/realtime.js'
   import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-  import EditPage from './edit.vue'
   import Pager from '@/components/table/Pager.vue'
-  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
+  import DateRangePicker from '@/components/control/DateRangePicker.vue'
+  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers.js'
+  import { jobStatusOptions, getJobStatusText, getJobStatusTagType, getJobCategoryText } from './data.js'
   
   const { proxy } = getCurrentInstance()
   const tableRef = ref(null)
@@ -77,12 +91,11 @@
   const datas = reactive({
     loading: false,
     listData: [],
-    dialogVisible: false,
-    editId: 0,
     // 筛选项
     keyword: '',
-    category: '',
+    category: '', // Removed 'qo' restriction
     searchStatus: null,
+    startedRange: [],
     orderBy: '-CreatedTime',
   })
   
@@ -93,6 +106,11 @@
       category: datas.category,
       status: datas.searchStatus,
       orderBy: datas.orderBy,
+    }
+    if (Array.isArray(datas.startedRange) && datas.startedRange.length === 2) {
+      const [start, end] = datas.startedRange || []
+      if (start) query.StartedAtStart = start
+      if (end) query.StartedAtEnd = end
     }
     await fetchPagedList({
       url: baseUrl,
@@ -106,6 +124,11 @@
       onError: () => { datas.listData = [] },
       onFinally: () => { datas.loading = false }
     })
+  }
+
+  const onFiltersChanged = () => {
+    p.pageIndex = 1
+    initItems()
   }
   
   const onSortChange = ({ prop, order }) => {
@@ -131,12 +154,8 @@
   }
   
   const openDetail = (id) => {
-    datas.editId = id
-    datas.dialogVisible = true
-  }
-  
-  const handleSaved = () => {
-    initData()
+    // Navigate to the generic task detail page
+    proxy.$common.linkUrl(`/setting/jobs/item/${id}`)
   }
   
   const handleSizeChange = (val) => onSizeChange(val, initData)
@@ -144,31 +163,41 @@
   
   initData()
   
-  const statusText = (val) => {
-    switch (val) {
-      case 0: return 'Pending'
-      case 1: return 'Running'
-      case 2: return 'Succeeded'
-      case 3: return 'Failed'
-      case 4: return 'PartiallySucceeded'
-      case 5: return 'Canceled'
-      default: return '-'
+  // 实时通知处理
+  const handleJobProgress = (data) => {
+    if (!data || !data.jobId) return
+    const job = datas.listData.find(j => j.id == data.jobId)
+    if (job) {
+      if (data.progress !== undefined) job.progress = data.progress
+      if (data.total !== undefined) job.total = data.total
+      if (data.succeeded !== undefined) job.succeeded = data.succeeded
+      if (data.failed !== undefined) job.failed = data.failed
     }
   }
-  const statusTagType = (val) => {
-    switch (val) {
-      case 0: return 'info'
-      case 1: return 'warning'
-      case 2: return 'success'
-      case 3: return 'danger'
-      case 4: return 'warning'
-      case 5: return 'info'
-      default: return ''
-    }
+  
+  const handleJobStatusChange = (data) => {
+     // 任务完成或失败，刷新列表以获取最新状态和统计
+     if (data && data.jobId) {
+         initData()
+     }
   }
+  
+  onMounted(() => {
+    realtime.connect()
+    realtime.on('job.progress', handleJobProgress)
+    realtime.on('job.completed', handleJobStatusChange)
+    realtime.on('job.failed', handleJobStatusChange)
+  })
+  
+  onUnmounted(() => {
+    realtime.off('job.progress', handleJobProgress)
+    realtime.off('job.completed', handleJobStatusChange)
+    realtime.off('job.failed', handleJobStatusChange)
+  })
   </script>
   
   <style scoped>
+  .w-320 { width: 320px; }
   .w-240 { width: 240px; }
   .w-160 { width: 160px; }
   </style>

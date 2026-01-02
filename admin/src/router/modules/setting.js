@@ -67,6 +67,22 @@ const SettingRoutes = [
             requiresAuth: true,
         }
     },
+    // 任务中心
+    {
+        path: '/setting/jobs/list',
+        component: () => import('@/pages/setting/jobs/list.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
+    {
+        path: '/setting/jobs/item/:id(\\d+)?',
+        props: true,
+        component: () => import('@/pages/setting/jobs/item.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
     {
         path: '/setting/oauth/list',
         component: () => import('@/pages/setting/oauth/list.vue'),

@@ -26,14 +26,14 @@ namespace Model.Dtos.Config
         /// </summary>
         [Display(Name = "主站域名")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebUrl { get; set; } = "http://demo.edua.xxx";
+        public string WebUrl { get; set; } = "https://demo.dataorg.com";
 
         /// <summary>
         /// 系统版本号
         /// </summary>
         [Display(Name = "系统版本号")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebVersion { get; set; } = "VCore 8.0";
+        public string WebVersion { get; set; } = "DataOrg 0.0.1";
 
         /// <summary>
         /// 公司名称

@@ -40,6 +40,11 @@ namespace Services.System
             if (searchParam.Status > 0)
                 q = q.Where(x => x.Status == (JobStatus)searchParam.Status);
 
+            if (searchParam.StartedAtStart.HasValue)
+                q = q.Where(x => x.StartedAt >= searchParam.StartedAtStart);
+            if (searchParam.StartedAtEnd.HasValue)
+                q = q.Where(x => x.StartedAt <= searchParam.StartedAtEnd);
+
             // 排序（使用批量排序扩展）
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy! : "-CreatedTime";
             q = LinqExtensions.OrderByBatch(q, orderBy);

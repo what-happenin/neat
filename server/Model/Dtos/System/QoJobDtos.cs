@@ -51,7 +51,15 @@ namespace Model.Dtos.System
         /// 任务类别（如：QO）
         /// </summary>
         public string? Category { get; set; }
-        
+
+        /// <summary>
+        /// 开始时间-开始（含）
+        /// </summary>
+        public DateTime? StartedAtStart { get; set; }
+        /// <summary>
+        /// 开始时间-结束（含）
+        /// </summary>
+        public DateTime? StartedAtEnd { get; set; }
     }
 
     /// <summary>

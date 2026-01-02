@@ -3,11 +3,13 @@ import common from './common'
 import menu from './menu'
 import dashboard from './dashboard'
 import testing from './testing'
+import jobs from './jobs'
 
 export default {
   el: zhCn,
   common,
   menu,
   dashboard,
-  testing
+  testing,
+  jobs
 }
