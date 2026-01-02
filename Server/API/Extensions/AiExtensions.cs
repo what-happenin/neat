@@ -1,3 +1,4 @@
+using Common.Infrastructure.AI.Abstractions.Chat;
 using Common.Infrastructure.AI.Bailian;
 
 namespace API.Extensions
@@ -24,6 +25,10 @@ namespace API.Extensions
 
             // 注册接口映射
             services.AddScoped<IBailianClient>(sp =>
+                sp.GetRequiredService<BailianClient>());
+
+            // 注册通用聊天接口映射
+            services.AddScoped<IChatClient>(sp =>
                 sp.GetRequiredService<BailianClient>());
 
             return services;

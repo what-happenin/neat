@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Newtonsoft.Json;
 
 namespace Common.Infrastructure.Bailian
 {
@@ -59,6 +60,23 @@ namespace Common.Infrastructure.Bailian
         /// 备选回复列表（至少一个）
         /// </summary>
         public List<BailianChoiceDto> Choices { get; set; } = [];
+
+        /// <summary>
+        /// Token 使用情况
+        /// </summary>
+        public BailianUsageDto? Usage { get; set; }
+    }
+
+    public class BailianUsageDto
+    {
+        [JsonProperty("input_tokens")]
+        public int InputTokens { get; set; }
+
+        [JsonProperty("output_tokens")]
+        public int OutputTokens { get; set; }
+
+        [JsonProperty("total_tokens")]
+        public int TotalTokens { get; set; }
     }
 
     /// <summary>
@@ -81,4 +99,6 @@ namespace Common.Infrastructure.Bailian
         /// </summary>
         public string? FinishReason { get; set; }
     }
+
+    
 }

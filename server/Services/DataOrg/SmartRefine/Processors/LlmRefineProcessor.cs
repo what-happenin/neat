@@ -2,11 +2,10 @@ using System;
 using System.Threading.Tasks;
 using Model.Dtos.DataOrg;
 using System.Collections.Generic;
-using Common.Infrastructure.AI.Bailian;
+using Common.Infrastructure.AI.Abstractions.Chat;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Linq;
-using Common.Infrastructure.Bailian;
 using System.Text;
 
 namespace Services.DataOrg.SmartRefine.Processors
@@ -16,12 +15,12 @@ namespace Services.DataOrg.SmartRefine.Processors
     /// </summary>
     public class LlmRefineProcessor : IRefineProcessor
     {
-        private readonly IBailianClient _bailianClient;
+        private readonly IChatClient _chatClient;
         private readonly ILogger<LlmRefineProcessor> _logger;
 
-        public LlmRefineProcessor(IBailianClient bailianClient, ILogger<LlmRefineProcessor> logger)
+        public LlmRefineProcessor(IChatClient chatClient, ILogger<LlmRefineProcessor> logger)
         {
-            _bailianClient = bailianClient;
+            _chatClient = chatClient;
             _logger = logger;
         }
 
@@ -34,17 +33,17 @@ namespace Services.DataOrg.SmartRefine.Processors
                 // 1. 构建 Prompt
                 string prompt = BuildPrompt(rawData, config);
 
-                // 2. 调用百炼大模型
-                var request = new BailianRequestDto
+                // 2. 调用大模型
+                var request = new ChatRequest
                 {
-                    Messages = new List<BailianMessageDto>
+                    Messages = new List<ChatMessage>
                     {
                         new() { Role = "system", Content = "你是一个专业的数据处理助手。请按要求处理数据并仅输出 JSON 格式的结果。" },
                         new() { Role = "user", Content = prompt }
                     }
                 };
 
-                var response = await _bailianClient.ChatAsync(request);
+                var response = await _chatClient.ChatAsync(request);
                 var content = response.Choices?.FirstOrDefault()?.Message?.Content;
 
                 if (string.IsNullOrWhiteSpace(content))
@@ -90,18 +89,18 @@ namespace Services.DataOrg.SmartRefine.Processors
                 // 1. 构建 Batch Prompt
                 string prompt = BuildBatchPrompt(rawDataList, config);
 
-                // 2. 调用百炼大模型 (使用 Flash 模型提升速度)
-                var request = new BailianRequestDto
+                // 2. 调用大模型 (使用 Flash 模型提升速度)
+                var request = new ChatRequest
                 {
-                    Model = BailianClient.BailianModelType.QwenFlash, 
-                    Messages = new List<BailianMessageDto>
+                    Model = "qwen-flash", 
+                    Messages = new List<ChatMessage>
                     {
                         new() { Role = "system", Content = "你是一个专业的数据清洗和标准化专家。请严格按照要求处理数据，并仅输出符合要求的 JSON 数组。" },
                         new() { Role = "user", Content = prompt }
                     }
                 };
 
-                var response = await _bailianClient.ChatAsync(request);
+                var response = await _chatClient.ChatAsync(request);
                 var content = response.Choices?.FirstOrDefault()?.Message?.Content;
 
                 if (string.IsNullOrWhiteSpace(content))

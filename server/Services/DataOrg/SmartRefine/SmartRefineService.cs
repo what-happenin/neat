@@ -19,8 +19,7 @@ using Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using DBFactory.Extensions;
 using Common.Helpers;
-using Common.Infrastructure.AI.Bailian;
-using Common.Infrastructure.Bailian;
+using Common.Infrastructure.AI.Abstractions.Chat;
 using System.IO.Compression;
 using System.Xml.Linq;
 using System.Text;
@@ -40,7 +39,7 @@ namespace Services.DataOrg.SmartRefine
         private readonly IFileStorage _fileStorage;
         private readonly IEnumerable<IDocumentParser> _parsers;
         private readonly IRealtimeService _realtimeService;
-        private readonly IBailianClient _bailianClient;
+        private readonly IChatClient _chatClient;
         private readonly IFileUrlProvider _urlProvider;
 
         public SmartRefineService(
@@ -53,7 +52,7 @@ namespace Services.DataOrg.SmartRefine
             IFileStorage fileStorage,
             IEnumerable<IDocumentParser> parsers,
             IRealtimeService realtimeService,
-            IBailianClient bailianClient,
+            IChatClient chatClient,
             IFileUrlProvider urlProvider)
         {
             _jobService = jobService;
@@ -65,7 +64,7 @@ namespace Services.DataOrg.SmartRefine
             _fileStorage = fileStorage;
             _parsers = parsers;
             _realtimeService = realtimeService;
-            _bailianClient = bailianClient;
+            _chatClient = chatClient;
             _urlProvider = urlProvider;
         }
 
@@ -174,7 +173,17 @@ namespace Services.DataOrg.SmartRefine
                 try
                 {
                     var extension = global::System.IO.Path.GetExtension(fileName);
-                    var parser = _parsers.FirstOrDefault(p => p.CanHandle(extension));
+                    
+                    // 策略：优先寻找特定解析器 (PDF优先文本)，若无则通用查找
+                    IDocumentParser? parser = null;
+                    if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+                    {
+                        parser = _parsers.FirstOrDefault(p => p is PdfParser);
+                    }
+                    if (parser == null)
+                    {
+                        parser = _parsers.FirstOrDefault(p => p.CanHandle(extension));
+                    }
 
                     if (parser == null)
                     {
@@ -182,84 +191,116 @@ namespace Services.DataOrg.SmartRefine
                         continue;
                     }
 
-                    // 1. 发送实时状态反馈 (根据解析器类型提示)
-                    string statusMsg = $"正在解析文件: {fileName}";
-                    if (parser is PdfParser) statusMsg += " (PDF 文本提取中)";
-                    else if (parser is AliyunOcrParser) statusMsg += " (OCR 识别中，请稍候)";
-                    await SendLogAsync(userId, jobId, statusMsg);
-
-                    // 2. 准备上下文 (OCR 需要公网 URL)
-                    string? contextUrl = null;
-                    string? tempOcrKey = null;
-
-                    try
+                    // 定义内部解析函数（封装 OCR 上传逻辑）
+                    async Task<List<object>> ExecuteParseAsync(IDocumentParser p)
                     {
-                        if (parser is AliyunOcrParser)
-                        {
-                            // 上传到 OSS 临时目录
-                            await SendLogAsync(userId, jobId, $"正在上传文件到 OSS 以进行 OCR 识别...");
-                            tempOcrKey = $"temp/ocr/{Guid.NewGuid()}{extension}";
-                            if (stream.CanSeek) stream.Position = 0;
-                            
-                            await _fileStorage.SaveAsync(stream, tempOcrKey, "application/octet-stream");
-                            contextUrl = _urlProvider.ToPublicUrl(tempOcrKey);
-                            
-                            await SendLogAsync(userId, jobId, $"OCR 识别中...");
-                        }
+                        // 1. 状态反馈
+                        string statusMsg = $"正在解析文件: {fileName}";
+                        if (p is PdfParser) statusMsg += " (PDF 文本提取中)";
+                        else if (p is AliyunOcrParser) statusMsg += " (OCR 识别中，请稍候)";
+                        await SendLogAsync(userId, jobId, statusMsg);
 
-                        // 3. 执行解析
-                        var rawData = await parser.ParseAsync(stream, contextUrl);
-                        var rows = new List<Dictionary<string, object>>();
+                        // 2. 准备上下文
+                        string? contextUrl = null;
+                        string? tempOcrKey = null;
 
-                        if (rawData != null && rawData.Any())
+                        try
                         {
-                            foreach (var item in rawData)
+                            if (p is AliyunOcrParser)
                             {
-                                Dictionary<string, object>? dictItem = null;
+                                await SendLogAsync(userId, jobId, $"正在上传文件到 OSS 以进行 OCR 识别...");
+                                tempOcrKey = $"temp/ocr/{Guid.NewGuid()}{extension}";
+                                if (stream.CanSeek) stream.Position = 0;
+                                await _fileStorage.SaveAsync(stream, tempOcrKey, "application/octet-stream");
+                                contextUrl = _urlProvider.ToPublicUrl(tempOcrKey);
+                            }
 
-                                if (item is Dictionary<string, object> dict)
-                                {
-                                    dictItem = dict;
-                                }
-                                else if (item is string str)
-                                {
-                                    if (!string.IsNullOrWhiteSpace(str))
-                                    {
-                                        dictItem = new Dictionary<string, object> { { "Content", str } };
-                                    }
-                                }
-                                else if (item != null)
-                                {
-                                    dictItem = new Dictionary<string, object> { { "Data", item } };
-                                }
-
-                                if (dictItem != null)
-                                {
-                                    // 注入源文件元数据，用于前端对照显示
-                                    dictItem["_SourceFileId"] = fileId;
-                                    dictItem["_SourceFileName"] = fileName;
-                                    rows.Add(dictItem);
-                                }
+                            // 3. 执行解析
+                            if (stream.CanSeek) stream.Position = 0;
+                            return await p.ParseAsync(stream, contextUrl);
+                        }
+                        finally
+                        {
+                            // 4. 清理临时文件
+                            if (!string.IsNullOrEmpty(tempOcrKey))
+                            {
+                                try { await _fileStorage.DeleteAsync(tempOcrKey); } catch { }
                             }
                         }
+                    }
 
-                        if (rows.Any())
+                    // 首次解析
+                    var rawData = await ExecuteParseAsync(parser);
+
+                    // PDF 降级策略：如果 PDF 文本提取为空或极少 (< 100 字符)，尝试 OCR
+                    bool isContentTooShort = rawData == null || rawData.Count == 0;
+                    if (!isContentTooShort && rawData != null)
+                    {
+                        // 尝试计算总字符数 (针对 PDF/Word 等文本解析结果)
+                        long totalCharCount = 0;
+                        foreach (var item in rawData)
                         {
-                            allDataRows.AddRange(rows);
-                            await SendLogAsync(userId, jobId, $"文件 {fileName} 解析成功，共 {rows.Count} 行");
+                            if (item is string s) totalCharCount += s.Length;
+                            else if (item is Dictionary<string, object> d && d.ContainsKey("Content")) 
+                                totalCharCount += d["Content"]?.ToString()?.Length ?? 0;
+                            
+                            if (totalCharCount > 100) break;
                         }
-                        else
+                        if (totalCharCount < 100) isContentTooShort = true;
+                    }
+
+                    if (parser is PdfParser && isContentTooShort)
+                    {
+                        var ocrParser = _parsers.FirstOrDefault(p => p is AliyunOcrParser);
+                        if (ocrParser != null && ocrParser.CanHandle(extension))
                         {
-                            await SendLogAsync(userId, jobId, $"文件 {fileName} 内容为空，跳过");
+                            await SendLogAsync(userId, jobId, $"PDF 文本提取内容过少，尝试自动切换 OCR 识别...");
+                            rawData = await ExecuteParseAsync(ocrParser);
                         }
                     }
-                    finally
+
+                    var rows = new List<Dictionary<string, object>>();
+
+                    if (rawData != null && rawData.Any())
                     {
-                        // 4. 清理临时文件
-                        if (!string.IsNullOrEmpty(tempOcrKey))
+                        foreach (var item in rawData)
                         {
-                            try { await _fileStorage.DeleteAsync(tempOcrKey); } catch {}
+                            Dictionary<string, object>? dictItem = null;
+
+                            if (item is Dictionary<string, object> dict)
+                            {
+                                dictItem = dict;
+                            }
+                            else if (item is string str)
+                            {
+                                if (!string.IsNullOrWhiteSpace(str))
+                                {
+                                    dictItem = new Dictionary<string, object> { { "Content", str } };
+                                }
+                            }
+                            else if (item != null)
+                            {
+                                dictItem = new Dictionary<string, object> { { "Data", item } };
+                            }
+
+                            if (dictItem != null)
+                            {
+                                // 注入源文件元数据，用于前端对照显示
+                                dictItem["_SourceFileId"] = fileId;
+                                dictItem["_SourceFileName"] = fileName;
+                                rows.Add(dictItem);
+                            }
                         }
+                    }
+
+                    if (rows.Any())
+                    {
+                        allDataRows.AddRange(rows);
+                        await SendLogAsync(userId, jobId, $"文件 {fileName} 解析成功，共 {rows.Count} 行");
+                    }
+                    else
+                    {
+                        await SendLogAsync(userId, jobId, $"文件 {fileName} 内容为空，跳过");
                     }
                 }
                 catch (Exception ex)
@@ -792,18 +833,18 @@ namespace Services.DataOrg.SmartRefine
 
 只返回纯 JSON，不要包含 Markdown 格式标记。
 ";
-                var request = new BailianRequestDto
+                var request = new ChatRequest
                 {
                     // 使用 Flash 模型以提升响应速度
-                    Model = BailianClient.BailianModelType.QwenFlash,
-                    Messages = new List<BailianMessageDto>
+                    Model = "qwen-flash",
+                    Messages = new List<ChatMessage>
                     {
-                        new BailianMessageDto { Role = "system", Content = prompt },
-                        new BailianMessageDto { Role = "user", Content = context }
+                        new ChatMessage { Role = "system", Content = prompt },
+                        new ChatMessage { Role = "user", Content = context }
                     }
                 };
 
-                var response = await _bailianClient.ChatAsync(request);
+                var response = await _chatClient.ChatAsync(request);
                 var content = response.Choices.FirstOrDefault()?.Message?.Content;
 
                 if (!string.IsNullOrEmpty(content))

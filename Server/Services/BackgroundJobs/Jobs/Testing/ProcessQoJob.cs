@@ -5,8 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Text.RegularExpressions;
-using Common.Infrastructure.AI.Bailian;
-using Common.Infrastructure.Bailian;
+using Common.Infrastructure.AI.Abstractions.Chat;
 using Common.Infrastructure.BackgroundJobs;
 using Common.Infrastructure.Parsing;
 using Common.Infrastructure.Storage;
@@ -36,7 +35,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
         private readonly IFileAssetService _fileAssetService;
         private readonly IFileStorage _fileStorage;
         private readonly IEnumerable<IDocumentParser> _parsers;
-        private readonly IBailianClient _bailianClient;
+        private readonly IChatClient _chatClient;
         private readonly IRealtimeService _realtimeService;
 
         public ProcessQoJob(
@@ -45,7 +44,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
             IFileAssetService fileAssetService,
             IFileStorage fileStorage,
             IEnumerable<IDocumentParser> parsers,
-            IBailianClient bailianClient,
+            IChatClient chatClient,
             IRealtimeService realtimeService)
         {
             _logger = logger;
@@ -53,7 +52,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
             _fileAssetService = fileAssetService;
             _fileStorage = fileStorage;
             _parsers = parsers;
-            _bailianClient = bailianClient;
+            _chatClient = chatClient;
             _realtimeService = realtimeService;
         }
 
@@ -285,17 +284,17 @@ namespace Services.BackgroundJobs.Jobs.Testing
         {
             try
             {
-                var request = new BailianRequestDto
+                var request = new ChatRequest
                 {
                     Model = "qwen-max",
-                    Messages = new List<BailianMessageDto>
+                    Messages = new List<ChatMessage>
                     {
-                        new BailianMessageDto { Role = "system", Content = BuildSystemPrompt() },
-                        new BailianMessageDto { Role = "user",   Content = $"请识别以下题目：\n\n{segment}" }
+                        new ChatMessage { Role = "system", Content = BuildSystemPrompt() },
+                        new ChatMessage { Role = "user",   Content = $"请识别以下题目：\n\n{segment}" }
                     }
                 };
 
-                var response = await _bailianClient.ChatAsync(request);
+                var response = await _chatClient.ChatAsync(request);
                 var content = response.Choices?.FirstOrDefault()?.Message?.Content;
                 
                 // 1. 简化提取

@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Infrastructure.Bailian;
+using Common.Infrastructure.AI.Abstractions.Chat;
 
 
 using Microsoft.Extensions.Logging;
@@ -43,7 +44,7 @@ namespace Common.Infrastructure.AI.Bailian
     /// 
     /// 端点路径 + 载荷结构 + 是否流式 + 鉴权/头部
     /// </summary>
-    public class BailianClient : IBailianClient
+    public class BailianClient : IBailianClient, IChatClient
     {
         #region 常量定义
 
@@ -263,6 +264,92 @@ namespace Common.Infrastructure.AI.Bailian
             var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
 
             // 流式调用
+            await foreach (var line in StreamSseAsync(url, payload, null, ct))
+            {
+                if (!string.IsNullOrWhiteSpace(line))
+                {
+                    yield return line;
+                }
+            }
+        }
+
+        #endregion
+
+        #region IChatClient 实现
+
+        public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                var model = string.IsNullOrWhiteSpace(request.Model) ? _defaultModel : request.Model;
+
+                var payload = new
+                {
+                    model = model,
+                    messages = request.Messages.Select(m => new
+                    {
+                        role = m.Role,
+                        content = m.Content
+                    }).ToList()
+                };
+
+                var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
+                var responseJson = await RequestJsonAsync(url, payload, null, ct);
+
+                _logger.LogDebug("IChatClient 非流式响应：{Response}", 
+                    responseJson.Substring(0, Math.Min(200, responseJson.Length)));
+
+                var resultDto = JsonConvert.DeserializeObject<BailianResponseDto>(responseJson);
+                if (resultDto == null || resultDto.Choices == null || resultDto.Choices.Count == 0)
+                {
+                    throw new Exception("模型返回空响应或无有效选项");
+                }
+
+                return new ChatResponse
+                {
+                    Id = resultDto.Id,
+                    Choices = resultDto.Choices.Select(c => new ChatChoice
+                    {
+                        Index = c.Index,
+                        FinishReason = c.FinishReason,
+                        Message = c.Message != null ? new ChatMessage
+                        {
+                            Role = c.Message.Role,
+                            Content = c.Message.Content
+                        } : null
+                    }).ToList(),
+                    Usage = resultDto.Usage != null ? new ChatUsage
+                    {
+                        PromptTokens = resultDto.Usage.InputTokens,
+                        CompletionTokens = resultDto.Usage.OutputTokens,
+                        TotalTokens = resultDto.Usage.TotalTokens
+                    } : null
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "IChatClient 请求失败，模型：{Model}", request.Model);
+                throw;
+            }
+        }
+
+        public async IAsyncEnumerable<string> ChatStreamAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken ct = default)
+        {
+            var model = string.IsNullOrWhiteSpace(request.Model) ? _defaultModel : request.Model;
+
+            var payload = new
+            {
+                model = model,
+                messages = request.Messages.Select(m => new
+                {
+                    role = m.Role,
+                    content = m.Content
+                }).ToList(),
+                stream = true
+            };
+
+            var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
+
             await foreach (var line in StreamSseAsync(url, payload, null, ct))
             {
                 if (!string.IsNullOrWhiteSpace(line))

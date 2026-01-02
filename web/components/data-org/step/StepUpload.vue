@@ -52,7 +52,7 @@
                 <span class="title">2. 上传待整理原始文件</span>
             </div>
             <div class="section-desc">
-                仅支持 Excel 文件，支持批量上传。
+                支持 Excel、Word、PDF、图片等多种格式，支持批量上传。
             </div>
 
             <div class="upload-box source-box">
@@ -70,7 +70,7 @@
                 >
                     <el-icon class="el-icon--upload"><ElIconFolderAdd /></el-icon>
                     <div class="el-upload__text">
-                        拖拽 Excel 文件到此处<br>
+                        拖拽文件到此处<br>
                         <em>支持批量上传</em>
                     </div>
                 </el-upload>
