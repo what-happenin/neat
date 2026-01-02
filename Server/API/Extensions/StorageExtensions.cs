@@ -17,11 +17,19 @@ namespace API.Extensions
 
             // 单活文件存储配置读取
             var fileServerProvider = (configuration["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
-            var ossEndpoint = configuration["Oss:Endpoint"];
-            var ossBucket = configuration["Oss:Bucket"];
-            var ossAccessKeyId = configuration["Oss:AccessKeyId"];
-            var ossAccessKeySecret = configuration["Oss:AccessKeySecret"];
-            var ossPublicDomain = configuration["Oss:PublicDomain"];
+            
+            // 优先读取 Aliyun 节点下的配置
+            var aliyunSection = configuration.GetSection("Aliyun");
+            var ossSection = aliyunSection.GetSection("Oss");
+
+            // 兼容旧配置（如果有）
+            var ossEndpoint = ossSection["Endpoint"] ?? configuration["Oss:Endpoint"];
+            var ossBucket = ossSection["Bucket"] ?? configuration["Oss:Bucket"];
+            var ossPublicDomain = ossSection["PublicDomain"] ?? configuration["Oss:PublicDomain"];
+            
+            // AccessKey 优先使用 Oss 下的，其次使用 Aliyun 全局的
+            var ossAccessKeyId = ossSection["AccessKeyId"] ?? aliyunSection["AccessKeyId"] ?? configuration["Oss:AccessKeyId"];
+            var ossAccessKeySecret = ossSection["AccessKeySecret"] ?? aliyunSection["AccessKeySecret"] ?? configuration["Oss:AccessKeySecret"];
 
             switch (fileServerProvider)
             {
@@ -67,8 +75,8 @@ namespace API.Extensions
             services.AddScoped<ExcelImportService>();
             services.AddScoped<CsvImportService>();
 
-            // 注册 Docx 解析器
-            services.AddScoped<IDocxParser, DocxParser>();
+            // // 注册 Docx 解析器
+            // services.AddScoped<IDocumentParser, WordParser>();
 
             return services;
         }

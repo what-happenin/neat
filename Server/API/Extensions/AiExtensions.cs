@@ -6,8 +6,13 @@ namespace API.Extensions
     {
         public static IServiceCollection AddAiModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // 绑定百炼配置
-            services.Configure<BailianOptions>(configuration.GetSection("Bailian"));
+            // 绑定百炼配置 (优先 Aliyun:Bailian，兼容 Bailian)
+            var bailianSection = configuration.GetSection("Aliyun:Bailian");
+            if (!bailianSection.Exists())
+            {
+                bailianSection = configuration.GetSection("Bailian");
+            }
+            services.Configure<BailianOptions>(bailianSection);
 
             // 注册百炼客户端（Typed HttpClient 模式）
             services.AddHttpClient<BailianClient>()

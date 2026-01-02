@@ -62,7 +62,7 @@
                     drag
                     multiple
                     action="#"
-                    accept=".xlsx,.xls"
+                    accept=".xlsx,.xls,.doc,.docx,.pdf,.jpg,.jpeg,.png"
                     :auto-upload="false"
                     :on-change="handleSourceChange"
                     :on-remove="handleSourceRemove"
@@ -79,7 +79,7 @@
              <!-- 提示区域 -->
             <div class="upload-tips-container">
                 <ul class="tips-list">
-                    <li>仅支持 .xlsx, .xls 格式</li>
+                    <li>支持 Excel, Word, PDF, 图片 等多种格式</li>
                     <li>单文件大小不超过 50MB，总页数不超过 100 页</li>
                 </ul>
             </div>

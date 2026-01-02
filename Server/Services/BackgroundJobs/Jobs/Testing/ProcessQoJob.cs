@@ -27,7 +27,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
 {
     /// <summary>
     /// QO 题目整理任务后台处理器
-    /// 流程：读取 FileAsset → DocxParser 解析 → AI 识别 → 质量检查 → 生成 JobItem → 更新进度
+    /// 流程：读取 FileAsset → DocumentParser 解析 → AI 识别 → 质量检查 → 生成 JobItem → 更新进度
     /// </summary>
     public partial class ProcessQoJob
     {
@@ -35,7 +35,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
         private readonly IJobService _jobService;
         private readonly IFileAssetService _fileAssetService;
         private readonly IFileStorage _fileStorage;
-        private readonly IDocxParser _docxParser;
+        private readonly IEnumerable<IDocumentParser> _parsers;
         private readonly IBailianClient _bailianClient;
         private readonly IRealtimeService _realtimeService;
 
@@ -44,7 +44,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
             IJobService jobService,
             IFileAssetService fileAssetService,
             IFileStorage fileStorage,
-            IDocxParser docxParser,
+            IEnumerable<IDocumentParser> parsers,
             IBailianClient bailianClient,
             IRealtimeService realtimeService)
         {
@@ -52,7 +52,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
             _jobService = jobService;
             _fileAssetService = fileAssetService;
             _fileStorage = fileStorage;
-            _docxParser = docxParser;
+            _parsers = parsers;
             _bailianClient = bailianClient;
             _realtimeService = realtimeService;
         }
@@ -252,9 +252,30 @@ namespace Services.BackgroundJobs.Jobs.Testing
                 throw new Exception($"文件 {asset.Path} 不存在或无法读取");
             }
 
-            // 解析 docx
-            var segments = await _docxParser.ParseToSegmentsAsync(stream);
-            return segments.ToList();
+            // Resolve parser
+            var ext = Path.GetExtension(asset.Path);
+            var parser = _parsers.FirstOrDefault(p => p.CanHandle(ext));
+            if (parser == null)
+            {
+                throw new Exception($"不支持的文件格式: {ext}");
+            }
+
+            var results = await parser.ParseAsync(stream);
+            var segments = new List<string>();
+
+            foreach (var item in results)
+            {
+                if (item is string str && !string.IsNullOrWhiteSpace(str))
+                {
+                    segments.Add(str);
+                }
+                else if (item != null)
+                {
+                    segments.Add(JsonConvert.SerializeObject(item));
+                }
+            }
+
+            return segments;
         }
 
         /// <summary>

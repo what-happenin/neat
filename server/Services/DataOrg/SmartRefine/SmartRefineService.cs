@@ -24,6 +24,8 @@ using Common.Infrastructure.Bailian;
 using System.IO.Compression;
 using System.Xml.Linq;
 using System.Text;
+using Common.Infrastructure.Urls;
+using Common.Infrastructure.Parsing;
 
 namespace Services.DataOrg.SmartRefine
 {
@@ -36,9 +38,10 @@ namespace Services.DataOrg.SmartRefine
         private readonly RuleRefineProcessor _ruleProcessor;
         private readonly IFileAssetService _fileAssetService;
         private readonly IFileStorage _fileStorage;
-        private readonly IDataImporter _dataImporter;
+        private readonly IEnumerable<IDocumentParser> _parsers;
         private readonly IRealtimeService _realtimeService;
         private readonly IBailianClient _bailianClient;
+        private readonly IFileUrlProvider _urlProvider;
 
         public SmartRefineService(
             IJobService jobService,
@@ -48,9 +51,10 @@ namespace Services.DataOrg.SmartRefine
             RuleRefineProcessor ruleProcessor,
             IFileAssetService fileAssetService,
             IFileStorage fileStorage,
-            IDataImporter dataImporter,
+            IEnumerable<IDocumentParser> parsers,
             IRealtimeService realtimeService,
-            IBailianClient bailianClient)
+            IBailianClient bailianClient,
+            IFileUrlProvider urlProvider)
         {
             _jobService = jobService;
             _contextFactory = contextFactory;
@@ -59,9 +63,10 @@ namespace Services.DataOrg.SmartRefine
             _ruleProcessor = ruleProcessor;
             _fileAssetService = fileAssetService;
             _fileStorage = fileStorage;
-            _dataImporter = dataImporter;
+            _parsers = parsers;
             _realtimeService = realtimeService;
             _bailianClient = bailianClient;
+            _urlProvider = urlProvider;
         }
 
         public async Task ExecuteRefineJobAsync(long jobId)
@@ -165,19 +170,96 @@ namespace Services.DataOrg.SmartRefine
                 }
 
                 var fileName = global::System.IO.Path.GetFileName(fileAsset.Path);
-                await SendLogAsync(userId, jobId, $"正在解析文件: {fileName} ...");
-
+                
                 try
                 {
-                    var rows = await _dataImporter.ImportDynamicAsync(stream);
-                    if (rows != null && rows.Any())
+                    var extension = global::System.IO.Path.GetExtension(fileName);
+                    var parser = _parsers.FirstOrDefault(p => p.CanHandle(extension));
+
+                    if (parser == null)
                     {
-                        allDataRows.AddRange(rows);
-                        await SendLogAsync(userId, jobId, $"文件 {fileName} 解析成功，共 {rows.Count} 行");
+                        await SendLogAsync(userId, jobId, $"文件 {fileName} 格式不支持 ({extension})，跳过");
+                        continue;
                     }
-                    else
+
+                    // 1. 发送实时状态反馈 (根据解析器类型提示)
+                    string statusMsg = $"正在解析文件: {fileName}";
+                    if (parser is PdfParser) statusMsg += " (PDF 文本提取中)";
+                    else if (parser is AliyunOcrParser) statusMsg += " (OCR 识别中，请稍候)";
+                    await SendLogAsync(userId, jobId, statusMsg);
+
+                    // 2. 准备上下文 (OCR 需要公网 URL)
+                    string? contextUrl = null;
+                    string? tempOcrKey = null;
+
+                    try
                     {
-                        await SendLogAsync(userId, jobId, $"文件 {fileName} 内容为空，跳过");
+                        if (parser is AliyunOcrParser)
+                        {
+                            // 上传到 OSS 临时目录
+                            await SendLogAsync(userId, jobId, $"正在上传文件到 OSS 以进行 OCR 识别...");
+                            tempOcrKey = $"temp/ocr/{Guid.NewGuid()}{extension}";
+                            if (stream.CanSeek) stream.Position = 0;
+                            
+                            await _fileStorage.SaveAsync(stream, tempOcrKey, "application/octet-stream");
+                            contextUrl = _urlProvider.ToPublicUrl(tempOcrKey);
+                            
+                            await SendLogAsync(userId, jobId, $"OCR 识别中...");
+                        }
+
+                        // 3. 执行解析
+                        var rawData = await parser.ParseAsync(stream, contextUrl);
+                        var rows = new List<Dictionary<string, object>>();
+
+                        if (rawData != null && rawData.Any())
+                        {
+                            foreach (var item in rawData)
+                            {
+                                Dictionary<string, object>? dictItem = null;
+
+                                if (item is Dictionary<string, object> dict)
+                                {
+                                    dictItem = dict;
+                                }
+                                else if (item is string str)
+                                {
+                                    if (!string.IsNullOrWhiteSpace(str))
+                                    {
+                                        dictItem = new Dictionary<string, object> { { "Content", str } };
+                                    }
+                                }
+                                else if (item != null)
+                                {
+                                    dictItem = new Dictionary<string, object> { { "Data", item } };
+                                }
+
+                                if (dictItem != null)
+                                {
+                                    // 注入源文件元数据，用于前端对照显示
+                                    dictItem["_SourceFileId"] = fileId;
+                                    dictItem["_SourceFileName"] = fileName;
+                                    rows.Add(dictItem);
+                                }
+                            }
+                        }
+
+                        if (rows.Any())
+                        {
+                            allDataRows.AddRange(rows);
+                            await SendLogAsync(userId, jobId, $"文件 {fileName} 解析成功，共 {rows.Count} 行");
+                        }
+                        else
+                        {
+                            await SendLogAsync(userId, jobId, $"文件 {fileName} 内容为空，跳过");
+                        }
+                    }
+                    finally
+                    {
+                        // 4. 清理临时文件
+                        if (!string.IsNullOrEmpty(tempOcrKey))
+                        {
+                            try { await _fileStorage.DeleteAsync(tempOcrKey); } catch {}
+                        }
                     }
                 }
                 catch (Exception ex)

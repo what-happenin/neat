@@ -39,7 +39,7 @@ namespace Common.Infrastructure.Urls
 
             // 尝试使用OSS自定义域名
             var provider = (_config["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
-            var publicDomain = _config["Oss:PublicDomain"];
+            var publicDomain = _config["Aliyun:Oss:PublicDomain"] ?? _config["Oss:PublicDomain"];
             if (provider == "aliyun-oss" && !string.IsNullOrWhiteSpace(publicDomain))
             {
                 return $"{publicDomain!.Trim().TrimEnd('/')}/{key}";
