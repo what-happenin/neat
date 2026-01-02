@@ -5,8 +5,7 @@
 				<el-row :gutter="20" justify="space-between">
 					<el-col :xs="6" :sm="5" :md="4">
 						<div class="logo">
-							<img :src="common.loadFile(siteConfig.logo)" v-if="siteConfig.logo" />
-							<img v-else src="~/assets/images/logo.png" />
+							<NuxtLink to="/" class="logo-text">DataOrg</NuxtLink>
 						</div>
 					</el-col>
 					<el-col :xs="24" :sm="16" :md="16" class="hidden-xs-only">
@@ -152,6 +151,13 @@
 		.logo {
 			display: flex;
 			align-items: center;
+			.logo-text {
+				font-size: 26px;
+				font-weight: 800;
+				color: var(--primary-color, #409EFF); /* Use primary color or fallback */
+				text-decoration: none;
+				letter-spacing: -0.5px;
+			}
 			img {
 				width: 100%;
 				max-width: 150px;

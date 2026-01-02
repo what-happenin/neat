@@ -68,7 +68,7 @@ namespace Services.System
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 _context = _contextFactory.CreateContext(WriteRoRead.Read);//连接数据库
-                var listData = await _context.Set<SiteMenus>().ToListAsync();
+                var listData = await _context.Set<SiteMenus>().Where(x => x.Status == 0).ToListAsync();
                 //调用递归重新生成目录树
                 return await GetChilds(listData, parentId);
             }) ?? [];

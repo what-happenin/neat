@@ -17,6 +17,8 @@ export const useSmartImport = () => {
     const previewData = ref(null)
     const errorMsg = ref('')
     const processingLogs = ref([])
+    const isLoading = ref(false) // 通用 Loading 状态
+    const loadingText = ref('')
     
     // 上传文件列表 (跨步骤维护)
     const fileList = ref([])
@@ -102,6 +104,12 @@ export const useSmartImport = () => {
 
     // 校验并进入下一步 (包含实际上传)
     const validateAndProceedToCheck = async () => {
+        ElMessage({
+            message: '系统正在加速校验文件准确性,请稍后,...',
+            type: 'info',
+            duration: 3000,
+            showClose: true,
+        })
         console.log('validateAndProceedToCheck')
         if (!templateFile.value) {
             errorMsg.value = '请上传目标格式模板'
@@ -115,11 +123,12 @@ export const useSmartImport = () => {
         }
         
         // 进入 Loading 状态
-        const loadingInstance = ElMessage({
-            message: '正在上传并校验文件...',
-            type: 'info',
-            duration: 0
-        })
+        isLoading.value = true
+        // const loadingInstance = ElMessage({
+        //     message: '正在上传并校验文件...',
+        //     type: 'info',
+        //     duration: 0
+        // })
         
         try {
             // 1. 上传模板文件
@@ -152,7 +161,7 @@ export const useSmartImport = () => {
             }
             sourceAssetIds.value = ids
 
-            loadingInstance.close()
+            // loadingInstance.close()
             
             // 3. 构造校验结果 (结合模板分析)
             checkResult.value = {
@@ -172,8 +181,10 @@ export const useSmartImport = () => {
             
         } catch (e) {
             console.error(e)
-            loadingInstance.close()
+            // loadingInstance.close()
             ElMessage.error('上传或校验失败: ' + (e.message || '未知错误'))
+        } finally {
+            isLoading.value = false
         }
     }
 
@@ -256,7 +267,9 @@ export const useSmartImport = () => {
                 ClientId: realtime.getGuestId(), // 注入 Guest ID
                 Config: {
                     ProcessorType: 'Llm', // 默认使用 LLM
-                    Model: 'bailian-v1'
+                    Model: 'bailian-v1',
+                    // 传递目标字段结构，指导 AI 进行映射
+                    TargetFields: checkResult.value?.fields || []
                 }
             }
             
@@ -379,18 +392,20 @@ export const useSmartImport = () => {
         errorMsg,
         fileList,
         templateFile,
-        setTemplateFile,
-        setSourceFiles,
-        validateAndProceedToCheck,
-        startFlow,
         uploadFiles,
         reset,
         goBack,
         goConfirm,
         startProcessing,
+        setTemplateFile,
+        setSourceFiles,
+        validateAndProceedToCheck,
+        startFlow,
         processingLogs,
         fetchResult,
-        downloadResultFile
+        downloadResultFile,
+        isLoading,
+        loadingText
     }
 }
 

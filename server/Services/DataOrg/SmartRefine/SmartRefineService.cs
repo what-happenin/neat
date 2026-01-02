@@ -19,6 +19,11 @@ using Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using DBFactory.Extensions;
 using Common.Helpers;
+using Common.Infrastructure.AI.Bailian;
+using Common.Infrastructure.Bailian;
+using System.IO.Compression;
+using System.Xml.Linq;
+using System.Text;
 
 namespace Services.DataOrg.SmartRefine
 {
@@ -33,6 +38,7 @@ namespace Services.DataOrg.SmartRefine
         private readonly IFileStorage _fileStorage;
         private readonly IDataImporter _dataImporter;
         private readonly IRealtimeService _realtimeService;
+        private readonly IBailianClient _bailianClient;
 
         public SmartRefineService(
             IJobService jobService,
@@ -43,7 +49,8 @@ namespace Services.DataOrg.SmartRefine
             IFileAssetService fileAssetService,
             IFileStorage fileStorage,
             IDataImporter dataImporter,
-            IRealtimeService realtimeService)
+            IRealtimeService realtimeService,
+            IBailianClient bailianClient)
         {
             _jobService = jobService;
             _contextFactory = contextFactory;
@@ -54,6 +61,7 @@ namespace Services.DataOrg.SmartRefine
             _fileStorage = fileStorage;
             _dataImporter = dataImporter;
             _realtimeService = realtimeService;
+            _bailianClient = bailianClient;
         }
 
         public async Task ExecuteRefineJobAsync(long jobId)
@@ -198,7 +206,7 @@ namespace Services.DataOrg.SmartRefine
 
             int succeeded = 0;
             int failed = 0;
-            int batchSize = 20; // 批处理大小，调整为 20
+            int batchSize = 100; // 批处理大小，调整为 100
 
             // 分批处理
             for (int i = 0; i < total; i += batchSize)
@@ -221,15 +229,13 @@ namespace Services.DataOrg.SmartRefine
                 var heartbeatTask = Task.Run(async () => 
                 {
                     var messages = new[] { 
-                        "正在分析数据结构...", 
-                        "正在解析数据...",
-                        "正在处理数据...",
-                        "正在合并数据...",
-                        "正在清理数据...",
-                        "正在合并数据...",
-                        "正在进行深度理解...", 
-                        "正在生成标准化结果..." ,
-                        "正在完成处理..."
+                        "正在解析数据结构...", 
+                        "正在分析字段关系...",
+                        "正在执行数据精炼...",
+                        "正在构建结果模型...",
+                        "正在等待智能分析返回...",
+                        "正在整理中间结果...", 
+                        "正在进行多轮校验..." 
                     };
                     int msgIndex = 0;
                     
@@ -529,83 +535,240 @@ namespace Services.DataOrg.SmartRefine
                     return result;
                 }
 
-                // 3. 尝试解析 (读取首行作为列头)
-                // 确保流从头开始
-                if (stream.Position != 0) stream.Position = 0;
+                // 复制流以支持多次读取 (MiniExcel 和 ZipArchive 都需要读取)
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                ms.Position = 0;
 
-                // 使用 MiniExcel 获取列名
-                // 用户调整：不要读取表头。就直接读取 第一行。
-                List<string> columns = new List<string>();
-                try
+                // 3. 提取批注 (Excel Comments) - 仅支持 .xlsx
+                // 批注通常包含字段的详细要求，对理解模板至关重要
+                var comments = new Dictionary<string, string>();
+                var ext = global::System.IO.Path.GetExtension(fileAsset.Path).ToLower();
+                var excelType = MiniExcelLibs.ExcelType.UNKNOWN;
+
+                if (ext == ".xls") excelType = MiniExcelLibs.ExcelType.UNKNOWN;
+                else if (ext == ".xlsx") excelType = MiniExcelLibs.ExcelType.XLSX;
+                else if (ext == ".csv") excelType = MiniExcelLibs.ExcelType.CSV;
+
+                if (excelType == MiniExcelLibs.ExcelType.XLSX)
                 {
-                    using var ms = new MemoryStream();
-                    await stream.CopyToAsync(ms);
+                    comments = ExtractExcelComments(ms);
                     ms.Position = 0;
+                }
 
-                    // 直接读取第一行，不使用 Header 模式，避免 MiniExcel 对表头格式的严格限制
-                    var firstRow = MiniExcelLibs.MiniExcel.Query(ms, useHeaderRow: false)
-                                            .Cast<IDictionary<string, object>>()
-                                            .FirstOrDefault();
+                // 4. 读取前 100 行数据 (包括表头、示例数据等)
+                var rows = MiniExcelLibs.MiniExcel.Query(ms, useHeaderRow: false, excelType: excelType)
+                                        .Take(100)
+                                        .Cast<IDictionary<string, object>>()
+                                        .ToList();
 
-                    if (firstRow != null && firstRow.Count > 0)
+                if (rows.Count == 0)
+                {
+                    result.IsValid = false;
+                    result.Message = "文件内容为空";
+                    return result;
+                }
+
+                // 5. 构建 AI 分析上下文
+                var contextBuilder = new StringBuilder();
+                contextBuilder.AppendLine("请分析以下 Excel 模板片段 (前 100 行)，识别目标数据结构。");
+                contextBuilder.AppendLine("注意：");
+                contextBuilder.AppendLine("1. 表头可能不在第一行。");
+                contextBuilder.AppendLine("2. 批注 (Comments) 中可能包含关键的字段约束或说明。");
+                contextBuilder.AppendLine("3. 后续行可能包含示例数据，有助于推断数据类型。");
+                contextBuilder.AppendLine("4. 请忽略纯标题行或空行，找到真正的数据列定义。");
+                contextBuilder.AppendLine();
+                contextBuilder.AppendLine("--- 数据片段开始 ---");
+
+                int rowIndex = 1;
+                foreach (var row in rows)
+                {
+                    var lineBuilder = new List<string>();
+                    foreach (var key in row.Keys) // Key is 'A', 'B', 'C'...
                     {
-                        // 提取值作为列名
-                        columns = firstRow.Values
-                                          .Select(v => v?.ToString())
-                                          .Where(v => !string.IsNullOrWhiteSpace(v))
-                                          .Cast<string>()
-                                          .ToList();
+                        var cellRef = $"{key}{rowIndex}";
+                        var value = row[key]?.ToString()?.Trim();
+                        
+                        // 附加批注信息
+                        if (comments.TryGetValue(cellRef, out var comment))
+                        {
+                            value = $"{value} [批注: {comment}]";
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(value))
+                        {
+                            lineBuilder.Add($"{key}:{value}");
+                        }
                     }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "MiniExcel Query failed");
-                    result.IsValid = false;
-                    result.Message = $"读取Excel列头失败: {ex.Message}。请确保文件格式正确。";
-                    return result;
-                }
-
-                if (columns.Count == 0)
-                {
-                    result.IsValid = false;
-                    result.Message = "未检测到有效的列头（第一行数据为空）。请确保Excel文件的第一行是标题行。";
-                    return result;
-                }
-
-                foreach (var col in columns)
-                {
-                    result.Fields.Add(new TemplateField
+                    
+                    if (lineBuilder.Any())
                     {
-                        Name = col,
-                        DataType = "String", // 默认为 String
-                        IsRequired = false
-                    });
+                        contextBuilder.AppendLine($"Row {rowIndex}: {string.Join(" | ", lineBuilder)}");
+                    }
+                    rowIndex++;
                 }
+                contextBuilder.AppendLine("--- 数据片段结束 ---");
 
-                // 简单的规则检查
-                if (result.Fields.Count == 0)
+                // 6. 调用 AI 进行分析
+                var aiResult = await CallAiForTemplateAnalysis(contextBuilder.ToString());
+                if (aiResult != null)
                 {
-                    result.IsValid = false;
-                    result.Message = "模板文件列为空";
+                    result = aiResult;
                 }
                 else
                 {
-                    result.Message = $"成功解析 {result.Fields.Count} 个字段";
-                    
-                    if (result.Fields.Count < 2)
-                    {
-                        result.Warnings.Add("列数过少，建议提供更多上下文信息以提高整理准确度");
-                    }
+                    // AI 调用失败或无法解析，回退到简单逻辑 (读取第一行)
+                    _logger.LogWarning("AI 分析模板失败，回退到基础模式");
+                    return await FallbackAnalyzeAsync(rows);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "模板分析失败");
                 result.IsValid = false;
-                result.Message = $"模板解析异常: {ex.Message}";
+                result.Message = $"模板文件解析异常: {ex.Message}";
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// 提取 Excel 批注 (简单实现，仅支持 .xlsx)
+        /// </summary>
+        private Dictionary<string, string> ExtractExcelComments(Stream stream)
+        {
+            var comments = new Dictionary<string, string>();
+            try
+            {
+                using var archive = new ZipArchive(stream, ZipArchiveMode.Read, true); // keep stream open
+                var commentEntry = archive.GetEntry("xl/comments1.xml"); // 假设批注在第一个 Sheet
+                if (commentEntry != null)
+                {
+                    using var entryStream = commentEntry.Open();
+                    var doc = XDocument.Load(entryStream);
+                    var ns = doc.Root?.GetDefaultNamespace() ?? XNamespace.None;
+
+                    foreach (var comment in doc.Descendants(ns + "comment"))
+                    {
+                        var cellRef = comment.Attribute("ref")?.Value;
+                        var text = string.Join("", comment.Descendants(ns + "t").Select(t => t.Value));
+                        
+                        if (!string.IsNullOrEmpty(cellRef) && !string.IsNullOrEmpty(text))
+                        {
+                            comments[cellRef] = text;
+                        }
+                    }
+                }
+                else
+                {
+                    // 尝试查找其他可能的批注文件 (如 xl/comments.xml)
+                    var otherEntry = archive.Entries.FirstOrDefault(e => e.FullName.StartsWith("xl/comments") && e.FullName.EndsWith(".xml"));
+                    if (otherEntry != null)
+                    {
+                        using var entryStream = otherEntry.Open();
+                        var doc = XDocument.Load(entryStream);
+                        var ns = doc.Root?.GetDefaultNamespace() ?? XNamespace.None;
+
+                        foreach (var comment in doc.Descendants(ns + "comment"))
+                        {
+                            var cellRef = comment.Attribute("ref")?.Value;
+                            var text = string.Join("", comment.Descendants(ns + "t").Select(t => t.Value));
+                            
+                            if (!string.IsNullOrEmpty(cellRef) && !string.IsNullOrEmpty(text))
+                            {
+                                comments[cellRef] = text;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "提取批注失败 (可能不是标准 xlsx 或无批注)");
+            }
+            return comments;
+        }
+
+        /// <summary>
+        /// 调用 AI 分析模板结构
+        /// </summary>
+        private async Task<TemplateAnalysisResult?> CallAiForTemplateAnalysis(string context)
+        {
+            try
+            {
+                var prompt = @"
+你是一个数据专家。请根据提供的 Excel 数据片段，分析并提取目标数据模板的结构定义。
+返回 JSON 格式，包含以下字段：
+- isValid: boolean (是否找到有效的表格结构)
+- message: string (分析结果摘要)
+- fields: Array (字段列表)
+  - name: string (字段名/表头)
+  - dataType: string (建议类型: String, Number, Date, Boolean, Enum)
+  - description: string (综合表头、批注和示例数据得出的字段说明/约束)
+  - isRequired: boolean (根据上下文推断是否必填)
+- warnings: Array<string> (发现的潜在问题或建议)
+
+只返回纯 JSON，不要包含 Markdown 格式标记。
+";
+                var request = new BailianRequestDto
+                {
+                    // 使用 Flash 模型以提升响应速度
+                    Model = BailianClient.BailianModelType.QwenFlash,
+                    Messages = new List<BailianMessageDto>
+                    {
+                        new BailianMessageDto { Role = "system", Content = prompt },
+                        new BailianMessageDto { Role = "user", Content = context }
+                    }
+                };
+
+                var response = await _bailianClient.ChatAsync(request);
+                var content = response.Choices.FirstOrDefault()?.Message?.Content;
+
+                if (!string.IsNullOrEmpty(content))
+                {
+                    // 清理 Markdown 标记 (```json ... ```)
+                    content = content.Replace("```json", "").Replace("```", "").Trim();
+                    return JsonConvert.DeserializeObject<TemplateAnalysisResult>(content);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "AI 模板分析请求失败");
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 回退分析模式 (读取第一行)
+        /// </summary>
+        private Task<TemplateAnalysisResult> FallbackAnalyzeAsync(List<IDictionary<string, object>> rows)
+        {
+            var result = new TemplateAnalysisResult { IsValid = true };
+            if (rows.Count == 0)
+            {
+                result.IsValid = false;
+                result.Message = "文件为空";
+                return Task.FromResult(result);
+            }
+
+            // 假设第一行是表头
+            var firstRow = rows[0];
+            foreach (var key in firstRow.Keys)
+            {
+                var val = firstRow[key]?.ToString();
+                if (!string.IsNullOrWhiteSpace(val))
+                {
+                    result.Fields.Add(new TemplateField
+                    {
+                        Name = val,
+                        DataType = "String",
+                        Description = "自动提取 (回退模式)"
+                    });
+                }
+            }
+            
+            result.Message = $"基础模式解析完成，共 {result.Fields.Count} 个字段";
+            return Task.FromResult(result);
         }
     }
 }

@@ -46,6 +46,7 @@
 
   <ItemGroup>
     <Folder Include="Controllers\Manager\" />
+    <Folder Include="wwwroot\assets\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -162,6 +162,7 @@ export const useHttp = (params) => {
 			config.onUploadProgress = params.progress
 		}
 		if(params.data) config.data = params.data
+		if(params.params) config.params = params.params
 		
 		// 响应类型 (如 blob)
 		if(params.responseType) config.responseType = params.responseType

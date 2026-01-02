@@ -3,8 +3,7 @@
 		<div class="wrapper">
 			<el-row :gutter="20" justify="space-between">
 				<el-col :xs="8" :sm="5" :md="5" class="logo">
-					<img :src="common.loadFile(siteConfig.logo)" v-if="siteConfig.logo" />
-					<img v-else src="~/assets/images/logo.png" />
+					<div class="logo-text">DataOrg</div>
 				</el-col>
 				<el-col :xs="24" :sm="12" :md="11" class="hidden-xs-only">
 					<el-row :gutter="20" justify="space-between">
@@ -20,24 +19,13 @@
 					<div class="list-box">
 						<h4 class="title">联系我们</h4>
 						<div class="text">
-							<span>电话：</span>
-							<span class="info">{{siteConfig.tel}}</span>
-						</div>
-						<div class="text">
-							<span>地址：</span>
-							<span class="info">{{siteConfig.address}} 更多请参见“关于我们”</span>
-						</div>
-						<div class="text">
 							<span>邮箱：</span>
 							<span class="info">{{siteConfig.email}}</span>
-						</div>
-						<div class="text">
-							<span>给我留言</span>
 						</div>
 					</div>
 				</el-col>
 			</el-row>
-			<div class="icon-wrap">
+			<div class="icon-wrap" style="display: none;">
 				<div class="icon-box">
 					<el-popover placement="top" trigger="hover">
 						<template #reference>
@@ -93,6 +81,14 @@
 		color: var(--footer-color);
 		padding: 50px 0 10px;
 		background: var(--footer-bg);
+		.logo-text {
+			font-size: 26px;
+			font-weight: 800;
+			color: #fff;
+			margin-bottom: 20px;
+			letter-spacing: -0.5px;
+			opacity: 0.9;
+		}
 		.logo {
 			img {
 				width: 100%;

@@ -15,6 +15,10 @@ export default defineNuxtConfig({
 	modules: [
 		'@element-plus/nuxt',
 	],
+	routeRules: {
+		// 默认首页重定向到数据精炼页面
+		'/': { redirect: '/data-org/import' },
+	},
 	css: [
 		'element-plus/dist/index.css',
 		'element-plus/theme-chalk/display.css',

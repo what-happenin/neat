@@ -108,6 +108,11 @@ namespace Model.Dtos.DataOrg
         public string? PromptTemplate { get; set; }
 
         /// <summary>
+        /// 目标字段结构 (用于指导 AI 映射)
+        /// </summary>
+        public List<TemplateField> TargetFields { get; set; } = new();
+
+        /// <summary>
         /// 是否开启严格模式 (开启后若校验失败则标记为 Failed)
         /// </summary>
         public bool StrictMode { get; set; } = false;

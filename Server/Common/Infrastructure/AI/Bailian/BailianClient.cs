@@ -104,12 +104,35 @@ namespace Common.Infrastructure.AI.Bailian
 
             // 配置 HttpClient 超时（1小时，适配长时间 AI 处理）
             _httpClient.Timeout = TimeSpan.FromHours(1);
-
-            _logger.LogInformation("百炼客户端初始化完成，基础地址：{BaseUrl}，默认模型：{Model}", 
-                _baseUrl, _defaultModel);
         }
 
         #endregion
+
+        /// <summary>
+        /// 阿里云百炼模型类型枚举
+        /// </summary>
+        public static class BailianModelType
+        {
+            /// <summary>
+            /// 通义千问-Max (默认，能力最强)
+            /// </summary>
+            public const string QwenMax = "qwen-max";
+
+            /// <summary>
+            /// 通义千问-Plus (均衡)
+            /// </summary>
+            public const string QwenPlus = "qwen-plus";
+
+            /// <summary>
+            /// 通义千问-Turbo (速度快)
+            /// </summary>
+            public const string QwenTurbo = "qwen-turbo";
+
+            /// <summary>
+            /// 通义千问-Flash (极速，免费额度多)
+            /// </summary>
+            public const string QwenFlash = "qwen-flash";
+        }
 
         private static string Truncate(string? text, int max = 2000)
         {
