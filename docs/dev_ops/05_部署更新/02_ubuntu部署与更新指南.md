@@ -119,6 +119,10 @@ docker compose logs -f --tail=100 [服务名]
 
 # 示例：查看前端构建/运行日志
 docker compose logs -f --tail=100 dataorg-nginx
+
+
+docker compose logs -f --tail=100 dataorg-api
+docker compose logs -f --tail=100 dataorg-sqlserver
 ```
 
 ## 5. 故障排查

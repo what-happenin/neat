@@ -104,6 +104,15 @@ docker compose ps
 # - dataorg-sqlserver
 ```
 
+### 3.5 验证访问地址
+
+- **用户端**：[https://dataorg.hongjy.cn](https://dataorg.hongjy.cn)
+- **管理端**：[https://admin.dataorg.hongjy.cn](https://admin.dataorg.hongjy.cn)
+- **API 端**：[https://api.dataorg.hongjy.cn](https://api.dataorg.hongjy.cn)
+
+http://192.168.233.129:18080
+http://192.168.233.129:5000
+
 ---
 
 ## 4. 日常更新流程 (Code Update)
