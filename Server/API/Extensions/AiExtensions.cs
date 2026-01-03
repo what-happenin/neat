@@ -28,6 +28,9 @@ namespace API.Extensions
                 sp.GetRequiredService<BailianClient>());
 
             // 注册通用聊天接口映射
+            // 注意：BailianClient 通过 AddHttpClient 注册为 Transient，
+            // 这里 AddScoped 工厂会创建一个实例并在当前 Scope 内缓存，
+            // 确保同一请求内多次注入 IChatClient 获取的是同一个实例。
             services.AddScoped<IChatClient>(sp =>
                 sp.GetRequiredService<BailianClient>());
 

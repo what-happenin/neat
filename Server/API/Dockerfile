@@ -20,8 +20,8 @@ COPY . .
 # dotnet restore：还原 NuGet 依赖
 # dotnet publish：编译并发布 Release 版本到 /app/publish
 #   --no-restore 代表跳过再次 restore，提高速度
-RUN dotnet restore Server/API/API.csproj \
- && dotnet publish Server/API/API.csproj -c Release -o /app/publish --no-restore
+RUN dotnet restore server/API/API.csproj \
+ && dotnet publish server/API/API.csproj -c Release -o /app/publish --no-restore
 
 ############################
 # 2️⃣  运行阶段（精简运行时）

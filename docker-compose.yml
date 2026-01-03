@@ -35,7 +35,7 @@ services:
   dataorg-api:
     build:
       context: .
-      dockerfile: Server/API/Dockerfile
+      dockerfile: server/API/Dockerfile
     container_name: dataorg-api
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
