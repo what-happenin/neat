@@ -2,9 +2,11 @@
 export default defineNuxtConfig({
 	runtimeConfig: {
 		isServer: true,
-		//客户端配置的API地址，在这里修改
+		// 客户端配置的API地址
+		// 生产环境通过 Nginx 代理 /api 转发到后端
+		// 开发环境通过 routeRules 代理到 localhost:5200
 		public: {
-			baseURL: 'http://localhost:5200',
+			baseURL: '/api',
 			timeout: 20000
 		}
 	},
@@ -18,6 +20,8 @@ export default defineNuxtConfig({
 	routeRules: {
 		// 默认首页重定向到数据精炼页面
 		'/': { redirect: '/data-org/import' },
+		// 开发环境代理：将 /api/** 转发到后端接口，模拟 Nginx 行为
+		'/api/**': { proxy: 'http://localhost:5200/**' },
 	},
 	nitro: {
 		prerender: {
