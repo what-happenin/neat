@@ -1,25 +1,23 @@
-# EDUA 独立 compose（内网可用，接入 Hub 对外）
-# - 统一入口：edua-nginx（仅对宿主暴露 18080）
-# - 前端静态：Admin/dist 挂载
-# - 后端 API：Server/API（.NET 8）
-# - 数据库：SQL Server 2019 Developer（可选）
-#
-# 提示：
-# - 建议用 "当前目录作为工程名"的隔离（或执行命令时 -p edua），避免与其他项目冲突
-# - 删除旧版字段 `version`（Compose v2 已废弃）
+version: '3.8'
 
 services:
-  # 可选：容器内 SQL Server（如使用外部数据库，可将此服务注释掉）
-  sqlserver:
+  # ==========================================
+  # 1. 数据库服务 (SQL Server)
+  # ==========================================
+  dataorg-sqlserver:
+    # 沿用原 EDua 项目的镜像版本，确保兼容性
     image: mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
-    container_name: edua-sqlserver
+    container_name: dataorg-sqlserver
     environment:
       - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=Edua!234     # 首次初始化生效；已初始化后需用 T-SQL 修改或清空数据卷
+      # ⚠️ 生产环境请务必修改密码，或使用 .env 文件
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrong!Pass123}
       - MSSQL_PID=Developer
       - TZ=Asia/Shanghai
     volumes:
-      - ./deploy/data/mssql:/var/opt/mssql  # 数据持久化目录（生产勿随意删除）
+      # 数据持久化挂载
+      - ./deploy/data/mssql:/var/opt/mssql
+    restart: unless-stopped
     # 可选：对外开放 DB 端口（仅调试期间启用；生产不建议长期暴露）
     ports:
       - "14333:1433"  # Win11 连接用：<服务器IP>,14333  用户=sa  密码=上方设置
@@ -32,48 +30,56 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-    restart: unless-stopped
+    networks:
+      - dataorg-net
 
-  # EDUA 后端 API（.NET 8）
-  edua-api:
+  # ==========================================
+  # 2. 后端 API 服务 (.NET 8)
+  # ==========================================
+  dataorg-api:
     build:
-      context: .                     # 以仓库根为上下文（Dockerfile 引用其它项目时更灵活）
+      context: .
       dockerfile: Server/API/Dockerfile
-    container_name: edua-api
+    container_name: dataorg-api
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - TZ=Asia/Shanghai
+      # 数据库连接字符串通常在 appsettings.json 或这里覆盖
+      # ConnectionStrings__DefaultConnection=Server=dataorg-sqlserver;Database=DataOrgDB;User Id=sa;Password=...
     depends_on:
-      - sqlserver                   # 启动顺序依赖（不代表就绪，数据库初始化仍靠应用重试/迁移）
-    networks:
-      - edua-net
+      - dataorg-sqlserver
     restart: unless-stopped
+    networks:
+      - dataorg-net
 
-  # EDUA 内部统一入口 nginx（反代 API + 托管前端静态），仅暴露给宿主 18080
-  edua-nginx:
-    image: nginx:1.25
-    container_name: edua-nginx
+  # ==========================================
+  # 3. 前端网关 (Nginx + Static Files)
+  # ==========================================
+  dataorg-nginx:
+    build:
+      context: .
+      # 使用新的多阶段构建 Dockerfile，同时包含 Vue 和 Nuxt
+      dockerfile: deploy/nginx/Dockerfile
+    container_name: dataorg-nginx
     ports:
-      - "18080:80"   # 宿主访问 http://<宿主IP>:18080/ -> 容器80；Hub 将反代到此端口对外
+      # 对外暴露统一入口，宿主机 18080 -> 容器 80
+      # 外部 Hub Nginx 将反代到此端口
+      - "18080:80"
     volumes:
-      # ① 挂载你刚保存的全局 nginx.conf
+      # 挂载配置文件
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-
-      # ② 把整个 conf.d 目录挂进去，里面已有 edua.conf
       - ./deploy/nginx/conf.d:/etc/nginx/conf.d:ro
-
-      # ③ 把整个 dist 目录挂进去
-      - ./Admin/dist:/usr/share/nginx/html:ro
+      # 挂载日志目录
       - ./deploy/logs/nginx:/var/log/nginx
     depends_on:
-      - edua-api
-    networks:
-      - edua-net
-      - hub_network  # 加入 hub 网络，允许 hub-nginx 直接访问
+      - dataorg-api
     restart: unless-stopped
+    networks:
+      - dataorg-net
 
+# ==========================================
+# 网络配置
+# ==========================================
 networks:
-  edua-net:
-    driver: bridge  # 自定义桥接网络，服务间用名称互访（edua-api、edua-nginx）
-  hub_network:
-    external: true  # 引用外部网络，与 hub 服务共享网络
+  dataorg-net:
+    driver: bridge
