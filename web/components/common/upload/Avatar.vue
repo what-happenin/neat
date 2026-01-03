@@ -11,20 +11,22 @@
 					<div v-if="datas.imgSrc&&!options.imgSource" class="img-box">
 						<img :src="datas.imgSrc" />
 					</div>
-					<vue-cropper v-else ref="cropperRef"
-						:info="true"
-						:full="true"
-						:infoTrue="true"
-						:img="options.imgSource"
-						:outputSize="options.outputSize"
-						:output-type="options.outputType"
-						:fixed="options.fixed"
-						:fixedNumber="options.fixedNumber"
-						:fillColor="options.fillColor"
-						:auto-crop="true"
-						:auto-crop-width="`${props.width}px`"
-						:auto-crop-height="`${props.height}px`">
-					</vue-cropper>
+					<ClientOnly v-else>
+						<vue-cropper ref="cropperRef"
+							:info="true"
+							:full="true"
+							:infoTrue="true"
+							:img="options.imgSource"
+							:outputSize="options.outputSize"
+							:output-type="options.outputType"
+							:fixed="options.fixed"
+							:fixedNumber="options.fixedNumber"
+							:fillColor="options.fillColor"
+							:auto-crop="true"
+							:auto-crop-width="`${props.width}px`"
+							:auto-crop-height="`${props.height}px`">
+						</vue-cropper>
+					</ClientOnly>
 				</div>
 				<div class="btns-box">
 					<div class="list-box">
