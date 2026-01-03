@@ -11,7 +11,7 @@ services:
     environment:
       - ACCEPT_EULA=Y
       # ⚠️ 生产环境请务必修改密码，或使用 .env 文件
-      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrong!Pass123}
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-Qwer!234}
       - MSSQL_PID=Developer
       - TZ=Asia/Shanghai
     volumes:
@@ -21,8 +21,6 @@ services:
     # 可选：对外开放 DB 端口（仅调试期间启用；生产不建议长期暴露）
     ports:
       - "14333:1433"  # Win11 连接用：<服务器IP>,14333  用户=sa  密码=上方设置
-    networks:
-      - edua-net
     # 健康检查：1433 端口连通
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
