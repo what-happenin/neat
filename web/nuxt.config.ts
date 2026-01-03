@@ -19,6 +19,13 @@ export default defineNuxtConfig({
 		// 默认首页重定向到数据精炼页面
 		'/': { redirect: '/data-org/import' },
 	},
+	nitro: {
+		prerender: {
+			// 禁止预渲染所有路由
+			crawlLinks: false,
+			failOnError: false
+		}
+	},
 	css: [
 		'element-plus/dist/index.css',
 		'element-plus/theme-chalk/display.css',
