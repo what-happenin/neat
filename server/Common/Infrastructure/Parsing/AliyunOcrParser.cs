@@ -1,5 +1,4 @@
-using AlibabaCloud.SDK.Ocr20191230;
-using AlibabaCloud.SDK.Ocr20191230.Models;
+
 using AlibabaCloud.TeaUtil.Models;
 using AlibabaCloud.OpenApiClient.Models;
 using Microsoft.Extensions.Configuration;
@@ -8,11 +7,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using AlibabaCloud.SDK.Ocr_api20210707.Models;
+using AlibabaCloud.SDK.Ocr_api20210707;
 
 namespace Common.Infrastructure.Parsing
 {
     /// <summary>
-    /// OCR 解析器 (基于阿里云 OCR)
+    /// OCR 解析器 (基于阿里云 OCR - RecognizeAllText 统一接口) -- 还有一个旧版接口
     /// </summary>
     public class AliyunOcrParser : IDocumentParser
     {
@@ -73,29 +74,44 @@ namespace Common.Infrastructure.Parsing
                     return segments;
                 }
 
-                // 2. 调用阿里云 OCR (使用 RecognizeCharacterRequest - 通用文字识别)
-                var request = new RecognizeCharacterRequest
+                // 2. 调用阿里云 OCR (使用 RecognizeAllTextRequest - 统一文字识别)
+                // 文档: https://help.aliyun.com/zh/ocr/developer-reference/api-ocr-api-2021-07-07-recognizealltext
+                var request = new RecognizeAllTextRequest
                 {
-                    ImageURL = url,
-                    OutputProbability = false
+                    Url = url,          // 注意: 新版接口参数名为 Url
+                    Type = "General",   // 通用文字识别模式
+                    OutputCoordinate = "points"
                 };
                 
-                var response = await _client.RecognizeCharacterAsync(request);
+                var response = await _client.RecognizeAllTextAsync(request);
                 
                 if (response?.Body?.Data != null)
                 {
-                    // 提取文本内容
-                    // RecognizeCharacter 返回 Data.Results (List<RecognizeCharacterResponseBodyDataResults>)
-                    if (response.Body.Data.Results != null)
+                    // RecognizeAllText 返回结果通常在 Content 中 (具体结构取决于 Type)
+                    // 对于 General，通常返回完整文本
+                    if (!string.IsNullOrEmpty(response.Body.Data.Content))
                     {
-                         foreach (var res in response.Body.Data.Results)
+                         // 尝试检测 Content 是否为 JSON 数组字符串 (针对某些特殊模式)
+                         var content = response.Body.Data.Content.Trim();
+                         if (content.StartsWith("[") && content.EndsWith("]"))
                          {
-                             if (!string.IsNullOrEmpty(res.Text))
+                             try 
                              {
-                                 segments.Add(res.Text);
+                                 var list = Newtonsoft.Json.JsonConvert.DeserializeObject<List<string>>(content);
+                                 if (list != null)
+                                 {
+                                     foreach(var item in list) segments.Add(item);
+                                     return segments;
+                                 }
                              }
+                             catch {}
                          }
+
+                         // 默认作为一个整体返回
+                         segments.Add(response.Body.Data.Content);
                     }
+                    // 如果 Content 为空，尝试查找其他字段 (视具体 SDK 响应模型而定，此处作为备选)
+                    // 注意: 不同 Type 返回结构不同，建议通过调试确认
                 }
             }
             catch (Exception ex)

@@ -408,44 +408,59 @@ namespace Services.DataOrg.SmartRefine
                 }
 
                 // 3. 更新结果
-                // 确保结果数量与输入一致 (防御性编程)
-                int resultCount = Math.Min(batchResults.Count, itemIds.Count);
+                // 注意：batchResults 的数量可能多于 itemIds (OCR 1对多拆分场景)
+                int inputCount = itemIds.Count;
+                int resultCount = batchResults.Count;
                 
                 for (int j = 0; j < resultCount; j++)
                 {
                     var result = batchResults[j];
-                    var itemId = itemIds[j];
+                    long itemId;
 
+                    if (j < inputCount)
+                    {
+                        // 场景A: 标准 1对1 或 1对多 的前 N 个结果
+                        // 将结果更新回原始创建的 JobItem 中
+                        // 例如: 输入 3 个文件，返回 3 个结果，则依次更新 Item 1, 2, 3
+                        itemId = itemIds[j];
+                    }
+                    else
+                    {
+                        // 场景B: 结果膨胀 (1对多，且超出输入数量)
+                        // 典型场景: OCR 识别一张图片 (1个 Input Item) 但解析出 10 道题目 (10个 Result)
+                        // 前 1 个结果会更新到原 Item，剩余 9 个结果需要创建新的 JobItem 来存储
+                        // 这样可以确保所有解析出的题目都能作为独立的数据行入库
+                        
+                        // 使用第一个 Item 的内容作为参考，或标记为自动拆分
+                        var newItemContents = new List<string> { JsonConvert.SerializeObject(new { _Note = "AutoSplit", RefIndex = j }) };
+                        var newItems = await _jobService.CreateJobItemsAsync(jobId, newItemContents);
+                        itemId = newItems[0].Id;
+                    }
+
+                    // 序列化结果
+                    string? resultJson = result.IsSuccess && result.Data != null 
+                        ? JsonConvert.SerializeObject(result.Data) 
+                        : null;
+
+                    string? issuesJson = result.Issues != null && result.Issues.Any()
+                        ? JsonConvert.SerializeObject(result.Issues)
+                        : null;
+
+                    // 确定状态
                     var status = result.IsSuccess ? JobItemStatus.Succeeded : JobItemStatus.Failed;
-                    
-                    await _jobService.UpdateJobItemAsync(itemId, status, 
-                        JsonConvert.SerializeObject(result.Data), 
-                        JsonConvert.SerializeObject(result.Issues), 
-                        DateTime.Now);
-
                     if (result.IsSuccess) succeeded++;
                     else failed++;
+
+                    await _jobService.UpdateJobItemAsync(itemId, status, resultJson, issuesJson, DateTime.Now);
                 }
+                
+                // 更新进度
+                double progress = (double)(i + Math.Min(currentBatchSize, resultCount)) / total * 100;
+                if (progress > 100) progress = 100;
 
-                // 处理结果数量不匹配的情况 (通常不应发生)
-                if (resultCount < itemIds.Count)
-                {
-                    for (int j = resultCount; j < itemIds.Count; j++)
-                    {
-                        await _jobService.UpdateJobItemAsync(itemIds[j], JobItemStatus.Failed, 
-                            null, 
-                            JsonConvert.SerializeObject(new List<RefineIssue> { new RefineIssue { Message = "Result missing" } }), 
-                            DateTime.Now);
-                        failed++;
-                    }
-                }
+                await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, (int)progress);
 
-                // 4. 更新进度 (每批次更新一次)
-                int processedCount = i + currentBatchSize;
-                int progress = (int)((double)processedCount / total * 100);
-                await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, progress);
-
-                if (!string.IsNullOrEmpty(userId))
+                if ((i + batchSize) < total || resultCount > 0)
                 {
                     await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobProgress, new
                     {
@@ -485,13 +500,27 @@ namespace Services.DataOrg.SmartRefine
 
         private async Task SendLogAsync(string? userId, long jobId, string message)
         {
-            if (string.IsNullOrEmpty(userId)) return;
-            await _realtimeService.SendToUserAsync(userId, "job.log", new
+            if (string.IsNullOrEmpty(userId))
             {
-                jobId,
-                msg = message,
-                time = DateTime.Now.ToString("HH:mm:ss")
-            });
+                // 记录日志到系统日志作为兜底
+                _logger.LogWarning("[SmartRefine] SendLogAsync Skip: userId is null/empty. JobId={JobId}, Msg={Msg}", jobId, message);
+                return;
+            }
+            
+            try 
+            {
+                await _realtimeService.SendToUserAsync(userId, "job.log", new
+                {
+                    jobId,
+                    msg = message,
+                    time = DateTime.Now.ToString("HH:mm:ss")
+                });
+            }
+            catch (Exception ex)
+            {
+                // 避免日志发送失败影响主流程
+                _logger.LogError(ex, "[SmartRefine] SendLogAsync Failed. UserId={UserId}, JobId={JobId}", userId, jobId);
+            }
         }
 
         /// <summary>

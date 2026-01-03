@@ -22,7 +22,8 @@ export const useHttp = (params) => {
 	//获取axios实例
 	const instance = axios.create()
 	instance.defaults.baseURL = runConfig.public.baseURL
-	instance.defaults.timeout = runConfig.public.timeout
+	// 默认超时时间调整为 5 分钟，方便调试
+	instance.defaults.timeout = runConfig.public.timeout || 300000
 	instance.defaults.headers = {'content-type': 'application/json'}
 	//如果有token带上
 	if(tokens && tokens.accessToken) {

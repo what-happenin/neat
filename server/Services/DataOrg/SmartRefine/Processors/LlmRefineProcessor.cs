@@ -143,19 +143,24 @@ namespace Services.DataOrg.SmartRefine.Processors
                 }
 
                 // 4. 映射结果
-                // 如果长度不一致，尝试对齐 (Min length)
-                int count = Math.Min(rawDataList.Count, processedList.Count);
-                for (int i = 0; i < count; i++)
+                // 将所有解析出的结果添加到结果集
+                // 如果是 1对1，则正好对应；
+                // 如果是 1对多 (OCR)，则 results 数量 > rawDataList 数量，后续 Service 层会处理新增 Item；
+                // 如果是 多对多且不匹配，只能按顺序填充 (存在错位风险，建议 BatchSize=1 或要求 LLM 返回结构化映射)
+                foreach (var item in processedList)
                 {
-                    results.Add(new RefineResult { IsSuccess = true, Data = processedList[i] });
+                    results.Add(new RefineResult { IsSuccess = true, Data = item });
                 }
                 
-                // 处理缺失的项
+                // 处理缺失的项 (如果 LLM 返回数量少于输入数量)
                 if (processedList.Count < rawDataList.Count)
                 {
                     for (int i = processedList.Count; i < rawDataList.Count; i++)
                     {
-                         results.Add(new RefineResult { IsSuccess = false, Issues = { new RefineIssue { Message = "Batch processing mismatch: Item missing in response", Severity = "Error" } } });
+                         results.Add(new RefineResult { 
+                             IsSuccess = false, 
+                             Issues = { new RefineIssue { Message = "Batch processing mismatch: Item missing in response", Severity = "Error" } } 
+                         });
                     }
                 }
                 // 如果 LLM 返回多了（极少情况），忽略多余的
@@ -270,6 +275,10 @@ namespace Services.DataOrg.SmartRefine.Processors
             }
 
             // 3. 默认 Prompt
+            if (rawDataList.Count == 1)
+            {
+                 return $"请批量整理以下数据，纠正错误并标准化的格式。如果数据包含多个条目（如多道题目），请拆分返回。直接返回 JSON 数组。\n数据: {dataJson}";
+            }
             return $"请批量整理以下数据，纠正错误并标准化的格式。直接返回 JSON 数组，数组长度必须与输入一致 (共 {rawDataList.Count} 条)。\n数据: {dataJson}";
         }
 

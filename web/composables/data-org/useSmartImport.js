@@ -107,7 +107,7 @@ export const useSmartImport = () => {
         ElMessage({
             message: '系统正在加速校验文件准确性,请稍后,...',
             type: 'info',
-            duration: 3000,
+            duration: 5000,
             showClose: true,
         })
         console.log('validateAndProceedToCheck')
@@ -248,6 +248,11 @@ export const useSmartImport = () => {
 
     // 第三步 -> 第四步: 开始处理
     const startProcessing = async () => {
+        // 防止重复点击
+        if (processingStatus.value === 'queueing' || processingStatus.value === 'processing') {
+            return
+        }
+
         if (!sourceAssetIds.value.length) {
             ElMessage.error('文件 ID 丢失，请重新上传')
             return
@@ -328,9 +333,9 @@ export const useSmartImport = () => {
             // Ignore polling errors
         }
 
-        // 继续轮询
+        // 继续轮询 - 调整为 60 秒
         if (currentStep.value === 'processing' && processingStatus.value !== 'completed' && processingStatus.value !== 'failed') {
-            setTimeout(() => pollProgress(jid), 2000)
+            setTimeout(() => pollProgress(jid), 60000)
         }
     }
 
