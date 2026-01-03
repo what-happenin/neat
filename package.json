@@ -5,7 +5,7 @@
   "description": "Root project to manage multi-service startup",
   "scripts": {
     "install:all": "npm install && cd web && npm install && cd ../admin && npm install",
-    "dev": "concurrently \"npm run dev:web\" \"npm run dev:admin\" --names \"WEB,ADMIN\" --prefix-colors \"green,blue\"",
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:admin\" --names \"web,admin\" --prefix-colors \"green,blue\"",
     "dev:web": "cd web && npm run dev",
     "dev:admin": "cd admin && npm run dev"
   },
