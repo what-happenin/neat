@@ -11,15 +11,31 @@ export const useSite = async(type) => {
 			} else {
 				host = window.location.host
 			}
-			const { data:res } = await useAsyncData('site', () => useHttp({url: `/client/site/domain?host=${host}`}))
-			if(res.value) {
-				state.value =  res.value.data
-			} else {
-				throw createError({
-					statusCode: 500,
-					statusMessage: '该站点无法获取到匹配的域名，请刷新页面或稍候重试。'
-				})
+			const { data:res, error } = await useAsyncData('site', () => useHttp({url: `/client/site/domain?host=${host}`}))
+		
+		if(res.value) {
+			state.value =  res.value.data
+		} else {
+			// 如果是服务端环境（如构建时），且请求失败，使用默认值以防止构建中断
+			if (process.server) {
+				console.warn('[useSite] 获取站点信息失败，使用默认配置 (Build/Prerender Mode)')
+				state.value = {
+					seoTitle: 'Edua',
+					seoKeyword: 'Edua Project',
+					seoDescription: 'Edua Project Description',
+					name: 'Edua',
+					logo: '',
+					copyright: '© 2024 Edua',
+					icp: '',
+					gongan: ''
+				}
+				return state.value
 			}
+			throw createError({
+				statusCode: 500,
+				statusMessage: '该站点无法获取到匹配的域名，请刷新页面或稍候重试。'
+			})
+		}
 		}
 		return state.value
 	}
