@@ -1,0 +1,1079 @@
+/* ========== Element Plus 主题变量覆盖 ========== */
+:root {
+  /* 主色调 - 黑色系 (更深的黑色) */
+  --el-color-primary: #1c1c1c;
+  
+  /* 衍生色 - 基于 #111111 计算 */
+  --el-color-primary-light-3: #585858;
+  --el-color-primary-light-5: #888888;
+  --el-color-primary-light-7: #b8b8b8;
+  --el-color-primary-light-8: #d0d0d0;
+  --el-color-primary-light-9: #e7e7e7;
+  --el-color-primary-dark-2: #000000;
+  
+  /* 功能色 - 使用 Element Plus 标准色 */
+  --el-color-success: #67C23A;
+  --el-color-warning: #E6A23C;
+  --el-color-danger: #F56C6C;
+  --el-color-info: #909399;
+  
+  /* ========== 菜单配色变量 ========== */
+  --menu-bg-color: #ffffff; /* 菜单背景 */
+  --menu-primary-color: var(--el-color-primary);
+  --menu-active-bg: var(--el-color-primary);
+  --menu-active-text: #ffffff;
+  --menu-hover-bg: var(--el-color-primary-light-9);
+  --menu-icon-color: var(--el-color-primary);
+  --menu-text-color: #606266;
+  --menu-text-secondary: #909399;
+}
+
+/* ========== 暗夜模式配置 ========== */
+html.dark {
+  /* 主色调 - 保持灰蓝，适配深色背景 */
+  --el-color-primary: #777a7d;
+  
+  /* 衍生色 */
+  --el-color-primary-light-3: #5a7085;
+  --el-color-primary-light-5: #3a536b;
+  --el-color-primary-light-7: #2f3031;
+  --el-color-primary-light-8: #252627;
+  --el-color-primary-light-9: #1d1e1f;
+  --el-color-primary-dark-2: #a5b7c8;
+  
+  /* 菜单配色 */
+  --menu-bg-color: #141414;
+  --menu-primary-color: #cfd3dc;
+  --menu-active-bg: #262727;
+  --menu-active-text: #839bb2;
+  --menu-hover-bg: #1d1e1f;
+  --menu-icon-color: #909399;
+  --menu-text-color: #cfd3dc;
+  --menu-text-secondary: #606266;
+
+  /* 基础背景色覆盖 */
+  --el-bg-color: #262525;
+  --el-bg-color-overlay: #1d1e1f;
+  --el-text-color-primary: #E5EAF3;
+  --el-text-color-regular: #CFD3DC;
+  --el-border-color: #4C4D4F;
+  --el-bg-color-page: #0a0a0a;
+}
+
+
+
+/* 全局样式============================ */
+* {
+	padding: 0;
+	margin: 0;
+	font-family: "Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","微软雅黑",Arial,sans-serif;
+}
+html, body, #app {
+	height: 100%;
+	font-size: 14px;
+}
+[v-cloak] {
+	display: none;
+}
+ol, ul {
+	list-style: none;
+}
+.clearfix:before, .clearfix:after {
+	display: table;
+	content: "";
+}
+.clearfix:after {
+	clear: both;
+}
+.slide-enter-active {
+	transition: all .3s ease;
+}
+.slide-leave-active {
+	display: none;
+}
+.slide-enter, .slide-leave-to {
+	opacity: 0.6;
+	overflow: hidden;
+}
+.mainbody {
+	min-width: 320px;
+	background: var(--el-bg-color-page);
+	height: 100%;
+	overflow-y: auto;
+}
+.grey {
+	color: #999;
+}
+/*Elment全局样式*/
+/* 在表格作用域内直接注入变量，优先于 :root（避免局部主题覆盖）*/
+.el-table {
+  --el-table-header-text-color: #767676;
+}
+
+.el-message {
+	min-width: 280px;
+	max-width: 90%;
+}
+.el-message-box {
+	width: auto;
+	min-width: 280px;
+	max-width: 90%;
+}
+.el-dialog {
+	min-width: 350px;
+}
+/* 全局样式.End */
+
+/* 内页通用============================ */
+/* 工具栏：页面顶部的搜索与操作区域容器 */
+.toolbar-box {
+	position: relative;            /* 作为“更多”按钮的定位参照 */
+	margin: 0 20px 8px 20px;      /* 与内容区左右保持 20px 的一致留白 */
+	padding: 0;
+	background: var(--el-bg-color-page);          /* 与主体背景一致，弱化工具栏存在感 */
+
+	/* 左右两侧布局容器：左边放按钮，右边放搜索/更多 */
+	.list-box {
+		width: 100%;
+		margin-bottom: -10px;     /* 抵消内部子项的 margin-bottom，让视觉更紧凑 */
+		display: flex;
+		flex-flow: row wrap;      /* 小屏下自动换行 */
+		justify-content: space-between;
+
+		/* 左侧按钮集合（新增/删除等） */
+		.l-list {
+			display: flex;
+			flex-flow: row wrap;
+			margin: 0 10px 10px 0; /* 与右侧保持 10px 间距 */
+		}
+
+		/* 右侧：搜索框 + 右侧按钮区（刷新/导出等） */
+		.r-list {
+			margin-bottom: 10px;
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between; /* 搜索占左，按钮在右 */
+			flex-grow: 1;                   /* 占据剩余宽度 */
+
+			/* 右侧按钮容器（可选） */
+			.btn-box {
+				margin-left: 10px;
+				.el-button { padding: 0 10px; }
+			}
+
+			/* 搜索容器：flex-grow 使其可伸缩，min-width 保证最小宽度 */
+			.search-box {
+				width: 96px;
+				min-width: 96px;
+				-webkit-flex-grow: 1; /* 兼容旧 WebKit */
+				flex-grow: 1;          /* 占据剩余空间 */
+				flex-basis: 0;         /* 让 grow 真正生效 */
+			}
+		}
+	}
+
+	/* 可展开的“更多筛选”区域 */
+	.more-wrap {
+		position: relative;
+
+		/* 中间悬浮的小圆角按钮：控制更多筛选显示/隐藏 */
+		.more-btn {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			position: absolute;
+			bottom: -20px;          /* 悬停在容器底部外 */
+			left: 50%;
+			transform: translate(-50%);
+			color: #666;
+			font-size: 14px;
+			width: 20px;
+			height: 20px;
+			border-radius: 4px;
+			box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05);
+			cursor: pointer;
+			z-index: 2;
+			&:hover { color: #0e70d5; }
+		}
+
+		/* 展开的更多筛选面板：白底、阴影、圆角 */
+		.more-box {
+			display: flex;
+			flex-flow: row wrap;
+			margin: 10px 0 0;
+			padding: 10px 10px 0;
+			background: var(--el-bg-color);
+			box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05);
+			border-radius: 4px;
+			dl {
+				display: flex;
+				flex-flow: row wrap;
+				flex-grow: 1;
+				justify-content: flex-start;
+				margin: 0 0 10px 10px;
+				dt {
+					margin-right: 10px;
+					line-height: 32px;
+					color: #909399;   /* 标签灰色 */
+					font-size: 13px;
+				}
+			}
+		}
+	}
+}
+/*主要内容*/
+.content-box {
+	padding: 0 20px;
+	&.block {
+		margin: -10px 0 -30px 0;
+		padding: 0;
+		.tab-content {
+			padding: 0;
+			border: none;
+		}
+		.table-form {
+			th,td {
+				padding: 10px 0;
+			}
+		}
+	}
+	&:after {
+		content: '';
+		display: block;
+		height: 20px;
+	}
+	.el-tree{
+		.tree-node {
+			flex: 1;
+			display: flex;
+			flex-flow: row wrap;
+			align-items: center;
+			justify-content: space-between;
+			padding-right: 5px;
+			line-height: 32px;
+		}
+		.el-tree-node__expand-icon {
+			font-size: 14px;
+		}
+		.el-tree-node__content {
+			padding: 3px 0;
+			height: auto;
+		}
+		.tools-box {
+			display: flex;
+			justify-content: flex-start;
+			flex-flow: row wrap;
+			margin-left: -10px;
+			.el-button--small {
+				margin-left: 5px;
+				padding: 7px;
+			}
+			.el-checkbox__label {
+				color: #999;
+				font-size: 13px;
+				padding-left: 5px;
+			}
+			.el-checkbox {
+				margin-left: 10px;
+				margin-right: 0;
+			}
+			.el-input-number--small {
+				width: 100px;
+			}
+		}
+	}
+	.dropdown{
+		.el-button.select {
+			padding: 12px 10px 12px 15px;
+			
+		}
+		.el-button.select > span {
+			display: flex;
+			justify-content: space-between;
+			min-width: 187px;
+		}
+		.el-button.check {
+			padding: 9px 10px;
+		}
+		.el-tag {
+			margin-left: 3px;
+		}
+	}
+	.picker-list {
+		margin-bottom: -18px;
+		.el-col {
+			margin-bottom: 18px;
+		}
+		.center {
+			text-align: center;
+		}
+	}
+	.select-list {
+		flex-grow: 1;
+		margin-left: -10px;
+		margin-bottom: -18px;
+		overflow: hidden;
+		.el-col {
+			margin-bottom: 18px;
+			padding-left: 10px;
+			.el-select {
+				box-sizing: border-box;
+				width: 100%;
+			}
+		}
+	}
+	.table-list {
+		width: 100%;
+		thead,tbody{
+			line-height: normal;
+		}
+		.el-button--small {
+			margin-left: 5px;
+			padding: 6px;
+		}
+		.el-tag {
+			margin: 3px 3px 3px 0;
+		}
+		.el-input-number--small {
+			width: 100%;
+		}
+		.nowrap {
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
+		.pic {
+			display: block;
+			float: left;
+			margin-right: 5px;
+			padding: 1px;
+			border: 1px solid #ecf5ff;
+			border-radius: 4px;
+			width: 36px;
+			height: 36px;
+			background: #fff;
+			.image-slot {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 100%;
+				height: 100%;
+				color: #ccc;
+			}
+			.image-slot {
+				i {
+					font-size: 20px;
+				}
+			}
+		}
+		h4 {
+			margin-bottom: 3px;
+			color: #606266;
+			font-size: 14px;
+			line-height: 1.8em;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+			b {
+				margin-left: 2px;
+			}
+		}
+		.date {
+			color: #909399;
+			font-size: 12px;
+			line-height: 1em;
+		}
+	}
+	.table-form {
+		border-radius: 4px;
+		line-height: 34px;
+		&.txt{
+			td {
+				padding: 10px 0;
+			}
+		}
+		th,td{
+			padding: 6px 0;
+			line-height: 23px;
+		}
+		.el-select {
+			width: 100%;
+		}
+		.el-radio {
+			padding: 10px 0;
+		}
+		.el-tag {
+			margin: 7px 0;
+		}
+		.el-link {
+			margin: auto 3px;
+			letter-spacing: 3px;
+		}
+		.el-button--small {
+			margin-left: 5px;
+			padding: 6px;
+		}
+		.nowrap {
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
+		.pic {
+			display: block;
+			float: left;
+			margin-right: 5px;
+			padding: 1px;
+			border: 1px solid #ecf5ff;
+			border-radius: 4px;
+			width: 50px;
+			height: 50px;
+			background: #fff;
+			.image-slot {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 100%;
+				height: 100%;
+				color: #ccc;
+				i {
+					font-size: 20px;
+				}
+			}
+		}
+		h4 {
+			margin-bottom: 5px;
+			color: #606266;
+			font-size: 14px;
+			line-height: 1.5em;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+			b {
+				margin-left: 2px;
+			}
+		}
+		.date {
+			color: #909399;
+			font-size: 12px;
+			line-height: 1em;
+		}
+	}
+	.card-form {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: stretch;
+		margin: 20px -20px -20px 0;
+		overflow: hidden;
+		&.mat-0 {
+			margin-top: 0;
+		}
+		.el-col {
+			padding: 0 20px 20px 0;
+			.el-card__header {
+				color: #909399;
+				font-weight: bold;
+				padding: 12px 20px;
+			}
+		}
+		.dl-box {
+			display: block;
+			dl {
+				display: flex;
+				justify-content: flex-start;
+				width: 100%;
+				line-height: 36px;
+				&:after {
+					content: '';
+					display: block;
+					height: 1px;
+				}
+				dt {
+					display: block;
+					width: 30%;
+					color: #C0C4CC;
+					text-align: right;
+					white-space: nowrap;
+					text-overflow: ellipsis;
+					overflow: hidden;
+				}
+				dd {
+					display: block;
+					box-sizing: border-box;
+					width: 70%;
+					padding-left: 10px;
+					color: #303133;
+					white-space: nowrap;
+					text-overflow: ellipsis;
+					overflow: hidden;
+				}
+			}
+		}
+	}
+	.pager-box {
+		margin-top: 20px;
+		/*background: #fff;
+		padding: 5px 10px;*/
+		border-radius: 4px;
+		overflow-x: auto;
+	}
+	.img-list {
+		margin: 0 -20px 0 0;
+		display: flex;
+		flex-flow: row wrap;
+		justify-content: space-between;
+		min-height: 40px;
+		.el-card {
+			position: relative;
+			margin: 0 20px 20px 0;
+			width: 220px;
+			flex-grow: 1;
+			.el-card__body {
+				padding: 0;
+			}
+		}
+		.check {
+			position: absolute;
+			top: 0;
+			right: 0;
+			display: inline-table;
+			padding: 2px 3px;
+			border-left: 1px solid #EBEEF5;
+			border-bottom: 1px solid #EBEEF5;
+			border-radius: 0 0 0 4px;
+			z-index: 1;
+			background-color: rgba(255, 255, 255, 0.8);
+			overflow: hidden;
+			.el-checkbox {
+				height: auto;
+			}
+		}
+		.lock {
+			position: absolute;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			flex-direction: column;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 165px;
+			color: #fff;
+			font-size: 15px;
+			text-shadow: 1px 1px 2px #ff0000;
+			background: rgba($color: #fff, $alpha: 0.9);
+			opacity: 0.9;
+			z-index: 1;
+			&:before {
+				display: block;
+				margin-bottom: 10px;
+				font-size: 32px;
+				font-style: normal;
+				font-family: "iconfont" !important;
+				content: "\e607";
+			}
+		}
+		.pic {
+			position: relative;
+			width: 100%;
+			height: 165px;
+			background: #fff;
+			overflow: hidden;
+			.image-slot {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 100%;
+				height: 100%;
+				color: #ccc;
+				i {
+					font-size: 40px;
+				}
+			}
+		}
+		.absbg {
+			position: absolute;
+			left: 0;
+			top: 95px;
+			width: 100%;
+			height: 70px;
+			background: #000;
+			filter: alpha(opacity=20);
+			opacity: 0.2;
+		}
+		h1 {
+			display: block;
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 95px;
+			padding: 10px 20px;
+			height: 50px;
+			border-bottom: 1px solid #EBEEF5;
+			> span {
+				display: block;
+				height: 50px;
+				line-height: 25px;
+				text-overflow: ellipsis;
+				overflow: hidden;
+				> a {
+					display: inline-block;
+					color: #fff;
+					font-size: 14px;
+					text-decoration: none;
+				}
+			}
+		}
+		.price {
+			margin: 20px;
+			padding: 0;
+			display: flex;
+			flex-flow: row nowrap;
+			justify-content: space-between;
+			line-height: 1em;
+			h3 {
+				color: #C0C4CC;
+				font-size: 14px;
+				font-weight: 500;
+				line-height: 1em;
+				b {
+					margin: 0 2px;
+					color: #ff0000;
+					font-size: 20px;
+				}
+			}
+			span {
+				color: #C0C4CC;
+				font-size: 12px;
+				line-height: 20px;
+			}
+		}
+		.remark {
+			display: block;
+			margin: 15px 20px;
+			padding: 0;
+			height: 40px;
+			color: #909399;
+			font-size: 12px;
+			line-height: 20px;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
+		.tools {
+			display: block;
+			margin: 0 20px;
+			height: 26px;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+			.el-tag {
+				margin: 0 3px 5px 0;
+			}
+		}
+		.foot {
+			display: flex;
+			flex-flow: row nowrap;
+			justify-content: space-between;
+			padding: 15px 20px 20px;
+			height: 20px;
+			.time {
+				color: #C0C4CC;
+				font-size: 12px;
+				line-height: 20px;
+			}
+			> span {
+				> a {
+					margin-left: 8px;
+					font-size: 16px;
+					line-height: 20px;
+				}
+			}
+		}
+		.nodata {
+			color: #C0C4CC;
+			text-align: center;
+			line-height: 80px;
+		}
+	}
+	.wx-menu-box {
+		position: relative;
+		display: flex;
+		align-items: end;
+		margin: -20px;
+		height: 500px;
+		color: #555;
+		font-size: 14px;
+		.header-box {
+			position: absolute;
+			left: 0;
+			top: 0;
+			right: 0;
+			width: 100%;
+			height: 56px;
+			line-height: 56px;
+			text-align: center;
+			border-bottom: 1px solid #ebeef5;
+			.text {
+				color: #000;
+				font-size: 14px;
+				font-weight: 500;
+			}
+		}
+		.footer-box {
+			display: flex;
+			margin: 0;
+			padding: 0 2px;
+			width: 100%;
+			height: 52px;
+			line-height: 52px;
+			background: #f3f3f3;
+			.list-box {
+				display: flex;
+				flex-direction: column-reverse;
+				flex-grow: 1;
+				margin-left: -1px;
+				padding: 0 2px;
+				border: 1px solid #ebebeb;
+				text-align: center;
+				cursor: pointer;
+				&.add {
+					i {
+						line-height: 52px;
+						font-size: 14px;
+						font-weight: bold;
+					}
+				}
+				&.selected {
+					color: #fff;
+					background: #409EFF;
+				}
+				&:first-child {
+					margin-left: -2px;
+				}
+				&:last-child {
+					margin-right: -2px;
+				}
+				.item {
+					margin-bottom: 4px;
+					border: 1px solid #f0f0f0;
+					border-radius: 4px;
+					background: #fafafa;
+					color: #555;
+					height: 46px;
+					line-height: 46px;
+					cursor: pointer;
+					&.selected {
+						border-color: #409EFF;
+						background: #fff;
+						.text {
+							color: #409EFF;
+						}
+					}
+				}
+				.add {
+					cursor: pointer;
+					i {
+						font-size: 14px;
+						font-weight: bold;
+					}
+				}
+			}
+		}
+	}
+	.side {
+		padding: 0;
+		&:after {
+			height: 0;
+		}
+	}
+	.report-box {
+		width: 100%;
+		.chart-box {
+			width: 100%;
+			height: 320px;
+		}
+	}
+}
+.content-box,
+.dialog-box {
+	.line {
+		text-align: center;
+	}
+	.mab-20 {
+		margin-bottom: 20px;
+	}
+	.mat-20 {
+		margin-top: 20px;
+	}
+	.note {
+		margin-left: 5px;
+		color: #ccc;
+		white-space: nowrap;
+	}
+	.el-table {
+		width: 100%;
+	}
+	.table-card{
+		.el-card__body {
+			padding: 0;
+		}
+	}
+	.el-tabs__header {
+		margin-bottom: 0;
+		.el-tabs__item {
+			&.is-active{
+				background: #fff;
+			}
+		}
+	}
+	.tab-content {
+		padding: 30px 40px 60px;
+		border-radius: 0 0 4px 4px;
+		border: 1px solid #E4E7ED;
+		border-top: none;
+		background: var(--el-bg-color);
+		.el-form-item__content {
+			color: #606266;
+		}
+		.el-card {
+			width: 100%;
+		}
+		.el-card__header{
+			padding: 15px 20px;
+			color: #606266;
+			font-weight: bold;
+		}
+	}
+	.card-header {
+		display: flex;
+		align-items: center;
+		i {
+			margin-right: 3px;
+		}
+	}
+}
+.album-list {
+	display: flex;
+	flex-flow: row wrap;
+	margin-right: -20px;
+	.list-box {
+		margin: 0 20px 20px 0;
+		width: 128px;
+		height: 128px;
+		box-sizing: border-box;
+		border-radius: 4px;
+		border: 1px dashed #DCDFE6;
+		cursor: pointer;
+		.img-box {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			width: 100%;
+			height: 100%;
+			box-sizing: border-box;
+			&:hover {
+				border: 5px solid #409EFF;
+			}
+			&.selected {
+				border: 5px solid #67C23A;
+			}
+			img {
+				max-width: 100%;
+				max-height: 100%;
+			}
+		}
+	}
+}
+.dropdown-menu {
+	margin: 0;
+	padding: 0;
+	.el-tree {
+		padding: 5px 12px 5px 5px;
+		min-width: 200px;
+		max-height: 300px;
+		border-radius: 4px;
+		overflow: hidden;
+		overflow-y: auto;
+		.el-tree-node__content {
+			height: 32px;
+			margin-left: 5px;
+			padding-right: 10px;
+			border-radius: 4px;
+		}
+	}
+}
+/*弹窗样式*/
+.select-wrap {
+	width: 100%;
+	.content-box {
+		padding: 0;
+	}
+	.search-box {
+		margin-bottom:20px;
+	}
+	.select-box {
+		.el-button {
+			margin-right: 12px;
+			padding: 9px 10px;
+		}
+	}
+}
+/*相册样式*/
+.album-box {
+	display: flex;
+	flex-flow: row wrap;
+	justify-content: flex-start;
+	margin-right: -20px;
+	&.small {
+		margin-right: -10px;
+		.list-box {
+			margin: 0 10px 10px 0;
+			width: 106px;
+			height: 106px;
+		}
+	}
+	.list-box {
+		display: block;
+		position: relative;
+		margin: 0 20px 20px 0;
+		width: 120px;
+		height: 120px;
+		box-sizing: border-box;
+		border-radius: 4px;
+		border: 1px solid #DCDFE6;
+		overflow: hidden;
+		.img-box {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			width: 100%;
+			height: 100%;
+			img {
+				max-width: 100%;
+				max-height: 100%;
+			}
+		}
+		.text-box {
+			display: block;
+			position: absolute;
+			left: 0;
+			bottom: 0;
+			box-sizing: border-box;
+			padding: 0 10px;
+			width: 100%;
+			color: #606266;
+			font-size: 12px;
+			text-shadow: 1px 1px 1px #fff;
+			height: 28px;
+			line-height: 28px;
+			background-color: rgba(255, 255, 255, 0.6);
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
+	}
+}
+/*底部按钮（通用）
+  说明：
+  - position: sticky 让元素在其“滚动容器”内吸附，随内容滚动，到达底部时固定在底部。
+  - bottom: 0 指定吸附在容器底部；同时把 top 设为 auto，避免与 bottom 冲突。
+  - z-index: 3 确保按钮条不被表单控件（如下拉面板）遮挡。
+  - 具体按钮的“居中”由 .footer-btn 负责。 */
+.footer-box {
+  position: sticky; /* 在滚动容器内吸附 */
+  bottom: 0;        /* 吸附于容器底部 */
+  top: auto;        /* 避免与 bottom 冲突 */
+  right: 0;
+  left: 0;
+  margin: 0 20px;   /* 与页面左右保持 20px 的一致留白 */
+  padding: 0;
+  z-index: 3;       /* 盖住可能的浮层 */
+
+  /* 承载按钮区域：用 flex 实现水平居中与等距 */
+  .footer-btn {
+    display: flex;             /* 横向排列按钮 */
+    justify-content: center;   /* 水平居中 */
+    align-items: center;       /* 垂直居中 */
+    gap: 12px;                 /* 按钮间距（比 margin 更直观） */
+    margin: 0;
+    padding: 12px 0 20px 0;    /* 上 12 下 20，留出呼吸空间 */
+    min-width: 285px;          /* 维持最小宽度，避免过窄布局 */
+    background: #f5f5f5;       /* 与内容区做区分 */
+  }
+}
+/* 内页通用.End */
+
+/* ========== 新增页面使用用：工具栏布局，不影响cms自带页面 ========== */
+.toolbar-box {
+	.lc-toolbar {
+		padding: 0px 0 0px;
+		.filters-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px; /* 缩小筛选项间距 */
+		}
+		.filters-actions { /* 将搜索按钮顶到筛选行最右侧 */
+			margin-left: auto;
+		}
+		.actions-row {
+			display: flex;
+			justify-content: flex-end; /* 右对齐操作按钮 */
+			gap: 4px;
+			margin-top: 8px;
+			background: var(--menu-bg-color); 
+			border: 1px solid #EBEEF5;
+			border-radius: 6px;
+			padding: 10px 10px;
+		}
+		/* 控制筛选项宽度，避免关键词过宽挤占空间 */
+		.w-240 { width: 240px !important; }
+		.w-160 { width: 160px !important; }
+		.w-380 { width: 380px !important;}
+	}
+}
+/* ========== 学习分类页面专用.End ========== */
+
+/* ========== 通用：弹窗与表单微样式（全局） ========== */
+
+/* label 与小问号图标水平对齐（全局可用） */
+.label-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+/* 通用问号图标样式（配合 el-tooltip 使用） */
+.qtip {
+  margin-left: 0;
+  color: #909399;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.qtip:hover {
+  color: #409EFF;
+}
+/* ========== 通用样式.End ========== */
+
+/* ========== 全局滚动条优化 START ========== */
+/* 1) 统一弹框内滚动：让 .el-dialog__body 成为唯一滚动容器 */
+.el-dialog__body {
+  max-height: 70vh; /* 可按需调整全局弹框内容高度 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Firefox 细滚动条 */
+  scrollbar-width: medium;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+}
+/* WebKit 细滚动条 */
+.el-dialog__body::-webkit-scrollbar { width: 8px; height: 8px; }
+.el-dialog__body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
+.el-dialog__body::-webkit-scrollbar-track { background: transparent; }
+
+
+/* 3) 主体区域的滚动条也细化（可选） */
+.mainbody { scrollbar-width: medium; scrollbar-color: rgba(0,0,0,0.25) transparent; }
+.mainbody::-webkit-scrollbar { width: 8px; height: 8px; }
+.mainbody::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
+.mainbody::-webkit-scrollbar-track { background: transparent; }
+/* ========== 全局滚动条优化 END ========== */

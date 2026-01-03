@@ -413,3 +413,4 @@ fileList.bin
 .output/
 web/.nuxt/
 
+/admin/dist
