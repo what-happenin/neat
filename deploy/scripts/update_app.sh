@@ -20,6 +20,11 @@ log_error() {
 log_info "1. 正在拉取最新代码 (git pull)..."
 git pull || { log_error "代码拉取失败，请检查网络或 git 状态"; exit 1; }
 
+# 显示当前分支和版本信息，便于排查
+log_info "当前分支与版本："
+git branch --show-current
+git log -1 --format="%h - %s (%cd)"
+
 # 2. 重新构建并启动服务
 # --build: 强制重新构建镜像 (确保包含最新代码)
 # -d: 后台运行
