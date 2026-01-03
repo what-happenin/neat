@@ -59,8 +59,11 @@
 </template>
 
 <script setup>
-	import { VueCropper } from 'vue-cropper'
 	import 'vue-cropper/dist/index.css'
+	// 动态引入 vue-cropper 以避免 SSR 时因 window/File 对象不存在而报错
+	const VueCropper = defineAsyncComponent(() => 
+		import('vue-cropper').then(module => module.VueCropper)
+	)
 	
 	//通知父组件响应
 	const emit = defineEmits(['update:modelValue'])
