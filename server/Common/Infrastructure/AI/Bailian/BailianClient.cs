@@ -10,7 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Infrastructure.Bailian;
 using Common.Infrastructure.AI.Abstractions.Chat;
-
+using Common.Infrastructure.AI.Constants;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -64,10 +64,10 @@ namespace Common.Infrastructure.AI.Bailian
         public const string OpenAICompatiblePath = "/compatible-mode/v1/chat/completions";
 
         // 模型常量
-        public const string ModelQwenMax = "qwen-max";
-        public const string ModelQwenFlash = "qwen-flash";
-        public const string ModelQwen3VlFlash = "qwen3-vl-flash";
-        public const string ModelQwen3VlPlus = "qwen3-vl-plus";
+        // public const string ModelQwenMax = "qwen-max";
+        // public const string ModelQwenFlash = "qwen-flash";
+        // public const string ModelQwen3VlFlash = "qwen3-vl-flash";
+        // public const string ModelQwen3VlPlus = "qwen3-vl-plus";
 
         /// <summary>
         /// 生成类型：文本 or 多模态（直连模型端点）
@@ -101,7 +101,7 @@ namespace Common.Infrastructure.AI.Bailian
             // 从配置读取设置
             _baseUrl = string.IsNullOrWhiteSpace(opt.BaseUrl) ? "https://dashscope.aliyuncs.com" : opt.BaseUrl;
             _apiKey = opt.ApiKey ?? string.Empty;
-            _defaultModel = string.IsNullOrWhiteSpace(opt.DefaultModel) ? ModelQwenMax : opt.DefaultModel;
+            _defaultModel = string.IsNullOrWhiteSpace(opt.DefaultModel) ? AiConstants.BailianModels.QwenMax : opt.DefaultModel;
 
             // 配置 HttpClient 超时（1小时，适配长时间 AI 处理）
             _httpClient.Timeout = TimeSpan.FromHours(1);
@@ -109,31 +109,10 @@ namespace Common.Infrastructure.AI.Bailian
 
         #endregion
 
-        /// <summary>
-        /// 阿里云百炼模型类型枚举
-        /// </summary>
-        public static class BailianModelType
-        {
-            /// <summary>
-            /// 通义千问-Max (默认，能力最强)
-            /// </summary>
-            public const string QwenMax = "qwen-max";
-
-            /// <summary>
-            /// 通义千问-Plus (均衡)
-            /// </summary>
-            public const string QwenPlus = "qwen-plus";
-
-            /// <summary>
-            /// 通义千问-Turbo (速度快)
-            /// </summary>
-            public const string QwenTurbo = "qwen-turbo";
-
-            /// <summary>
-            /// 通义千问-Flash (极速，免费额度多)
-            /// </summary>
-            public const string QwenFlash = "qwen-flash";
-        }
+        // [Deprecated] Please use AiConstants.BailianModels instead.
+        // Keeping this for potential binary compatibility or if user code references it, 
+        // but since it's internal code, better to remove duplication.
+        // Removing the nested class BailianModelType entirely as per refactoring request.
 
         private static string Truncate(string? text, int max = 2000)
         {

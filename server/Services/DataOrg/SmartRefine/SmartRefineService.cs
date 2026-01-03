@@ -2,9 +2,11 @@ using System;
 using System.Threading.Tasks;
 using IServices;
 using Model.Dtos.DataOrg;
+using Model.Dtos.DataOrg.SmartRefine;
 using Model.Enums.System;
 using Newtonsoft.Json;
 using Services.DataOrg.SmartRefine.Processors;
+using Services.DataOrg.SmartRefine.Processors.Llm;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using Common.Infrastructure.Storage;
@@ -25,6 +27,10 @@ using System.Xml.Linq;
 using System.Text;
 using Common.Infrastructure.Urls;
 using Common.Infrastructure.Parsing;
+using Services.DataOrg.SmartRefine.Loaders;
+using Services.DataOrg.SmartRefine.Orchestrators;
+using Services.DataOrg.SmartRefine.Analyzers;
+using Services.DataOrg.SmartRefine.Constants;
 
 namespace Services.DataOrg.SmartRefine
 {
@@ -37,10 +43,11 @@ namespace Services.DataOrg.SmartRefine
         private readonly RuleRefineProcessor _ruleProcessor;
         private readonly IFileAssetService _fileAssetService;
         private readonly IFileStorage _fileStorage;
-        private readonly IEnumerable<IDocumentParser> _parsers;
         private readonly IRealtimeService _realtimeService;
         private readonly IChatClient _chatClient;
-        private readonly IFileUrlProvider _urlProvider;
+        private readonly SourceDataLoader _sourceDataLoader;
+        private readonly RefineJobOrchestrator _orchestrator;
+        private readonly TemplateAnalyzer _templateAnalyzer;
 
         public SmartRefineService(
             IJobService jobService,
@@ -50,10 +57,11 @@ namespace Services.DataOrg.SmartRefine
             RuleRefineProcessor ruleProcessor,
             IFileAssetService fileAssetService,
             IFileStorage fileStorage,
-            IEnumerable<IDocumentParser> parsers,
             IRealtimeService realtimeService,
             IChatClient chatClient,
-            IFileUrlProvider urlProvider)
+            SourceDataLoader sourceDataLoader,
+            RefineJobOrchestrator orchestrator,
+            TemplateAnalyzer templateAnalyzer)
         {
             _jobService = jobService;
             _contextFactory = contextFactory;
@@ -62,10 +70,11 @@ namespace Services.DataOrg.SmartRefine
             _ruleProcessor = ruleProcessor;
             _fileAssetService = fileAssetService;
             _fileStorage = fileStorage;
-            _parsers = parsers;
             _realtimeService = realtimeService;
             _chatClient = chatClient;
-            _urlProvider = urlProvider;
+            _sourceDataLoader = sourceDataLoader;
+            _orchestrator = orchestrator;
+            _templateAnalyzer = templateAnalyzer;
         }
 
         public async Task ExecuteRefineJobAsync(long jobId)
@@ -85,7 +94,7 @@ namespace Services.DataOrg.SmartRefine
                 IRefineProcessor processor = meta.Config.ProcessorType == "Rule" ? _ruleProcessor : _llmProcessor;
 
                 // 3. 读取源文件
-                var allDataRows = await LoadSourceDataAsync(jobId, meta, userId);
+                var allDataRows = await _sourceDataLoader.LoadSourceDataAsync(jobId, meta, userId);
                 if (allDataRows == null || allDataRows.Count == 0)
                 {
                     await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Failed, "所有文件解析结果均为空");
@@ -93,7 +102,7 @@ namespace Services.DataOrg.SmartRefine
                 }
 
                 // 4. 批量处理数据
-                await ProcessDataInBatchesAsync(jobId, meta, allDataRows, processor, userId);
+                await _orchestrator.ProcessDataInBatchesAsync(jobId, meta, allDataRows, processor, userId);
             }
             catch (Exception ex)
             {
@@ -137,185 +146,11 @@ namespace Services.DataOrg.SmartRefine
             return (job, meta, userId);
         }
 
-        /// <summary>
-        /// 加载源文件数据
-        /// </summary>
-        private async Task<List<Dictionary<string, object>>> LoadSourceDataAsync(long jobId, SmartRefineJobMeta meta, string? userId)
-        {
-            if (meta.SourceFileIds == null || !meta.SourceFileIds.Any())
-            {
-                if (meta.SourceFileId > 0)
-                    meta.SourceFileIds = new List<long> { meta.SourceFileId };
-                else
-                    return new List<Dictionary<string, object>>();
-            }
-
-            var allDataRows = new List<Dictionary<string, object>>();
-
-            foreach (var fileId in meta.SourceFileIds)
-            {
-                var fileAsset = await _fileAssetService.GetByIdAsync(fileId);
-                if (fileAsset == null)
-                {
-                    await SendLogAsync(userId, jobId, $"警告: 源文件不存在 (ID: {fileId})，跳过");
-                    continue;
-                }
-
-                using var stream = await _fileStorage.GetAsync(fileAsset.Path);
-                if (stream == null)
-                {
-                    await SendLogAsync(userId, jobId, $"警告: 无法读取文件内容 (Path: {fileAsset.Path})，跳过");
-                    continue;
-                }
-
-                var fileName = global::System.IO.Path.GetFileName(fileAsset.Path);
-                
-                try
-                {
-                    var extension = global::System.IO.Path.GetExtension(fileName);
-                    
-                    // 策略：优先寻找特定解析器 (PDF优先文本)，若无则通用查找
-                    IDocumentParser? parser = null;
-                    if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
-                    {
-                        parser = _parsers.FirstOrDefault(p => p is PdfParser);
-                    }
-                    if (parser == null)
-                    {
-                        parser = _parsers.FirstOrDefault(p => p.CanHandle(extension));
-                    }
-
-                    if (parser == null)
-                    {
-                        await SendLogAsync(userId, jobId, $"文件 {fileName} 格式不支持 ({extension})，跳过");
-                        continue;
-                    }
-
-                    // 定义内部解析函数（封装 OCR 上传逻辑）
-                    async Task<List<object>> ExecuteParseAsync(IDocumentParser p)
-                    {
-                        // 1. 状态反馈
-                        string statusMsg = $"正在解析文件: {fileName}";
-                        if (p is PdfParser) statusMsg += " (PDF 文本提取中)";
-                        else if (p is AliyunOcrParser) statusMsg += " (OCR 识别中，请稍候)";
-                        await SendLogAsync(userId, jobId, statusMsg);
-
-                        // 2. 准备上下文
-                        string? contextUrl = null;
-                        string? tempOcrKey = null;
-
-                        try
-                        {
-                            if (p is AliyunOcrParser)
-                            {
-                                await SendLogAsync(userId, jobId, $"正在上传文件到 OSS 以进行 OCR 识别...");
-                                tempOcrKey = $"temp/ocr/{Guid.NewGuid()}{extension}";
-                                if (stream.CanSeek) stream.Position = 0;
-                                await _fileStorage.SaveAsync(stream, tempOcrKey, "application/octet-stream");
-                                contextUrl = _urlProvider.ToPublicUrl(tempOcrKey);
-                            }
-
-                            // 3. 执行解析
-                            if (stream.CanSeek) stream.Position = 0;
-                            return await p.ParseAsync(stream, contextUrl);
-                        }
-                        finally
-                        {
-                            // 4. 清理临时文件
-                            if (!string.IsNullOrEmpty(tempOcrKey))
-                            {
-                                try { await _fileStorage.DeleteAsync(tempOcrKey); } catch { }
-                            }
-                        }
-                    }
-
-                    // 首次解析
-                    var rawData = await ExecuteParseAsync(parser);
-
-                    // PDF 降级策略：如果 PDF 文本提取为空或极少 (< 100 字符)，尝试 OCR
-                    bool isContentTooShort = rawData == null || rawData.Count == 0;
-                    if (!isContentTooShort && rawData != null)
-                    {
-                        // 尝试计算总字符数 (针对 PDF/Word 等文本解析结果)
-                        long totalCharCount = 0;
-                        foreach (var item in rawData)
-                        {
-                            if (item is string s) totalCharCount += s.Length;
-                            else if (item is Dictionary<string, object> d && d.ContainsKey("Content")) 
-                                totalCharCount += d["Content"]?.ToString()?.Length ?? 0;
-                            
-                            if (totalCharCount > 100) break;
-                        }
-                        if (totalCharCount < 100) isContentTooShort = true;
-                    }
-
-                    if (parser is PdfParser && isContentTooShort)
-                    {
-                        var ocrParser = _parsers.FirstOrDefault(p => p is AliyunOcrParser);
-                        if (ocrParser != null && ocrParser.CanHandle(extension))
-                        {
-                            await SendLogAsync(userId, jobId, $"PDF 文本提取内容过少，尝试自动切换 OCR 识别...");
-                            rawData = await ExecuteParseAsync(ocrParser);
-                        }
-                    }
-
-                    var rows = new List<Dictionary<string, object>>();
-
-                    if (rawData != null && rawData.Any())
-                    {
-                        foreach (var item in rawData)
-                        {
-                            Dictionary<string, object>? dictItem = null;
-
-                            if (item is Dictionary<string, object> dict)
-                            {
-                                dictItem = dict;
-                            }
-                            else if (item is string str)
-                            {
-                                if (!string.IsNullOrWhiteSpace(str))
-                                {
-                                    dictItem = new Dictionary<string, object> { { "Content", str } };
-                                }
-                            }
-                            else if (item != null)
-                            {
-                                dictItem = new Dictionary<string, object> { { "Data", item } };
-                            }
-
-                            if (dictItem != null)
-                            {
-                                // 注入源文件元数据，用于前端对照显示
-                                dictItem["_SourceFileId"] = fileId;
-                                dictItem["_SourceFileName"] = fileName;
-                                rows.Add(dictItem);
-                            }
-                        }
-                    }
-
-                    if (rows.Any())
-                    {
-                        allDataRows.AddRange(rows);
-                        await SendLogAsync(userId, jobId, $"文件 {fileName} 解析成功，共 {rows.Count} 行");
-                    }
-                    else
-                    {
-                        await SendLogAsync(userId, jobId, $"文件 {fileName} 内容为空，跳过");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "数据导入失败");
-                    await SendLogAsync(userId, jobId, $"文件 {fileName} 导入失败: {ex.Message}，跳过");
-                }
-            }
-
-            return allDataRows;
-        }
 
         /// <summary>
         /// 批量处理数据核心流程
         /// </summary>
+        [Obsolete("此方法已被 _orchestrator.ProcessDataInBatchesAsync 替代")]
         private async Task ProcessDataInBatchesAsync(
             long jobId, 
             SmartRefineJobMeta meta, 
@@ -664,263 +499,7 @@ namespace Services.DataOrg.SmartRefine
         }
         public async Task<TemplateAnalysisResult> AnalyzeTemplateAsync(long fileId)
         {
-            var result = new TemplateAnalysisResult { IsValid = true };
-
-            try
-            {
-                // 1. 获取文件
-                var _context = _contextFactory.CreateContext(WriteRoRead.Read);
-                var fileAsset = await _context.Set<FileAsset>().FirstOrDefaultAsync(x => x.Id == fileId);
-                if (fileAsset == null)
-                {
-                    result.IsValid = false;
-                    result.Message = "文件不存在";
-                    return result;
-                }
-
-                // 2. 读取文件
-                using var stream = await _fileStorage.GetAsync(fileAsset.Path);
-                if (stream == null)
-                {
-                    result.IsValid = false;
-                    result.Message = "无法读取文件内容";
-                    return result;
-                }
-
-                // 复制流以支持多次读取 (MiniExcel 和 ZipArchive 都需要读取)
-                using var ms = new MemoryStream();
-                await stream.CopyToAsync(ms);
-                ms.Position = 0;
-
-                // 3. 提取批注 (Excel Comments) - 仅支持 .xlsx
-                // 批注通常包含字段的详细要求，对理解模板至关重要
-                var comments = new Dictionary<string, string>();
-                var ext = global::System.IO.Path.GetExtension(fileAsset.Path).ToLower();
-                var excelType = MiniExcelLibs.ExcelType.UNKNOWN;
-
-                if (ext == ".xls") excelType = MiniExcelLibs.ExcelType.UNKNOWN;
-                else if (ext == ".xlsx") excelType = MiniExcelLibs.ExcelType.XLSX;
-                else if (ext == ".csv") excelType = MiniExcelLibs.ExcelType.CSV;
-
-                if (excelType == MiniExcelLibs.ExcelType.XLSX)
-                {
-                    comments = ExtractExcelComments(ms);
-                    ms.Position = 0;
-                }
-
-                // 4. 读取前 100 行数据 (包括表头、示例数据等)
-                var rows = MiniExcelLibs.MiniExcel.Query(ms, useHeaderRow: false, excelType: excelType)
-                                        .Take(100)
-                                        .Cast<IDictionary<string, object>>()
-                                        .ToList();
-
-                if (rows.Count == 0)
-                {
-                    result.IsValid = false;
-                    result.Message = "文件内容为空";
-                    return result;
-                }
-
-                // 5. 构建 AI 分析上下文
-                var contextBuilder = new StringBuilder();
-                contextBuilder.AppendLine("请分析以下 Excel 模板片段 (前 100 行)，识别目标数据结构。");
-                contextBuilder.AppendLine("注意：");
-                contextBuilder.AppendLine("1. 表头可能不在第一行。");
-                contextBuilder.AppendLine("2. 批注 (Comments) 中可能包含关键的字段约束或说明。");
-                contextBuilder.AppendLine("3. 后续行可能包含示例数据，有助于推断数据类型。");
-                contextBuilder.AppendLine("4. 请忽略纯标题行或空行，找到真正的数据列定义。");
-                contextBuilder.AppendLine();
-                contextBuilder.AppendLine("--- 数据片段开始 ---");
-
-                int rowIndex = 1;
-                foreach (var row in rows)
-                {
-                    var lineBuilder = new List<string>();
-                    foreach (var key in row.Keys) // Key is 'A', 'B', 'C'...
-                    {
-                        var cellRef = $"{key}{rowIndex}";
-                        var value = row[key]?.ToString()?.Trim();
-                        
-                        // 附加批注信息
-                        if (comments.TryGetValue(cellRef, out var comment))
-                        {
-                            value = $"{value} [批注: {comment}]";
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(value))
-                        {
-                            lineBuilder.Add($"{key}:{value}");
-                        }
-                    }
-                    
-                    if (lineBuilder.Any())
-                    {
-                        contextBuilder.AppendLine($"Row {rowIndex}: {string.Join(" | ", lineBuilder)}");
-                    }
-                    rowIndex++;
-                }
-                contextBuilder.AppendLine("--- 数据片段结束 ---");
-
-                // 6. 调用 AI 进行分析
-                var aiResult = await CallAiForTemplateAnalysis(contextBuilder.ToString());
-                if (aiResult != null)
-                {
-                    result = aiResult;
-                }
-                else
-                {
-                    // AI 调用失败或无法解析，回退到简单逻辑 (读取第一行)
-                    _logger.LogWarning("AI 分析模板失败，回退到基础模式");
-                    return await FallbackAnalyzeAsync(rows);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "模板分析失败");
-                result.IsValid = false;
-                result.Message = $"模板文件解析异常: {ex.Message}";
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// 提取 Excel 批注 (简单实现，仅支持 .xlsx)
-        /// </summary>
-        private Dictionary<string, string> ExtractExcelComments(Stream stream)
-        {
-            var comments = new Dictionary<string, string>();
-            try
-            {
-                using var archive = new ZipArchive(stream, ZipArchiveMode.Read, true); // keep stream open
-                var commentEntry = archive.GetEntry("xl/comments1.xml"); // 假设批注在第一个 Sheet
-                if (commentEntry != null)
-                {
-                    using var entryStream = commentEntry.Open();
-                    var doc = XDocument.Load(entryStream);
-                    var ns = doc.Root?.GetDefaultNamespace() ?? XNamespace.None;
-
-                    foreach (var comment in doc.Descendants(ns + "comment"))
-                    {
-                        var cellRef = comment.Attribute("ref")?.Value;
-                        var text = string.Join("", comment.Descendants(ns + "t").Select(t => t.Value));
-                        
-                        if (!string.IsNullOrEmpty(cellRef) && !string.IsNullOrEmpty(text))
-                        {
-                            comments[cellRef] = text;
-                        }
-                    }
-                }
-                else
-                {
-                    // 尝试查找其他可能的批注文件 (如 xl/comments.xml)
-                    var otherEntry = archive.Entries.FirstOrDefault(e => e.FullName.StartsWith("xl/comments") && e.FullName.EndsWith(".xml"));
-                    if (otherEntry != null)
-                    {
-                        using var entryStream = otherEntry.Open();
-                        var doc = XDocument.Load(entryStream);
-                        var ns = doc.Root?.GetDefaultNamespace() ?? XNamespace.None;
-
-                        foreach (var comment in doc.Descendants(ns + "comment"))
-                        {
-                            var cellRef = comment.Attribute("ref")?.Value;
-                            var text = string.Join("", comment.Descendants(ns + "t").Select(t => t.Value));
-                            
-                            if (!string.IsNullOrEmpty(cellRef) && !string.IsNullOrEmpty(text))
-                            {
-                                comments[cellRef] = text;
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "提取批注失败 (可能不是标准 xlsx 或无批注)");
-            }
-            return comments;
-        }
-
-        /// <summary>
-        /// 调用 AI 分析模板结构
-        /// </summary>
-        private async Task<TemplateAnalysisResult?> CallAiForTemplateAnalysis(string context)
-        {
-            try
-            {
-                var prompt = @"
-你是一个数据专家。请根据提供的 Excel 数据片段，分析并提取目标数据模板的结构定义。
-返回 JSON 格式，包含以下字段：
-- isValid: boolean (是否找到有效的表格结构)
-- message: string (分析结果摘要)
-- fields: Array (字段列表)
-  - name: string (字段名/表头)
-  - dataType: string (建议类型: String, Number, Date, Boolean, Enum)
-  - description: string (综合表头、批注和示例数据得出的字段说明/约束)
-  - isRequired: boolean (根据上下文推断是否必填)
-- warnings: Array<string> (发现的潜在问题或建议)
-
-只返回纯 JSON，不要包含 Markdown 格式标记。
-";
-                var request = new ChatRequest
-                {
-                    // 使用 Flash 模型以提升响应速度
-                    Model = "qwen-flash",
-                    Messages = new List<ChatMessage>
-                    {
-                        new ChatMessage { Role = "system", Content = prompt },
-                        new ChatMessage { Role = "user", Content = context }
-                    }
-                };
-
-                var response = await _chatClient.ChatAsync(request);
-                var content = response.Choices.FirstOrDefault()?.Message?.Content;
-
-                if (!string.IsNullOrEmpty(content))
-                {
-                    // 清理 Markdown 标记 (```json ... ```)
-                    content = content.Replace("```json", "").Replace("```", "").Trim();
-                    return JsonConvert.DeserializeObject<TemplateAnalysisResult>(content);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "AI 模板分析请求失败");
-            }
-            return null;
-        }
-
-        /// <summary>
-        /// 回退分析模式 (读取第一行)
-        /// </summary>
-        private Task<TemplateAnalysisResult> FallbackAnalyzeAsync(List<IDictionary<string, object>> rows)
-        {
-            var result = new TemplateAnalysisResult { IsValid = true };
-            if (rows.Count == 0)
-            {
-                result.IsValid = false;
-                result.Message = "文件为空";
-                return Task.FromResult(result);
-            }
-
-            // 假设第一行是表头
-            var firstRow = rows[0];
-            foreach (var key in firstRow.Keys)
-            {
-                var val = firstRow[key]?.ToString();
-                if (!string.IsNullOrWhiteSpace(val))
-                {
-                    result.Fields.Add(new TemplateField
-                    {
-                        Name = val,
-                        DataType = "String",
-                        Description = "自动提取 (回退模式)"
-                    });
-                }
-            }
-            
-            result.Message = $"基础模式解析完成，共 {result.Fields.Count} 个字段";
-            return Task.FromResult(result);
+            return await _templateAnalyzer.AnalyzeAsync(fileId);
         }
     }
 }

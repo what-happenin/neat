@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Model.Dtos.DataOrg;
+using Model.Dtos.DataOrg.SmartRefine;
 using Model.Dtos.System;
 using Model.Abstractions.Dtos;
 using System.Collections.Generic;

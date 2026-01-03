@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using IServices;
 using Model.Dtos.DataOrg;
+using Model.Dtos.DataOrg.SmartRefine;
 using Newtonsoft.Json;
 using Hangfire;
 using Services.BackgroundJobs.Jobs.DataOrg;

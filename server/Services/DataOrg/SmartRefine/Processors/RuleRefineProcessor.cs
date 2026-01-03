@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Model.Dtos.DataOrg;
+using Model.Dtos.DataOrg.SmartRefine;
 using System.Collections.Generic;
 
 namespace Services.DataOrg.SmartRefine.Processors
