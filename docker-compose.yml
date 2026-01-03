@@ -58,9 +58,11 @@ services:
       dockerfile: deploy/nginx/Dockerfile
     container_name: dataorg-nginx
     ports:
-      # 对外暴露统一入口，宿主机 18080 -> 容器 80
+      # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
       # 外部 Hub Nginx 将反代到此端口
       - "18080:80"
+      # 对外暴露管理端入口，宿主机 18081 -> 容器 81 (Admin端)
+      - "18081:81"
     volumes:
       # 挂载配置文件
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
