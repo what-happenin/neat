@@ -1,0 +1,50 @@
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+hongjy@ubuntu:~/dataorg$ ./deploy/scripts/update_app.sh
+[INFO] 1. 正在拉取最新代码 (git pull)...
+Already up to date.
+[INFO] 2. 正在重新构建并重启服务...
+WARN[0000] /home/hongjy/dataorg/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+Compose can now delegate builds to bake for better performance.
+ To do so, set COMPOSE_BAKE=true.
+[+] Building 30.5s (10/13)                                                                    docker:default
+ => [dataorg-api internal] load build definition from Dockerfile                                        0.0s
+ => => transferring dockerfile: 2.65kB                                                                  0.0s
+ => [dataorg-api internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0                        0.0s
+ => [dataorg-api internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0                           0.0s
+ => [dataorg-api internal] load .dockerignore                                                           0.0s
+ => => transferring context: 312B                                                                       0.0s
+ => [dataorg-api build 1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0                                       0.0s
+ => [dataorg-api stage-1 1/4] FROM mcr.microsoft.com/dotnet/aspnet:8.0                                  0.0s
+ => [dataorg-api internal] load build context                                                           0.3s
+ => => transferring context: 21.01MB                                                                    0.3s
+ => CACHED [dataorg-api build 2/4] WORKDIR /src                                                         0.0s
+ => [dataorg-api build 3/4] COPY . .                                                                    0.4s
+ => ERROR [dataorg-api build 4/4] RUN dotnet restore Server/API/API.csproj  && dotnet publish Server/  29.7s
+------                                                                                                       
+ > [dataorg-api build 4/4] RUN dotnet restore Server/API/API.csproj  && dotnet publish Server/API/API.csproj -c Release -o /app/publish --no-restore:                                                                     
+1.807   Determining projects to restore...                                                                   
+25.49   Restored /src/Server/Common/Common.csproj (in 22.67 sec).                                            
+25.49   Restored /src/Server/IServices/IServices.csproj (in 22.67 sec).                                      
+25.49   Restored /src/Server/Model/Model.csproj (in 22.67 sec).
+25.49   Restored /src/Server/API/API.csproj (in 22.67 sec).
+25.49   Restored /src/Server/Services/Services.csproj (in 22.67 sec).
+25.49   Restored /src/Server/DBFactory/DBFactory.csproj (in 22.67 sec).
+29.51 /src/Server/Common/Exceptions/ResponseException.cs(1,14): error CS0234: The type or namespace name 'Enums' does not exist in the namespace 'Common' (are you missing an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Infrastructure/AI/Bailian/BailianClient.cs(12,32): error CS0234: The type or namespace name 'Abstractions' does not exist in the namespace 'Common.Infrastructure.AI' (are you missing an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Infrastructure/Sms/AliyunSmsSender.cs(4,14): error CS0234: The type or namespace name 'Enums' does not exist in the namespace 'Common' (are you missing an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Models/ResponseMessage.cs(1,14): error CS0234: The type or namespace name 'Enums' does not exist in the namespace 'Common' (are you missing an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Infrastructure/AI/Bailian/BailianClient.cs(47,50): error CS0246: The type or namespace name 'IChatClient' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Infrastructure/AI/Bailian/BailianClient.cs(280,51): error CS0246: The type or namespace name 'ChatRequest' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Infrastructure/AI/Bailian/BailianClient.cs(280,27): error CS0246: The type or namespace name 'ChatResponse' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Infrastructure/AI/Bailian/BailianClient.cs(336,63): error CS0246: The type or namespace name 'ChatRequest' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Exceptions/ResponseException.cs(43,16): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Exceptions/ResponseException.cs(15,26): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Exceptions/ResponseException.cs(25,68): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Exceptions/ResponseException.cs(25,90): error CS0103: The name 'ErrorCode' does not exist in the current context [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Models/ResponseMessage.cs(16,16): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Models/ResponseMessage.cs(35,32): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Models/ResponseMessage.cs(43,32): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+29.51 /src/Server/Common/Models/ResponseMessage.cs(52,32): error CS0246: The type or namespace name 'ErrorCode' could not be found (are you missing a using directive or an assembly reference?) [/src/Server/Common/Common.csproj]
+------
+failed to solve: process "/bin/sh -c dotnet restore Server/API/API.csproj  && dotnet publish Server/API/API.csproj -c Release -o /app/publish --no-restore" did not complete successfully: exit code: 1
+hongjy@ubuntu:~/dataorg$ 
