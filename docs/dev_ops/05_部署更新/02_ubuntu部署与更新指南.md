@@ -69,9 +69,61 @@ cd ~/dataorg
 3.  **Docker Up**: 重启容器（仅重建有变动的服务）。
 4.  **Prune**: 清理悬空的旧镜像，释放磁盘空间。
 
-## 4. 故障排查
+## 4. 单容器手动管理 (进阶)
 
-### 4.1 容器无法启动
+当遇到构建失败需要排查，或只需要更新特定服务（如仅前端代码变动）时，无需运行全量更新脚本。可使用以下 Docker Compose 命令精确控制单个容器。
+
+### 4.1 常用服务名速查
+*   **前端/网关**: `dataorg-nginx` (包含 Vue 管理端和 Nuxt 用户端)
+*   **后端 API**: `dataorg-api`
+*   **数据库**: `dataorg-sqlserver`
+
+### 4.2 单独构建与更新 (最常用)
+当你修改了代码，需要重新编译并应用到特定容器时：
+
+```bash
+# 语法：docker compose up -d --build --no-deps [服务名]
+# 参数说明：
+#   --build: 强制根据最新代码重新构建镜像
+#   --no-deps: 不重启依赖它的其他服务 (避免牵一发而动全身)
+
+# 场景 1：前端代码更新 (Nuxt/Vue)
+# 解决 "Nuxt项目构建问题" 后，仅需重跑这一步
+docker compose up -d --build --no-deps dataorg-nginx
+
+# 场景 2：后端代码更新 (.NET API)
+docker compose up -d --build --no-deps dataorg-api
+```
+
+### 4.3 单独停止与启动
+仅控制容器运行状态，不涉及代码构建。
+
+```bash
+# 停止特定服务
+docker compose stop [服务名]
+# 示例：docker compose stop dataorg-api
+
+# 启动特定服务
+docker compose start [服务名]
+
+# 重启特定服务
+docker compose restart [服务名]
+```
+
+### 4.4 查看实时日志
+排查特定服务报错时使用。
+
+```bash
+# 实时跟踪最后 100 行日志 (Ctrl+C 退出)
+docker compose logs -f --tail=100 [服务名]
+
+# 示例：查看前端构建/运行日志
+docker compose logs -f --tail=100 dataorg-nginx
+```
+
+## 5. 故障排查
+
+### 5.1 容器无法启动
 查看日志：
 ```bash
 docker compose logs -f [service_name]
@@ -79,23 +131,23 @@ docker compose logs -f [service_name]
 docker compose logs -f dataorg-api
 ```
 
-### 4.2 数据库连接失败
+### 5.2 数据库连接失败
 *   检查 `dataorg-sqlserver` 容器是否健康 (`docker ps`)。
 *   检查 `appsettings.json` 中的连接字符串是否指向 `dataorg-sqlserver` (容器名) 或正确 IP。
 
-### 4.3 权限问题
+### 5.3 权限问题
 如果脚本提示 Permission denied：
 ```bash
 chmod +x deploy/scripts/update_app.sh
 ```
 
-### 4.4 端口冲突
+### 5.4 端口冲突
 如果宿主机 80/443/18080 等端口被占用，请修改 `docker-compose.yml` 中的 `ports` 映射。
 
-## 5. 高级配置
+## 6. 高级配置
 
-### 5.1 数据备份
+### 6.1 数据备份
 定期备份 `deploy/data/mssql` 目录。
 
-### 5.2 HTTPS 配置
+### 6.2 HTTPS 配置
 在 `deploy/nginx/conf.d` 中修改 Nginx 配置，挂载证书文件到容器中，并开启 443 监听。
