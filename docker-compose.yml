@@ -74,6 +74,7 @@ services:
     restart: unless-stopped
     networks:
       - dataorg-net
+      - hub_network
 
 # ==========================================
 # 网络配置
@@ -81,3 +82,5 @@ services:
 networks:
   dataorg-net:
     driver: bridge
+  hub_network:
+    external: true
