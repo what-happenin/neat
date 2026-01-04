@@ -6,6 +6,7 @@ using Common.Infrastructure.Realtime.Abstractions;
 using Common.Infrastructure.Realtime.Models;
 using Common.Infrastructure.Realtime.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 
 namespace API.Middlewares
 {
@@ -17,6 +18,7 @@ namespace API.Middlewares
         private readonly RequestDelegate _next;
         private readonly IRealtimeChannel _channel;
         private readonly IConnectionLimiter _limiter;
+        private readonly ILogger<RealtimeMiddleware> _logger;
 
         /// <summary>
         /// 初始化实时中间件
@@ -24,11 +26,13 @@ namespace API.Middlewares
         /// <param name="next">请求委托</param>
         /// <param name="channel">实时通道</param>
         /// <param name="limiter">连接限制器</param>
-        public RealtimeMiddleware(RequestDelegate next, IRealtimeChannel channel, IConnectionLimiter limiter)
+        /// <param name="logger">日志记录器</param>
+        public RealtimeMiddleware(RequestDelegate next, IRealtimeChannel channel, IConnectionLimiter limiter, ILogger<RealtimeMiddleware> logger)
         {
             _next = next;
             _channel = channel;
             _limiter = limiter;
+            _logger = logger;
         }
 
         /// <summary>
@@ -38,11 +42,24 @@ namespace API.Middlewares
         /// <returns>异步任务</returns>
         public async Task InvokeAsync(HttpContext context)
         {
+            // 详细请求日志，用于排查 404 问题
+            if (context.Request.Path.Value?.Contains("realtime", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                _logger.LogInformation($"[RealtimeMiddleware] Incoming: {context.Request.Method} {context.Request.Path} | Query: {context.Request.QueryString}");
+            }
+
             if (IsSseRequest(context))
             {
+                _logger.LogInformation("[RealtimeMiddleware] Handling SSE Request...");
                 await HandleSseRequestAsync(context);
                 return;
             }
+
+            if (context.Request.Path.Value?.Contains("realtime", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                 _logger.LogWarning("[RealtimeMiddleware] Not identified as SSE Request, passing to next middleware (Potential 404 cause)");
+            }
+            
             await _next(context);
         }
 
@@ -53,10 +70,34 @@ namespace API.Middlewares
         /// <returns>如果是 SSE 请求则返回 true</returns>
         private bool IsSseRequest(HttpContext context)
         {
-            // 检查路径是否为连接端点，且请求头 Accept 是否为 text/event-stream
-            return context.Request.Path.StartsWithSegments("/api/realtime/connect") &&
-                   string.Equals(context.Request.Headers["Accept"], "text/event-stream", 
-                       StringComparison.OrdinalIgnoreCase);
+            var path = context.Request.Path;
+            var accept = context.Request.Headers["Accept"].ToString();
+
+            // 检查路径是否为连接端点
+            // 兼容带有 /api 前缀和不带前缀的情况
+            bool isPathMatch = path.StartsWithSegments("/api/realtime/connect") || 
+                               path.StartsWithSegments("/realtime/connect");
+            
+            // 检查 Accept 头
+            // 注意：某些代理或客户端可能发送 */*，或者不发送标准的 text/event-stream
+            // 为了提高兼容性，只要路径匹配，我们就尝试作为 SSE 处理
+            bool isHeaderMatch = string.Equals(accept, "text/event-stream", StringComparison.OrdinalIgnoreCase);
+
+            // 仅对相关路径输出详细判定日志
+            if (path.Value?.Contains("realtime/connect") == true)
+            {
+                if (isPathMatch && !isHeaderMatch)
+                {
+                     _logger.LogWarning($"[RealtimeMiddleware] Client sent Accept={accept} instead of text/event-stream, but path matched. Treating as SSE.");
+                }
+                else
+                {
+                     _logger.LogInformation($"[RealtimeMiddleware] IsSseRequest Check: PathMatch={isPathMatch} ({path}), HeaderMatch={isHeaderMatch} ({accept})");
+                }
+            }
+
+            // 只要路径匹配就认为是 SSE 请求 (放宽条件以解决 404 问题)
+            return isPathMatch;
         }
 
         /// <summary>

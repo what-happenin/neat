@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Model.Entities;
 using System.Text;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace API.Extensions
 {
@@ -61,8 +63,10 @@ namespace API.Extensions
                     {
                         var accessToken = context.Request.Query["access_token"];
                         var path = context.HttpContext.Request.Path;
+                        // 兼容 /api 前缀和无前缀路径 (适应不同的反向代理配置)
                         if (!string.IsNullOrEmpty(accessToken) &&
-                            (path.StartsWithSegments("/api/realtime/connect")))
+                            (path.StartsWithSegments("/api/realtime/connect") || 
+                             path.StartsWithSegments("/realtime/connect")))
                         {
                             context.Token = accessToken;
                         }

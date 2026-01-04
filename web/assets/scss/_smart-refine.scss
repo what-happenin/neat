@@ -446,8 +446,8 @@
 
 .step-confirm {
     max-width: 600px; /* 略微增加卡片宽度 */
-    margin: 0 auto;
-    min-height: 100%;
+    margin: auto;     /* 上下左右自动居中 */
+    width: 100%;      /* 确保宽度 */
     display: flex;
     flex-direction: column;
     justify-content: center;
