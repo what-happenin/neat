@@ -95,5 +95,10 @@ namespace Common.Infrastructure.Storage
             var safeKey = objectKey.TrimStart('/', '\\');
             return Path.Combine(_rootPath, safeKey);
         }
+
+        public Dictionary<string, string> GeneratePostPolicy(string dir, string fileName, long expireSeconds = 300)
+        {
+            throw new NotSupportedException("LocalFileStorage does not support Client Direct Upload (Post Policy).");
+        }
     }
 }

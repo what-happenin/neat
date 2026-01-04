@@ -1,8 +1,8 @@
-/* 会员中心 (Member Center) Styles */
+/* 会员中心样式 */
 /* 基于会员中心重构方案 V2.0 重构 */
 
 // ==========================================
-// 0. 变量定义 (Variables)
+// 0. 变量定义
 // ==========================================
 $member-primary-color: var(--primary-color, #409EFF); // 默认回退到蓝色
 $member-active-color: #ff5473; // 激活项颜色 (粉/红)
@@ -14,7 +14,7 @@ $member-muted-color: var(--muted-color, #777); // 弱化文本颜色
 $member-muted-3-color: var(--muted-3-color, #b1b1b1); // 三级弱化颜色
 
 // ==========================================
-// 1. 基础容器与布局 (Layout & Container)
+// 1. 基础容器与布局
 // ==========================================
 .account-box {
 	// 最小高度策略 (重构方案 4.1)
@@ -89,8 +89,8 @@ $member-muted-3-color: var(--muted-3-color, #b1b1b1); // 三级弱化颜色
 		
 		.nav-box {
 			// 覆盖 Element Plus 菜单缩进变量
-			// 默认是 20px，增加到 30px 以增强层级感
-			--el-menu-level-padding: 30px;
+			// 默认是 20px，增加到 40px 以增强层级感
+			--el-menu-level-padding: 40px;
 			
 			.el-menu {
 				border: none;
@@ -178,7 +178,7 @@ $member-muted-3-color: var(--muted-3-color, #b1b1b1); // 三级弱化颜色
 }
 
 // ==========================================
-// 2. 表单与交互 (Forms)
+// 2. 表单与交互
 // ==========================================
 .form-tabs {
 	.el-tabs__nav-wrap:after {
@@ -225,7 +225,7 @@ $member-muted-3-color: var(--muted-3-color, #b1b1b1); // 三级弱化颜色
 }
 
 // ==========================================
-// 3. 列表与表格 (Lists & Tables)
+// 3. 列表与表格
 // ==========================================
 
 // 表格响应式包裹容器 (重构方案 4.2)

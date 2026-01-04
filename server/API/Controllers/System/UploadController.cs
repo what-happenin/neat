@@ -9,6 +9,8 @@ using System.Net;
 using Common.Infrastructure.Urls;
 using Common.Infrastructure.Http;
 using HttpRequest = Common.Infrastructure.Http.HttpRequest;
+using Common.Infrastructure.Storage;
+using Model.Dtos.System;
 
 namespace API.Controllers.System
 {
@@ -19,13 +21,20 @@ namespace API.Controllers.System
     [Route("api/system/uploads")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class UploadController(IFileService fileService, IFileAssetService fileAssetService, IUserService userService, IFileUrlProvider urlProvider, HttpClientWrapper httpClient) : ControllerBase
+    public class UploadController(
+        IFileService fileService, 
+        IFileAssetService fileAssetService, 
+        IUserService userService, 
+        IFileUrlProvider urlProvider, 
+        HttpClientWrapper httpClient,
+        IFileStorage fileStorage) : ControllerBase
     {
         private readonly IFileService _fileService = fileService;
         private readonly IFileAssetService _fileAssetService = fileAssetService;
         private readonly IUserService _userService = userService;
         private readonly IFileUrlProvider _urlProvider = urlProvider;
         private readonly HttpClientWrapper _httpClient = httpClient;
+        private readonly IFileStorage _fileStorage = fileStorage;
 
         /// <summary>
         /// 文件上传
@@ -134,5 +143,89 @@ namespace API.Controllers.System
 
             return Ok($"data:{response.ContentHeaders?.ContentType?.MediaType};base64,{result}");
         }
+
+        #region OSS Direct Upload
+
+        /// <summary>
+        /// 获取OSS上传签名 (Policy)
+        /// </summary>
+        /// <param name="fileName">文件名 (用于生成后缀)</param>
+        /// <param name="dirType">目录类型 (e.g. upload, avatar, document)</param>
+        /// <returns>签名信息</returns>
+        [HttpGet("oss/policy")]
+        [Authorize]
+        public IActionResult GetPolicy([FromQuery] string fileName, [FromQuery] string dirType = "upload")
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                throw new ResponseException("文件名不能为空");
+            }
+
+            // 规范化目录类型，防止路径穿越
+            dirType = dirType.Trim().TrimStart('/').TrimEnd('/').Replace("..", "").Replace("\\", "/");
+            if (string.IsNullOrWhiteSpace(dirType)) dirType = "upload";
+
+            // 构造目录前缀：{dirType}/{yyyyMM}/{dd}/
+            string folder = DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd");
+            string dir = $"{dirType}/{folder}/";
+
+            try
+            {
+                var result = _fileStorage.GeneratePostPolicy(dir, fileName);
+                return Ok(result);
+            }
+            catch (NotSupportedException)
+            {
+                throw new ResponseException("当前存储模式不支持直传功能");
+            }
+        }
+
+        /// <summary>
+        /// 上传完成回调
+        /// </summary>
+        /// <param name="input">回调参数</param>
+        /// <returns>文件信息</returns>
+        [HttpPost("oss/callback")]
+        [Authorize]
+        public async Task<IActionResult> Callback([FromBody] OssCallbackDto input)
+        {
+            var userId = _userService.GetUserId();
+            // 校验参数
+            if (string.IsNullOrWhiteSpace(input.ObjectKey)) throw new ResponseException("ObjectKey不能为空");
+
+            // 登记文件资产 (使用 AddOrGetAsync 实现幂等)
+            // 注意：StorageProvider 默认为 AliyunOss，因为这是直传接口
+            // 路径处理：OSS Key 通常不带 /，但系统内部 Path 习惯带 /
+            var path = "/" + input.ObjectKey.TrimStart('/');
+
+            var asset = await _fileAssetService.AddOrGetAsync(new FileAsset
+            {
+                OwnerUserId = userId,
+                StorageProvider = "AliyunOss",
+                Path = path,
+                Sha256 = input.Sha256,
+                Size = input.FileSize,
+                ContentType = input.ContentType,
+                MetaJson = null
+            });
+
+            // 构造返回结果
+            var dto = new FileDto
+            {
+                AssetId = asset.Id,
+                FileName = input.OriginalName,
+                FileSize = input.FileSize,
+                FileExt = FileUtils.GetFileExt(input.OriginalName),
+                ContentType = input.ContentType,
+                Sha256 = asset.Sha256,
+                StorageProvider = asset.StorageProvider,
+                FilePath = _urlProvider.ToPublicUrl(asset.Path, HttpContext),
+                ThumbPath = new List<string>() // 直传暂不处理缩略图
+            };
+
+            return Ok(dto);
+        }
+
+        #endregion
     }
 }

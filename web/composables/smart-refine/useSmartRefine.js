@@ -4,11 +4,15 @@ import realtime from '../../utils/realtime'
 import { exportFile } from '../../utils/fileUtils'
 import { createRefineTask, startRefineTask, getRefineTaskResult, analyzeTemplate } from '../../api/smart-refine'
 import { useRefineTaskMonitor } from './useRefineTaskMonitor'
+import { useOssUpload } from '../useOssUpload'
 
 /**
  * 智能精炼逻辑
  */
 export const useSmartRefine = () => {
+    // 引入 OSS 直传 Hook
+    const { uploadToOss } = useOssUpload()
+
     // 引入任务监控 Hook
     const { 
         processingStatus, 
@@ -86,29 +90,12 @@ export const useSmartRefine = () => {
         }))
     }
 
-    // 上传单个文件
-    const uploadSingleFile = (file) => {
-        return new Promise((resolve, reject) => {
-            const formData = new FormData()
-            formData.append('file', file)
-            
-            useHttp({
-                method: 'file',
-                url: '/api/system/uploads', // 假设这是上传接口
-                data: formData,
-                success: (res) => {
-                    // 假设返回格式为 [{ assetId: 123, ... }]
-                    if (res.data && res.data.length > 0) {
-                        resolve(res.data[0])
-                    } else {
-                        reject(new Error('上传响应格式错误'))
-                    }
-                },
-                error: (err) => {
-                    reject(err)
-                }
-            })
-        })
+    // 上传单个文件 (改为 OSS 直传)
+    const uploadSingleFile = async (file) => {
+        // 使用 OSS 直传 Hook
+        // 注意：uploadToOss 返回的是单个 FileDto 对象，而不是数组
+        const res = await uploadToOss(file, 'smart-refine')
+        return res
     }
 
     // 校验并进入下一步 (包含实际上传)
