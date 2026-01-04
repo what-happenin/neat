@@ -40,32 +40,24 @@
 						background-color="#fff"
 						text-color="unset"
 						router>
-						<el-sub-menu index="4">
-							<template #title>
-								<el-icon><ElIconPostcard /></el-icon>
-								<span>资金管理</span>
-							</template>
-							<el-menu-item index="/account/balance">余额记录</el-menu-item>
-							<el-menu-item index="/account/recharge">充值记录</el-menu-item>
-							<el-menu-item index="/account/point">积分记录</el-menu-item>
-						</el-sub-menu>
-						<el-sub-menu index="5">
-							<template #title>
-								<el-icon><ElIconDocument /></el-icon>
-								<span>投搞管理</span>
-							</template>
-							<el-menu-item index="/account/contribute/edit">立即投稿</el-menu-item>
-							<el-menu-item index="/account/contribute">稿件管理</el-menu-item>
-						</el-sub-menu>
-						<el-sub-menu index="6">
-							<template #title>
-								<el-icon><ElIconSetting /></el-icon>
-								<span>账户安全</span>
-							</template>
-							<el-menu-item index="/account/setting/info">基本资料</el-menu-item>
-							<el-menu-item index="/account/setting/bind">账号绑定</el-menu-item>
-							<el-menu-item index="/account/setting/password">修改密码</el-menu-item>
-						</el-sub-menu>
+						
+						<!-- Dynamic Menu Rendering -->
+						<template v-for="menu in menuItems" :key="menu.id">
+							<el-sub-menu v-if="menu.children && menu.children.length" :index="menu.index">
+								<template #title>
+									<el-icon><component :is="menu.icon" /></el-icon>
+									<span>{{ menu.title }}</span>
+								</template>
+								<el-menu-item v-for="child in menu.children" :key="child.path" :index="child.path">
+									{{ child.title }}
+								</el-menu-item>
+							</el-sub-menu>
+							<el-menu-item v-else :index="menu.path">
+								<el-icon><component :is="menu.icon" /></el-icon>
+								<span>{{ menu.title }}</span>
+							</el-menu-item>
+						</template>
+
 						<el-menu-item index="/account/login" @click="exit">
 							<el-icon><ElIconSwitchButton /></el-icon>
 							<span>退出登录</span>
@@ -78,8 +70,12 @@
 </template>
 
 <script setup>
+	import { useAccountMenu } from '@/composables/account/useAccountMenu'
+
 	//获取当前用户信息
 	const userInfo = await useUser('info')
+	//获取菜单配置
+	const { menuItems } = useAccountMenu()
 	
 	//定义页面属性
 	const datas = reactive({

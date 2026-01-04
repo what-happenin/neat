@@ -1,0 +1,128 @@
+element.style {
+}
+.el-menu--vertical:not(.el-menu--collapse):not(.el-menu--popup-container) .el-menu-item, .el-menu--vertical:not(.el-menu--collapse):not(.el-menu--popup-container) .el-menu-item-group__title, .el-menu--vertical:not(.el-menu--collapse):not(.el-menu--popup-container) .el-sub-menu__title {
+    padding-left: calc(var(--el-menu-base-level-padding) + var(--el-menu-level) * var(--el-menu-level-padding));
+    white-space: nowrap;
+}
+.account-box .navbar .nav-box .el-menu-item, .account-box .navbar .nav-box .el-sub-menu__title {
+    color: var(--main-color);
+    font-size: 0.94rem;
+    height: 3.12rem;
+    line-height: 3.12rem;
+}
+.el-menu--vertical:not(.el-menu--collapse):not(.el-menu--popup-container) .el-menu-item, .el-menu--vertical:not(.el-menu--collapse):not(.el-menu--popup-container) .el-menu-item-group__title, .el-menu--vertical:not(.el-menu--collapse):not(.el-menu--popup-container) .el-sub-menu__title {
+    padding-left: calc(var(--el-menu-base-level-padding) + var(--el-menu-level) * var(--el-menu-level-padding));
+    white-space: nowrap;
+}
+.el-menu:not(.el-menu--collapse) .el-sub-menu__title {
+    padding-right: calc(var(--el-menu-base-level-padding) + var(--el-menu-icon-width));
+}
+.el-menu:not(.el-menu--collapse) .el-sub-menu__title {
+    padding-right: calc(var(--el-menu-base-level-padding) + var(--el-menu-icon-width));
+}
+.el-sub-menu__title {
+    align-items: center;
+    box-sizing: border-box;
+    color: var(--el-menu-text-color);
+    cursor: pointer;
+    display: flex;
+    font-size: var(--el-menu-item-font-size);
+    height: var(--el-menu-item-height);
+    line-height: var(--el-menu-item-height);
+    list-style: none;
+    padding: 0 var(--el-menu-base-level-padding);
+    position: relative;
+    transition: border-color var(--el-transition-duration), background-color var(--el-transition-duration), color var(--el-transition-duration);
+    white-space: nowrap;
+}
+.el-sub-menu__title {
+    align-items: center;
+    box-sizing: border-box;
+    color: var(--el-menu-text-color);
+    cursor: pointer;
+    display: flex;
+    font-size: var(--el-menu-item-font-size);
+    height: var(--el-menu-item-height);
+    line-height: var(--el-menu-item-height);
+    list-style: none;
+    padding: 0 var(--el-menu-base-level-padding);
+    position: relative;
+    transition: border-color var(--el-transition-duration), background-color var(--el-transition-duration), color var(--el-transition-duration);
+    white-space: nowrap;
+}
+* {
+    box-sizing: border-box;
+    font-family: "Microsoft Yahei", "WenQuanYi Micro Hei";
+}
+user agent stylesheet
+div {
+    display: block;
+    unicode-bidi: isolate;
+}
+.el-sub-menu {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+.el-sub-menu {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+style attribute {
+    --el-menu-text-color: unset;
+    --el-menu-hover-text-color: unset;
+    --el-menu-bg-color: #fff;
+    --el-menu-hover-bg-color: rgb(204, 204, 204);
+    --el-menu-active-color: #ffd04b;
+    --el-menu-level: 0;
+}
+.el-menu {
+    background-color: var(--el-menu-bg-color);
+    border-right: 1px solid var(--el-menu-border-color);
+    box-sizing: border-box;
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+    position: relative;
+}
+.el-menu {
+    background-color: var(--el-menu-bg-color);
+    border-right: 1px solid var(--el-menu-border-color);
+    box-sizing: border-box;
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+    position: relative;
+}
+ol, ul {
+    list-style: none;
+}
+user agent stylesheet
+ul {
+    list-style-type: disc;
+}
+.el-drawer {
+    --el-drawer-bg-color: var(--el-dialog-bg-color, var(--el-bg-color));
+    --el-drawer-padding-primary: var(--el-dialog-padding-primary, 20px);
+    background-color: var(--el-drawer-bg-color);
+    box-shadow: var(--el-box-shadow-dark);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: absolute;
+    transition: all var(--el-transition-duration);
+}
+.el-drawer {
+    --el-drawer-bg-color: var(--el-dialog-bg-color, var(--el-bg-color));
+    --el-drawer-padding-primary: var(--el-dialog-padding-primary, 20px);
+    background-color: var(--el-drawer-bg-color);
+    box-shadow: var(--el-box-shadow-dark);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: absolute;
+    transition: all var(--el-transition-duration);
+}

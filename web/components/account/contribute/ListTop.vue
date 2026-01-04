@@ -21,7 +21,7 @@
 				</div>
 				<NuxtLink v-for="(item,index) in datas.listData" :key="index"
 					:to="common.formatString(props.to, item.id)"
-					class="list-box radius-box mart-20 pad-20">
+					class="list-box radius-box mart-20 pad-20 mobile-list-top-item">
 					<div class="img-box marr-20" :style="`width:${props.imgWidth};`">
 						<div class="image">
 							<img :src="common.loadFile(item.imgUrl)" />
@@ -129,3 +129,76 @@
 		initData()
 	})
 </script>
+
+<style scoped lang="scss">
+.mobile-list-top-item {
+    display: flex;
+    text-decoration: none;
+    color: inherit;
+    
+    .txt-box {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        
+        .title {
+            color: #303133;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+        
+        .text {
+            color: #909399;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .mate {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #909399;
+            
+            .left {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+        }
+    }
+
+    .img-box {
+        flex-shrink: 0;
+        .image {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-list-top-item {
+        flex-direction: column;
+        
+        .img-box {
+            width: 100% !important;
+            height: 160px; // 固定高度或按比例
+            margin-right: 0 !important;
+            margin-bottom: 12px;
+        }
+    }
+}
+</style>

@@ -19,21 +19,49 @@
 					<el-skeleton-item variant="p" style="width:80%" />
 				</div>
 			</template>
-			<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list">
-				<el-table-column prop="description" label="备注说明" min-width="120"></el-table-column>
-				<el-table-column prop="currPoint" label="当时积分" width="120"></el-table-column>
-				<el-table-column label="交易积分" width="120">
-					<template #default="scope">
-						<span class="price" v-if="scope.row.value>0">+{{scope.row.value}}</span>
-						<span class="price" v-else>{{scope.row.value}}</span>
+			<!-- PC端表格视图 -->
+			<div class="table-responsive-wrapper hidden-xs-only">
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list">
+					<el-table-column prop="description" label="备注说明" min-width="120"></el-table-column>
+					<el-table-column prop="currPoint" label="当时积分" width="120"></el-table-column>
+					<el-table-column label="交易积分" width="120">
+						<template #default="scope">
+							<span class="price" v-if="scope.row.value>0">+{{scope.row.value}}</span>
+							<span class="price" v-else>{{scope.row.value}}</span>
+						</template>
+					</el-table-column>
+					<el-table-column fixed="right" label="交易时间" width="170">
+						<template #default="scope">
+							{{scope.row.addTime}}
+						</template>
+					</el-table-column>
+				</el-table>
+			</div>
+
+			<!-- 移动端卡片视图 -->
+			<div class="mobile-data-list hidden-sm-and-up">
+				<account-mobile-data-card v-for="(item, index) in datas.listData" :key="index">
+					<template #header>
+						<span class="no">{{ item.description }}</span>
 					</template>
-				</el-table-column>
-				<el-table-column fixed="right" label="交易时间" width="170">
-					<template #default="scope">
-						{{scope.row.addTime}}
-					</template>
-				</el-table-column>
-			</el-table>
+					
+					<div class="amount-row">
+						<span class="label">交易积分</span>
+						<span class="value price">
+							{{ item.value > 0 ? '+' : '' }}{{ item.value }}
+						</span>
+					</div>
+					<div class="info-row">
+						<span class="label">当时积分</span>
+						<span class="value">{{ item.currPoint }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">交易时间</span>
+						<span class="value">{{ item.addTime }}</span>
+					</div>
+				</account-mobile-data-card>
+				<el-empty v-if="datas.listData.length === 0" description="暂无数据" />
+			</div>
 		</el-skeleton>
 	</div>
 	<div class="pager-box">

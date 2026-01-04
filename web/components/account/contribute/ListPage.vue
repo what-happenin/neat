@@ -24,39 +24,87 @@
 				</div>
 			</template>
 			
-			<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
-				<el-table-column type="selection" width="45"></el-table-column>
-				<el-table-column label="标题" min-width="220">
-					<template #default="scope">
-						<el-image class="pic" fit="contain" :src="common.loadFile(scope.row.imgUrl)" :preview-src-list="[common.loadFile(scope.row.imgUrl)]" preview-teleported>
+			<!-- PC端表格视图 -->
+			<div class="table-responsive-wrapper hidden-xs-only">
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
+					<el-table-column type="selection" width="45"></el-table-column>
+					<el-table-column label="标题" min-width="220">
+						<template #default="scope">
+							<el-image class="pic" fit="contain" :src="common.loadFile(scope.row.imgUrl)" :preview-src-list="[common.loadFile(scope.row.imgUrl)]" preview-teleported>
+								<template #error>
+									<div class="image-slot">
+										<el-icon><ElIconPicture /></el-icon>
+									</div>
+								</template>
+							</el-image>
+							<h4>{{scope.row.title}}</h4>
+							<p>{{scope.row.zhaiyao}}</p>
+							<span class="date">
+								<el-icon><ElIconCalendar /></el-icon>
+								{{scope.row.addTime}}
+							</span>
+						</template>
+					</el-table-column>
+					<el-table-column label="状态" width="90" align="center">
+						<template #default="scope">
+							<el-tag effect="dark" type="warning" v-if="scope.row.status==0">待审</el-tag>
+							<el-tag effect="dark" type="success" v-else-if="scope.row.status==1">通过</el-tag>
+							<el-tag effect="dark" type="danger" v-else="scope.row.status==2">驳回</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column fixed="right" label="操作" width="98">
+						<template #default="scope">
+							<el-button size="small" :icon="ElIconEdit" @click="common.linkUrl(`/account/contribute/edit/${scope.row.id}`)"></el-button>
+							<el-button size="small" type="danger" :icon="ElIconDelete" @click="deleteItem(scope.row.id)"></el-button>
+						</template>
+					</el-table-column>
+				</el-table>
+			</div>
+
+			<!-- 移动端卡片视图 -->
+			<div class="mobile-data-list hidden-sm-and-up">
+				<account-mobile-data-card v-for="(item, index) in datas.listData" :key="index">
+					<template #header>
+						<span class="no" style="font-weight: bold; color: #303133; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ item.title }}</span>
+					</template>
+					<template #header-right>
+						<el-tag effect="dark" type="warning" v-if="item.status==0" size="small">待审</el-tag>
+						<el-tag effect="dark" type="success" v-else-if="item.status==1" size="small">通过</el-tag>
+						<el-tag effect="dark" type="danger" v-else="item.status==2" size="small">驳回</el-tag>
+					</template>
+
+					<div style="display: flex; gap: 10px; margin-bottom: 10px;">
+						<el-image 
+							style="width: 80px; height: 60px; border-radius: 4px; flex-shrink: 0;"
+							fit="cover" 
+							:src="common.loadFile(item.imgUrl)" 
+							:preview-src-list="[common.loadFile(item.imgUrl)]" 
+							preview-teleported>
 							<template #error>
-								<div class="image-slot">
+								<div class="image-slot" style="width: 100%; height: 100%; background: #f5f7fa; display: flex; align-items: center; justify-content: center; color: #909399;">
 									<el-icon><ElIconPicture /></el-icon>
 								</div>
 							</template>
 						</el-image>
-						<h4>{{scope.row.title}}</h4>
-						<p>{{scope.row.zhaiyao}}</p>
-						<span class="date">
-							<el-icon><ElIconCalendar /></el-icon>
-							{{scope.row.addTime}}
-						</span>
+						<div style="flex: 1; overflow: hidden;">
+							<p style="font-size: 13px; color: #606266; margin: 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+								{{ item.zhaiyao || '暂无摘要' }}
+							</p>
+						</div>
+					</div>
+					
+					<div class="info-row">
+						<span class="label">提交时间</span>
+						<span class="value">{{ item.addTime }}</span>
+					</div>
+
+					<template #footer>
+						<el-button size="small" :icon="ElIconEdit" @click="common.linkUrl(`/account/contribute/edit/${item.id}`)">编辑</el-button>
+						<el-button size="small" type="danger" :icon="ElIconDelete" @click="deleteItem(item.id)">删除</el-button>
 					</template>
-				</el-table-column>
-				<el-table-column label="状态" width="90" align="center">
-					<template #default="scope">
-						<el-tag effect="dark" type="warning" v-if="scope.row.status==0">待审</el-tag>
-						<el-tag effect="dark" type="success" v-else-if="scope.row.status==1">通过</el-tag>
-						<el-tag effect="dark" type="danger" v-else="scope.row.status==2">驳回</el-tag>
-					</template>
-				</el-table-column>
-				<el-table-column fixed="right" label="操作" width="98">
-					<template #default="scope">
-						<el-button size="small" :icon="ElIconEdit" @click="common.linkUrl(`/account/contribute/edit/${scope.row.id}`)"></el-button>
-						<el-button size="small" type="danger" :icon="ElIconDelete" @click="deleteItem(scope.row.id)"></el-button>
-					</template>
-				</el-table-column>
-			</el-table>
+				</account-mobile-data-card>
+				<el-empty v-if="datas.listData.length === 0" description="暂无数据" />
+			</div>
 		</el-skeleton>
 	</div>
 	<div class="pager-box">

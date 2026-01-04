@@ -2,8 +2,8 @@
 	<NuxtLayout name="account">
 		<template #location>
 			<el-breadcrumb :separator-icon="ElIconArrowRight">
-				<el-breadcrumb-item>当前所在位置</el-breadcrumb-item>
-				<el-breadcrumb-item>会员中心</el-breadcrumb-item>
+				<el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+				<el-breadcrumb-item :to="{ path: '/account' }">会员中心</el-breadcrumb-item>
 				<el-breadcrumb-item>账户积分</el-breadcrumb-item>
 			</el-breadcrumb>
 		</template>

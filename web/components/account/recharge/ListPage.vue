@@ -20,26 +20,59 @@
 					<el-skeleton-item variant="p" style="width:80%" />
 				</div>
 			</template>
-			<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
-				<el-table-column type="selection" width="45"></el-table-column>
-				<el-table-column prop="tradeNo" label="交易号" min-width="120"></el-table-column>
-				<el-table-column prop="paymentTitle" label="支付方式" width="120"></el-table-column>
-				<el-table-column prop="amount" label="交易金额" width="120"></el-table-column>
-				<el-table-column prop="addTime" label="交易时间" width="168"></el-table-column>
-				<el-table-column label="交易状态" width="120">
-					<template #default="scope">
-						<el-tag v-if="scope.row.status===1" type="success">已完成</el-tag>
-						<el-tag v-else-if="scope.row.status===2" type="info">已取消</el-tag>
-						<el-tag v-else type="warning">待付款</el-tag>
+			<!-- PC端表格视图 -->
+			<div class="table-responsive-wrapper hidden-xs-only">
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
+					<el-table-column type="selection" width="45"></el-table-column>
+					<el-table-column prop="tradeNo" label="交易号" min-width="120"></el-table-column>
+					<el-table-column prop="paymentTitle" label="支付方式" width="120"></el-table-column>
+					<el-table-column prop="amount" label="交易金额" width="120"></el-table-column>
+					<el-table-column prop="addTime" label="交易时间" width="168"></el-table-column>
+					<el-table-column label="交易状态" width="120">
+						<template #default="scope">
+							<el-tag v-if="scope.row.status===1" type="success">已完成</el-tag>
+							<el-tag v-else-if="scope.row.status===2" type="info">已取消</el-tag>
+							<el-tag v-else type="warning">待付款</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column fixed="right" label="操作" width="120">
+						<template #default="scope">
+							<el-button size="small" :disabled="scope.row.status>0" @click="common.linkUrl('/payment/confirm',{no: scope.row.tradeNo})">去付款</el-button>
+							<el-button size="small" type="danger" :icon="ElIconDelete" @click="deleteItem(scope.row.id)" :disabled="scope.row.status===1"></el-button>
+						</template>
+					</el-table-column>
+				</el-table>
+			</div>
+
+			<!-- 移动端卡片视图 -->
+			<div class="mobile-data-list hidden-sm-and-up">
+				<account-mobile-data-card v-for="(item, index) in datas.listData" :key="index" :header="`No.${item.tradeNo}`">
+					<template #header-right>
+						<el-tag v-if="item.status===1" type="success" size="small">已完成</el-tag>
+						<el-tag v-else-if="item.status===2" type="info" size="small">已取消</el-tag>
+						<el-tag v-else type="warning" size="small">待付款</el-tag>
 					</template>
-				</el-table-column>
-				<el-table-column fixed="right" label="操作" width="120">
-					<template #default="scope">
-						<el-button size="small" :disabled="scope.row.status>0" @click="common.linkUrl('/payment/confirm',{no: scope.row.tradeNo})">去付款</el-button>
-						<el-button size="small" type="danger" :icon="ElIconDelete" @click="deleteItem(scope.row.id)" :disabled="scope.row.status===1"></el-button>
+					
+					<div class="amount-row">
+						<span class="label">交易金额</span>
+						<span class="value price">￥{{ item.amount }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">支付方式</span>
+						<span class="value">{{ item.paymentTitle }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">交易时间</span>
+						<span class="value">{{ item.addTime }}</span>
+					</div>
+					
+					<template #footer>
+						<el-button size="small" type="primary" plain :disabled="item.status>0" @click="common.linkUrl('/payment/confirm',{no: item.tradeNo})">去付款</el-button>
+						<el-button size="small" type="danger" plain :icon="ElIconDelete" @click="deleteItem(item.id)" :disabled="item.status===1">删除</el-button>
 					</template>
-				</el-table-column>
-			</el-table>
+				</account-mobile-data-card>
+				<el-empty v-if="datas.listData.length === 0" description="暂无数据" />
+			</div>
 		</el-skeleton>
 	</div>
 	<div class="pager-box">
