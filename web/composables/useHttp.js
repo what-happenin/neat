@@ -21,7 +21,8 @@ export const useHttp = (params) => {
 	const tokens = useToken().token
 	//获取axios实例
 	const instance = axios.create()
-	instance.defaults.baseURL = runConfig.public.baseURL
+	// 服务端使用内部地址 (apiBase)，客户端使用公开地址 (baseURL)
+	instance.defaults.baseURL = process.server ? (runConfig.apiBase || runConfig.public.baseURL) : runConfig.public.baseURL
 	// 默认超时时间调整为 5 分钟，方便调试
 	instance.defaults.timeout = runConfig.public.timeout || 300000
 	instance.defaults.headers = {'content-type': 'application/json'}

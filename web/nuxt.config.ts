@@ -1,7 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 	runtimeConfig: {
-		//isServer: true,
+		// 服务端请求 API 的地址 (Docker 内部网络或 localhost)
+		apiBase: 'http://localhost:5200',
+		isServer: true,
 		// 客户端配置的API地址
 		// 生产环境通过 Nginx 代理 /api 转发到后端
 		// 开发环境通过 routeRules 代理到 localhost:5200

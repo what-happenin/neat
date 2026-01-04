@@ -136,6 +136,7 @@ const route = useRoute()
 
 const mounted = ref(false)
 const isReady = ref(false)
+const isInitializing = ref(true) // 防止初始化时的路由抖动导致重置
 
 const { 
     currentStep, 
@@ -160,7 +161,8 @@ const {
     fetchResult,
     downloadResultFile,
     isLoading,
-    loadingText
+    loadingText,
+    recoverTask
 } = useSmartRefine()
 
 // 监听状态变化，同步到 URL
@@ -184,7 +186,7 @@ watch([currentStep, taskId], ([newStep, newTaskId]) => {
 
 // 监听路由参数变化，处理浏览器后退或"回到首页"
 watch(() => route.query, (newQuery) => {
-    if (isReady.value) {
+    if (isReady.value && !isInitializing.value) {
         // 如果 URL 中没有 step 参数，且当前不是 intro，说明用户点击了首页或后退到了首页
         if (!newQuery.step && currentStep.value !== 'intro') {
             reset()
@@ -196,31 +198,55 @@ watch(() => route.query, (newQuery) => {
 // 初始化恢复状态
 const initStep = () => {
     const { step, taskId: tid } = route.query
+    console.log('initStep', step, tid)
     
-    if (step === 'result' && tid) {
-        taskId.value = tid
-        fetchResult(tid)
-        currentStep.value = 'result' // 确保步骤也切换
-    } else if (step === 'processing' && tid) {
-        taskId.value = tid
-        currentStep.value = 'processing'
-    } else if (step === 'upload') {
+    // 1. 处理带 TaskID 的状态 (Result, Processing)
+    if (tid) {
+        if (step === 'result') {
+            fetchResult(tid)
+        } else if (step === 'processing') {
+            if (recoverTask) {
+                recoverTask(tid)
+            } else {
+                console.error('recoverTask method not found')
+            }
+        }
+        return
+    }
+
+    // 2. 处理无 TaskID 的状态 (Upload, Check, Confirm)
+    if (step === 'upload') {
         currentStep.value = 'upload'
     } else if (step === 'check' || step === 'confirm') {
-        // 由于 check 和 confirm 依赖内存数据 (fileList/checkResult)，刷新后数据丢失
-        // 无法直接恢复到这些步骤，因此回退到 upload 步骤
+        // 刷新导致内存数据丢失，回退到 Upload
         currentStep.value = 'upload'
         ElMessage.warning('刷新页面导致文件状态丢失，请重新上传')
     }
 }
 
+// 结果页刷新 (分页/过滤)
+const handleResultRefresh = (params) => {
+    if (taskId.value) {
+        fetchResult(taskId.value, params.pageIndex, params.pageSize, params.status)
+    }
+}
+
 onMounted(async () => {
-    await router.isReady() // 确保路由参数已解析
-    initStep()
-    isReady.value = true // 初始化完成，显示内容
-    nextTick(() => {
-        mounted.value = true
-    })
+    await router.isReady()
+    mounted.value = true
+    isReady.value = true
+    
+    // 尝试恢复状态
+    try {
+        initStep()
+    } catch (e) {
+        console.error('initStep failed', e)
+    } finally {
+        // 延迟关闭初始化状态，防止路由快速变化触发 reset
+        setTimeout(() => {
+            isInitializing.value = false
+        }, 500)
+    }
 })
 
 const activeStepIndex = computed(() => {
@@ -244,16 +270,15 @@ const activeStepIndex = computed(() => {
 // 当前步骤引导文案配置
 
 const downloadResult = () => {
-    if (taskId.value) {
-        downloadResultFile(taskId.value)
+    // 确保 taskId 存在
+    const jid = taskId.value || route.query.taskId
+    if (jid) {
+        downloadResultFile(jid)
+    } else {
+        ElMessage.warning('任务ID丢失，无法下载')
     }
 }
 
-const handleResultRefresh = ({ pageIndex, pageSize, status }) => {
-    if (taskId.value) {
-        fetchResult(taskId.value, pageIndex, pageSize, status)
-    }
-}
 </script>
 
 <style scoped lang="scss">

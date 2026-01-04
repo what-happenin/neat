@@ -82,7 +82,7 @@
 		padding: 50px 0 10px;
 		background: var(--footer-bg);
 		.logo-text {
-			font-size: 26px;
+			font-size: 22px;
 			font-weight: 800;
 			color: #fff;
 			margin-bottom: 20px;

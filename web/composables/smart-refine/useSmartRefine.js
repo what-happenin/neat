@@ -301,6 +301,24 @@ export const useSmartRefine = () => {
         })
     }
 
+    // 恢复任务 (刷新后重新连接)
+    const recoverTask = (jid) => {
+        if (!jid) return
+        
+        console.log('正在恢复任务状态...', jid)
+        taskId.value = jid
+        currentStep.value = 'processing'
+        processingStatus.value = 'queueing' // 暂时设为 queueing，等待 SignalR 推送或 Polling 更新
+        
+        // 重新启动监控
+        startMonitoring(jid, () => {
+             // 完成时的回调
+             setTimeout(() => {
+                 fetchResult(jid)
+             }, 1000)
+        })
+    }
+
     return {
         currentStep,
         uploadProgress,
@@ -311,7 +329,6 @@ export const useSmartRefine = () => {
         errorMsg,
         fileList,
         templateFile,
-        uploadFiles,
         reset,
         goBack,
         goConfirm,
@@ -324,6 +341,7 @@ export const useSmartRefine = () => {
         fetchResult,
         downloadResultFile,
         isLoading,
-        loadingText
+        loadingText,
+        recoverTask // Export new function
     }
 }

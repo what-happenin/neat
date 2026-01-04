@@ -19,50 +19,52 @@
 
             <!-- 字段列表容器：支持滚动 -->
             <div class="fields-container" :class="{ 'is-expanded': isFieldExpand }">
-                <el-table 
-                    :data="checkResult.fields" 
-                    style="width: 100%;" 
-                    size="small"
-                    border
-                    stripe
-                    :max-height="isFieldExpand ? null : 450"
-                >
-                    <el-table-column prop="name" label="字段名称" min-width="120" show-overflow-tooltip>
-                        <template #default="scope">
-                            <span class="field-name">{{ scope.row.name }}</span>
-                        </template>
-                    </el-table-column>
-                    
-                    <el-table-column prop="dataType" label="数据类型" width="100" align="center">
-                         <template #default="scope">
-                            <el-tag size="small" :type="getDataTypeTag(scope.row.dataType)">{{ scope.row.dataType || '文本' }}</el-tag>
-                        </template>
-                    </el-table-column>
+                <div class="table-responsive-wrapper">
+                    <el-table 
+                        :data="checkResult.fields" 
+                        style="width: 100%;" 
+                        size="small"
+                        border
+                        stripe
+                        :max-height="isFieldExpand ? null : 450"
+                    >
+                        <el-table-column prop="name" label="字段名称" min-width="120" show-overflow-tooltip>
+                            <template #default="scope">
+                                <span class="field-name">{{ scope.row.name }}</span>
+                            </template>
+                        </el-table-column>
+                        
+                        <el-table-column prop="dataType" label="数据类型" width="100" align="center">
+                            <template #default="scope">
+                                <el-tag size="small" :type="getDataTypeTag(scope.row.dataType)">{{ scope.row.dataType || '文本' }}</el-tag>
+                            </template>
+                        </el-table-column>
 
-                    <el-table-column label="必填" width="70" align="center">
-                        <template #default="scope">
-                            <el-icon v-if="scope.row.isRequired" color="#F56C6C"><StarFilled /></el-icon>
-                            <span v-else style="color: #909399">-</span>
-                        </template>
-                    </el-table-column>
+                        <el-table-column label="必填" width="70" align="center">
+                            <template #default="scope">
+                                <el-icon v-if="scope.row.isRequired" color="#F56C6C"><StarFilled /></el-icon>
+                                <span v-else style="color: #909399">-</span>
+                            </template>
+                        </el-table-column>
 
-                    <el-table-column label="校验结果" width="100" align="center">
-                        <template #default="scope">
-                            <el-tag type="success" size="small" effect="plain">
-                                <el-icon><ElIconCheck /></el-icon> 校验通过
-                            </el-tag>
-                        </template>
-                    </el-table-column>
+                        <el-table-column label="校验结果" width="100" align="center">
+                            <template #default="scope">
+                                <el-tag type="success" size="small" effect="plain">
+                                    <el-icon><ElIconCheck /></el-icon> 校验通过
+                                </el-tag>
+                            </template>
+                        </el-table-column>
 
-                    <el-table-column label="字段说明/示例" min-width="200" show-overflow-tooltip>
-                        <template #default="scope">
-                             <div class="field-desc">
-                                 <span v-if="scope.row.description">{{ scope.row.description }}</span>
-                                 <span v-else class="empty-desc">无说明 (AI将根据字段名自动推断)</span>
-                             </div>
-                        </template>
-                    </el-table-column>
-                </el-table>
+                        <el-table-column label="字段说明/示例" min-width="200" show-overflow-tooltip>
+                            <template #default="scope">
+                                <div class="field-desc">
+                                    <span v-if="scope.row.description">{{ scope.row.description }}</span>
+                                    <span v-else class="empty-desc">无说明 (AI将根据字段名自动推断)</span>
+                                </div>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                </div>
             </div>
             <div class="fields-footer-tip">
                 <el-icon><ElIconInfoFilled /></el-icon>

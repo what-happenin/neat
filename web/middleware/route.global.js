@@ -5,7 +5,10 @@ export default defineNuxtRouteMiddleware((to, from) => {
 	}
 	//检查是否需要登录
 	if(to.meta.auth) {
-		let tokens = useToken().token
+		// 直接读取 Cookie 确保获取最新状态 (useToken().token 返回的是快照，可能存在时序问题)
+		const tokenCookie = useCookie('dtcms_web_token')
+		const tokens = tokenCookie.value
+		
 		if(!tokens || !tokens.accessToken) {
 			console.log('未登录，跳转到login页面', to.fullPath)
 			return navigateTo({
