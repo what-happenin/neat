@@ -137,8 +137,14 @@ namespace Services.DataOrg.SmartRefine
             await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Running, startedAt: DateTime.Now);
 
             // 确定用户 ID (支持匿名 ClientId)
+            // 优先使用真实的 CreateId (如果非 0/非空)
+            // 如果是匿名用户 (CreateId=0)，则使用 ClientId
             var userId = job.CreateId.ToString();
-            if (!string.IsNullOrEmpty(meta.ClientId))
+            
+            // 假设 0 或 "0" 代表匿名/系统用户
+            bool isAnonymous = job.CreateId <= 0; 
+            
+            if (isAnonymous && !string.IsNullOrEmpty(meta.ClientId))
             {
                 userId = meta.ClientId;
             }
@@ -325,7 +331,6 @@ namespace Services.DataOrg.SmartRefine
             }
         }
 
-        #endregion
 
         public async Task<RefineResult> TestRefineAsync(object sourceData, RefineConfig config)
         {
@@ -341,8 +346,8 @@ namespace Services.DataOrg.SmartRefine
                 _logger.LogWarning("[SmartRefine] SendLogAsync Skip: userId is null/empty. JobId={JobId}, Msg={Msg}", jobId, message);
                 return;
             }
-            
-            try 
+
+            try
             {
                 await _realtimeService.SendToUserAsync(userId, "job.log", new
                 {
@@ -357,6 +362,8 @@ namespace Services.DataOrg.SmartRefine
                 _logger.LogError(ex, "[SmartRefine] SendLogAsync Failed. UserId={UserId}, JobId={JobId}", userId, jobId);
             }
         }
+
+        #endregion
 
         /// <summary>
         /// 获取任务结果预览 (分页)

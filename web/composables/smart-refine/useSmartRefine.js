@@ -1,22 +1,30 @@
-import { ref, onUnmounted } from 'vue'
+import { ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import realtime from '../../utils/realtime'
-import { exportFile } from '../../utils/fileUtils' // 引入工具类
-import { createRefineTask, startRefineTask, getRefineTaskResult, analyzeTemplate } from '../../api/data-org'
+import { exportFile } from '../../utils/fileUtils'
+import { createRefineTask, startRefineTask, getRefineTaskResult, analyzeTemplate } from '../../api/smart-refine'
+import { useRefineTaskMonitor } from './useRefineTaskMonitor'
 
 /**
- * 智能导入逻辑
+ * 智能精炼逻辑
  */
-export const useSmartImport = () => {
+export const useSmartRefine = () => {
+    // 引入任务监控 Hook
+    const { 
+        processingStatus, 
+        uploadProgress, 
+        processingLogs, 
+        monitorErrorMsg,
+        startMonitoring, 
+        resetMonitor 
+    } = useRefineTaskMonitor()
+
     // 状态
     const currentStep = ref('intro') // intro, upload, check, confirm, processing, result
-    const uploadProgress = ref(0)
-    const processingStatus = ref('') 
     const taskId = ref(null)
     const checkResult = ref(null) // 存储校验结果
     const previewData = ref(null)
     const errorMsg = ref('')
-    const processingLogs = ref([])
     const isLoading = ref(false) // 通用 Loading 状态
     const loadingText = ref('')
     
@@ -29,23 +37,24 @@ export const useSmartImport = () => {
     const templateAssetId = ref(null)
     const sourceAssetIds = ref([]) // Array of IDs
 
+    // 监听监控错误
+    watch(monitorErrorMsg, (val) => {
+        if (val) errorMsg.value = val
+    })
+
     // 重置状态
     const reset = () => {
         currentStep.value = 'intro'
-        uploadProgress.value = 0
-        processingStatus.value = ''
         taskId.value = null
         checkResult.value = null
         previewData.value = null
         errorMsg.value = ''
-        processingLogs.value = []
         fileList.value = []
         templateFile.value = null
         templateAssetId.value = null
         sourceAssetIds.value = []
         
-        // 断开实时连接
-        realtime.close()
+        resetMonitor()
     }
 
     // 上一步 (流程回退)
@@ -124,11 +133,6 @@ export const useSmartImport = () => {
         
         // 进入 Loading 状态
         isLoading.value = true
-        // const loadingInstance = ElMessage({
-        //     message: '正在上传并校验文件...',
-        //     type: 'info',
-        //     duration: 0
-        // })
         
         try {
             // 1. 上传模板文件
@@ -160,8 +164,6 @@ export const useSmartImport = () => {
                 ids.push(sourceRes.assetId)
             }
             sourceAssetIds.value = ids
-
-            // loadingInstance.close()
             
             // 3. 构造校验结果 (结合模板分析)
             checkResult.value = {
@@ -181,7 +183,6 @@ export const useSmartImport = () => {
             
         } catch (e) {
             console.error(e)
-            // loadingInstance.close()
             ElMessage.error('上传或校验失败: ' + (e.message || '未知错误'))
         } finally {
             isLoading.value = false
@@ -203,49 +204,6 @@ export const useSmartImport = () => {
         currentStep.value = 'confirm'
     }
 
-    // 监听 SSE 事件
-    const setupRealtimeListeners = (jid) => {
-        realtime.connect()
-        
-        const onLog = (data) => {
-            if (data.jobId == jid) {
-                processingLogs.value.push({
-                    time: data.time,
-                    msg: data.msg
-                })
-            }
-        }
-
-        const onProgress = (data) => {
-            if (data.jobId == jid) {
-                uploadProgress.value = data.progress
-            }
-        }
-
-        const onCompleted = (data) => {
-            if (data.jobId == jid) {
-                processingStatus.value = data.status === 'Succeeded' ? 'completed' : 'failed'
-                // 延迟一下跳转结果页
-                setTimeout(() => {
-                    fetchResult(jid)
-                }, 1000)
-            }
-        }
-
-        realtime.on('job.log', onLog)
-        realtime.on('job.progress', onProgress)
-        realtime.on('job.completed', onCompleted)
-        
-        // 清理函数
-        return () => {
-            realtime.off('job.log', onLog)
-            realtime.off('job.progress', onProgress)
-            realtime.off('job.completed', onCompleted)
-        }
-    }
-    
-    let cleanupListeners = null
-
     // 第三步 -> 第四步: 开始处理
     const startProcessing = async () => {
         // 防止重复点击
@@ -260,8 +218,6 @@ export const useSmartImport = () => {
 
         currentStep.value = 'processing'
         processingStatus.value = 'queueing'
-        processingLogs.value = []
-        uploadProgress.value = 0
 
         try {
             // 1. 创建任务
@@ -282,60 +238,23 @@ export const useSmartImport = () => {
             const jid = res.data.jobId || res.data.JobId
             taskId.value = jid
 
-            // 2. 建立实时连接
-            if (cleanupListeners) cleanupListeners()
-            cleanupListeners = setupRealtimeListeners(jid)
+            // 2. 启动监控 (Realtime + Polling)
+            startMonitoring(jid, () => {
+                // 完成时的回调：延迟一下跳转结果页
+                setTimeout(() => {
+                    fetchResult(jid)
+                }, 1000)
+            })
 
             // 3. 启动任务
             await startRefineTask(jid)
-            processingStatus.value = 'processing'
             
-            // 4. 启动轮询 (作为 SSE 的后备方案)
-            pollProgress(jid)
+            // 注意：startRefineTask 只是触发启动，后续状态由监控 Hook 维护
 
         } catch (e) {
             console.error(e)
             processingStatus.value = 'failed'
             ElMessage.error('启动任务失败: ' + (e.message || '未知错误'))
-        }
-    }
-
-    // 轮询进度 (兼容匿名用户或SSE不可用的情况)
-    const pollProgress = async (jid) => {
-        if (currentStep.value !== 'processing' || taskId.value !== jid) return
-
-        try {
-            // 仅查询极少量数据以获取状态
-            // 注意: 后端 PageParameter 使用 PageIndex
-            const res = await getRefineTaskResult(jid, { pageIndex: 1, pageSize: 1 })
-            const data = res.data || res 
-
-            if (data) {
-                // 更新进度 (后端返回 Status 和 Progress)
-                if (data.progress !== undefined) {
-                     uploadProgress.value = data.progress
-                }
-                
-                // 更新状态
-                if (data.status === 'Succeeded' || data.status === 'PartiallySucceeded') {
-                    processingStatus.value = 'completed'
-                    uploadProgress.value = 100
-                    // 获取完整结果并跳转
-                    await fetchResult(jid)
-                    return 
-                } else if (data.status === 'Failed') {
-                    processingStatus.value = 'failed'
-                    errorMsg.value = '任务执行失败'
-                    return 
-                }
-            }
-        } catch (e) {
-            // Ignore polling errors
-        }
-
-        // 继续轮询 - 调整为 60 秒
-        if (currentStep.value === 'processing' && processingStatus.value !== 'completed' && processingStatus.value !== 'failed') {
-            setTimeout(() => pollProgress(jid), 60000)
         }
     }
 
@@ -382,11 +301,6 @@ export const useSmartImport = () => {
         })
     }
 
-    onUnmounted(() => {
-        if (cleanupListeners) cleanupListeners()
-        realtime.close()
-    })
-
     return {
         currentStep,
         uploadProgress,
@@ -413,4 +327,3 @@ export const useSmartImport = () => {
         loadingText
     }
 }
-

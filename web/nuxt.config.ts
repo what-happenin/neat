@@ -39,3 +39,4 @@ export default defineNuxtConfig({
 		'~/assets/scss/style.scss'
 	],
 })
+// Trigger restart for file structure changes

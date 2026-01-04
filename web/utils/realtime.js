@@ -45,7 +45,13 @@ class RealtimeClient {
         baseUrl = baseUrl.slice(0, -1)
     }
     // 添加 /api 前缀以匹配后端中间件路径和认证规则
-    let url = `${baseUrl}/api/realtime/connect?access_token=${accessToken || ''}`
+    // 如果 baseUrl 已经包含 /api (如 '/api')，则不需要重复添加
+    let urlPath = '/realtime/connect'
+    if (!baseUrl.endsWith('/api')) {
+        urlPath = '/api' + urlPath
+    }
+    
+    let url = `${baseUrl}${urlPath}?access_token=${accessToken || ''}`
     
     // 如果是匿名用户，附加 client_id
     if (!accessToken && this.guestId) {

@@ -1,11 +1,9 @@
 <template>
-  <div class="step-layout-container" v-loading="loading" element-loading-text="正在智能分析模板，请耐心等待...">
-    <!-- 步骤统一骨架：主内容区 -->
-    <div class="step-content">
-      <div class="check-list-container" style="margin-top: 350px;">
+  <StepBaseLayout v-loading="loading" element-loading-text="正在智能分析模板，请耐心等待...">
+    <div class="step-check">
         
         <!-- 1. 目标字段定义卡片 (核心校验区域) -->
-        <div class="template-analysis" v-if="checkResult && checkResult.fields && checkResult.fields.length > 0">
+        <div class="step-check__analysis" v-if="checkResult && checkResult.fields && checkResult.fields.length > 0">
             <div class="analysis-header">
                 <div class="header-left">
                     <span class="title">目标字段定义</span>
@@ -73,8 +71,8 @@
         </div>
 
         <!-- 2. 系统检测结果列表 (次要信息) -->
-        <div class="check-list" v-if="checkResult">
-          <div class="section-title">原始文件检测</div>
+        <div class="step-check__file-list" v-if="checkResult">
+          <div class="smart-section-title">原始文件检测</div>
           <div v-for="(file, index) in checkResult.files" :key="index" class="check-item" :class="{ 'is-error': !file.valid }">
             <div class="file-info-left">
               <el-icon class="file-icon" :class="{ 'error-icon': !file.valid }"><ElIconDocument /></el-icon>
@@ -109,19 +107,18 @@
             style="margin-bottom: 10px;"
           />
         </div>
-      </div>
     </div>
 
-    <!-- 步骤统一骨架：底部操作区 -->
-    <div class="step-footer">
+    <template #footer>
       <el-button @click="$emit('back')" :disabled="loading">上一步</el-button>
       <el-button type="primary" @click="$emit('next')" :disabled="loading">下一步：确认任务</el-button>
-    </div>
-  </div>
+    </template>
+  </StepBaseLayout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import StepBaseLayout from './StepBaseLayout.vue'
 import { 
     Document as ElIconDocument, 
     Check as ElIconCheck,
@@ -150,104 +147,5 @@ const getDataTypeTag = (type) => {
 </script>
 
 <style scoped lang="scss">
-// 通用样式已抽离
-.step-layout-container {
-    max-width: 1000px;
-}
-
-.check-list-container {
-    width: 100%;
-    max-width: 1000px; 
-    margin: 0 auto;
-
-    .template-analysis {
-        background: #fff;
-        border: 1px solid #EBEEF5;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 25px;
-        box-shadow: 0 2px 12px 0 rgba(0,0,0,0.05);
-
-        .analysis-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #f0f2f5;
-            
-            .header-left {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                .title { font-weight: bold; font-size: 1.1rem; color: #303133; }
-                .count { color: #909399; font-size: 0.9rem; }
-            }
-        }
-
-        .fields-container {
-            transition: all 0.3s;
-            
-            
-            .field-name { font-weight: 500; color: #303133; }
-            .field-desc { 
-                color: #606266; font-size: 0.9rem;
-                .empty-desc { color: #C0C4CC; font-style: italic; font-size: 0.85rem; }
-            }
-        }
-
-        .fields-footer-tip {
-            margin-top: 15px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
-            color: #909399;
-            background: #f8f9fa;
-            padding: 8px 12px;
-            border-radius: 4px;
-        }
-    }
-
-    .check-list {
-        margin-bottom: 25px;
-        max-height: 400px;
-        overflow-y: auto;
-        padding-right: 5px; // 防止滚动条遮挡
-        
-        .section-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #606266;
-            margin-bottom: 12px;
-            padding-left: 5px;
-            border-left: 3px solid #409EFF;
-        }
-
-        .check-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px;
-            background: #fff;
-            border: 1px solid #EBEEF5;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            
-            .file-info-left {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                
-                .file-icon { font-size: 1.5rem; color: #409EFF; }
-                .file-details {
-                    display: flex;
-                    flex-direction: column;
-                    .file-name { font-weight: 500; color: #303133; }
-                    .file-meta { font-size: 0.85rem; color: #909399; margin-top: 2px; }
-                }
-            }
-        }
-    }
-}
+// 样式已迁移至 assets/scss/_smart-refine.scss
 </style>

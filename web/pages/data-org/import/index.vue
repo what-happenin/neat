@@ -1,5 +1,5 @@
 <template>
-    <div class="smart-import-page-container">
+    <div class="smart-refine-page-container">
         <template v-if="isReady">
             <!-- 欢迎页 / Intro Screen -->
             <div v-if="currentStep === 'intro'" class="intro-screen fade-in">
@@ -55,7 +55,7 @@
                     <div class="card-scroll-area">
                         <!-- Step 1: 上传 -->
                         <div v-if="currentStep === 'upload' || currentStep === 'uploading_sim'" class="step-wrapper fade-in">
-                            <DataOrgStepUpload 
+                            <SmartRefineStepUpload 
                                 :loading="isLoading" 
                                 :loadingText="loadingText"
                                 :existingTemplate="templateFile"
@@ -68,7 +68,7 @@
 
                         <!-- Step 2: 校验 -->
                         <div v-if="currentStep === 'check'" class="step-wrapper centered-wrapper fade-in">
-                            <DataOrgStepCheck 
+                            <SmartRefineStepCheck 
                                 :checkResult="checkResult" 
                                 @next="goConfirm" 
                                 @back="goBack"
@@ -78,7 +78,7 @@
 
                         <!-- Step 3: 确认 -->
                         <div v-if="currentStep === 'confirm'" class="step-wrapper centered-wrapper fade-in">
-                            <DataOrgStepConfirm 
+                            <SmartRefineStepConfirm 
                                 :fileList="fileList" 
                                 @start="startProcessing" 
                                 @back="goBack" 
@@ -87,7 +87,7 @@
 
                         <!-- Step 4: 处理中 -->
                         <div v-if="currentStep === 'processing'" class="step-wrapper centered-wrapper fade-in">
-                            <DataOrgStepProgress 
+                            <SmartRefineStepProgress 
                                 :progress="uploadProgress" 
                                 :status="processingStatus" 
                                 :logs="processingLogs"
@@ -97,7 +97,7 @@
 
                         <!-- Step 5: 结果 -->
                         <div v-if="currentStep === 'result'" class="step-wrapper fade-in">
-                            <DataOrgStepResult 
+                            <SmartRefineStepResult 
                                 :data="previewData" 
                                 @download="downloadResult" 
                                 @retry="reset" 
@@ -116,7 +116,7 @@ import { computed, ref, onMounted, watch, nextTick } from 'vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useRouter, useRoute } from 'vue-router'
 // 使用相对路径导入，确保能够正确找到文件
-import { useSmartImport } from '../../composables/data-org/useSmartImport'
+import { useSmartRefine } from '../../../composables/smart-refine/useSmartRefine'
 
 // 引入图标
 import { 
@@ -161,7 +161,7 @@ const {
     downloadResultFile,
     isLoading,
     loadingText
-} = useSmartImport()
+} = useSmartRefine()
 
 // 监听状态变化，同步到 URL
 watch([currentStep, taskId], ([newStep, newTaskId]) => {
@@ -223,30 +223,23 @@ onMounted(async () => {
     })
 })
 
-const activeStepIndex = ref(0)
-
-watch(currentStep, (newVal) => {
-    switch(newVal) {
+const activeStepIndex = computed(() => {
+    switch(currentStep.value) {
         case 'upload': 
         case 'uploading_sim': 
-            activeStepIndex.value = 0
-            break
+            return 1
         case 'check': 
-            activeStepIndex.value = 1
-            break
+            return 2
         case 'confirm': 
-            activeStepIndex.value = 2
-            break
+            return 3
         case 'processing': 
-            activeStepIndex.value = 3
-            break
+            return 4
         case 'result': 
-            activeStepIndex.value = 5 // 完成
-            break
+            return 5 // 完成状态对应的索引，el-steps 是 1-5，这里应该是 5 (finish-status会处理)
         default: 
-            activeStepIndex.value = 0
+            return 0
     }
-}, { immediate: true })
+})
 
 // 当前步骤引导文案配置
 
@@ -264,7 +257,7 @@ const handleResultRefresh = ({ pageIndex, pageSize, status }) => {
 </script>
 
 <style scoped lang="scss">
-// 通用样式已抽离至 assets/scss/_smart-import.scss
+// 通用样式已抽离至 assets/scss/_smart-refine.scss
 
 .page-steps-nav {
     .step-guide-card {
@@ -298,36 +291,6 @@ const handleResultRefresh = ({ pageIndex, pageSize, status }) => {
                 strong { font-size: 1.25rem; color: #303133; margin-bottom: 6px; }
                 span { font-size: 1rem; color: #606266; }
             }
-        }
-    }
-}
-
-.content-scroll-area {
-    // 确保子组件占满
-    .step-wrapper {
-        height: 100%;
-    }
-}
-
-.features-section {
-    margin-top: auto; /* 推到底部 */
-    .feature-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 30px;
-        
-        .feature-card {
-            text-align: center;
-            padding: 30px;
-            background: #f9faFC;
-            border-radius: 8px;
-            transition: transform 0.3s;
-            
-            &:hover { transform: translateY(-5px); }
-            
-            .icon { font-size: 3rem; color: #409EFF; margin-bottom: 20px; }
-            h3 { font-size: 1.2rem; margin-bottom: 10px; }
-            p { color: #666; line-height: 1.6; }
         }
     }
 }
