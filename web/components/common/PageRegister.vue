@@ -11,10 +11,10 @@
 			<el-tab-pane label="用户名注册" name="name">
 				<el-form ref="userFormRef" :model="datas.userForm" :rules="datas.rules" @submit.native.prevent>
 					<el-form-item prop="userName" class="input-box">
-						<el-input type="text" v-model="datas.userForm.userName" placeholder="请输入账户名" :prefix-icon="ElIconUser"></el-input>
+						<el-input type="text" v-model="datas.userForm.userName" placeholder="请输入账户名" :prefix-icon="ElIconUser" autocomplete="off"></el-input>
 					</el-form-item>
 					<el-form-item prop="password" class="input-box">
-						<el-input type="password" v-model="datas.userForm.password" placeholder="请输入密码" :prefix-icon="ElIconLock"></el-input>
+						<el-input type="password" v-model="datas.userForm.password" placeholder="请输入密码" :prefix-icon="ElIconLock" autocomplete="new-password"></el-input>
 					</el-form-item>
 					<el-form-item prop="codeValue" class="input-box">
 						<el-input type="text" v-model="datas.userForm.codeValue" placeholder="请输入验证码" :prefix-icon="ElIconCellphone">
@@ -285,10 +285,10 @@
 							confirmButtonText: '确定',
 							cancelButtonText: '取消',
 							type: 'success',
-						}).then(() => {
-							navigateTo('/account/login')
-						}).catch(() => {
-							navigateTo('/')
+						}).then(async () => {
+							await navigateTo({path: '/account/login', query: route.query})
+						}).catch(async () => {
+							await navigateTo('/')
 						})
 					},
 					complete() {

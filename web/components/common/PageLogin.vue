@@ -2,7 +2,7 @@
 	<div class="login-box">
 		<div class="head-box">
 			<h3>{{props.title}}</h3>
-			<NuxtLink to="/account/register">
+			<NuxtLink :to="{path: '/account/register', query: route.query}">
 				没有账号？立即注册
 				<i class="iconfont icon-arrow-right"></i>
 			</NuxtLink>
@@ -173,11 +173,14 @@
 						//保存Token，以及跳转
 						tokenObj.set(res.data.accessToken, res.data.refreshToken)
 						if(props.redirect) {
-							if(route.query.url) {
-								navigateTo(route.query.url)
-							} else {
-								navigateTo('/account')
-							}
+							// 使用 nextTick 确保 Cookie 写入完成后再跳转
+							nextTick(async () => {
+								if(route.query.url) {
+									await navigateTo(decodeURIComponent(route.query.url))
+								} else {
+									await navigateTo('/account')
+								}
+							})
 						} else {
 							//通知回调
 							emits('change')

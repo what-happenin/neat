@@ -11,10 +11,10 @@
 			<el-tab-pane label="手机取回" name="phone">
 				<el-form ref="phoneFormRef" :model="datas.phoneForm" :rules="datas.rules" @submit.native.prevent>
 					<el-form-item prop="phone" class="input-box">
-						<el-input type="text" v-model="datas.phoneForm.phone" placeholder="请输入手机号码" :prefix-icon="ElIconUser"></el-input>
+						<el-input type="text" v-model="datas.phoneForm.phone" placeholder="请输入手机号码" :prefix-icon="ElIconUser" autocomplete="off"></el-input>
 					</el-form-item>
 					<el-form-item prop="codeValue" class="input-box">
-						<el-input type="text" v-model="datas.phoneForm.codeValue" placeholder="请输入手机验证码" :prefix-icon="ElIconCellphone">
+						<el-input type="text" v-model="datas.phoneForm.codeValue" placeholder="请输入手机验证码" :prefix-icon="ElIconCellphone" autocomplete="off">
 							<template #append>
 								<el-button v-if="datas.timer>0">重新获取({{datas.timer}}s)</el-button>
 								<el-button v-else @click="sendPhoneCode">获取验证码</el-button>
@@ -22,10 +22,10 @@
 						</el-input>
 					</el-form-item>
 					<el-form-item prop="newPassword">
-						<el-input type="password" v-model="datas.phoneForm.newPassword" placeholder="请输入新密码" :prefix-icon="ElIconLock"></el-input>
+						<el-input type="password" v-model="datas.phoneForm.newPassword" placeholder="请输入新密码" :prefix-icon="ElIconLock" autocomplete="new-password"></el-input>
 					</el-form-item>
 					<el-form-item prop="confirmPassword">
-						<el-input type="password" v-model="datas.phoneForm.confirmPassword" placeholder="请再次输入新密码" :prefix-icon="ElIconLock"></el-input>
+						<el-input type="password" v-model="datas.phoneForm.confirmPassword" placeholder="请再次输入新密码" :prefix-icon="ElIconLock" autocomplete="new-password"></el-input>
 					</el-form-item>
 					<el-form-item class="button-box">
 						<el-button type="primary" native-type="submit" @click="submitForm">确认修改</el-button>
@@ -36,10 +36,10 @@
 			<el-tab-pane label="邮箱取回" name="email">
 				<el-form ref="emailFormRef" :model="datas.emailForm" :rules="datas.rules" @submit.native.prevent>
 					<el-form-item prop="email" class="input-box">
-						<el-input type="text" v-model="datas.emailForm.email" placeholder="请输入邮箱账户" :prefix-icon="ElIconUser"></el-input>
+						<el-input type="text" v-model="datas.emailForm.email" placeholder="请输入邮箱账户" :prefix-icon="ElIconUser" autocomplete="off"></el-input>
 					</el-form-item>
 					<el-form-item prop="codeValue" class="input-box">
-						<el-input type="text" v-model="datas.emailForm.codeValue" placeholder="请输入邮箱验证码" :prefix-icon="ElIconCellphone">
+						<el-input type="text" v-model="datas.emailForm.codeValue" placeholder="请输入邮箱验证码" :prefix-icon="ElIconCellphone" autocomplete="off">
 							<template #append>
 								<el-button v-if="datas.timer>0">重新获取({{datas.timer}}s)</el-button>
 								<el-button v-else @click="sendEmailCode">获取验证码</el-button>
@@ -47,10 +47,10 @@
 						</el-input>
 					</el-form-item>
 					<el-form-item prop="newPassword">
-						<el-input type="password" v-model="datas.emailForm.newPassword" placeholder="请输入新密码" :prefix-icon="ElIconLock"></el-input>
+						<el-input type="password" v-model="datas.emailForm.newPassword" placeholder="请输入新密码" :prefix-icon="ElIconLock" autocomplete="new-password"></el-input>
 					</el-form-item>
 					<el-form-item prop="confirmPassword">
-						<el-input type="password" v-model="datas.emailForm.confirmPassword" placeholder="请再次输入新密码" :prefix-icon="ElIconLock"></el-input>
+						<el-input type="password" v-model="datas.emailForm.confirmPassword" placeholder="请再次输入新密码" :prefix-icon="ElIconLock" autocomplete="new-password"></el-input>
 					</el-form-item>
 					<el-form-item class="button-box">
 						<el-button type="primary" native-type="submit" @click="submitForm">确认修改</el-button>

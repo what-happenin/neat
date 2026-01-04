@@ -1,0 +1,269 @@
+
+element.style {
+}
+.login-box .input-box .el-input__inner:focus {
+    /* outline: none; */
+    border: none;
+}
+.login-box .input-box .el-input__inner {
+    height: 40px;
+}
+.el-input__inner:focus {
+    /* outline: none; */
+}
+.el-input__inner:focus {
+    /* outline: none; */
+}
+.el-input__inner {
+    --el-input-inner-height: calc(var(--el-input-height, 32px) - 2px);
+    -webkit-appearance: none;
+    background: none;
+    border: none;
+    box-sizing: border-box;
+    color: var(--el-input-text-color, var(--el-text-color-regular));
+    flex-grow: 1;
+    font-size: inherit;
+    height: var(--el-input-inner-height);
+    line-height: var(--el-input-inner-height);
+    outline: none;
+    padding: 0;
+    width: 100%;
+}
+.el-input__inner {
+    --el-input-inner-height: calc(var(--el-input-height, 32px) - 2px);
+    -webkit-appearance: none;
+    background: none;
+    border: none;
+    box-sizing: border-box;
+    color: var(--el-input-text-color, var(--el-text-color-regular));
+    flex-grow: 1;
+    font-size: inherit;
+    height: var(--el-input-inner-height);
+    line-height: var(--el-input-inner-height);
+    outline: none;
+    padding: 0;
+    width: 100%;
+}
+* {
+    box-sizing: border-box;
+    font-family: "Microsoft Yahei", "WenQuanYi Micro Hei";
+}
+user agent stylesheet
+input:not([type="image" i], [type="range" i], [type="checkbox" i], [type="radio" i]) {
+    overflow-clip-margin: 0px !important;
+    overflow: clip !important;
+}
+user agent stylesheet
+input[type="text" i] {
+    padding-block: 1px;
+    padding-inline: 2px;
+}
+user agent stylesheet
+input:not([type="file" i], [type="image" i], [type="checkbox" i], [type="radio" i]) {
+}
+user agent stylesheet
+input {
+    font-style: ;
+    font-variant-ligatures: ;
+    font-variant-caps: ;
+    font-variant-numeric: ;
+    font-variant-east-asian: ;
+    font-variant-alternates: ;
+    font-variant-position: ;
+    font-variant-emoji: ;
+    font-weight: ;
+    font-stretch: ;
+    font-size: ;
+    font-family: ;
+    font-optical-sizing: ;
+    font-size-adjust: ;
+    font-kerning: ;
+    font-feature-settings: ;
+    font-variation-settings: ;
+    font-language-override: ;
+    text-rendering: auto;
+    color: fieldtext;
+    letter-spacing: normal;
+    word-spacing: normal;
+    line-height: normal;
+    text-transform: none;
+    text-indent: 0px;
+    text-shadow: none;
+    display: inline-block;
+    text-align: start;
+    appearance: auto;
+    -webkit-rtl-ordering: logical;
+    cursor: text;
+    background-color: field;
+    margin: 0em 0em 0em 0em;
+    padding: 1px 0px;
+    border-width: 2px;
+    border-style: inset;
+    border-color: light-dark(rgb(118, 118, 118), rgb(133, 133, 133));
+    border-image: initial;
+    padding-block: 1px;
+    padding-inline: 2px;
+}
+.el-input__wrapper {
+    align-items: center;
+    background-color: var(--el-input-bg-color, var(--el-fill-color-blank));
+    background-image: none;
+    border-radius: var(--el-input-border-radius, var(--el-border-radius-base));
+    box-shadow: 0 0 0 1px var(--el-input-border-color, var(--el-border-color)) inset;
+    cursor: text;
+    display: inline-flex;
+    flex-grow: 1;
+    justify-content: center;
+    padding: 1px 11px;
+    transform: translateZ(0);
+    transition: var(--el-transition-box-shadow);
+}
+.el-input__wrapper {
+    align-items: center;
+    background-color: var(--el-input-bg-color, var(--el-fill-color-blank));
+    background-image: none;
+    border-radius: var(--el-input-border-radius, var(--el-border-radius-base));
+    box-shadow: 0 0 0 1px var(--el-input-border-color, var(--el-border-color)) inset;
+    cursor: text;
+    display: inline-flex;
+    flex-grow: 1;
+    justify-content: center;
+    padding: 1px 11px;
+    transform: translateZ(0);
+    transition: var(--el-transition-box-shadow);
+}
+.el-input {
+    --el-input-text-color: var(--el-text-color-regular);
+    --el-input-border: var(--el-border);
+    --el-input-hover-border: var(--el-border-color-hover);
+    --el-input-focus-border: var(--el-color-primary);
+    --el-input-transparent-border: 0 0 0 1px transparent inset;
+    --el-input-border-color: var(--el-border-color);
+    --el-input-border-radius: var(--el-border-radius-base);
+    --el-input-bg-color: var(--el-fill-color-blank);
+    --el-input-icon-color: var(--el-text-color-placeholder);
+    --el-input-placeholder-color: var(--el-text-color-placeholder);
+    --el-input-hover-border-color: var(--el-border-color-hover);
+    --el-input-clear-hover-color: var(--el-text-color-secondary);
+    --el-input-focus-border-color: var(--el-color-primary);
+    --el-input-width: 100%;
+    --el-input-height: var(--el-component-size);
+    box-sizing: border-box;
+    display: inline-flex;
+    font-size: var(--el-font-size-base);
+    line-height: var(--el-input-height);
+    position: relative;
+    vertical-align: middle;
+    width: var(--el-input-width);
+}
+.el-input {
+    --el-input-text-color: var(--el-text-color-regular);
+    --el-input-border: var(--el-border);
+    --el-input-hover-border: var(--el-border-color-hover);
+    --el-input-focus-border: var(--el-color-primary);
+    --el-input-transparent-border: 0 0 0 1px transparent inset;
+    --el-input-border-color: var(--el-border-color);
+    --el-input-border-radius: var(--el-border-radius-base);
+    --el-input-bg-color: var(--el-fill-color-blank);
+    --el-input-icon-color: var(--el-text-color-placeholder);
+    --el-input-placeholder-color: var(--el-text-color-placeholder);
+    --el-input-hover-border-color: var(--el-border-color-hover);
+    --el-input-clear-hover-color: var(--el-text-color-secondary);
+    --el-input-focus-border-color: var(--el-color-primary);
+    --el-input-width: 100%;
+    --el-input-height: var(--el-component-size);
+    box-sizing: border-box;
+    display: inline-flex;
+    font-size: var(--el-font-size-base);
+    line-height: var(--el-input-height);
+    position: relative;
+    vertical-align: middle;
+    width: var(--el-input-width);
+}
+.el-form-item__content {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    font-size: var(--font-size);
+    line-height: 32px;
+    min-width: 0;
+    position: relative;
+}
+.el-form-item__content {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    font-size: var(--font-size);
+    line-height: 32px;
+    min-width: 0;
+    position: relative;
+}
+.el-form-item {
+    display: flex;
+    --font-size: 14px;
+    margin-bottom: 18px;
+}
+.el-form-item {
+    display: flex;
+    --font-size: 14px;
+    margin-bottom: 18px;
+}
+.el-form {
+    --el-form-label-font-size: var(--el-font-size-base);
+    --el-form-inline-content-width: 220px;
+}
+.el-form {
+    --el-form-label-font-size: var(--el-font-size-base);
+    --el-form-inline-content-width: 220px;
+}
+
+.el-tabs {
+    --el-tabs-header-height: 40px;
+}
+.el-tabs {
+    --el-tabs-header-height: 40px;
+}
+body {
+    padding: 0;
+    margin: 0;
+    color: var(--main-color);
+    background: var(--body-bg-color);
+    line-height: 1.5em;
+}
+style attribute {
+    --nuxt-devtools-safe-area-top: env(safe-area-inset-top, 0px);
+    --nuxt-devtools-safe-area-right: env(safe-area-inset-right, 0px);
+    --nuxt-devtools-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --nuxt-devtools-safe-area-left: env(safe-area-inset-left, 0px);
+}
+:root {
+    --el-menu-active-color: var(--el-color-primary);
+    --el-menu-text-color: var(--el-text-color-primary);
+    --el-menu-hover-text-color: var(--el-color-primary);
+    --el-menu-bg-color: var(--el-fill-color-blank);
+    --el-menu-hover-bg-color: var(--el-color-primary-light-9);
+    --el-menu-item-height: 56px;
+    --el-menu-sub-item-height: calc(var(--el-menu-item-height) - 6px);
+    --el-menu-horizontal-height: 60px;
+    --el-menu-horizontal-sub-item-height: 36px;
+    --el-menu-item-font-size: var(--el-font-size-base);
+    --el-menu-item-hover-fill: var(--el-color-primary-light-9);
+    --el-menu-border-color: var(--el-border-color);
+    --el-menu-base-level-padding: 20px;
+    --el-menu-level-padding: 20px;
+    --el-menu-icon-width: 24px;
+}
+:root {
+    --el-popup-modal-bg-color: var(--el-color-black);
+    --el-popup-modal-opacity: 0.5;
+}
+:root {
+    --el-popup-modal-bg-color: var(--el-color-black);
+    --el-popup-modal-opacity: 0.5;
+}
+:root {
+    --el-loading-spinner-size: 42px;
+    --el-loading-fullscreen-spinner-size: 50px;
+}

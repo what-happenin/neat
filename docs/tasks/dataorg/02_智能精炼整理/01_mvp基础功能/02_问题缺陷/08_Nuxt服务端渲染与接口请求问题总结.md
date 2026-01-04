@@ -1,108 +1,75 @@
-# Nuxt 3 服务端渲染(SSR)与接口请求“避坑”指南
+# Nuxt 服务端渲染与接口请求问题总结
 
-## 1. 问题复盘：为什么后端收不到请求？
+## 1. 问题复盘
+在使用 Nuxt 3 开发过程中，遇到了 `[useSite] 获取站点信息失败` 导致的 500 错误，以及客户端/服务端请求不一致的问题。
 
-### 现象描述
-*   **场景**：在 `useSite.js` 中调用 `useHttp` 请求 `/client/site/domain` 接口。
-*   **报错**：服务端控制台报 "获取站点信息失败"，客户端报 404 或 500。
-*   **诡异点**：后端 API 设置了断点，但根本没有触发，说明请求没有到达后端。
+### 现象
+- 控制台报错：`WARN [useSite] 获取站点信息失败，使用默认配置`
+- 页面显示 500 错误（在服务端渲染失败时）
+- 接口请求 URL 在服务端为 `http://localhost:3000/api...`，而在客户端通常是相对路径 `/api...`
 
-### 根本原因
-**环境差异**是核心原因。
+## 2. 核心原因分析
 
-1.  **客户端 (Browser)**：
-    *   请求 `/api/xxx` 时，浏览器会自动补全为 `http://localhost:3000/api/xxx`。
-    *   Nuxt 开发服务器（Nitro）通过 `routeRules` 或 `server/api` 代理，将其转发给后端 `http://localhost:5200`。
-    *   **结果**：通。
+### 2.1 服务端与客户端环境差异
+- **客户端 (Client)**: 浏览器环境。请求相对路径 `/api/xxx` 会被 Vite 开发服务器或 Nginx 代理转发到后端服务器。浏览器会自动处理 Cookie。
+- **服务端 (Server)**: Node.js 环境（Nuxt Nitro 引擎）。请求相对路径 `/api/xxx` **无法识别**，因为 Node.js 不知道 "当前域名" 是什么。必须使用绝对路径 `http://localhost:端口/api/xxx` 或配置 Nitro 的 `devProxy` / `routeRules`。且服务端请求不会自动带上浏览器的 Cookie，需要手动透传。
 
-2.  **服务端 (Node.js)**：
-    *   Nuxt 进行 SSR 时，代码在 Node.js 环境运行。
-    *   Node.js **不认识** 相对路径 `/api/xxx`。它不知道这个请求该发给谁（是发给自己，还是发给别的服务器？）。
-    *   **结果**：请求直接在 Node 内部失败，根本没有发出网络包，所以后端断点不触发。
+### 2.2 `useState` 的作用
+`useState` 是 Nuxt 3 提供的一个组合式函数（Composable），用于在服务端和客户端之间共享响应式状态。
 
-### 解决方案
-明确区分运行环境，为服务端提供绝对路径。
+- **为什么需要它？**
+  Nuxt 是同构渲染（Isomorphic Rendering）。
+  1. **服务端阶段**：组件在服务器运行，获取数据（如站点信息），生成 HTML。此时数据被保存在 `useState` 中。
+  2. **序列化**：Nuxt 将 `useState` 中的数据序列化为 JSON，注入到 HTML 的 `<script>` 标签中 (`window.__NUXT__`)。
+  3. **客户端阶段 (Hydration)**：浏览器下载 HTML 和 JS。JS 执行时，`useState` 会直接读取 `window.__NUXT__` 中的数据，**不再重新请求接口**。
+  
+  如果没有 `useState`，服务端请求了一次数据渲染了 HTML，客户端 JS 执行时又会请求一次数据，导致“双重请求”甚至内容闪烁（Hydration Mismatch）。
 
-1.  **配置 `nuxt.config.ts`**：
-    ```typescript
-    runtimeConfig: {
-        // 服务端专用：直接指向后端真实地址 (Docker内网IP 或 localhost:5200)
-        apiBase: 'http://localhost:5200', 
-        public: {
-            // 客户端专用：指向 Nuxt 代理地址 (通过 Nginx 或 Nitro 转发)
-            baseURL: '/api' 
-        }
-    }
-    ```
+### 2.3 `host` 概念与 DTCMS 多站点
+DTCMS 是多站点系统，依赖 `Host` 请求头来判断当前访问的是哪个站点。
+- 浏览器访问 `www.example.com`，请求头 Host 为 `www.example.com`。
+- 服务端渲染时，Node.js 接收到的请求也有 Host 头。
+- 我们需要将这个 Host 传递给后端 API，以便后端知道返回哪个站点的数据。
 
-2.  **封装 `useHttp.js`**：
-    ```javascript
-    const instance = axios.create()
-    // 核心判断：如果是服务端(process.server)，用 apiBase；否则用 baseURL
-    instance.defaults.baseURL = process.server 
-        ? (runConfig.apiBase || runConfig.public.baseURL) 
-        : runConfig.public.baseURL
-    ```
+## 3. 解决方案
 
----
+### 3.1 区分 BaseURL
+在 `useHttp` 或 API 请求封装中，区分服务端和客户端：
 
-## 2. 核心概念解析
+```javascript
+// 伪代码示例
+const baseURL = process.server 
+  ? 'http://localhost:5000' // 服务端必须用绝对路径，直连后端或通过 Nginx
+  : '/api'                  // 客户端用相对路径，走代理
+```
 
-### 什么是 `useState`？
-`useState` 是 Nuxt 3 在服务端和客户端之间**搬运数据**的卡车。
+### 3.2 错误降级处理
+对于关键的基础数据（如站点信息），如果服务端获取失败（可能是构建时网络问题、配置问题），**不能抛出 500 错误**，否则整个网站无法访问。
+应返回默认的兜底数据，允许页面渲染，然后在客户端再次尝试获取（或者就在客户端显示默认状态）。
 
-*   **问题**：SSR 期间，服务端已经请求过一次 API (比如获取站点信息) 并渲染好了 HTML。如果浏览器加载 JS 后再次请求同一个 API，就是浪费资源，还可能导致页面内容闪烁（Hydration Mismatch）。
-*   **机制**：
-    1.  **服务端**：请求 API -> 拿到数据 -> 存入 `useState('key', () => data)`。
-    2.  **传输**：Nuxt 会把这个数据序列化成 JSON，塞在 HTML 的 `<script>` 标签里发给浏览器（Payload）。
-    3.  **客户端**：浏览器初始化 Vue 时，直接从 payload 读取这个 key 的数据，**不再发起网络请求**。
-*   **代码示例**：
-    ```javascript
-    // useSite.js
-    const state = useState('dtcms_web_site') // 定义一个状态容器
-    if (!state.value) {
-        // 只有当状态为空时（第一次），才去请求接口
-        // 服务端请求后，state.value 有值了，会同步给客户端
-        // 客户端执行这行代码时，state.value 已经有值了，直接跳过请求
-        await fetchApi(...) 
-    }
-    ```
+```javascript
+// useSite.js 示例
+if (process.server && error) {
+    console.warn('服务端获取失败，使用默认配置');
+    return { id: 1, name: '默认站点' }; // 兜底
+}
+```
 
-### 什么是 Hydration (水合)？
-*   **比喻**：服务端渲染的 HTML 是“干”的（只有骨架和内容，没有交互）。浏览器下载 JS 后，Vue 会“注水”激活这些 DOM 元素，绑定事件，使其变成“活”的单页应用。
-*   **黑盒坑点**：如果服务端渲染的 HTML 和客户端计算出的 DOM 结构不一致（例如服务端显示“未登录”，客户端从 LocalStorage 读到 Token 算出“已登录”），就会发生 **Hydration Mismatch** 报错。
+## 4. Nuxt 必备学习资料
 
----
+- **官方文档 (必读)**
+  - [Data Fetching (数据获取)](https://nuxt.com/docs/getting-started/data-fetching): 详解 `useFetch`, `useAsyncData` 的区别。
+  - [State Management (状态管理)](https://nuxt.com/docs/getting-started/state-management): 详解 `useState` 原理。
+  - [Rendering Modes (渲染模式)](https://nuxt.com/docs/guide/concepts/rendering): 理解 SSR, CSR, SSG 的区别。
 
-## 3. Nuxt 3 必备学习资料
+- **中文资源**
+  - [Nuxt 3 中文文档 (非官方)](https://nuxt.com.cn/)
+  - [Vue 3 组合式 API](https://cn.vuejs.org/guide/extras/composition-api-faq.html)
 
-建议按顺序阅读，重点关注 **Data Fetching** 和 **Deployment** 章节。
+## 5. 关键代码片段解释
 
-1.  **官方文档 (英文/中文)**
-    *   [Nuxt 3 官方文档 (英文)](https://nuxt.com/docs/getting-started/introduction) - 最权威，更新最快。
-    *   [Nuxt 3 中文文档 (非官方翻译)](https://nuxt.com.cn/) - 适合快速入门。
-    *   **重点章节**：
-        *   [Data Fetching (数据获取)](https://nuxt.com/docs/getting-started/data-fetching) - 必读！解释 `useAsyncData` vs `useFetch`。
-        *   [State Management (状态管理)](https://nuxt.com/docs/getting-started/state-management) - 解释 `useState`。
-        *   [Rendering Modes (渲染模式)](https://nuxt.com/docs/guide/concepts/rendering) - 解释 SSR, CSR, SSG 的区别。
-
-2.  **核心 API 速查**
-    *   `useFetch` / `useAsyncData`: 服务端兼容的数据请求工具（自动处理 SSR/CSR 差异）。
-    *   `useState`: 跨端状态共享。
-    *   `useRuntimeConfig`: 环境变量配置（区分 server/public）。
-    *   `navigateTo`: 路由跳转（支持服务端重定向）。
-
-3.  **调试技巧**
-    *   安装 **Vue.js devtools** (Chrome 插件)。
-    *   使用 **Nuxt DevTools** (开发环境底部的小浮窗)，可以查看 Payload、Routes、Components 等内部状态，非常有帮助。
-
----
-
-## 4. 常见“坑”总结
-
-| 场景 | 问题 | 解决方案 |
-| :--- | :--- | :--- |
-| **API 请求** | 服务端报 connect ECONNREFUSED | 配置 `runtimeConfig.apiBase` 指向后端真实 IP/端口，而非相对路径。 |
-| **LocalStorage** | `window is not defined` | `localStorage` 只能在客户端使用。使用 `process.client` 判断，或放在 `onMounted` 中。 |
-| **Cookie** | 服务端无法获取 Token | 使用 `useCookie` (Nuxt 自带组合式函数)，它能自动读写请求头中的 Cookie，兼容 SSR。 |
-| **页面跳转** | `router.push` 在服务端无效 | 优先使用 `navigateTo(path)`，它在服务端会发送 302 重定向头，在客户端执行路由跳转。 |
+```javascript
+// 定义一个全局状态 'dtcms_web_site'
+// 这个状态在服务端生成后，会自动传递给客户端，客户端直接复用，不会再次执行 init 函数
+const state = useState('dtcms_web_site', () => initData())
+```
