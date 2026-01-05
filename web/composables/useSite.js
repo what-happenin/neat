@@ -14,8 +14,7 @@ export const useSite = async(type) => {
 			
 			// console.log('[useSite] Fetching site info for host:', host)
 			const { data:res, error } = await useAsyncData('site', () => useHttp({url: `/client/site/domain?host=${host}`}), {
-				server: false,
-				lazy: true
+				server: false
 			})
 		
 		if(res.value) {
@@ -66,7 +65,7 @@ export const useSite = async(type) => {
 	const uploadState = async() => {
 		const state = useState('dtcms_web_upload')
 		if(!state.value) {
-			const { data:res } = await useAsyncData('upload', () => useHttp({url: `/client/setting/uploadconfig`}))
+			const { data:res } = await useAsyncData('upload', () => useHttp({url: `/client/setting/uploadconfig`}), { server: false })
 			if(res.value) {
 				state.value =  res.value.data
 			} else {
@@ -83,7 +82,7 @@ export const useSite = async(type) => {
 	const memberState = async() => {
 		const state = useState('dtcms_web_member')
 		if(!state.value) {
-			const { data:res } = await useAsyncData('member', () => useHttp({url: `/client/setting/memberconfig`}))
+			const { data:res } = await useAsyncData('member', () => useHttp({url: `/client/setting/memberconfig`}), { server: false })
 			if(res.value) {
 				state.value =  res.value.data
 			} else {
