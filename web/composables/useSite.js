@@ -13,7 +13,10 @@ export const useSite = async(type) => {
 			}
 			
 			// console.log('[useSite] Fetching site info for host:', host)
-			const { data:res, error } = await useAsyncData('site', () => useHttp({url: `/client/site/domain?host=${host}`}))
+			const { data:res, error } = await useAsyncData('site', () => useHttp({url: `/client/site/domain?host=${host}`}), {
+				server: false,
+				lazy: true
+			})
 		
 		if(res.value) {
 			state.value =  res.value.data
@@ -97,7 +100,7 @@ export const useSite = async(type) => {
 	const configState = async() => {
 		const state = useState('dtcms_web_config')
 		if(!state.value) {
-			const { data:res } = await useAsyncData('config', () => useHttp({url: `/client/setting/sysconfig`}))
+			const { data:res } = await useAsyncData('config', () => useHttp({url: `/client/setting/sysconfig`}), { server: false })
 			if(res.value) {
 				state.value =  res.value.data
 			} else {
