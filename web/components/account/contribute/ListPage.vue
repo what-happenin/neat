@@ -1,17 +1,16 @@
 <template>
-	<div class="tabel-search marb-20">
-		<div class="left">
+	<ListSearchPanel>
+		<el-input v-model="datas.keyword" placeholder="请输入关健字" style="width: 300px;" @clear="initData" @keyup.enter="initData" clearable>
+			<template #append>
+				<el-button :icon="ElIconSearch" @click="initData" />
+			</template>
+		</el-input>
+		<template #actions>
 			<el-button type="primary" :icon="ElIconPlus" @click="common.linkUrl('/account/contribute/edit')">添加</el-button>
 			<el-button type="danger" :icon="ElIconDelete" @click="deleteCheckAll">删除</el-button>
-		</div>
-		<div class="right">
-			<el-input v-model="datas.keyword" placeholder="请输入关健字" @clear="initData" @keyup.enter.native="initData" clearable>
-				<template #append>
-					<el-button :icon="ElIconSearch" @click="initData" />
-				</template>
-			</el-input>
-		</div>
-	</div>
+		</template>
+	</ListSearchPanel>
+
 	<div class="radius-box hidden">
 		<el-skeleton :loading="datas.loading" animated>
 			<template #template>
@@ -118,6 +117,8 @@
 </template>
 
 <script setup>
+	import ListSearchPanel from '@/components/common/ListSearchPanel.vue'
+
 	//获取当前站点信息
 	const siteConfig = await useSite('site')
 	//页面SEO设置

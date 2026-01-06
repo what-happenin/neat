@@ -45,8 +45,19 @@ export const useAccountMenu = () => {
                 { title: '账号绑定', path: '/account/setting/bind' },
                 { title: '修改密码', path: '/account/setting/password' },
             ]
+        },
+        {
+            id: 'refine',
+            title: '数据精炼',
+            icon: 'ElIconMagicStick',
+            index: '7',
+            children: [
+                { title: '数据概览', path: '/account/refine/dashboard' },
+                { title: '开始精炼', path: '/account/refine/create' },
+                { title: '我的任务', path: '/account/refine/list' },
+                { title: '模板管理', path: '/account/refine/templates' },
+            ]
         }
-        // 未来扩展（如：数据精炼）可在此处添加
     ]
 
     return {

@@ -32,6 +32,7 @@ $member-muted-3-color: var(--muted-3-color, #b1b1b1); // 三级弱化颜色
 		background: var(--main-bg-color);
 		box-shadow: 0 0 10px var(--main-shadow);
 		border-radius: var(--main-radius);
+		min-height: 1080px;
 		
 		.head-box {
 			display: flex;
