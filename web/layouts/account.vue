@@ -1,53 +1,73 @@
 <template>
-	<div class="wrapper">
-		<div class="location">
-			<slot name="location" />
-		</div>
+    <div class="layout-default">
+        <CommonPageHeader></CommonPageHeader>
+        <div class="main-content">
+            <div class="wrapper">
+                <div class="location">
+                    <!-- 优先使用 Slot (兼容旧模式) -->
+                    <slot name="location">
+                        <!-- 否则渲染动态面包屑 (新模式) -->
+                        <el-breadcrumb :separator-icon="ElIconArrowRight" v-if="breadcrumbs && breadcrumbs.length">
+                            <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+                            <el-breadcrumb-item :to="{ path: '/account' }">会员中心</el-breadcrumb-item>
+                            <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="index" :to="item.to">
+                                {{ item.text }}
+                            </el-breadcrumb-item>
+                        </el-breadcrumb>
+                    </slot>
+                </div>
 
-        <!-- Mobile Navigation Bar -->
-        <div class="account-mobile-header hidden-sm-and-up mb-4">
-            <div class="menu-trigger" @click="drawer = true">
-                <el-icon :size="20"><ElIconMenu /></el-icon>
-                <span class="ml-2">功能菜单</span>
-            </div>
-            <div class="page-title">
-                会员中心
-            </div>
-        </div>
-
-        <!-- Mobile Navigation Drawer -->
-        <client-only>
-            <el-drawer
-                v-model="drawer"
-                title="会员菜单"
-                direction="ltr"
-                size="70%"
-                :with-header="true"
-            >
-                <div class="account-box">
-                    <div class="navbar" style="box-shadow: none; padding: 0;">
-                        <AccountNavbar />
+                <!-- Mobile Navigation Bar -->
+                <div class="account-mobile-header hidden-sm-and-up mb-4">
+                    <div class="menu-trigger" @click="drawer = true">
+                        <el-icon :size="20"><ElIconMenu /></el-icon>
+                        <span class="ml-2">功能菜单</span>
+                    </div>
+                    <div class="page-title">
+                        会员中心
                     </div>
                 </div>
-            </el-drawer>
-        </client-only>
 
-		<el-row :gutter="20" justify="space-between" class="account-box">
-			<el-col :xs="24" :sm="8" :md="6" class="hidden-xs-only">
-				<AccountNavbar />
-			</el-col>
-			<el-col :xs="24" :sm="16" :md="18">
-				<div class="container">
-					<slot name="default" />
-				</div>
-			</el-col>
-		</el-row>
-	</div>
+                <!-- Mobile Navigation Drawer -->
+                <client-only>
+                    <el-drawer
+                        v-model="drawer"
+                        title="会员菜单"
+                        direction="ltr"
+                        size="70%"
+                        :with-header="true"
+                    >
+                        <div class="account-box">
+                            <div class="navbar" style="box-shadow: none; padding: 0;">
+                                <AccountNavbar />
+                            </div>
+                        </div>
+                    </el-drawer>
+                </client-only>
+
+                <el-row :gutter="20" justify="space-between" class="account-box">
+                    <el-col :xs="24" :sm="6" :md="5" class="hidden-xs-only">
+                        <AccountNavbar />
+                    </el-col>
+                    <el-col :xs="24" :sm="18" :md="19">
+                        <div class="container">
+                            <slot name="default" />
+                        </div>
+                    </el-col>
+                </el-row>
+            </div>
+        </div>
+        <CommonPageFooter></CommonPageFooter>
+        <el-backtop :right="30" :bottom="30" />
+    </div>
 </template>
 
 <script setup>
 const drawer = ref(false)
 const route = useRoute()
+
+// 动态面包屑状态 (由子页面通过 useState 注入)
+const breadcrumbs = useState('account-breadcrumbs', () => [])
 
 // Close drawer on route change
 watch(() => route.path, () => {

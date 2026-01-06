@@ -1,19 +1,17 @@
 <template>
-	<NuxtLayout name="account">
-		<template #location>
-			<el-breadcrumb :separator-icon="ElIconArrowRight">
-				<el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-				<el-breadcrumb-item :to="{ path: '/account' }">会员中心</el-breadcrumb-item>
-				<el-breadcrumb-item>充值记录</el-breadcrumb-item>
-			</el-breadcrumb>
-		</template>
-		<account-recharge-list-page />
-	</NuxtLayout>
+	<account-recharge-list-page />
 </template>
 
 <script setup>
 	//路由守卫标识
 	const metas = definePageMeta({
+		layout: 'account',
 		auth: true
 	})
+
+	// 设置动态面包屑
+	const breadcrumbs = useState('account-breadcrumbs')
+	breadcrumbs.value = [
+		{ text: '充值记录' }
+	]
 </script>

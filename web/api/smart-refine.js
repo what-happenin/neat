@@ -18,6 +18,14 @@ export const getRefineTaskList = (params) => {
     })
 }
 
+// 删除精炼任务
+export const deleteRefineTask = (id) => {
+    return useHttp({
+        method: 'delete',
+        url: `/api/data-org/refine/tasks/${id}`
+    })
+}
+
 // 启动精炼任务
 export const startRefineTask = (id) => {
     return useHttp({
@@ -58,9 +66,10 @@ export const getRefineTaskStatistics = (id) => {
 }
 
 // 获取全局统计数据
-export const getRefineGlobalStatistics = () => {
+export const getRefineGlobalStatistics = (params) => {
     return useHttp({
         method: 'get',
-        url: '/api/data-org/refine/stats/summary'
+        url: '/api/data-org/refine/stats/summary',
+        params
     })
 }

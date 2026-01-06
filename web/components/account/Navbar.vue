@@ -64,8 +64,9 @@
 	const { menuItems } = useAccountMenu()
     const route = useRoute()
 	
-    // 动态计算当前激活的菜单项
-    const defaultActive = computed(() => route.path)
+    // 初始化默认激活项 (仅初始化一次，后续由 el-menu router 模式自动托管)
+    // 修复问题：避免 computed 导致 el-menu 在路由切换时重复初始化状态，引起菜单收缩闪烁
+    const defaultActive = route.path
 	
 	//退出登录
 	const exit = () => {

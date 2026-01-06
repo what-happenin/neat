@@ -3,16 +3,16 @@
         <div class="page-header">
             <h2>数据精炼概览</h2>
             <div class="filters">
-                <el-radio-group v-model="timeRange" size="small">
-                    <el-radio-button label="7days">近7天</el-radio-button>
-                    <el-radio-button label="30days">近30天</el-radio-button>
+                <el-radio-group v-model="timeRange" size="small" @change="handleTimeRangeChange">
+                    <el-radio-button :label="7">近7天</el-radio-button>
+                    <el-radio-button :label="30">近30天</el-radio-button>
                 </el-radio-group>
             </div>
         </div>
 
         <!-- KPI Cards -->
         <el-row :gutter="20" class="mart-20">
-            <el-col :span="6">
+            <el-col :xs="12" :sm="12" :md="6" :lg="6" :xl="6">
                 <el-card shadow="hover" class="kpi-card">
                     <template #header>
                         <div class="card-header">
@@ -20,13 +20,14 @@
                             <el-tag size="small" type="info">Total</el-tag>
                         </div>
                     </template>
-                    <div class="kpi-value">128</div>
+                    <div class="kpi-value">{{ stats.totalTasks }}</div>
                     <div class="kpi-trend">
-                        <span class="text-success"><el-icon><Top /></el-icon> 12%</span> 同比上周
+                        <!-- <span class="text-success"><el-icon><Top /></el-icon> 12%</span> 同比上周 -->
+                        <span class="text-info">累计任务</span>
                     </div>
                 </el-card>
             </el-col>
-            <el-col :span="6">
+            <el-col :xs="12" :sm="12" :md="6" :lg="6" :xl="6">
                 <el-card shadow="hover" class="kpi-card">
                     <template #header>
                         <div class="card-header">
@@ -34,13 +35,13 @@
                             <el-tag size="small" type="success">Rate</el-tag>
                         </div>
                     </template>
-                    <div class="kpi-value">94.5%</div>
+                    <div class="kpi-value">{{ stats.successRate }}%</div>
                     <div class="kpi-trend">
-                        <el-progress :percentage="94.5" :show-text="false" status="success" />
+                        <el-progress :percentage="stats.successRate" :show-text="false" status="success" />
                     </div>
                 </el-card>
             </el-col>
-            <el-col :span="6">
+            <el-col :xs="12" :sm="12" :md="6" :lg="6" :xl="6">
                 <el-card shadow="hover" class="kpi-card">
                     <template #header>
                         <div class="card-header">
@@ -48,13 +49,14 @@
                             <el-tag size="small" type="warning">Time</el-tag>
                         </div>
                     </template>
-                    <div class="kpi-value">45s</div>
+                    <div class="kpi-value">{{ stats.averageDurationSeconds }}s</div>
                     <div class="kpi-trend">
-                        <span class="text-danger"><el-icon><Top /></el-icon> 5s</span> 较昨日
+                        <!-- <span class="text-danger"><el-icon><Top /></el-icon> 5s</span> 较昨日 -->
+                        <span class="text-warning">每条数据</span>
                     </div>
                 </el-card>
             </el-col>
-            <el-col :span="6">
+            <el-col :xs="12" :sm="12" :md="6" :lg="6" :xl="6">
                 <el-card shadow="hover" class="kpi-card">
                     <template #header>
                         <div class="card-header">
@@ -62,7 +64,7 @@
                             <el-tag size="small" type="primary">Save</el-tag>
                         </div>
                     </template>
-                    <div class="kpi-value">~32h</div>
+                    <div class="kpi-value">~{{ stats.estimatedLaborSavedHours || 0 }}h</div>
                     <div class="kpi-trend">
                         <span class="text-success">累计节省时间</span>
                     </div>
@@ -73,7 +75,7 @@
         <!-- Charts Area -->
         <el-row :gutter="20" class="mart-20">
             <!-- Left: Trend & Distribution -->
-            <el-col :span="16">
+            <el-col :xs="24" :sm="24" :md="16" :lg="16" :xl="16">
                 <el-card shadow="never" class="chart-card">
                     <template #header>
                         <div class="card-header">
@@ -98,7 +100,7 @@
             </el-col>
 
             <!-- Right: Top Errors -->
-            <el-col :span="8">
+            <el-col :xs="24" :sm="24" :md="8" :lg="8" :xl="8">
                 <el-card shadow="never" class="chart-card">
                     <template #header>
                         <div class="card-header">
@@ -138,7 +140,7 @@
  * 4. 支持按时间范围筛选数据（近7天/近30天）。
  * 
  * 维护说明：
- * - 目前所有数据均为 Mock 数据，需对接后端统计 API。
+ * - 数据已对接后端统计 API。
  * - 图表使用 CSS 实现简易柱状图，如需复杂交互建议引入 ECharts 或 Chart.js。
  */
 
@@ -149,13 +151,14 @@ import { getRefineGlobalStatistics } from '../../../api/smart-refine'
 // --- 状态定义 (State) ---
 
 // 时间范围筛选
-const timeRange = ref('7days')
+const timeRange = ref(7)
 const loading = ref(false)
 
 const stats = ref({
     totalTasks: 0,
     successRate: 0,
     averageDurationSeconds: 0,
+    estimatedLaborSavedHours: 0,
     topErrorTypes: {},
     weeklyTrend: []
 })
@@ -166,7 +169,7 @@ const topErrors = ref([])
 const loadData = async () => {
     loading.value = true
     try {
-        const res = await getRefineGlobalStatistics()
+        const res = await getRefineGlobalStatistics({ days: timeRange.value })
         const data = res.data || res
         
         stats.value = data
@@ -190,12 +193,18 @@ const loadData = async () => {
                 count: value,
                 percent: maxVal > 0 ? Math.round(value / maxVal * 100) : 0
             }))
+        } else {
+            topErrors.value = []
         }
     } catch (e) {
         console.error('Failed to load dashboard stats', e)
     } finally {
         loading.value = false
     }
+}
+
+const handleTimeRangeChange = () => {
+    loadData()
 }
 
 onMounted(() => {

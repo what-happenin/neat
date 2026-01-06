@@ -89,6 +89,9 @@ defineProps({
     align-items: center;
     justify-content: flex-end; /* 操作按钮靠右 */
     gap: 10px;
+    background-color: #fffffff7; /* 增加背景色 */
+    padding: 10px 15px; /* 增加内边距 */
+    border-radius: var(--main-radius);
 }
 
 /* 适配移动端 */

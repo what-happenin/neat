@@ -12,6 +12,7 @@ using Model.Dtos.System;
 using Common.Infrastructure.IO.Factories;
 using Common.Infrastructure.IO.Models;
 
+using Common.Helpers;
 using Services.DataOrg.SmartRefine;
 using Model.Entities.Member;
 using Model.Enums.System;
@@ -117,10 +118,82 @@ namespace API.Controllers.DataOrg
         [HttpGet("tasks")]
         public async Task<IActionResult> GetList([FromQuery] SmartRefineJobQuery query)
         {
-            throw new NotImplementedException();
-            //var userId = _userService.GetUserId();
-            //var result = await _smartRefineService.GetMyJobsAsync(userId, query);
-            //return Ok(result);
+            var userId = _userService.GetUserId();
+            
+            // 构造 JobParameter
+            var jobParam = new JobParameter
+            {
+                Category = "DataOrg.SmartRefine",
+                Keyword = query.Keyword,
+                Status = query.Status.HasValue ? (int)query.Status.Value : 0
+            };
+
+            var pageParam = new PageParameter
+            {
+                PageIndex = query.PageIndex,
+                PageSize = query.PageSize
+            };
+
+            var jobs = await _jobService.QueryJobsAsync(pageParam, jobParam);
+
+            var dtos = new List<SmartRefineJobDto>();
+            foreach (var item in jobs.Items)
+            {
+                var dto = new SmartRefineJobDto
+                {
+                    Id = item.Id,
+                    JobType = item.JobCategory,
+                    Status = item.Status,
+                    CreateTime = item.CreatedTime,
+                    StartTime = item.StartedAt,
+                    EndTime = item.FinishedAt,
+                    Progress = item.Progress,
+                    Total = item.Total,
+                    Succeeded = item.Succeeded,
+                    Failed = item.Failed
+                };
+
+                // Parse Meta for TemplateName and FileCount
+                if (!string.IsNullOrEmpty(item.MetaJson))
+                {
+                    try
+                    {
+                        var meta = JsonConvert.DeserializeObject<SmartRefineJobMeta>(item.MetaJson);
+                        if (meta != null)
+                        {
+                            dto.TemplateName = meta.Config?.TemplateName;
+                            dto.FileCount = meta.SourceFileIds?.Count ?? (meta.SourceFileId > 0 ? 1 : 0);
+                        }
+                    }
+                    catch { }
+                }
+
+                dtos.Add(dto);
+            }
+
+            return Ok(PaginationList<SmartRefineJobDto>.Create(jobs.PageIndex, jobs.PageSize, jobs.TotalCount, dtos));
+        }
+
+        /// <summary>
+        /// 删除任务
+        /// </summary>
+        [HttpDelete("tasks/{id}")]
+        public async Task<IActionResult> DeleteTask([FromRoute] long id)
+        {
+            var userId = _userService.GetUserId();
+            var job = await _jobService.GetAsync(id);
+            if (job == null) return NotFound();
+            
+            // 权限验证
+            if (job.CreateId != userId) 
+            {
+                 return Forbid();
+            }
+
+            // 删除任务 (软删除)
+            await _jobService.DeleteAsync(job);
+            
+            return Ok();
         }
 
         /// <summary>

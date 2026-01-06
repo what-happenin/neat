@@ -42,7 +42,7 @@ namespace Services.DataOrg.SmartRefine
         /// <summary>
         /// 获取全局看板统计数据
         /// </summary>
-        Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId);
+        Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId, int days = 7);
 
         /// <summary>
         /// 分析模板文件

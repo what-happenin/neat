@@ -174,7 +174,7 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
 
                 await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, (int)progress);
 
-                if ((i + batchSize) < total || resultCount > 0)
+                if (((i + batchSize) < total || resultCount > 0) && !string.IsNullOrEmpty(userId))
                 {
                     await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobProgress, new
                     {

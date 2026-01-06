@@ -17,7 +17,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
         public object Parse(string content)
         {
             var jsonContent = ExtractJson(content);
-            return JsonConvert.DeserializeObject<object>(jsonContent);
+            return JsonConvert.DeserializeObject<object>(jsonContent) ?? new object();
         }
 
         public List<object> ParseBatch(string content, int expectedCount)

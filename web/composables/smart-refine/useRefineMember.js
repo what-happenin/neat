@@ -125,22 +125,34 @@ export const useRefineMember = () => {
             
             // 构造 Meta
             const meta = {
-                sourceFileIds: sourceAssetIds.value,
-                templateId: selectedTemplateId.value || null, 
-                templateFileId: templateAssetId.value || null,
-                isMember: true 
+                SourceFileIds: sourceAssetIds.value,
+                TemplateId: selectedTemplateId.value || null, 
+                TemplateFileId: templateAssetId.value || null,
+                IsMember: true 
             }
 
             // 1. 创建任务
             const res = await createRefineTask(meta)
-            const newTaskId = res.data?.id || res.data
+            const data = res.data || res
+            const newTaskId = data.jobId || data.JobId
+            
+            if (!newTaskId) {
+                console.error('Create Task Response:', res)
+                throw new Error('创建任务成功但未能获取任务ID')
+            }
+            
             taskId.value = newTaskId
 
             // 2. 启动任务
             await startRefineTask(newTaskId)
             
             // 3. 开始监控
-            startMonitoring(newTaskId)
+            startMonitoring(newTaskId, () => {
+                // 完成时的回调：延迟一下跳转结果页
+                setTimeout(() => {
+                    fetchResult(newTaskId)
+                }, 1000)
+            })
             
             currentStep.value = 'processing'
 

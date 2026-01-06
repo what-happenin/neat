@@ -114,8 +114,8 @@ namespace Services.DataOrg.SmartRefine
                         }
                     }
                     
-                    //// 记录快照来源名称 (可选)
-                    //meta.Config.TemplateName = template.Name; 
+                    // 记录快照来源名称 (可选)
+                    meta.Config.TemplateName = template.Name; 
                 }
             }
 
@@ -431,40 +431,23 @@ namespace Services.DataOrg.SmartRefine
         /// </summary>
         public async Task<RefineTaskStatsDto?> GetTaskStatisticsAsync(long jobId)
         {
-            var job = await _jobService.GetAsync(jobId);
+            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var job = await context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
             if (job == null) return null;
 
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
             var items = await context.Set<JobItem>().Where(x => x.JobId == jobId).ToListAsync();
 
             var stats = new RefineTaskStatsDto
             {
                 Total = items.Count,
-                SuccessCount = items.Count(x => x.Status == JobItemStatus.Succeeded),
-                FailedCount = items.Count(x => x.Status == JobItemStatus.Failed)
+                Success = items.Count(x => x.Status == JobItemStatus.Succeeded),
+                Failed = items.Count(x => x.Status == JobItemStatus.Failed)
             };
-            
-            // Result Distribution
-            stats.ResultDistribution["Succeeded"] = stats.SuccessCount;
-            stats.ResultDistribution["Failed"] = stats.FailedCount;
-            stats.ResultDistribution["Others"] = stats.Total - stats.SuccessCount - stats.FailedCount;
 
-            // Avg Duration & Field Completeness & Errors
-            double totalDuration = 0;
-            int durationCount = 0;
-            long totalFields = 0;
-            long filledFields = 0;
-            
+            // Error Distribution
+            var errorCounts = new Dictionary<string, int>();
             foreach (var item in items)
             {
-                // Duration
-                if (item.FinishedTime.HasValue && item.CreatedTime != DateTime.MinValue)
-                {
-                     totalDuration += (item.FinishedTime.Value - item.CreatedTime).TotalSeconds;
-                     durationCount++;
-                }
-
-                // Errors
                 if (item.Status == JobItemStatus.Failed && !string.IsNullOrEmpty(item.IssuesJson))
                 {
                     try 
@@ -475,30 +458,29 @@ namespace Services.DataOrg.SmartRefine
                             foreach (var issue in issues)
                             {
                                 var key = issue.Code ?? "Unknown";
-                                if (!stats.ErrorDistribution.ContainsKey(key)) stats.ErrorDistribution[key] = 0;
-                                stats.ErrorDistribution[key]++;
+                                if (!errorCounts.ContainsKey(key)) errorCounts[key] = 0;
+                                errorCounts[key]++;
                             }
                         }
                     } catch {}
                 }
-
-                // Field Completeness (Sample check)
-                if (item.Status == JobItemStatus.Succeeded && !string.IsNullOrEmpty(item.ResultJson))
-                {
-                    try 
-                    {
-                         var data = JsonConvert.DeserializeObject<Dictionary<string, object>>(item.ResultJson);
-                         if (data != null && data.Count > 0)
-                         {
-                             totalFields += data.Count;
-                             filledFields += data.Values.Count(v => v != null && !string.IsNullOrEmpty(v.ToString()));
-                         }
-                    } catch {}
-                }
             }
 
-            if (durationCount > 0) stats.AverageDurationSeconds = Math.Round(totalDuration / durationCount, 2);
-            if (totalFields > 0) stats.FieldCompleteness = Math.Round((double)filledFields / totalFields * 100, 2);
+            if (stats.Failed > 0)
+            {
+                foreach (var kvp in errorCounts)
+                {
+                    stats.ErrorDistribution.Add(new RefineErrorStatsDto
+                    {
+                        Type = kvp.Key,
+                        Count = kvp.Value,
+                        Percent = Math.Round((double)kvp.Value / stats.Failed * 100, 1)
+                    });
+                }
+                
+                // Sort by count descending
+                stats.ErrorDistribution = stats.ErrorDistribution.OrderByDescending(x => x.Count).ToList();
+            }
 
             return stats;
         }
@@ -506,14 +488,18 @@ namespace Services.DataOrg.SmartRefine
         /// <summary>
         /// 获取全局看板统计数据
         /// </summary>
-        public async Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId)
+        public async Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId, int days = 7)
         {
             using var context = _contextFactory.CreateContext(WriteRoRead.Read);
             long uid = userId;
+            
+            // 计算时间范围
+            var startDate = DateTime.Today.AddDays(-(days - 1));
 
-            // 1. 获取所有任务
+            // 1. 获取时间范围内的任务
             var jobs = await context.Set<Job>()
                 .Where(x => x.JobCategory == "DataOrg.SmartRefine" && x.CreateId == uid && !x.IsDeleted)
+                .Where(x => x.CreatedTime >= startDate)
                 .OrderByDescending(x => x.CreatedTime)
                 .ToListAsync();
 
@@ -521,7 +507,8 @@ namespace Services.DataOrg.SmartRefine
             {
                 TotalTasks = jobs.Count,
                 AverageDurationSeconds = 0,
-                SuccessRate = 0
+                SuccessRate = 0,
+                EstimatedLaborSavedHours = 0
             };
 
             if (jobs.Count == 0) return stats;
@@ -530,33 +517,59 @@ namespace Services.DataOrg.SmartRefine
             long totalItems = jobs.Sum(x => x.Total);
             long successItems = jobs.Sum(x => x.Succeeded);
             
-            if (totalItems > 0)
-                stats.SuccessRate = Math.Round((double)successItems / totalItems * 100, 2);
+            // 修改：成功率改为按任务计算，且包含部分成功
+            if (jobs.Count > 0)
+            {
+                long successJobs = jobs.Count(x => x.Status == JobStatus.Succeeded || x.Status == JobStatus.PartiallySucceeded);
+                stats.SuccessRate = Math.Round((double)successJobs / jobs.Count * 100, 2);
+            }
+
+            // if (totalItems > 0)
+            //    stats.SuccessRate = Math.Round((double)successItems / totalItems * 100, 2);
 
             // 耗时 (Job 级别平均)
             var finishedJobs = jobs.Where(x => x.FinishedAt.HasValue && x.StartedAt.HasValue).ToList();
             if (finishedJobs.Any())
             {
-                stats.AverageDurationSeconds = Math.Round(finishedJobs.Average(x => (x.FinishedAt.Value - x.StartedAt.Value).TotalSeconds), 2);
+                stats.AverageDurationSeconds = Math.Round(finishedJobs.Average(x => (x.FinishedAt!.Value - x.StartedAt!.Value).TotalSeconds), 2);
             }
-
-            // 3. 周趋势 (近7天)
-            var sevenDaysAgo = DateTime.Today.AddDays(-6);
-            var recentJobs = jobs.Where(x => x.CreatedTime >= sevenDaysAgo).ToList();
             
-            var trend = recentJobs
+            // 预估节省人工 (假设人工处理一条数据平均需要 3 分钟)
+            // TODO: 后续可将此系数做成可配置项
+            double secondsPerItem = 180; 
+            double totalSavedSeconds = successItems * secondsPerItem;
+            stats.EstimatedLaborSavedHours = Math.Round(totalSavedSeconds / 3600, 1);
+
+            // 3. 趋势 (Daily Trend) - 补全日期
+            var trendDict = jobs
                 .GroupBy(x => x.CreatedTime.Date)
-                .Select(g => new RefineDailyStatsDto 
+                .ToDictionary(g => g.Key, g => new RefineDailyStatsDto 
                 {
                     Date = g.Key.ToString("MM-dd"),
                     Total = g.Sum(x => x.Total),
                     Success = g.Sum(x => x.Succeeded),
                     Failed = g.Sum(x => x.Failed)
-                })
-                .OrderBy(x => x.Date)
-                .ToList();
+                });
             
-            stats.WeeklyTrend = trend;
+            var trendList = new List<RefineDailyStatsDto>();
+            // 循环生成每天的数据，确保图表 X 轴连续
+            for (int i = 0; i < days; i++)
+            {
+                var date = startDate.AddDays(i);
+                if (trendDict.TryGetValue(date, out var dto))
+                {
+                    trendList.Add(dto);
+                }
+                else
+                {
+                    trendList.Add(new RefineDailyStatsDto 
+                    { 
+                        Date = date.ToString("MM-dd"),
+                        Total = 0, Success = 0, Failed = 0 
+                    });
+                }
+            }
+            stats.WeeklyTrend = trendList;
 
             // 4. Top 错误 (仅统计最近 20 个失败/部分失败的任务，避免全量扫描 JobItem)
             var failedJobIds = jobs

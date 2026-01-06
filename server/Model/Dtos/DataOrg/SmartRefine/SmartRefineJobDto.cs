@@ -37,7 +37,7 @@ namespace Model.Dtos.DataOrg.SmartRefine
         public string? ResultUrl { get; set; }
     }
 
-    public class SmartRefineJobQuery : BaseParameter
+    public class SmartRefineJobQuery : PageParameter
     {
         public string? Keyword { get; set; } // Search by ID or TemplateName
         

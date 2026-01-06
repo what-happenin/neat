@@ -8,8 +8,8 @@ namespace Model.Dtos.DataOrg.SmartRefine
     public class RefineTaskStatsDto
     {
         public int Total { get; set; }
-        public int SuccessCount { get; set; }
-        public int FailedCount { get; set; }
+        public int Success { get; set; } // Renamed from SuccessCount
+        public int Failed { get; set; } // Renamed from FailedCount
         
         /// <summary>
         /// 平均耗时 (秒)
@@ -29,7 +29,14 @@ namespace Model.Dtos.DataOrg.SmartRefine
         /// <summary>
         /// 错误类型分布 (如: {"JsonError": 5, "ValidationError": 2})
         /// </summary>
-        public Dictionary<string, int> ErrorDistribution { get; set; } = new();
+        public List<RefineErrorStatsDto> ErrorDistribution { get; set; } = new();
+    }
+
+    public class RefineErrorStatsDto
+    {
+        public string Type { get; set; }
+        public int Count { get; set; }
+        public double Percent { get; set; }
     }
 
     /// <summary>
@@ -41,6 +48,11 @@ namespace Model.Dtos.DataOrg.SmartRefine
         public double SuccessRate { get; set; }
         public double AverageDurationSeconds { get; set; }
         
+        /// <summary>
+        /// 预估节省人工工时 (小时)
+        /// </summary>
+        public double EstimatedLaborSavedHours { get; set; }
+
         /// <summary>
         /// Top 错误类型
         /// </summary>

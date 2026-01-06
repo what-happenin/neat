@@ -75,6 +75,7 @@ export const useSmartRefine = () => {
     const setTemplateFile = (file) => {
         console.log('setTemplateFile', file)
         templateFile.value = file
+        templateAssetId.value = null // Clear cached asset ID
     }
 
     // 设置源文件列表
@@ -316,6 +317,8 @@ export const useSmartRefine = () => {
         errorMsg,
         fileList,
         templateFile,
+        templateAssetId,
+        sourceAssetIds,
         reset,
         goBack,
         goConfirm,
@@ -329,6 +332,7 @@ export const useSmartRefine = () => {
         downloadResultFile,
         isLoading,
         loadingText,
-        recoverTask // Export new function
+        recoverTask,
+        startMonitoring
     }
 }

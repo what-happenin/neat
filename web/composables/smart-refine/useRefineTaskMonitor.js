@@ -97,7 +97,7 @@ export const useRefineTaskMonitor = () => {
 
         const onRealtimeCompleted = (data) => {
             if (data.jobId == jid) {
-                handleCompletion(data.status === 'Succeeded' ? 'Succeeded' : 'Failed', onCompleted)
+                handleCompletion(data.status, onCompleted)
             }
         }
 

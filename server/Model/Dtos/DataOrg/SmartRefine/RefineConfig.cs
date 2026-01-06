@@ -23,5 +23,10 @@ namespace Model.Dtos.DataOrg.SmartRefine
         /// 是否开启严格模式 (开启后若校验失败则标记为 Failed)
         /// </summary>
         public bool StrictMode { get; set; } = false;
+
+        /// <summary>
+        /// 模板名称 (快照)
+        /// </summary>
+        public string? TemplateName { get; set; }
     }
 }
