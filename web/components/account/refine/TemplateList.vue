@@ -8,7 +8,7 @@
             <!-- 左侧筛选 -->
             <el-input 
                 v-model="searchKeyword" 
-                placeholder="搜索模板名称" 
+                placeholder="模板名称/描述" 
                 style="width: 240px;"
                 clearable
                 @clear="fetchData"
@@ -28,88 +28,90 @@
         </ListSearchPanel>
 
         <!-- 模板列表（通用分页表格封装） -->
-        <PageTable
-            class="mart-20"
-            :data="templateList"
-            :loading="loading"
-            :pagination="{ currentPage: currentPage, pageSize: pageSize, total: total }"
-            @page-change="handlePageChange"
-        >
-            <el-table-column prop="name" label="模板名称" min-width="150">
-                <template #default="{ row }">
-                    <span class="font-bold">{{ row.name }}</span>
+        <div class="hidden-xs-only">
+            <PageTable
+                class="mart-20"
+                :data="templateList"
+                :loading="loading"
+                :pagination="{ currentPage: currentPage, pageSize: pageSize, total: total }"
+                @page-change="handlePageChange"
+            >
+                <el-table-column prop="name" label="模板名称" min-width="150">
+                    <template #default="{ row }">
+                        <span class="font-bold">{{ row.name }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="fileName" label="文件名" min-width="220">
+                    <template #default="{ row }">
+                        <el-tag size="small" type="info"><el-icon class="mar-r-5"><Document /></el-icon>{{ row.fileName }}</el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="modifiedTime" label="修改时间" width="180"></el-table-column>
+                <el-table-column label="操作" width="140" fixed="right">
+                    <template #default="{ row }">
+                        <el-button link type="primary" size="small" :title="'编辑'" @click="handleEdit(row)">
+                            <el-icon><Edit /></el-icon>
+                        </el-button>
+                        <el-button link type="primary" size="small" :title="'下载'" @click="handleDownload(row)">
+                            <el-icon><Download /></el-icon>
+                        </el-button>
+                        <el-button link type="danger" size="small" :title="'删除'" @click="handleDelete(row)">
+                            <el-icon><Delete /></el-icon>
+                        </el-button>
+                    </template>
+                </el-table-column>
+                <template #empty>
+                    <el-empty description="暂无自定义模板" />
                 </template>
-            </el-table-column>
-            <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="fileName" label="文件名" min-width="150">
-                <template #default="{ row }">
-                    <el-tag size="small" type="info"><el-icon class="mar-r-5"><Document /></el-icon>{{ row.fileName }}</el-tag>
+            </PageTable>
+        </div>
+
+        <!-- 移动端卡片视图 -->
+        <div class="mobile-data-list hidden-sm-and-up mart-20">
+            <account-mobile-data-card v-for="(item, index) in templateList" :key="index" :header="item.name">
+                <template #header-right>
+                    <el-tag size="small" type="info">{{ item.modifiedTime?.split(' ')[0] }}</el-tag>
                 </template>
-            </el-table-column>
-            <el-table-column prop="updateTime" label="更新时间" width="180"></el-table-column>
-            <el-table-column label="操作" width="140" fixed="right">
-                <template #default="{ row }">
-                    <el-button link type="primary" size="small" :title="'编辑'" @click="handleEdit(row)">
-                        <el-icon><Edit /></el-icon>
-                    </el-button>
-                    <el-button link type="primary" size="small" :title="'下载'" @click="handleDownload(row)">
-                        <el-icon><Download /></el-icon>
-                    </el-button>
-                    <el-button link type="danger" size="small" :title="'删除'" @click="handleDelete(row)">
-                        <el-icon><Delete /></el-icon>
-                    </el-button>
+                
+                <div class="info-row">
+                    <span class="label">描述</span>
+                    <span class="value">{{ item.description || '-' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">文件</span>
+                    <span class="value">{{ item.fileName }}</span>
+                </div>
+                
+                <template #footer>
+                    <el-button size="small" type="primary" plain :icon="Edit" @click="handleEdit(item)">编辑</el-button>
+                    <el-button size="small" type="primary" plain :icon="Download" @click="handleDownload(item)">下载</el-button>
+                    <el-button size="small" type="danger" plain :icon="Delete" @click="handleDelete(item)">删除</el-button>
                 </template>
-            </el-table-column>
-            <template #empty>
-                <el-empty description="暂无自定义模板" />
-            </template>
-        </PageTable>
+            </account-mobile-data-card>
+            <el-empty v-if="templateList.length === 0" description="暂无自定义模板" />
+            
+            <!-- 移动端分页 -->
+            <div class="pager-box mart-20">
+                <el-pagination 
+                    small 
+                    background
+                    layout="prev, pager, next" 
+                    :total="total"
+                    :page-size="pageSize"
+                    :current-page="currentPage"
+                    @current-change="handlePageChange"
+                />
+            </div>
+        </div>
 
         <!-- 新建/编辑弹窗 -->
-        <el-dialog
-            v-model="dialogVisible"
-            :title="dialogType === 'create' ? '新建模板' : '编辑模板'"
-            width="500px"
-            :close-on-click-modal="false"
-        >
-            <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-                <el-form-item label="模板名称" prop="name">
-                    <el-input v-model="form.name" placeholder="请输入模板名称" maxlength="20" show-word-limit />
-                </el-form-item>
-                <el-form-item label="描述" prop="description">
-                    <el-input v-model="form.description" type="textarea" placeholder="请输入模板用途描述" rows="3" />
-                </el-form-item>
-                <el-form-item label="模板文件" prop="file" :required="dialogType === 'create'">
-                    <el-upload
-                        class="upload-demo w-100"
-                        drag
-                        action="#"
-                        :auto-upload="false"
-                        :limit="1"
-                        :on-change="handleFileChange"
-                        :on-remove="handleFileRemove"
-                        :file-list="fileList"
-                        accept=".xlsx,.xls"
-                    >
-                        <el-icon class="el-icon--upload"><Upload /></el-icon>
-                        <div class="el-upload__text">
-                             拖拽 Excel 文件到此处或 <em>点击上传</em>
-                        </div>
-                    </el-upload>
-                    <div v-if="dialogType === 'edit' && !fileList.length" class="font-12 text-gray mart-5">
-                        当前文件: {{ form.fileName }} (不上传则保持原文件)
-                    </div>
-                </el-form-item>
-            </el-form>
-            <template #footer>
-                <span class="dialog-footer">
-                    <el-button @click="dialogVisible = false">取消</el-button>
-                    <el-button type="primary" :loading="submitting" @click="handleSubmit">
-                        确定
-                    </el-button>
-                </span>
-            </template>
-        </el-dialog>
+        <TemplateModal
+            v-model:visible="dialogVisible"
+            :mode="dialogType"
+            :initial-data="currentTemplate"
+            @success="fetchData"
+        />
     </div>
 </template>
 
@@ -132,6 +134,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Document, Upload, Search, Edit, Download, Delete } from '@element-plus/icons-vue'
 import ListSearchPanel from '@/components/common/ListSearchPanel.vue'
 import PageTable from '@/components/common/PageTable.vue'
+import TemplateModal from '@/components/account/refine/TemplateModal.vue'
+import { getTemplatePage, deleteTemplate } from '@/api/refine-template'
 
 // --- 状态定义 (State) ---
 
@@ -151,39 +155,7 @@ const searchKeyword = ref('')
 // 弹窗控制
 const dialogVisible = ref(false)
 const dialogType = ref('create') // 'create' | 'edit'
-const submitting = ref(false)
-const formRef = ref(null)
-
-// 表单数据模型
-const form = reactive({
-    id: null,
-    name: '',
-    description: '',
-    fileName: ''
-})
-// 上传文件列表
-const fileList = ref([])
-
-// 表单校验规则
-const rules = {
-    name: [
-        { required: true, message: '请输入模板名称', trigger: 'blur' },
-        { min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur' }
-    ],
-    file: [
-        { 
-            // 自定义校验器：新建模式下必须有文件
-            validator: (rule, value, callback) => {
-                if (dialogType.value === 'create' && fileList.value.length === 0) {
-                    callback(new Error('请上传模板文件'))
-                } else {
-                    callback()
-                }
-            }, 
-            trigger: 'change' 
-        }
-    ]
-}
+const currentTemplate = ref({})
 
 // --- 方法定义 (Methods) ---
 
@@ -194,27 +166,17 @@ const rules = {
 const fetchData = async () => {
     loading.value = true
     try {
-        // TODO: 对接后端接口 GET /api/data-org/refine/templates
-        // 参数: page=currentPage.value, keyword=searchKeyword.value
-        
-        // 模拟 API 延迟
-        await new Promise(resolve => setTimeout(resolve, 500))
-        
-        // 模拟数据
-        let mockData = [
-            { id: 1, name: '销售月报模板', description: '适用于各区域销售月度汇总', fileName: 'sales_monthly_v1.xlsx', updateTime: '2025-01-05 10:00:00' },
-            { id: 2, name: '库存盘点表', description: '仓库季度盘点使用', fileName: 'inventory_q4.xlsx', updateTime: '2025-01-04 15:30:00' },
-            { id: 3, name: '员工考勤表', description: 'HR部门考勤统计标准模板', fileName: 'hr_attendance_2025.xlsx', updateTime: '2024-12-30 09:20:00' },
-        ]
-        
-        // 前端模拟搜索逻辑
-        if (searchKeyword.value) {
-            const kw = searchKeyword.value.toLowerCase()
-            mockData = mockData.filter(item => item.name.toLowerCase().includes(kw))
+        const params = {
+            pageIndex: currentPage.value,
+            pageSize: pageSize.value,
+            keyword: searchKeyword.value
         }
-
-        templateList.value = mockData
-        total.value = mockData.length
+        const res = await getTemplatePage(params)
+        templateList.value = res.data.items || []
+        total.value = res.data.totalCount || 0
+    } catch (error) {
+        console.error('Fetch templates error:', error)
+        ElMessage.error('获取模板列表失败')
     } finally {
         loading.value = false
     }
@@ -234,12 +196,7 @@ const handlePageChange = (page) => {
  */
 const handleCreate = () => {
     dialogType.value = 'create'
-    // 重置表单
-    form.id = null
-    form.name = ''
-    form.description = ''
-    form.fileName = ''
-    fileList.value = []
+    currentTemplate.value = {}
     dialogVisible.value = true
 }
 
@@ -249,56 +206,8 @@ const handleCreate = () => {
  */
 const handleEdit = (row) => {
     dialogType.value = 'edit'
-    // 填充表单
-    form.id = row.id
-    form.name = row.name
-    form.description = row.description
-    form.fileName = row.fileName
-    fileList.value = [] // 编辑时默认不显示新上传的文件
+    currentTemplate.value = { ...row }
     dialogVisible.value = true
-}
-
-/**
- * 处理文件选择变更
- * 限制只能上传一个文件
- */
-const handleFileChange = (uploadFile, uploadFiles) => {
-    fileList.value = uploadFiles.slice(-1) // 限制单文件
-    // 触发校验
-    if (formRef.value) formRef.value.validateField('file')
-}
-
-/**
- * 处理文件移除
- */
-const handleFileRemove = () => {
-    fileList.value = []
-}
-
-/**
- * 提交表单（新建或编辑）
- */
-const handleSubmit = async () => {
-    if (!formRef.value) return
-    
-    await formRef.value.validate(async (valid) => {
-        if (valid) {
-            submitting.value = true
-            try {
-                // TODO: 对接后端接口 POST/PUT /api/data-org/refine/templates
-                // 模拟提交延迟
-                await new Promise(resolve => setTimeout(resolve, 1000))
-                
-                ElMessage.success(dialogType.value === 'create' ? '创建成功' : '更新成功')
-                dialogVisible.value = false
-                fetchData() // 刷新列表
-            } catch (error) {
-                ElMessage.error('操作失败')
-            } finally {
-                submitting.value = false
-            }
-        }
-    })
 }
 
 /**
@@ -315,10 +224,13 @@ const handleDelete = (row) => {
             type: 'warning',
         }
     ).then(async () => {
-        // TODO: 对接后端接口 DELETE
-        await new Promise(resolve => setTimeout(resolve, 500))
-        ElMessage.success('删除成功')
-        fetchData()
+        try {
+            await deleteTemplate(row.id)
+            ElMessage.success('删除成功')
+            fetchData()
+        } catch (error) {
+            ElMessage.error('删除失败')
+        }
     }).catch(() => {})
 }
 
@@ -327,8 +239,11 @@ const handleDelete = (row) => {
  * @param {Object} row 模板数据
  */
 const handleDownload = (row) => {
-    ElMessage.info(`开始下载: ${row.fileName}`)
-    // 实际逻辑：window.open(row.downloadUrl)
+    if (row.url) {
+        window.open(row.url, '_blank')
+    } else {
+        ElMessage.warning('该模板暂无下载链接')
+    }
 }
 
 // --- 生命周期 ---

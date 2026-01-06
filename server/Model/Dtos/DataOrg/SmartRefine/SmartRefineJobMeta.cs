@@ -18,6 +18,11 @@ namespace Model.Dtos.DataOrg.SmartRefine
         public List<long> SourceFileIds { get; set; } = new List<long>();
 
         /// <summary>
+        /// 模板 ID (用于选择已有模板)
+        /// </summary>
+        public long? TemplateId { get; set; }
+
+        /// <summary>
         /// 模板文件 ID (可选，用于指定输出格式)
         /// </summary>
         public long? TemplateFileId { get; set; }

@@ -37,6 +37,14 @@ namespace Model.Entities.System
         [Comment("内容类型")] 
         public string? ContentType { get; set; }
 
+        [MaxLength(256)]
+        [Comment("原始文件名")]
+        public string? OriginalName { get; set; }
+
+        [MaxLength(32)]
+        [Comment("文件扩展名")]
+        public string? FileExtension { get; set; }
+
         [Comment("扩展元数据（JSON）")] 
         public string? MetaJson { get; set; }
     }

@@ -10,6 +10,11 @@ namespace Services.DataOrg.SmartRefine
     public interface ISmartRefineService
     {
         /// <summary>
+        /// 创建精炼任务 (包含模板快照逻辑)
+        /// </summary>
+        Task<long> CreateRefineJobAsync(SmartRefineJobMeta meta, long userId);
+
+        /// <summary>
         /// 执行精炼任务 (被 BackgroundJob 调用)
         /// </summary>
         Task ExecuteRefineJobAsync(long jobId);
@@ -30,8 +35,25 @@ namespace Services.DataOrg.SmartRefine
         Task<List<Dictionary<string, object>>> GetExportDataAsync(long jobId);
 
         /// <summary>
+        /// 获取任务统计数据
+        /// </summary>
+        Task<RefineTaskStatsDto?> GetTaskStatisticsAsync(long jobId);
+
+        /// <summary>
+        /// 获取全局看板统计数据
+        /// </summary>
+        Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId);
+
+        /// <summary>
         /// 分析模板文件
         /// </summary>
         Task<TemplateAnalysisResult> AnalyzeTemplateAsync(long fileId);
+
+        // /// <summary>
+        // /// 获取我的精炼任务列表
+        // /// </summary>
+        // Task<PagedResult<SmartRefineJobDto>> GetMyJobsAsync(long userId, SmartRefineJobQuery query);
+
+        
     }
 }

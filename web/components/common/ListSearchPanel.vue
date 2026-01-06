@@ -60,10 +60,9 @@ defineProps({
 
 .panel-toolbar {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px; /* 上下左右间距 */
+    flex-direction: column; /* 改为垂直布局 */
+    align-items: stretch;   /* 子元素宽度占满 */
+    gap: 15px; /* 上下间距 */
 }
 
 .title-text {
@@ -88,21 +87,26 @@ defineProps({
 .actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end; /* 操作按钮靠右 */
     gap: 10px;
-    margin-left: auto; /* 确保操作按钮靠右 */
 }
 
 /* 适配移动端 */
 @media (max-width: 768px) {
+    /* 移动端保持垂直布局，但调整一些间距 */
     .panel-toolbar {
-        flex-direction: column;
-        align-items: flex-start;
-        
-        .actions {
-            width: 100%;
-            justify-content: flex-end;
-            margin-left: 0;
-        }
+        gap: 10px;
+    }
+    
+    .actions {
+        width: 100%;
+        justify-content: flex-start; /* 移动端操作按钮靠左或铺满 */
+    }
+    
+    .actions .el-button {
+        flex: 1; /* 按钮均分宽度 */
     }
 }
+        
+     
 </style>

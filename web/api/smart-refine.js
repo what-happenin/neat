@@ -9,6 +9,15 @@ export const createRefineTask = (meta) => {
     })
 }
 
+// 获取精炼任务列表
+export const getRefineTaskList = (params) => {
+    return useHttp({
+        method: 'get',
+        url: '/api/data-org/refine/tasks',
+        params
+    })
+}
+
 // 启动精炼任务
 export const startRefineTask = (id) => {
     return useHttp({
@@ -28,8 +37,7 @@ export const getRefineTaskResult = (id, params) => {
 export const downloadRefineTaskResult = (id) => {
     return useHttp({
         method: 'get',
-        url: `/api/data-org/refine/tasks/${id}/download`,
-        responseType: 'blob'
+        url: `/api/data-org/refine/tasks/${id}/download`
     })
 }
 
@@ -38,5 +46,21 @@ export const analyzeTemplate = (fileId) => {
     return useHttp({
         method: 'post',
         url: `/api/data-org/refine/template/analyze?fileId=${fileId}`
+    })
+}
+
+// 获取任务统计数据
+export const getRefineTaskStatistics = (id) => {
+    return useHttp({
+        method: 'get',
+        url: `/api/data-org/refine/tasks/${id}/statistics`
+    })
+}
+
+// 获取全局统计数据
+export const getRefineGlobalStatistics = () => {
+    return useHttp({
+        method: 'get',
+        url: '/api/data-org/refine/stats/summary'
     })
 }

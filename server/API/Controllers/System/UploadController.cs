@@ -11,6 +11,7 @@ using Common.Infrastructure.Http;
 using HttpRequest = Common.Infrastructure.Http.HttpRequest;
 using Common.Infrastructure.Storage;
 using Model.Dtos.System;
+using Newtonsoft.Json;
 
 namespace API.Controllers.System
 {
@@ -80,6 +81,8 @@ namespace API.Controllers.System
                     Sha256 = dto.Sha256,
                     Size = dto.FileSize,
                     ContentType = dto.ContentType,
+                    OriginalName = file.FileName,
+                    FileExtension = fileExt,
                     MetaJson = null
                 });
                 dto.AssetId = asset.Id;
@@ -206,7 +209,9 @@ namespace API.Controllers.System
                 Sha256 = input.Sha256,
                 Size = input.FileSize,
                 ContentType = input.ContentType,
-                MetaJson = null
+                OriginalName = input.OriginalName,
+                FileExtension = FileUtils.GetFileExt(input.OriginalName),
+                MetaJson = JsonConvert.SerializeObject(new { OriginalName = input.OriginalName })
             });
 
             // 构造返回结果

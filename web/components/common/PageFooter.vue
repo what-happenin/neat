@@ -26,26 +26,28 @@
 				</el-col>
 			</el-row>
 			<div class="icon-wrap" style="display: none;">
-				<div class="icon-box">
-					<el-popover placement="top" trigger="hover">
-						<template #reference>
-							<i class="iconfont icon-qq-full"></i>
-						</template>
-						<img src="~/assets/images/qq.jpg" width="120" height="120" />
-					</el-popover>
-					<el-popover placement="top" trigger="hover">
-						<template #reference>
-							<i class="iconfont icon-weixin-full"></i>
-						</template>
-						<img src="~/assets/images/weixin.jpg" width="120" height="120" />
-					</el-popover>
-					<el-popover placement="top" trigger="hover">
-						<template #reference>
-							<i class="iconfont icon-douyin-full"></i>
-						</template>
-						<img src="~/assets/images/douyin.jpg" width="120" height="120" />
-					</el-popover>
-				</div>
+				<ClientOnly>
+					<div class="icon-box">
+						<el-popover placement="top" trigger="hover">
+							<template #reference>
+								<i class="iconfont icon-qq-full"></i>
+							</template>
+							<img src="~/assets/images/qq.jpg" width="120" height="120" />
+						</el-popover>
+						<el-popover placement="top" trigger="hover">
+							<template #reference>
+								<i class="iconfont icon-weixin-full"></i>
+							</template>
+							<img src="~/assets/images/weixin.jpg" width="120" height="120" />
+						</el-popover>
+						<el-popover placement="top" trigger="hover">
+							<template #reference>
+								<i class="iconfont icon-douyin-full"></i>
+							</template>
+							<img src="~/assets/images/douyin.jpg" width="120" height="120" />
+						</el-popover>
+					</div>
+				</ClientOnly>
 				<div class="btn-box">
 					<a target="_blank" href="http://www.dtcms.net">
 						<el-icon><ElIconDownload /></el-icon>

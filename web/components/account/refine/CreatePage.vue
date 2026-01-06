@@ -132,6 +132,8 @@
         <div v-else-if="currentStep === 'confirm'" class="step-content centered-wrapper">
              <SmartRefineStepConfirm 
                 :fileList="fileList" 
+                :estimatedPoints="estimatedPoints"
+                :insufficientBalance="insufficientBalance"
                 @start="startProcessing" 
                 @back="goBack" 
             />
@@ -177,6 +179,9 @@
 import { ref, computed } from 'vue'
 import { useRefineMember } from '@/composables/smart-refine/useRefineMember'
 import { Check, Upload, ArrowRight, FolderAdd } from '@element-plus/icons-vue'
+
+// 获取用户信息 (Nuxt useState)
+const userInfo = useState('dtcms_web_user_info')
 
 // --- 业务逻辑 Hook (Business Logic) ---
 // 使用会员版 Hook，封装了状态管理和 API 交互

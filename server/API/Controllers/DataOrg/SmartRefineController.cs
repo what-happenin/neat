@@ -13,6 +13,8 @@ using Common.Infrastructure.IO.Factories;
 using Common.Infrastructure.IO.Models;
 
 using Services.DataOrg.SmartRefine;
+using Model.Entities.Member;
+using Model.Enums.System;
 
 namespace API.Controllers.DataOrg
 {
@@ -30,19 +32,22 @@ namespace API.Controllers.DataOrg
         private readonly IBackgroundJobClient _backgroundJobClient;
         private readonly DataExporterFactory _dataExporterFactory;
         private readonly ISmartRefineService _smartRefineService;
+        private readonly IMemberPointRecordService _memberPointRecordService;
 
         public SmartRefineController(
             IJobService jobService,
             IUserService userService,
             IBackgroundJobClient backgroundJobClient,
             DataExporterFactory dataExporterFactory,
-            ISmartRefineService smartRefineService)
+            ISmartRefineService smartRefineService,
+            IMemberPointRecordService memberPointRecordService)
         {
             _jobService = jobService;
             _userService = userService;
             _backgroundJobClient = backgroundJobClient;
             _dataExporterFactory = dataExporterFactory;
             _smartRefineService = smartRefineService;
+            _memberPointRecordService = memberPointRecordService;
         }
 
         /// <summary>
@@ -61,12 +66,61 @@ namespace API.Controllers.DataOrg
         [HttpPost("tasks")]
         public async Task<IActionResult> CreateTask([FromBody] SmartRefineJobMeta meta)
         {
-            // 1. 创建任务 (挂起状态)
             var userId = _userService.GetUserId();
-            // 初始总数为0，将在处理过程中更新
-            var job = await _jobService.CreateJobAsync("DataOrg.SmartRefine", userId, 0, JsonConvert.SerializeObject(meta));
 
-            return Ok(new { JobId = job.Id });
+            var jobId = await _smartRefineService.CreateRefineJobAsync(meta, userId);
+
+            // 积分扣除逻辑 (仅针对登录会员)
+            // 将积分扣除逻辑上移至 Controller，避免 Service 层横向依赖
+            if (userId > 0)
+            {
+                try
+                {
+                    // 预处理文件列表 (确保与 Service 内部逻辑一致，用于计算积分)
+                    int fileCount = 0;
+                    if (meta.SourceFileIds != null && meta.SourceFileIds.Any())
+                    {
+                        fileCount = meta.SourceFileIds.Count;
+                    }
+                    else if (meta.SourceFileId > 0)
+                    {
+                        fileCount = 1;
+                    }
+
+                    // 计算规则：基础消耗 10 积分 + 每个文件 5 积分
+                    long costPoints = 10 + (fileCount * 5);
+
+                    await _memberPointRecordService.AddAsync(new MemberPointRecords
+                    {
+                        UserId = (int)userId,
+                        Value = (int)-costPoints, // 负数表示扣除
+                        Description = $"智能精炼任务消耗 (任务ID: {jobId}, 文件数: {fileCount})",
+                        AddTime = DateTime.Now
+                    });
+                }
+                catch (Exception ex)
+                {
+                    // 扣费失败 (如余额不足)，标记任务失败
+                    await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Failed, $"创建失败: 账户积分不足或扣费异常 ({ex.Message})");
+                    
+                    // 向上抛出异常，让全局过滤器捕获并返回错误信息给前端
+                    throw;
+                }
+            }
+
+            return Ok(new { JobId = jobId });
+        }
+
+        /// <summary>
+        /// 获取我的精炼任务列表
+        /// </summary>
+        [HttpGet("tasks")]
+        public async Task<IActionResult> GetList([FromQuery] SmartRefineJobQuery query)
+        {
+            throw new NotImplementedException();
+            //var userId = _userService.GetUserId();
+            //var result = await _smartRefineService.GetMyJobsAsync(userId, query);
+            //return Ok(result);
         }
 
         /// <summary>
@@ -83,6 +137,28 @@ namespace API.Controllers.DataOrg
             _backgroundJobClient.Enqueue<SmartRefineJob>(x => x.ExecuteAsync(id));
 
             return Ok(new { Message = "Task started" });
+        }
+
+        /// <summary>
+        /// 获取任务统计数据 (图表用)
+        /// </summary>
+        [HttpGet("tasks/{id}/statistics")]
+        public async Task<IActionResult> GetTaskStatistics([FromRoute] long id)
+        {
+            var result = await _smartRefineService.GetTaskStatisticsAsync(id);
+            if (result == null) return NotFound();
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 获取全局看板统计数据
+        /// </summary>
+        [HttpGet("stats/summary")]
+        public async Task<IActionResult> GetGlobalStatistics()
+        {
+            var userId = _userService.GetUserId();
+            var result = await _smartRefineService.GetGlobalStatisticsAsync(userId);
+            return Ok(result);
         }
 
         /// <summary>

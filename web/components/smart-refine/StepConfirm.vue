@@ -14,6 +14,11 @@
           <span class="label">预计耗时</span>
           <span class="value">约 {{ fileList.length * 30 }} 秒</span>
         </div>
+        <!-- 积分预估 -->
+        <div class="summary-item highlight" v-if="estimatedPoints > 0">
+          <span class="label">预计消耗积分</span>
+          <span class="value">{{ estimatedPoints }} 分</span>
+        </div>
       </div>
 
       <div class="risk-tip">
@@ -24,12 +29,22 @@
           :closable="false"
           description="手写体识别准确率可能较低，建议使用打印体文件以获得最佳效果。"
         />
+        <!-- 余额不足提示 -->
+        <el-alert
+            v-if="insufficientBalance"
+            class="mart-10"
+            title="余额不足"
+            type="error"
+            show-icon
+            :closable="false"
+            description="您的积分余额不足以支付本次任务，请充值或减少文件数量。"
+        />
       </div>
     </div>
 
     <template #footer>
       <el-button @click="$emit('back')">返回修改</el-button>
-      <el-button type="primary" size="large" @click="$emit('start')">开始整理</el-button>
+      <el-button type="primary" size="large" @click="$emit('start')" :disabled="insufficientBalance">开始整理</el-button>
     </template>
   </StepBaseLayout>
 </template>
@@ -38,7 +53,18 @@
 import StepBaseLayout from './StepBaseLayout.vue'
 
 defineProps({
-  fileList: Array
+  fileList: {
+    type: Array,
+    default: () => []
+  },
+  estimatedPoints: {
+    type: Number,
+    default: 0
+  },
+  insufficientBalance: {
+    type: Boolean,
+    default: false
+  }
 })
 
 defineEmits(['start', 'back'])

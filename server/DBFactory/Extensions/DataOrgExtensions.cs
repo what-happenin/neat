@@ -1,6 +1,8 @@
 using System.Linq;
 using Model.Entities.System;
 using Model.Enums.System;
+using Model.Entities.DataOrg;
+using Model.Dtos.DataOrg.SmartRefine;
 
 namespace DBFactory.Extensions
 {
@@ -9,6 +11,31 @@ namespace DBFactory.Extensions
     /// </summary>
     public static class DataOrgExtensions
     {
+        /// <summary>
+        /// 智能精炼 - 模板 查询筛选
+        /// </summary>
+        public static IQueryable<RefineTemplate> ApplyFilters(this IQueryable<RefineTemplate> query, TemplateParameter searchParam)
+        {
+            query = query.Where(x => !x.IsDeleted);
+
+            if (searchParam.GroupId.HasValue)
+            {
+                var gid = searchParam.GroupId.Value;
+                query = query.Where(x => x.GroupId == gid);
+            }
+            if (searchParam.IsActive.HasValue)
+            {
+                var active = searchParam.IsActive.Value;
+                query = query.Where(x => x.IsActive == active);
+            }
+            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
+            {
+                var kw = searchParam.Keyword.Trim();
+                query = query.Where(x => x.Name.Contains(kw) || (x.Description != null && x.Description.Contains(kw)));
+            }
+            return query;
+        }
+
         /// <summary>
         /// 筛选指定任务的明细
         /// </summary>

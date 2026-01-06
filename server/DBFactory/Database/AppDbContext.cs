@@ -12,6 +12,7 @@ using Model.Entities.System;
 using Model.Entities.Manager;
 using System.Reflection;
 using DBFactory.Interceptors;
+using Model.Entities.DataOrg;
 
 namespace DBFactory.Database
 {
@@ -177,6 +178,10 @@ namespace DBFactory.Database
         public DbSet<Job>? Jobs { get; private set; }
         public DbSet<JobItem>? JobItems { get; private set; }
         public DbSet<FileAsset>? FileAssets { get; private set; }
+        
+        // 数据组织 - 智能精炼
+        public DbSet<RefineTemplateGroup>? RefineTemplateGroups { get; private set; }
+        public DbSet<RefineTemplate>? RefineTemplates { get; private set; }
         
         #endregion
 

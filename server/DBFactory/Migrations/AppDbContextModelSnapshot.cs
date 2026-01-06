@@ -1017,6 +1017,186 @@ namespace DBFactory.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Model.Entities.DataOrg.RefineTemplate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("模板描述");
+
+                    b.Property<string>("ExampleData")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("示例数据");
+
+                    b.Property<long?>("GroupId")
+                        .HasColumnType("bigint")
+                        .HasComment("分组ID");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("模板名称");
+
+                    b.Property<int?>("OrgId")
+                        .HasColumnType("int")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<string>("PromptContent")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("提示词内容");
+
+                    b.Property<string>("ResultSchema")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("结果结构定义(JSON Schema)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasComment("排序");
+
+                    b.Property<long?>("TemplateFileId")
+                        .HasColumnType("bigint")
+                        .HasComment("模板文件资产ID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("SortOrder");
+
+                    b.HasIndex("TemplateFileId");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("RefineTemplate", "dataorg", t =>
+                        {
+                            t.HasComment("智能精炼 - 模板");
+                        });
+                });
+
+            modelBuilder.Entity("Model.Entities.DataOrg.RefineTemplateGroup", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("分组描述");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasComment("分组名称");
+
+                    b.Property<int?>("OrgId")
+                        .HasColumnType("int")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasComment("排序");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SortOrder");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("RefineTemplateGroup", "dataorg", t =>
+                        {
+                            t.HasComment("智能精炼 - 模板分组");
+                        });
+                });
+
             modelBuilder.Entity("Model.Entities.Learning.Chapter", b =>
                 {
                     b.Property<long>("Id")
@@ -3711,6 +3891,11 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("删除时间");
 
+                    b.Property<string>("FileExtension")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasComment("文件扩展名");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasComment("是否已删除");
@@ -3730,6 +3915,11 @@ namespace DBFactory.Migrations
                     b.Property<int?>("OrgId")
                         .HasColumnType("int")
                         .HasComment("组织ID（预留）");
+
+                    b.Property<string>("OriginalName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("原始文件名");
 
                     b.Property<int>("OwnerUserId")
                         .HasColumnType("int")
@@ -6227,6 +6417,21 @@ namespace DBFactory.Migrations
                     b.Navigation("SiteChannel");
                 });
 
+            modelBuilder.Entity("Model.Entities.DataOrg.RefineTemplate", b =>
+                {
+                    b.HasOne("Model.Entities.DataOrg.RefineTemplateGroup", "Group")
+                        .WithMany("Templates")
+                        .HasForeignKey("GroupId");
+
+                    b.HasOne("Model.Entities.System.FileAsset", "TemplateFile")
+                        .WithMany()
+                        .HasForeignKey("TemplateFileId");
+
+                    b.Navigation("Group");
+
+                    b.Navigation("TemplateFile");
+                });
+
             modelBuilder.Entity("Model.Entities.Learning.Chapter", b =>
                 {
                     b.HasOne("Model.Entities.Learning.Chapter", "Parent")
@@ -6790,6 +6995,11 @@ namespace DBFactory.Migrations
                     b.Navigation("CategoryRelations");
 
                     b.Navigation("LabelRelations");
+                });
+
+            modelBuilder.Entity("Model.Entities.DataOrg.RefineTemplateGroup", b =>
+                {
+                    b.Navigation("Templates");
                 });
 
             modelBuilder.Entity("Model.Entities.Learning.Chapter", b =>

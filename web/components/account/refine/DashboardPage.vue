@@ -142,35 +142,65 @@
  * - 图表使用 CSS 实现简易柱状图，如需复杂交互建议引入 ECharts 或 Chart.js。
  */
 
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { Top, ArrowRight } from '@element-plus/icons-vue'
+import { getRefineGlobalStatistics } from '../../../api/smart-refine'
 
 // --- 状态定义 (State) ---
 
 // 时间范围筛选
 const timeRange = ref('7days')
+const loading = ref(false)
 
-// --- Mock Data (模拟数据 - 需替换为 API 调用) ---
+const stats = ref({
+    totalTasks: 0,
+    successRate: 0,
+    averageDurationSeconds: 0,
+    topErrorTypes: {},
+    weeklyTrend: []
+})
 
-// 任务趋势数据 (用于柱状图)
-const trendData = [
-    { date: '01-01', value: 30 },
-    { date: '01-02', value: 45 },
-    { date: '01-03', value: 25 },
-    { date: '01-04', value: 60 },
-    { date: '01-05', value: 80 },
-    { date: '01-06', value: 55 },
-    { date: '01-07', value: 70 },
-]
+const trendData = ref([])
+const topErrors = ref([])
 
-// 常见错误类型数据 (Top 5)
-const topErrors = [
-    { name: '必填字段缺失', count: 45, percent: 70 },
-    { name: '日期格式错误', count: 23, percent: 45 },
-    { name: '金额包含非数字', count: 12, percent: 25 },
-    { name: '模板不匹配', count: 8, percent: 15 },
-    { name: '文件损坏', count: 2, percent: 5 },
-]
+const loadData = async () => {
+    loading.value = true
+    try {
+        const res = await getRefineGlobalStatistics()
+        const data = res.data || res
+        
+        stats.value = data
+        
+        // Transform WeeklyTrend to trendData
+        if (data.weeklyTrend) {
+            trendData.value = data.weeklyTrend.map(t => ({
+                date: t.date,
+                value: t.total // 显示总数
+            }))
+        }
+        
+        // Transform TopErrorTypes to topErrors
+        if (data.topErrorTypes) {
+            // 计算总错误数作为分母，或者直接用最大值
+            const values = Object.values(data.topErrorTypes)
+            const maxVal = values.length > 0 ? Math.max(...values) : 1
+            
+            topErrors.value = Object.entries(data.topErrorTypes).map(([key, value]) => ({
+                name: key,
+                count: value,
+                percent: maxVal > 0 ? Math.round(value / maxVal * 100) : 0
+            }))
+        }
+    } catch (e) {
+        console.error('Failed to load dashboard stats', e)
+    } finally {
+        loading.value = false
+    }
+}
+
+onMounted(() => {
+    loadData()
+})
 
 // --- 辅助方法 (Helpers) ---
 
