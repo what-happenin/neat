@@ -116,12 +116,15 @@
                 @current-change="handlePageChange"
             />
         </div>
+    </div>
 
     <!-- 统计抽屉 -->
-        <el-drawer v-model="showStatsDrawer" title="任务统计分析" size="500px">
-            <TaskStatsPanel v-if="currentStats" :data="currentStats" />
-        </el-drawer>
-	</div>
+    <el-drawer v-model="showStatsDrawer" title="任务统计分析" size="500px">
+        <TaskStatsPanel v-if="currentStats" :data="currentStats" />
+    </el-drawer>
+
+    <!-- 详情弹窗 -->
+    <TaskDetailsDialog v-model="showDetailsDialog" :task-id="currentTaskId" />
 </template>
 
 <script setup>
@@ -144,9 +147,10 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Refresh, DataLine, Search, View, Download, Delete, DataAnalysis } from '@element-plus/icons-vue'
 import TaskStatsPanel from './TaskStatsPanel.vue'
+import TaskDetailsDialog from './TaskDetailsDialog.vue'
 import ListSearchPanel from '@/components/common/ListSearchPanel.vue'
 import PageTable from '@/components/common/PageTable.vue'
-import { getRefineTaskList, getRefineTaskStatistics, deleteRefineTask } from '@/api/smart-refine.js'
+import { getRefineTaskList, getRefineTaskStatistics, deleteRefineTask, downloadRefineTaskResult } from '@/api/smart-refine.js'
 
 // --- 状态定义 (State) ---
 
@@ -168,6 +172,10 @@ const filterStatus = ref('')  // 状态筛选
 // 统计抽屉控制
 const showStatsDrawer = ref(false)
 const currentStats = ref(null)
+
+// 详情弹窗控制
+const showDetailsDialog = ref(false)
+const currentTaskId = ref(null)
 
 // --- 方法定义 (Methods) ---
 
@@ -286,11 +294,42 @@ const fetchData = async () => {
 }
 
 const handleView = (row) => {
-    ElMessage.info('查看详情功能开发中')
+    currentTaskId.value = row.id
+    showDetailsDialog.value = true
 }
 
-const handleDownload = (row) => {
-    ElMessage.success('开始下载结果...')
+const handleDownload = async (row) => {
+    try {
+        ElMessage.info('正在准备下载...')
+        // 调用下载接口 (需要 verify useHttp 支持 responseType: 'blob')
+        // 注意：downloadRefineTaskResult 在 api/smart-refine.js 中定义
+        // 且 useHttp 必须配置 responseType: 'blob'
+        const res = await downloadRefineTaskResult(row.id)
+        
+        // 检查响应是否有效
+        if (!res || !res.data) {
+             throw new Error('下载响应为空')
+        }
+
+        const blob = res.data
+        const url = window.URL.createObjectURL(new Blob([blob]))
+        const link = document.createElement('a')
+        link.href = url
+        
+        // 尝试生成文件名 (由于 useHttp 可能未暴露 headers，这里使用默认格式)
+        const fileName = `任务结果_${row.id}_${new Date().getTime()}.xlsx`
+        
+        link.setAttribute('download', fileName)
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+        
+        ElMessage.success('下载已开始')
+    } catch (e) {
+        console.error(e)
+        ElMessage.error('下载失败: ' + (e.message || '未知错误'))
+    }
 }
 
 const handleDelete = (row) => {

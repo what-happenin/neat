@@ -1,4 +1,13 @@
 // 数字整理相关 API
+import { useHttp } from '@/composables/useHttp'
+
+// 获取任务详情
+export const getRefineTaskDetails = (id) => {
+    return useHttp({
+        method: 'get',
+        url: `/api/data-org/refine/tasks/${id}`
+    })
+}
 
 // 创建精炼任务
 export const createRefineTask = (meta) => {
@@ -45,7 +54,8 @@ export const getRefineTaskResult = (id, params) => {
 export const downloadRefineTaskResult = (id) => {
     return useHttp({
         method: 'get',
-        url: `/api/data-org/refine/tasks/${id}/download`
+        url: `/api/data-org/refine/tasks/${id}/download`,
+        responseType: 'blob'
     })
 }
 

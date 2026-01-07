@@ -41,9 +41,9 @@
                 <div class="preview-table-container" v-if="data && data.rows">
                     <div class="table-header-toolbar">
                         <el-radio-group v-model="filterStatus" size="default" @change="handleFilterChange">
-                            <el-radio-button :label="-1">全部数据</el-radio-button>
-                            <el-radio-button :label="2">仅看成功</el-radio-button>
-                            <el-radio-button :label="3">仅看失败</el-radio-button>
+                            <el-radio-button :value="-1">全部数据</el-radio-button>
+                            <el-radio-button :value="2">仅看成功</el-radio-button>
+                            <el-radio-button :value="3">仅看失败</el-radio-button>
                         </el-radio-group>
                     </div>
                     <el-table

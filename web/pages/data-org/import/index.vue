@@ -253,15 +253,15 @@ const activeStepIndex = computed(() => {
     switch(currentStep.value) {
         case 'upload': 
         case 'uploading_sim': 
-            return 1
+            return 0
         case 'check': 
-            return 2
+            return 1    
         case 'confirm': 
-            return 3
+            return 2
         case 'processing': 
-            return 4
+            return 3
         case 'result': 
-            return 5 // 完成状态对应的索引，el-steps 是 1-5，这里应该是 5 (finish-status会处理)
+            return 4 // 完成状态对应的索引，el-steps 是 0-4，这里应该是 4 (finish-status会处理)
         default: 
             return 0
     }

@@ -16,7 +16,7 @@ export const useRefineMember = () => {
         currentStep, isLoading, errorMsg, 
         fileList, templateFile, templateAssetId, sourceAssetIds, 
         checkResult, taskId, processingStatus,
-        startMonitoring
+        startMonitoring, fetchResult
     } = base
 
     // 新增状态

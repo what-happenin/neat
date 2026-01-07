@@ -213,6 +213,17 @@ namespace API.Controllers.DataOrg
         }
 
         /// <summary>
+        /// 获取任务详情
+        /// </summary>
+        [HttpGet("tasks/{id}")]
+        public async Task<IActionResult> GetTaskDetails([FromRoute] long id)
+        {
+            var result = await _smartRefineService.GetJobDetailsAsync(id);
+            if (result == null) return NotFound();
+            return Ok(result);
+        }
+
+        /// <summary>
         /// 获取任务统计数据 (图表用)
         /// </summary>
         [HttpGet("tasks/{id}/statistics")]

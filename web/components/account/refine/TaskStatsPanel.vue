@@ -1,37 +1,62 @@
 <template>
     <div class="task-stats-panel">
-        <!-- 基础统计卡片 -->
-        <div class="stats-overview">
-            <div class="stat-box success">
-                <div class="label">成功条数</div>
-                <div class="value">{{ data.success || 0 }}</div>
-                <el-icon class="icon"><CircleCheckFilled /></el-icon>
+        <!-- 上部：概览数据 -->
+        <div class="overview-section">
+            <div class="chart-box">
+                <el-progress 
+                    type="circle" 
+                    :percentage="successRate" 
+                    :status="progressStatus"
+                    :width="120"
+                >
+                    <template #default="{ percentage }">
+                        <span class="percentage-value">{{ percentage }}%</span>
+                        <span class="percentage-label">成功率</span>
+                    </template>
+                </el-progress>
             </div>
-            <div class="stat-box error">
-                <div class="label">失败条数</div>
-                <div class="value">{{ data.failed || 0 }}</div>
-                <el-icon class="icon"><CircleCloseFilled /></el-icon>
-            </div>
-            <div class="stat-box total">
-                <div class="label">总条数</div>
-                <div class="value">{{ data.total || 0 }}</div>
-                <el-icon class="icon"><DataLine /></el-icon>
+            
+            <div class="metrics-box">
+                <div class="metric-item total">
+                    <div class="metric-label">总条数</div>
+                    <div class="metric-value">{{ data.total || 0 }}</div>
+                </div>
+                <div class="metric-item success">
+                    <div class="metric-label">成功</div>
+                    <div class="metric-value">{{ data.success || 0 }}</div>
+                </div>
+                <div class="metric-item failed">
+                    <div class="metric-label">失败</div>
+                    <div class="metric-value">{{ data.failed || 0 }}</div>
+                </div>
             </div>
         </div>
 
-        <!-- 详细分析 (如果有错误) -->
-        <div class="error-analysis mart-20" v-if="data.failed > 0">
-            <h3>错误类型分布</h3>
+        <!-- 分割线 -->
+        <el-divider v-if="data.failed > 0" content-position="left">错误分布分析</el-divider>
+
+        <!-- 下部：详细分析 (如果有错误) -->
+        <div class="error-analysis" v-if="data.failed > 0">
             <div class="error-list">
                 <div v-for="(err, index) in data.errorDistribution" :key="index" class="error-row">
-                    <span>{{ err.type }}</span>
-                    <el-progress :percentage="err.percent" :color="'#f56c6c'" style="width: 200px; margin: 0 10px;" />
-                    <span>{{ err.count }}条</span>
+                    <div class="row-header">
+                        <span class="type-name" :title="err.type">{{ err.type }}</span>
+                        <span class="count-badge">{{ err.count }}条</span>
+                    </div>
+                    <el-progress 
+                        :percentage="err.percent" 
+                        status="exception" 
+                        :stroke-width="8" 
+                        :show-text="false"
+                    />
+                    <div class="percent-text">{{ err.percent }}%</div>
                 </div>
             </div>
         </div>
         
-        <el-empty v-else description="完美！没有发现数据错误" class="mart-20" />
+        <div v-else class="empty-state">
+            <el-empty description="完美！没有发现数据错误" :image-size="80" />
+        </div>
     </div>
 </template>
 
@@ -39,33 +64,15 @@
 /**
  * 任务统计面板组件 (Task Statistics Panel)
  * 
- * 功能描述：
- * 1. 展示单个精炼任务的执行结果统计（成功、失败、总数）。
- * 2. 如果存在失败数据，展示错误类型的分布情况。
- * 3. 采用卡片式布局和渐变色背景，提供直观的视觉反馈。
- * 
- * 维护说明：
- * - 这是一个纯展示组件 (Dumb Component)，数据由父组件通过 props 传入。
- * - 样式使用了 CSS 渐变，注意颜色搭配的一致性。
+ * 改进版布局：
+ * 1. 左侧环形进度条显示成功率。
+ * 2. 右侧大数字显示核心指标。
+ * 3. 底部清晰的错误分布条形图。
  */
 
-import { CircleCheckFilled, CircleCloseFilled, DataLine } from '@element-plus/icons-vue'
+import { computed } from 'vue'
 
-// --- Props 定义 ---
-defineProps({
-    /**
-     * 统计数据对象
-     * 结构示例：
-     * {
-     *   success: 100, // 成功条数
-     *   failed: 5,    // 失败条数
-     *   total: 105,   // 总条数
-     *   errorDistribution: [ // 错误分布数组
-     *     { type: '必填缺失', count: 3, percent: 60 },
-     *     { type: '格式错误', count: 2, percent: 40 }
-     *   ]
-     * }
-     */
+const props = defineProps({
     data: {
         type: Object,
         default: () => ({
@@ -76,45 +83,128 @@ defineProps({
         })
     }
 })
+
+// 计算成功率
+const successRate = computed(() => {
+    const total = props.data.total || 0
+    if (total <= 0) return 0
+    return Math.round((props.data.success / total) * 100)
+})
+
+// 进度条状态颜色
+const progressStatus = computed(() => {
+    if (successRate.value === 100) return 'success'
+    if (successRate.value < 60) return 'exception'
+    return '' // default primary
+})
 </script>
 
 <style scoped lang="scss">
-.stats-overview {
+.task-stats-panel {
+    padding: 10px;
+}
+
+.overview-section {
     display: flex;
-    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
     
-    .stat-box {
-        flex: 1;
-        padding: 20px;
-        border-radius: 8px;
-        position: relative;
-        overflow: hidden;
-        color: #fff;
+    .chart-box {
+        flex-shrink: 0;
+        margin-right: 30px;
+        display: flex;
+        justify-content: center;
         
-        .label { font-size: 14px; opacity: 0.9; }
-        .value { font-size: 32px; font-weight: bold; margin-top: 10px; }
-        .icon { 
-            position: absolute; 
-            right: 10px; 
-            bottom: 10px; 
-            font-size: 40px; 
-            opacity: 0.2; 
+        .percentage-value {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: #303133;
         }
         
-        &.success { background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%); }
-        &.error { background: linear-gradient(135deg, #f56c6c 0%, #fd7e7e 100%); }
-        &.total { background: linear-gradient(135deg, #409eff 0%, #79bbff 100%); }
+        .percentage-label {
+            display: block;
+            font-size: 12px;
+            color: #909399;
+            margin-top: 5px;
+        }
+    }
+    
+    .metrics-box {
+        flex-grow: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        
+        .metric-item {
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            
+            .metric-label {
+                font-size: 13px;
+                color: #606266;
+                margin-bottom: 8px;
+            }
+            
+            .metric-value {
+                font-size: 20px;
+                font-weight: bold;
+                color: #303133;
+            }
+            
+            &.total .metric-value { color: #409eff; }
+            &.success .metric-value { color: #67c23a; }
+            &.failed {
+                .metric-value { color: #f56c6c; }
+                background-color: #fef0f0; // Light red bg for emphasis
+            }
+        }
     }
 }
 
 .error-analysis {
-    h3 { margin-bottom: 15px; font-size: 16px; border-left: 4px solid #f56c6c; padding-left: 10px; }
-    
     .error-row {
-        display: flex;
-        align-items: center;
-        margin-bottom: 10px;
-        font-size: 14px;
+        margin-bottom: 15px;
+        
+        .row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 13px;
+            
+            .type-name {
+                font-weight: 500;
+                color: #303133;
+                max-width: 200px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            
+            .count-badge {
+                background-color: #f5f7fa;
+                padding: 2px 8px;
+                border-radius: 10px;
+                color: #909399;
+                font-size: 12px;
+            }
+        }
+        
+        .percent-text {
+            text-align: right;
+            font-size: 12px;
+            color: #909399;
+            margin-top: 2px;
+        }
     }
+}
+
+.empty-state {
+    padding: 20px 0;
+    text-align: center;
 }
 </style>

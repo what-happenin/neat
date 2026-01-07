@@ -1,13 +1,23 @@
 <template>
     <div class="refine-create-page">
+        <!-- Page Header -->
+        <div class="page-header marb-20">
+            <h2>新建精炼任务</h2>
+            <div class="actions">
+                <el-button link @click="navigateTo('/account/refine/list')">
+                    <el-icon class="mar-r-5"><List /></el-icon> 任务列表
+                </el-button>
+            </div>
+        </div>
+
         <!-- 步骤条 -->
         <div class="steps-box marb-30">
              <el-steps :active="activeStepIndex" finish-status="success" align-center>
-                <el-step title="选择与上传" />
-                <el-step title="校验设置" />
-                <el-step title="确认任务" />
-                <el-step title="智能整理" />
-                <el-step title="完成" />
+                <el-step title="选择与上传" :icon="Upload" />
+                <el-step title="校验设置" :icon="SetUp" />
+                <el-step title="确认任务" :icon="CircleCheck" />
+                <el-step title="智能整理" :icon="VideoPlay" />
+                <el-step title="完成" :icon="Finished" />
             </el-steps>
         </div>
 
@@ -16,14 +26,52 @@
             <el-row :gutter="20">
                 <!-- 左侧：模板选择 -->
                 <el-col :md="12" :xs="24" class="marb-20">
-                    <el-card class="box-card h-100">
+                    <el-card class="box-card h-100" style="min-height: 410px;">
                         <template #header>
                             <div class="card-header">
                                 <span class="fw-bold">1. 选择精炼模板</span>
-                                <el-tag size="small" type="info" class="float-right">决定数据结构</el-tag>
+                                <el-tag size="small" type="info" class="float-right ml-2">决定数据结构</el-tag>
                             </div>
                         </template>
                         <el-tabs v-model="templateTab" class="demo-tabs">
+                            <el-tab-pane label="手动上传" name="upload">
+                                <div class="upload-area">
+                                    <el-upload
+                                        drag
+                                        action="#"
+                                        :auto-upload="false"
+                                        :limit="1"
+                                        :on-change="handleTemplateFileChange"
+                                        :on-remove="handleTemplateFileRemove"
+                                        :file-list="templateFileList"
+                                    >
+                                        <el-icon class="el-icon--upload"><Upload /></el-icon>
+                                        <div class="el-upload__text">拖拽 Excel 模板文件到此处</div>
+                                    </el-upload>
+                                    <div class="tips mart-10 text-gray font-12">
+                                        上传包含表头的 Excel 文件，系统将自动学习其结构。
+                                    </div>
+                                </div>
+                            </el-tab-pane>
+                            <el-tab-pane label="我的模板" name="mine">
+                                <div v-if="myTemplates.length > 0" class="template-list">
+                                    <div 
+                                        v-for="t in myTemplates" :key="t.id" 
+                                        class="template-item"
+                                        :class="{ active: selectedTemplateId === t.id }"
+                                        @click="handleSelectTemplate(t)"
+                                    >
+                                        <div class="title-row">
+                                            <span class="name">{{ t.name }}</span>
+                                            <el-icon v-if="selectedTemplateId === t.id" class="check-icon"><Check /></el-icon>
+                                        </div>
+                                        <div class="desc">{{ t.description }}</div>
+                                    </div>
+                                </div>
+                                <el-empty v-else description="暂无自定义模板，请先创建" :image-size="80">
+                                     <el-button type="primary" link @click="navigateTo('/account/refine/templates')">去创建模板</el-button>
+                                </el-empty>
+                            </el-tab-pane>
                             <el-tab-pane label="系统预置" name="system">
                                 <div class="template-list">
                                     <div 
@@ -33,48 +81,10 @@
                                         @click="handleSelectTemplate(t)"
                                     >
                                         <div class="title-row">
-                            <span class="name">{{ t.name }}</span>
-                            <el-icon v-if="selectedTemplateId === t.id" class="check-icon"><Check /></el-icon>
-                        </div>
-                        <div class="desc">{{ t.description }}</div>
-                    </div>
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="我的模板" name="mine">
-                <div v-if="myTemplates.length > 0" class="template-list">
-                    <div 
-                        v-for="t in myTemplates" :key="t.id" 
-                        class="template-item"
-                        :class="{ active: selectedTemplateId === t.id }"
-                        @click="handleSelectTemplate(t)"
-                    >
-                        <div class="title-row">
-                            <span class="name">{{ t.name }}</span>
-                            <el-icon v-if="selectedTemplateId === t.id" class="check-icon"><Check /></el-icon>
-                        </div>
-                        <div class="desc">{{ t.description }}</div>
-                    </div>
-                </div>
-                <el-empty v-else description="暂无自定义模板，请先创建" :image-size="80">
-                     <el-button type="primary" link @click="navigateTo('/account/refine/templates')">去创建模板</el-button>
-                </el-empty>
-            </el-tab-pane>
-            <el-tab-pane label="临时上传" name="upload">
-                <div class="upload-area">
-                    <el-upload
-                        drag
-                        action="#"
-                        :auto-upload="false"
-                        :limit="1"
-                        :on-change="handleTemplateFileChange"
-                        :on-remove="handleTemplateFileRemove"
-                        :file-list="templateFileList"
-                    >
-                        <el-icon class="el-icon--upload"><Upload /></el-icon>
-                        <div class="el-upload__text">拖拽 Excel 模板文件到此处</div>
-                    </el-upload>
-                                    <div class="tips mart-10 text-gray font-12">
-                                        上传包含表头的 Excel 文件，系统将自动学习其结构。
+                                            <span class="name">{{ t.name }}</span>
+                                            <el-icon v-if="selectedTemplateId === t.id" class="check-icon"><Check /></el-icon>
+                                        </div>
+                                        <div class="desc">{{ t.description }}</div>
                                     </div>
                                 </div>
                             </el-tab-pane>
@@ -88,7 +98,7 @@
                         <template #header>
                             <div class="card-header">
                                 <span class="fw-bold">2. 上传原始文件</span>
-                                <el-tag size="small" type="info" class="float-right">支持批量</el-tag>
+                                <el-tag size="small" type="info" class="float-right ml-2">支持批量</el-tag>
                             </div>
                         </template>
                          <el-upload
@@ -101,7 +111,7 @@
                             :on-remove="handleSourceFileRemove"
                             :file-list="sourceFileList"
                         >
-                            <el-icon class="el-icon--upload"><ElIconFolderAdd /></el-icon>
+                            <el-icon class="el-icon--upload"><FolderAdd /></el-icon>
                             <div class="el-upload__text">拖拽多个文件到此处<br><em>支持 Excel/Word/PDF/图片</em></div>
                         </el-upload>
                         <div class="file-stat mart-10" v-if="fileList.length > 0">
@@ -111,8 +121,8 @@
                 </el-col>
             </el-row>
 
-            <div class="actions t-center mart-30">
-                <el-button type="primary" size="large" :loading="isLoading" @click="validateAndProceedToCheck" style="width: 200px;">
+            <div class="actions d-flex justify-end" style="margin-top: 20px;">
+                <el-button  type="primary" size="large" :loading="isLoading" @click="validateAndProceedToCheck" style="width: 200px;">
                     下一步：校验设置 <el-icon class="el-icon--right"><ArrowRight /></el-icon>
                 </el-button>
             </div>
@@ -153,8 +163,9 @@
         <div v-else-if="currentStep === 'result'" class="step-content">
              <SmartRefineStepResult 
                 :data="previewData" 
-                @download="downloadResultFile" 
+                @download="handleDownload" 
                 @retry="reset" 
+                @refresh="handleResultRefresh"
             />
         </div>
     </div>
@@ -177,8 +188,9 @@
  */
 
 import { ref, computed } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useRefineMember } from '@/composables/smart-refine/useRefineMember'
-import { Check, Upload, ArrowRight, FolderAdd } from '@element-plus/icons-vue'
+import { Check, Upload, ArrowRight, FolderAdd, SetUp, CircleCheck, VideoPlay, Finished, List } from '@element-plus/icons-vue'
 
 // 获取用户信息 (Nuxt useState)
 const userInfo = useState('dtcms_web_user_info')
@@ -204,16 +216,34 @@ const {
     setTemplateFile,           // 设置临时模板文件
     setSourceFiles,            // 设置源文件列表
     downloadResultFile,        // 下载结果文件
+    fetchResult,               // 获取结果
     
     // Member Specific (会员特有状态)
     selectedTemplateId,   // 选中的模板 ID
-    selectedTemplateData  // 选中的模板详情
+    selectedTemplateData, // 选中的模板详情
+    taskId                // 任务ID
 } = useRefineMember()
 
 // --- 本地状态 (Local State) ---
 
+// 处理下载
+const handleDownload = () => {
+    if (taskId.value) {
+        downloadResultFile(taskId.value)
+    } else {
+        ElMessage.warning('任务ID丢失，无法下载')
+    }
+}
+
+// 处理结果刷新 (分页/过滤)
+const handleResultRefresh = (params) => {
+    if (taskId.value) {
+        fetchResult(taskId.value, params.pageIndex, params.pageSize, params.status)
+    }
+}
+
 // 模板选择 Tab 激活项 ('system' | 'mine' | 'upload')
-const templateTab = ref('system')
+const templateTab = ref('upload')
 // 临时模板文件列表 (Element Upload 组件用)
 const templateFileList = ref([])
 // 源文件列表 (Element Upload 组件用)
@@ -332,8 +362,36 @@ const handleSourceFileRemove = (file, fileList) => {
 </script>
 
 <style scoped lang="scss">
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+
+    h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #303133;
+    }
+}
+
+.ml-2 {
+    margin-left: 0.5rem;
+}
+
+.mar-r-5 {
+    margin-right: 5px;
+}
+
 .h-100 {
     height: 100%;
+}
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 30px;
 }
 .template-list {
     max-height: 300px;

@@ -83,17 +83,34 @@
                         </div>
                     </template>
                     <div class="chart-placeholder flex-center column">
-                        <!-- Mock Trend Chart using CSS -->
+                        <!-- Stacked Bar Chart -->
                         <div class="simple-bar-chart">
                             <div class="bar-item" v-for="(item, index) in trendData" :key="index">
-                                <div class="bar-track">
-                                    <div class="bar-fill" :style="{ height: item.value + '%' }"></div>
-                                </div>
+                                <!-- Tooltip showing details -->
+                                <el-tooltip 
+                                    effect="dark" 
+                                    :content="`日期: ${item.date}<br/>总计: ${item.total}<br/>成功: ${item.success}<br/>失败: ${item.failed}`" 
+                                    raw-content
+                                    placement="top"
+                                >
+                                    <div class="bar-track-wrapper">
+                                        <!-- Number on top -->
+                                        <div class="bar-value-label" v-if="item.total > 0">{{ item.total }}</div>
+                                        
+                                        <div class="bar-track" :style="{ height: item.heightPercent + '%' }">
+                                            <!-- Failed Part (Top) -->
+                                            <div class="bar-segment failed" :style="{ height: item.failedRatio + '%', display: item.failed > 0 ? 'block' : 'none' }"></div>
+                                            <!-- Success Part (Bottom) -->
+                                            <div class="bar-segment success" :style="{ height: item.successRatio + '%', display: item.success > 0 ? 'block' : 'none' }"></div>
+                                        </div>
+                                    </div>
+                                </el-tooltip>
                                 <div class="bar-label">{{ item.date }}</div>
                             </div>
                         </div>
                         <div class="chart-legend mart-10">
-                            <span class="dot primary"></span> 任务量趋势
+                            <span class="legend-item"><span class="dot success"></span> 成功</span>
+                            <span class="legend-item"><span class="dot failed"></span> 失败/部分失败</span>
                         </div>
                     </div>
                 </el-card>
@@ -113,7 +130,7 @@
                                 <span class="error-name">{{ index + 1 }}. {{ err.name }}</span>
                                 <span class="error-count">{{ err.count }}次</span>
                             </div>
-                            <el-progress :percentage="err.percent" :color="getErrorColor(index)" />
+                            <el-progress :percentage="err.percent" :color="getErrorColor(index)" :show-text="false" />
                         </div>
                     </div>
                 </el-card>
@@ -121,7 +138,7 @@
         </el-row>
 
         <!-- Recent Tasks Link -->
-        <div class="mart-20 t-right">
+        <div class="mart-20 action-bar">
             <el-button link type="primary" @click="navigateTo('/account/refine/list')">
                 查看详细任务列表 <el-icon><ArrowRight /></el-icon>
             </el-button>
@@ -175,11 +192,35 @@ const loadData = async () => {
         stats.value = data
         
         // Transform WeeklyTrend to trendData
-        if (data.weeklyTrend) {
-            trendData.value = data.weeklyTrend.map(t => ({
-                date: t.date,
-                value: t.total // 显示总数
-            }))
+        if (data.weeklyTrend && data.weeklyTrend.length > 0) {
+            // Find max total for scaling
+            const maxTotal = Math.max(...data.weeklyTrend.map(t => t.total), 1) // Avoid 0
+            
+            trendData.value = data.weeklyTrend.map(t => {
+                const total = t.total
+                const success = t.success
+                const failed = t.failed
+                
+                // Calculate ratios
+                // heightPercent: visual height of the bar relative to max value (max 85% to leave room for label)
+                const heightPercent = total > 0 ? (total / maxTotal * 85) : 0
+                
+                // Segment ratios (within the bar)
+                const successRatio = total > 0 ? (success / total * 100) : 0
+                const failedRatio = total > 0 ? (failed / total * 100) : 0
+                
+                return {
+                    date: t.date,
+                    total,
+                    success,
+                    failed,
+                    heightPercent,
+                    successRatio,
+                    failedRatio
+                }
+            })
+        } else {
+            trendData.value = []
         }
         
         // Transform TopErrorTypes to topErrors
@@ -267,11 +308,16 @@ const getErrorColor = (index) => {
     }
 }
 
+.action-bar {
+    display: flex;
+    justify-content: flex-end;
+}
+
 .chart-card {
-    height: 420px;
+    height: 380px;
     
     .chart-placeholder {
-        height: 250px;
+        height: 300px;
         width: 100%;
         
         .simple-bar-chart {
@@ -290,27 +336,57 @@ const getErrorColor = (index) => {
                 width: 40px;
                 height: 100%;
                 justify-content: flex-end;
+                cursor: pointer; /* indicate hoverable */
                 
-                .bar-track {
-                    width: 12px;
+                .bar-track-wrapper {
+                    width: 100%;
                     height: 100%;
                     display: flex;
-                    align-items: flex-end;
-                    background-color: #f5f7fa;
-                    border-radius: 6px;
+                    flex-direction: column;
+                    justify-content: flex-end;
+                    align-items: center;
+                    position: relative;
+                }
+
+                .bar-value-label {
+                    font-size: 12px;
+                    color: #606266;
+                    margin-bottom: 4px;
+                    font-weight: bold;
+                }
+
+                .bar-track {
+                    width: 16px; /* Slightly wider */
+                    /* height set by inline style */
+                    display: flex;
+                    flex-direction: column; /* Stack failed on top of success */
+                    background-color: #f5f7fa; /* bg for empty part if any, usually covered */
+                    border-radius: 4px;
                     overflow: hidden;
                 }
                 
-                .bar-fill {
+                .bar-segment {
                     width: 100%;
-                    background-color: var(--primary-color);
                     transition: height 0.5s ease;
+                }
+
+                .bar-segment.success {
+                    background-color: #67c23a;
+                }
+                
+                .bar-segment.failed {
+                    background-color: #f56c6c;
                 }
                 
                 .bar-label {
                     margin-top: 10px;
                     font-size: 12px;
                     color: #909399;
+                }
+                
+                &:hover {
+                    .bar-label { color: #303133; font-weight: 500; }
+                    .bar-track { opacity: 0.9; }
                 }
             }
         }
@@ -349,6 +425,21 @@ const getErrorColor = (index) => {
 .column { flex-direction: column; }
 .mart-10 { margin-top: 10px; }
 .chart-legend { font-size: 12px; color: #606266; display: flex; align-items: center; gap: 5px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.dot.primary { background-color: var(--primary-color); }
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-right: 15px;
+    font-size: 12px;
+    color: #606266;
+    
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+        
+        &.success { background-color: #67c23a; }
+        &.failed { background-color: #f56c6c; }
+    }
+}
 </style>

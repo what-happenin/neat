@@ -35,6 +35,11 @@ namespace Services.DataOrg.SmartRefine
         Task<List<Dictionary<string, object>>> GetExportDataAsync(long jobId);
 
         /// <summary>
+        /// 获取任务详情
+        /// </summary>
+        Task<SmartRefineJobDto?> GetJobDetailsAsync(long jobId);
+
+        /// <summary>
         /// 获取任务统计数据
         /// </summary>
         Task<RefineTaskStatsDto?> GetTaskStatisticsAsync(long jobId);

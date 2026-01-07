@@ -211,188 +211,7 @@ namespace Services.DataOrg.SmartRefine
         }
 
 
-        /// <summary>
-        /// 批量处理数据核心流程
-        /// </summary>
-        [Obsolete("此方法已被 _orchestrator.ProcessDataInBatchesAsync 替代")]
-        private async Task ProcessDataInBatchesAsync(
-            long jobId, 
-            SmartRefineJobMeta meta, 
-            List<Dictionary<string, object>> allDataRows, 
-            IRefineProcessor processor, 
-            string? userId)
-        {
-            int total = allDataRows.Count;
-            await _jobService.UpdateJobProgressAsync(jobId, 0, 0, 0);
-            await SendLogAsync(userId, jobId, $"开始处理数据，总计 {total} 行 (批量模式)...");
-
-            int succeeded = 0;
-            int failed = 0;
-            int batchSize = 100; // 批处理大小，调整为 100
-
-            // 分批处理
-            for (int i = 0; i < total; i += batchSize)
-            {
-                var batchRows = allDataRows.Skip(i).Take(batchSize).ToList();
-                var currentBatchSize = batchRows.Count;
-
-                // 1. 创建任务项 (JobItems)
-                var itemContents = batchRows.Select(r => JsonConvert.SerializeObject(r)).ToList();
-                var jobItems = await _jobService.CreateJobItemsAsync(jobId, itemContents);
-                
-                // 映射 ID 以便更新
-                var itemIds = jobItems.Select(x => x.Id).ToList();
-
-                // 2. 调用处理器 (批量)
-                List<RefineResult> batchResults;
-                
-                // 启动心跳任务，提升等待期间的用户感知
-                var cts = new CancellationTokenSource();
-                var heartbeatTask = Task.Run(async () => 
-                {
-                    var messages = new[] { 
-                        "正在解析数据结构...", 
-                        "正在分析字段关系...",
-                        "正在执行数据精炼...",
-                        "正在构建结果模型...",
-                        "正在等待智能分析返回...",
-                        "正在整理中间结果...", 
-                        "正在进行多轮校验..." 
-                    };
-                    int msgIndex = 0;
-                    
-                    try 
-                    {
-                        while (!cts.Token.IsCancellationRequested)
-                        {
-                            await Task.Delay(3000, cts.Token); // 每3秒更新一次
-                            if (cts.Token.IsCancellationRequested) break;
-
-                            var currentMsg = messages[msgIndex++ % messages.Length];
-                            await SendLogAsync(userId, jobId, $"{currentMsg} (第 {i + 1} - {Math.Min(i + batchSize, total)} 条)");
-                        }
-                    }
-                    catch (TaskCanceledException) { /* 忽略取消异常 */ }
-                }, cts.Token);
-
-                try
-                {
-                    // 发送实时日志，提升用户感知
-                    await SendLogAsync(userId, jobId, $"正在智能分析第 {i + 1} - {Math.Min(i + batchSize, total)} 条数据...");
-
-                    // 将 Dictionary<string, object> 转为 object 列表
-                    var inputList = batchRows.Cast<object>().ToList();
-                    batchResults = await processor.ProcessBatchAsync(inputList, meta.Config);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "批量处理异常");
-                    // 构造全失败结果
-                    batchResults = new List<RefineResult>();
-                    for (int k = 0; k < currentBatchSize; k++)
-                    {
-                        batchResults.Add(new RefineResult 
-                        { 
-                            IsSuccess = false, 
-                            Issues = { new RefineIssue { Code = "BatchSystemError", Message = ex.Message } } 
-                        });
-                    }
-                }
-                finally
-                {
-                    // 停止心跳
-                    cts.Cancel();
-                    try { await heartbeatTask; } catch { } // 确保任务结束
-                    cts.Dispose();
-                }
-
-                // 3. 更新结果
-                // 注意：batchResults 的数量可能多于 itemIds (OCR 1对多拆分场景)
-                int inputCount = itemIds.Count;
-                int resultCount = batchResults.Count;
-                
-                for (int j = 0; j < resultCount; j++)
-                {
-                    var result = batchResults[j];
-                    long itemId;
-
-                    if (j < inputCount)
-                    {
-                        // 场景A: 标准 1对1 或 1对多 的前 N 个结果
-                        // 将结果更新回原始创建的 JobItem 中
-                        // 例如: 输入 3 个文件，返回 3 个结果，则依次更新 Item 1, 2, 3
-                        itemId = itemIds[j];
-                    }
-                    else
-                    {
-                        // 场景B: 结果膨胀 (1对多，且超出输入数量)
-                        // 典型场景: OCR 识别一张图片 (1个 Input Item) 但解析出 10 道题目 (10个 Result)
-                        // 前 1 个结果会更新到原 Item，剩余 9 个结果需要创建新的 JobItem 来存储
-                        // 这样可以确保所有解析出的题目都能作为独立的数据行入库
-                        
-                        // 使用第一个 Item 的内容作为参考，或标记为自动拆分
-                        var newItemContents = new List<string> { JsonConvert.SerializeObject(new { _Note = "AutoSplit", RefIndex = j }) };
-                        var newItems = await _jobService.CreateJobItemsAsync(jobId, newItemContents);
-                        itemId = newItems[0].Id;
-                    }
-
-                    // 序列化结果
-                    string? resultJson = result.IsSuccess && result.Data != null 
-                        ? JsonConvert.SerializeObject(result.Data) 
-                        : null;
-
-                    string? issuesJson = result.Issues != null && result.Issues.Any()
-                        ? JsonConvert.SerializeObject(result.Issues)
-                        : null;
-
-                    // 确定状态
-                    var status = result.IsSuccess ? JobItemStatus.Succeeded : JobItemStatus.Failed;
-                    if (result.IsSuccess) succeeded++;
-                    else failed++;
-
-                    await _jobService.UpdateJobItemAsync(itemId, status, resultJson, issuesJson, DateTime.Now);
-                }
-                
-                // 更新进度
-                double progress = (double)(i + Math.Min(currentBatchSize, resultCount)) / total * 100;
-                if (progress > 100) progress = 100;
-
-                await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, (int)progress);
-
-                if ((i + batchSize) < total || resultCount > 0)
-                {
-                    if (!string.IsNullOrEmpty(userId))
-                    {
-                        await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobProgress, new
-                        {
-                            jobId,
-                            progress,
-                            succeeded,
-                            failed,
-                            total
-                        });
-                    }
-                }
-            }
-
-            // 5. 完成任务
-            var finalStatus = failed == 0 ? JobStatus.Succeeded : (succeeded > 0 ? JobStatus.PartiallySucceeded : JobStatus.Failed);
-            await _jobService.UpdateJobStatusAsync(jobId, finalStatus, finishedAt: DateTime.Now);
-
-            if (!string.IsNullOrEmpty(userId))
-            {
-                await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobCompleted, new
-                {
-                    jobId,
-                    status = finalStatus.ToString(),
-                    succeeded,
-                    failed,
-                    total
-                });
-            }
-        }
-
-
+        
         public async Task<RefineResult> TestRefineAsync(object sourceData, RefineConfig config)
         {
             IRefineProcessor processor = config.ProcessorType == "Rule" ? _ruleProcessor : _llmProcessor;
@@ -425,6 +244,47 @@ namespace Services.DataOrg.SmartRefine
         }
 
         #endregion
+
+        /// <summary>
+        /// 获取任务详情
+        /// </summary>
+        public async Task<SmartRefineJobDto?> GetJobDetailsAsync(long jobId)
+        {
+            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var job = await context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
+            if (job == null) return null;
+
+            var dto = new SmartRefineJobDto
+            {
+                Id = job.Id,
+                JobType = job.JobCategory,
+                Status = job.Status,
+                CreateTime = job.CreatedTime,
+                StartTime = job.StartedAt,
+                EndTime = job.FinishedAt,
+                Progress = job.Progress,
+                Total = job.Total,
+                Succeeded = job.Succeeded,
+                Failed = job.Failed,
+                ResultMessage = job.MetaJson,
+            };
+
+            if (!string.IsNullOrEmpty(job.MetaJson))
+            {
+                try
+                {
+                    var meta = JsonConvert.DeserializeObject<SmartRefineJobMeta>(job.MetaJson);
+                    if (meta != null)
+                    {
+                        dto.TemplateName = meta.Config?.TemplateName;
+                        dto.FileCount = meta.SourceFileIds?.Count ?? (meta.SourceFileId > 0 ? 1 : 0);
+                    }
+                }
+                catch { }
+            }
+
+            return dto;
+        }
 
         /// <summary>
         /// 获取任务统计数据
@@ -546,7 +406,8 @@ namespace Services.DataOrg.SmartRefine
                 .ToDictionary(g => g.Key, g => new RefineDailyStatsDto 
                 {
                     Date = g.Key.ToString("MM-dd"),
-                    Total = g.Sum(x => x.Total),
+                    // 修复 Total 可能为 0 的问题：取 Max(Total, Success + Failed)
+                    Total = Math.Max(g.Sum(x => x.Total), g.Sum(x => x.Succeeded) + g.Sum(x => x.Failed)),
                     Success = g.Sum(x => x.Succeeded),
                     Failed = g.Sum(x => x.Failed)
                 });
@@ -630,12 +491,12 @@ namespace Services.DataOrg.SmartRefine
             var pagedList = await PaginationList<JobItem>.CreateAsync(query.PageIndex, query.PageSize, q);
             
             var rows = new List<Dictionary<string, object>>();
-            var columns = new List<Dictionary<string, string>>();
-            bool columnsInferred = false;
             
             // 包含 "Issues" 列如果状态是 Failed 或 All
             bool includeIssues = query.Status <= 0 || query.Status == (int)JobItemStatus.Failed;
 
+            // 1. 解析所有行
+            var rawRows = new List<Dictionary<string, object>>();
             foreach (var item in pagedList.Items)
             {
                 var rowData = ParseJobItem(item);
@@ -643,30 +504,35 @@ namespace Services.DataOrg.SmartRefine
                 {
                     // 添加状态列以便在混合视图中查看
                     rowData["_Status"] = item.Status.ToString();
-                    rows.Add(rowData);
+                    rawRows.Add(rowData);
+                }
+            }
 
-                    if (!columnsInferred && rowData.Keys.Count > 0)
-                    {
-                        foreach (var key in rowData.Keys)
-                        {
-                            if (key == "_Error" || key == "_Status") continue; // 跳过系统列
+            // 2. 规范化行数据 (统一 Key 大小写并补全缺失列)
+            rows = NormalizeRows(rawRows);
 
-                            columns.Add(new Dictionary<string, string> 
-                            { 
-                                { "prop", key }, 
-                                { "label", key } 
-                            });
-                        }
-                        
-                        // 添加系统列
-                        columns.Add(new Dictionary<string, string> { { "prop", "_Status" }, { "label", "状态" } });
-                        if (includeIssues)
-                        {
-                            columns.Add(new Dictionary<string, string> { { "prop", "_Error" }, { "label", "错误信息" } });
-                        }
+            // 3. 生成 Columns
+            var columns = new List<Dictionary<string, string>>();
+            if (rows.Count > 0)
+            {
+                // 使用第一行的数据生成列 (因为已经规范化，所有行的 Key 结构是一致的)
+                var firstRow = rows[0];
+                foreach (var key in firstRow.Keys)
+                {
+                    if (key == "_Error" || key == "_Status") continue; // 跳过系统列
 
-                        columnsInferred = true;
-                    }
+                    columns.Add(new Dictionary<string, string> 
+                    { 
+                        { "prop", key }, 
+                        { "label", key } 
+                    });
+                }
+                
+                // 添加系统列
+                columns.Add(new Dictionary<string, string> { { "prop", "_Status" }, { "label", "状态" } });
+                if (includeIssues)
+                {
+                    columns.Add(new Dictionary<string, string> { { "prop", "_Error" }, { "label", "错误信息" } });
                 }
             }
 
@@ -696,7 +562,7 @@ namespace Services.DataOrg.SmartRefine
                                             .OrderBy(x => x.Id)
                                             .ToListAsync();
 
-            var exportRows = new List<Dictionary<string, object>>();
+            var rawRows = new List<Dictionary<string, object>>();
             foreach (var item in successItems)
             {
                 if (!string.IsNullOrEmpty(item.ResultJson))
@@ -706,13 +572,71 @@ namespace Services.DataOrg.SmartRefine
                         var row = JsonConvert.DeserializeObject<Dictionary<string, object>>(item.ResultJson);
                         if (row != null)
                         {
-                            exportRows.Add(row);
+                            rawRows.Add(row);
                         }
                     }
                     catch { }
                 }
             }
-            return exportRows;
+
+            // 规范化数据 (统一大小写，补全缺失字段)
+            return NormalizeRows(rawRows);
+        }
+
+        /// <summary>
+        /// 规范化行数据：统一 Key 大小写 (CamelCase)，并补全缺失的字段
+        /// </summary>
+        private List<Dictionary<string, object>> NormalizeRows(List<Dictionary<string, object>> rawRows)
+        {
+            if (rawRows == null || rawRows.Count == 0) return new List<Dictionary<string, object>>();
+
+            // 1. 收集所有唯一的 Key (忽略大小写)
+            var distinctKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in rawRows)
+            {
+                foreach (var key in row.Keys)
+                {
+                    distinctKeys.Add(key);
+                }
+            }
+
+            // 2. 构建规范化的行
+            var normalizedRows = new List<Dictionary<string, object>>();
+            foreach (var rawRow in rawRows)
+            {
+                var newRow = new Dictionary<string, object>();
+                // 创建不区分大小写的字典以便查找
+                var rawRowCaseInsensitive = new Dictionary<string, object>(rawRow, StringComparer.OrdinalIgnoreCase);
+
+                foreach (var key in distinctKeys)
+                {
+                    // 跳过系统字段的规范化 (保持原样)
+                    if (key.StartsWith("_"))
+                    {
+                        if (rawRowCaseInsensitive.TryGetValue(key, out var val))
+                        {
+                            newRow[key] = val;
+                        }
+                        continue;
+                    }
+
+                    // 统一转首字母小写 (CamelCase)
+                    var standardizedKey = char.ToLower(key[0]) + key.Substring(1);
+                    
+                    if (rawRowCaseInsensitive.TryGetValue(key, out var value))
+                    {
+                        newRow[standardizedKey] = value;
+                    }
+                    else
+                    {
+                        // 补全缺失字段为 null，避免 MiniExcel 导出报错
+                        newRow[standardizedKey] = null; 
+                    }
+                }
+                normalizedRows.Add(newRow);
+            }
+
+            return normalizedRows;
         }
 
         private Dictionary<string, object>? ParseJobItem(JobItem item)
