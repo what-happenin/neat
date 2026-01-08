@@ -417,3 +417,6 @@ web/.nuxt/
 
 # Exceptions (Allow specific log directories in source code)
 !admin/src/pages/manager/log/
+
+# Security - Ignore secrets file
+neat-secrets.md

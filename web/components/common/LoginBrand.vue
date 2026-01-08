@@ -5,7 +5,7 @@
 				<!-- 可以在这里放Logo图片 -->
 				<i class="iconfont icon-shujuhuitong"></i>
 			</div>
-			<h1>DataOrg</h1>
+			<h1>简序·Neat</h1>
 			<p class="slogan">让数据整理更简单</p>
 			<div class="features">
 				<div class="feature-item">
@@ -94,6 +94,7 @@
 			font-size: 1.6rem;
 			opacity: 1; // 提高不透明度
 			color: #e6e6e6;
+			margin-top: 60px; // 增加间距
 			margin-bottom: 60px; // 增加间距
 			font-weight: 400;
 			letter-spacing: 2px;

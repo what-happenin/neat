@@ -5,21 +5,21 @@
 				<el-row :gutter="20" justify="space-between">
 					<el-col :xs="6" :sm="5" :md="4">
 						<div class="logo">
-							<NuxtLink to="/" class="logo-text">DataOrg</NuxtLink>
+							<NuxtLink to="/" class="logo-text">简序 · Neat</NuxtLink>
 						</div>
 					</el-col>
 					<el-col :xs="24" :sm="16" :md="16" class="hidden-xs-only">
 						<client-only>
 						<el-menu mode="horizontal" router class="navbar">
-							<template v-for="(item,index) in datas.menuList" :key="index">
+							<template v-for="(item,index) in datas.menuList" :key="item.id || 'menu-'+index">
 								<el-menu-item v-if="item.children.length==0" :index="item.linkUrl">{{item.title}}</el-menu-item>
 								<el-sub-menu v-else :index="item.linkUrl">
 									<template #title>{{item.title}}</template>
-									<template v-for="(sitem,sindex) in item.children" :key="sindex">
+									<template v-for="(sitem,sindex) in item.children" :key="sitem.id || 'sub-'+sindex">
 										<el-menu-item v-if="sitem.children.length==0" :index="sitem.linkUrl">{{sitem.title}}</el-menu-item>
-										<el-sub-menu v-else :index="sitem.linkurl">
+										<el-sub-menu v-else :index="sitem.linkUrl">
 											<template #title>{{sitem.title}}</template>
-											<template v-for="(citem,cindex) in sitem.children" :key="cindex">
+											<template v-for="(citem,cindex) in sitem.children" :key="citem.id || 'child-'+cindex">
 												<el-menu-item :index="citem.linkUrl">{{citem.title}}</el-menu-item>
 											</template>
 										</el-sub-menu>
@@ -49,15 +49,15 @@
 	<client-only>
 		<el-drawer v-model="datas.menuDrawer" size="60%" title="菜单导航">
 			<el-menu router @select="datas.menuDrawer=false" class="navbar">
-				<template v-for="(item,index) in datas.menuList" :key="index">
+				<template v-for="(item,index) in datas.menuList" :key="item.id || 'drawer-'+index">
 					<el-menu-item v-if="item.children.length==0" :index="item.linkUrl">{{item.title}}</el-menu-item>
 					<el-sub-menu v-else :index="item.linkUrl">
 						<template #title>{{item.title}}</template>
-						<template v-for="(sitem,sindex) in item.children" :key="sindex">
+						<template v-for="(sitem,sindex) in item.children" :key="sitem.id || 'drawer-sub-'+sindex">
 							<el-menu-item v-if="sitem.children.length==0" :index="sitem.linkUrl">{{sitem.title}}</el-menu-item>
-							<el-sub-menu v-else :index="sitem.linkurl">
+							<el-sub-menu v-else :index="sitem.linkUrl">
 								<template #title>{{sitem.title}}</template>
-								<template v-for="(citem,cindex) in sitem.children" :key="cindex">
+								<template v-for="(citem,cindex) in sitem.children" :key="citem.id || 'drawer-child-'+cindex">
 									<el-menu-item :index="citem.linkUrl">{{citem.title}}</el-menu-item>
 								</template>
 							</el-sub-menu>
@@ -73,8 +73,6 @@
 </template>
 
 <script setup>
-	//获取当前站点信息
-	const siteConfig = await useSite('site')
 	//声明变量
 	const datas = reactive({
 		isScrolled: false,

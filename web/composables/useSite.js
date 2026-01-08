@@ -13,27 +13,61 @@ export const useSite = async(type) => {
 			}
 			
 			// console.log('[useSite] Fetching site info for host:', host)
-			const { data:res, error } = await useAsyncData('site', () => useHttp({url: `/client/site/domain?host=${host}`}), {
+			const { data:res, error } = await useAsyncData('site_info_' + host, async () => {
+				try {
+					console.log('[useSite] Executing useHttp request...');
+					const result = await useHttp({url: `/client/site/domain?host=${host}`});
+					console.log('[useSite] useHttp request success, result:', result);
+					return result;
+				} catch (err) {
+					console.error('[useSite] useHttp request failed:', err);
+					throw err;
+				}
+			}, {
 				server: false
 			})
 		
-		if(res.value) {
-			state.value =  res.value.data
+		console.log('[useSite] useAsyncData completed. res.value:', res.value, 'error.value:', error.value);
+
+		let finalData = res.value;
+		// 如果 useAsyncData 返回 null (可能是缓存问题或 hydration 问题)，尝试直接请求
+		if (!finalData && !error.value && process.client) {
+			console.warn('[useSite] useAsyncData returned null without error, trying direct fetch...');
+			try {
+				finalData = await useHttp({url: `/client/site/domain?host=${host}`});
+				console.log('[useSite] Direct fetch success:', finalData);
+			} catch (e) {
+				console.error('[useSite] Direct fetch failed:', e);
+			}
+		}
+
+		if(finalData) {
+			state.value =  finalData.data
 		} else {
 			// 如果是服务端环境（如构建时），且请求失败，返回默认值以防止构建中断，但不缓存到 state
 			// 这样客户端会重新请求正确的数据
 			if (process.server) {
 				console.warn('[useSite] 服务端获取站点信息失败，使用临时默认配置以保障SSR渲染 (Client will retry)')
 				return {
-					id: 1, // 默认站点ID
-					seoTitle: 'DataOrg',
-					seoKeyword: 'DataOrg Project',
-					seoDescription: 'DataOrg Project Description',
-					name: 'DataOrg',
-					logo: '',
-					copyright: '© 2024 DataOrg',
-					icp: '',
-					gongan: ''
+					id: 1,
+					name: 'DataOrg', // 站点名称
+					dirPath: '', // 模板目录名
+					title: 'DataOrg', // 标题
+					logo: '', // 网站LOGO
+					company: 'DataOrg Company', // 单位名称
+					address: 'DataOrg Address', // 单位地址
+					tel: '', // 联系电话
+					fax: '', // 传真号码
+					email: '', // 电子邮箱
+					crod: '', // 备案号
+					copyright: '© 2024 DataOrg', // 版权信息
+					seoTitle: 'DataOrg', // SEO标题
+					seoKeyword: 'DataOrg Project', // SEO关健字
+					seoDescription: 'DataOrg Project Description', // SEO描述
+					sortId: 99, // 排序数字
+					isDefault: 0, // 默认站点
+					status: 0, // 状态
+					domains: [] // 域名列表
 				}
 			}
 			
@@ -45,15 +79,25 @@ export const useSite = async(type) => {
 			// 暂时保持之前的抛出逻辑，或者返回空对象让组件处理
 			// 为了用户体验，我们返回默认值并提示
 			state.value = {
-				id: 1, // 默认站点ID
-				seoTitle: 'DataOrg',
-				seoKeyword: 'DataOrg Project',
-				seoDescription: 'DataOrg Project Description',
-				name: 'DataOrg',
-				logo: '',
-				copyright: '© 2024 DataOrg',
-				icp: '',
-				gongan: ''
+				id: 1,
+				name: 'DataOrg', // 站点名称
+				dirPath: '', // 模板目录名
+				title: 'DataOrg', // 标题
+				logo: '', // 网站LOGO
+				company: 'DataOrg Company', // 单位名称
+				address: 'DataOrg Address', // 单位地址
+				tel: '', // 联系电话
+				fax: '', // 传真号码
+				email: '', // 电子邮箱
+				crod: '', // 备案号
+				copyright: '© 2024 DataOrg', // 版权信息
+				seoTitle: 'DataOrg', // SEO标题
+				seoKeyword: 'DataOrg Project', // SEO关健字
+				seoDescription: 'DataOrg Project Description', // SEO描述
+				sortId: 99, // 排序数字
+				isDefault: 0, // 默认站点
+				status: 0, // 状态
+				domains: [] // 域名列表
 			}
 			return state.value
 		}

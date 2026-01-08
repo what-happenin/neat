@@ -7,11 +7,11 @@
 			<NuxtLink to="/" class="top-home-link"><i class="iconfont icon-home"></i> 返回首页</NuxtLink>
 			<div class="mobile-header hidden-sm-and-up">
 				<i class="iconfont icon-shujuhuitong"></i>
-				<span>DataOrg</span>
+				<span>简序 · Neat</span>
 			</div>
 			<common-page-login title="登录" />
 			<div class="login-footer-copyright">
-				<p>© 2024 DataOrg. All rights reserved.</p>
+				<p>© 2024 简序 · Neat. All rights reserved.</p>
 			</div>
 		</div>
 	</div>

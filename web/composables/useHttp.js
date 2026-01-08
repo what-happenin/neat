@@ -99,7 +99,7 @@ export const useHttp = (params) => {
 	
 	//成功回调
 	const handleSuccess = (res) => {
-		console.log('res', res.headers)
+		// console.log('res', res.headers)
 		const message = {
 			status: res.status,
 			contentType: res.headers['content-type'],

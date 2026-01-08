@@ -310,14 +310,14 @@ namespace Model.Dtos.Config
         /// </summary>
         [Display(Name = "主站域名")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebUrl { get; set; } = "http://demo.edua.xxx";
+        public string WebUrl { get; set; } = "https://neatu.cn";
 
         /// <summary>
         /// 系统版本号
         /// </summary>
         [Display(Name = "系统版本号")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebVersion { get; set; } = "edua 0.0.1";
+        public string WebVersion { get; set; } = "Neat 0.0.1";
 
         /// <summary>
         /// 公司名称

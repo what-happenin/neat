@@ -120,6 +120,7 @@ namespace API.Controllers
             smsContent = smsContent.Replace("{webtel}", sysConfig.WebTel);
             smsContent = smsContent.Replace("{code}", code);
             smsContent = smsContent.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
+            smsContent = smsContent.Replace("{min}", memberConfig.RegSmsExpired.ToString());
 
             //开始发送短信
             await _smsService.Send(new SmsMessageDto

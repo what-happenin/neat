@@ -77,7 +77,7 @@
 
     <!-- 移动端适配 (卡片视图) -->
     <div class="mobile-data-list hidden-sm-and-up mart-20">
-        <account-mobile-data-card v-for="(item, index) in listData" :key="item.id || index" :header="`#${item.id}`">
+        <account-mobile-data-card v-for="(item, index) in listData" :key="item.id" :header="`#${item.id}`">
             <template #header-right>
                 <el-tag size="small" :type="getStatusType(item.status)">{{ getStatusText(item.status) }}</el-tag>
             </template>

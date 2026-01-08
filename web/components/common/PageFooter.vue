@@ -3,7 +3,9 @@
 		<div class="wrapper">
 			<el-row :gutter="20" justify="space-between">
 				<el-col :xs="8" :sm="5" :md="5" class="logo">
-					<div class="logo-text">DataOrg</div>
+					<div class="logo-wrapper">
+						<div class="logo-text">简序 · Neat</div>
+					</div>
 				</el-col>
 				<el-col :xs="24" :sm="12" :md="11" class="hidden-xs-only">
 					<el-row :gutter="20" justify="space-between">
@@ -18,10 +20,12 @@
 				<el-col :xs="16" :sm="7" :md="8">
 					<div class="list-box">
 						<h4 class="title">联系我们</h4>
-						<div class="text">
-							<span>邮箱：</span>
-							<span class="info">{{siteConfig.email}}</span>
-						</div>
+						<ClientOnly>
+							<div class="text">
+								<span>邮箱：</span>
+								<span class="info">{{siteConfig.email}}</span>
+							</div>
+						</ClientOnly>
 					</div>
 				</el-col>
 			</el-row>
@@ -55,9 +59,11 @@
 					</a>
 				</div>
 			</div>
-			<div class="copyright">{{siteConfig.copyright}}
-				<a target="_blank" href="https://beian.miit.gov.cn">{{siteConfig.crod}}</a>
-			</div>
+			<ClientOnly>
+				<div class="copyright">{{siteConfig.copyright}}
+					<a target="_blank" href="https://beian.miit.gov.cn">{{siteConfig.crod}}</a>
+				</div>
+			</ClientOnly>
 		</div>
 	</div>
 </template>

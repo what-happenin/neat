@@ -16,6 +16,18 @@ export default defineNuxtConfig({
 		build: { chunkSizeWarningLimit: 1600 },
 	},
 	devtools: { enabled: true },
+	app: {
+		head: {
+			title: '简序 · Neat',
+			viewport: 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no',
+			meta: [
+				{ name: 'format-detection', content: 'telephone=no' }
+			],
+			link: [
+				{ rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon/apple-touch-icon.png' },
+			]
+		}
+	},
 	modules: [
 		'@element-plus/nuxt',
 	],
