@@ -1,12 +1,12 @@
-# DataOrg 接入 Hub 统一网关 HTTPS 配置指南
+# <ProjectName> 接入 Hub 统一网关 HTTPS 配置指南
 
-本文档指导如何在已有的 Hub 统一网关环境中，为 DataOrg 项目（包含 Web 端和 Admin 端）配置自动续期的 HTTPS 证书。
+本文档指导如何在已有的 Hub 统一网关环境中，为 <ProjectName> 项目（包含 Web 端和 Admin 端）配置自动续期的 HTTPS 证书。
 
 ## 1. 前置条件
 
 *   **Hub 服务正常运行**：Hub 的 Nginx 和 FRP 服务已启动。
-*   **DataOrg 已接入 Hub (HTTP)**：已完成《Ubuntu部署与更新指南》中的 Hub 接入步骤，可以通过 `http://dataorg.hongjy.cn` 正常访问。
-*   **DNS 解析正确**：`dataorg.hongjy.cn` 和 `admin.dataorg.hongjy.cn` 均已解析到 Hub 服务器的公网 IP。
+*   **<ProjectName> 已接入 Hub (HTTP)**：已完成《Ubuntu部署与更新指南》中的 Hub 接入步骤，可以通过 `http://<web_domain>` 正常访问。
+*   **DNS 解析正确**：`<web_domain>` 和 `<admin_domain>` 均已解析到 Hub 服务器的公网 IP。
 *   **acme.sh 已安装**：Hub 服务器上已安装 `acme.sh` 工具（Hub 项目标配）。
 
 ## 2. 确认 ACME 验证环境
@@ -14,12 +14,12 @@
 在申请证书前，必须确保 Hub Nginx 能正确响应 Let's Encrypt 的验证请求。
 
 ### 2.1 检查 Nginx 配置
-确保 `hub/nginx/conf/dataorg.conf` 的 80 端口配置中包含以下验证块（如果没有请添加）：
+确保 `hub/nginx/conf/<project>.conf` 的 80 端口配置中包含以下验证块（如果没有请添加）：
 
 ```nginx
 server {
     listen 80;
-    server_name dataorg.hongjy.cn admin.dataorg.hongjy.cn;
+    server_name <web_domain> <admin_domain>;
 
     # ACME 验证专用路径
     location ^~ /.well-known/acme-challenge/ {
@@ -52,14 +52,14 @@ docker compose exec nginx nginx -s reload
 cd ~/hub
 
 acme.sh --issue \
-  -d dataorg.hongjy.cn \
-  -d admin.dataorg.hongjy.cn \
+  -d <web_domain> \
+  -d <admin_domain> \
   --webroot ./nginx/static/ \
   --server letsencrypt
 ```
 
 *   **成功标志**：看到 "Cert success" 提示，且显示证书文件路径。
-*   **失败排查**：如果报错，请检查 DNS 解析是否生效，以及 `http://dataorg.hongjy.cn/.well-known/acme-challenge/test` 是否能访问（可手动创建文件测试）。
+*   **失败排查**：如果报错，请检查 DNS 解析是否生效，以及 `http://<web_domain>/.well-known/acme-challenge/test` 是否能访问（可手动创建文件测试）。
 
 ## 4. 安装证书
 
@@ -71,10 +71,10 @@ mkdir -p ./nginx/ssl/
 
 # 安装证书 (将两个域名合并到一个证书文件)
 acme.sh --install-cert \
-  -d dataorg.hongjy.cn \
-  -d admin.dataorg.hongjy.cn \
-  --key-file       ./nginx/ssl/dataorg.key  \
-  --fullchain-file ./nginx/ssl/dataorg.crt  \
+  -d <web_domain> \
+  -d <admin_domain> \
+  --key-file       ./nginx/ssl/<project>.key  \
+  --fullchain-file ./nginx/ssl/<project>.crt  \
   --reloadcmd     "docker exec hub-nginx nginx -s reload"
 ```
 
@@ -82,7 +82,7 @@ acme.sh --install-cert \
 
 ## 5. 配置 Nginx 启用 HTTPS
 
-修改 `hub/nginx/conf/dataorg.conf`，添加 443 端口监听并配置 SSL。
+修改 `hub/nginx/conf/<project>.conf`，添加 443 端口监听并配置 SSL。
 
 ### 5.1 推荐配置内容
 
@@ -92,7 +92,7 @@ acme.sh --install-cert \
 # ==========================================
 server {
     listen 80;
-    server_name dataorg.hongjy.cn admin.dataorg.hongjy.cn;
+    server_name <web_domain> <admin_domain>;
 
     # ACME 验证必须保留
     location ^~ /.well-known/acme-challenge/ {
@@ -111,19 +111,19 @@ server {
 # ==========================================
 server {
     listen 443 ssl;
-    server_name dataorg.hongjy.cn admin.dataorg.hongjy.cn;
+    server_name <web_domain> <admin_domain>;
 
     # SSL 证书路径 (容器内路径)
-    ssl_certificate /etc/nginx/ssl/dataorg.crt;
-    ssl_certificate_key /etc/nginx/ssl/dataorg.key;
+    ssl_certificate /etc/nginx/ssl/<project>.crt;
+    ssl_certificate_key /etc/nginx/ssl/<project>.key;
 
     # SSL 优化配置 (可选)
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
 
     # 日志
-    access_log /var/log/nginx/dataorg_access.log;
-    error_log /var/log/nginx/dataorg_error.log;
+    access_log /var/log/nginx/<project>_access.log;
+    error_log /var/log/nginx/<project>_error.log;
 
     # 上传限制
     client_max_body_size 50m;
@@ -131,10 +131,10 @@ server {
 
     # DNS 解析与上游变量 (防止容器重启 502)
     resolver 127.0.0.11 ipv6=off valid=30s;
-    set $dataorg_up dataorg-nginx;
+    set $<project>_up neat-gateway;
 
     location / {
-        proxy_pass http://$dataorg_up:80;
+        proxy_pass http://$<project>_up:80;
         proxy_http_version 1.1;
         
         # 传递头部
@@ -158,8 +158,8 @@ docker compose exec nginx nginx -s reload
 
 ## 6. 验证
 
-1.  访问 `https://dataorg.hongjy.cn`。
-2.  访问 `https://admin.dataorg.hongjy.cn`。
+1.  访问 `https://<web_domain>`。
+2.  访问 `https://<admin_domain>`。
 3.  检查浏览器地址栏锁图标，确认证书由 Let's Encrypt 签发。
 4.  `acme.sh` 会自动配置 Cron 任务，每 60 天自动检测并续期证书。
 
@@ -186,20 +186,20 @@ acme.sh --list
 # 2. 手动检查续期逻辑（不真正续）
 acme.sh --cron --home ~/.acme.sh
 # 3. 手动强制续期测试
-acme.sh --renew -d dataorg.hongjy.cn --force
+acme.sh --renew -d <web_domain> --force
 # 4. 强制续期所有证书。万一自动服务挂了  不推荐日常用  这是重新签发 极容易撞 Let’s Encrypt 限流 没必要
 acme.sh --renew-all --force --debug
 # 安装 / 重新安装证书到指定路径
 acme.sh --install-cert \
-  -d dataorg.hongjy.cn \
-  --key-file       /path/to/dataorg.key \
-  --fullchain-file /path/to/dataorg.crt \
+  -d <web_domain> \
+  --key-file       /path/to/<project>.key \
+  --fullchain-file /path/to/<project>.crt \
   --reloadcmd     "nginx -s reload"
 # 查看 acme.sh 日志
 tail -n 50 ~/.acme.sh/acme.sh.log
 
 # 4. 看证书真实有效期
-openssl x509 -in ~/dataorg/deploy/nginx/ssl/dataorg.crt -noout -dates
+openssl x509 -in ~/<your-project>/deploy/nginx/ssl/<project>.crt -noout -dates
 ```
 ---
 
@@ -211,6 +211,19 @@ A: **不需要额外配置。** 只要 Hub 的 FRP 已经配置了通用的 HTTP
 **Q: 证书续期失败怎么办？**
 A: 手动强制续期测试：
 ```bash
-acme.sh --renew -d dataorg.hongjy.cn --force
+acme.sh --renew -d <web_domain> --force
+```
+查看日志排查问题。
+---
+
+## 7. 常见问题 (FAQ)
+
+**Q: FRP 需要配置 443 端口吗？**
+A: **不需要额外配置。** 只要 Hub 的 FRP 已经配置了通用的 HTTPS 穿透（通常是 `[photoprism-https]` 或 `[hub-https]` 监听 remote_port 443 并转发到 local_port 443），所有通过 Hub Nginx 代理的 HTTPS 域名都可以共用这一个通道。Nginx 会根据 SNI (Server Name Indication) 自动区分域名。
+
+**Q: 证书续期失败怎么办？**
+A: 手动强制续期测试：
+```bash
+acme.sh --renew -d <web_domain> --force
 ```
 查看日志排查问题。

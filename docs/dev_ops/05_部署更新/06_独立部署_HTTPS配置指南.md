@@ -1,13 +1,13 @@
-# DataOrg 独立部署 HTTPS 配置指南
+# <ProjectName> 独立部署 HTTPS 配置指南
 
-本文档适用于 **DataOrg 项目脱离 Hub 网关，在独立服务器上直接部署** 时，如何配置 HTTPS 证书及自动续期。
+本文档适用于 **<ProjectName> 项目脱离 Hub 网关，在独立服务器上直接部署** 时，如何配置 HTTPS 证书及自动续期。
 
 ## 1. 架构说明
 
-独立部署时，通常由 DataOrg 自带的 Nginx 容器直接监听宿主机的 80/443 端口（或通过 FRP 映射）。
+独立部署时，通常由 <ProjectName> 自带的 Nginx 容器直接监听宿主机的 80/443 端口（或通过 FRP 映射）。
 
 *   **工具**：`acme.sh` (运行在宿主机)
-*   **Web 服务器**：DataOrg 项目中的 `dataorg-nginx` 容器
+*   **Web 服务器**：<ProjectName> 项目中的 `neat-gateway` 容器
 *   **证书挂载**：宿主机目录 -> 容器 `/etc/nginx/ssl`
 
 ## 2. 环境准备
@@ -20,19 +20,19 @@ source ~/.bashrc
 ```
 
 ### 2.2 准备证书目录
-在 DataOrg 项目部署目录下创建 SSL 存放目录：
+在 <ProjectName> 项目部署目录下创建 SSL 存放目录：
 ```bash
-cd ~/dataorg/deploy/nginx
+cd ~/<your-project>/deploy/nginx
 mkdir -p ssl
 chmod 755 ssl
 ```
 
 ### 2.3 修改 docker-compose.yml
-确保 `dataorg-nginx` 服务挂载了 SSL 目录，并对外暴露 80 和 443 端口。
+确保 `neat-gateway` 服务挂载了 SSL 目录，并对外暴露 80 和 443 端口。
 
 ```yaml
 services:
-  dataorg-nginx:
+  neat-gateway:
     image: ...
     ports:
       - "80:80"
@@ -57,7 +57,7 @@ services:
 ```nginx
 server {
     listen 80;
-    server_name dataorg.hongjy.cn admin.dataorg.hongjy.cn;
+    server_name <web_domain> <admin_domain>;
 
     # ACME 验证路径
     location ^~ /.well-known/acme-challenge/ {
@@ -67,26 +67,26 @@ server {
 
     # 其他请求暂不处理或正常代理
     location / {
-        proxy_pass http://dataorg-api:5000; # 或其他逻辑
+        proxy_pass http://neat-api:5000; # 或其他逻辑
     }
 }
 ```
 
 启动 Nginx：
 ```bash
-docker compose up -d dataorg-nginx
+docker compose up -d neat-gateway
 ```
 
 ## 4. 申请并安装证书
 
 ### 4.1 申请证书
-在宿主机执行（假设项目在 `~/dataorg`）：
+在宿主机执行（假设项目在 `~/<your-project>`）：
 
 ```bash
 acme.sh --issue \
-  -d dataorg.hongjy.cn \
-  -d admin.dataorg.hongjy.cn \
-  --webroot ~/dataorg/deploy/nginx/acme \
+  -d <web_domain> \
+  -d <admin_domain> \
+  --webroot ~/<your-project>/deploy/nginx/acme \
   --server letsencrypt
 ```
 *   `--webroot` 指向宿主机上挂载给 Nginx 的 `acme` 目录。
@@ -94,11 +94,11 @@ acme.sh --issue \
 ### 4.2 安装证书
 ```bash
 acme.sh --install-cert \
-  -d dataorg.hongjy.cn \
-  -d admin.dataorg.hongjy.cn \
-  --key-file       ~/dataorg/deploy/nginx/ssl/dataorg.key  \
-  --fullchain-file ~/dataorg/deploy/nginx/ssl/dataorg.crt  \
-  --reloadcmd     "docker compose -f ~/dataorg/docker-compose.yml exec dataorg-nginx nginx -s reload"
+  -d <web_domain> \
+  -d <admin_domain> \
+  --key-file       ~/<your-project>/deploy/nginx/ssl/<project>.key  \
+  --fullchain-file ~/<your-project>/deploy/nginx/ssl/<project>.crt  \
+  --reloadcmd     "docker compose -f ~/<your-project>/docker-compose.yml exec neat-gateway nginx -s reload"
 ```
 
 ## 5. Nginx 配置 (第二阶段：开启 HTTPS)
@@ -111,7 +111,7 @@ acme.sh --install-cert \
 # HTTP 跳转 HTTPS
 server {
     listen 80;
-    server_name dataorg.hongjy.cn;
+    server_name <web_domain>;
     
     # 保持 ACME 验证路径畅通
     location ^~ /.well-known/acme-challenge/ {
@@ -126,10 +126,10 @@ server {
 # HTTPS 主服务
 server {
     listen 443 ssl;
-    server_name dataorg.hongjy.cn;
+    server_name <web_domain>;
 
-    ssl_certificate /etc/nginx/ssl/dataorg.crt;
-    ssl_certificate_key /etc/nginx/ssl/dataorg.key;
+    ssl_certificate /etc/nginx/ssl/<project>.crt;
+    ssl_certificate_key /etc/nginx/ssl/<project>.key;
     
     # ... SSL 优化参数 ...
 
@@ -140,7 +140,7 @@ server {
     }
     
     location /api/ {
-        proxy_pass http://dataorg-api:5000/;
+        proxy_pass http://neat-api:5000/;
         # ... 代理头部设置 ...
     }
 }
@@ -151,7 +151,7 @@ server {
 ## 6. 重启服务
 
 ```bash
-docker compose restart dataorg-nginx
+docker compose restart neat-gateway
 ```
 
 ## 7. 内网穿透场景 (FRP)
@@ -161,11 +161,11 @@ docker compose restart dataorg-nginx
 **FRP 客户端配置 (`frpc.ini`)**：
 
 ```ini
-[dataorg-https]
+[<project>-https]
 type = https
-local_ip = dataorg-nginx
+local_ip = neat-gateway
 local_port = 443
-custom_domains = dataorg.hongjy.cn,admin.dataorg.hongjy.cn
+custom_domains = <web_domain>,<admin_domain>
 
 # 注意：使用 type = https 需要公网 FRP 服务端支持并配置证书，
 # 或者使用 type = tcp (remote_port = 443) 让本地 Nginx 处理证书（推荐）。
@@ -175,9 +175,9 @@ custom_domains = dataorg.hongjy.cn,admin.dataorg.hongjy.cn
 使用 `type = tcp` 将公网 443 流量透传给本地 Nginx。
 
 ```ini
-[dataorg-tcp-443]
+[<project>-tcp-443]
 type = tcp
-local_ip = dataorg-nginx
+local_ip = neat-gateway
 local_port = 443
 remote_port = 443 
 # 注意：这要求公网服务器的 443 端口未被占用，或公网服务器也使用 Nginx 进行 4 层转发。

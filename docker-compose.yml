@@ -2,14 +2,13 @@ services:
   # ==========================================
   # 1. 数据库服务 (SQL Server)
   # ==========================================
-  dataorg-sqlserver:
-    # 沿用原 EDua 项目的镜像版本，确保兼容性
+  neat-sqlserver:
+    container_name: neat-sqlserver
     image: mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
-    container_name: dataorg-sqlserver
     environment:
       - ACCEPT_EULA=Y
       # ⚠️ 生产环境请务必修改密码，或使用 .env 文件
-      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-Qwer!234}
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD}
       - MSSQL_PID=Developer
       - TZ=Asia/Shanghai
     volumes:
@@ -18,7 +17,7 @@ services:
     restart: unless-stopped
     # 可选：对外开放 DB 端口（仅调试期间启用；生产不建议长期暴露）
     ports:
-      - "14333:1433"  # Win11 连接用：<服务器IP>,14333  用户=sa  密码=上方设置
+      - "${DB_PORT:-14333}:1433"  # Win11 连接用：<服务器IP>,${DB_PORT:-14333}  用户=sa  密码=上方设置
     # 健康检查：1433 端口连通
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
@@ -27,42 +26,48 @@ services:
       retries: 10
       start_period: 30s
     networks:
-      - dataorg-net
+      - app-net
 
   # ==========================================
   # 2. 后端 API 服务 (.NET 8)
   # ==========================================
-  dataorg-api:
+  neat-api:
+    container_name: neat-api
     build:
       context: .
       dockerfile: server/API/Dockerfile
-    container_name: dataorg-api
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - TZ=Asia/Shanghai
-      # 数据库连接字符串通常在 appsettings.json 或这里覆盖
-      # ConnectionStrings__DefaultConnection=Server=dataorg-sqlserver;Database=DataOrgDB;User Id=sa;Password=...
+      - ConnectionStrings__WriteConnection=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
+      - ConnectionStrings__ReadConnectionList__0=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
+      - FileServer=${FILE_SERVER:-aliyun-oss}
+      - Aliyun__AccessKeyId=${ALIYUN_ACCESS_KEY_ID:-}
+      - Aliyun__AccessKeySecret=${ALIYUN_ACCESS_KEY_SECRET:-}
+      - Aliyun__Oss__Endpoint=${ALIYUN_OSS_ENDPOINT:-oss-cn-hangzhou.aliyuncs.com}
+      - Aliyun__Oss__Bucket=${ALIYUN_OSS_BUCKET:-}
+      - Aliyun__Oss__PublicDomain=${ALIYUN_OSS_PUBLIC_DOMAIN:-}
     depends_on:
-      - dataorg-sqlserver
+      - neat-sqlserver
     restart: unless-stopped
     networks:
-      - dataorg-net
+      - app-net
 
   # ==========================================
   # 3. 前端网关 (Nginx + Static Files)
   # ==========================================
-  dataorg-nginx:
+  neat-gateway:
+    container_name: neat-gateway
     build:
       context: .
       # 使用新的多阶段构建 Dockerfile，同时包含 Vue 和 Nuxt
       dockerfile: deploy/nginx/Dockerfile
-    container_name: dataorg-nginx
     ports:
       # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
       # 外部 Hub Nginx 将反代到此端口
-      - "18080:80"
+      - "${WEB_PORT:-18080}:80"
       # 对外暴露管理端入口，宿主机 18081 -> 容器 81 (Admin端)
-      - "18081:81"
+      - "${ADMIN_PORT:-18081}:81"
     volumes:
       # 挂载配置文件
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
@@ -70,17 +75,17 @@ services:
       # 挂载日志目录
       - ./deploy/logs/nginx:/var/log/nginx
     depends_on:
-      - dataorg-api
+      - neat-api
     restart: unless-stopped
     networks:
-      - dataorg-net
+      - app-net
       - hub_network
 
 # ==========================================
 # 网络配置
 # ==========================================
 networks:
-  dataorg-net:
+  app-net:
     driver: bridge
   hub_network:
     external: true

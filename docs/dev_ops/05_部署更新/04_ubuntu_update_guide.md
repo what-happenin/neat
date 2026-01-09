@@ -1,27 +1,27 @@
-# DataORG Ubuntu 部署与更新指南
+# Ubuntu 部署与更新指南
 
-> **目标**：实现 DataORG 项目（含用户端、管理端、API）在 Ubuntu 上的标准化部署与一键更新。
-> **适用版本**：v2.0 (DataORG 重构版)
+> **目标**：实现一个全栈项目（含用户端、管理端、API）在 Ubuntu 上的标准化部署与一键更新。
+> **适用版本**：v2.0
 > **最后更新**：2026-01-03
 
 ---
 
 ## 1. 架构与目录规划
 
-为了支持 DataORG 的全栈部署，我们采用以下架构：
+为了支持全栈部署，我们采用以下架构：
 
 ### 1.1 域名规划 (基于 Hub 分发)
 
 | 服务 | 子域名 | 容器内部指向 | 说明 |
 | :--- | :--- | :--- | :--- |
-| **用户端** | `dataorg.hongjy.cn` | `dataorg-nginx` (静态) | 新增，Nuxt 3 静态生成 |
-| **管理端** | `admin.dataorg.hongjy.cn` | `dataorg-nginx` (静态) | 现有，Vue 3 |
-| **API 端** | `api.dataorg.hongjy.cn` | `dataorg-api:5000` | 现有，.NET 8 |
+| **用户端** | `<web_domain>` | `gateway` (静态) | Nuxt 3 静态生成 |
+| **管理端** | `<admin_domain>` | `gateway` (静态) | Vue 3 |
+| **API 端** | `<api_domain>` | `api:5000` | .NET 8 |
 
 ### 1.2 目录结构 (Server)
 
 ```bash
-/home/{user}/dataorg/
+/home/{user}/your-project/
 ├── server/                 # 后端源码
 ├── admin/                  # 管理端源码 (Vue)
 ├── web/                    # 用户端源码 (Nuxt)
@@ -48,9 +48,9 @@
 ### 2.1 `docker-compose.yml`
 
 位于项目根目录，定义了三个服务：
-- **dataorg-sqlserver**: 数据库服务 (复用 mssql 2019 镜像)
-- **dataorg-api**: 后端 API 服务
-- **dataorg-nginx**: 前端网关，包含 Vue 和 Nuxt 的静态资源
+- **sqlserver**: 数据库服务 (复用 mssql 2019 镜像)
+- **api**: 后端 API 服务
+- **gateway**: 前端网关，包含 Vue 和 Nuxt 的静态资源
 
 ### 2.2 `deploy/nginx/Dockerfile`
 
@@ -73,8 +73,8 @@
 
 ```bash
 # 1. 创建并进入目录
-mkdir -p /home/hongj/dataorg
-cd /home/hongj/dataorg
+mkdir -p /home/hongj/your-project
+cd /home/hongj/your-project
 
 # 2. 克隆代码 (请替换为实际仓库地址)
 git clone <你的仓库地址> .
@@ -99,19 +99,16 @@ chmod +x deploy/scripts/update_app.sh
 docker compose ps
 
 # 应该看到三个服务都在 Up 状态：
-# - dataorg-nginx
-# - dataorg-api
-# - dataorg-sqlserver
+# - gateway
+# - api
+# - sqlserver
 ```
 
 ### 3.5 验证访问地址
 
-- **用户端**：[https://dataorg.hongjy.cn](https://dataorg.hongjy.cn)
-- **管理端**：[https://admin.dataorg.hongjy.cn](https://admin.dataorg.hongjy.cn)
-- **API 端**：[https://api.dataorg.hongjy.cn](https://api.dataorg.hongjy.cn)
-
-http://192.168.233.129:18080
-http://192.168.233.129:5000
+- **用户端**：`http://<server_ip>:${WEB_PORT:-18080}/` 或 `<web_domain>`
+- **管理端**：`http://<server_ip>:${ADMIN_PORT:-18081}/` 或 `<admin_domain>`
+- **API 端**：`http://<server_ip>:${WEB_PORT:-18080}/api/` 或 `<api_domain>`
 
 ---
 
@@ -120,7 +117,7 @@ http://192.168.233.129:5000
 当你提交了新代码（无论是前端还是后端），只需在服务器执行以下命令：
 
 ```bash
-cd /home/hongj/dataorg
+cd /home/hongj/your-project
 ./deploy/scripts/update_app.sh
 ```
 
@@ -151,7 +148,7 @@ dotnet ef migrations script -i -o update.sql -p Server/API/API.csproj -s Server/
 
 ```bash
 # 进入数据库容器执行 sqlcmd
-docker exec -it dataorg-sqlserver /opt/mssql-tools/bin/sqlcmd \
+docker compose exec sqlserver /opt/mssql-tools/bin/sqlcmd \
     -S localhost -U sa -P 'YourStrong!Pass123' \
     -i /var/opt/mssql/update.sql
 ```
@@ -163,7 +160,7 @@ docker exec -it dataorg-sqlserver /opt/mssql-tools/bin/sqlcmd \
 随着项目发展，建议定期整理 `docs/` 目录：
 1.  **归档旧文档**：建立 `docs/archive` 目录，将不再适用的旧部署文档移入。
 2.  **编号规范**：
-    - `0x` 系列：基础架构与部署 (如 01_基础环境, 04_DataORG部署)
+    - `0x` 系列：基础架构与部署 (如 01_基础环境, 04_部署更新)
     - `1x` 系列：开发规范 (如 14_AI模型调用)
     - `2x` 系列：业务需求 (如 20_智能精炼)
 3.  **索引页**：维护一个 `docs/README.md`，列出当前生效的“权威文档”列表，方便团队查阅。
