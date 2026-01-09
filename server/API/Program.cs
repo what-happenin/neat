@@ -9,6 +9,9 @@ using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 加载本地配置文件 (如果存在)
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
 //上传文件配置
 builder.WebHost.ConfigureKestrel(options =>
 {
