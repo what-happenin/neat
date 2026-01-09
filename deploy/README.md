@@ -11,7 +11,9 @@ deploy/
 └── nginx/          # Nginx 配置文件
     ├── nginx.conf
     └── conf.d/
-        └── edua.conf
+        ├── web.conf
+        ├── admin.conf
+        └── api.conf
 ```
 
 ## 重要说明
@@ -51,11 +53,11 @@ deploy/
 
 ```yaml
 services:
-  mssql:
+  neat-sqlserver:
     volumes:
       - ./deploy/data/mssql:/var/opt/mssql/data  # 数据持久化
   
-  nginx:
+  neat-gateway:
     volumes:
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf
       - ./deploy/nginx/conf.d:/etc/nginx/conf.d
@@ -99,9 +101,9 @@ docker-compose up -d
 tar -czf backup-$(date +%Y%m%d).tar.gz deploy/data/mssql/
 
 # 或使用 SQL Server 备份命令
-docker exec mssql /opt/mssql-tools/bin/sqlcmd \
-  -S localhost -U SA -P 'YourPassword' \
-  -Q "BACKUP DATABASE [EDUA] TO DISK = '/var/opt/mssql/data/EDUA.bak'"
+docker compose exec sqlserver /opt/mssql-tools/bin/sqlcmd \
+  -S localhost -U sa -P 'YourPassword' \
+  -Q "BACKUP DATABASE [YourDatabase] TO DISK = '/var/opt/mssql/YourDatabase.bak'"
 ```
 
 ## 注意事项
@@ -116,4 +118,3 @@ docker exec mssql /opt/mssql-tools/bin/sqlcmd \
 sudo chown -R 10001:0 deploy/data/mssql
 sudo chmod -R 755 deploy/data/mssql
 ```
-

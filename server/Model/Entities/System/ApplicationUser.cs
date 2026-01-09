@@ -1,0 +1,161 @@
+using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
+using Model.Entities.Manager;
+using Model.Entities.Member;
+using Model.Dtos.Login;
+using Microsoft.EntityFrameworkCore;
+
+namespace Model.Entities.System
+{
+    /// <summary>
+    /// 1.用户表主健设置为int
+    /// </summary>
+    [Comment("应用用户")]
+    [Index(nameof(Status))]
+    [Index(nameof(LoginCount))]
+    public class ApplicationUser : IdentityUser<int>
+    {
+        /// <summary>
+        /// 状态(0正常1待验证2待审核3锁定)
+        /// </summary>
+        [Display(Name = "账户状态")]
+        [Comment("账户状态")]
+        [Range(0, 9)]
+        public byte Status { get; set; } = 0;
+
+        /// <summary>
+        /// 用于登录刷新的Token
+        /// </summary>
+        [StringLength(512)]
+        [Comment("刷新Token")]
+        public string? RefreshToken { get; set; }
+
+        /// <summary>
+        /// 最后登录IP
+        /// </summary>
+        [StringLength(30)]
+        [Comment("最后登录IP")]
+        public string? LastLoginIp { get; set; }
+
+        /// <summary>
+        /// 最后登录时间
+        /// </summary>
+        [Comment("最后登录时间")]
+        public DateTime? LastLoginTime { get; set; }
+
+        /// <summary>
+        /// 最后登录用户代理
+        /// </summary>
+        [Display(Name = "最后登录用户代理")]
+        [Comment("最后登录用户代理")]
+        [StringLength(512)]
+        public string? LastUserAgent { get; set; }
+
+        /// <summary>
+        /// 登录次数
+        /// </summary>
+        [Display(Name = "登录次数")]
+        [Comment("登录次数")]
+        public int LoginCount { get; set; } = 0;
+
+        /// <summary>
+        /// 强制修改密码(0:不强制 1:强制) - 预留字段
+        /// </summary>
+        //public bool ForceChangePassword { get; set; } = false;
+
+        //定义导航属性
+        public virtual Members? Member { get; set; }
+        public virtual Managers? Manager { get; set; }
+        public virtual ICollection<ApplicationUserClaim>? Claims { get; set; }
+        public virtual ICollection<ApplicationUserLogin>? Logins { get; set; }
+        public virtual ICollection<ApplicationUserToken>? Tokens { get; set; }
+        public virtual ICollection<ApplicationUserRole>? UserRoles { get; set; }
+    }
+
+    /// <summary>
+    /// 2.角色表主健设置为int
+    /// </summary>
+    [Comment("应用角色")]
+    [Index(nameof(RoleType))]
+    [Index(nameof(IsSystem))]
+    public class ApplicationRole : IdentityRole<int>
+    {
+        /// <summary>
+        /// 1普通管理员
+        /// 2超级管理员
+        /// 3普通用户
+        /// </summary>
+        [Display(Name = "角色类型")]
+        [Comment("角色类型")]
+        [Range(0, 9)]
+        public byte RoleType { get; set; } = 0;
+
+        /// <summary>
+        /// 角色备注名
+        /// </summary>
+        [Display(Name = "备注名")]
+        [Comment("备注名")]
+        [Required]
+        [StringLength(128)]
+        public string? Title { get; set; }
+
+        /// <summary>
+        /// 0否1是
+        /// 系统默认不可删除
+        /// </summary>
+        [Display(Name = "系统默认")]
+        [Comment("系统默认")]
+        [Range(0, 9)]
+        public byte IsSystem { get; set; } = 0;
+
+        //定义导航属性
+        public virtual ICollection<ApplicationUserRole>? UserRoles { get; set; }
+        public virtual ICollection<ApplicationRoleClaim>? RoleClaims { get; set; }
+    }
+
+    /// <summary>
+    /// 3.用户和角色关联
+    /// </summary>
+    public class ApplicationUserRole : IdentityUserRole<int>
+    {
+        //定义导航属性
+        public virtual ApplicationUser? User { get; set; }
+        public virtual ApplicationRole? Role { get; set; }
+    }
+
+    /// <summary>
+    /// 4.用户拥有的权限
+    /// </summary>
+    public class ApplicationUserClaim : IdentityUserClaim<int>
+    {
+        //定义导航属性
+        public virtual ApplicationUser? User { get; set; }
+    }
+
+    /// <summary>
+    /// 5.用户与登录相关联
+    /// </summary>
+    public class ApplicationUserLogin : IdentityUserLogin<int>
+    {
+        //定义导航属性
+        public virtual ApplicationUser? User { get; set; }
+    }
+
+    /// <summary>
+    /// 6.角色拥有的权限
+    /// </summary>
+    public class ApplicationRoleClaim : IdentityRoleClaim<int>
+    {
+        //定义导航属性
+        public virtual ApplicationRole? Role { get; set; }
+    }
+
+    /// <summary>
+    /// 7.用户的身份验证令牌
+    /// </summary>
+    public class ApplicationUserToken : IdentityUserToken<int>
+    {
+        //定义导航属性
+        public virtual ApplicationUser? User { get; set; }
+    }
+}

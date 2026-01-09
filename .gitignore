@@ -407,3 +407,19 @@ fileList.bin
 !/deploy/data/mssql/.gitkeep
 /deploy/logs/*
 !/deploy/logs/.gitkeep
+
+# Nuxt build output
+.nuxt/
+.output/
+web/.nuxt/
+
+/admin/dist
+
+# Exceptions (Allow specific log directories in source code)
+!admin/src/pages/manager/log/
+
+# Security - Ignore secrets file
+neat-secrets.md
+
+# Personal Plan (Private)
+docs/00-plans/private/

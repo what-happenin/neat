@@ -1,142 +1,96 @@
-# EDUA 教学助手
+# 简序 · Neat
 
-## 项目简介
+> **让数据，回到它该有的顺序。**
 
-**EDUA 教学助手** 是一个面向教师的教学全流程辅助工具，涵盖**教学、出题、测评**三大核心功能。帮助教师高效完成课程设计、试卷出题、学生评测等日常教学工作。
-
-### 核心特性
-
-- 📚 **教学管理**：课程创建、教学资源管理、班级管理
-- ✏️ **智能出题**：题库管理、试卷生成、自动组卷
-- 📊 **测评系统**：在线考试、自动阅卷、成绩分析
-- 🎯 **数据驱动**：学生学情分析、教学效果评估
+**简序（Neat）** 是一个将杂乱数据与非结构化内容，轻松整理为清晰、有序、可复用结构的轻量整理系统。
 
 ---
 
-## 项目结构
+## 核心特性 (Features)
+
+- 🧩 **智能整理 (Smart Refine)**  
+  基于预设模板，快速将非结构化文件（文档、表格等）清洗为标准数据结构。
+  
+- 📂 **结构化管理**  
+  提供灵活的分类、标签与元数据管理，建立清晰的数据资产目录。
+
+- 📱 **多端协同**  
+  - **PC 端**: 强大的数据管理与配置看板。
+  - **移动端**: 随时随地查看与录入，完美适配手机操作。
+
+- 🛡️ **企业级架构**  
+  基于 .NET 8 + Vue 3/Nuxt 3 构建，提供完善的权限控制、日志审计与高性能服务。
+
+---
+
+## 项目结构 (Structure)
 
 ```text
 .
-├─ Admin/                 # 后台管理（Vue 3）
-├─ Server/                # 后端 .NET 解决方案与项目
-│  ├─ API/                # ASP.NET Core Web API
-│  │  ├─ Controllers/     # Apply, Article, Learning, Manager, Member, OAuth, Order, Payment, System, Testing
-│  │  ├─ Filters/         # 全局异常/请求/授权过滤器
-│  │  ├─ Handler/         # 权限处理器
-│  │  └─ wwwroot/         # 静态资源与 swagger 定制
-│  ├─ Common/             # 公共工具库
-│  ├─ DBFactory/          # EF Core 上下文/迁移/数据种子
-│  ├─ IServices/          # 领域接口
-│  ├─ Model/              # 实体/DTO/Profiles
-│  └─ Services/           # 领域服务实现
-└─ Web/                   # 教师端（Nuxt 3 SSR）
+├─ admin/                 # 管理后台 (Vue 3 + Element Plus)
+├─ server/                # 后端服务 (.NET 8.0 API)
+│  ├─ API/                # 核心 Web API 接口
+│  ├─ Model/              # 数据实体与 DTO 定义
+│  ├─ Services/           # 业务逻辑实现
+│  └─ Neat.sln         # 后端解决方案文件
+└─ web/                   # 用户端/应用端 (Nuxt 3 SSR)
 ```
 
 ---
 
-## 技术栈
+## 技术栈 (Tech Stack)
 
-| 层级 | 技术 | 版本 |
-|------|------|------|
-| 后端 | .NET Core | 8.0 |
-| 后端框架 | ASP.NET Core + EF Core | 最新 |
-| 前端（管理） | Vue | 3.0 |
-| 前端（用户端） | Nuxt | 3.0 |
-| 数据库 | SQL Server / MySQL | 2012+ / 8.0+ |
-| 缓存 | Redis（可选） | 最新 |
+| 领域 | 技术 | 说明 |
+| :--- | :--- | :--- |
+| **后端** | .NET 8.0 | ASP.NET Core Web API, EF Core |
+| **管理端** | Vue 3 | Vite, Pinia, Element Plus |
+| **用户端** | Nuxt 3 | SSR, TailwindCSS/Element Plus |
+| **数据库** | SQL Server / MySQL | 支持多数据库切换 |
+| **缓存** | Redis | 分布式缓存与消息队列 |
 
 ---
 
-## 快速开始
+## 快速开始 (Quick Start)
 
-### 前置要求
+### 1. 后端启动 (Server)
 
-- **后端开发**：Visual Studio 2022 + .NET 8.0 SDK
-- **前端开发**：Node.js LTS + HBuilderX（或 VS Code）
-- **数据库**：SQL Server 2012+ 或 MySQL 8.0+
+1.  打开 `server/DataOrg.sln` (推荐使用 Visual Studio 2022)。
+2.  配置 `server/API/appsettings.json` 中的数据库连接字符串。
+3.  在**程序包管理器控制台**执行迁移：
+    ```powershell
+    Update-Database
+    ```
+4.  启动 `API` 项目 (默认端口: 5000/5001)。
 
-### 后端启动
-
-1. 打开 `EDUA.Core/EDUA.Core.sln`
-2. 修改 `EDUA.Core.API/appsettings.json` 中的数据库连接字符串
-3. 打开**程序包管理器控制台**，执行数据库迁移：
-
-   ```powershell
-   Add-Migration InitDatabase
-   Update-Database
-   ```
-
-4. 启动 `EDUA.Core.API` 项目（默认运行在 `http://localhost:5200`）
-
-### 前端启动
-
-#### 管理后台（EDUA.Admin）
+### 2. 管理后台启动 (Admin)
 
 ```bash
-cd EDUA.Admin
+cd admin
 npm install
 npm run dev
 ```
 
-#### 教师端（EDUA.Web）
+### 3. 用户端启动 (Web)
 
 ```bash
-cd EDUA.Web
+cd web
 npm install
 npm run dev
 ```
 
 ---
 
-## 项目发布
+## 部署指南 (Deployment)
 
-### 后端发布
+项目支持 Docker 容器化部署，详细配置请参考 `deploy/` 目录。
 
-在 Visual Studio 2022 中右键点击 `EDUA.Core.API` → **发布**，编译后的文件可部署到 IIS 或 Linux 服务器。
-
-### 前端发布
-
-```bash
-# 管理后台
-npm run build  # 生成 dist 目录
-
-# 教师端
-npm run build  # 生成 .output 目录
-```
+- **Nginx 配置**: `deploy/nginx/conf.d`
+- **构建脚本**: `deploy/scripts`
 
 ---
 
-## 开发规范
-
-- 后端：遵循 RESTful API 设计、仓储模式、依赖注入
-- 前端：Vue 3 Composition API、Pinia 状态管理
-- 数据库：Code First 模式、EF Core 迁移管理
-- 命名：统一使用 EDUA 品牌标识
-
----
-
-## 部署指南
-
-- **Windows IIS**：安装 ASP.NET Core 运行时 8.0，配置 CORS 与数据库连接
-- **Linux**：使用 systemd 或 pm2 管理服务，Nginx 反向代理
-- **Docker**：支持容器化部署（Dockerfile 已配置）
-
-详见 `docs/` 目录下的部署文档。
-
----
-
-## 文档与支持
-
-- 📖 [开发文档](./docs)
-- 🐛 [问题反馈](./docs/issues)
-- 📞 技术支持：待定
-
----
-
-## 许可证
+## 许可证 (License)
 
 MIT License
 
----
-
-**EDUA 教学助手** © 2024 | 面向教师的教学全流程辅助工具
+Copyright © 2024-2026 **简序 · Neat**

@@ -1,0 +1,9 @@
+//global using Model.Entities.Learning;
+//global using Model.Entities.Manager;
+//global using Model.Entities.Member;
+//global using Model.Entities.System;
+//global using Model.Entities.Testing;
+//global using Model.Dtos.Common;
+//global using Model.Dtos.Learning;
+//global using Model.Dtos.System;
+//global using Model.Dtos.Testing;
