@@ -47,6 +47,7 @@ services:
       - Aliyun__Oss__Endpoint=${ALIYUN_OSS_ENDPOINT:-oss-cn-hangzhou.aliyuncs.com}
       - Aliyun__Oss__Bucket=${ALIYUN_OSS_BUCKET:-}
       - Aliyun__Oss__PublicDomain=${ALIYUN_OSS_PUBLIC_DOMAIN:-}
+      - Aliyun__Bailian__ApiKey=${ALIYUN_BAILIAN_API_KEY:-}
     depends_on:
       - neat-sqlserver
     restart: unless-stopped
