@@ -420,3 +420,6 @@ web/.nuxt/
 
 # Security - Ignore secrets file
 neat-secrets.md
+
+# Personal Plan (Private)
+docs/00-plans/private/
