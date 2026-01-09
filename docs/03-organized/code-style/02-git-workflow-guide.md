@@ -1,8 +1,8 @@
-# NEAT 项目代码版本控制与分支管理规范
+# 项目代码版本控制与分支管理规范
 
 > **适用范围**: 独立开发者 ~ 5-10人研发团队
-> **版本**: V1.0
-> **状态**: 草稿 (Draft)
+> **版本**: V1.1
+> **状态**: 正式发布 (Official)
 
 ## 1. 核心原则 (Core Principles)
 
@@ -30,17 +30,20 @@
 
 ### 2.2 临时分支 (Temporary Branches)
 
-| 分支类型 | 命名规则 |以此为基准创建 | 合并回 | 说明 |
+为统一规范，所有临时分支(除了紧急修复分支)标识**必须使用日期 (YYYYMMDD)**，不再使用 Issue ID 或其他工单号。
+
+| 分支类型 | 命名规则 | 以此为基准创建 | 合并目标 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **功能分支** | `feature/<日期/ID>-<简述>` | `develop` | `develop` | 用于开发新功能。 |
-| **修复分支** | `bugfix/<日期/ID>-<简述>` | `develop` | `develop` | 用于修复开发阶段发现的 Bug。 |
+| **功能分支** | `feature/<YYYYMMDD>-<简述>` | `develop` | `develop` | 用于开发新功能。 |
+| **修复分支** | `bugfix/<YYYYMMDD>-<简述>` | `develop` | `develop` | 用于修复开发阶段发现的 Bug。 |
 | **发布分支** | `release/v<版本号>` | `develop` | `main` & `develop` | 准备发布新版本，只修 Bug 不加功能。 |
-| **紧急修复** | `hotfix/<日期/ID>-<简述>` | `main` | `main` & `develop` | 修复生产环境紧急 Bug。 |
+| **紧急修复** | `hotfix/v<版本号>-<简述>` | `main` | `main` & `develop` | 修复生产环境紧急 Bug。 |
 
 #### 命名示例
-*   **功能**: `feature/20260110-user-login` (推荐使用日期+简述，避免依赖外部工单系统 ID)
-*   **修复**: `bugfix/fix-typo`
-*   **紧急**: `hotfix/v1.0.1-security-patch`
+*   **功能**: `feature/20260110-user-login` (✅ 正确)
+    *   *反例*: `feature/login`, `feature/ID-123-login`
+*   **修复**: `bugfix/20260112-fix-typo` (✅ 正确)
+*   **紧急**: `hotfix/v1.0.1-security-patch` (✅ 正确)
 
 ---
 
@@ -53,18 +56,18 @@
     git checkout develop
     git pull origin develop
     ```
-2.  **创建功能分支**:
+2.  **创建功能分支** (使用日期命名):
     ```bash
-    git checkout -b feature/login-module
+    git checkout -b feature/20260110-login-module
     ```
 3.  **开发与提交**:
     *   遵循[提交信息规范](#4-提交信息规范-commit-message)。
 4.  **推送到远程**:
     ```bash
-    git push origin feature/login-module
+    git push origin feature/20260110-login-module
     ```
 5.  **发起合并请求 (PR/MR)**:
-    *   源分支: `feature/login-module`
+    *   源分支: `feature/20260110-login-module`
     *   目标分支: `develop`
     *   **Team Review**: 团队成员进行 Code Review。
     *   **Merge**: 审查通过后合并，并**删除**功能分支。
@@ -143,3 +146,32 @@
 *   [GitHub Flow 官方文档](https://docs.github.com/get-started/quickstart/github-flow)
 *   [Atlassian Git Flow 教程](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow)
 *   [Conventional Commits (提交规范)](https://www.conventionalcommits.org/)
+
+---
+
+## 7. 特殊场景补充方案 (Supplementary Scenarios)
+
+本节针对非标准流程的特殊情况提供处理方案，**不属于**日常开发流程，仅在特定需求下使用。
+
+### 7.1 定制化独立分支 (Customized/Independent Features)
+**场景**: 针对特定机构或客户的定制需求（如“某银行专有加密模块”），该功能**不允许**合并回通用产品主干 (`main`)，但需要跟随主干升级。
+
+**方案**:
+*   **建立长期分支**: 命名为 `custom/<客户名>-<功能>` (例如: `custom/bankA-encrypt`)。
+*   **隔离策略**: 该分支**永不合并**到 `develop` 或 `main`。
+*   **同步更新**: 若主干有通用功能更新，需定期单向 `merge main` 到该定制分支，或者使用 `cherry-pick` 挑选特定提交。
+
+### 7.2 多版本并行维护 (Multi-Version Maintenance)
+**场景**: 生产环境同时运行着多个大版本（如 v1.0 和 v2.0），且旧版本 (v1.0) 仍需修复 Bug。单纯依靠 Git Tag 无法直接提交代码，且不希望为了修复旧版而干扰 `develop` 的新版开发。
+
+**方案**:
+*   **策略 A：保留 Release 分支 (推荐)**
+    *   对于长期支持版本 (LTS)，发布后**不删除** `release/v1.0` 分支。
+    *   后续修复直接在该分支进行，并打出 `v1.0.1`, `v1.0.2` 等 Tag。
+    *   若修复内容对新版也有效，需 `cherry-pick` 到 `develop`。
+*   **策略 B：从 Tag 恢复支持分支**
+    *   如果 Release 分支已删除，需临时修复旧版：
+    1.  基于旧版本 Tag 创建支持分支: `git checkout -b support/v1.0.x v1.0.0`
+    2.  在此分支提交修复代码。
+    3.  发布新 Patch 版本 (v1.0.1) 并打 Tag。
+    4.  维护结束后可保留或删除该支持分支。
