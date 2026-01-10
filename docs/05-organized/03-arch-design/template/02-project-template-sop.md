@@ -89,9 +89,12 @@ python docs/02-pending/tasks/05-项目模版化方案/prune_template.py
 git add .
 git commit -m "chore: prune business modules for template snapshot"
 
-# 2. 推送到模板仓库 (假设你已经有了 NeatTemplates 仓库)
-# 推荐方式 (直接覆盖模板仓库的 main)：
-git push <NeatTemplates仓库地址> template-prune:main --force
+# 2. 推送到模板仓库 (初次需要添加 remote)
+# 模板仓库地址: https://gitee.com/allenhong/neat-template.git
+git remote add template https://gitee.com/allenhong/neat-template.git
+
+# 3. 强制推送到模板仓库的 main 分支
+git push template template-prune:main --force
 ```
 
 ### Step 5: 善后
@@ -99,7 +102,7 @@ git push <NeatTemplates仓库地址> template-prune:main --force
 # 回到 Neat 主分支
 git checkout main
 
-# 删除临时分支 (千万别合并回 main!)
+# 删除临时分支 (这个人工手动删除！！  千万别合并回 main!)
 git branch -D template-prune
 ```
 
@@ -111,7 +114,7 @@ git branch -D template-prune
 
 1.  **Clone 模板**:
     ```bash
-    git clone https://github.com/your-repo/NeatTemplates.git MyNewProject
+    git clone https://gitee.com/allenhong/neat-template.git MyNewProject
     ```
 2.  **重命名 (Rename)**:
     *   使用 IDE 或脚本全局替换解决方案名称（如 `Neat` -> `MyProject`）。

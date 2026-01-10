@@ -1,13 +1,6 @@
 import Home from '../pages/home/index.vue'
 import AccountLogin from '../pages/account/login.vue'
-import LearningRoutes from './modules/learning'
-import TestingRoutes from './modules/testing'
-import ManagerRoutes from './modules/manager'
-import MemberRoutes from './modules/member'
-import ArticleRoutes from './modules/article'
-import ApplyRoutes from './modules/apply'
-import DataOrgRoutes from './modules/data-org'
-import SettingRoutes from './modules/setting'
+import { appRoutes } from './modules'
 
 export default {
 	routes: [
@@ -24,24 +17,8 @@ export default {
 						requiresAuth: true,
 					}
 				},
-				//设置模块
-				...SettingRoutes,
-				//管理员
-				...ManagerRoutes,
-				//会员
-				...MemberRoutes,
-				//文章
-				...ArticleRoutes,
-				
-				//应用模块
-				...ApplyRoutes,
-                //数字整理
-                ...DataOrgRoutes,
-				
-				// 教学模块
-				...LearningRoutes,
-				// 测评模块
-				...TestingRoutes
+				// 聚合的所有业务模块路由
+				...appRoutes
 			]
 		},
 		{
