@@ -8,6 +8,7 @@ using DBFactory.Interceptors;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using DBFactory.Abstractions;
 
 namespace DBFactory.Database
 {
@@ -150,8 +151,15 @@ namespace DBFactory.Database
 
             // 4. 实例化
             // 注意：这里假设所有 TContext 都有 (DBType, string) 类型的构造函数
-            // 如果是 AppDbContext，建议仍使用 CreateContext 方法以获得完整的依赖注入支持
-            return (TContext)Activator.CreateInstance(typeof(TContext), dbConfig.DBType, connStr)!;
+            var context = (TContext)Activator.CreateInstance(typeof(TContext), dbConfig.DBType, connStr)!;
+
+            // 注入数据权限上下文（如果支持）
+            if (context is IDataPermissionContext dataScopeContext)
+            {
+                InjectDataScopeContext(dataScopeContext);
+            }
+
+            return context;
         }
 
         /// <summary>
@@ -162,7 +170,7 @@ namespace DBFactory.Database
         /// 从 HttpContext.Items 读取由 DataScopeMiddleware 设置的用户上下文信息
         /// 并注入到 DbContext 的数据权限属性中，使全局查询过滤器生效
         /// </remarks>
-        private void InjectDataScopeContext(AppDbContext dbContext)
+        private void InjectDataScopeContext(IDataPermissionContext dbContext)
         {
             // 优先：请求态（有 HttpContext）从 Items 注入
             if (_httpContextAccessor?.HttpContext != null)
@@ -189,11 +197,20 @@ namespace DBFactory.Database
                 {
                     dbContext.CurrentRoleClaims = roleClaims;
                 }
-                // 预留：未来扩展组织/范围
-                // if (httpContext.Items.TryGetValue("CurrentOrgId", out var orgIdObj) && orgIdObj is int orgId)
-                //     dbContext.CurrentOrgId = orgId;
-                // if (httpContext.Items.TryGetValue("ScopeMode", out var scopeModeObj) && scopeModeObj is DataScopeMode scopeMode)
-                //     dbContext.ScopeMode = scopeMode;
+                
+                // 注入组织和数据范围信息
+                if (httpContext.Items.TryGetValue("CurrentOrgId", out var orgIdObj) && orgIdObj is long orgId)
+                {
+                    dbContext.CurrentOrgId = orgId;
+                }
+                if (httpContext.Items.TryGetValue("ScopeMode", out var scopeModeObj) && scopeModeObj is DataScopeMode scopeMode)
+                {
+                    dbContext.ScopeMode = scopeMode;
+                }
+                if (httpContext.Items.TryGetValue("AllowedOrgIds", out var allowedObj) && allowedObj is List<long> allowed)
+                {
+                    dbContext.AllowedOrgIds = allowed;
+                }
 
                 // 请求态默认不绕过全局过滤
                 dbContext.BypassQueryFilters = false;
@@ -211,6 +228,13 @@ namespace DBFactory.Database
                 if (!string.IsNullOrWhiteSpace(ambient.UserName)) dbContext.CurrentUserName = ambient.UserName;
                 if (ambient.Roles != null) dbContext.CurrentRoles = ambient.Roles;
                 if (ambient.RoleClaims != null) dbContext.CurrentRoleClaims = ambient.RoleClaims;
+                
+                // 注入组织和数据范围信息 (Ambient)
+                dbContext.ScopeMode = ambient.ScopeMode;
+                if (ambient.AllowedOrgIds != null)
+                {
+                    dbContext.AllowedOrgIds = ambient.AllowedOrgIds;
+                }
                 return;
             }
 

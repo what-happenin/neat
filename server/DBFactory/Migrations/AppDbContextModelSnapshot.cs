@@ -1077,8 +1077,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasComment("模板名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("PromptContent")
@@ -1171,8 +1171,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(64)")
                         .HasComment("分组名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<int>("SortOrder")
@@ -1291,8 +1291,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasComment("分类名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long?>("ParentId")
@@ -1393,8 +1393,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal?>("PassScore")
@@ -1557,8 +1557,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("课程名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long?>("OrganizationId")
@@ -1728,8 +1728,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasComment("分类名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long?>("ParentId")
@@ -1807,8 +1807,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long>("ResourceId")
@@ -1887,8 +1887,8 @@ namespace DBFactory.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<int>("PageView")
@@ -1993,8 +1993,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal>("PassScore")
@@ -2097,8 +2097,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<int?>("ReviewMinutes")
@@ -2189,8 +2189,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal?>("Score")
@@ -2304,8 +2304,8 @@ namespace DBFactory.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("ScoringRules")
@@ -2420,8 +2420,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("班级名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long>("SchoolId")
@@ -2529,8 +2529,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("Remarks")
@@ -2630,8 +2630,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("OsInfo")
@@ -2909,8 +2909,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("RealName")
@@ -3056,8 +3056,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("学校名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("Phone")
@@ -3583,6 +3583,10 @@ namespace DBFactory.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("DataScope")
+                        .HasColumnType("int")
+                        .HasComment("数据范围");
+
                     b.Property<byte>("IsSystem")
                         .HasColumnType("tinyint")
                         .HasComment("系统默认");
@@ -3661,6 +3665,10 @@ namespace DBFactory.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("DataScope")
+                        .HasColumnType("int")
+                        .HasComment("数据范围");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -3699,6 +3707,10 @@ namespace DBFactory.Migrations
                     b.Property<string>("NormalizedUserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("主归属组织ID");
 
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
@@ -3912,8 +3924,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("OriginalName")
@@ -4021,8 +4033,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<int>("Progress")
@@ -4112,8 +4124,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<string>("PayloadJson")
@@ -4965,8 +4977,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("实操题人工评分时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<int>("PasteCount")
@@ -5109,8 +5121,8 @@ namespace DBFactory.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long>("QuestionId")
@@ -5247,8 +5259,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("text")
                         .HasComment("选项内容（JSON）");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long>("QuestionBankId")
@@ -5356,8 +5368,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("题库名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<int>("QuestionCount")
@@ -5472,8 +5484,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasComment("分类名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long?>("ParentId")
@@ -5661,8 +5673,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("bit")
                         .HasComment("仅考试当天可见");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal>("PassScore")
@@ -5797,8 +5809,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("试卷名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal>("PassScore")
@@ -5908,8 +5920,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("最后修改时间");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long>("QuestionCategoryId")
@@ -6041,8 +6053,8 @@ namespace DBFactory.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long?>("QuestionCategoryId")
@@ -6181,8 +6193,8 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasComment("策略名称");
 
-                    b.Property<int?>("OrgId")
-                        .HasColumnType("int")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
                     b.Property<long?>("QuestionCategoryId")

@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Collections.Generic;
+using Common.Enums;
 
 namespace Common.Infrastructure.Security.DataScope
 {
@@ -39,7 +40,17 @@ namespace Common.Infrastructure.Security.DataScope
         /// <summary>
         /// 组织 Id（预留，当前未启用）
         /// </summary>
-        public int? OrgId { get; set; }
+        public long? OrgId { get; set; }
+
+        /// <summary>
+        /// 允许访问的组织ID列表
+        /// </summary>
+        public List<long> AllowedOrgIds { get; set; } = new();
+
+        /// <summary>
+        /// 数据权限范围模式
+        /// </summary>
+        public DataScopeMode ScopeMode { get; set; } = DataScopeMode.Self;
 
         /// <summary>
         /// 是否集中绕过全局查询过滤器（后台作业可开启）

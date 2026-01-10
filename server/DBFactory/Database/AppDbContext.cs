@@ -13,11 +13,12 @@ using Model.Entities.Manager;
 using System.Reflection;
 using DBFactory.Interceptors;
 using Model.Entities.DataOrg;
+using DBFactory.Abstractions;
 
 namespace DBFactory.Database
 {
     public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, int,
-        ApplicationUserClaim, ApplicationUserRole, ApplicationUserLogin, ApplicationRoleClaim, ApplicationUserToken>
+        ApplicationUserClaim, ApplicationUserRole, ApplicationUserLogin, ApplicationRoleClaim, ApplicationUserToken>, IDataPermissionContext
     {
         private readonly DBType _dbType;
         private readonly string _connectionString = string.Empty;
@@ -62,7 +63,12 @@ namespace DBFactory.Database
         /// <remarks>
         /// 预留：未来扩展组织级数据权限控制
         /// </remarks>
-        public int? CurrentOrgId { get; set; }
+        public long? CurrentOrgId { get; set; }
+
+        /// <summary>
+        /// 允许访问的组织ID列表
+        /// </summary>
+        public List<long> AllowedOrgIds { get; set; } = new();
 
         /// <summary>
         /// 是否集中绕过全局查询过滤器（用于后台作业等无请求态场景）
@@ -74,9 +80,9 @@ namespace DBFactory.Database
         /// </summary>
         /// <remarks>
         /// 预留：未来扩展不同级别的数据范围控制
-        /// V1 版本固定为 OnlySelf（仅自己的数据）
+        /// V1 版本固定为 Self（仅自己的数据）
         /// </remarks>
-        public DataScopeMode ScopeMode { get; set; } = DataScopeMode.OnlySelf;
+        public DataScopeMode ScopeMode { get; set; } = DataScopeMode.Self;
 
         #endregion
 
@@ -297,10 +303,13 @@ namespace DBFactory.Database
             modelBuilder.Entity<TEntity>().HasQueryFilter(e =>
                 BypassQueryFilters
                 || IsSuperAdmin
-                || e.CreateId == CurrentUserId
-                // 预留扩展（暂不启用）：
-                // || (ScopeMode == DataScopeMode.Org && e.OrgId != null && e.OrgId == CurrentOrgId)
-                // || (ScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId))
+                || ScopeMode == DataScopeMode.All
+                || (ScopeMode == DataScopeMode.Self && e.CreateId == CurrentUserId)
+                || (
+                    (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
+                    && e.OrgId.HasValue 
+                    && AllowedOrgIds.Contains(e.OrgId.Value)
+                   )
             );
         }
 

@@ -13,6 +13,7 @@ using Common.Infrastructure.BackgroundJobs;
 using Hangfire.Server;
 using Hangfire.Common;
 using Common.Infrastructure.Security.DataScope;
+using Microsoft.EntityFrameworkCore;
 
 namespace API.Filters
 {
@@ -81,6 +82,9 @@ namespace API.Filters
             List<string>? roles = null;
             List<string>? roleClaims = null;
             bool isSuperAdmin = false;
+            long? orgId = null;
+            DataScopeMode scopeMode = DataScopeMode.Self;
+            List<long>? allowedOrgIds = null;
 
             if (userId.HasValue && userId.Value > 0)
             {
@@ -89,40 +93,101 @@ namespace API.Filters
                     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
                     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
-                    var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
-                    if (user != null)
+                    // 使用 DbContext 查询用户详细信息（包含 OrgId 和 DataScope）
+                    using var db = dbFactory.CreateContext(WriteRoRead.Read);
+                    db.BypassQueryFilters = true;
+                    var userEntity = db.Set<ApplicationUser>().AsNoTracking().FirstOrDefault(u => u.Id == userId.Value);
+
+                    if (userEntity != null)
                     {
-                        userName = user.UserName;
-                        var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
-                        roles = r?.ToList() ?? [];
-                        // 聚合所有角色的 Claims
-                        roleClaims = [];
-                        foreach (var rn in roles)
+                        userName = userEntity.UserName;
+                        orgId = userEntity.OrgId;
+                        scopeMode = userEntity.DataScope;
+
+                        // 计算允许的组织ID
+                        if (orgId.HasValue)
                         {
-                            var role = roleManager.FindByNameAsync(rn).GetAwaiter().GetResult();
-                            if (role != null)
+                            allowedOrgIds = new List<long>();
+                            if (scopeMode == DataScopeMode.OrgOnly)
                             {
-                                var claims = roleManager.GetClaimsAsync(role).GetAwaiter().GetResult();
-                                if (claims != null)
+                                allowedOrgIds.Add(orgId.Value);
+                            }
+                            else if (scopeMode == DataScopeMode.OrgAndChild)
+                            {
+                                var org = db.Set<SysOrg>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
+                                if (org != null && !string.IsNullOrEmpty(org.Path))
                                 {
-                                    foreach (var c in claims)
+                                    var childIds = db.Set<SysOrg>().AsNoTracking()
+                                        .Where(o => o.Path.StartsWith(org.Path))
+                                        .Select(o => o.Id)
+                                        .ToList();
+                                    allowedOrgIds.AddRange(childIds);
+                                }
+                                else
+                                {
+                                    allowedOrgIds.Add(orgId.Value);
+                                }
+                            }
+                            else if (scopeMode == DataScopeMode.Custom)
+                            {
+                                allowedOrgIds.Add(orgId.Value);
+                            }
+                        }
+
+                        // 获取角色（保留原有逻辑，或者直接从 userEntity 加载如果已包含）
+                        var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
+                        if (user != null)
+                        {
+                             var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
+                             roles = r?.ToList() ?? [];
+                        }
+                    }
+                    
+                    if (userEntity == null) 
+                    {
+                         var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
+                         if (user != null)
+                         {
+                             userName = user.UserName;
+                         }
+                    }
+
+                    // Re-implementing role loading cleanly
+                    if (!string.IsNullOrEmpty(userName))
+                    {
+                        var user = userManager.FindByNameAsync(userName).GetAwaiter().GetResult();
+                         if (user != null)
+                        {
+                            var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
+                            roles = r?.ToList() ?? [];
+                            roleClaims = [];
+                            foreach (var rn in roles)
+                            {
+                                var role = roleManager.FindByNameAsync(rn).GetAwaiter().GetResult();
+                                if (role != null)
+                                {
+                                    var claims = roleManager.GetClaimsAsync(role).GetAwaiter().GetResult();
+                                    if (claims != null)
                                     {
-                                        var text = $"{c.Type}:{c.Value}";
-                                        if (!roleClaims.Contains(text)) roleClaims.Add(text);
+                                        foreach (var c in claims)
+                                        {
+                                            var text = $"{c.Type}:{c.Value}";
+                                            if (!roleClaims.Contains(text)) roleClaims.Add(text);
+                                        }
                                     }
                                 }
                             }
+                            isSuperAdmin = roles.Any(x => string.Equals(x, "SuperAdmin", StringComparison.OrdinalIgnoreCase));
                         }
-                        isSuperAdmin = roles.Any(x => string.Equals(x, "SuperAdmin", StringComparison.OrdinalIgnoreCase));
                     }
                 }
                 catch
                 {
-                    // 静默失败：用户名/角色获取异常不阻断作业
+                    // 静默失败
                 }
             }
 
-            // 4) 设置 Ambient 数据权限上下文（按发起者过滤或特性绕过；携带用户名/角色/超管状态）
+            // 4) 设置 Ambient 数据权限上下文
             var handle = accessor.Use(new DataScopeContext
             {
                 UserId = userId,
@@ -131,7 +196,9 @@ namespace API.Filters
                 RoleClaims = roleClaims,
                 IsSuperAdmin = isSuperAdmin,
                 BypassQueryFilters = bypass,
-                OrgId = null
+                OrgId = orgId,
+                ScopeMode = scopeMode,
+                AllowedOrgIds = allowedOrgIds ?? new()
             });
 
             filterContext.Items[nameof(BackgroundDataScopeFilter)] = handle;

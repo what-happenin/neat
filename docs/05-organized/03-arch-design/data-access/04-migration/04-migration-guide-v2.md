@@ -16,10 +16,12 @@
 
 ### 2.1 创建新迁移
 当您修改了实体类 (`server/Model`) 或配置类 (`server/DBFactory/Configurations`) 后，需生成迁移文件。
+**注意**: 由于项目中存在多个 DbContext (如 `AppDbContext`, `TeachingDbContext`), 必须使用 `--context` 参数指定上下文。
 
 ```powershell
 # 在项目根目录执行
 dotnet ef migrations add <MigrationName> `
+    --context AppDbContext `
     --project server/DBFactory/DBFactory.csproj `
     --startup-project server/API/API.csproj
 ```
@@ -34,6 +36,7 @@ dotnet ef migrations add <MigrationName> `
 
 ```powershell
 dotnet ef database update `
+    --context AppDbContext `
     --project server/DBFactory/DBFactory.csproj `
     --startup-project server/API/API.csproj
 ```
@@ -43,6 +46,7 @@ dotnet ef database update `
 
 ```powershell
 dotnet ef migrations remove `
+    --context AppDbContext `
     --project server/DBFactory/DBFactory.csproj `
     --startup-project server/API/API.csproj
 ```
@@ -60,6 +64,7 @@ dotnet ef migrations remove `
 **命令模板**:
 ```powershell
 dotnet ef migrations script <FromMigration> <ToMigration> `
+    --context AppDbContext `
     --project server/DBFactory/DBFactory.csproj `
     --startup-project server/API/API.csproj `
     --output <OutputPath> `
@@ -75,6 +80,7 @@ dotnet ef migrations script <FromMigration> <ToMigration> `
 *   **命令**:
     ```powershell
     dotnet ef migrations script `
+        --context AppDbContext `
         --project server/DBFactory/DBFactory.csproj `
         --startup-project server/API/API.csproj `
         --output database/upgrade/initdb.sql `
@@ -90,6 +96,7 @@ dotnet ef migrations script <FromMigration> <ToMigration> `
     # 生成从上一次发布点到最新迁移的脚本
     # 示例：生成 v0.0.2 的更新脚本
     dotnet ef migrations script 20251228072838_InitialCreate `
+        --context AppDbContext `
         --project server/DBFactory/DBFactory.csproj `
         --startup-project server/API/API.csproj `
         --output database/upgrade/update_v0.0.2.sql `

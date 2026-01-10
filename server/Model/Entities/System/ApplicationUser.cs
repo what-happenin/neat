@@ -4,6 +4,8 @@ using Model.Entities.Manager;
 using Model.Entities.Member;
 using Model.Dtos.Login;
 using Microsoft.EntityFrameworkCore;
+using Model.Enums.System;
+using Common.Enums;
 
 namespace Model.Entities.System
 {
@@ -59,6 +61,19 @@ namespace Model.Entities.System
         public int LoginCount { get; set; } = 0;
 
         /// <summary>
+        /// [主归属] 组织ID
+        /// </summary>
+        [Comment("主归属组织ID")]
+        public long? OrgId { get; set; }
+
+        /// <summary>
+        /// 数据范围策略（为空时继承角色权限，此处作为特定覆盖或缓存）
+        /// </summary>
+        [Display(Name = "数据范围")]
+        [Comment("数据范围")]
+        public DataScopeMode DataScope { get; set; } = DataScopeMode.Self;
+
+        /// <summary>
         /// 强制修改密码(0:不强制 1:强制) - 预留字段
         /// </summary>
         //public bool ForceChangePassword { get; set; } = false;
@@ -107,6 +122,13 @@ namespace Model.Entities.System
         [Comment("系统默认")]
         [Range(0, 9)]
         public byte IsSystem { get; set; } = 0;
+
+        /// <summary>
+        /// 数据范围策略
+        /// </summary>
+        [Display(Name = "数据范围")]
+        [Comment("数据范围")]
+        public DataScopeMode DataScope { get; set; } = DataScopeMode.Self;
 
         //定义导航属性
         public virtual ICollection<ApplicationUserRole>? UserRoles { get; set; }
