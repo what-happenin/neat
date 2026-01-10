@@ -1,13 +1,13 @@
-# <ProjectName> 独立部署 HTTPS 配置指南
+# Neat 独立部署 HTTPS 配置指南
 
-本文档适用于 **<ProjectName> 项目脱离 Hub 网关，在独立服务器上直接部署** 时，如何配置 HTTPS 证书及自动续期。
+本文档适用于 **Neat 项目脱离 Hub 网关，在独立服务器上直接部署** 时，如何配置 HTTPS 证书及自动续期。
 
 ## 1. 架构说明
 
-独立部署时，通常由 <ProjectName> 自带的 Nginx 容器直接监听宿主机的 80/443 端口（或通过 FRP 映射）。
+独立部署时，通常由 Neat 自带的 Nginx 容器直接监听宿主机的 80/443 端口（或通过 FRP 映射）。
 
 *   **工具**：`acme.sh` (运行在宿主机)
-*   **Web 服务器**：<ProjectName> 项目中的 `neat-gateway` 容器
+*   **Web 服务器**：Neat 项目中的 `neat-gateway` 容器
 *   **证书挂载**：宿主机目录 -> 容器 `/etc/nginx/ssl`
 
 ## 2. 环境准备
@@ -20,7 +20,7 @@ source ~/.bashrc
 ```
 
 ### 2.2 准备证书目录
-在 <ProjectName> 项目部署目录下创建 SSL 存放目录：
+在 Neat 项目部署目录下创建 SSL 存放目录：
 ```bash
 cd ~/<your-project>/deploy/nginx
 mkdir -p ssl

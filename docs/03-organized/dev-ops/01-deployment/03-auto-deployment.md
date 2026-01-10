@@ -128,8 +128,6 @@ docker compose logs -f --tail=100 [服务名]
 
 # 示例：查看前端构建/运行日志
 docker compose logs -f --tail=100 neat-gateway
-
-
 docker compose logs -f --tail=100 neat-api
 docker compose logs -f --tail=100 neat-sqlserver
 ```
@@ -165,97 +163,4 @@ chmod +x deploy/scripts/update_app.sh
 ### 6.2 HTTPS 配置
 在 `deploy/nginx/conf.d` 中修改 Nginx 配置，挂载证书文件到容器中，并开启 443 监听。
 
-## 7. 接入 Hub 统一服务网关 (可选)
 
-如果你已经部署了 Hub 服务（基于 Nginx + FRP 的统一网关），可以通过以下步骤将该系统接入 Hub，实现统一域名访问和外网穿透。
-
-### 7.1 前置条件
-1.  Hub 服务已正常运行。
-2.  已创建外部网络 `hub_network`。
-3.  本项目已配置加入 `hub_network`（已在 docker-compose.yml 中默认配置）。
-
-### 7.2 Hub 端配置 (需在 Hub 项目中操作)
-
-**步骤 1：添加 Nginx 反向代理配置**
-
-在 Hub 项目的 `nginx/conf/` 目录下创建 `<app>.conf`，内容如下：
-
-```ini
-# 反向代理配置
-# 包含 Web 端与 Admin 端的域名
-# 上游服务：gateway 容器 (已加入 hub_network)
-
-server {
-    listen 80;
-    server_name <web_domain> <admin_domain>;
-
-    # 日志配置
-    access_log /var/log/nginx/app_access.log;
-    error_log /var/log/nginx/app_error.log;
-
-    # 上传体积限制
-    client_max_body_size 50m;
-
-    # 全局 UTF-8 编码
-    charset utf-8;
-
-    # 运行时DNS解析，避免容器IP变化导致502
-    resolver 127.0.0.11 ipv6=off valid=30s;
-    set $app_up gateway;
-
-    # 反向代理到 gateway 容器
-    location / {
-        proxy_pass http://$app_up:80;
-        proxy_http_version 1.1;
-        
-        # 传递真实客户端信息
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $host;
-        
-        # 超时设置
-        proxy_connect_timeout 60s;
-        proxy_send_timeout 60s;
-        proxy_read_timeout 60s;
-        
-        # 缓冲设置
-        proxy_buffering off;
-        proxy_request_buffering off;
-    }
-}
-```
-
-**步骤 2：移除旧的配置 (如有)**
-删除 Hub 里不再使用的旧站点配置文件。
-
-**步骤 3：配置 FRP 穿透 (如有)**
-
-修改 Hub 项目的 `services/frp-client/frpc.ini`，按需添加一个新节点：
-
-```ini
-[app]
-type = http
-local_ip = hub-nginx
-local_port = 80
-custom_domains = <web_domain>,<admin_domain>
-```
-
-### 7.3 重启服务
-
-1.  **重启 Hub Nginx**:
-    ```bash
-    cd ~/hub
-    docker compose exec nginx nginx -s reload
-    # 或者
-    docker compose restart nginx
-    ```
-
-2.  **重启 FRP Client**:
-    ```bash
-    docker compose restart frp-client
-    ```
-
-3.  **验证**:
-    访问 `<web_domain>` 和 `<admin_domain>`。
