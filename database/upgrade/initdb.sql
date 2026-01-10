@@ -6624,3 +6624,299 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    IF SCHEMA_ID(N'dataorg') IS NULL EXEC(N'CREATE SCHEMA [dataorg];');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE TABLE [dataorg].[RefineTemplateGroup] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Name] nvarchar(64) NOT NULL,
+        [Description] nvarchar(256) NULL,
+        [IsActive] bit NOT NULL,
+        [SortOrder] int NOT NULL,
+        [CreatedTime] datetime2 NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [CreateId] int NOT NULL,
+        [ModifiedTime] datetime2 NULL,
+        [ModifiedBy] nvarchar(max) NULL,
+        [OrgId] int NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedTime] datetime2 NULL,
+        CONSTRAINT [PK_RefineTemplateGroup] PRIMARY KEY ([Id])
+    );
+    DECLARE @description AS sql_variant;
+    SET @description = N'智能精炼 - 模板分组';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup';
+    SET @description = N'主键ID';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'Id';
+    SET @description = N'分组名称';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'Name';
+    SET @description = N'分组描述';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'Description';
+    SET @description = N'是否启用';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'IsActive';
+    SET @description = N'排序';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'SortOrder';
+    SET @description = N'创建时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'CreatedTime';
+    SET @description = N'创建人';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'CreatedBy';
+    SET @description = N'创建人ID（数据拥有者）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'CreateId';
+    SET @description = N'最后修改时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'ModifiedTime';
+    SET @description = N'最后修改人';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'ModifiedBy';
+    SET @description = N'组织ID（预留）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'OrgId';
+    SET @description = N'是否已删除';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'IsDeleted';
+    SET @description = N'删除时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplateGroup', 'COLUMN', N'DeletedTime';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE TABLE [dataorg].[RefineTemplate] (
+        [Id] bigint NOT NULL IDENTITY,
+        [GroupId] bigint NULL,
+        [TemplateFileId] bigint NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Description] nvarchar(500) NULL,
+        [PromptContent] nvarchar(max) NULL,
+        [ExampleData] nvarchar(max) NULL,
+        [ResultSchema] nvarchar(max) NULL,
+        [IsActive] bit NOT NULL,
+        [SortOrder] int NOT NULL,
+        [CreatedTime] datetime2 NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [CreateId] int NOT NULL,
+        [ModifiedTime] datetime2 NULL,
+        [ModifiedBy] nvarchar(max) NULL,
+        [OrgId] int NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedTime] datetime2 NULL,
+        CONSTRAINT [PK_RefineTemplate] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_RefineTemplate_FileAsset_TemplateFileId] FOREIGN KEY ([TemplateFileId]) REFERENCES [system].[FileAsset] ([Id]),
+        CONSTRAINT [FK_RefineTemplate_RefineTemplateGroup_GroupId] FOREIGN KEY ([GroupId]) REFERENCES [dataorg].[RefineTemplateGroup] ([Id])
+    );
+    DECLARE @description AS sql_variant;
+    SET @description = N'智能精炼 - 模板';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate';
+    SET @description = N'主键ID';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'Id';
+    SET @description = N'分组ID';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'GroupId';
+    SET @description = N'模板文件资产ID';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'TemplateFileId';
+    SET @description = N'模板名称';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'Name';
+    SET @description = N'模板描述';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'Description';
+    SET @description = N'提示词内容';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'PromptContent';
+    SET @description = N'示例数据';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'ExampleData';
+    SET @description = N'结果结构定义(JSON Schema)';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'ResultSchema';
+    SET @description = N'是否启用';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'IsActive';
+    SET @description = N'排序';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'SortOrder';
+    SET @description = N'创建时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'CreatedTime';
+    SET @description = N'创建人';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'CreatedBy';
+    SET @description = N'创建人ID（数据拥有者）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'CreateId';
+    SET @description = N'最后修改时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'ModifiedTime';
+    SET @description = N'最后修改人';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'ModifiedBy';
+    SET @description = N'组织ID（预留）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'OrgId';
+    SET @description = N'是否已删除';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'IsDeleted';
+    SET @description = N'删除时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'dataorg', 'TABLE', N'RefineTemplate', 'COLUMN', N'DeletedTime';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_CreatedTime] ON [dataorg].[RefineTemplate] ([CreatedTime]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_CreateId] ON [dataorg].[RefineTemplate] ([CreateId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_IsDeleted] ON [dataorg].[RefineTemplate] ([IsDeleted]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_OrgId] ON [dataorg].[RefineTemplate] ([OrgId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_RefineTemplate_GroupId] ON [dataorg].[RefineTemplate] ([GroupId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_RefineTemplate_SortOrder] ON [dataorg].[RefineTemplate] ([SortOrder]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_RefineTemplate_TemplateFileId] ON [dataorg].[RefineTemplate] ([TemplateFileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_CreatedTime] ON [dataorg].[RefineTemplateGroup] ([CreatedTime]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_CreateId] ON [dataorg].[RefineTemplateGroup] ([CreateId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_IsDeleted] ON [dataorg].[RefineTemplateGroup] ([IsDeleted]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_OrgId] ON [dataorg].[RefineTemplateGroup] ([OrgId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    CREATE INDEX [IX_RefineTemplateGroup_SortOrder] ON [dataorg].[RefineTemplateGroup] ([SortOrder]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106132233_AddRefineTemplates'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260106132233_AddRefineTemplates', N'8.0.0');
+END;
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106144356_AddRefineTemplateAndFileAssetFields'
+)
+BEGIN
+    ALTER TABLE [system].[FileAsset] ADD [FileExtension] nvarchar(32) NULL;
+    DECLARE @description AS sql_variant;
+    SET @description = N'文件扩展名';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'system', 'TABLE', N'FileAsset', 'COLUMN', N'FileExtension';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106144356_AddRefineTemplateAndFileAssetFields'
+)
+BEGIN
+    ALTER TABLE [system].[FileAsset] ADD [OriginalName] nvarchar(256) NULL;
+    DECLARE @description AS sql_variant;
+    SET @description = N'原始文件名';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', N'system', 'TABLE', N'FileAsset', 'COLUMN', N'OriginalName';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260106144356_AddRefineTemplateAndFileAssetFields'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260106144356_AddRefineTemplateAndFileAssetFields', N'8.0.0');
+END;
+GO
+
+COMMIT;
+GO
+

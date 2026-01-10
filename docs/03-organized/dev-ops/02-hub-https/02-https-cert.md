@@ -1,11 +1,11 @@
-# <ProjectName> 接入 Hub 统一网关 HTTPS 配置指南
+# Neat 接入 Hub 统一网关 HTTPS 配置指南
 
-本文档指导如何在已有的 Hub 统一网关环境中，为 <ProjectName> 项目（包含 Web 端和 Admin 端）配置自动续期的 HTTPS 证书。
+本文档指导如何在已有的 Hub 统一网关环境中，为 Neat 项目（包含 Web 端和 Admin 端）配置自动续期的 HTTPS 证书。
 
 ## 1. 前置条件
 
 *   **Hub 服务正常运行**：Hub 的 Nginx 和 FRP 服务已启动。
-*   **<ProjectName> 已接入 Hub (HTTP)**：已完成《Ubuntu部署与更新指南》中的 Hub 接入步骤，可以通过 `http://<web_domain>` 正常访问。
+*   **Neat 已接入 Hub (HTTP)**：已完成《Neat 服务接入 Hub 统一网关集成指南》中的 Hub 接入步骤，可以通过 `http://<web_domain>` 正常访问。
 *   **DNS 解析正确**：`<web_domain>` 和 `<admin_domain>` 均已解析到 Hub 服务器的公网 IP。
 *   **acme.sh 已安装**：Hub 服务器上已安装 `acme.sh` 工具（Hub 项目标配）。
 
@@ -56,6 +56,14 @@ acme.sh --issue \
   -d <admin_domain> \
   --webroot ./nginx/static/ \
   --server letsencrypt
+
+# 比如 neat.hongjy.cn admin.neat.hongjy.cn
+acme.sh --issue \
+  -d neat.hongjy.cn \
+  -d admin.neat.hongjy.cn \
+  --webroot ./nginx/static/ \
+  --server letsencrypt \
+  --debug
 ```
 
 *   **成功标志**：看到 "Cert success" 提示，且显示证书文件路径。
@@ -76,6 +84,14 @@ acme.sh --install-cert \
   --key-file       ./nginx/ssl/<project>.key  \
   --fullchain-file ./nginx/ssl/<project>.crt  \
   --reloadcmd     "docker exec hub-nginx nginx -s reload"
+
+## 具体实例
+acme.sh --install-cert \
+  -d neat.hongjy.cn \
+  -d admin.neat.hongjy.cn \
+  --key-file       ./nginx/ssl/neat.hongjy.cn.key  \
+  --fullchain-file ./nginx/ssl/neat.hongjy.cn.crt  \
+  --reloadcmd     "docker exec hub-nginx nginx -s reload"
 ```
 
 *   `./nginx/ssl/` 是宿主机目录，对应容器内的 `/etc/nginx/ssl/`。
@@ -87,18 +103,27 @@ acme.sh --install-cert \
 ### 5.1 推荐配置内容
 
 ```bash
+# 反向代理配置
+# 包含 Web 端与 Admin 端的域名
+# 上游服务：gateway 容器 (已加入 hub_network)
+
 # ==========================================
-# 1. HTTP -> HTTPS 重定向 (可选，或保留 HTTP)
+# 1. HTTP -> HTTPS 重定向
 # ==========================================
 server {
     listen 80;
-    server_name <web_domain> <admin_domain>;
+    server_name neat.hongjy.cn admin.neat.hongjy.cn;
 
-    # ACME 验证必须保留
+    # ACME 验证专用路径 (必须保留，用于证书续期)
     location ^~ /.well-known/acme-challenge/ {
+        # 对应 Hub docker-compose 挂载的 static 目录
         alias /usr/share/nginx/html/.well-known/acme-challenge/;
         try_files $uri =404;
     }
+
+    # 日志配置
+    access_log /var/log/nginx/neat_access.log;
+    error_log /var/log/nginx/neat_error.log;
 
     # 强制跳转 HTTPS
     location / {
@@ -111,42 +136,51 @@ server {
 # ==========================================
 server {
     listen 443 ssl;
-    server_name <web_domain> <admin_domain>;
+    server_name neat.hongjy.cn admin.neat.hongjy.cn;
 
     # SSL 证书路径 (容器内路径)
-    ssl_certificate /etc/nginx/ssl/<project>.crt;
-    ssl_certificate_key /etc/nginx/ssl/<project>.key;
+    # 请确保已通过 acme.sh --install-cert 命令将证书安装到 hub/nginx/ssl/ 目录
+    ssl_certificate /etc/nginx/ssl/neat.hongjy.cn.crt;
+    ssl_certificate_key /etc/nginx/ssl/neat.hongjy.cn.key;
 
-    # SSL 优化配置 (可选)
+    # SSL 优化配置
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
 
-    # 日志
-    access_log /var/log/nginx/<project>_access.log;
-    error_log /var/log/nginx/<project>_error.log;
+    # 日志配置
+    access_log /var/log/nginx/neat_access.log;
+    error_log /var/log/nginx/neat_error.log;
 
-    # 上传限制
+    # 上传体积限制
     client_max_body_size 50m;
+
+    # 全局 UTF-8 编码
     charset utf-8;
 
-    # DNS 解析与上游变量 (防止容器重启 502)
+    # 运行时DNS解析，避免容器IP变化导致502
     resolver 127.0.0.11 ipv6=off valid=30s;
-    set $<project>_up neat-gateway;
+    set $app_up neat-gateway;
 
+    # 反向代理到 gateway 容器
     location / {
-        proxy_pass http://$<project>_up:80;
+        proxy_pass http://$app_up:80;
         proxy_http_version 1.1;
         
-        # 传递头部
+        # 传递真实客户端信息
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https; # 告诉后端是 HTTPS
+        proxy_set_header X-Forwarded-Host $host;
         
         # 超时设置
         proxy_connect_timeout 60s;
         proxy_send_timeout 60s;
         proxy_read_timeout 60s;
+        
+        # 缓冲设置
+        proxy_buffering off;
+        proxy_request_buffering off;
     }
 }
 ```

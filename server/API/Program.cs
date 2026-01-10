@@ -9,6 +9,9 @@ using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 添加本地配置
+builder.AddLocalConfiguration();
+
 //上传文件配置
 builder.WebHost.ConfigureKestrel(options =>
 {

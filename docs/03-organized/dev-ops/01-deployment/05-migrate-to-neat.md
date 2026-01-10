@@ -8,6 +8,8 @@
 
 ---
 
+> 本质是停止和删除旧项目的容器、网络，确保端口不冲突。然后重新部署一遍。详细部署步骤请参考 [03-auto-deployment](03-auto-deployment.md)。适用于服务器部署了一个项目，但是名字不喜欢，想换一个名字的情况。
+
 ## 1. 停止并清理旧服务
 
 在开始新部署之前，我们需要彻底清理旧的 `dataorg` 服务，防止端口冲突和资源占用。
@@ -72,13 +74,30 @@ cd neat
     *   重点看 `ports` 部分。
     *   预期：前端网关应该是 `18080:80`, `18081:81`，数据库 `14333:1433`。
 
-2.  **赋予脚本执行权限**:
+2.  **设置数据目录权限 (重要)**:
+    由于 SQL Server 容器内部使用非 root 用户 (UID 10001) 运行，如果宿主机挂载目录的权限不正确，会导致数据库无法启动或无法写入数据。
+
+    ```bash
+    # 1) 确保日志与数据目录存在
+    mkdir -p deploy/logs/nginx deploy/data/mssql
+    
+    # 2) 赋予当前用户写权限（方便后续操作）
+    chmod -R u+rwX deploy
+    
+    # 3) 核心步骤：把 mssql 数据目录的所有权交给容器内的 mssql 用户 (UID 10001)
+    # 如果不执行这一步，容器启动时会报 "Access Denied" 错误
+    sudo chown -R 10001:0 ./deploy/data/mssql
+    sudo chmod -R 770      ./deploy/data/mssql
+    ```
+
+3.  **赋予脚本执行权限**:
     ```bash
     chmod +x deploy/scripts/update_app.sh
     ```
 
 ### 2.3 启动服务
-我们直接使用项目自带的一键更新/启动脚本，它会自动处理构建和启动。
+
+```我们直接使用项目自带的一键更新/启动脚本，它会自动处理构建和启动。
 
 ```bash
 ./deploy/scripts/update_app.sh
@@ -115,8 +134,8 @@ docker compose logs -f neat-api
 ```
 
 ### 3.3 访问测试
-*   **Web 端**: `http://<服务器IP>:18080`
-*   **Admin 端**: `http://<服务器IP>:18081`
+*   **Web 端**: `http://192.168.233.129:18080`
+*   **Admin 端**: `http://192.168.233.129:18081`
 
 ---
 
