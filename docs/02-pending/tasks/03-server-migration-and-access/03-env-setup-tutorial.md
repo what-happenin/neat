@@ -19,13 +19,13 @@ ls -la
 
 ## 2. 创建 .env 文件
 
-我们已经为你准备了一个模板文件 `deploy/.env.example`。你需要把它复制到项目根目录，并重命名为 `.env`。
+我们已经为你准备了一个模板文件 `deploy/example.env`。你需要把它复制到项目根目录，并重命名为 `.env`。
 
 ### 2.1 复制模板
 执行以下命令：
 
 ```bash
-cp deploy/.env.example .env
+cp deploy/example.env .env
 ```
 
 ### 2.2 编辑文件

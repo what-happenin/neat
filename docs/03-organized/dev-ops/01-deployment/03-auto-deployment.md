@@ -41,6 +41,15 @@ cd your-project
 
 ### 2.3 启动服务
 ```bash
+# 确保日志与数据目录存在（如未随上传带来）
+mkdir -p deploy/logs/nginx deploy/data/mssql
+# 赋予当前用户写权限（如需要）
+chmod -R u+rwX deploy
+
+# 2) 把卷目录改给 UID 10001（官方镜像 mssql 用户）
+sudo chown -R 10001:0 ./deploy/data/mssql
+sudo chmod -R 770      ./deploy/data/mssql
+
 # 赋予脚本执行权限
 chmod +x deploy/scripts/update_app.sh
 
@@ -89,10 +98,10 @@ cd ~/your-project
 
 # 场景 1：前端代码更新 (Nuxt/Vue)
 # 解决 "Nuxt项目构建问题" 后，仅需重跑这一步
-docker compose up -d --build --no-deps gateway
+docker compose up -d --build --no-deps neat-gateway
 
 # 场景 2：后端代码更新 (.NET API)
-docker compose up -d --build --no-deps api
+docker compose up -d --build --no-deps neat-api
 ```
 
 ### 4.3 单独停止与启动
@@ -100,14 +109,14 @@ docker compose up -d --build --no-deps api
 
 ```bash
 # 停止特定服务
-docker compose stop [服务名]
-# 示例：docker compose stop api
+docker compose stop neat-[服务名]
+# 示例：docker compose stop neat-api
 
 # 启动特定服务
-docker compose start [服务名]
+docker compose start neat-[服务名]
 
 # 重启特定服务
-docker compose restart [服务名]
+docker compose restart neat-[服务名]
 ```
 
 ### 4.4 查看实时日志
@@ -118,11 +127,11 @@ docker compose restart [服务名]
 docker compose logs -f --tail=100 [服务名]
 
 # 示例：查看前端构建/运行日志
-docker compose logs -f --tail=100 gateway
+docker compose logs -f --tail=100 neat-gateway
 
 
-docker compose logs -f --tail=100 api
-docker compose logs -f --tail=100 sqlserver
+docker compose logs -f --tail=100 neat-api
+docker compose logs -f --tail=100 neat-sqlserver
 ```
 
 ## 5. 故障排查
@@ -132,7 +141,7 @@ docker compose logs -f --tail=100 sqlserver
 ```bash
 docker compose logs -f [service_name]
 # 例如：
-docker compose logs -f api
+docker compose logs -f neat-api
 ```
 
 ### 5.2 数据库连接失败
@@ -171,7 +180,7 @@ chmod +x deploy/scripts/update_app.sh
 
 在 Hub 项目的 `nginx/conf/` 目录下创建 `<app>.conf`，内容如下：
 
-```nginx
+```ini
 # 反向代理配置
 # 包含 Web 端与 Admin 端的域名
 # 上游服务：gateway 容器 (已加入 hub_network)

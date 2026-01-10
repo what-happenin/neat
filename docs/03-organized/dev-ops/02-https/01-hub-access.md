@@ -76,6 +76,14 @@ acme.sh --install-cert \
   --key-file       ./nginx/ssl/<project>.key  \
   --fullchain-file ./nginx/ssl/<project>.crt  \
   --reloadcmd     "docker exec hub-nginx nginx -s reload"
+
+## 具体实例
+acme.sh --install-cert \
+  -d <neat.hongjy.cn> \
+  -d <admin.neat.hongjy.cn> \
+  --key-file       ./nginx/ssl/neat.hongjy.cn.key  \
+  --fullchain-file ./nginx/ssl/neat.hongjy.cn.crt  \
+  --reloadcmd     "docker exec hub-nginx nginx -s reload"
 ```
 
 *   `./nginx/ssl/` 是宿主机目录，对应容器内的 `/etc/nginx/ssl/`。
