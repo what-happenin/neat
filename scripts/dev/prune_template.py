@@ -1,3 +1,23 @@
+# -*- coding: utf-8 -*-
+"""
+Neat Project Template Pruning Script
+====================================
+Version: 2.0
+Python Required: 3.6+
+
+Description:
+    This script automates the removal of specific business modules from the Neat project
+    to create a clean "template" version. It deletes directories and files defined in
+    the PATHS_TO_DELETE constant.
+
+Usage:
+    python scripts/dev/prune_template.py
+
+    (Run this from the project root or the script directory)
+
+Author: Allen Hong
+"""
+
 import os
 import shutil
 import sys
@@ -17,11 +37,25 @@ PATHS_TO_DELETE = [
     r"server/Model/Entities/DataOrg",
     r"server/Model/Entities/Learning",
     r"server/Model/Entities/Testing",
+
+    # Model Dtos
+    r"server/Model/Dtos/DataOrg",
+    r"server/Model/Dtos/Learning",
+    r"server/Model/Dtos/Testing",
+
+    # Model Enums
+    r"server/Model/Enums/Learning",
+    r"server/Model/Enums/Testing",
     
     # Services
     r"server/Services/DataOrg",
     r"server/Services/Learning",
     r"server/Services/Testing",
+    
+    # IServices (Interfaces)
+    r"server/IServices/DataOrg",
+    r"server/IServices/Learning",
+    r"server/IServices/Testing",
     
     # Background Jobs (Related to deleted modules)
     r"server/Services/BackgroundJobs/Jobs/DataOrg",
@@ -49,17 +83,15 @@ PATHS_TO_DELETE = [
 def get_project_root():
     """
     Determine the project root. 
-    Assumes this script is located in docs/02-pending/tasks/05-项目模版化方案/
+    Assumes this script is located in scripts/dev/
     """
     script_path = os.path.dirname(os.path.abspath(__file__))
-    # Go up 5 levels to reach project root (docs -> 02-pending -> tasks -> 05... -> script)
-    # path: c:\Users\hongj\source\my-projects\neat\docs\02-pending\tasks\05-项目模版化方案
-    # Level 1: 05-项目模版化方案
-    # Level 2: tasks
-    # Level 3: 02-pending
-    # Level 4: docs
-    # Level 5: neat (root)
-    root = os.path.abspath(os.path.join(script_path, "../../../../../"))
+    # Go up 2 levels to reach project root (scripts -> dev -> script)
+    # path: c:\Users\hongj\source\my-projects\neat\scripts\dev
+    # Level 1: dev
+    # Level 2: scripts
+    # Level 3: neat (root)
+    root = os.path.abspath(os.path.join(script_path, "../../"))
     return root
 
 def prune_project(root_path):
@@ -111,10 +143,15 @@ if __name__ == "__main__":
     # Simple safety check: look for specific file to ensure we are in neat root
     if not os.path.exists(os.path.join(root_dir, "Neat.sln")) and not os.path.exists(os.path.join(root_dir, "server")):
          print(f"❌ Error: Could not verify project root at {root_dir}.")
-         print("   Please ensure the script is in 'docs/02-pending/tasks/05-项目模版化方案/'")
+         print("   Please ensure the script is in 'scripts/dev/'")
          sys.exit(1)
-
-    confirm = input(f"⚠️  WARNING: This will PERMANENTLY DELETE business modules from:\n   {root_dir}\n   Are you sure? (Type 'yes' to confirm): ")
+    
+    # Check if we are passing "yes" as an argument (for automation)
+    if len(sys.argv) > 1 and sys.argv[1] == "--force":
+        confirm = "yes"
+    else:
+        confirm = input(f"⚠️  WARNING: This will PERMANENTLY DELETE business modules from:\n   {root_dir}\n   Are you sure? (Type 'yes' to confirm): ")
+    
     if confirm.lower() == "yes":
         prune_project(root_dir)
     else:

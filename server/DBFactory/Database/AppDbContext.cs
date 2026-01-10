@@ -155,15 +155,16 @@ namespace DBFactory.Database
         public DbSet<Feedbacks>? Feedbacks { get; private set; }
         public DbSet<Links>? Links { get; private set; }
 
-        // 教学模块
+        #region 教学模块 (Learning)
         public DbSet<Course>? Courses { get; private set; }
         public DbSet<CourseCategory>? CourseCategories { get; private set; }
         public DbSet<Chapter>? Chapters { get; private set; }
         public DbSet<Content>? Contents { get; private set; }
         public DbSet<Resource>? Resources { get; private set; }
         public DbSet<CourseResourceMap>? CourseResourceMaps { get; private set; }
+        #endregion
 
-        // 测评模块（驼峰命名）
+        #region 测评模块 (Testing)
         public DbSet<QuestionBank>? QuestionBanks { get; private set; }
         public DbSet<QuestionCategory>? QuestionCategories { get; private set; }
         public DbSet<Question>? Questions { get; private set; }
@@ -173,15 +174,19 @@ namespace DBFactory.Database
         public DbSet<Quiz>? Quizzes { get; private set; }
         public DbSet<AnswerSheet>? AnswerSheets { get; private set; }
         public DbSet<AnswerSheetItem>? AnswerSheetItems { get; private set; }
+        #endregion
 
+        #region 基础模块 (System/Assets)
         // 系统通用任务与文件资产
         public DbSet<Job>? Jobs { get; private set; }
         public DbSet<JobItem>? JobItems { get; private set; }
         public DbSet<FileAsset>? FileAssets { get; private set; }
+        #endregion
         
-        // 数据组织 - 智能精炼
+        #region 数据组织 (DataOrg)
         public DbSet<RefineTemplateGroup>? RefineTemplateGroups { get; private set; }
         public DbSet<RefineTemplate>? RefineTemplates { get; private set; }
+        #endregion
         
         #endregion
 
