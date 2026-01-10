@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Common.Enums
 {
     /// <summary>
@@ -9,38 +11,34 @@ namespace Common.Enums
     public enum DataScopeMode
     {
         /// <summary>
-        /// 仅自己的数据（V1 默认模式）
+        /// 1. 全部数据 (超管专用)
         /// </summary>
-        /// <remarks>
-        /// 用户只能访问 CreateId = 当前用户ID 的数据
-        /// </remarks>
-        OnlySelf = 0,
+        [Display(Name = "全部数据")]
+        All = 1,
 
         /// <summary>
-        /// 本组织数据（预留）
+        /// 2. 本部门及以下数据
         /// </summary>
-        /// <remarks>
-        /// 用户可访问所属组织内的所有数据
-        /// 需要配合 OrgId 字段使用
-        /// </remarks>
-        Org = 1,
+        [Display(Name = "本部门及以下数据")]
+        OrgAndChild = 2,
 
         /// <summary>
-        /// 本组织及下级组织数据（预留）
+        /// 3. 本部门数据
         /// </summary>
-        /// <remarks>
-        /// 用户可访问所属组织及其所有子组织的数据
-        /// 需要配合组织树结构使用
-        /// </remarks>
-        OrgAndSub = 2,
+        [Display(Name = "本部门数据")]
+        OrgOnly = 3,
 
         /// <summary>
-        /// 全部数据（超管专用）
+        /// 4. 仅本人数据
         /// </summary>
-        /// <remarks>
-        /// 不应用任何数据范围过滤，通常仅用于超级管理员
-        /// </remarks>
-        All = 9
+        [Display(Name = "仅本人数据")]
+        Self = 4,
+
+        /// <summary>
+        /// 5. 自定义数据
+        /// </summary>
+        [Display(Name = "自定义数据")]
+        Custom = 5
     }
 }
 

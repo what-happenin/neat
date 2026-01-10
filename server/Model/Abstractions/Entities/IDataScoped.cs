@@ -27,6 +27,6 @@ namespace Model.Abstractions.Entities
         /// 预留：未来组织维度数据权限控制
         /// 当前版本可为空，不影响现有逻辑
         /// </remarks>
-        int? OrgId { get; set; }
+        long? OrgId { get; set; }
     }
 }

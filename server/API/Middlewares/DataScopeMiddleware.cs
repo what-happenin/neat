@@ -1,6 +1,8 @@
 using DBFactory.Database;
 using IServices;
 using Microsoft.EntityFrameworkCore;
+using Common.Enums;
+using Model.Entities.System;
 
 namespace API.Middlewares
 {
@@ -49,9 +51,59 @@ namespace API.Middlewares
             context.Items["CurrentRoles"] = roles;
             context.Items["CurrentRoleClaims"] = roleClaims.Select(c => $"{c.Type}:{c.Value}").ToList();
 
-            // 预留：未来可扩展组织信息
-            // context.Items["CurrentOrgId"] = currentOrgId;
-            // context.Items["ScopeMode"] = DataScopeMode.OnlySelf;
+            // 扩展：加载组织信息和数据范围
+            if (userId > 0)
+            {
+                // 使用独立 DbContext 查询用户信息，避免污染主链路 Context
+                using var db = dbContextFactory.CreateContext(WriteRoRead.Read);
+                // 必须绕过过滤器，确保能查到用户和组织信息
+                db.BypassQueryFilters = true;
+
+                var user = await db.Set<ApplicationUser>().AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+                if (user != null)
+                {
+                    context.Items["CurrentOrgId"] = user.OrgId;
+                    context.Items["ScopeMode"] = user.DataScope;
+
+                    var allowedOrgIds = new List<long>();
+                    
+                    // 根据数据范围模式计算允许访问的组织ID
+                    if (user.OrgId.HasValue)
+                    {
+                        if (user.DataScope == DataScopeMode.OrgOnly)
+                        {
+                            allowedOrgIds.Add(user.OrgId.Value);
+                        }
+                        else if (user.DataScope == DataScopeMode.OrgAndChild)
+                        {
+                            // 查询当前组织及其子组织
+                            var org = await db.Set<SysOrg>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
+                            if (org != null && !string.IsNullOrEmpty(org.Path))
+                            {
+                                var childIds = await db.Set<SysOrg>().AsNoTracking()
+                                    .Where(o => o.Path.StartsWith(org.Path))
+                                    .Select(o => o.Id)
+                                    .ToListAsync();
+                                allowedOrgIds.AddRange(childIds);
+                            }
+                            else
+                            {
+                                allowedOrgIds.Add(user.OrgId.Value);
+                            }
+                        }
+                        else if (user.DataScope == DataScopeMode.Custom)
+                        {
+                            // V3: 从 SysUserOrg 加载自定义权限
+                            // var customIds = await db.Set<SysUserOrg>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
+                            // allowedOrgIds.AddRange(customIds);
+                            
+                            // 暂时包含主组织
+                            allowedOrgIds.Add(user.OrgId.Value);
+                        }
+                    }
+                    context.Items["AllowedOrgIds"] = allowedOrgIds;
+                }
+            }
 
             await _next(context);
         }

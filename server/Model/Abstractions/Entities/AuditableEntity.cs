@@ -56,7 +56,7 @@ namespace Model.Abstractions.Entities
         /// </summary>
         [Display(Name = "组织ID")]
         [Comment("组织ID（预留）")]
-        public virtual int? OrgId { get; set; }
+        public virtual long? OrgId { get; set; }
     }
 
     /// <summary>
