@@ -44,7 +44,8 @@ namespace Services.Manager
 
             // 包含关联数据
 #pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
-            q = q.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role);
+            q = q.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role)
+                 .Include(x => x.User).ThenInclude(x => x!.Org);
 #pragma warning restore CS8620
 
             if (searchParam == null)
@@ -177,7 +178,8 @@ namespace Services.Manager
                 UserName = modelDto.UserName,
                 Email = modelDto.Email,
                 PhoneNumber = modelDto.Phone,
-                Status = modelDto.Status
+                Status = modelDto.Status,
+                OrgId = modelDto.OrgId
             };
             
             //将用户管理员信息关联
@@ -253,6 +255,7 @@ namespace Services.Manager
 
             // 2. 更新自定义字段
             user.Status = modelDto.Status;
+            user.OrgId = modelDto.OrgId;
             
             //管理员信息
             manager.Avatar = modelDto.Avatar;

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Model.Entities.Manager;
 using Model.Entities.Member;
 using Model.Dtos.Login;
@@ -65,6 +66,12 @@ namespace Model.Entities.System
         /// </summary>
         [Comment("主归属组织ID")]
         public long? OrgId { get; set; }
+
+        /// <summary>
+        /// [主归属] 组织
+        /// </summary>
+        [ForeignKey("OrgId")]
+        public virtual SysOrg? Org { get; set; }
 
         /// <summary>
         /// 数据范围策略（为空时继承角色权限，此处作为特定覆盖或缓存）

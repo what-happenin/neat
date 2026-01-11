@@ -16,6 +16,15 @@
 										</el-option>
 									</el-select>
 								</el-form-item>
+								<el-form-item label="归属组织" prop="orgId">
+									<dropdown-select 
+										v-model="datas.model.orgId" 
+										:data="datas.orgList" 
+										:props-options="{label:'name'}" 
+										placeholder="请选择组织" 
+										:clearable="true"
+									></dropdown-select>
+								</el-form-item>
 								<el-form-item prop="userName" label="用户名">
 									<el-input v-model="datas.model.userName" placeholder="唯一名称，不可重复"></el-input>
 								</el-form-item>
@@ -83,7 +92,8 @@
 	import { ref,reactive,getCurrentInstance } from "vue"
 	import FormBox from '@/components/layout/FormBox.vue'
 	import UploadImage from '@/components/upload/UploadImage.vue'
-	
+	import orgApi from '@/api/system/org'
+
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	//Ref对象
@@ -103,6 +113,7 @@
 		phone: null,
 		password: null,
 		roleId: null,
+		orgId: null,
 		status: 0,
 		avatar: null,
 		realName: null,
@@ -116,6 +127,7 @@
 	const datas = reactive({
 		loading: false,
 		roleList: [],//角色列表
+		orgList: [], //组织列表
 		model: createDefaultModel(props.id),
 		rules: {
 			userName: [
@@ -158,6 +170,14 @@
 				datas.roleList = res.data
 			}
 		});
+
+		// 加载组织树
+		try {
+			const res = await orgApi.getTree({ isActive: true })
+			datas.orgList = res.data || []
+		} catch (e) {
+			console.error(e)
+		}
 	}
 	//提交表单
 	const submitForm = () => {
