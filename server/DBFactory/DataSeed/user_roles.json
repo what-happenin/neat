@@ -1,8 +1,0 @@
-[
-  { "UserId": 1, "RoleId": 3 },
-  { "UserId": 2, "RoleId": 1 },
-  { "UserId": 3, "RoleId": 4 },
-  { "UserId": 4, "RoleId": 5 },
-  { "UserId": 5, "RoleId": 6 },
-  { "UserId": 6, "RoleId": 2 }
-]

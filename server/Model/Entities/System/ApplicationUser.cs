@@ -110,6 +110,7 @@ namespace Model.Entities.System
         [Display(Name = "角色类型")]
         [Comment("角色类型")]
         [Range(0, 9)]
+        [Obsolete("Use Role Name 'SuperAdmin' or Claims instead.")]
         public byte RoleType { get; set; } = 0;
 
         /// <summary>

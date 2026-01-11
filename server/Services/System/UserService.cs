@@ -67,7 +67,7 @@ namespace Services.System
                     continue;
                 }
                 //如果是超级管理员则直接允许访问
-                if (role.RoleType == (int)RoleType.SuperAdmin)
+                if (role.Name!.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }

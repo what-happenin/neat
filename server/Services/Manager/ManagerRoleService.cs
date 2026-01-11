@@ -52,10 +52,10 @@ namespace Services.Manager
         public async Task<IEnumerable<ApplicationRole>> QueryListAsync(int top, Expression<Func<ApplicationRole, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
-            var result = _context.Set<ApplicationRole>().Where(funcWhere).OrderByBatch(orderBy);//调用Linq扩展类进行排序
-            if (top > 0) result = result.Take(top);//等于0显示所有数据
-            return await result.ToListAsync();
+            return await base.QueryListAsync(top, funcWhere,
+                include: x => x.Include(r => r.RoleClaims).Include(r => r.UserRoles),
+                orderBy: orderBy,
+                writeAndRead: writeAndRead);
         }
 
         /// <summary>
@@ -64,9 +64,10 @@ namespace Services.Manager
         public async Task<PaginationList<ApplicationRole>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ApplicationRole, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
-            var result = _context.Set<ApplicationRole>().Where(funcWhere).OrderByBatch(orderBy); //调用Linq扩展类排序
-            return await PaginationList<ApplicationRole>.CreateAsync(pageIndex, pageSize, result);
+            return await base.QueryPageAsync(pageSize, pageIndex, funcWhere,
+                include: x => x.Include(r => r.RoleClaims).Include(r => r.UserRoles),
+                orderBy: orderBy,
+                writeAndRead: writeAndRead);
         }
 
         /// <summary>

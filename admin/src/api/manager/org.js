@@ -4,7 +4,7 @@ export default {
   // 获取组织树
   getTree(params) {
     return http.request({
-      url: '/system/sysorg/tree',
+      url: '/api/system/sysorg/tree',
       method: 'get',
       data: params
     })
@@ -13,15 +13,24 @@ export default {
   // 获取详情
   get(id) {
     return http.request({
-      url: `/system/sysorg/${id}`,
+      url: `/api/system/sysorg/${id}`,
       method: 'get'
+    })
+  },
+  
+  // 获取选项树
+  getOptions(params) {
+    return http.request({
+      url: '/api/system/sysorg/options',
+      method: 'get',
+      data: params
     })
   },
   
   // 创建
   create(data) {
     return http.request({
-      url: '/system/sysorg',
+      url: '/api/system/sysorg',
       method: 'post',
       data
     })
@@ -30,7 +39,7 @@ export default {
   // 更新
   update(id, data) {
     return http.request({
-      url: `/system/sysorg/${id}`,
+      url: `/api/system/sysorg/${id}`,
       method: 'put',
       data
     })
@@ -39,7 +48,7 @@ export default {
   // 局部更新 (用于排序/状态)
   patch(id, data) {
     return http.request({
-      url: `/system/sysorg/${id}`,
+      url: `/api/system/sysorg/${id}`,
       method: 'patch',
       data
     })
@@ -48,7 +57,7 @@ export default {
   // 删除
   delete(id) {
     return http.request({
-      url: `/system/sysorg/${id}`,
+      url: `/api/system/sysorg/${id}`,
       method: 'delete'
     })
   }

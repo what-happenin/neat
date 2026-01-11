@@ -28,15 +28,6 @@ namespace Model.Dtos.Manager
         public string? Name { get; set; }
 
         /// <summary>
-        /// 0普通会员
-        /// 1普通管理员
-        /// 2超级管理员
-        /// </summary>
-        [Display(Name = "角色类型")]
-        [Range(0, 9)]
-        public byte RoleType { get; set; } = 0;
-
-        /// <summary>
         /// 角色备注名
         /// </summary>
         [Display(Name = "备注名")]

@@ -1,6 +1,8 @@
 using AutoMapper;
 using Model.Dtos.System;
 using Model.Entities.System;
+using Model.Entities.Testing;
+using Model.Dtos.Common;
 
 namespace Model.Profiles
 {
@@ -22,6 +24,11 @@ namespace Model.Profiles
             
             // Entity -> ReqDto
             CreateMap<SysOrg, SysOrgReqDto>();
+
+            CreateMap<SysOrg, OptionTreeDto>();
+
+            // DTO -> Entity
+            CreateMap<SysOrgDto, OptionTreeDto>();
         }
     }
 }

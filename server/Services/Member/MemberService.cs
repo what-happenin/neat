@@ -119,8 +119,8 @@ namespace Services.Member
                     ?? throw new ResponseException("没有找到默认会员组");
                 modelDto.GroupId = group.Id;
             }
-            //获取会员角色
-            var role = await QueryAsync<ApplicationRole>(x => x.RoleType == (byte)RoleType.Member)
+            //获取会员角色 (使用NormalizedName判断)
+            var role = await QueryAsync<ApplicationRole>(x => x.NormalizedName == "MEMBER")
                 ?? throw new ResponseException("会员角色不存在");
 
             //创建用户对象

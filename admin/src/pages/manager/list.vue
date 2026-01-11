@@ -12,6 +12,16 @@
 							<el-option v-for="item in datas.roleList" :key="item.id" :label="item.title" :value="item.id" />
 						</el-select>
 
+						<!-- 组织筛选 -->
+						<dropdown-select
+							v-model="datas.orgId"
+							:data="datas.orgList"
+							:props-options="{label:'name'}"
+							placeholder="归属组织"
+							:clearable="true"
+							@change="initData"
+						/>
+
 						<!-- 状态筛选 -->
 						<el-select class="w-160" v-model="datas.status" placeholder="账号状态" clearable @change="initData">
 							<el-option label="正常" :value="0" />
@@ -37,14 +47,14 @@
 						</div>
 
 						<!-- 登录时间范围 -->
-						<div class="ctrl">
+						<!-- <div class="ctrl">
 							<DateRangePicker
 								v-model="datas.loginTimeRange"
 								start-placeholder="登录开始"
 								end-placeholder="登录结束"
 								@change="initData"
 							/>
-						</div>
+						</div> -->
 
 						<el-button type="primary" icon="Search" @click="initData">搜索</el-button>
 					</div>
@@ -129,7 +139,12 @@
 							<el-tag type="info" size="small" effect="plain" v-if="scope.row.roleTitle">{{ scope.row.roleTitle }}</el-tag>
 						</template>
 					</el-table-column>
-					<el-table-column label="联系方式" width="200" show-overflow-tooltip>
+					<el-table-column prop="orgName" label="归属组织" width="150" show-overflow-tooltip>
+						<template #default="scope">
+							<span>{{ scope.row.orgName || '-' }}</span>
+						</template>
+					</el-table-column>
+					<el-table-column label="联系方式" width="230" show-overflow-tooltip>
 						<template #default="scope">
 							<div v-if="scope.row.phone" class="contact-info-row">
 								<el-icon><Iphone /></el-icon> {{ scope.row.phone }}
@@ -221,9 +236,11 @@
 	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import ImportDialog from '@/components/import/ImportDialog.vue'
 	import Pager from '@/components/table/Pager.vue'
+	import DropdownSelect from '@/components/control/DropdownSelect.vue'
 	import DateRangePicker from '@/components/control/DateRangePicker.vue'
 	import { usePagination, useListHelpers, useConfirmDelete } from '@/composables/useListHelpers'
 	import { exportFile } from '@/utils/fileUtils'
+	import orgApi from '@/api/manager/org.js'
 	import { dayjs } from 'element-plus'
 	import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 	
@@ -236,6 +253,16 @@
 	const { buildQueryParams, fetchPagedList } = useListHelpers(proxy.$api)
 	const { confirmDelete } = useConfirmDelete(proxy)
 
+	// 加载筛选用的组织树
+	const loadOrgList = async () => {
+	try {
+		const res = await orgApi.getOptions({ isActive: true }) 
+		datas.orgList = res.data.items || []
+	} catch (e) {
+		console.error(e)
+	}
+	}
+
 	//定义属性
 	const datas = reactive({
 		loading: false,
@@ -245,10 +272,12 @@
 		batchStatus: 0,
 		keyword: '',
 		roleId: null,
+		orgId: null,
 		status: null,
 		createTimeRange: [],
 		loginTimeRange: [],
 		roleList: [], // 角色列表
+		orgList: [], // 组织列表
 		listData: [],
 		multipleSelection: [],
 	})
@@ -295,6 +324,7 @@
 		const query = {
 			Keyword: datas.keyword,
 			RoleId: datas.roleId,
+			OrgId: datas.orgId,
 			Status: datas.status,
 			IsLocked: datas.isLocked,
 			OrderBy: datas.orderBy
@@ -427,6 +457,7 @@
 	// 初始加载
 	onMounted(() => {
 		loadRoles()
+		loadOrgList()
 		initData()
 	})
 

@@ -25,11 +25,13 @@ namespace DBFactory.Seeders.System
             // 1. Roles
             var roles = new List<ApplicationRole>
             {
-                CreateRole(1, "SuperAdmin", "超级管理员"),
-                CreateRole(2, "SchoolAdmin", "校级管理员"),
-                CreateRole(3, "Teacher", "教师"),
-                CreateRole(4, "DeptManager", "部门经理"),
-                CreateRole(5, "Employee", "普通员工")
+                CreateRole(1, "SuperAdmin", "超级管理员", 1),
+                CreateRole(2,"SystemAdmin","系统管理员", 1),
+                CreateRole(3, "SchoolAdmin", "校级管理员", 0),
+                CreateRole(4, "Teacher", "教师", 0),
+                CreateRole(5, "DeptManager", "部门经理", 0),
+                CreateRole(6, "Employee", "普通员工", 0),
+                CreateRole(7, "Member", "会员", 1),
             };
             await SeedHelper.InsertWithIdentityAsync(_context, roles);
 
@@ -37,26 +39,29 @@ namespace DBFactory.Seeders.System
             var users = new List<ApplicationUser>
             {
                 // admin - SuperAdmin (No Org)
-                CreateUser(1, "admin", "admin", null),
+                CreateUser(1, "superadmin", "Qwe!23", null),
+                // systemadmin - Org 100 (No Org)
+                CreateUser(2, "admin", "Qwe!23", null),
                 // schooladmin - Org 100 (Neat 示范实验小学)
-                CreateUser(2, "schooladmin", "123456", 100),
+                CreateUser(3, "schooladmin", "Qwe!23", 100),
                 // teacher - Org 111 (一年级1班)
-                CreateUser(3, "teacher", "123456", 111),
+                CreateUser(4, "teacher", "Qwe!23", 111),
                 // deptleader - Org 1020 (技术中心)
-                CreateUser(4, "deptleader", "123456", 1020),
+                CreateUser(5, "deptleader", "Qwe!23", 1020),
                 // sales - Org 10311 (杭州分部)
-                CreateUser(5, "sales", "123456", 10311)
+                CreateUser(6, "sales", "Qwe!23", 10311)
             };
             await SeedHelper.InsertWithIdentityAsync(_context, users);
 
             // 3. UserRoles
             var userRoles = new List<ApplicationUserRole>
             {
-                new() { UserId = 1, RoleId = 1 },
-                new() { UserId = 2, RoleId = 2 },
-                new() { UserId = 3, RoleId = 3 },
-                new() { UserId = 4, RoleId = 4 },
-                new() { UserId = 5, RoleId = 5 }
+                new() { UserId = 1, RoleId = 1 }, // superadmin - SuperAdmin
+                new() { UserId = 2, RoleId = 2 }, // admin - SystemAdmin
+                new() { UserId = 3, RoleId = 3 }, // schooladmin - SchoolAdmin
+                new() { UserId = 4, RoleId = 4 }, // teacher - Teacher
+                new() { UserId = 5, RoleId = 5 }, // deptleader - DeptManager
+                new() { UserId = 6, RoleId = 6 }  // sales - Employee
             };
             await _context.UserRoles.AddRangeAsync(userRoles);
             await _context.SaveChangesAsync();
@@ -65,15 +70,16 @@ namespace DBFactory.Seeders.System
             var managers = new List<Managers>
             {
                 CreateManager(1, 1, "超级管理员", true),
-                CreateManager(2, 2, "校管理员", false),
-                CreateManager(3, 3, "张老师", false),
-                CreateManager(4, 4, "李经理", false),
-                CreateManager(5, 5, "王销售", false)
+                CreateManager(2, 2, "系统管理员", false),
+                CreateManager(3, 3, "校管理员", false),
+                CreateManager(4, 4, "张老师", false),
+                CreateManager(5, 5, "李经理", false),
+                CreateManager(6, 6, "王销售", false)
             };
             await SeedHelper.InsertWithIdentityAsync(_context, managers);
         }
 
-        private ApplicationRole CreateRole(int id, string name, string description)
+        private ApplicationRole CreateRole(int id, string name, string description, byte isSystem = 0)
         {
             return new ApplicationRole
             {
@@ -81,6 +87,7 @@ namespace DBFactory.Seeders.System
                 Name = name,
                 NormalizedName = name.ToUpper(),
                 Title = description,
+                IsSystem = isSystem,
                 ConcurrencyStamp = Guid.NewGuid().ToString()
             };
         }

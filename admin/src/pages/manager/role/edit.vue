@@ -5,20 +5,13 @@
 			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
-						<el-form-item label="角色类型">
-							<el-select v-model="datas.model.roleType" placeholder="请选择...">
-							<el-option label="普通会员" :value="3"></el-option>
-							<el-option label="系统管理员" :value="1"></el-option>
-							<el-option label="超级管理员" :value="2"></el-option>
-						</el-select>
-						</el-form-item>
 						<el-form-item prop="name" label="角色标识">
-							<el-input v-model="datas.model.name" placeholder="唯一名称，不可重复"></el-input>
+							<el-input v-model="datas.model.name" placeholder="唯一名称，不可重复" :disabled="datas.model.isSystem===1"></el-input>
 						</el-form-item>
 						<el-form-item prop="title" label="角色名称">
 							<el-input v-model="datas.model.title" placeholder="允许中文,128字符内"></el-input>
 						</el-form-item>
-						<el-form-item label="分配权限" v-if="datas.model.roleType===1">
+						<el-form-item label="分配权限">
 							<el-card>
 								<!-- 工具栏：全选/全不选/展开/收起/过滤/仅显示已选 -->
 								<div class="tree-tools" style="margin-bottom: 8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -108,7 +101,6 @@
 			id: 0,
 			name: null,
 			title: null,
-			roleType: 1,
 			isSystem: 0,
 			navigation: []
 		},
@@ -120,9 +112,6 @@
 			],
 			title: [
 				{ required: true, message: '请输入角色标题', trigger: 'blur' },
-			],
-			roleType: [
-				{ required: true, message: '请选择角色类型', trigger: 'change' }
 			]
 		},
 		// el-tree 配置
