@@ -41,6 +41,18 @@ namespace Model.Profiles
                         opt.MapFrom(src => src.User != null ? src.User!.UserRoles!.FirstOrDefault()!.RoleId : 0);
                     }
                 ).ForMember(
+                    dest => dest.OrgId,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null ? src.User.OrgId : null);
+                    }
+                ).ForMember(
+                    dest => dest.OrgName,
+                    opt =>
+                    {
+                        opt.MapFrom(src => src.User != null && src.User.Org != null ? src.User.Org.Name : null);
+                    }
+                ).ForMember(
                     dest => dest.Status,
                     opt =>
                     {

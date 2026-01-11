@@ -45,6 +45,12 @@ namespace Model.Dtos.Manager
         public string? RoleTitle { get; set; }
 
         /// <summary>
+        /// 归属组织名称
+        /// </summary>
+        [Display(Name = "归属组织")]
+        public string? OrgName { get; set; }
+
+        /// <summary>
         /// 是否超级管理员
         /// </summary>
         [Display(Name = "是否超级管理员")]
@@ -153,6 +159,12 @@ namespace Model.Dtos.Manager
         /// </summary>
         [Display(Name = "用户角色")]
         public int RoleId { get; set; }
+
+        /// <summary>
+        /// 归属组织ID
+        /// </summary>
+        [Display(Name = "归属组织")]
+        public long? OrgId { get; set; }
 
         /// <summary>
         /// 状态(0正常1待验证2待审核3锁定)
