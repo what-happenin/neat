@@ -67,6 +67,12 @@ namespace Services.Manager
                 q = q.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(ur => ur.RoleId == searchParam.RoleId.Value));
             }
 
+            // 组织筛选
+            if (searchParam.OrgId.HasValue)
+            {
+                q = q.Where(x => x.User != null && x.User.OrgId == searchParam.OrgId.Value);
+            }
+
             // 状态筛选
             if (searchParam.Status >= 0)
             {
@@ -119,16 +125,17 @@ namespace Services.Manager
             _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Read);
             
             // 权限控制：获取当前用户是否超管
-            byte roleType = 1; //系统管理员
-            if (await _userService.IsSuperAdminAsync())
-            {
-                roleType = 2; //超级管理员
-            }
+            bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             
             var query = BuildManagerQuery(searchParam);
             
             // 只能查询比自己角色级别低或相等的（根据业务需求调整）
-            query = query.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(r => r.Role!.RoleType <= roleType));
+            // 如果不是超管，这里可能需要过滤掉超管账号，暂时保留逻辑框架但不再依赖 RoleType
+            if (!isSuperAdmin)
+            {
+                // 排除超管角色
+                query = query.Where(x => x.User != null && x.User.UserRoles != null && !x.User.UserRoles.Any(r => r.Role!.Name == "SuperAdmin"));
+            }
 
             // 排序
             if (!string.IsNullOrWhiteSpace(searchParam.OrderBy))

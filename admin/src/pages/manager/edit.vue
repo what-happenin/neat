@@ -92,7 +92,8 @@
 	import { ref,reactive,getCurrentInstance } from "vue"
 	import FormBox from '@/components/layout/FormBox.vue'
 	import UploadImage from '@/components/upload/UploadImage.vue'
-	import orgApi from '@/api/system/org'
+	import DropdownSelect from '@/components/control/DropdownSelect.vue'
+	import orgApi from '@/api/manager/org'
 
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

@@ -9,6 +9,7 @@ namespace Common.Enums
     /// <summary>
     /// 用户角色类型枚举
     /// </summary>
+    [Obsolete("已经废弃，使用标准名称来判断。不硬编码角色类型。和前端耦合")]
     public enum RoleType
     {
         /// <summary>

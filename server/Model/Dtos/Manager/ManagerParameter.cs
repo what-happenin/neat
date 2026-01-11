@@ -15,6 +15,11 @@ namespace Model.Dtos.Manager
         public int? RoleId { get; set; }
 
         /// <summary>
+        /// 归属组织ID
+        /// </summary>
+        public long? OrgId { get; set; }
+
+        /// <summary>
         /// 创建时间起
         /// </summary>
         public DateTime? CreateTimeStart { get; set; }

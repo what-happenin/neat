@@ -30,7 +30,7 @@ namespace Services.System
         /// <summary>
         /// 获取组织树列表
         /// </summary>
-        public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
@@ -55,21 +55,67 @@ namespace Services.System
 
             if (isActive.HasValue)
             {
-                // 状态过滤通常只展示启用的，或者在管理端展示所有。
-                // 如果是严格过滤，可能会导致树断裂，所以建议只标记状态，不从树中移除，或者确保父节点也满足条件
-                // 这里暂不强制过滤父节点，仅过滤自身。如果父节点被过滤，BuildTree 会自动处理断层（视 TreeHelper 实现而定）
-                // TreeHelper.BuildTree 依赖 ParentId，如果父节点不在集合中，子节点会变成根节点。
-                // 所以通常管理端不传 isActive，用户端传 isActive=true
-                allData = allData.Where(x => x.IsActive == isActive.Value).ToList();
+                // 状态过滤：采用“种子+祖先”策略，确保树形结构完整
+                // 如果仅简单过滤，会导致子节点符合条件但父节点不符合时，子节点变成孤儿（根节点）或丢失路径
+                
+                var seeds = allData.Where(x => x.IsActive == isActive.Value).ToList();
+                var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
+                allData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
             }
 
             // 3. 构建树 (直接使用 DTO 构建，避免 Entity 缺少 Children 属性的问题)
             // 先映射为 DTO List，再 BuildTree。
             
             var dtoList = _mapper.Map<List<SysOrgDto>>(allData);
-            var dtoTree = TreeHelper.BuildTree(dtoList, null, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
+            var dtoTree = TreeHelper.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
 
             return dtoTree;
+        }
+
+        /// <summary>
+        /// 获取轻量级选项树（用于下拉选择器）
+        /// </summary>
+        public async Task<Model.Dtos.Common.OptionsResult<Model.Dtos.Common.OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                var kw = keyword.Trim();
+                query = query.Where(c => c.Name.Contains(kw) || c.Code.Contains(kw));
+            }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(c => c.IsActive == isActive.Value);
+            }
+
+            // 限制数量
+            var finalLimit = Math.Min(Math.Max(limit, 1), 500);
+            var take = finalLimit + 1;
+            // 添加排序，确保截取的数据是预期顺序
+            query = query.OrderBy(c => c.SortOrder); 
+            var pulled = await query.Take(take).ToListAsync();
+            var hasMore = pulled.Count > finalLimit;
+            var allData = hasMore ? pulled.Take(finalLimit).ToList() : pulled;
+
+            // 构建树
+            // 1. 先映射为 SysOrgDto，确保有 Children 属性，且包含 SortOrder
+            var dtoList = _mapper.Map<List<SysOrgDto>>(allData);
+            
+            // 2. 以 ParentId 为根构建
+            var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
+            var tree = TreeHelper.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
+
+            // 3. 映射为 OptionTreeDto
+            var dtoTree = _mapper.Map<List<Model.Dtos.Common.OptionTreeDto>>(tree);
+
+            return new Model.Dtos.Common.OptionsResult<Model.Dtos.Common.OptionTreeDto>
+            {
+                Items = dtoTree,
+                HasMore = hasMore
+            };
         }
 
         /// <summary>

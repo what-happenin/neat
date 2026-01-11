@@ -16,9 +16,10 @@ namespace IServices.System
         /// </summary>
         /// <param name="keyword">关键字 (名称/编码)</param>
         /// <param name="isActive">状态过滤</param>
+        /// <param name="parentId">父节点ID</param>
         /// <param name="writeAndRead">读写分离策略</param>
         /// <returns>树形结构列表</returns>
-        Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 获取单个组织详情
@@ -34,6 +35,11 @@ namespace IServices.System
         /// 更新组织
         /// </summary>
         Task<bool> UpdateAsync(long id, SysOrgReqDto reqDto);
+
+        /// <summary>
+        /// 获取轻量级选项树（用于下拉选择器）
+        /// </summary>
+        Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500);
 
         /// <summary>
         /// 删除组织

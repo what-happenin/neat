@@ -63,7 +63,9 @@ namespace API.Controllers.Manager
             //检查当前用户是否超级管理员
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             //查询数据库获取实体
-            var model = await _managerRoleService.QueryAsync(x => x.Id == id && (isSuperAdmin || x.RoleType == 1), WriteRoRead.Write);
+            // Remove RoleType check and use role name instead if needed, or simply trust standard RBAC
+            // For now, removing the RoleType==1 constraint as it's obsolete
+            var model = await _managerRoleService.QueryAsync(x => x.Id == id, WriteRoRead.Write);
             if (model == null)
             {
                 throw new ResponseException($"数据[{id}]不存在或已删除");
@@ -98,7 +100,6 @@ namespace API.Controllers.Manager
             //获取数据库列表
             var resultFrom = await _managerRoleService.QueryListAsync(top,
                 x => x.Name != null
-                && (isSuperAdmin || x.RoleType == 1) && x.RoleType > 0
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || x.Name.Contains(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 searchParam.OrderBy ?? "-Id");
 
@@ -135,7 +136,6 @@ namespace API.Controllers.Manager
                 pageParam.PageSize,
                 pageParam.PageIndex,
                 x => x.Name != null
-                && (isSuperAdmin || x.RoleType == 1) && x.RoleType > 0
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || x.Name.Contains(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 searchParam.OrderBy ?? "-Id");
 
