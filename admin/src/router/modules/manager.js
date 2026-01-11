@@ -41,8 +41,8 @@ const ManagerRoutes = [
         meta: { requiresAuth: true }
     },
     {
-        path: '/system/org/list',
-        component: () => import('@/pages/system/org/index.vue'),
+        path: '/setting/org/list',
+        component: () => import('@/pages/setting/org/index.vue'),
         meta: { requiresAuth: true }
     },
     {

@@ -46,7 +46,8 @@
 
           <el-table-column label="类型" width="100" align="center">
             <template #default="scope">
-              <el-tag v-if="scope.row.type === 100" type="success">学校</el-tag>
+              <el-tag v-if="scope.row.type === 10" type="danger">公司</el-tag>
+              <el-tag v-else-if="scope.row.type === 100" type="success">学校</el-tag>
               <el-tag v-else-if="scope.row.type === 200" type="primary">部门</el-tag>
               <el-tag v-else-if="scope.row.type === 300" type="warning">班级</el-tag>
               <el-tag v-else type="info">其他</el-tag>

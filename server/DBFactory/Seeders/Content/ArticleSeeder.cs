@@ -7,7 +7,7 @@ using Model.Entities.Article;
 using DBFactory.Database;
 using Common.Enums;
 
-namespace DBFactory.Seeders
+namespace DBFactory.Seeders.Content
 {
     public class ArticleSeeder : IDataSeeder
     {

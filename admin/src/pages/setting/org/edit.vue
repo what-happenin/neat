@@ -42,6 +42,7 @@
                 <el-col :span="12">
                   <el-form-item prop="type" label="组织类型:">
                     <el-select v-model="datas.model.type" placeholder="请选择类型" style="width:100%">
+                      <el-option label="公司" :value="10" />
                       <el-option label="学校" :value="100" />
                       <el-option label="部门" :value="200" />
                       <el-option label="班级" :value="300" />

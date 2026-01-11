@@ -3,7 +3,7 @@ using Model.Entities.Testing;
 using Model.Enums.Testing;
 using Model.Enums.Learning;
 
-namespace DBFactory.Seeders
+namespace DBFactory.Seeders.Demo
 {
     public partial class DemoDataSeeder
     {
