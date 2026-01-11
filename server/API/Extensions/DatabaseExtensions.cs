@@ -3,6 +3,11 @@ using Common.Infrastructure.Security.DataScope;
 using DBFactory.Database;
 using DBFactory.Interceptors;
 using DBFactory.Seeders;
+using DBFactory.Seeders.Config;
+using DBFactory.Seeders.System;
+using DBFactory.Seeders.Member;
+using DBFactory.Seeders.Content;
+using DBFactory.Seeders.Demo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -26,7 +31,16 @@ namespace API.Extensions
             services.AddSingleton<AuditInterceptor>();
 
             // 注册数据种子服务
-            services.AddScoped<IDataSeeder, JsonDataSeeder>();
+            services.AddScoped<IDataSeeder, SysOrgSeeder>(); // New
+            services.AddScoped<IDataSeeder, SysUserSeeder>(); // New
+            services.AddScoped<IDataSeeder, SysConfigSeeder>();
+            services.AddScoped<IDataSeeder, SitesSeeder>();
+            services.AddScoped<IDataSeeder, SiteChannelsSeeder>();
+            services.AddScoped<IDataSeeder, SiteMenusSeeder>();
+            services.AddScoped<IDataSeeder, ManagerMenuSeeder>();
+            services.AddScoped<IDataSeeder, PaymentsSeeder>();
+            services.AddScoped<IDataSeeder, NotifyTemplatesSeeder>();
+            services.AddScoped<IDataSeeder, MemberGroupSeeder>();
             services.AddScoped<IDataSeeder, MenuSeeder>();
             services.AddScoped<IDataSeeder, DemoDataSeeder>();
             services.AddScoped<IDataSeeder, ArticleSeeder>();

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Model.Entities.Manager;
 
-namespace DBFactory.Seeders
+namespace DBFactory.Seeders.System
 {
     public partial class MenuSeeder
     {

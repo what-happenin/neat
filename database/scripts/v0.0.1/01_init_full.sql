@@ -7482,3 +7482,182 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE TABLE [SysOrg] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Type] int NOT NULL,
+        [Leader] nvarchar(50) NULL,
+        [Phone] nvarchar(20) NULL,
+        [Address] nvarchar(200) NULL,
+        [CreatedTime] datetime2 NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [CreateId] int NOT NULL,
+        [ModifiedTime] datetime2 NULL,
+        [ModifiedBy] nvarchar(max) NULL,
+        [OrgId] bigint NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedTime] datetime2 NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Code] nvarchar(50) NULL,
+        [Description] nvarchar(500) NULL,
+        [ParentId] bigint NULL,
+        [Level] int NOT NULL,
+        [Path] nvarchar(500) NOT NULL,
+        [Icon] nvarchar(100) NULL,
+        [Cover] nvarchar(512) NULL,
+        [Enable] bit NOT NULL,
+        [IsActive] bit NOT NULL,
+        [SortOrder] int NOT NULL,
+        [ExtendedProperties] text NULL,
+        CONSTRAINT [PK_SysOrg] PRIMARY KEY ([Id])
+    );
+    DECLARE @defaultSchema AS sysname;
+    SET @defaultSchema = SCHEMA_NAME();
+    DECLARE @description AS sql_variant;
+    SET @description = N'组织架构表';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg';
+    SET @description = N'主键ID';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Id';
+    SET @description = N'组织类型';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Type';
+    SET @description = N'负责人姓名';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Leader';
+    SET @description = N'联系电话';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Phone';
+    SET @description = N'详细地址';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Address';
+    SET @description = N'创建时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'CreatedTime';
+    SET @description = N'创建人';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'CreatedBy';
+    SET @description = N'创建人ID（数据拥有者）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'CreateId';
+    SET @description = N'最后修改时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'ModifiedTime';
+    SET @description = N'最后修改人';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'ModifiedBy';
+    SET @description = N'组织ID（预留）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'OrgId';
+    SET @description = N'是否已删除';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'IsDeleted';
+    SET @description = N'删除时间';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'DeletedTime';
+    SET @description = N'分类名称';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Name';
+    SET @description = N'分类编码';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Code';
+    SET @description = N'分类描述';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Description';
+    SET @description = N'父分类ID';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'ParentId';
+    SET @description = N'分类层级';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Level';
+    SET @description = N'分类路径';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Path';
+    SET @description = N'分类图标';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Icon';
+    SET @description = N'分类封面图片';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Cover';
+    SET @description = N'是否启用（已过时）';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'Enable';
+    SET @description = N'是否启用';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'IsActive';
+    SET @description = N'排序值';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'SortOrder';
+    SET @description = N'扩展属性';
+    EXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'SysOrg', 'COLUMN', N'ExtendedProperties';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_User_OrgId] ON [system].[User] ([OrgId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_CreatedTime] ON [SysOrg] ([CreatedTime]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_CreateId] ON [SysOrg] ([CreateId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_IsDeleted] ON [SysOrg] ([IsDeleted]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_OrgId] ON [SysOrg] ([OrgId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_SysOrg_Code] ON [SysOrg] ([Code]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    CREATE INDEX [IX_SysOrg_Type] ON [SysOrg] ([Type]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    ALTER TABLE [system].[User] ADD CONSTRAINT [FK_User_SysOrg_OrgId] FOREIGN KEY ([OrgId]) REFERENCES [SysOrg] ([Id]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260111151632_UpdateOrgTypes'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260111151632_UpdateOrgTypes', N'8.0.0');
+END;
+GO
+
+COMMIT;
+GO
+

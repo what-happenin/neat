@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Common.Enums;
 
-namespace DBFactory.Seeders
+namespace DBFactory.Seeders.Demo
 {
     public partial class DemoDataSeeder : IDataSeeder
     {

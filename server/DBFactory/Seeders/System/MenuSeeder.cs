@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Model.Entities.Manager;
 using DBFactory.Database;
 
-namespace DBFactory.Seeders
+namespace DBFactory.Seeders.System
 {
     public partial class MenuSeeder(AppDbContext context) : IDataSeeder
     {
