@@ -75,7 +75,7 @@ namespace Services.System
         /// <summary>
         /// 获取轻量级选项树（用于下拉选择器）
         /// </summary>
-        public async Task<Model.Dtos.Common.OptionsResult<Model.Dtos.Common.OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
+        public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
