@@ -7,6 +7,7 @@ using Model.Dtos.Login;
 using Microsoft.EntityFrameworkCore;
 using Model.Enums.System;
 using Common.Enums;
+using Model.Abstractions.Entities;
 
 namespace Model.Entities.System
 {
@@ -100,7 +101,7 @@ namespace Model.Entities.System
     [Comment("应用角色")]
     [Index(nameof(RoleType))]
     [Index(nameof(IsSystem))]
-    public class ApplicationRole : IdentityRole<int>
+    public class ApplicationRole : IdentityRole<int>, IAuditableEntity
     {
         /// <summary>
         /// 1普通管理员
@@ -114,10 +115,10 @@ namespace Model.Entities.System
         public byte RoleType { get; set; } = 0;
 
         /// <summary>
-        /// 角色备注名
+        /// 角色名
         /// </summary>
-        [Display(Name = "备注名")]
-        [Comment("备注名")]
+        [Display(Name = "角色名")]
+        [Comment("角色名")]
         [Required]
         [StringLength(128)]
         public string? Title { get; set; }
@@ -132,11 +133,59 @@ namespace Model.Entities.System
         public byte IsSystem { get; set; } = 0;
 
         /// <summary>
+        /// 是否启用
+        /// </summary>
+        [Display(Name = "是否启用")]
+        [Comment("是否启用")]
+        public bool IsActive { get; set; } = true;
+
+        /// <summary>
+        /// 排序数字
+        /// </summary>
+        [Display(Name = "排序数字")]
+        public int SortOrder { get; set; } = 99;
+        
+        /// <summary>
+        /// 描述
+        /// </summary>
+        [Display(Name = "描述")]
+        [MaxLength(256, ErrorMessage = "{0}不可超出{1}字符")]
+        public string? Description { get; set; }
+
+        /// <summary>
         /// 数据范围策略
         /// </summary>
         [Display(Name = "数据范围")]
         [Comment("数据范围")]
         public DataScopeMode DataScope { get; set; } = DataScopeMode.Self;
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        [Comment("创建时间")]
+        public DateTime CreatedTime { get; set; } = DateTime.Now;
+
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        [Display(Name = "创建人")]
+        [Comment("创建人")]
+        public string? CreatedBy { get; set; }
+
+        /// <summary>
+        /// 最后修改时间
+        /// </summary>
+        [Display(Name = "最后修改时间")]
+        [Comment("最后修改时间")]
+        public DateTime? ModifiedTime { get; set; }
+
+        /// <summary>
+        /// 最后修改人
+        /// </summary>
+        [Display(Name = "最后修改人")]
+        [Comment("最后修改人")]
+        public string? ModifiedBy { get; set; }
 
         //定义导航属性
         public virtual ICollection<ApplicationUserRole>? UserRoles { get; set; }

@@ -1,3 +1,4 @@
+using Common.Enums;
 using DBFactory.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -25,13 +26,13 @@ namespace DBFactory.Seeders.System
             // 1. Roles
             var roles = new List<ApplicationRole>
             {
-                CreateRole(1, "SuperAdmin", "超级管理员", 1),
-                CreateRole(2,"SystemAdmin","系统管理员", 1),
-                CreateRole(3, "SchoolAdmin", "校级管理员", 0),
-                CreateRole(4, "Teacher", "教师", 0),
-                CreateRole(5, "DeptManager", "部门经理", 0),
-                CreateRole(6, "Employee", "普通员工", 0),
-                CreateRole(7, "Member", "会员", 1),
+                CreateRole(1, "SuperAdmin", "超级管理员", 1, 1), // All
+                CreateRole(2,"SystemAdmin","系统管理员", 1, 1), // All
+                CreateRole(3, "SchoolAdmin", "校级管理员", 0, 4), // DeptAndChild
+                CreateRole(4, "Teacher", "教师", 0, 5), // Self
+                CreateRole(5, "DeptManager", "部门经理", 0, 3), // Dept
+                CreateRole(6, "Employee", "普通员工", 0, 5), // Self
+                CreateRole(7, "Member", "会员", 1, 5), // Self
             };
             await SeedHelper.InsertWithIdentityAsync(_context, roles);
 
@@ -79,7 +80,7 @@ namespace DBFactory.Seeders.System
             await SeedHelper.InsertWithIdentityAsync(_context, managers);
         }
 
-        private ApplicationRole CreateRole(int id, string name, string description, byte isSystem = 0)
+        private ApplicationRole CreateRole(int id, string name, string description, byte isSystem = 0, int dataScope = 5)
         {
             return new ApplicationRole
             {
@@ -88,7 +89,11 @@ namespace DBFactory.Seeders.System
                 NormalizedName = name.ToUpper(),
                 Title = description,
                 IsSystem = isSystem,
-                ConcurrencyStamp = Guid.NewGuid().ToString()
+                ConcurrencyStamp = Guid.NewGuid().ToString(),
+                CreatedTime = DateTime.UtcNow,
+                SortOrder = id,
+                DataScope = (DataScopeMode)dataScope,
+                IsActive = true
             };
         }
 

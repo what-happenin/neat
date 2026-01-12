@@ -41,6 +41,12 @@ const ManagerRoutes = [
         meta: { requiresAuth: true }
     },
     {
+        path: '/manager/role/authorize/:id(\\d+)',
+        props: true,
+        component: () => import('@/pages/manager/role/authorize.vue'),
+        meta: { requiresAuth: true }
+    },
+    {
         path: '/manager/org/list',
         component: () => import('@/pages/manager/org/index.vue'),
         meta: { requiresAuth: true }

@@ -1,0 +1,9 @@
+{
+  "System.ManagerRole.NotFound": "Manager role not found or deleted.",
+  "System.ManagerRole.UpdateFailed": "Failed to update role: {0}",
+  "System.ManagerRole.SystemRoleCannotDelete": "System default role cannot be deleted.",
+  "System.ManagerRole.DuplicateName": "Role identifier already exists.",
+  "System.ManagerRole.SaveFailed": "Failed to save role: {0}",
+  "System.ManagerRole.DeleteFailed": "Failed to delete role: {0}",
+  "System.ManagerRole.RoleHasUsers": "Role has users, cannot delete."
+}

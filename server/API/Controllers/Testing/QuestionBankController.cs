@@ -123,19 +123,7 @@ namespace API.Controllers.Testing
         [HttpPatch("{id:long}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<QuestionBankReqDto> patchDocument)
         {
-            var qb = await _questionBankService.QueryAsync<QuestionBank>(q => q.Id == id, null, WriteRoRead.Write)
-                     ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
-
-            var dtoToPatch = _mapper.Map<QuestionBankReqDto>(qb);
-            patchDocument.ApplyTo(dtoToPatch, ModelState);
-
-            if (!TryValidateModel(dtoToPatch))
-            {
-                return ValidationProblem(ModelState);
-            }
-
-            _mapper.Map(dtoToPatch, qb);
-            await _questionBankService.UpdateAsync(qb);
+            await _questionBankService.PatchAsync(id, patchDocument);
             return NoContent();
         }
 

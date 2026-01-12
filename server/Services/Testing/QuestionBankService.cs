@@ -15,8 +15,9 @@ using Model.Dtos.Common;
 using System.Linq.Expressions;
 using Server.Common.Infrastructure.Localization.Abstractions;
 using Services.System;
-
 using DBFactory.Extensions;
+using Microsoft.AspNetCore.JsonPatch;
+using System.ComponentModel.DataAnnotations;
 
 namespace Services.Testing
 {
@@ -30,6 +31,7 @@ namespace Services.Testing
     {
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
+        private const string DefaultSortOrder = "SortOrder,-Id";
 
         public QuestionBankService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard, ITextProvider textProvider)
             : base(contextFactory, cacheService)
@@ -43,22 +45,15 @@ namespace Services.Testing
         /// <summary>
         /// 获取题库列表（可筛选）
         /// </summary>
-        public async Task<IEnumerable<QuestionBankDto>> GetListAsync(long? courseId = null, bool? isActive = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
 
-            var searchParam = new QuestionBankParameter
-            {
-                CourseId = courseId,
-                IsActive = isActive,
-                Keyword = keyword
-            };
-
-            // 使用扩展方法构建查询 (moved logic to Extensions/QuestionBankExtensions.cs)
+            // 使用扩展方法构建查询
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
-            // 默认排序：SortOrder ASC, Id DESC
-            query = LinqExtensions.OrderByBatch<QuestionBank>(query, "SortOrder,-Id");
+            // 默认排序
+            query = LinqExtensions.OrderByBatch<QuestionBank>(query, DefaultSortOrder);
 
             var list = await query.ToListAsync();
             return _mapper.Map<IEnumerable<QuestionBankDto>>(list);
@@ -73,7 +68,7 @@ namespace Services.Testing
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序
-            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
             query = LinqExtensions.OrderByBatch<QuestionBank>(query, orderBy);
 
             // 分页：实体分页 -> DTO 映射 -> 重建分页对象（保持元信息）
@@ -91,7 +86,7 @@ namespace Services.Testing
             var q = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<QuestionBank>(q, "SortOrder,-Id");
+            q = LinqExtensions.OrderByBatch<QuestionBank>(q, DefaultSortOrder);
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
@@ -127,18 +122,56 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuestionBankReqDto reqDto)
         {
-            // 注意：这里创建了 Context，base.UpdateAsync 会复用它
-            // 读写分离设计说明：在同一 Service 方法内复用 Context 是安全的，但跨 Service 调用需注意事务一致性。
+            // 注意：此处手动创建上下文，不调用 base.UpdateAsync。
+            // 原因：我们需要先查询实体进行存在性校验（以及之前的权限校验）。
+            // 如果查询后调用 base.UpdateAsync，基类会重新 CreateContext(Write) 覆盖当前 _context，
+            // 导致上下文切换风险（虽然 EF Core 支持 Attach，但保持同一上下文处理“查询-修改-保存”链路更稳健且高效）。
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
 
             var model = await _context.Set<QuestionBank>().FirstOrDefaultAsync(q => q.Id == id)
                         ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
             _mapper.Map(reqDto, model);
-            // 可以调用基类 UpdateAsync：
-            // 1. 数据权限检查 (GuardOwnershipBeforeWrite)
-            // 2. 提交事务 (SaveAsync)
-            return await base.UpdateAsync(model);
+            
+            var result = await SaveAsync();
+            if (result)
+            {
+                await RemoveCacheAsync<QuestionBank>(true);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// 局部更新题库
+        /// </summary>
+        public async Task<bool> PatchAsync(long id, JsonPatchDocument<QuestionBankReqDto> patchDoc)
+        {
+            // 同样使用“查询-修改-保存”模式，避免上下文切换
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var model = await _context.Set<QuestionBank>().FirstOrDefaultAsync(q => q.Id == id)
+                     ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
+
+            var dtoToPatch = _mapper.Map<QuestionBankReqDto>(model);
+            
+            patchDoc.ApplyTo(dtoToPatch);
+
+            // 验证 DTO
+            var validationContext = new ValidationContext(dtoToPatch);
+            var validationResults = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(dtoToPatch, validationContext, validationResults, true))
+            {
+                 var errors = string.Join("; ", validationResults.Select(r => r.ErrorMessage));
+                 throw new ResponseException(errors);
+            }
+
+            _mapper.Map(dtoToPatch, model);
+
+            var result = await SaveAsync();
+            if (result)
+            {
+                await RemoveCacheAsync<QuestionBank>(true);
+            }
+            return result;
         }
 
         /// <summary>
@@ -164,4 +197,3 @@ namespace Services.Testing
         }
     }
 }
-
