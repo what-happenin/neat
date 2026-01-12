@@ -6,6 +6,8 @@ using Model.Dtos.Testing;
 using Model.Dtos.Common;
 using System.Linq.Expressions;
 
+using Microsoft.AspNetCore.JsonPatch;
+
 namespace IServices.Testing
 {
     /// <summary>
@@ -16,12 +18,10 @@ namespace IServices.Testing
         /// <summary>
         /// 获取题库列表（可筛选）
         /// </summary>
-        /// <param name="courseId">按课程ID过滤（可空）</param>
-        /// <param name="isActive">按启用状态过滤（可空）</param>
-        /// <param name="keyword">按名称/描述/标签模糊匹配（可空）</param>
+        /// <param name="searchParam">查询参数</param>
         /// <param name="writeAndRead">读写分离（默认只读）</param>
         /// <returns>题库 DTO 集合</returns>
-        Task<IEnumerable<QuestionBankDto>> GetListAsync(long? courseId = null, bool? isActive = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 分页获取题库列表（对象化查询参数）
@@ -42,6 +42,11 @@ namespace IServices.Testing
         /// 按ID更新题库
         /// </summary>
         Task<bool> UpdateAsync(long id, QuestionBankReqDto reqDto);
+
+        /// <summary>
+        /// 局部更新题库
+        /// </summary>
+        Task<bool> PatchAsync(long id, JsonPatchDocument<QuestionBankReqDto> patchDoc);
 
         /// <summary>
         /// 根据条件删除题库（物理删除）

@@ -2,9 +2,10 @@ using Common.Enums;
 using Common.Helpers;
 using Model.Entities;
 using Model.Dtos;
+using Model.Dtos.Manager;
 using System.Linq.Expressions;
 
-namespace IServices
+namespace IServices.Manager
 {
     /// <summary>
     /// 管理员角色接口
@@ -17,16 +18,14 @@ namespace IServices
         Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
-        /// 查询指定数量列表
+        /// 获取角色列表（可筛选）
         /// </summary>
-        Task<IEnumerable<ApplicationRole>> QueryListAsync(int top, Expression<Func<ApplicationRole, bool>> funcWhere,
-            string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 查询分页列表
         /// </summary>
-        Task<PaginationList<ApplicationRole>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ApplicationRole, bool>> funcWhere,
-            string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 添加一条记录
@@ -39,8 +38,23 @@ namespace IServices
         Task<bool> UpdateAsync(int id, ManagerRolesEditDto modelDto);
 
         /// <summary>
+        /// 局部更新记录
+        /// </summary>
+        Task<bool> PatchAsync(int id, Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ManagerRolesEditDto> patchDoc);
+
+        /// <summary>
         /// 根据条件删除记录
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<ApplicationRole, bool>> funcWhere);
+
+        /// <summary>
+        /// 获取角色授权信息
+        /// </summary>
+        Task<RoleAuthorizeDto> GetAuthorizeAsync(int roleId);
+
+        /// <summary>
+        /// 保存角色授权信息
+        /// </summary>
+        Task SaveAuthorizeAsync(RoleAuthorizeDto dto);
     }
 }

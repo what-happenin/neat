@@ -3583,13 +3583,37 @@ namespace DBFactory.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
                     b.Property<int>("DataScope")
                         .HasColumnType("int")
                         .HasComment("数据范围");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
                     b.Property<byte>("IsSystem")
                         .HasColumnType("tinyint")
                         .HasComment("系统默认");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<string>("Name")
                         .HasMaxLength(256)
@@ -3603,11 +3627,14 @@ namespace DBFactory.Migrations
                         .HasColumnType("tinyint")
                         .HasComment("角色类型");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
-                        .HasComment("备注名");
+                        .HasComment("角色名");
 
                     b.HasKey("Id");
 

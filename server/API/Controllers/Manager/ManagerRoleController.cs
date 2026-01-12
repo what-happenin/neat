@@ -5,10 +5,14 @@ using Common.Extensions;
 using Common.Helpers;
 using Common.Exceptions;
 using IServices;
+using IServices.Manager;
 using Model.Entities;
 using Model.Dtos;
+using Model.Dtos.Manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Model.Entities.System;
+using Microsoft.AspNetCore.JsonPatch;
 
 namespace API.Controllers.Manager
 {
@@ -19,21 +23,17 @@ namespace API.Controllers.Manager
     [Route("api/system/manager-roles")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class ManagerRoleController(IManagerRoleService managerRoleService, IUserService userService,
-        IManagerMenuService managerMenuService, IMapper mapper) : ControllerBase
+    public class ManagerRoleController(IManagerRoleService managerRoleService, IManagerMenuService managerMenuService) : ControllerBase
     {
         private readonly IManagerRoleService _managerRoleService = managerRoleService;
-        private readonly IUserService _userService = userService;
         private readonly IManagerMenuService _managerMenuService = managerMenuService;
-        private readonly IMapper _mapper = mapper;
 
         #region 管理员调用接口==========================
         /// <summary>
         /// 根据ID获取数据
         /// 示例：/admin/manager/role/menu
         /// </summary>
-        [HttpGet("menu")]
-
+        [HttpGet("menu-tree")]
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetNavigation()
         {
@@ -51,25 +51,11 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpGet("{id}")]
-
         [AuthorizeFilter("ManagerRole", ActionType.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<ManagerRolesDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-            //检查当前用户是否超级管理员
-            bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             //查询数据库获取实体
-            // Remove RoleType check and use role name instead if needed, or simply trust standard RBAC
-            // For now, removing the RoleType==1 constraint as it's obsolete
             var model = await _managerRoleService.QueryAsync(x => x.Id == id, WriteRoRead.Write);
-            if (model == null)
-            {
-                throw new ResponseException($"数据[{id}]不存在或已删除");
-            }
             //根据字段进行塑形
             var result = model.ShapeData(param.Fields);
             return Ok(result);
@@ -80,32 +66,17 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-
         [AuthorizeFilter("ManagerRole", ActionType.View)]
-        public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
+        public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] ManagerRoleParameter searchParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ManagerRolesDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<ManagerRolesDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
+            // Limit override
+            searchParam.Limit = top;
 
-            //检查当前用户是否超级管理员
-            bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             //获取数据库列表
-            var resultFrom = await _managerRoleService.QueryListAsync(top,
-                x => x.Name != null
-                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || x.Name.Contains(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
-                searchParam.OrderBy ?? "-Id");
+            var list = await _managerRoleService.GetListAsync(searchParam);
 
-            //映射成DTO，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<ManagerRolesDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //返回成功200
+            //根据字段进行塑形
+            var resultDto = list.ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
@@ -114,44 +85,22 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-
         [AuthorizeFilter("ManagerRole", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
+        public async Task<IActionResult> GetList([FromQuery] ManagerRoleParameter searchParam, [FromQuery] PageParameter pageParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ManagerRolesDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<ManagerRolesDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
+            var page = await _managerRoleService.GetPageAsync(pageParam, searchParam);
 
-            //检查当前用户是否超级管理员
-            bool isSuperAdmin = await _userService.IsSuperAdminAsync();
-            //获取数据列表
-            var list = await _managerRoleService.QueryPageAsync(
-                pageParam.PageSize,
-                pageParam.PageIndex,
-                x => x.Name != null
-                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || x.Name.Contains(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
-                searchParam.OrderBy ?? "-Id");
-
-            //x-pagination
+            // x-pagination 响应头
             var paginationMetadata = new
             {
-                totalCount = list.TotalCount,
-                pageSize = list.PageSize,
-                pageIndex = list.PageIndex,
-                totalPages = list.TotalPages
+                totalCount = page.TotalCount,
+                pageSize = page.PageSize,
+                pageIndex = page.PageIndex,
+                totalPages = page.TotalPages
             };
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
-            //映射成DTO，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<ManagerRolesDto>>(list.Items).ShapeData(searchParam.Fields);
-            return Ok(resultDto);
+            return Ok(page.Items);
         }
 
         /// <summary>
@@ -159,12 +108,15 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role
         /// </summary>
         [HttpPost]
-
         [AuthorizeFilter("ManagerRole", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] ManagerRolesEditDto modelDto)
         {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
             var result = await _managerRoleService.AddAsync(modelDto);
-            return NoContent();
+            return Ok(result);
         }
 
         /// <summary>
@@ -172,11 +124,29 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpPut("{id}")]
-
         [AuthorizeFilter("ManagerRole", ActionType.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagerRolesEditDto modelDto)
         {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
             await _managerRoleService.UpdateAsync(id, modelDto);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 局部更新
+        /// </summary>
+        [HttpPatch("{id}")]
+        [AuthorizeFilter("ManagerRole", ActionType.Edit)]
+        public async Task<IActionResult> Patch([FromRoute] int id, [FromBody] JsonPatchDocument<ManagerRolesEditDto> patchDoc)
+        {
+            if (patchDoc == null)
+            {
+                throw new ResponseException("请求参数不能为空");
+            }
+            await _managerRoleService.PatchAsync(id, patchDoc);
             return NoContent();
         }
 
@@ -185,16 +155,10 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpDelete("{id}")]
-
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if (!await _managerRoleService.ExistsAsync<ApplicationRole>(x => x.Id == id))
-            {
-                throw new ResponseException($"数据[{id}]不存在或已删除");
-            }
-            var result = await _managerRoleService.DeleteAsync(x => x.Id == id);
-
+            await _managerRoleService.DeleteAsync(x => x.Id == id);
             return NoContent();
         }
 
@@ -203,26 +167,45 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role?ids=1,2,3
         /// </summary>
         [HttpDelete]
-
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
-        public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
+        public async Task<IActionResult> DeleteByIds([FromQuery] List<int> ids)
         {
-            if (Ids == null)
+            if (ids == null || !ids.Any())
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException("请选择要删除的记录");
             }
-            //将ID列表转换成IEnumerable
-            var arrIds = Ids.ToIEnumerable<int>();
-            if (arrIds == null)
-            {
-                throw new ResponseException("传输参数不符合规范");
-            }
-            //执行批量删除操作
-            await _managerRoleService.DeleteAsync(x => arrIds.Contains(x.Id));
+            
+            await _managerRoleService.DeleteAsync(x => ids.Contains(x.Id));
+            return NoContent();
+        }
 
+        /// <summary>
+        /// 获取角色授权信息 (DataScope + Menu Permissions)
+        /// </summary>
+        [HttpGet("{id}/authorize")]
+        [AuthorizeFilter("ManagerRole", ActionType.View)] 
+        // View 权限即可查看，或者定义新的 ActionType.Authorize? 
+        // 通常授权也是编辑的一种，但在获取时View即可。
+        public async Task<IActionResult> GetAuthorize([FromRoute] int id)
+        {
+            var result = await _managerRoleService.GetAuthorizeAsync(id);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 保存角色授权信息
+        /// </summary>
+        [HttpPut("{id}/authorize")]
+        [AuthorizeFilter("ManagerRole", ActionType.Edit)] // 授权通常属于编辑权限
+        public async Task<IActionResult> SaveAuthorize([FromRoute] int id, [FromBody] RoleAuthorizeDto dto)
+        {
+            if (id != dto.RoleId)
+            {
+                throw new ResponseException("角色ID不匹配");
+            }
+            await _managerRoleService.SaveAuthorizeAsync(dto);
             return NoContent();
         }
         #endregion
     }
 }
-

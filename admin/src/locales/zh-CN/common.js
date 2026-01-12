@@ -12,6 +12,7 @@ export default {
   success: '操作成功',
   error: '操作失败',
   tips: '提示',
+  createdTime: '创建时间',
   placeholder: {
     input: '请输入',
     select: '请选择'

@@ -1,0 +1,9 @@
+{
+  "System.ManagerRole.NotFound": "管理角色不存在或已删除",
+  "System.ManagerRole.UpdateFailed": "更新角色失败: {0}",
+  "System.ManagerRole.SystemRoleCannotDelete": "系统默认角色不可删除",
+  "System.ManagerRole.DuplicateName": "角色标识已存在",
+  "System.ManagerRole.SaveFailed": "保存角色失败: {0}",
+  "System.ManagerRole.DeleteFailed": "删除角色失败: {0}",
+  "System.ManagerRole.RoleHasUsers": "该角色下存在用户，无法删除"
+}

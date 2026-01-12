@@ -1,23 +1,20 @@
 <template>
 	<div class="mainbody">
-		<location-bar :data="[{title:'系统管理'},{title:'角色列表'}]"></location-bar>
-		<toolbar-box>
+		<location-bar :data="[{title:$t('manager.moduleName')},{title:$t('manager.role.title')}]"></location-bar>
+		<toolbar-box style="margin-bottom: 0px;">
 			<template #default>
-				<div class="list-box">
-					<div class="l-list">
-						<el-button-group>
-							<el-button icon="Plus" @click="$common.linkUrl('/manager/role/edit')">新增</el-button>
-							<el-button icon="Delete" @click="deleteCheckAll">删除</el-button>
-						</el-button-group>
+				<div class="lc-toolbar">
+					<div class="filters-row">
+						<el-input class="w-240" :placeholder="$t('common.placeholder.input')" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
+						<el-select class="w-160" v-model="datas.searchActive" :placeholder="$t('manager.role.isActive')" clearable @change="initData">
+							<el-option :label="$t('common.status.enable')" :value="true" />
+							<el-option :label="$t('common.status.disable')" :value="false" />
+						</el-select>
+						<el-button type="primary" icon="Search" @click="initData">{{ $t('common.search') }}</el-button>
 					</div>
-					<div class="r-list">
-						<div class="search-box">
-							<el-input placeholder="输入关健字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable>
-								<template #append>
-									<el-button icon="Search" @click="initData"></el-button>
-								</template>
-							</el-input>
-						</div>
+					<div class="actions-row">
+						<el-button type="primary" icon="Plus" @click="openAdd">{{ $t('common.add') }}</el-button>
+						<el-button type="danger" plain icon="Delete" @click="deleteCheckAll">{{ $t('common.delete') }}</el-button>
 					</div>
 				</div>
 			</template>
@@ -25,177 +22,215 @@
 		
 		<div class="content-box">
 			<el-card class="table-card">
-				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange">
+				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @selection-change="handleSelectionChange" @sort-change="onSortChange">
 					<el-table-column type="selection" width="45" :selectable="selectableRow"></el-table-column>
-					<el-table-column prop="name" label="角色标识" min-width="120"></el-table-column>
-					<el-table-column prop="title" label="角色名称" min-width="150"></el-table-column>
-					<el-table-column prop="isSystem" label="系统默认" width="90" align="center">
+					<el-table-column prop="id" label="ID" width="80" align="center" sortable="custom"></el-table-column>
+					<el-table-column prop="name" :label="$t('manager.role.name')" min-width="120"></el-table-column>
+					<el-table-column prop="title" :label="$t('manager.role.displayName')" min-width="150"></el-table-column>
+					<el-table-column prop="dataScope" :label="$t('manager.role.dataScope')" min-width="150">
 						<template #default="scope">
-							<el-icon v-if="scope.row.isSystem==1"><Check /></el-icon>
-							<el-icon v-else><Minus /></el-icon>
+							<el-tag type="info">{{ formatDataScope(scope.row.dataScope) }}</el-tag>
 						</template>
 					</el-table-column>
-					<el-table-column fixed="right" label="操作" width="120">
+					<el-table-column prop="sortOrder" :label="$t('manager.role.sortOrder')" width="100" align="center" sortable="custom"></el-table-column>
+					<el-table-column prop="createdTime" :label="$t('common.createdTime')" width="160" sortable="custom"></el-table-column>
+					<el-table-column prop="isActive" :label="$t('manager.role.isActive')" width="80" align="center">
 						<template #default="scope">
-							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/role/edit/${scope.row.id}`)"></el-button>
+							<el-tag v-if="scope.row.isActive" type="success">{{ $t('common.status.enable') }}</el-tag>
+							<el-tag v-else type="info">{{ $t('common.status.disable') }}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column prop="isSystem" :label="$t('manager.role.isSystem')" width="90" align="center">
+						<template #default="scope">
+							<el-tag v-if="scope.row.isSystem==1" type="warning" effect="plain">{{ $t('manager.role.isSystemTrue') }}</el-tag>
+							<el-tag v-else effect="plain">{{ $t('manager.role.isSystemFalse') }}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column fixed="right" :label="$t('common.tips')" width="160" align="center">
+						<template #default="scope">
+							<el-tooltip :content="$t('manager.role.authorize')" placement="top">
+								<el-button size="small" type="primary" link icon="Key" @click="$common.linkUrl(`/manager/role/authorize/${scope.row.id}`)"></el-button>
+							</el-tooltip>
+							<el-tooltip :content="$t('common.edit')" placement="top">
+								<el-button size="small" type="primary" link icon="Edit" @click="openEdit(scope.row.id)"></el-button>
+							</el-tooltip>
 							<template v-if="scope.row.isSystem==1">
-								<el-tooltip content="系统默认角色不可删除" placement="top">
-									<el-button size="small" type="danger" icon="Delete" :disabled="true"></el-button>
+								<el-tooltip :content="$t('manager.role.tips.systemRoleDelete')" placement="top">
+									<el-button size="small" type="danger" link icon="Delete" :disabled="true"></el-button>
 								</el-tooltip>
 							</template>
-							<el-button v-else size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+							<el-tooltip v-else :content="$t('common.delete')" placement="top">
+								<el-button size="small" type="danger" link icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+							</el-tooltip>
 						</template>
 					</el-table-column>
 				</el-table>
 			</el-card>
 			
 			<div class="pager-box">
-				<el-pagination background
-					@size-change="handleSizeChange"
-					@current-change="handleCurrentChange"
-					:current-page="datas.pageIndex"
-					:page-sizes="[10, 20, 50, 100]"
-					:page-size="datas.pageSize"
-					layout="total, sizes, prev, pager, next, jumper"
-					:total="datas.totalCount">
-				</el-pagination>
+				<Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
+					@update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
 			</div>
 		</div>
+		
+		<!-- Edit Dialog -->
+		<EditPage v-model="datas.dialogVisible" :id="datas.editId" @saved="handleSaved" />
 	</div>
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance } from "vue"
-	import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
+	import { ref,reactive,getCurrentInstance,onMounted } from "vue"
+	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
+	import Pager from '@/components/table/Pager.vue'
+	import EditPage from './edit.vue'
+	import { ManagerApi } from '@/api/manager.js'
+	import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
+	import { useI18n } from 'vue-i18n'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
+	const { t } = useI18n()
 	const tableRef = ref(null)
 	
+	// 通用工具
+	const { confirmDelete } = useConfirmDelete(proxy)
+	const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
+	const { fetchApiList } = useListHelpers(proxy.$api)
+
 	//定义属性
 	const datas = reactive({
 		loading: false,
 		keyword: '',
-		totalCount: 0,
-		pageSize: 10,
-		pageIndex: 1,
+		searchActive: null,
 		listData: [],
 		multipleSelection: [],
+		orderBy: '-Id',
+		dialogVisible: false,
+		editId: 0
 	})
+	
+	// DataScope Formatter
+	const formatDataScope = (val) => {
+		switch(val) {
+			case 1: return t('manager.role.dataScopes.all');
+			case 2: return t('manager.role.dataScopes.custom');
+			case 3: return t('manager.role.dataScopes.dept');
+			case 4: return t('manager.role.dataScopes.deptAndChild');
+			case 5: return t('manager.role.dataScopes.self');
+			default: return '-';
+		}
+	}
 	
 	//初始化数据
 	const initData = async() => {
-		let sendUrl = `/admin/manager/role?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
-		if (datas.keyword.length > 0) {
-			sendUrl += `&keyword=${encodeURIComponent(datas.keyword)}`
+		const params = {
+			keyword: datas.keyword,
+			orderBy: datas.orderBy
 		}
-		//获取分页列表
-		await proxy.$api.request({
-			url: sendUrl,
-			beforeSend() {
-				datas.loading = true
+		if (datas.searchActive !== null && datas.searchActive !== '') {
+			params.isActive = datas.searchActive
+		}
+
+		await fetchApiList({
+			apiMethod: ManagerApi.getRoles,
+			params: params,
+			makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+			onBefore: () => { datas.loading = true },
+			onSuccess: ({ items, headers }) => {
+				datas.listData = items
+				setFromHeaders(headers['x-pagination'])
 			},
-			success(res) {
-				datas.listData = res.data;
-				let pageInfo = JSON.parse(res.headers["x-pagination"])
-				datas.totalCount = pageInfo.totalCount
-				datas.pageSize = pageInfo.pageSize
-				datas.pageIndex = pageInfo.pageIndex
-			},
-			error(err) {
-				datas.listData = []
-			},
-			complete() {
-				datas.loading = false
-			}
+			onFinally: () => { datas.loading = false }
 		})
 	}
-	// 控制哪些行可被多选框选中：系统默认角色不可选
-	const selectableRow = (row, index) => {
-		return row.isSystem != 1
+	
+	// Open Add Dialog
+	const openAdd = () => {
+		datas.editId = 0
+		datas.dialogVisible = true
 	}
-	//多选删除
-	const deleteCheckAll = () => {
-		//拿到选中的数据
-		let list = datas.multipleSelection
-		//检查是否有选中
-		if (!list.length) {
-			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
-			return false;
-		}
-		// 过滤系统默认角色
-		const deletables = list.filter(x => x.isSystem != 1)
-		if (!deletables.length) {
-			proxy.$message({ type: 'warning', message: '系统默认角色不可删除' })
-			return
-		}
-		if (deletables.length < list.length) {
-			proxy.$message({ type: 'info', message: '已自动排除系统默认角色' })
-		}
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			let ids = deletables.map(obj => obj.id)
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/manager/role?ids=${ids.toString()}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					tableRef.value.clearSelection() //清除选中状态
-					initData() //重新加载列表
+
+	// Open Edit Dialog
+	const openEdit = (id) => {
+		datas.editId = id
+		datas.dialogVisible = true
+	}
+
+	// Handle Saved Event
+	const handleSaved = () => {
+		initData()
+	}
+	
+	// 排序
+	const onSortChange = ({ prop, order }) => {
+		const orderBy = buildOrderByFromSort(
+			{ prop, order },
+			{
+				defaultOrderBy: '-Id',
+				mapField: { 
+					id: 'Id', 
+					sortOrder: 'SortOrder', 
+					createdTime: 'CreatedTime' 
 				}
-			})
-		}).catch(() => { })
+			}
+		)
+		datas.orderBy = orderBy || '-Id'
+		p.pageIndex = 1
+		initData()
 	}
-	//单项删除
-	const deleteItem = (val) => {
-		// 兜底：防止误删系统默认角色
-		const target = datas.listData.find(x => x.id === val)
-		if (target && target.isSystem == 1) {
-			proxy.$message({ type: 'warning', message: '系统默认角色不可删除' })
-			return
-		}
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/manager/role/${val}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					initData() //重新加载列表
-				}
-			})
-			
-		}).catch(() => { })
+	
+	//分页大小切换
+	const handleSizeChange = (val) => {
+		onSizeChange(val)
+		initData()
 	}
-	//选中第几行
+	
+	//当前页切换
+	const handleCurrentChange = (val) => {
+		onCurrentChange(val)
+		initData()
+	}
+	
+	//表格多选
 	const handleSelectionChange = (val) => {
 		datas.multipleSelection = val
 	}
-	//每页显示数量
-	const handleSizeChange = (val) => {
-		if (datas.pageSize != val) {
-			datas.pageSize = val
-			initData()
-		}
-	}
-	//跳转到第几页
-	const handleCurrentChange = (val) => {
-		if (datas.pageIndex != val) {
-			datas.pageIndex = val
-			initData()
-		}
+	
+	//表格行是否可选
+	const selectableRow = (row, index) => {
+		return row.isSystem != 1
 	}
 	
-	//执行初始化方法
-	initData()
+	//单个删除
+	const deleteItem = (id) => {
+		confirmDelete({
+			url: `/api/system/manager-roles?ids=${id}`,
+			message: t('common.confirmDelete'),
+			onSuccess: initData
+		})
+	}
+	
+	//批量删除
+	const deleteCheckAll = () => {
+		if (datas.multipleSelection.length == 0) {
+			proxy.$message.error(t('manager.role.tips.selectDelete'))
+			return
+		}
+		const ids = datas.multipleSelection.map(item => `ids=${item.id}`).join('&')
+		confirmDelete({
+			url: `/api/system/manager-roles?${ids}`,
+			message: t('common.confirmDelete'),
+			onSuccess: initData
+		})
+	}
+	
+	onMounted(() => {
+		initData()
+	})
 </script>
+
+<style scoped>
+.table-card {
+	min-height: calc(100vh - 200px);
+}
+</style>
