@@ -17,9 +17,9 @@ namespace DBFactory.Extensions
 
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = searchParam.Keyword.Trim();
-                query = query.Where(x => (x.Name != null && x.Name.Contains(kw)) 
-                                      || (x.Title != null && x.Title.Contains(kw)));
+                var kw = searchParam.Keyword.Trim().ToLower();
+                query = query.Where(x => (x.Name != null && x.Name.ToLower().Contains(kw)) 
+                                      || (x.Title != null && x.Title.ToLower().Contains(kw)));
             }
 
             return query;

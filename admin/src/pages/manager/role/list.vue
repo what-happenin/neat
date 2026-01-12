@@ -46,22 +46,11 @@
 							<el-tag v-else effect="plain">{{ $t('manager.role.isSystemFalse') }}</el-tag>
 						</template>
 					</el-table-column>
-					<el-table-column fixed="right" :label="$t('common.tips')" width="160" align="center">
+					<el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
 						<template #default="scope">
-							<el-tooltip :content="$t('manager.role.authorize')" placement="top">
-								<el-button size="small" type="primary" link icon="Key" @click="$common.linkUrl(`/manager/role/authorize/${scope.row.id}`)"></el-button>
-							</el-tooltip>
-							<el-tooltip :content="$t('common.edit')" placement="top">
-								<el-button size="small" type="primary" link icon="Edit" @click="openEdit(scope.row.id)"></el-button>
-							</el-tooltip>
-							<template v-if="scope.row.isSystem==1">
-								<el-tooltip :content="$t('manager.role.tips.systemRoleDelete')" placement="top">
-									<el-button size="small" type="danger" link icon="Delete" :disabled="true"></el-button>
-								</el-tooltip>
-							</template>
-							<el-tooltip v-else :content="$t('common.delete')" placement="top">
-								<el-button size="small" type="danger" link icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
-							</el-tooltip>
+							<el-button size="small" :title="$t('manager.role.authorize')"  icon="Key" @click="$router.push(`/manager/role/authorize/${scope.row.id}`)"></el-button>
+							<el-button size="small" :title="$t('common.edit')"  icon="Edit" @click="openEdit(scope.row.id)"></el-button>
+							<el-button size="small" :title="$t('manager.role.tips.systemRoleDelete')" type="danger" plain icon="Delete" :disabled="scope.row.isSystem==1" @click="deleteItem(scope.row.id)"></el-button>
 						</template>
 					</el-table-column>
 				</el-table>

@@ -128,10 +128,10 @@
 			try {
 				if (props.id > 0) {
 					await ManagerApi.updateRole(props.id, datas.model)
-					proxy.$common.message(t('manager.role.tips.saveSuccess'))
+					proxy.$message.success(t('manager.role.tips.saveSuccess'))
 				} else {
 					await ManagerApi.createRole(datas.model)
-					proxy.$common.message(t('manager.role.tips.addSuccess'))
+					proxy.$message.success(t('manager.role.tips.addSuccess'))
 				}
 				emits('saved')
 				nextTick(() => {

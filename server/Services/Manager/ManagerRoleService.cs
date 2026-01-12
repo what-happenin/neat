@@ -101,7 +101,7 @@ namespace Services.Manager
             _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
 
             //检查名称是否重复
-            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && string.Equals(x.Name, modelDto.Name, StringComparison.OrdinalIgnoreCase)))
+            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && x.Name.ToLower() == modelDto.Name.ToLower()))
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
@@ -130,7 +130,7 @@ namespace Services.Manager
             var model = await _roleManager.FindByIdAsync(id.ToString()) ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
             //检查名称是否重复
-            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && x.Id != id && x.Name == modelDto.Name))
+            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && x.Id != id && x.Name.ToLower() == modelDto.Name.ToLower()))
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
@@ -221,6 +221,8 @@ namespace Services.Manager
         /// <summary>
         /// 获取角色授权信息
         /// </summary>
+        /// <param name="roleId">角色ID</param>
+        /// <returns>授权DTO包含数据范围和权限列表</returns>
         public async Task<RoleAuthorizeDto> GetAuthorizeAsync(int roleId)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
@@ -231,6 +233,7 @@ namespace Services.Manager
 
             // 提取权限标识 (Controller.Action)
             // ManagerMenuService 存储权限时，Type=MenuName, Value=Controller.Action
+            // 过滤掉不包含 '.' 的 Claim (例如可能是其他类型的 Claim)
             var menuIds = claims
                 .Where(c => c.Value.Contains('.'))
                 .Select(c => c.Value)
@@ -247,6 +250,7 @@ namespace Services.Manager
         /// <summary>
         /// 保存角色授权信息
         /// </summary>
+        /// <param name="dto">授权信息DTO</param>
         public async Task SaveAuthorizeAsync(RoleAuthorizeDto dto)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
@@ -269,7 +273,7 @@ namespace Services.Manager
             var newClaims = new List<Claim>();
             foreach (var perm in dto.MenuIds)
             {
-                // perm 格式应为 "Controller.Action"
+                // perm 格式应为 "Controller.Action" (例如 "ManagerRole.Edit")
                 var parts = perm.Split('.');
                 if (parts.Length < 2) continue;
 
@@ -282,6 +286,7 @@ namespace Services.Manager
 
                 if (menu != null && !string.IsNullOrEmpty(menu.Name))
                 {
+                    // Claim Type = 菜单标识(Name), Claim Value = 具体权限(Controller.Action)
                     newClaims.Add(new Claim(menu.Name, perm));
                 }
             }
