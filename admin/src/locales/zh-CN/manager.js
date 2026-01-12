@@ -9,9 +9,9 @@ export default {
     namePlaceholder: '唯一标识，推荐使用英文',
     displayName: '角色名称',
     displayNamePlaceholder: '角色显示名称',
-    isSystem: '属性', // or 系统默认
+    isSystem: '系统默认', // or 系统默认
     isSystemTrue: '系统',
-    isSystemFalse: '自定义',
+    isSystemFalse: '否',
     sortOrder: '排序',
     isActive: '状态',
     authorize: '授权',

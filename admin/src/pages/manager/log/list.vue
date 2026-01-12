@@ -43,8 +43,8 @@
         <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @sort-change="onSortChange">
           <el-table-column prop="userName" label="用户名" width="110"></el-table-column>
           <el-table-column prop="ip" label="IP" width="130"></el-table-column>
-          <el-table-column prop="controllerName" label="控制器" width="120"></el-table-column>
-          <el-table-column prop="actionName" label="动作" width="120"></el-table-column>
+          <el-table-column prop="controllerName" label="控制器" width="160"></el-table-column>
+          <el-table-column prop="actionName" label="动作" width="160"></el-table-column>
           <el-table-column prop="method" label="请求方式" width="100">
             <template #default="scope">
               <el-tag size="small" effect="dark">{{scope.row.method}}</el-tag>

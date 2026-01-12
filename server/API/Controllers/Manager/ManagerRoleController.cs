@@ -182,10 +182,12 @@ namespace API.Controllers.Manager
         /// <summary>
         /// 获取角色授权信息 (DataScope + Menu Permissions)
         /// </summary>
+        /// <remarks>
+        /// 获取角色的数据范围和已分配的菜单/API权限点。
+        /// 需要 ManagerRole.View 权限。
+        /// </remarks>
         [HttpGet("{id}/authorize")]
         [AuthorizeFilter("ManagerRole", ActionType.View)] 
-        // View 权限即可查看，或者定义新的 ActionType.Authorize? 
-        // 通常授权也是编辑的一种，但在获取时View即可。
         public async Task<IActionResult> GetAuthorize([FromRoute] int id)
         {
             var result = await _managerRoleService.GetAuthorizeAsync(id);
@@ -195,6 +197,10 @@ namespace API.Controllers.Manager
         /// <summary>
         /// 保存角色授权信息
         /// </summary>
+        /// <remarks>
+        /// 更新角色的数据范围和菜单/API权限点。
+        /// 需要 ManagerRole.Edit 权限。
+        /// </remarks>
         [HttpPut("{id}/authorize")]
         [AuthorizeFilter("ManagerRole", ActionType.Edit)] // 授权通常属于编辑权限
         public async Task<IActionResult> SaveAuthorize([FromRoute] int id, [FromBody] RoleAuthorizeDto dto)

@@ -255,8 +255,9 @@ export default{
 				}
 			}
 			if (!method || method === "get") {
-				if (params.data) {
-					instance.get(url, { params: params.data }).then(res => {
+				const queryParams = params.params || params.data
+				if (queryParams) {
+					instance.get(url, { params: queryParams }).then(res => {
 						callback(res)
 						resolve(res)
 					}).catch(handleError)
