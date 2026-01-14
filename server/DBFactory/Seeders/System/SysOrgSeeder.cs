@@ -75,6 +75,40 @@ namespace DBFactory.Seeders.System
             orgs.Add(comp1_north);
             orgs.Add(Create(10321, "东北办事处", "COMP001_NE", 1032, OrgType.Department));
 
+            var dict = orgs.ToDictionary(x => x.Id);
+
+            string EnsurePath(SysOrg org)
+            {
+                if (!string.IsNullOrEmpty(org.Path))
+                {
+                    return org.Path;
+                }
+
+                if (!org.ParentId.HasValue)
+                {
+                    org.Level = 1;
+                    org.Path = $",{org.Id},";
+                    return org.Path;
+                }
+
+                if (!dict.TryGetValue(org.ParentId.Value, out var parent))
+                {
+                    org.Level = 1;
+                    org.Path = $",{org.Id},";
+                    return org.Path;
+                }
+
+                var parentPath = EnsurePath(parent);
+                org.Level = parent.Level + 1;
+                org.Path = $"{parentPath}{org.Id},";
+                return org.Path;
+            }
+
+            foreach (var org in orgs)
+            {
+                EnsurePath(org);
+            }
+
             // Insert with Identity Insert
             await SeedHelper.InsertWithIdentityAsync(_context, orgs);
         }
@@ -106,8 +140,10 @@ namespace DBFactory.Seeders.System
                 Type = type,
                 IsActive = true,
                 SortOrder = (int)id, // Simple sort
-                Path = string.Empty, // TODO: Fix path if needed
-                Level = 0
+                Path = string.Empty,
+                Level = 0,
+                OrgId = id,
+                CreateId = 1
             };
         }
     }

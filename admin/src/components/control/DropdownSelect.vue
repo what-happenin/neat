@@ -79,9 +79,9 @@
 	const handleClear = () => {
 		datas.title = props.placeholder
 		try { tree.value && tree.value.setCurrentKey(null) } catch {}
-		// 统一将清空态设置为 0（占位），方便父组件识别并不传递查询参数
-		emits('update:modelValue', 0)
-		emits('change', 0)
+		// 清空时统一传递 null，父组件可按“未选择”处理（例如不附带查询参数）
+		emits('update:modelValue', null)
+		emits('change', null)
 	}
 	
 	//选中回调

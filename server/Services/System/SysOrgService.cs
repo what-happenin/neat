@@ -11,6 +11,7 @@ using Common.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using Common.Extensions;
+using DBFactory.Abstractions;
 
 namespace Services.System
 {
@@ -32,7 +33,11 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            if (_context is IDataPermissionContext dataContext)
+            {
+                dataContext.BypassQueryFilters = true;
+            }
             var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
 
             // 1. 获取全量数据 (对于组织表，数据量通常不大，全量加载性能可控)
@@ -78,6 +83,10 @@ namespace Services.System
         public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            if (_context is IDataPermissionContext dataContext)
+            {
+                dataContext.BypassQueryFilters = true;
+            }
             var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(keyword))
