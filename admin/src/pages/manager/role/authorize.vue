@@ -138,10 +138,21 @@
 			const menuRes = await ManagerApi.getMenuTree()
 			const rawTree = menuRes.data || []
 			
-			// 3. Load Role Authorize Info (Menu Ids)
 			const authRes = await ManagerApi.getAuthorize(datas.id)
-			// authRes.data = { roleId, dataScope, menuIds: ["Controller.Action", ...] }
-			const authorizedPerms = new Set(authRes.data.menuIds || [])
+			const rawMenuIds = authRes.data.menuIds || []
+			const authorizedPerms = new Set()
+
+			rawMenuIds.forEach(item => {
+				if (!item) {
+					return
+				}
+				const str = String(item)
+				const parts = str.split("|")
+				const value = parts.length === 2 ? parts[1] : parts[0]
+				if (value && value.includes(".")) {
+					authorizedPerms.add(value)
+				}
+			})
 			
 			// 4. 初始化树状态：根据 authorizedPerms 设置 isSelected
 			// 先遍历一遍设置初始状态
@@ -193,9 +204,33 @@
 
 	// 资源 Checkbox 变更
 	const handleResourceCheck = (val, node, data) => {
+		// 当勾选任意资源时，自动勾选本菜单及父级菜单的 Show 资源，保证导航可见
+		if (val) {
+			// 当前菜单：优先勾选自身的 Show 资源
+			if (data.resource && data.resource.length) {
+				const selfShow = data.resource.find(r => r.name === 'Show')
+				if (selfShow && !selfShow.isSelected) {
+					selfShow.isSelected = true
+				}
+			}
+			// 向上勾选父级菜单的 Show 资源
+			let p = node.parent
+			while (p && p.level > 0) {
+				const parentData = p.data
+				if (parentData.resource && parentData.resource.length) {
+					const parentShow = parentData.resource.find(r => r.name === 'Show')
+					if (parentShow && !parentShow.isSelected) {
+						parentShow.isSelected = true
+					}
+					// 重新计算父级自身聚合状态
+					TreeUtils.recalcSelf(parentData)
+				}
+				p = p.parent
+			}
+		}
 		// 重新计算当前菜单节点的聚合状态
 		TreeUtils.recalcSelf(data)
-		// 向上更新父级
+		// 向上更新父级选中/半选状态
 		updateParentState(node)
 	}
 
@@ -226,21 +261,19 @@
 		datas.loading = true
 		try {
 			const selectedPerms = []
-			
-			// 遍历整棵树收集选中的资源
+
 			TreeUtils.walk(datas.menuTree, node => {
 				if (node.resource && node.resource.length) {
 					node.resource.forEach(res => {
 						if (res.isSelected) {
-							// 构造后端需要的 Controller.Action 格式
-							selectedPerms.push(`${node.controller}.${res.name}`)
+							selectedPerms.push(`${node.name}|${node.controller}.${res.name}`)
 						}
 					})
 				}
 			})
 			
 			datas.model.roleId = datas.id
-			datas.model.menuIds = selectedPerms
+			datas.model.menuIds = Array.from(new Set(selectedPerms))
 			
 			await ManagerApi.saveAuthorize(datas.id, datas.model)
 			proxy.$message.success(t('common.tips.saveSuccess'))

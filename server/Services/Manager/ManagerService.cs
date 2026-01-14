@@ -197,7 +197,8 @@ namespace Services.Manager
                 Avatar = modelDto.Avatar,
                 RealName = modelDto.RealName,
                 IsAudit = modelDto.IsAudit,
-                AddTime = DateTime.Now
+                AddTime = DateTime.Now,
+                OrgId = modelDto.OrgId
             };
             //HASH密码，保存用户
             var result = await _userManager.CreateAsync(user, modelDto.Password);
