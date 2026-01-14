@@ -68,6 +68,10 @@ namespace DBFactory.Interceptors
                     // 当 CreateId 尚未正确赋值时，自动按当前上下文用户填充
                     if (scoped.CreateId <= 0 && currentUserId > 0)
                         scoped.CreateId = currentUserId;
+
+                    // 当 OrgId 尚未正确赋值时，自动按当前上下文组织填充
+                    if (!scoped.OrgId.HasValue && dbContext.CurrentOrgId.HasValue)
+                        scoped.OrgId = dbContext.CurrentOrgId.Value;
                 }
 
                 // 3) 业务雪花ID（IBusinessSnowflakeId）

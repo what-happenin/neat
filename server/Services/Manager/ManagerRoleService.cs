@@ -218,6 +218,7 @@ namespace Services.Manager
             return true;
         }
 
+        #region 角色授权
         /// <summary>
         /// 获取角色授权信息
         /// </summary>
@@ -229,14 +230,14 @@ namespace Services.Manager
             var role = await _roleManager.FindByIdAsync(roleId.ToString())
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
+            // 获取该角色当前所有权限 Claims
             var claims = await _roleManager.GetClaimsAsync(role);
 
-            // 提取权限标识 (Controller.Action)
-            // ManagerMenuService 存储权限时，Type=MenuName, Value=Controller.Action
-            // 过滤掉不包含 '.' 的 Claim (例如可能是其他类型的 Claim)
+            // 提取权限标识，前端按 "MenuName|Controller.Action" 解析
+            // 这里保留 Type + Value 方便前端精确定位到菜单维度
             var menuIds = claims
                 .Where(c => c.Value.Contains('.'))
-                .Select(c => c.Value)
+                .Select(c => $"{c.Type}|{c.Value}")
                 .ToList();
 
             return new RoleAuthorizeDto
@@ -266,29 +267,61 @@ namespace Services.Manager
             }
 
             // 2. 更新功能权限 (Claims)
-            // 获取所有菜单以匹配 Controller -> MenuName (Claim Type)
+            // 获取所有菜单，便于根据菜单标识(Name) 做匹配
             var menus = await _context.Set<ManagerMenus>().ToListAsync();
 
-            // 构造新的 Claims
-            var newClaims = new List<Claim>();
-            foreach (var perm in dto.MenuIds)
+            // 使用 (Type, Value) 维度去重，避免生成重复 Claim
+            // 仅处理新协议格式：MenuName|Controller.Action
+            var distinctRawPerms = dto.MenuIds?.Distinct().ToList() ?? new List<string>();
+            var claimSet = new HashSet<(string Type, string Value)>();
+
+            foreach (var rawPerm in distinctRawPerms)
             {
-                // perm 格式应为 "Controller.Action" (例如 "ManagerRole.Edit")
-                var parts = perm.Split('.');
-                if (parts.Length < 2) continue;
-
-                var controller = parts[0];
-                
-                // 根据 Controller 查找对应的菜单名称 (作为 Claim Type)
-                // 注意：若多个菜单使用相同 Controller，通常它们属于同一模块，任选一个匹配的 Menu Name 即可
-                // ManagerMenuService 校验逻辑：x.Type == modelt.Name && x.Value == $"{modelt.Controller}.{item}"
-                var menu = menus.FirstOrDefault(m => m.Controller == controller);
-
-                if (menu != null && !string.IsNullOrEmpty(menu.Name))
+                if (string.IsNullOrWhiteSpace(rawPerm))
                 {
-                    // Claim Type = 菜单标识(Name), Claim Value = 具体权限(Controller.Action)
-                    newClaims.Add(new Claim(menu.Name, perm));
+                    continue;
                 }
+
+                // 新协议：MenuName|Controller.Action
+                var pipeParts = rawPerm.Split('|');
+                if (pipeParts.Length != 2)
+                {
+                    continue;
+                }
+
+                var menuName = pipeParts[0];
+                var valuePart = pipeParts[1];
+
+                var valueSegments = valuePart.Split('.');
+                if (valueSegments.Length < 2)
+                {
+                    continue;
+                }
+
+                var controllerFromValue = valueSegments[0];
+                var actionFromValue = valueSegments[1];
+
+                // 通过菜单标识精确找到对应菜单
+                var menuByName = menus.FirstOrDefault(m => m.Name == menuName);
+                if (menuByName == null || string.IsNullOrWhiteSpace(menuByName.Name))
+                {
+                    continue;
+                }
+
+                // 以菜单上的 Controller 为准，必要时纠正 Value 中的前缀
+                var controller = string.IsNullOrWhiteSpace(menuByName.Controller)
+                    ? controllerFromValue
+                    : menuByName.Controller;
+
+                var normalizedValue = controller + "." + actionFromValue;
+                claimSet.Add((menuByName.Name, normalizedValue));
+            }
+
+            // 将去重后的 (Type, Value) 转成 IdentityRoleClaim
+            var newClaims = new List<Claim>();
+            foreach (var item in claimSet)
+            {
+                newClaims.Add(new Claim(item.Type, item.Value));
             }
 
             // 获取并移除旧的权限 Claims
@@ -312,5 +345,6 @@ namespace Services.Manager
                 }
             }
         }
+        #endregion
     }
 }
