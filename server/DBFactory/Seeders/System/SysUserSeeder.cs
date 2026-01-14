@@ -28,11 +28,11 @@ namespace DBFactory.Seeders.System
             {
                 CreateRole(1, "SuperAdmin", "超级管理员", 1, 1), // All
                 CreateRole(2,"SystemAdmin","系统管理员", 1, 1), // All
-                CreateRole(3, "SchoolAdmin", "校级管理员", 0, 4), // DeptAndChild
-                CreateRole(4, "Teacher", "教师", 0, 5), // Self
+                CreateRole(3, "SchoolAdmin", "校级管理员", 0, 2), // DeptAndChild
+                CreateRole(4, "Teacher", "教师", 0, 4), // Self
                 CreateRole(5, "DeptManager", "部门经理", 0, 3), // Dept
-                CreateRole(6, "Employee", "普通员工", 0, 5), // Self
-                CreateRole(7, "Member", "会员", 1, 5), // Self
+                CreateRole(6, "Employee", "普通员工", 0, 4), // Self
+                CreateRole(7, "Member", "会员", 1, 4), // Self
             };
             await SeedHelper.InsertWithIdentityAsync(_context, roles);
 
@@ -40,17 +40,17 @@ namespace DBFactory.Seeders.System
             var users = new List<ApplicationUser>
             {
                 // admin - SuperAdmin (No Org)
-                CreateUser(1, "superadmin", "Qwe!23", null),
+                CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All),
                 // systemadmin - Org 100 (No Org)
-                CreateUser(2, "admin", "Qwe!23", null),
+                CreateUser(2, "admin", "Qwe!23", null, DataScopeMode.All),
                 // schooladmin - Org 100 (Neat 示范实验小学)
-                CreateUser(3, "schooladmin", "Qwe!23", 100),
+                CreateUser(3, "schooladmin", "Qwe!23", 100, DataScopeMode.OrgAndChild),
                 // teacher - Org 111 (一年级1班)
-                CreateUser(4, "teacher", "Qwe!23", 111),
+                CreateUser(4, "teacher", "Qwe!23", 111, DataScopeMode.Self),
                 // deptleader - Org 1020 (技术中心)
-                CreateUser(5, "deptleader", "Qwe!23", 1020),
+                CreateUser(5, "deptleader", "Qwe!23", 1020, DataScopeMode.OrgOnly),
                 // sales - Org 10311 (杭州分部)
-                CreateUser(6, "sales", "Qwe!23", 10311)
+                CreateUser(6, "sales", "Qwe!23", 10311, DataScopeMode.Self)
             };
             await SeedHelper.InsertWithIdentityAsync(_context, users);
 
@@ -97,7 +97,7 @@ namespace DBFactory.Seeders.System
             };
         }
 
-        private ApplicationUser CreateUser(int id, string username, string password, long? orgId)
+        private ApplicationUser CreateUser(int id, string username, string password, long? orgId, DataScopeMode dataScope)
         {
             var user = new ApplicationUser
             {
@@ -110,7 +110,8 @@ namespace DBFactory.Seeders.System
                 SecurityStamp = Guid.NewGuid().ToString(),
                 ConcurrencyStamp = Guid.NewGuid().ToString(),
                 OrgId = orgId,
-                Status = 0 // Normal
+                Status = 0, // Normal
+                DataScope = dataScope
             };
             user.PasswordHash = _passwordHasher.HashPassword(user, password);
             return user;
@@ -118,6 +119,12 @@ namespace DBFactory.Seeders.System
 
         private Managers CreateManager(int id, int userId, string realName, bool isSuper)
         {
+            var orgId = _context.Set<ApplicationUser>()
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.OrgId)
+                .FirstOrDefault();
+
             return new Managers
             {
                 Id = id,
@@ -127,7 +134,8 @@ namespace DBFactory.Seeders.System
                 IsAudit = 0,
                 ManagerCode = $"M{id:D4}",
                 AddTime = DateTime.Now,
-                CreateId = 1,
+                OrgId = orgId,
+                CreateId = userId,
                 CreatedBy = "system",
                 CreatedTime = DateTime.UtcNow
             };
