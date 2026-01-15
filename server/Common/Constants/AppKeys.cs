@@ -10,7 +10,7 @@ namespace Common.Constants
         /// <summary>
         /// 产品名称
         /// </summary>
-        public const string ASSEMBLY_NAME = "Edua";
+        public const string ASSEMBLY_NAME = "Neat";
         /// <summary>
         /// 版本号全称
         /// </summary>
@@ -25,5 +25,16 @@ namespace Common.Constants
         /// 静态文件目录名
         /// </summary>
         public const string DIRECTORY_WEB_PATH = "wwwroot";
+    }
+
+    /// <summary>
+    /// 身份认证配置键常量
+    /// </summary>
+    public static class AuthKeys
+    {
+        public const string AuthenticationIssuerKey = "Authentication:Issuer";
+        public const string AuthenticationAudienceKey = "Authentication:Audience";
+        public const string AuthenticationSecretKey = "Authentication:SecretKey";
+        public const string AuthenticationExpiredKey = "Authentication:Expired";
     }
 }

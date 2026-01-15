@@ -4,10 +4,12 @@ using Common.Extensions;
 using Common.Infrastructure.Cache;
 using ICacheService = Common.Infrastructure.Cache.ICacheService;
 using Common.Infrastructure.Security.Hash;
+using Common.Constants;
 using DBFactory.Database;
 using IServices;
 using Model.Entities;
 using Model.Dtos;
+using Model.Enums.System;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -54,23 +56,10 @@ namespace Services.System
             //验证完毕，删除验证码
             await _cacheService.RemoveAsync(loginDto.CodeKey ?? string.Empty);
 
-            //查找用户，AsNoTracking非跟踪查询
-            var user = await _context.Set<ApplicationUser>().AsNoTracking()
-                .FirstOrDefaultAsync(x => x.UserName == loginDto.UserName || x.Email == loginDto.UserName || x.PhoneNumber == loginDto.UserName)
-                ?? throw new ResponseException("用户不存在或已删除");
+            var user = await FindUserForPasswordLoginAsync(loginDto);
 
-            if (user.Status == 1)
-            {
-                throw new ResponseException("账户未验证，请验证通过后登录");
-            }
-            if (user.Status == 2)
-            {
-                throw new ResponseException("账户待审核，请等待审核后登录");
-            }
-            if (user.Status == 3)
-            {
-                throw new ResponseException("账户异常，请联系管理员");
-            }
+            EnsureUserStatusValid(user);
+
             //验证用户名密码
             var loginResult = await _signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, false);
             if (!loginResult.Succeeded)
@@ -98,23 +87,11 @@ namespace Services.System
             }
             //验证完毕，删除验证码
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
-            //查找用户，AsNoTracking非跟踪查询
-            var user = await _context.Set<ApplicationUser>().AsNoTracking()
-                .FirstOrDefaultAsync(x => x.PhoneNumber == modelDto.Phone)
-                ?? throw new ResponseException("用户不存在或已删除");
 
-            if (user.Status == 1)
-            {
-                throw new ResponseException("账户未验证，请验证通过后登录");
-            }
-            if (user.Status == 2)
-            {
-                throw new ResponseException("账户待审核，请等待审核后登录");
-            }
-            if (user.Status == 3)
-            {
-                throw new ResponseException("账户异常，请联系管理员");
-            }
+            var user = await FindUserByPhoneAsync(modelDto.Phone!);
+
+            EnsureUserStatusValid(user);
+
             //生成Token
             return await CreateTokenAsync(user.Id);
         }
@@ -126,23 +103,10 @@ namespace Services.System
         {
             _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
 
-            //查找用户，AsNoTracking非跟踪查询
-            var user = await _context.Set<ApplicationUser>().AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Id == userId)
-                ?? throw new ResponseException("用户不存在或已删除");
+            var user = await FindUserByIdAsync(userId);
 
-            if (user.Status == 1)
-            {
-                throw new ResponseException("账户未验证，请验证通过后登录");
-            }
-            if (user.Status == 2)
-            {
-                throw new ResponseException("账户待审核，请等待审核后登录");
-            }
-            if (user.Status == 3)
-            {
-                throw new ResponseException("账户异常，请联系管理员");
-            }
+            EnsureUserStatusValid(user);
+
             //生成Token
             return await CreateTokenAsync(user.Id);
         }
@@ -239,61 +203,155 @@ namespace Services.System
                 throw new ResponseException("请先连接数据库");
             }
 
-            //查找用户
-            var user = await _context.Set<ApplicationUser>()
+            var user = await LoadUserForTokenAsync(userId);
+            var claims = await BuildClaimsAsync(user);
+            var jwtToken = BuildJwtToken(claims);
+
+            //生成Token
+            string accessToken = new JwtSecurityTokenHandler().WriteToken(jwtToken);
+            string refreshToken = GenerateToken();
+
+            await UpdateUserLoginInfoAsync(user, refreshToken);
+
+            //返回Token
+            return new Tokens(accessToken, refreshToken);
+        }
+
+        /// <summary>
+        /// 登录场景下查找用户（用户名 / 邮箱 / 手机号）
+        /// </summary>
+        private async Task<ApplicationUser> FindUserForPasswordLoginAsync(LoginDto loginDto)
+        {
+            return await _context.Set<ApplicationUser>().AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserName == loginDto.UserName
+                                          || x.Email == loginDto.UserName
+                                          || x.PhoneNumber == loginDto.UserName)
+                ?? throw new ResponseException("用户不存在或已删除");
+        }
+
+        /// <summary>
+        /// 根据手机号查找用户（用于手机验证码登录）
+        /// </summary>
+        private async Task<ApplicationUser> FindUserByPhoneAsync(string phone)
+        {
+            return await _context.Set<ApplicationUser>().AsNoTracking()
+                .FirstOrDefaultAsync(x => x.PhoneNumber == phone)
+                ?? throw new ResponseException("用户不存在或已删除");
+        }
+
+        /// <summary>
+        /// 根据用户ID查找用户（用于第三方登录）
+        /// </summary>
+        private async Task<ApplicationUser> FindUserByIdAsync(int userId)
+        {
+            return await _context.Set<ApplicationUser>().AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == userId)
+                ?? throw new ResponseException("用户不存在或已删除");
+        }
+
+        /// <summary>
+        /// 校验用户账户状态是否允许登录
+        /// </summary>
+        private static void EnsureUserStatusValid(ApplicationUser user)
+        {
+            if (user.Status == (byte)UserAccountStatus.PendingVerification)
+            {
+                throw new ResponseException("账户未验证，请验证通过后登录");
+            }
+
+            if (user.Status == (byte)UserAccountStatus.PendingReview)
+            {
+                throw new ResponseException("账户待审核，请等待审核后登录");
+            }
+
+            if (user.Status == (byte)UserAccountStatus.Locked)
+            {
+                throw new ResponseException("账户异常，请联系管理员");
+            }
+        }
+
+        /// <summary>
+        /// 加载生成Token所需的用户信息
+        /// </summary>
+        private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
+        {
+            return await _context.Set<ApplicationUser>()
                 .Include(x => x.Member)
                 .Include(x => x.Manager)
                 .FirstOrDefaultAsync(x => x.Id == userId)
                 ?? throw new ResponseException("用户不存在或已删除");
+        }
 
-            //判断管理员或会员，用于权限验证区分
-            //设置Claim
+        /// <summary>
+        /// 构建JWT所需的声明集合
+        /// </summary>
+        private async Task<IList<Claim>> BuildClaimsAsync(ApplicationUser user)
+        {
             List<Claim> claims =
             [
                 new Claim(JwtRegisteredClaimNames.Nbf,
                     $"{new DateTimeOffset(DateTime.Now).ToUnixTimeSeconds()}"),
-                new Claim (JwtRegisteredClaimNames.Exp,
-                    $"{new DateTimeOffset(DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["Authentication:Expired"]))).ToUnixTimeSeconds()}"),
-                new Claim (ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim (ClaimTypes.Name, user.UserName?? "")
+                new Claim(JwtRegisteredClaimNames.Exp,
+                    $"{new DateTimeOffset(DateTime.Now.AddMinutes(GetTokenExpiredMinutes())).ToUnixTimeSeconds()}"),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.UserName ?? string.Empty)
             ];
+
             var roleNames = await _userManager.GetRolesAsync(user);
             foreach (var roleName in roleNames)
             {
                 var roleClaim = new Claim(ClaimTypes.Role, roleName);
                 claims.Add(roleClaim);
             }
-            //签名Signiture
-            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Authentication:SecretKey"] ?? string.Empty));
-            var token = new JwtSecurityToken(
-                    //颁发者
-                    issuer: _configuration["Authentication:Issuer"],
-                    //接收者
-                    audience: _configuration["Authentication:Audience"],
-                    //过期时间
-                    expires: DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["Authentication:Expired"])),
-                    //签名证书
-                    signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
-                    //自定义参数
-                    claims: claims
-                    );
-            //生成Token
-            string accessToken = new JwtSecurityTokenHandler().WriteToken(token);
-            string refreshToken = GenerateToken();
 
-            //更新用户信息
+            return claims;
+        }
+
+        /// <summary>
+        /// 构建JWT访问令牌
+        /// </summary>
+        private JwtSecurityToken BuildJwtToken(IList<Claim> claims)
+        {
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration[AuthKeys.AuthenticationSecretKey] ?? string.Empty));
+
+            return new JwtSecurityToken(
+                issuer: _configuration[AuthKeys.AuthenticationIssuerKey],
+                audience: _configuration[AuthKeys.AuthenticationAudienceKey],
+                expires: DateTime.Now.AddMinutes(GetTokenExpiredMinutes()),
+                signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
+                claims: claims
+            );
+        }
+
+        /// <summary>
+        /// 更新用户登录信息并持久化刷新令牌
+        /// </summary>
+        private async Task UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
+        {
             user.RefreshToken = refreshToken;
-            user.LastLoginIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress.ToString();
+
+            var httpContext = _httpContextAccessor.HttpContext;
+            if (httpContext != null)
+            {
+                user.LastLoginIp = httpContext.Connection.RemoteIpAddress?.ToString();
+            }
+
             user.LastLoginTime = DateTime.Now;
             _context.Set<ApplicationUser>().Update(user);
-            var result = await this.SaveAsync();
-            //异常错误提示
+
+            var result = await SaveAsync();
             if (!result)
             {
                 throw new ResponseException("获取Token时发生错误");
             }
-            //返回Token
-            return new Tokens(accessToken, refreshToken);
+        }
+
+        /// <summary>
+        /// 获取配置中的过期时间（分钟）
+        /// </summary>
+        private double GetTokenExpiredMinutes()
+        {
+            return Convert.ToDouble(_configuration[AuthKeys.AuthenticationExpiredKey]);
         }
 
         /// <summary>
