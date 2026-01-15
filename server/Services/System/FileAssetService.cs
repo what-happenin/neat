@@ -129,7 +129,12 @@ namespace Services.System
                 Id = x.Id,
                 Path = x.Path,
                 Size = x.Size,
-                ContentType = x.ContentType
+                ContentType = x.ContentType,
+                OriginalName = x.OriginalName,
+                FileExtension = x.FileExtension,
+                StorageProvider = x.StorageProvider,
+                Sha256 = x.Sha256,
+                CreatedTime = x.CreatedTime
             }).ToList();
 
             return PaginationList<FileAssetDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);

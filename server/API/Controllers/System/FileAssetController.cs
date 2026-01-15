@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.Entities.System;
 using Model.Dtos.System;
+using AutoMapper;
 
 namespace API.Controllers.System
 {
@@ -24,11 +25,13 @@ namespace API.Controllers.System
     {
         private readonly IFileAssetService _fileAssetService;
         private readonly IUserService _userService;
+        private readonly IMapper _mapper;
 
-        public FileAssetController(IFileAssetService fileAssetService, IUserService userService)
+        public FileAssetController(IFileAssetService fileAssetService, IUserService userService, IMapper mapper)
         {
             _fileAssetService = fileAssetService;
             _userService = userService;
+            _mapper = mapper;
         }
 
         [HttpGet]
@@ -57,13 +60,7 @@ namespace API.Controllers.System
                 throw new ResponseException("文件资产不存在或已删除", ErrorCode.NotFound);
             }
 
-            var dto = new FileAssetDto
-            {
-                Id = asset.Id,
-                Path = asset.Path,
-                Size = asset.Size,
-                ContentType = asset.ContentType
-            };
+            var dto = _mapper.Map<FileAssetDto>(asset);
 
             return Ok(dto);
         }

@@ -38,7 +38,7 @@ namespace Model.Profiles.DataOrg
                 }
                 catch { }
             }
-            return !string.IsNullOrEmpty(s.TemplateFile.Path) ? System.IO.Path.GetFileName(s.TemplateFile.Path) : null;
+            return !string.IsNullOrEmpty(s.TemplateFile.Path) ? Path.GetFileName(s.TemplateFile.Path) : null;
         }
     }
 }

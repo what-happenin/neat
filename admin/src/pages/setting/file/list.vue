@@ -1,23 +1,20 @@
 <template>
   <div class="mainbody">
-    <location-bar :data="[{ title: '系统设置' }, { title: $t('setting.app.title') }]"></location-bar>
+    <location-bar :data="[{ title: '系统设置' }, { title: $t('setting.file.title') }]"></location-bar>
 
     <toolbar-box style="margin-bottom: 0px;">
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">
-            <el-input class="w-240" :placeholder="$t('setting.app.placeholder.name')" v-model="datas.keyword"
-              @clear="initData" @keyup.enter.native="initData" clearable />
-            <el-select class="w-160" v-model="datas.searchActive" :placeholder="$t('setting.app.placeholder.active')"
-              clearable @change="initData">
-              <el-option v-for="item in activeStatusOptions" :key="item.value" :label="item.label"
-                :value="item.value" />
-            </el-select>
-            <el-button type="primary" icon="Search" @click="initData">{{ $t('common.search') }}</el-button>
+            <el-input class="w-240" :placeholder="$t('setting.file.placeholder.name')" v-model="datas.keyword"
+              @clear="onSearch" @keyup.enter="onSearch" clearable />
+            <el-button type="primary" icon="Search" @click="onSearch">{{ $t('common.search') }}</el-button>
           </div>
           <div class="actions-row">
-            <el-button type="primary" icon="Plus" @click="openAdd">{{ $t('common.add') }}</el-button>
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">{{ $t('common.delete') }}</el-button>
+            <el-button type="primary" icon="Upload" @click="openUpload">
+              {{ $t('setting.file.upload.clickToUpload') }}
+            </el-button>
+            <el-button type="danger" plain icon="Delete" style="margin-left: 10px;" @click="deleteCheckAll">{{ $t('common.delete') }}</el-button>
           </div>
         </div>
       </template>
@@ -33,35 +30,18 @@
               <span class="grey">{{ scope.row.id }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('setting.app.name')" prop="name" min-width="200" />
-          <el-table-column :label="$t('setting.app.appKey')" prop="appKey" min-width="220" />
-          <el-table-column :label="$t('setting.app.permissions')" min-width="220" show-overflow-tooltip>
+          <el-table-column :label="$t('setting.file.originalName')" prop="originalName" min-width="200" show-overflow-tooltip />
+          <el-table-column :label="$t('setting.file.extension')" prop="fileExtension" width="100" />
+          <el-table-column :label="$t('setting.file.size')" width="120" prop="size">
             <template #default="scope">
-              <span class="grey">{{ scope.row.permissions }}</span>
+              {{ formatFileSize(scope.row.size) }}
             </template>
           </el-table-column>
-          <el-table-column :label="$t('setting.app.rateLimit')" width="140" prop="rateLimitPerMinute">
+          <el-table-column :label="$t('setting.file.storageProvider')" prop="storageProvider" width="120" />
+          <el-table-column prop="createdTime" :label="$t('setting.file.createdTime')" width="160" :sortable="'custom'" />
+          <el-table-column fixed="right" :label="$t('common.operator')" width="140">
             <template #default="scope">
-              <el-input-number size="small" v-model="scope.row.rateLimitPerMinute" :min="0" :max="99999999"
-                @change="updateField(scope.row.id, '/rateLimitPerMinute', scope.row.rateLimitPerMinute)" />
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('setting.app.isActive')" width="80" align="center">
-            <template #default="scope">
-              <el-switch :active-value="true" :inactive-value="false" v-model="scope.row.isActive"
-                @change="updateField(scope.row.id, '/isActive', scope.row.isActive)" />
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('setting.app.sortOrder')" width="120" prop="sortOrder" :sortable="'custom'">
-            <template #default="scope">
-              <el-input-number size="small" v-model="scope.row.sortOrder" :min="0" :max="99999999"
-                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)" />
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdTime" :label="$t('setting.app.createdTime')" width="160" :sortable="'custom'" />
-          <el-table-column fixed="right" :label="$t('common.operator')" width="120">
-            <template #default="scope">
-              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+              <el-button size="small" icon="View" :title="$t('setting.file.dialog.detail')" @click="openDetail(scope.row)" />
               <el-button size="small" plain type="danger" icon="Delete" :title="$t('common.delete')"
                 @click="deleteItem(scope.row.id)" />
             </template>
@@ -73,60 +53,96 @@
         @update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
     </div>
 
-    <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
+    <!-- Detail Dialog -->
+    <el-dialog v-model="datas.detailVisible" :title="$t('setting.file.dialog.detail')" width="800px" append-to-body>
+      <Detail :data="datas.currentDetail" />
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="datas.detailVisible = false">{{ $t('common.close') }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- Upload Dialog -->
+    <el-dialog v-model="datas.uploadVisible" :title="$t('setting.file.upload.clickToUpload')" width="800px" append-to-body @close="closeUpload">
+      <el-upload
+        ref="uploadRef"
+        class="upload-demo"
+        drag
+        multiple
+        :action="uploadUrl"
+        :headers="uploadHeaders"
+        :auto-upload="false"
+        v-model:file-list="datas.uploadList"
+        :on-success="handleUploadSuccess"
+        :on-error="handleUploadError"
+      >
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">
+          Drop file here or <em>click to upload</em>
+        </div>
+      </el-upload>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeUpload">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" @click="submitUpload" :loading="datas.uploading">
+            {{ $t('setting.file.upload.start') }}
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance } from 'vue'
+import { ref, reactive, getCurrentInstance, computed } from 'vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort, usePatchField } from '@/composables/useListHelpers'
+import Detail from './detail.vue'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
-import { useEnumStore } from '@/stores/enums'
 import { SettingApi } from '@/api/setting'
+import { formatFileSize } from '@/utils/fileUtils'
+import { UploadFilled } from '@element-plus/icons-vue'
+import { useUserStore } from '@/stores/userStore'
 
-const ENUM_ACTIVE_STATUS = 'ActiveStatus'
-const DEFAULT_ORDER_BY = 'SortOrder,-Id'
+const DEFAULT_ORDER_BY = '-Id'
 
 const { t } = useI18n()
 const { proxy } = getCurrentInstance()
+const userStore = useUserStore()
 const tableRef = ref(null)
+const uploadRef = ref(null)
 const { confirmDelete } = useConfirmDelete(proxy)
-const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
 const { fetchApiList } = useListHelpers(proxy.$api)
 
-const enumStore = useEnumStore()
-const activeStatusOptions = ref([])
+const uploadUrl = '/api/system/uploads'
+const uploadHeaders = computed(() => ({
+  Authorization: `Bearer ${userStore.token.accessToken}`
+}))
 
 const datas = reactive({
   loading: false,
   keyword: '',
   listData: [],
   multipleSelection: [],
-  dialogVisible: false,
-  editId: 0,
-  searchActive: null,
-  orderBy: DEFAULT_ORDER_BY
+  detailVisible: false,
+  currentDetail: {},
+  orderBy: DEFAULT_ORDER_BY,
+  uploadVisible: false,
+  uploadList: [],
+  uploading: false
 })
-
-const { patchField } = usePatchField(SettingApi.patchApp, val => { datas.loading = val })
-
-const loadEnums = async () => {
-  await enumStore.getEnums([ENUM_ACTIVE_STATUS])
-  activeStatusOptions.value = enumStore.dict[ENUM_ACTIVE_STATUS] || []
-}
 
 const initData = async () => {
   const query = {
     keyword: datas.keyword,
-    isActive: (datas.searchActive === null || datas.searchActive === '') ? null : (datas.searchActive === 1),
     orderBy: datas.orderBy
   }
 
   await fetchApiList({
-    apiMethod: SettingApi.getApps,
+    apiMethod: SettingApi.getFileAssets,
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -139,21 +155,22 @@ const initData = async () => {
   })
 }
 
+const onSearch = () => {
+  p.pageIndex = 1
+  initData()
+}
+
 const onSortChange = ({ prop, order }) => {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
       defaultOrderBy: DEFAULT_ORDER_BY,
-      mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' }
+      mapField: { createdTime: 'CreatedTime' }
     }
   )
   datas.orderBy = orderBy || DEFAULT_ORDER_BY
   p.pageIndex = 1
   initData()
-}
-
-const updateField = async (id, path, val) => {
-  await patchField(id, path, val)
 }
 
 const handleSelectionChange = (val) => {
@@ -166,7 +183,7 @@ const deleteByIds = async (ids) => {
     return
   }
 
-  const url = `/api/system/sys-apps?ids=${ids.join(',')}`
+  const url = `/api/system/file-assets?ids=${ids.join(',')}`
   confirmDelete({
     url,
     method: 'delete',
@@ -183,25 +200,57 @@ const deleteCheckAll = () => {
   deleteByIds(ids)
 }
 
-const openAdd = () => {
-  datas.editId = 0
-  datas.dialogVisible = true
+const openDetail = (row) => {
+  datas.currentDetail = row
+  datas.detailVisible = true
 }
 
-const openEdit = (id) => {
-  datas.editId = id
-  datas.dialogVisible = true
+const openUpload = () => {
+  datas.uploadList = []
+  datas.uploadVisible = true
 }
 
-const handleSaved = () => {
+const closeUpload = () => {
+  datas.uploadVisible = false
+  datas.uploadList = []
   initData()
+}
+
+const submitUpload = () => {
+  if (datas.uploadList.length === 0) {
+    proxy.$message.warning(t('common.tips'))
+    return
+  }
+  datas.uploading = true
+  uploadRef.value.submit()
+}
+
+const handleUploadSuccess = (response, uploadFile, uploadFiles) => {
+  // Check if all files are uploaded
+  const allUploaded = uploadFiles.every(f => f.status === 'success')
+  if (allUploaded) {
+    datas.uploading = false
+    proxy.$message.success(t('common.success'))
+    // closeUpload will refresh list
+    closeUpload()
+  }
+}
+
+const handleUploadError = (err) => {
+  datas.uploading = false
+  proxy.$message.error(t('common.fail'))
 }
 
 const handleSizeChange = (val) => onSizeChange(val, initData)
 const handleCurrentChange = (val) => onCurrentChange(val, initData)
 
-  ; (async () => {
-    await loadEnums()
-    await initData()
-  })()
+; (async () => {
+  await initData()
+})()
 </script>
+
+<style scoped>
+.w-240 {
+  width: 240px;
+}
+</style>

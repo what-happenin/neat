@@ -43,5 +43,30 @@ export default {
       add: '新增三方应用',
       edit: '编辑三方应用'
     }
+  },
+  file: {
+    title: '文件资产管理',
+    originalName: '原始文件名',
+    path: '文件路径',
+    size: '大小',
+    extension: '扩展名',
+    storageProvider: '存储节点',
+    sha256: '文件哈希',
+    contentType: 'MIME类型',
+    createdTime: '上传时间',
+    metaJson: '扩展信息',
+    placeholder: {
+      name: '输入文件名搜索'
+    },
+    dialog: {
+      detail: '文件资产详情',
+      upload: '上传文件'
+    },
+    upload: {
+      clickToUpload: '点击上传',
+      start: '开始上传',
+      dragTip: '将文件拖到此处，或点击上传',
+      tip: '支持任意文件格式，建议不超过 100MB'
+    }
   }
 }
