@@ -2,14 +2,15 @@ using Common.Enums;
 using Common.Exceptions;
 using Common.Extensions;
 using Common.Infrastructure.Cache;
-using ICacheService = Common.Infrastructure.Cache.ICacheService;
 using Common.Infrastructure.Security.Hash;
 using Common.Constants;
 using DBFactory.Database;
 using IServices;
 using Model.Entities;
+using Model.Entities.System;
 using Model.Dtos;
 using Model.Enums.System;
+using Model.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -193,9 +194,42 @@ namespace Services.System
             return tokens;
         }
 
-        /// <summary>
-        /// 生成Token以及更新用户信息
-        /// </summary>
+        public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read)
+        {
+            _context = _contextFactory.CreateContext(writeAndRead);
+
+            var app = await _context.Set<SysApp>().AsNoTracking()
+                .FirstOrDefaultAsync(x => x.AppKey == clientId && x.IsActive);
+            if (app == null || app.AppSecret != clientSecret)
+            {
+                return null;
+            }
+
+            var expiresMinutes = GetTokenExpiredMinutes();
+
+            var claims = new List<Claim>
+            {
+                new Claim("client_id", app.AppKey),
+                new Claim("app_id", app.Id.ToString())
+            };
+
+            if (!string.IsNullOrWhiteSpace(app.Permissions))
+            {
+                claims.Add(new Claim("scope", app.Permissions));
+            }
+
+            var jwtToken = BuildJwtToken(claims);
+            var accessToken = new JwtSecurityTokenHandler().WriteToken(jwtToken);
+
+            return new TokenResponseDto
+            {
+                AccessToken = accessToken,
+                ExpiresIn = (int)(expiresMinutes * 60),
+                Scope = app.Permissions,
+                AppId = app.Id
+            };
+        }
+
         private async Task<Tokens> CreateTokenAsync(int userId)
         {
             if (_context == null)

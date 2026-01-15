@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Model.Abstractions.Dtos;
 
 namespace Model.Dtos.System
 {
@@ -53,5 +54,10 @@ namespace Model.Dtos.System
         public long Size { get; set; }
         public string? ContentType { get; set; }
     }
-}
 
+    public class FileAssetParameter : BaseParameter
+    {
+        public string? StorageProvider { get; set; }
+        public string? Sha256 { get; set; }
+    }
+}

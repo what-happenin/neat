@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Http.Features;
 using Model.Dtos;
 using NLog;
 using NLog.Web;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +66,27 @@ builder.Services.AddParsingModule();
 builder.Services.AddDataOrgModule();
 builder.Services.AddSwaggerModule();
 builder.Services.AddCustomLocalization(builder.Environment);
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy("OpenApiPerClient", httpContext =>
+    {
+        // 启用 RateLimiter，中间件 + 策略 + 每个 AppKey 固定额度
+        var clientId = httpContext.User.FindFirst("client_id")?.Value;
+        var partitionKey = string.IsNullOrWhiteSpace(clientId)
+            ? $"anon:{httpContext.Connection.RemoteIpAddress}"
+            : $"client:{clientId}";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 1000,
+                Window = TimeSpan.FromMinutes(1),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            });
+    });
+});
 
 var app = builder.Build();
 
@@ -79,6 +102,8 @@ app.UseStaticFiles();
 app.UseRouting();
 //使用跨域
 app.UseCors("cors");
+//接口限流
+app.UseRateLimiter();
 //启用认证
 app.UseAuthentication();
 

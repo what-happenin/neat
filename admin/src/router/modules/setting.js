@@ -135,6 +135,21 @@ const SettingRoutes = [
             requiresAuth: true,
         }
     },
+    {
+        path: '/setting/app/list',
+        component: () => import('@/pages/setting/app/list.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
+    {
+        path: '/setting/app/edit/:id(\\d+)?',
+        props: true,
+        component: () => import('@/pages/setting/app/edit.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
     // 开发工具
     {
         path: '/devtool/components',
