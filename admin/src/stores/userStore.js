@@ -18,8 +18,17 @@ export const useUserStore = defineStore('userStore', {
 		//this指向state属性，推荐只读，修改使用$patch
 		login(token) {
 			this.token = token;
-			http.setToken(token.accessToken, token.refreshToken)
-			router.push({path: '/'})
+            const extra = {};
+            if (token.forceChangePassword) {
+                extra.forceChangePassword = token.forceChangePassword;
+            }
+			http.setToken(token.accessToken, token.refreshToken, extra)
+            
+            if (token.forceChangePassword) {
+                router.push({path: '/manager/password'})
+            } else {
+			    router.push({path: '/'})
+            }
 		},
 		async logout() {
 			//调用后端注销接口

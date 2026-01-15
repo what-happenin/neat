@@ -31,9 +31,11 @@
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
 	import FormBox from '../../components/layout/FormBox.vue'
+    import { useUserStore } from '../../stores/userStore.js'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
+    const userStore = useUserStore()
 	//Ref对象
 	const editFormRef = ref(null)
 	
@@ -58,13 +60,11 @@
 		rules: {
 			password: [
 				{ required: true, message: '请输入当前登录密码', trigger: 'blur' },
-				{ min: 6, max: 128, message: '密码长度在至少6位', trigger: 'blur' },
-				{ pattern: /^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$/, message: '必须英文字母数字组合', trigger: 'blur' }
+				{ min: 6, max: 128, message: '密码长度在至少6位', trigger: 'blur' }
 			],
 			newPassword: [
 				{ required: true, message: '请输入新密码', trigger: 'blur' },
-				{ min: 6, max: 128, message: '密码长度在至少6位', trigger: 'blur' },
-				{ pattern: /^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$/, message: '必须英文字母数字组合', trigger: 'blur' }
+				{ pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/, message: '密码至少8位，包含大小写字母、数字和特殊字符', trigger: 'blur' }
 			],
 			confirmPassword: [
 				{ required: true, validator: validatePass, trigger: 'blur' }
@@ -87,6 +87,11 @@
 					},
 					success(res) {
 						editFormRef.value.form.resetFields()
+                        // Update store to remove force flag if it exists
+                        if (userStore.token.forceChangePassword) {
+                             const newToken = { ...userStore.token, forceChangePassword: false };
+                             userStore.login(newToken);
+                        }
 					},
 					complete() {
 						datas.loading = false

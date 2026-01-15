@@ -6,6 +6,7 @@ using Common.Exceptions;
 using DBFactory.Database;
 using IServices;
 using Model.Entities;
+using Model.Enums.System;
 using Model.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -129,7 +130,8 @@ namespace Services.Member
                 UserName = modelDto.UserName,
                 Email = modelDto.Email,
                 PhoneNumber = modelDto.Phone,
-                Status = modelDto.Status
+                Status = modelDto.Status,
+                ForceChangePassword = true
             };
             //将用户与角色关联
             user.UserRoles = new List<ApplicationUserRole>()
@@ -208,6 +210,15 @@ namespace Services.Member
             user.Email = modelDto.Email;
             user.PhoneNumber = modelDto.Phone;
             user.Status = modelDto.Status;
+
+            // 如果用户被锁定，强制下线
+            bool isLocked = user.Status == (byte)UserAccountStatus.Locked;
+            if (isLocked)
+            {
+                user.RefreshToken = null;
+                user.RefreshTokenExpiredTime = null;
+            }
+
             //会员信息
             user.Member = new Members()
             {
@@ -232,6 +243,13 @@ namespace Services.Member
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
+
+            // 如果锁定，更新 SecurityStamp
+            if (isLocked)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
+
             //如果密码不为空，则重置密码
             if (!string.IsNullOrWhiteSpace(modelDto.Password))
             {
@@ -239,6 +257,12 @@ namespace Services.Member
                 string token = await _userManager.GeneratePasswordResetTokenAsync(user);
                 //重置密码
                 await _userManager.ResetPasswordAsync(user, token, modelDto.Password);
+
+                // 强制下线：清空刷新令牌并更新SecurityStamp
+                user.RefreshToken = null;
+                user.RefreshTokenExpiredTime = null;
+                user.ForceChangePassword = true;
+                await _userManager.UpdateSecurityStampAsync(user);
             }
             return true;
         }

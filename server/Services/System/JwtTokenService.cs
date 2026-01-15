@@ -62,9 +62,15 @@ namespace Services.System
             EnsureUserStatusValid(user);
 
             //验证用户名密码
-            var loginResult = await _signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, false);
+            var loginResult = await _signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, true);
             if (!loginResult.Succeeded)
             {
+                if (loginResult.IsLockedOut)
+                {
+                    var end = await _userManager.GetLockoutEndDateAsync(user);
+                    var time = end?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                    throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked, 423);
+                }
                 throw new ResponseException("用户名或密码不正确");
             }
             //生成Token
@@ -182,16 +188,33 @@ namespace Services.System
             //查找用户
             var user = await _context.Set<ApplicationUser>()
                 .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken)
-                ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
+                ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
 
-            if (DateTime.Compare(user.LastLoginTime.GetValueOrDefault(), DateTime.Now) > new TimeSpan(30, 0, 0, 0).Ticks)
+            //检查过期
+            // 使用 RefreshTokenExpiredTime 判断
+            if (user.RefreshTokenExpiredTime == null || DateTime.Now > user.RefreshTokenExpiredTime.Value)
             {
-                throw new ResponseException("认证过期，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status403Forbidden);
+                throw new ResponseException("认证过期，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
             }
 
             Tokens tokens = await CreateTokenAsync(user.Id);
 
             return tokens;
+        }
+
+        /// <summary>
+        /// 撤销用户的RefreshToken
+        /// </summary>
+        public async Task RevokeRefreshTokenAsync(int userId)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var user = await _context.Set<ApplicationUser>().FirstOrDefaultAsync(x => x.Id == userId);
+            if (user != null)
+            {
+                user.RefreshToken = null;
+                user.RefreshTokenExpiredTime = null;
+                await SaveAsync();
+            }
         }
 
         public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read)
@@ -248,7 +271,10 @@ namespace Services.System
             await UpdateUserLoginInfoAsync(user, refreshToken);
 
             //返回Token
-            return new Tokens(accessToken, refreshToken);
+            return new Tokens(accessToken, refreshToken)
+            {
+                ForceChangePassword = user.ForceChangePassword
+            };
         }
 
         /// <summary>
@@ -363,6 +389,7 @@ namespace Services.System
         private async Task UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
             user.RefreshToken = refreshToken;
+            user.RefreshTokenExpiredTime = DateTime.Now.AddDays(GetRefreshTokenExpiredDays());
 
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null)
@@ -386,6 +413,14 @@ namespace Services.System
         private double GetTokenExpiredMinutes()
         {
             return Convert.ToDouble(_configuration[AuthKeys.AuthenticationExpiredKey]);
+        }
+
+        /// <summary>
+        /// 获取配置中的RefreshToken过期时间（天）
+        /// </summary>
+        private double GetRefreshTokenExpiredDays()
+        {
+            return Convert.ToDouble(_configuration[AuthKeys.RefreshTokenExpiredKey]);
         }
 
         /// <summary>

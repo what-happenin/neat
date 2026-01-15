@@ -25,6 +25,11 @@ router.beforeEach((to, from, next) => {
 	if (to.matched.some(record => record.meta.requiresAuth)) {
 		// 判断是否已登录
 		if (store.isLoggedIn) {
+            // 强制修改密码
+            if (store.token.forceChangePassword && to.path !== '/manager/password') {
+                next('/manager/password')
+                return
+            }
 			next()
 			return
 		}

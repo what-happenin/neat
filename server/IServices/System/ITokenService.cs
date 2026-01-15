@@ -34,6 +34,10 @@ namespace IServices
         /// </summary>
         Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write);
 
+        /// <summary>
+        /// 撤销用户的RefreshToken
+        /// </summary>
+        Task RevokeRefreshTokenAsync(int userId);
         
         Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read);
     }

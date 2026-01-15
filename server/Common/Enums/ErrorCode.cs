@@ -33,6 +33,10 @@ namespace Common.Enums
         /// </summary>
         TokenExpired = 403,
         /// <summary>
+        /// 账户已锁定
+        /// </summary>
+        UserLocked = 423,
+        /// <summary>
         /// 字段重复
         /// </summary>
         RepeatField = 416,
