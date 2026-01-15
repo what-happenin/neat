@@ -43,5 +43,30 @@ export default {
       add: 'Add App',
       edit: 'Edit App'
     }
+  },
+  file: {
+    title: 'File Assets',
+    originalName: 'Original Name',
+    path: 'Path',
+    size: 'Size',
+    extension: 'Ext',
+    storageProvider: 'Storage',
+    sha256: 'Hash',
+    contentType: 'MIME Type',
+    createdTime: 'Created Time',
+    metaJson: 'Meta Info',
+    placeholder: {
+      name: 'Search by filename'
+    },
+    dialog: {
+      detail: 'File Detail',
+      upload: 'Upload File'
+    },
+    upload: {
+      clickToUpload: 'Click to Upload',
+      start: 'Start Upload',
+      dragTip: 'Drag file here or click to upload',
+      tip: 'Any file type, max 100MB recommended'
+    }
   }
 }

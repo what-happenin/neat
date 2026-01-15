@@ -150,6 +150,21 @@ const SettingRoutes = [
             requiresAuth: true,
         }
     },
+    {
+        path: '/setting/file/list',
+        component: () => import('@/pages/setting/file/list.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
+    {
+        path: '/setting/file/detail/:id(\\d+)?',
+        props: true,
+        component: () => import('@/pages/setting/file/detail.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
     // 开发工具
     {
         path: '/devtool/components',

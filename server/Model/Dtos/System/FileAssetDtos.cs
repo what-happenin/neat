@@ -53,6 +53,11 @@ namespace Model.Dtos.System
         public string Path { get; set; } = string.Empty;
         public long Size { get; set; }
         public string? ContentType { get; set; }
+        public string? OriginalName { get; set; }
+        public string? FileExtension { get; set; }
+        public string? StorageProvider { get; set; }
+        public string? Sha256 { get; set; }
+        public DateTime CreatedTime { get; set; }
     }
 
     public class FileAssetParameter : BaseParameter
