@@ -74,7 +74,7 @@ namespace DBFactory.Configurations
             // builder.HasIndex(x => x.CourseId);
 
             // Quiz -> TestPaper（不级联，避免从 TestPaper 触发多路径级联）
-            builder.HasOne<TestPaper>()
+            builder.HasOne(x => x.TestPaper)
                    .WithMany(tp => tp.Quizzes)
                    .HasForeignKey(x => x.TestPaperId)
                    .OnDelete(DeleteBehavior.NoAction);
@@ -90,7 +90,7 @@ namespace DBFactory.Configurations
             builder.HasIndex(x => x.MemberId);
 
             // AnswerSheet -> Quiz（不级联）
-            builder.HasOne<Quiz>(x => x.Quiz)
+            builder.HasOne(x => x.Quiz)
                    .WithMany()
                    .HasForeignKey(x => x.QuizId)
                    .OnDelete(DeleteBehavior.NoAction);
@@ -124,7 +124,7 @@ namespace DBFactory.Configurations
                    .HasForeignKey(x => x.TestPaperId)
                    .OnDelete(DeleteBehavior.NoAction);
 
-            builder.HasOne<TestPaperQuestion>()
+            builder.HasOne(x => x.TestPaperQuestion)
                    .WithMany()
                    .HasForeignKey(x => x.TestPaperQuestionId)
                    .OnDelete(DeleteBehavior.NoAction);

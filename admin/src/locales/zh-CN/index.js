@@ -5,6 +5,7 @@ import dashboard from './dashboard'
 import testing from './testing'
 import jobs from './jobs'
 import manager from './manager'
+import setting from './setting'
 
 export default {
   el: zhCn,
@@ -13,5 +14,6 @@ export default {
   dashboard,
   testing,
   jobs,
-  manager
+  manager,
+  setting
 }

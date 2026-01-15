@@ -29,6 +29,15 @@ namespace Model.Profiles
 
             // DTO -> Entity
             CreateMap<SysOrgDto, OptionTreeDto>();
+
+
+            // SysApp -> DTO
+            CreateMap<SysApp, SysAppDto>();
+            // DTO -> SysApp
+            CreateMap<SysAppDto, SysApp>();
+            CreateMap<SysAppReqDto, SysApp>();
+            // 双向映射（用于 Patch 等场景）
+            CreateMap<SysApp, SysAppReqDto>();
         }
     }
 }

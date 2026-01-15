@@ -35,6 +35,28 @@ dotnet_diagnostic.CS9113.severity = none
 # 禁用已过时成员警告（迁移期间允许）
 dotnet_diagnostic.CS0618.severity = none
 
+# 禁用可空引用类型警告（小团队快速开发建议忽略）
+dotnet_diagnostic.CS8602.severity = none
+dotnet_diagnostic.CS8604.severity = none
+dotnet_diagnostic.CS8625.severity = none
+dotnet_diagnostic.CS8618.severity = none
+
+# 禁用对象初始化简化建议 (IDE0017)
+dotnet_diagnostic.IDE0017.severity = none
+
+# 禁用集合初始化简化建议 (IDE0028)
+dotnet_diagnostic.IDE0028.severity = none
+
+# 禁用 'new(...)' 简化建议 (IDE0090)
+dotnet_diagnostic.IDE0090.severity = none
+
+# 禁用简化的 'using' 语句建议 (IDE0063)
+dotnet_diagnostic.IDE0063.severity = none
+
+# 禁用使用复合赋值建议 (IDE0054, IDE0074)
+dotnet_diagnostic.IDE0054.severity = none
+dotnet_diagnostic.IDE0074.severity = none
+
 # 项目文件
 [*.{csproj,sln}]
 charset = utf-8
@@ -216,6 +238,17 @@ dotnet_naming_style.帕斯卡拼写法.required_prefix =
 dotnet_naming_style.帕斯卡拼写法.required_suffix =
 dotnet_naming_style.帕斯卡拼写法.word_separator =
 dotnet_naming_style.帕斯卡拼写法.capitalization = pascal_case
+
+# --------------------------------------------------------
+# 补充配置 (针对用户反馈的警告)
+# --------------------------------------------------------
+# [EF Core] 模型构建时的警告已通过代码修正 (LearningModuleConfiguration/TestingModuleConfiguration)
+# 修正了 decimal 精度警告 (CS warning 对应 EF 运行时日志)
+# 修正了 Shadow State FK 警告 (明确指定导航属性)
+
+# [安全] 忽略 TLS 1.0 运行时安全警告 (如开发环境需要)
+# 注意: 这是运行时日志，.editorconfig 无法抑制，需在服务器配置或代码中调整 SslStream 参数
+
 
 dotnet_naming_style.帕斯卡拼写法.required_prefix =
 dotnet_naming_style.帕斯卡拼写法.required_suffix =

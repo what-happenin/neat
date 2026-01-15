@@ -187,6 +187,7 @@ namespace DBFactory.Database
         public DbSet<Job>? Jobs { get; private set; }
         public DbSet<JobItem>? JobItems { get; private set; }
         public DbSet<FileAsset>? FileAssets { get; private set; }
+        public DbSet<SysApp>? SysApps { get; private set; }
         #endregion
         
         #region 数据组织 (DataOrg)

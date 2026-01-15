@@ -4,6 +4,7 @@ import menu from './menu'
 import dashboard from './dashboard'
 import testing from './testing'
 import manager from './manager'
+import setting from './setting'
 
 export default {
   el: en,
@@ -11,5 +12,6 @@ export default {
   menu,
   dashboard,
   testing,
-  manager
+  manager,
+  setting
 }

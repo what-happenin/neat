@@ -18,14 +18,20 @@ namespace DBFactory.Configurations
                                              IEntityTypeConfiguration<Job>,
                                              IEntityTypeConfiguration<JobItem>,
                                              IEntityTypeConfiguration<FileAsset>,
-                                             IEntityTypeConfiguration<NotifyTemplates>
-                                             
+                                             IEntityTypeConfiguration<NotifyTemplates>,
+                                             IEntityTypeConfiguration<SysApp>
     {
         public void Configure(EntityTypeBuilder<SysConfig> builder)
         {
             #region SysConfig 配置
             builder.ToTable("Config", "system");
             #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<SysApp> builder)
+        {
+            // Attribute configuration is sufficient for SysApp (Table, Index, etc.)
+            // Just need to ensure it's part of the model if explicit config is needed.
         }
 
         public void Configure(EntityTypeBuilder<Areas> builder)
