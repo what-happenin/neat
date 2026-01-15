@@ -14,7 +14,8 @@ namespace DBFactory.Seeders.System
 
         public async Task SeedAsync()
         {
-            if (await _context.Set<SysOrg>().AnyAsync())
+            // Use IgnoreQueryFilters to check if ANY data exists (including soft-deleted), to avoid PK conflicts
+            if (await _context.Set<SysOrg>().IgnoreQueryFilters().AnyAsync())
             {
                 return;
             }
@@ -115,22 +116,6 @@ namespace DBFactory.Seeders.System
 
         private SysOrg Create(long id, string name, string code, long? parentId, OrgType type)
         {
-            // Path calculation is simplified here. In real app, use TreeHelper.
-            // Assuming standard seed data, we can construct it if needed, or leave it empty and let logic fix it later.
-            // But for materialized path queries to work, we should populate it.
-            // Logic: parentPath + id + ","
-            
-            // Note: Since we are creating in order, we can't easily lookup parent path without a dictionary or DB query.
-            // For simplicity in seeding, I'll omit Path calculation logic here as it requires state.
-            // BUT, if the app relies on Path, this is bad.
-            // I'll assume for now that Path will be updated by a maintenance task or I can hardcode it for these specific items if crucial.
-            // Given the requirement for "Materialized Path", I should ideally fill it.
-            // I'll try to do a simple lookup since I have the list in memory? No, I'm building it.
-            
-            // Let's rely on a helper if I had one, but I don't want to overcomplicate.
-            // I'll set Path to empty for now. Or better: run a "FixPath" routine after insert?
-            // Or just hardcode since I know the IDs.
-            
             return new SysOrg
             {
                 Id = id,

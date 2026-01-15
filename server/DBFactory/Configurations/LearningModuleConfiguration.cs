@@ -55,6 +55,8 @@ namespace DBFactory.Configurations
         {
             #region Content 配置
             builder.ToTable("Content", "learning");
+            builder.Property(x => x.PassScore).HasPrecision(18, 2);
+            builder.Property(x => x.TotalScore).HasPrecision(18, 2);
             #endregion
         }
 
@@ -62,6 +64,9 @@ namespace DBFactory.Configurations
         {
             #region Work 配置
             builder.ToTable("Work", "learning");
+            builder.Property(x => x.LatePenaltyRate).HasPrecision(18, 2);
+            builder.Property(x => x.PassScore).HasPrecision(18, 2);
+            builder.Property(x => x.TotalScore).HasPrecision(18, 2);
             #endregion
         }
 
@@ -69,6 +74,7 @@ namespace DBFactory.Configurations
         {
             #region WorkReview 配置
             builder.ToTable("WorkReview", "learning");
+            builder.Property(x => x.TotalScore).HasPrecision(18, 2);
             #endregion
         }
 
@@ -76,6 +82,7 @@ namespace DBFactory.Configurations
         {
             #region WorkSubmit 配置
             builder.ToTable("WorkSubmit", "learning");
+            builder.Property(x => x.Score).HasPrecision(18, 2);
             #endregion
         }
 

@@ -59,7 +59,7 @@
             </template>
           </el-table-column>
           <el-table-column prop="createdTime" :label="$t('setting.app.createdTime')" width="160" :sortable="'custom'" />
-          <el-table-column fixed="right" :label="$t('common.edit')" width="120">
+          <el-table-column fixed="right" :label="$t('common.operator')" width="120">
             <template #default="scope">
               <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
               <el-button size="small" plain type="danger" icon="Delete" :title="$t('common.delete')"
@@ -121,7 +121,7 @@ const loadEnums = async () => {
 const initData = async () => {
   const query = {
     keyword: datas.keyword,
-    isActive: datas.searchActive === null ? null : (datas.searchActive === 1),
+    isActive: (datas.searchActive === null || datas.searchActive === '') ? null : (datas.searchActive === 1),
     orderBy: datas.orderBy
   }
 

@@ -55,6 +55,8 @@ namespace DBFactory.Seeders.System
                 new ManagerMenus { Id = 143, ParentId = 140, ChannelId = 0, Name = "oauth_list", Title = "授权管理", LinkUrl = "/setting/oauth/list", SortId = 103, Controller = "OAuth", Resource = "Show,View,Add,Edit,Delete" },
                 new ManagerMenus { Id = 144, ParentId = 140, ChannelId = 0, Name = "site_menu_list", Title = "前台菜单", LinkUrl = "/setting/menu/list", SortId = 105, Controller = "SiteMenu", Resource = "Show,View,Add,Edit,Delete" },
                 new ManagerMenus { Id = 145, ParentId = 140, ChannelId = 0, Name = "manager_menu_list", Title = "后台菜单", LinkUrl = "/manager/menu/list", SortId = 107, Controller = "ManagerMenu", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 185, ParentId = 140, ChannelId = 0, Name = "sys_app_list", Title = "三方应用", LinkUrl = "/setting/app/list", SortId = 108, Controller = "SysApp", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 186, ParentId = 140, ChannelId = 0, Name = "file_asset_list", Title = "文件资产", LinkUrl = "/setting/file/list", SortId = 109, Controller = "FileAsset", Resource = "Show,View,Delete" },
 
                 // 开发工具 (ParentId = 6)
                 new ManagerMenus { Id = 146, ParentId = 6, ChannelId = 0, Name = "devtools_manage", Title = "开发工具", SortId = 110, Controller = "DevTools", Resource = "Show" },
