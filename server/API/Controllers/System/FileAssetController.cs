@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Common.Enums;
 using Common.Helpers;
 using Common.Exceptions;
@@ -27,6 +29,43 @@ namespace API.Controllers.System
         {
             _fileAssetService = fileAssetService;
             _userService = userService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetList([FromQuery] FileAssetParameter searchParam, [FromQuery] PageParameter pageParam)
+        {
+            var page = await _fileAssetService.GetPageAsync(pageParam, searchParam);
+
+            var paginationMetadata = new
+            {
+                totalCount = page.TotalCount,
+                pageSize = page.PageSize,
+                pageIndex = page.PageIndex,
+                totalPages = page.TotalPages
+            };
+            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+
+            return Ok(page.Items);
+        }
+
+        [HttpGet("{id:long}")]
+        public async Task<IActionResult> GetById([FromRoute] long id)
+        {
+            var asset = await _fileAssetService.GetByIdAsync(id);
+            if (asset == null)
+            {
+                throw new ResponseException("文件资产不存在或已删除", ErrorCode.NotFound);
+            }
+
+            var dto = new FileAssetDto
+            {
+                Id = asset.Id,
+                Path = asset.Path,
+                Size = asset.Size,
+                ContentType = asset.ContentType
+            };
+
+            return Ok(dto);
         }
 
         /// <summary>
@@ -62,6 +101,39 @@ namespace API.Controllers.System
                 ContentType = fileAsset.ContentType
             });
         }
+
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> Delete([FromRoute] long id)
+        {
+            await _fileAssetService.DeleteAsync(id);
+            return NoContent();
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
+        {
+            if (string.IsNullOrWhiteSpace(ids))
+            {
+                throw new ResponseException("参数不符合规范", ErrorCode.ParamError);
+            }
+
+            var idList = ids.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => long.TryParse(x, out var value) ? value : (long?)null)
+                .Where(x => x.HasValue)
+                .Select(x => x!.Value)
+                .ToList();
+
+            if (idList.Count == 0)
+            {
+                throw new ResponseException("参数不符合规范", ErrorCode.ParamError);
+            }
+
+            foreach (var id in idList)
+            {
+                await _fileAssetService.DeleteAsync(id);
+            }
+
+            return NoContent();
+        }
     }
 }
-

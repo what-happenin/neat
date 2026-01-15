@@ -22,6 +22,7 @@ namespace API.Extensions
                 options.SwaggerDoc("article", new OpenApiInfo { Version = "v1.0", Title = "文章模块" });
                 options.SwaggerDoc("order", new OpenApiInfo { Version = "v1.0", Title = "订单模块" });
                 options.SwaggerDoc("application", new OpenApiInfo { Version = "v1.0", Title = "应用模块" });
+                options.SwaggerDoc("openapi", new OpenApiInfo { Version = "v1.0", Title = "开放平台" });
 
                 // 保留 v8/admin 以兼容未迁移的模块 (可选，如果想彻底隐藏旧的可以注释掉)
                 // options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"默认模块" });
@@ -111,6 +112,7 @@ namespace API.Extensions
                 c.SwaggerEndpoint($"/swagger/article/swagger.json", "文章模块");
                 c.SwaggerEndpoint($"/swagger/order/swagger.json", "订单模块");
                 c.SwaggerEndpoint($"/swagger/application/swagger.json", "应用模块");
+                c.SwaggerEndpoint($"/swagger/openapi/swagger.json", "开放平台");
                 
                 //访问路径为 根域名/swagger/index.html
                 c.RoutePrefix = "swagger";

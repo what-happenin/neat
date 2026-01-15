@@ -141,8 +141,6 @@ export function useListHelpers(api) {
       }
 
       const res = await apiMethod(finalParams)
-      console.log('API Response:', res)
-      
       // 智能提取列表数据
       // 1. 如果 res.data 本身是数组，直接使用
       // 2. 如果 res.data.items 是数组，使用 res.data.items
@@ -166,6 +164,19 @@ export function useListHelpers(api) {
   }
 
   return { buildQueryParams, fetchPagedList, fetchApiList }
+}
+
+export function usePatchField(apiMethod, setLoading) {
+  const patchField = async (id, path, value) => {
+    try {
+      if (setLoading) setLoading(true)
+      await apiMethod(id, [{ op: 'replace', path, value: value }])
+    } catch (err) {
+    } finally {
+      if (setLoading) setLoading(false)
+    }
+  }
+  return { patchField }
 }
 
 // 通用：从 Element Plus sort-change 事件生成后端 OrderBy 字符串
@@ -221,4 +232,3 @@ export function useConfirmDelete(proxy) {
 
   return { confirmDelete }
 }
-

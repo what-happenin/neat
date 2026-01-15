@@ -1,5 +1,6 @@
 using Common.Enums;
 using Model.Dtos;
+using Model.Dtos.OpenApi;
 
 namespace IServices
 {
@@ -32,5 +33,8 @@ namespace IServices
         /// 刷新token
         /// </summary>
         Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write);
+
+        
+        Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read);
     }
 }

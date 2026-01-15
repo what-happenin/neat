@@ -1,4 +1,8 @@
+using Common.Enums;
+using Common.Helpers;
 using Model.Entities.System;
+using Model.Abstractions.Dtos;
+using Model.Dtos.System;
 
 namespace IServices
 {
@@ -32,5 +36,7 @@ namespace IServices
         /// 不存在亦返回 true。
         /// </summary>
         Task<bool> DeleteAsync(long id);
+
+        Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
     }
 }

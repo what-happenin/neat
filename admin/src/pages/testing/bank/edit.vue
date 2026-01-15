@@ -1,25 +1,19 @@
 <template>
   <div class="dialog-box">
-    <el-dialog
-      :title="dialogTitle"
-      top="5vh"
-      width="760px"
-      v-model="dialogVisible"
-      append-to-body
-      destroy-on-close
-      @closed="handleClosed"
-    >
+    <el-dialog :title="dialogTitle" top="5vh" width="760px" v-model="dialogVisible" append-to-body destroy-on-close
+      @closed="handleClosed">
       <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane :label="$t('common.tips')" name="info">
           <template #label>
-             <span>{{ $t('testing.bank.title') }}</span> 
+            <span>{{ $t('testing.bank.title') }}</span>
           </template>
           <div class="tab-content">
             <div class="form-wrapper" style="width:100%">
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item prop="name" :label="$t('testing.bank.name')">
-                    <el-input v-model="datas.model.name" :placeholder="$t('testing.bank.placeholder.inputName')"></el-input>
+                    <el-input v-model="datas.model.name"
+                      :placeholder="$t('testing.bank.placeholder.inputName')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -27,13 +21,15 @@
                     <template #label>
                       <span class="label-help">
                         <span>{{ $t('testing.bank.course') }}</span>
-                        <el-tooltip placement="top" effect="dark"
-                          :content="$t('testing.bank.tips.course')">
-                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        <el-tooltip placement="top" effect="dark" :content="$t('testing.bank.tips.course')">
+                          <el-icon class="qtip">
+                            <QuestionFilled />
+                          </el-icon>
                         </el-tooltip>
                       </span>
                     </template>
-                    <el-select v-model="datas.model.courseId" :placeholder="$t('common.placeholder.select')" clearable filterable>
+                    <el-select v-model="datas.model.courseId" :placeholder="$t('common.placeholder.select')" clearable
+                      filterable>
                       <el-option v-for="c in datas.courseOptions" :key="c.id" :label="c.name" :value="c.id" />
                     </el-select>
                   </el-form-item>
@@ -48,14 +44,8 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item prop="sortOrder" :label="$t('testing.bank.sortOrder')">
-                    <el-input-number
-                      v-model="datas.model.sortOrder"
-                      :min="0"
-                      :max="99999999"
-                      :step="1"
-                      :precision="0"
-                      :placeholder="$t('testing.bank.placeholder.inputSort')"
-                    />
+                    <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" :step="1" :precision="0"
+                      :placeholder="$t('testing.bank.placeholder.inputSort')" />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -65,21 +55,23 @@
               </el-form-item>
 
               <el-form-item prop="description" :label="$t('testing.bank.description')">
-                <el-input type="textarea" v-model="datas.model.description" :placeholder="$t('testing.bank.placeholder.inputDesc')" :rows="3"></el-input>
+                <el-input type="textarea" v-model="datas.model.description"
+                  :placeholder="$t('testing.bank.placeholder.inputDesc')" :rows="3"></el-input>
               </el-form-item>
               <el-form-item prop="tags">
                 <template #label>
                   <span class="label-help">
                     <span>{{ $t('testing.bank.tags') }}</span>
-                    <el-tooltip placement="top" effect="dark"
-                      :content="$t('testing.bank.tips.tags')">
-                      <el-icon class="qtip"><QuestionFilled /></el-icon>
+                    <el-tooltip placement="top" effect="dark" :content="$t('testing.bank.tips.tags')">
+                      <el-icon class="qtip">
+                        <QuestionFilled />
+                      </el-icon>
                     </el-tooltip>
                   </span>
                 </template>
                 <TagInput v-model="datas.model.tags" />
               </el-form-item>
-              
+
             </div>
           </div>
         </el-tab-pane>
@@ -142,12 +134,12 @@ const datas = reactive({
   // 表单验证规则
   rules: {
     name: [
-      { required: true, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
-      { max: 200, message: t('testing.bank.placeholder.inputName'), trigger: 'blur' },
+      { required: true, message: t('testing.bank.validate.nameRequired'), trigger: 'blur' },
+      { max: 200, message: t('testing.bank.validate.nameMax'), trigger: 'blur' },
     ],
     sortOrder: [
-      { required: true, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' },
-      { pattern: /^[+]{0,1}(\d+)$/, message: t('testing.bank.placeholder.inputSort'), trigger: 'blur' }, // 仅允许正整数
+      { required: true, message: t('testing.bank.validate.sortRequired'), trigger: 'blur' },
+      { pattern: /^[+]{0,1}(\d+)$/, message: t('testing.bank.validate.sortPattern'), trigger: 'blur' },
     ],
   },
 })
@@ -157,11 +149,10 @@ const currentId = computed(() => props.id || 0)
 // API: 加载课程下拉列表
 const loadCourseOptions = async () => {
   await proxy.$api.request({
-    url: `/api/learning/courses`,
+    url: `/api/learning/courses/options?limit=100`,
     success(res) {
-      const list = res.data || []
-      // 仅保留 id 和 name，减少内存占用
-      datas.courseOptions = list.map(x => ({ id: x.id, name: x.name }))
+      const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
+      datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
     }
   })
 }
@@ -190,7 +181,7 @@ const submitForm = () => {
     // 判断新增还是修改
     const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
     const targetId = currentId.value || datas.model.id || 0
-    
+
     datas.loading = true
     try {
       if (isEdit) {

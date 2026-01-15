@@ -14,7 +14,8 @@
             </el-select>
             <el-select class="w-160" v-model="datas.searchActive" :placeholder="$t('testing.bank.placeholder.active')"
               clearable @change="initData">
-              <el-option v-for="item in activeStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+              <el-option v-for="item in activeStatusOptions" :key="item.value" :label="item.label"
+                :value="item.value" />
             </el-select>
             <el-button type="primary" icon="Search" @click="initData">{{ $t('common.search') }}</el-button>
           </div>
@@ -73,8 +74,10 @@
             :sortable="'custom'"></el-table-column>
           <el-table-column fixed="right" :label="$t('common.edit')" width="120">
             <template #default="scope">
-              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)"></el-button>
-              <el-button size="small" plain type="danger" icon="Delete" :title="$t('common.delete')" @click="deleteItem(scope.row.id)"></el-button>
+              <el-button size="small" icon="Edit" :title="$t('common.edit')"
+                @click="openEdit(scope.row.id)"></el-button>
+              <el-button size="small" plain type="danger" icon="Delete" :title="$t('common.delete')"
+                @click="deleteItem(scope.row.id)"></el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -96,10 +99,14 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 // 通用分页与删除封装
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
+import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort, usePatchField } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
 import { useEnumStore } from '@/stores/enums'
 import { TestingApi } from '@/api/testing'
+
+const ENUM_ACTIVE_STATUS = 'ActiveStatus'
+const COURSE_OPTIONS_URL = '/api/learning/courses/options'
+const DEFAULT_ORDER_BY = 'SortOrder,-Id'
 
 const { t } = useI18n()
 
@@ -112,6 +119,7 @@ const { confirmDelete } = useConfirmDelete(proxy)
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
 // 通用列表请求工具
 const { fetchApiList } = useListHelpers(proxy.$api)
+const { patchField } = usePatchField(TestingApi.patchBank, val => { datas.loading = val })
 
 // 枚举 (Store)
 const enumStore = useEnumStore()
@@ -140,14 +148,14 @@ const datas = reactive({
 })
 
 const loadEnums = async () => {
-  await enumStore.getEnums(['ActiveStatus'])
-  activeStatusOptions.value = enumStore.dict['ActiveStatus'] || []
+  await enumStore.getEnums([ENUM_ACTIVE_STATUS])
+  activeStatusOptions.value = enumStore.dict[ENUM_ACTIVE_STATUS] || []
 }
 
 // 加载课程选项（改用轻量 options 接口）
 const loadCourseOptions = async () => {
   await proxy.$api.request({
-    url: `/api/learning/courses/options?limit=100`,
+    url: `${COURSE_OPTIONS_URL}?limit=100`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       // 兼容后端返回 {items, hasMore} 或直接数组
@@ -170,14 +178,13 @@ const initData = async () => {
     isActive: datas.searchActive === null ? null : (datas.searchActive === 1),
     orderBy: datas.orderBy, // 关键：把前端排序传给后端
   }
-  
+
   await fetchApiList({
     apiMethod: TestingApi.getBanks,
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
-      console.log('API Response:', items)
       datas.listData = items || []
       setFromHeaders(headers && headers['x-pagination'])
     },
@@ -191,54 +198,39 @@ const onSortChange = ({ prop, order }) => {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
-      defaultOrderBy: 'SortOrder,-Id',
+      defaultOrderBy: DEFAULT_ORDER_BY,
       mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' },
     }
   )
-  datas.orderBy = orderBy || 'SortOrder,-Id'
+  datas.orderBy = orderBy || DEFAULT_ORDER_BY
   p.pageIndex = 1
   initData()
 }
 
 // 修改部分字段（JSON Patch）
 const updateField = async (id, path, val) => {
-  try {
-    datas.loading = true
-    await TestingApi.patchBank(id, [{ op: 'replace', path, value: val }])
-    // 提交成功后列表已本地更新，无需刷新，或可选择刷新
-  } catch (e) {
-    // error handled by request interceptor usually
-  } finally {
-    datas.loading = false
-  }
+  await patchField(id, path, val)
 }
 
-// 多选
 const handleSelectionChange = (val) => {
   datas.multipleSelection = val
 }
 
-// 统一删除（单个/批量）
 const deleteByIds = async (ids) => {
   if (!ids?.length) {
     proxy.$message({ type: 'warning', message: t('common.tips') }) // Simplified message or need key
     return
   }
-  
-  proxy.$confirm(t('common.confirmDelete'), t('common.tips'), {
-    confirmButtonText: t('common.confirm'),
-    cancelButtonText: t('common.cancel'),
-    type: 'warning'
-  }).then(async () => {
-    try {
-      await TestingApi.deleteBanks(ids)
-      proxy.$message.success(t('common.success'))
+
+  const url = `/api/testing/question-banks?ids=${ids.join(',')}`
+  confirmDelete({
+    url,
+    method: 'delete',
+    onSuccess: () => {
       tableRef.value?.clearSelection?.()
       initData()
-    } catch (e) {
-      // handled
     }
-  }).catch(() => {})
+  })
 }
 
 const deleteItem = (id) => deleteByIds([id])

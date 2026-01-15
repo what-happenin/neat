@@ -87,6 +87,7 @@ namespace API.Filters
                 var method = request.Method.ToUpper();
                 var path = request.Path.ToString();
                 var userName = context.HttpContext.User.FindFirst(ClaimTypes.Name)?.Value;
+                var clientId = context.HttpContext.User.FindFirst("client_id")?.Value;
 
                 // 判定记录规则
                 // 规则：必须是已登录用户 (UserName != null)
@@ -102,9 +103,14 @@ namespace API.Filters
                 bool isError = response.StatusCode >= 400;
                 bool isException = executedContext.Exception != null;
 
-                if (!string.IsNullOrEmpty(path) 
-                    && userName != null 
-                    && (isWrite || isError || isException))
+                var isOpenApi = !string.IsNullOrEmpty(path) && path.StartsWith("/api/openapi", StringComparison.OrdinalIgnoreCase);
+                var shouldLog =
+                    (!string.IsNullOrEmpty(path)
+                     && userName != null
+                     && (isWrite || isError || isException))
+                    || (isOpenApi && (isWrite || isError || isException));
+
+                if (shouldLog)
                 {
                     // 读取 Body
                     string? body = null;
@@ -216,7 +222,7 @@ namespace API.Filters
                     // 入库
                     await managerLogService.AddAsync(new ManagerLogs
                     {
-                        UserName = userName,
+                        UserName = userName ?? clientId,
                         Method = method,
                         Path = path,
                         Query = request.QueryString.ToString(),

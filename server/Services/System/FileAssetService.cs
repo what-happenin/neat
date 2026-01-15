@@ -1,11 +1,17 @@
 using Common.Enums;
+using Common.Extensions;
+using Common.Helpers;
 using DBFactory.Database;
+using DBFactory.Extensions;
 using IServices;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Model.Entities.System;
+using Model.Abstractions.Dtos;
+using Model.Dtos.System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Threading;
 using Services;
 
@@ -18,6 +24,7 @@ namespace Services.System
         : BaseService(contextFactory, cacheService), IFileAssetService
     {
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
+        private const string DefaultSortOrder = "-Id";
 
         /// <summary>
         /// 按ID集合获取当前用户的文件资产
@@ -105,6 +112,27 @@ namespace Services.System
             await _context.SaveChangesAsync();
             return true;
         }
+
+        public async Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        {
+            _context = _contextFactory.CreateContext(writeAndRead);
+            var query = _context.Set<FileAsset>().AsQueryable();
+
+            query = query.ApplyFilters(searchParam);
+
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
+            query = LinqExtensions.OrderByBatch<FileAsset>(query, orderBy);
+
+            var page = await PaginationList<FileAsset>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
+            var dtoItems = page.Items.Select(x => new FileAssetDto
+            {
+                Id = x.Id,
+                Path = x.Path,
+                Size = x.Size,
+                ContentType = x.ContentType
+            }).ToList();
+
+            return PaginationList<FileAssetDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);
+        }
     }
 }
-
