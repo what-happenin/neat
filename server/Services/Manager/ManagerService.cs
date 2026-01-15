@@ -7,6 +7,7 @@ using DBFactory.Extensions;
 using IServices;
 using Model.Entities;
 using Model.Entities.Manager;
+using Model.Enums.System;
 using Model.Dtos;
 using Model.Dtos.Common;
 using Microsoft.AspNetCore.Identity;
@@ -186,7 +187,8 @@ namespace Services.Manager
                 Email = modelDto.Email,
                 PhoneNumber = modelDto.Phone,
                 Status = modelDto.Status,
-                OrgId = modelDto.OrgId
+                OrgId = modelDto.OrgId,
+                ForceChangePassword = true
             };
             
             //将用户管理员信息关联
@@ -264,6 +266,14 @@ namespace Services.Manager
             // 2. 更新自定义字段
             user.Status = modelDto.Status;
             user.OrgId = modelDto.OrgId;
+
+            // 如果用户被锁定，强制下线
+            bool isLocked = user.Status == (byte)UserAccountStatus.Locked;
+            if (isLocked)
+            {
+                user.RefreshToken = null;
+                user.RefreshTokenExpiredTime = null;
+            }
             
             //管理员信息
             manager.Avatar = modelDto.Avatar;
@@ -279,6 +289,12 @@ namespace Services.Manager
             {
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
+
+            // 如果锁定，更新 SecurityStamp
+            if (isLocked)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
             
             //角色信息更新，查找该用户拥有的角色删除
             var userRoles = await _userManager.GetRolesAsync(user);
@@ -293,6 +309,12 @@ namespace Services.Manager
                 string token = await _userManager.GeneratePasswordResetTokenAsync(user);
                 //重置密码
                 await _userManager.ResetPasswordAsync(user, token, modelDto.Password);
+
+                // 强制下线：清空刷新令牌并更新SecurityStamp
+                user.RefreshToken = null;
+                user.RefreshTokenExpiredTime = null;
+                user.ForceChangePassword = true;
+                await _userManager.UpdateSecurityStampAsync(user);
             }
             return true;
         }
@@ -444,7 +466,8 @@ namespace Services.Manager
                             Email = item.Email,
                             PhoneNumber = item.Phone,
                             Status = status,
-                            SecurityStamp = Guid.NewGuid().ToString("N")
+                            SecurityStamp = Guid.NewGuid().ToString("N"),
+                            ForceChangePassword = true
                         };
 
                         var password = !string.IsNullOrWhiteSpace(item.Password) ? item.Password : "123456";

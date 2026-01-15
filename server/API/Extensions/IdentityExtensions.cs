@@ -1,4 +1,5 @@
 using API.Handler;
+using Common.Constants;
 using Common.Helpers;
 using DBFactory.Database;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -19,11 +20,22 @@ namespace API.Extensions
             // IdentityUser配置
             services.Configure<IdentityOptions>(options =>
             {
-                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+中文"; //允许中文注册
-                options.Password.RequiredLength = 6;//密码最小长度
-                options.Password.RequireNonAlphanumeric = false;//密码必须包含字母关闭
-                options.Password.RequireUppercase = false;//密码必须包含大写关闭
-                options.Password.RequireLowercase = false;//密码必须包含小写关闭
+                var identitySettings = configuration.GetSection("IdentitySettings");
+
+                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+中文";
+                
+                // 密码策略
+                var passwordSettings = identitySettings.GetSection("Password");
+                options.Password.RequiredLength = passwordSettings.GetValue<int>("RequiredLength", 6);
+                options.Password.RequireNonAlphanumeric = passwordSettings.GetValue<bool>("RequireNonAlphanumeric", false);
+                options.Password.RequireUppercase = passwordSettings.GetValue<bool>("RequireUppercase", false);
+                options.Password.RequireLowercase = passwordSettings.GetValue<bool>("RequireLowercase", false);
+                
+                // 账户锁定策略
+                var lockoutSettings = identitySettings.GetSection("Lockout");
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutSettings.GetValue<double>("DefaultLockoutTimeSpan", 15));
+                options.Lockout.MaxFailedAccessAttempts = lockoutSettings.GetValue<int>("MaxFailedAccessAttempts", 5);
+                options.Lockout.AllowedForNewUsers = lockoutSettings.GetValue<bool>("AllowedForNewUsers", true);
             });
 
             // 注册Identity服务
@@ -49,13 +61,13 @@ namespace API.Extensions
                                             //动态验证的方式，刷新token，旧token强制失效
                     AudienceValidator = (m, n, z) =>
                     {
-                        return m != null && string.Equals(m.FirstOrDefault(), configuration["Authentication:Audience"]);
+                        return m != null && string.Equals(m.FirstOrDefault(), configuration[AuthKeys.AuthenticationAudienceKey]);
                     },
                     ValidateIssuer = true,//是否验证Issuer
-                    ValidIssuer = configuration["Authentication:Issuer"],
+                    ValidIssuer = configuration[AuthKeys.AuthenticationIssuerKey],
 
                     ValidateIssuerSigningKey = true,//是否验证SecurityKey
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Authentication:SecretKey"] ?? string.Empty))
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration[AuthKeys.AuthenticationSecretKey] ?? string.Empty))
                 };
                 options.Events = new JwtBearerEvents
                 {

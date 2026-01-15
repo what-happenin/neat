@@ -35,6 +35,12 @@ namespace Model.Entities.System
         public string? RefreshToken { get; set; }
 
         /// <summary>
+        /// 刷新Token过期时间
+        /// </summary>
+        [Comment("刷新Token过期时间")]
+        public DateTime? RefreshTokenExpiredTime { get; set; }
+
+        /// <summary>
         /// 最后登录IP
         /// </summary>
         [StringLength(30)]
@@ -82,9 +88,11 @@ namespace Model.Entities.System
         public DataScopeMode DataScope { get; set; } = DataScopeMode.Self;
 
         /// <summary>
-        /// 强制修改密码(0:不强制 1:强制) - 预留字段
+        /// 强制修改密码(0:不强制 1:强制)
         /// </summary>
-        //public bool ForceChangePassword { get; set; } = false;
+        [Display(Name = "强制修改密码")]
+        [Comment("强制修改密码")]
+        public bool ForceChangePassword { get; set; } = false;
 
         //定义导航属性
         public virtual Members? Member { get; set; }

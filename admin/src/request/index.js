@@ -17,8 +17,8 @@ const getToken = () => {
 	return tokenObj ? tokenObj : {}
 }
 //存入Token
-const setToken = (accessToken, refreshToken) => {
-	let token = { 'accessToken' : accessToken, 'refreshToken' : refreshToken }
+const setToken = (accessToken, refreshToken, extra = {}) => {
+	let token = { 'accessToken' : accessToken, 'refreshToken' : refreshToken, ...extra }
 	window.localStorage.setItem(httpConfig.tokenKey, JSON.stringify(token))
 }
 //删除Token
@@ -211,6 +211,10 @@ export default{
 				//422:数据验证未通过
 				else if (err.response.status === 422) {
 					ElMessage.warning(err.response.data.message[0][0])
+				}
+				//423:账户锁定
+				else if (err.response.status === 423) {
+					ElMessage.error(err.response.data.message)
 				}
 				//其它错误
 				else {

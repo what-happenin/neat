@@ -183,6 +183,13 @@ namespace Services.System
             {
                 throw new ResponseException($"错误代码：{result.Errors.FirstOrDefault()?.Code}");
             }
+
+            // 强制下线：清空刷新令牌并更新SecurityStamp
+            model.RefreshToken = null;
+            model.RefreshTokenExpiredTime = null;
+            model.ForceChangePassword = false;
+            await _userManager.UpdateSecurityStampAsync(model);
+
             return true;
         }
 

@@ -78,7 +78,11 @@
           data: datas.model,
           beforeSend() { datas.btnLoading = true },
           success(res) {
-            let tokenObj = {'accessToken': res.data.accessToken, 'refreshToken': res.data.refreshToken};
+            let tokenObj = {
+              'accessToken': res.data.accessToken, 
+              'refreshToken': res.data.refreshToken,
+              'forceChangePassword': res.data.forceChangePassword
+            };
             userStore.login(tokenObj);
           },
           complete() { datas.btnLoading = false }

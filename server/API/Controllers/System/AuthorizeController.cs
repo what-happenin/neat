@@ -1,6 +1,7 @@
 using IServices;
 using Model.Entities;
 using Model.Dtos;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -73,8 +74,14 @@ namespace API.Controllers
         /// 注销登录（清除服务器端登录状态）
         /// </summary>
         [HttpPost("logout")]
+        [Authorize]
         public async Task<IActionResult> Logout()
         {
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (int.TryParse(userIdStr, out int userId))
+            {
+                await _tokenService.RevokeRefreshTokenAsync(userId);
+            }
             await _signInManager.SignOutAsync();
             return NoContent();
         }

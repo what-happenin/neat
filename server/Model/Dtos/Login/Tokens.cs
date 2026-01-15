@@ -18,5 +18,10 @@ namespace Model.Dtos.Login
         /// 用于刷新的Token
         /// </summary>
         public string? RefreshToken { get; set; } = refreshToken;
+
+        /// <summary>
+        /// 是否强制修改密码
+        /// </summary>
+        public bool ForceChangePassword { get; set; } = false;
     }
 }

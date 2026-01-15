@@ -1398,6 +1398,7 @@ namespace DBFactory.Migrations
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal?>("PassScore")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ResourceUrl")
@@ -1423,6 +1424,7 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<decimal?>("TotalScore")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Video")
@@ -1980,6 +1982,7 @@ namespace DBFactory.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("LatePenaltyRate")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("MaxSubmissions")
@@ -1998,6 +2001,7 @@ namespace DBFactory.Migrations
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal>("PassScore")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("PublishGrades")
@@ -2024,6 +2028,7 @@ namespace DBFactory.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<decimal>("TotalScore")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("WorkType")
@@ -2123,6 +2128,7 @@ namespace DBFactory.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<decimal>("TotalScore")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
@@ -2194,6 +2200,7 @@ namespace DBFactory.Migrations
                         .HasComment("组织ID（预留）");
 
                     b.Property<decimal?>("Score")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Status")
@@ -3703,6 +3710,10 @@ namespace DBFactory.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("ForceChangePassword")
+                        .HasColumnType("bit")
+                        .HasComment("强制修改密码");
+
                     b.Property<string>("LastLoginIp")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)")
@@ -3752,6 +3763,10 @@ namespace DBFactory.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("刷新Token");
+
+                    b.Property<DateTime?>("RefreshTokenExpiredTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("刷新Token过期时间");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
@@ -5410,9 +5425,6 @@ namespace DBFactory.Migrations
                         .HasColumnType("bigint")
                         .HasComment("关联试卷题目Id");
 
-                    b.Property<long>("TestPaperQuestionId1")
-                        .HasColumnType("bigint");
-
                     b.Property<decimal?>("TotalScore")
                         .HasColumnType("decimal(18,2)");
 
@@ -5425,8 +5437,6 @@ namespace DBFactory.Migrations
                     b.HasIndex("TestPaperId");
 
                     b.HasIndex("TestPaperQuestionId");
-
-                    b.HasIndex("TestPaperQuestionId1");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
@@ -5981,12 +5991,6 @@ namespace DBFactory.Migrations
                         .HasColumnType("bigint")
                         .HasComment("关联试卷Id");
 
-                    b.Property<long>("TestPaperId1")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("TestPaperId2")
-                        .HasColumnType("bigint");
-
                     b.Property<int>("Type")
                         .HasColumnType("int")
                         .HasComment("测验类型");
@@ -5999,8 +6003,6 @@ namespace DBFactory.Migrations
                     b.HasIndex("CourseId");
 
                     b.HasIndex("TestPaperId");
-
-                    b.HasIndex("TestPaperId1");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
@@ -7140,16 +7142,10 @@ namespace DBFactory.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Model.Entities.Testing.TestPaperQuestion", null)
+                    b.HasOne("Model.Entities.Testing.TestPaperQuestion", "TestPaperQuestion")
                         .WithMany()
                         .HasForeignKey("TestPaperQuestionId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("Model.Entities.Testing.TestPaperQuestion", "TestPaperQuestion")
-                        .WithMany()
-                        .HasForeignKey("TestPaperQuestionId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AnswerSheet");
@@ -7170,16 +7166,10 @@ namespace DBFactory.Migrations
                         .WithMany()
                         .HasForeignKey("CourseId");
 
-                    b.HasOne("Model.Entities.Testing.TestPaper", null)
+                    b.HasOne("Model.Entities.Testing.TestPaper", "TestPaper")
                         .WithMany("Quizzes")
                         .HasForeignKey("TestPaperId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("Model.Entities.Testing.TestPaper", "TestPaper")
-                        .WithMany()
-                        .HasForeignKey("TestPaperId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using Common.Constants;
 
 namespace API.Filters
 {
@@ -60,9 +61,9 @@ namespace API.Filters
 
             try
             {
-                var secret = _config["Authentication:SecretKey"] ?? string.Empty;
-                var issuer = _config["Authentication:Issuer"];
-                var audience = _config["Authentication:Audience"];
+                var secret = _config[AuthKeys.AuthenticationSecretKey] ?? string.Empty;
+                var issuer = _config[AuthKeys.AuthenticationIssuerKey];
+                var audience = _config[AuthKeys.AuthenticationAudienceKey];
 
                 var parameters = new TokenValidationParameters
                 {
