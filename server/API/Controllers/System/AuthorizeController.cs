@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     /// <summary>
-    /// 用户登录接口
+    /// 用户登录与令牌相关接口（仅负责请求转发，业务在ITokenService中实现）
     /// </summary>
     [Route("auth")]
     [Route("api/system/auth")]
@@ -26,7 +26,7 @@ namespace API.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
 
         /// <summary>
-        /// 刷新Token
+        /// 使用RefreshToken刷新访问令牌
         /// </summary>
         [AllowAnonymous]
         [HttpPost("retoken")]
@@ -37,7 +37,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// 用户名密码登录
+        /// 用户名密码登录（支持用户名/邮箱/手机号 + 密码）
         /// </summary>
         [AllowAnonymous]
         [HttpPost("login")]
@@ -48,7 +48,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// 手机验证码登录
+        /// 手机验证码登录（使用短信验证码直接获取访问令牌）
         /// </summary>
         [AllowAnonymous]
         [HttpPost("login/phone")]
@@ -59,7 +59,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// 重设登录密码
+        /// 重设登录密码（通过手机或邮箱验证码）
         /// </summary>
         [AllowAnonymous]
         [HttpPost("reset")]
@@ -70,7 +70,7 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// 注销登录
+        /// 注销登录（清除服务器端登录状态）
         /// </summary>
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()

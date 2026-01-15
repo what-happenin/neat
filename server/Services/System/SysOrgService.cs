@@ -118,9 +118,9 @@ namespace Services.System
             var tree = TreeHelper.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
 
             // 3. 映射为 OptionTreeDto
-            var dtoTree = _mapper.Map<List<Model.Dtos.Common.OptionTreeDto>>(tree);
+            var dtoTree = _mapper.Map<List<OptionTreeDto>>(tree);
 
-            return new Model.Dtos.Common.OptionsResult<Model.Dtos.Common.OptionTreeDto>
+            return new OptionsResult<OptionTreeDto>
             {
                 Items = dtoTree,
                 HasMore = hasMore

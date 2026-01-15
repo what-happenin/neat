@@ -81,7 +81,7 @@ namespace API.Controllers.System
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<SysOrgReqDto> patchDocument)
         {
             // 1. 获取实体 (使用 QueryAsync 获取 Entity，以便 AutoMapper 准确映射)
-            var entity = await _sysOrgService.QueryAsync<Model.Entities.System.SysOrg>(x => x.Id == id)
+            var entity = await _sysOrgService.QueryAsync<SysOrg>(x => x.Id == id)
                 ?? throw new ResponseException($"组织[{id}]不存在");
 
             // 2. 转换为 ReqDto
