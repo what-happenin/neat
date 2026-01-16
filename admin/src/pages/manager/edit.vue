@@ -51,10 +51,9 @@
 								
 								<el-form-item label="账号状态">
 									<el-radio-group v-model="datas.model.status">
-										<el-radio-button label="0">正常</el-radio-button>
-										<el-radio-button label="1">待验证</el-radio-button>
-										<el-radio-button label="2">待审核</el-radio-button>
-										<el-radio-button label="3">禁用</el-radio-button>
+                                        <el-radio-button v-for="opt in statusOptions" :key="opt.value" :label="opt.value">
+                                            {{ opt.label }}
+                                        </el-radio-button>
 									</el-radio-group>
 								</el-form-item>
 								<el-form-item label="发布需审核">
@@ -93,12 +92,16 @@
 	import FormBox from '@/components/layout/FormBox.vue'
 	import UploadImage from '@/components/upload/UploadImage.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
+    import { ManagerApi } from '@/api/manager'
 	import orgApi from '@/api/manager/org'
+    import { ManagerStatus } from '@/constants/manager'
+    import { Validators } from '@/utils/validators'
 
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	//Ref对象
 	const editFormRef = ref(null)
+    const statusOptions = ManagerStatus.getOptions()
 	
 	//接收props传值
 	const props = defineProps({
@@ -136,14 +139,14 @@
 				{ min: 3, max: 128, message: '长度在 3 到 128 个字符', trigger: 'blur' }
 			],
 			email: [
-				{ pattern: /^(\w)+(\.\w+)*@(\w)+((\.\w+)+)$/, message: '邮箱格式有误', trigger: 'blur' }
+				Validators.email
 			],
 			phone: [
-				{ pattern: /^1[0-9]{10}$/, message: '手机号码格式不正确', trigger: 'blur' }
+				Validators.phone
 			],
 			password: [
 				{ required: true, message: '请输入登录密码', trigger: 'blur' },
-				{ pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/, message: '密码至少8位，包含大小写字母、数字和特殊字符', trigger: 'blur' }
+				Validators.passwordComplexity
 			],
 			roleId: [
 				{ required: true, message: '请选择管理角色', trigger: 'change' }
@@ -155,21 +158,21 @@
 	const initData = async() => {
 		//修改时赋值
 		if (props.id) {
-			await proxy.$api.request({
-				url: `/admin/manager/${props.id}`,
-				loading: true,
-				success(res) {
-					datas.model = res.data
-				}
-			})
+            datas.loading = true
+            try {
+                const res = await ManagerApi.getManager(props.id)
+                datas.model = res.data
+            } finally {
+                datas.loading = false
+            }
 		}
 		//加载角色列表
-		await proxy.$api.request({
-			url: '/admin/manager/role/view/0',
-			success(res) {
-				datas.roleList = res.data
-			}
-		});
+		try {
+			const res = await ManagerApi.getRoleOptions()
+			datas.roleList = res.data
+		} catch (e) {
+			console.error(e)
+		}
 
 		// 加载组织树
 		try {
@@ -179,36 +182,31 @@
 			console.error(e)
 		}
 	}
+
 	//提交表单
 	const submitForm = () => {
 		//调用组件验证表单
-		editFormRef.value.form.validate((valid) => {
+		editFormRef.value.form.validate(async (valid) => {
 			if(valid) {
 				const payload = { ...datas.model }
 				const isEdit = payload.id > 0
-				const method = isEdit ? 'put' : 'post'
-				const url = isEdit ? `/admin/manager/${payload.id}` : '/admin/manager'
-				const successMsg = isEdit ? '修改成功' : '新增成功'
-
-				proxy.$api.request({
-					method,
-					url,
-					data: payload,
-					successMsg,
-					beforeSend() {
-						datas.loading = true
-					},
-					success(res) {
-						if (isEdit) {
-							proxy.$common.linkUrl('/manager/list') //跳转加列表页
-						} else {
-							editFormRef.value.form.resetFields() //重置表单
-						}
-					},
-					complete() {
-						datas.loading = false
-					}
-				})
+                datas.loading = true
+                
+                try {
+                    if (isEdit) {
+                        await ManagerApi.updateManager(payload.id, payload)
+                        proxy.$message.success('修改成功')
+                        proxy.$common.linkUrl('/manager/list')
+                    } else {
+                        await ManagerApi.createManager(payload)
+                        proxy.$message.success('新增成功')
+                        editFormRef.value.form.resetFields()
+                    }
+                } catch (e) {
+                    // error handled
+                } finally {
+                    datas.loading = false
+                }
 			}
 		})
 	}

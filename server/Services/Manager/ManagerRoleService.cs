@@ -282,68 +282,78 @@ namespace Services.Manager
                     continue;
                 }
 
-                // 新协议：MenuName|Controller.Action
-                var pipeParts = rawPerm.Split('|');
-                if (pipeParts.Length != 2)
-                {
-                    continue;
-                }
+                // 拆分 "MenuName|Controller.Action"
+                var parts = rawPerm.Split('|');
+                var menuName = parts[0];
+                var valuePart = parts.Length > 1 ? parts[1] : parts[0]; // 兼容旧格式
 
-                var menuName = pipeParts[0];
-                var valuePart = pipeParts[1];
-
-                var valueSegments = valuePart.Split('.');
-                if (valueSegments.Length < 2)
-                {
-                    continue;
-                }
-
-                var controllerFromValue = valueSegments[0];
-                var actionFromValue = valueSegments[1];
-
-                // 通过菜单标识精确找到对应菜单
+                // 查找菜单 (精确匹配 Name)
                 var menuByName = menus.FirstOrDefault(m => m.Name == menuName);
-                if (menuByName == null || string.IsNullOrWhiteSpace(menuByName.Name))
+                if (menuByName == null)
                 {
+                    // 如果找不到菜单，说明前端传递了无效的 menuName
+                    // 这里选择忽略，或者记录日志
                     continue;
                 }
 
-                // 以菜单上的 Controller 为准，必要时纠正 Value 中的前缀
-                var controller = string.IsNullOrWhiteSpace(menuByName.Controller)
-                    ? controllerFromValue
-                    : menuByName.Controller;
+                // 构造 Value: Controller.Action
+                // 如果菜单定义了 Controller，优先使用菜单的 Controller 前缀 (安全起见)
+                // 但 Action 部分需要从前端传来的 valuePart 中提取 (假设 valuePart = Controller.Action)
+                string finalValue = valuePart;
 
-                var normalizedValue = controller + "." + actionFromValue;
-                claimSet.Add((menuByName.Name, normalizedValue));
-            }
-
-            // 将去重后的 (Type, Value) 转成 IdentityRoleClaim
-            var newClaims = new List<Claim>();
-            foreach (var item in claimSet)
-            {
-                newClaims.Add(new Claim(item.Type, item.Value));
-            }
-
-            // 获取并移除旧的权限 Claims
-            var existingClaims = await _roleManager.GetClaimsAsync(role);
-            if (existingClaims.Any())
-            {
-                // 移除所有现有 Claims (假设角色只存储权限 Claims)
-                // 如果系统中有其他类型的 Claims 存储在角色上，这里需要加过滤条件
-                foreach (var claim in existingClaims)
+                // 提取 Action
+                if (valuePart.Contains('.'))
                 {
-                    await _roleManager.RemoveClaimAsync(role, claim);
+                    var valParts = valuePart.Split('.');
+                    if (valParts.Length == 2)
+                    {
+                        var action = valParts[1];
+                        // 如果菜单有 Controller，重新拼接
+                        if (!string.IsNullOrWhiteSpace(menuByName.Controller))
+                        {
+                            finalValue = $"{menuByName.Controller}.{action}";
+                        }
+                    }
                 }
+
+                // 添加到去重集合
+                claimSet.Add((menuByName.Name, finalValue));
             }
 
-            // 添加新 Claims
+            // 构造新的 Claim 列表
+            var newClaims = claimSet.Select(c => new ApplicationRoleClaim
+            {
+                RoleId = role.Id,
+                ClaimType = c.Type,
+                ClaimValue = c.Value
+            }).ToList();
+
+            // 3. 批量更新 Claims (优化：使用 RemoveRange / AddRange)
+            // 注意：Identity 的 RoleManager 默认会缓存 Claims，直接操作数据库可能会导致缓存不一致。
+            // 但考虑到 SaveAuthorize 是低频管理操作，且 UpdateSecurityStamp 可以强制刷新，这里优先考虑性能。
+
+            // 获取旧的 Claims 实体
+            var oldClaims = await _context.Set<ApplicationRoleClaim>()
+                                          .Where(rc => rc.RoleId == role.Id)
+                                          .ToListAsync();
+
+            // 批量删除旧 Claims
+            if (oldClaims.Any())
+            {
+                _context.Set<ApplicationRoleClaim>().RemoveRange(oldClaims);
+            }
+
+            // 批量添加新 Claims
             if (newClaims.Any())
             {
-                foreach (var claim in newClaims)
-                {
-                    await _roleManager.AddClaimAsync(role, claim);
-                }
+                await _context.Set<ApplicationRoleClaim>().AddRangeAsync(newClaims);
             }
+
+            // 保存更改
+            await this.SaveAsync();
+
+            // 更新 Role 以刷新 ConcurrencyStamp，促使缓存失效
+            await _roleManager.UpdateAsync(role);
         }
         #endregion
     }

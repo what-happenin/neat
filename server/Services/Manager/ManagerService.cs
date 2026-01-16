@@ -1,4 +1,5 @@
 using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using Common.Helpers;
@@ -18,6 +19,10 @@ using Server.Common.Infrastructure.Localization.Abstractions;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using Common.Extensions;
+using Common.Constants;
+using Common.Enums;
+using Common.Infrastructure.Email;
+using System.Net;
 
 using Services.System;
 
@@ -25,7 +30,8 @@ namespace Services.Manager
 {
     public class ManagerService(IDbContextFactory contextFactory, ICacheService cacheService,
         IMapper mapper, IUserService userService, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
-        DataImporterFactory importerFactory, ITextProvider textProvider)
+        DataImporterFactory importerFactory, ITextProvider textProvider,
+        IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender)
         : BaseService(contextFactory, cacheService), IManagerService
     {
         private readonly IMapper _mapper = mapper;
@@ -34,89 +40,11 @@ namespace Services.Manager
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly DataImporterFactory _importerFactory = importerFactory;
         private readonly ITextProvider _textProvider = textProvider;
+        private readonly IConfigService _configService = configService;
+        private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
+        private readonly IEmailSender _emailSender = emailSender;
 
-        /// <summary>
-        /// 统一构建管理员查询
-        /// </summary>
-        private IQueryable<Managers> BuildManagerQuery(ManagerParameter? searchParam)
-        {
-            var ctx = _context ?? throw new InvalidOperationException(_textProvider.Get("Common.DbContextNotInitialized"));
-            var q = ctx.Set<Managers>().AsQueryable();
-
-            // 包含关联数据
-#pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
-            q = q.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role)
-                 .Include(x => x.User).ThenInclude(x => x!.Org);
-#pragma warning restore CS8620
-
-            if (searchParam == null)
-                return q;
-
-            // 关键词搜索
-            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
-            {
-                var kw = searchParam.Keyword.Trim();
-                q = q.Where(x => (x.User != null && x.User.UserName != null && x.User.UserName.Contains(kw))
-                              || (x.User != null && x.User.Email != null && x.User.Email.Contains(kw))
-                              || (x.User != null && x.User.PhoneNumber != null && x.User.PhoneNumber.Contains(kw))
-                              || (x.RealName != null && x.RealName.Contains(kw)));
-            }
-
-            // 角色筛选
-            if (searchParam.RoleId.HasValue)
-            {
-                q = q.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(ur => ur.RoleId == searchParam.RoleId.Value));
-            }
-
-            // 组织筛选
-            if (searchParam.OrgId.HasValue)
-            {
-                q = q.Where(x => x.User != null && x.User.OrgId == searchParam.OrgId.Value);
-            }
-
-            // 状态筛选
-            if (searchParam.Status >= 0)
-            {
-                // Assuming ApplicationUser.Status is byte/int
-                q = q.Where(x => x.User != null && x.User.Status == (byte)searchParam.Status);
-            }
-
-            // 锁定筛选
-            if (searchParam.IsLocked.HasValue)
-            {
-                var now = DateTimeOffset.Now;
-                if (searchParam.IsLocked.Value)
-                {
-                    q = q.Where(x => x.User != null && x.User.LockoutEnabled && x.User.LockoutEnd > now);
-                }
-                else
-                {
-                    q = q.Where(x => x.User != null && (!x.User.LockoutEnabled || x.User.LockoutEnd <= now || x.User.LockoutEnd == null));
-                }
-            }
-
-            // 创建时间范围
-            if (searchParam.CreateTimeStart.HasValue)
-            {
-                q = q.Where(x => x.AddTime >= searchParam.CreateTimeStart.Value);
-            }
-            if (searchParam.CreateTimeEnd.HasValue)
-            {
-                q = q.Where(x => x.AddTime <= searchParam.CreateTimeEnd.Value);
-            }
-
-            // 登录时间范围
-            if (searchParam.LoginTimeStart.HasValue)
-            {
-                q = q.Where(x => x.User != null && x.User.LastLoginTime >= searchParam.LoginTimeStart.Value);
-            }
-            if (searchParam.LoginTimeEnd.HasValue)
-            {
-                q = q.Where(x => x.User != null && x.User.LastLoginTime <= searchParam.LoginTimeEnd.Value);
-            }
-
-            return q;
-        }
+        #region 查询与列表 (Query & List)
 
         /// <summary>
         /// 分页获取管理员列表
@@ -153,6 +81,52 @@ namespace Services.Manager
             var dtos = _mapper.Map<List<ManagersDto>>(page.Items);
             return PaginationList<ManagersDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtos);
         }
+
+        /// <summary>
+        /// 获取导出数据
+        /// </summary>
+        public async Task<List<ManagersDto>> GetAllForExportAsync(ManagerParameter searchParam)
+        {
+            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Read);
+            
+            //获取当前用户是否超管
+            byte roleType = 1; //系统管理员
+            if (await _userService.IsSuperAdminAsync())
+            {
+                roleType = 2; //超级管理员
+            }
+            
+            var query = BuildManagerQuery(searchParam);
+            
+            query = query.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(r => r.Role!.RoleType <= roleType));
+            
+            if (!string.IsNullOrWhiteSpace(searchParam.OrderBy))
+            {
+                var orderBy = searchParam.OrderBy;
+                if (orderBy.Contains("LastLoginTime", StringComparison.OrdinalIgnoreCase))
+                {
+                    orderBy = orderBy.Replace("LastLoginTime", "User.LastLoginTime", StringComparison.OrdinalIgnoreCase);
+                }
+                 query = LinqExtensions.OrderByBatch<Managers>(query, orderBy);
+            }
+            else
+            {
+                query = query.OrderByDescending(x => x.AddTime).ThenByDescending(x => x.Id);
+            }
+            
+            // Take limit
+            if (searchParam.Limit > 0)
+            {
+                query = query.Take(searchParam.Limit);
+            }
+
+            // ProjectTo 优化导出性能 (直接投影，减少内存占用)
+            return await query.ProjectTo<ManagersDto>(_mapper.ConfigurationProvider).ToListAsync();
+        }
+
+        #endregion
+
+        #region 编辑与状态 (Edit & Status)
 
         /// <summary>
         /// 添加管理员
@@ -320,6 +294,32 @@ namespace Services.Manager
         }
 
         /// <summary>
+        /// 批量更新状态
+        /// </summary>
+        public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
+        {
+            var ctx = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
+            var userIds = await ctx.Set<Managers>()
+                .Where(x => ids.Contains(x.Id))
+                .Select(x => x.UserId)
+                .ToListAsync();
+
+            if (!userIds.Any()) return false;
+
+            var users = await ctx.Set<ApplicationUser>()
+                .Where(x => userIds.Contains(x.Id))
+                .ToListAsync();
+
+            foreach (var user in users)
+            {
+                user.Status = (byte)status;
+            }
+
+            await ctx.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>
         /// 删除管理员
         /// </summary>
         public async Task<bool> DeleteAsync(int id)
@@ -374,47 +374,9 @@ namespace Services.Manager
             return true;
         }
 
-        /// <summary>
-        /// 获取导出数据
-        /// </summary>
-        public async Task<List<ManagersDto>> GetAllForExportAsync(ManagerParameter searchParam)
-        {
-            _context = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Read);
-            
-            //获取当前用户是否超管
-            byte roleType = 1; //系统管理员
-            if (await _userService.IsSuperAdminAsync())
-            {
-                roleType = 2; //超级管理员
-            }
-            
-            var query = BuildManagerQuery(searchParam);
-            
-            query = query.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(r => r.Role!.RoleType <= roleType));
-            
-            if (!string.IsNullOrWhiteSpace(searchParam.OrderBy))
-            {
-                var orderBy = searchParam.OrderBy;
-                if (orderBy.Contains("LastLoginTime", StringComparison.OrdinalIgnoreCase))
-                {
-                    orderBy = orderBy.Replace("LastLoginTime", "User.LastLoginTime", StringComparison.OrdinalIgnoreCase);
-                }
-                 query = LinqExtensions.OrderByBatch<Managers>(query, orderBy);
-            }
-            else
-            {
-                query = query.OrderByDescending(x => x.AddTime).ThenByDescending(x => x.Id);
-            }
-            
-            // Take limit
-            if (searchParam.Limit > 0)
-            {
-                query = query.Take(searchParam.Limit);
-            }
+        #endregion
 
-            var list = await query.ToListAsync();
-            return _mapper.Map<List<ManagersDto>>(list);
-        }
+        #region 导入与导出 (Import & Export)
 
         /// <summary>
         /// 批量导入
@@ -426,79 +388,20 @@ namespace Services.Manager
 
             if (result.SuccessData.Any())
             {
+                // 预先加载所有角色
+                var allRoles = await _roleManager.Roles.ToListAsync();
+                var roleMap = allRoles
+                    .Where(r => !string.IsNullOrEmpty(r.Name))
+                    .ToDictionary(r => r.Name!, r => r, StringComparer.OrdinalIgnoreCase);
+                var roleTitleMap = allRoles
+                    .Where(r => !string.IsNullOrEmpty(r.Title))
+                    .ToDictionary(r => r.Title!, r => r, StringComparer.OrdinalIgnoreCase);
+
                 int rowIndex = 1; // 假设第一行是标题
                 foreach (var item in result.SuccessData)
                 {
                     rowIndex++;
-                    try
-                    {
-                        // 查找角色
-                        var role = await _roleManager.FindByNameAsync(item.RoleName);
-                        if (role == null)
-                        {
-                             // 尝试通过Title查找
-                             role = await _roleManager.Roles.FirstOrDefaultAsync(r => r.Title == item.RoleName);
-                             if (role == null)
-                                throw new ResponseException($"角色[{item.RoleName}]不存在");
-                        }
-
-                        // 查找用户
-                        var user = await _userManager.FindByNameAsync(item.UserName);
-                        if (user != null)
-                        {
-                            result.Errors.Add(new ImportError(rowIndex, "用户名", $"用户[{item.UserName}]已存在"));
-                            continue;
-                        }
-
-                        // 转换状态
-                        byte status = item.Status switch
-                        {
-                            "待验证" => 1,
-                            "待审核" => 2,
-                            "锁定" => 3,
-                            _ => 0
-                        };
-
-                        // 创建用户
-                        user = new ApplicationUser
-                        {
-                            UserName = item.UserName,
-                            Email = item.Email,
-                            PhoneNumber = item.Phone,
-                            Status = status,
-                            SecurityStamp = Guid.NewGuid().ToString("N"),
-                            ForceChangePassword = true
-                        };
-
-                        var password = !string.IsNullOrWhiteSpace(item.Password) ? item.Password : "123456";
-                        var createResult = await _userManager.CreateAsync(user, password);
-                        if (!createResult.Succeeded)
-                        {
-                            throw new ResponseException(string.Join(",", createResult.Errors.Select(e => e.Description)));
-                        }
-
-                        // 分配角色
-                        await _userManager.AddToRoleAsync(user, role.Name!);
-
-                        // 创建管理员信息
-                        var manager = new Managers
-                        {
-                            UserId = user.Id,
-                            RealName = item.RealName,
-                            AddTime = DateTime.Now,
-                            IsAudit = 0,
-                            IsSuperAdmin = false
-                        };
-
-                        // 使用当前服务的上下文保存管理员信息
-                        var ctx = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
-                        await ctx.Set<Managers>().AddAsync(manager);
-                        await ctx.SaveChangesAsync();
-                    }
-                    catch (Exception ex)
-                    {
-                        result.Errors.Add(new ImportError(rowIndex, "系统错误", ex.Message));
-                    }
+                    await ProcessImportRowAsync(item, rowIndex, roleMap, roleTitleMap, result);
                 }
                 
                 // 清空成功数据，避免返回过大
@@ -524,29 +427,306 @@ namespace Services.Manager
         }
 
         /// <summary>
-        /// 批量更新状态
+        /// 处理单行导入数据
         /// </summary>
-        public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
+        private async Task ProcessImportRowAsync(ManagerImportDto item, int rowIndex,
+            Dictionary<string, ApplicationRole> roleMap,
+            Dictionary<string, ApplicationRole> roleTitleMap,
+            ImportResult<ManagerImportDto> result)
         {
-            var ctx = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
-            var userIds = await ctx.Set<Managers>()
-                .Where(x => ids.Contains(x.Id))
-                .Select(x => x.UserId)
-                .ToListAsync();
-
-            if (!userIds.Any()) return false;
-
-            var users = await ctx.Set<ApplicationUser>()
-                .Where(x => userIds.Contains(x.Id))
-                .ToListAsync();
-
-            foreach (var user in users)
+            try
             {
-                user.Status = (byte)status;
+                // 查找角色
+                ApplicationRole? role = null;
+                if (!string.IsNullOrWhiteSpace(item.RoleName))
+                {
+                    if (roleMap.TryGetValue(item.RoleName, out var r1)) role = r1;
+                    else if (roleTitleMap.TryGetValue(item.RoleName, out var r2)) role = r2;
+                }
+
+                if (role == null)
+                    throw new ResponseException($"角色[{item.RoleName}]不存在");
+
+                // 查找用户
+                var user = await _userManager.FindByNameAsync(item.UserName);
+                if (user != null)
+                {
+                    result.Errors.Add(new ImportError(rowIndex, "用户名", $"用户[{item.UserName}]已存在"));
+                    return;
+                }
+
+                // 转换状态
+                byte status = ParseStatus(item.Status);
+
+                // 创建用户
+                user = new ApplicationUser
+                {
+                    UserName = item.UserName,
+                    Email = item.Email,
+                    PhoneNumber = item.Phone,
+                    Status = status,
+                    SecurityStamp = Guid.NewGuid().ToString("N"),
+                    ForceChangePassword = true
+                };
+
+                var password = !string.IsNullOrWhiteSpace(item.Password) ? item.Password : "123456";
+                var createResult = await _userManager.CreateAsync(user, password);
+                if (!createResult.Succeeded)
+                {
+                    throw new ResponseException(string.Join(",", createResult.Errors.Select(e => e.Description)));
+                }
+
+                // 分配角色
+                await _userManager.AddToRoleAsync(user, role.Name!);
+
+                // 创建管理员信息
+                var manager = new Managers
+                {
+                    UserId = user.Id,
+                    RealName = item.RealName,
+                    AddTime = DateTime.Now,
+                    IsAudit = 0,
+                    IsSuperAdmin = false
+                };
+
+                // 使用当前服务的上下文保存管理员信息
+                // 注意：这里频繁创建Context对性能有影响，但在大批量导入前（Phase 3 Bulk Insert）暂维持现状以保证逻辑正确
+                var ctx = _contextFactory.CreateContext(Common.Enums.WriteRoRead.Write);
+                await ctx.Set<Managers>().AddAsync(manager);
+                await ctx.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(new ImportError(rowIndex, "系统错误", ex.Message));
+            }
+        }
+
+        #endregion
+
+        #region 注册与安全 (Auth & Security)
+
+        /// <summary>
+        /// 注册管理员(教师)
+        /// </summary>
+        public async Task<ManagersDto> RegisterManagerAsync(ManagerRegisterDto dto)
+        {
+             // 用户名预校验
+            if (await ExistsAsync<ApplicationUser>(x => x.UserName == dto.UserName))
+            {
+                throw new ResponseException("用户名已存在，请更换");
             }
 
-            await ctx.SaveChangesAsync();
-            return true;
+            // 查找 Teacher 角色
+            var role = await _roleManager.FindByNameAsync(RoleNames.Teacher);
+            role ??= await QueryAsync<ApplicationRole>(x => x.Title == "教师");
+            if (role == null)
+            {
+                throw new ResponseException("教师角色未初始化，请联系管理员");
+            }
+
+            var modelDto = new ManagersEditDto
+            {
+                UserName = dto.UserName,
+                Password = dto.Password,
+                RoleId = role.Id,
+                Status = 0
+            };
+            
+            return await AddAsync(modelDto);
         }
+
+        /// <summary>
+        /// 忘记密码
+        /// </summary>
+        public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                 // 为了安全，可能不需要明确告知用户不存在，但在API中通常会告知
+                throw new ResponseException("该邮箱未注册或不存在，请检查后重试。", ErrorCode.NotFound, 404);
+            }
+
+            // 生成 Token
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            // 读取系统邮件配置
+            var sysJson = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
+            if (sysJson == null)
+            {
+                 throw new ResponseException("系统邮件配置缺失，请联系管理员。");
+            }
+            var sysConfig = JsonHelper.ToJson<SysConfigDto>(sysJson.JsonData);
+            if (sysConfig == null)
+            {
+                 throw new ResponseException("系统邮件配置不完整，请联系管理员。");
+            }
+
+            // 生成重置链接
+            var resetLink = $"{sysConfig.WebUrl?.TrimEnd('/')}/#/account/forgot-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
+
+            // 从通知模板读取
+            string subject;
+            string body;
+            
+            var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(
+                x => x.Type == 1
+                     && x.CallIndex != null
+                     && EF.Functions.Like(x.CallIndex, "manager_forgot_password"),
+                null,
+                WriteRoRead.Read
+            );
+
+            var tokens = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase)
+            {
+                ["ResetLink"] = resetLink,
+                ["Email"] = dto.Email,
+                ["UserName"] = user.UserName ?? dto.Email
+            };
+
+            if (template != null)
+            {
+                subject = ReplaceTokens(template.Title, tokens);
+                body = ReplaceTokens(template.Content, tokens);
+            }
+            else
+            {
+                // Fallback
+                subject = "重置您的密码";
+                body = $"请点击以下链接重置密码：<a href='{resetLink}'>{resetLink}</a>";
+            }
+
+            await _emailSender.SendAsync(null, dto.Email, subject, body);
+        }
+
+        /// <summary>
+        /// 重置密码
+        /// </summary>
+        public async Task ResetPasswordAsync(ResetPasswordByEmailDto dto)
+        {
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                // 同样避免邮箱枚举
+                return;
+            }
+            var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
+            if (!result.Succeeded)
+            {
+                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "重置密码失败");
+            }
+            // 可选：使刷新令牌失效/登出所有会话
+        }
+
+        #endregion
+
+        #region 私有辅助方法 (Private Helpers)
+
+        /// <summary>
+        /// 统一构建管理员查询
+        /// </summary>
+        private IQueryable<Managers> BuildManagerQuery(ManagerParameter? searchParam)
+        {
+            var ctx = _context ?? throw new InvalidOperationException(_textProvider.Get("Common.DbContextNotInitialized"));
+            var q = ctx.Set<Managers>().AsQueryable();
+
+            // 包含关联数据
+#pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
+            q = q.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role)
+                 .Include(x => x.User).ThenInclude(x => x!.Org);
+#pragma warning restore CS8620
+
+            if (searchParam == null)
+                return q;
+
+            // 关键词搜索
+            if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
+            {
+                var kw = searchParam.Keyword.Trim();
+                q = q.Where(x => (x.User != null && x.User.UserName != null && x.User.UserName.Contains(kw))
+                              || (x.User != null && x.User.Email != null && x.User.Email.Contains(kw))
+                              || (x.User != null && x.User.PhoneNumber != null && x.User.PhoneNumber.Contains(kw))
+                              || (x.RealName != null && x.RealName.Contains(kw)));
+            }
+
+            // 角色筛选
+            if (searchParam.RoleId.HasValue)
+            {
+                q = q.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(ur => ur.RoleId == searchParam.RoleId.Value));
+            }
+
+            // 组织筛选
+            if (searchParam.OrgId.HasValue)
+            {
+                q = q.Where(x => x.User != null && x.User.OrgId == searchParam.OrgId.Value);
+            }
+
+            // 状态筛选
+            if (searchParam.Status >= 0)
+            {
+                // Assuming ApplicationUser.Status is byte/int
+                q = q.Where(x => x.User != null && x.User.Status == (byte)searchParam.Status);
+            }
+
+            // 锁定筛选
+            if (searchParam.IsLocked.HasValue)
+            {
+                var now = DateTimeOffset.Now;
+                if (searchParam.IsLocked.Value)
+                {
+                    q = q.Where(x => x.User != null && x.User.LockoutEnabled && x.User.LockoutEnd > now);
+                }
+                else
+                {
+                    q = q.Where(x => x.User != null && (!x.User.LockoutEnabled || x.User.LockoutEnd <= now || x.User.LockoutEnd == null));
+                }
+            }
+
+            // 创建时间范围
+            if (searchParam.CreateTimeStart.HasValue)
+            {
+                q = q.Where(x => x.AddTime >= searchParam.CreateTimeStart.Value);
+            }
+            if (searchParam.CreateTimeEnd.HasValue)
+            {
+                q = q.Where(x => x.AddTime <= searchParam.CreateTimeEnd.Value);
+            }
+
+            // 登录时间范围
+            if (searchParam.LoginTimeStart.HasValue)
+            {
+                q = q.Where(x => x.User != null && x.User.LastLoginTime >= searchParam.LoginTimeStart.Value);
+            }
+            if (searchParam.LoginTimeEnd.HasValue)
+            {
+                q = q.Where(x => x.User != null && x.User.LastLoginTime <= searchParam.LoginTimeEnd.Value);
+            }
+
+            return q;
+        }
+
+        private static byte ParseStatus(string? statusStr)
+        {
+            if (string.IsNullOrWhiteSpace(statusStr)) return 0;
+            return statusStr switch
+            {
+                "待验证" => 1,
+                "待审核" => 2,
+                "锁定" => 3,
+                _ => 0
+            };
+        }
+
+        private static string ReplaceTokens(string? text, IDictionary<string, string> tks)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            foreach (var kv in tks)
+            {
+                text = text.Replace("{" + kv.Key + "}", kv.Value, StringComparison.InvariantCulture);
+            }
+            return text;
+        }
+
+        #endregion
     }
 }

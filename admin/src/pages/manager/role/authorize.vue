@@ -87,11 +87,13 @@
 	import { useRoute } from "vue-router"
 	import { useI18n } from 'vue-i18n'
 	import * as TreeUtils from '@/utils/treeUtils.js'
+	import { useEnumStore } from '@/stores/enums'
 	
 	// 获取全局属性
 	const { proxy } = getCurrentInstance()
 	const { t } = useI18n()
 	const route = useRoute()
+	const enumStore = useEnumStore()
 	const menuTreeRef = ref(null)
 	const formRef = ref(null)
 	
@@ -112,13 +114,13 @@
 		},
 		menuTree: [],
 		
-		dataScopeOptions: computed(() => [
-			{ value: 1, label: t('manager.role.dataScopes.all') },
-			{ value: 2, label: t('manager.role.dataScopes.custom') },
-			{ value: 3, label: t('manager.role.dataScopes.dept') },
-			{ value: 4, label: t('manager.role.dataScopes.deptAndChild') },
-			{ value: 5, label: t('manager.role.dataScopes.self') }
-		]),
+		dataScopeOptions: computed(() => {
+			const enums = enumStore.dict['DataScopeMode'] || []
+			return enums.map(item => ({
+				value: item.value,
+				label: item.description || item.name
+			}))
+		}),
 		
 		rules: computed(() => ({
 			dataScope: [{ required: true, message: t('manager.role.tips.selectDataScope'), trigger: 'change' }]
@@ -287,6 +289,7 @@
 	}
 	
 	onMounted(() => {
+		enumStore.getEnum('DataScopeMode')
 		if (datas.id > 0) {
 			initData()
 		}

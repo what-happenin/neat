@@ -290,7 +290,8 @@ export default{
 						}).catch(handleError)
 					}
 				} else if (method === "down") {
-					instance.get(url, { responseType: 'blob' }).then(res => {
+					const queryParams = params.params || params.data
+					instance.get(url, { params: queryParams, responseType: 'blob' }).then(res => {
 						callback(res)
 						resolve(res)
 					}).catch(handleError)

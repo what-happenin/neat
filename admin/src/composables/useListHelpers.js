@@ -206,6 +206,7 @@ export function useConfirmDelete(proxy) {
   const confirmDelete = ({
     url,
     method = 'delete',
+    apiMethod,
     payload = null,
     title = '提示',
     message = '确认要删除该记录吗？',
@@ -217,6 +218,14 @@ export function useConfirmDelete(proxy) {
       cancelButtonText: '取消',
       type: 'warning'
     }).then(() => {
+      if (apiMethod) {
+        // If apiMethod is provided, execute it directly (assuming it returns a Promise)
+        return apiMethod().then(() => {
+          proxy.$message.success(successMsg)
+          onSuccess && onSuccess()
+        })
+      }
+      
       return proxy.$api.request({
         method,
         url,

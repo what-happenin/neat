@@ -161,10 +161,9 @@
 					<el-table-column label="状态" width="120" align="center">
 						<template #default="scope">
 							<div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
-								<el-tag size="small" type="success" effect="dark" v-if="scope.row.status==0">正常</el-tag>
-								<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.status==1">待验证</el-tag>
-								<el-tag size="small" type="warning" effect="dark" v-else-if="scope.row.status==2">待审核</el-tag>
-								<el-tag size="small" type="danger" effect="dark" v-else>禁用</el-tag>
+                                <el-tag size="small" :type="ManagerStatus.getType(scope.row.status)" effect="dark">
+                                    {{ ManagerStatus.getLabel(scope.row.status) }}
+                                </el-tag>
 							</div>
 						</template>
 					</el-table-column>
@@ -213,10 +212,9 @@
 			<el-form label-width="80px">
 				<el-form-item label="账户状态">
 					<el-radio-group v-model="datas.batchStatus">
-						<el-radio-button :label="0">正常</el-radio-button>
-						<el-radio-button :label="1">待验证</el-radio-button>
-						<el-radio-button :label="2">待审核</el-radio-button>
-						<el-radio-button :label="3">禁用</el-radio-button>
+                        <el-radio-button v-for="opt in statusOptions" :key="opt.value" :label="opt.value">
+                            {{ opt.label }}
+                        </el-radio-button>
 					</el-radio-group>
 				</el-form-item>
 				
@@ -233,35 +231,30 @@
 
 <script setup>
 	import { ref, reactive, getCurrentInstance, onMounted } from "vue"
+	import { dayjs } from 'element-plus'
+	import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
+	
 	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import ImportDialog from '@/components/import/ImportDialog.vue'
 	import Pager from '@/components/table/Pager.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
 	import DateRangePicker from '@/components/control/DateRangePicker.vue'
+	
 	import { usePagination, useListHelpers, useConfirmDelete } from '@/composables/useListHelpers'
 	import { exportFile } from '@/utils/fileUtils'
+    import { ManagerApi } from '@/api/manager'
 	import orgApi from '@/api/manager/org.js'
-	import { dayjs } from 'element-plus'
-	import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
-	
+    import { ManagerStatus } from '@/constants/manager'
+
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)
+    const statusOptions = ManagerStatus.getOptions()
 	
 	// 分页与列表助手
 	const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
-	const { buildQueryParams, fetchPagedList } = useListHelpers(proxy.$api)
-	const { confirmDelete } = useConfirmDelete(proxy)
-
-	// 加载筛选用的组织树
-	const loadOrgList = async () => {
-	try {
-		const res = await orgApi.getOptions({ isActive: true }) 
-		datas.orgList = res.data.items || []
-	} catch (e) {
-		console.error(e)
-	}
-	}
+	const { buildQueryParams, fetchApiList } = useListHelpers(proxy.$api)
+	// const { confirmDelete } = useConfirmDelete(proxy) // Use manual confirm for API encapsulation
 
 	//定义属性
 	const datas = reactive({
@@ -293,14 +286,24 @@
 		return new Date(row.lockoutEnd) > new Date()
 	}
 
+	// 加载筛选用的组织树
+	const loadOrgList = async () => {
+		try {
+			const res = await orgApi.getOptions({ isActive: true }) 
+			datas.orgList = res.data.items || []
+		} catch (e) {
+			console.error(e)
+		}
+	}
+
 	//加载角色列表
 	const loadRoles = async () => {
-		await proxy.$api.request({
-			url: '/admin/manager/role/view/0',
-			success(res) {
-				datas.roleList = res.data || []
-			}
-		});
+		try {
+			const res = await ManagerApi.getRoleOptions()
+			datas.roleList = res.data || []
+		} catch (e) {
+			console.error(e)
+		}
 	}
 
 	// 排序变化
@@ -318,6 +321,15 @@
 		p.pageIndex = 1
 		initData()
 	}
+	
+	// 表格选择
+	const handleSelectionChange = (val) => {
+		datas.multipleSelection = val
+	}
+
+	// 分页事件
+	const handleSizeChange = (val) => onSizeChange(val, initData)
+	const handleCurrentChange = (val) => onCurrentChange(val, initData)
 
 	// 构建查询参数
 	const buildListParams = () => {
@@ -342,18 +354,18 @@
 
 	//初始化数据
 	const initData = async() => {
-		await fetchPagedList({
-			url: '/admin/manager',
-			query: buildListParams(),
-			makeBaseParams: () => attachParams([]),
-			onBefore: () => { datas.loading = true },
-			onSuccess: ({ items, headers }) => {
-				datas.listData = items || []
-				setFromHeaders(headers['x-pagination'])
-			},
-			onError: () => { datas.listData = [] },
-			onFinally: () => { datas.loading = false }
-		})
+        await fetchApiList({
+            apiMethod: ManagerApi.getManagers,
+            params: buildListParams(),
+            makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+            onBefore: () => { datas.loading = true },
+            onSuccess: ({ items, headers }) => {
+                datas.listData = items || []
+                setFromHeaders(headers['x-pagination'])
+            },
+            onError: () => { datas.listData = [] },
+            onFinally: () => { datas.loading = false }
+        })
 	}
 
 	// 导出
@@ -389,14 +401,10 @@
 			cancelButtonText: '取消',
 			type: 'warning'
 		}).then(() => {
-			proxy.$api.request({
-				method: 'post',
-				url: `/admin/manager/${id}/unlock`,
-				successMsg: '解锁成功',
-				success() {
-					initData()
-				}
-			})
+            ManagerApi.unlockManager(id).then(() => {
+                proxy.$message.success('解锁成功')
+                initData()
+            })
 		}).catch(() => {})
 	}
 
@@ -406,16 +414,28 @@
 			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
 			return
 		}
-		await confirmDelete({
-			url: `/admin/manager/batch?ids=${ids.join(',')}`,
-			method: 'delete',
-			successMsg: '删除成功',
-			onSuccess: () => {
-				tableRef.value?.clearSelection?.()
-				initData()
-			}
-		})
+        
+        proxy.$confirm('确认要删除该记录吗？', '提示', {
+            type: 'warning'
+        }).then(async () => {
+            datas.loading = true
+            try {
+                await ManagerApi.deleteManagers(ids)
+                proxy.$message.success('删除成功')
+                tableRef.value?.clearSelection?.()
+                initData()
+            } finally {
+                datas.loading = false
+            }
+        }).catch(() => {})
 	}
+
+	const deleteItem = (id) => deleteByIds([id])
+	const deleteCheckAll = () => {
+		const ids = (datas.multipleSelection || []).map(x => x.id)
+		deleteByIds(ids)
+	}
+
 	// 打开批量状态对话框
 	const openBatchStatusDialog = () => {
 		datas.batchStatusDialogVisible = true
@@ -427,32 +447,13 @@
 		const ids = (datas.multipleSelection || []).map(x => x.id)
 		if (!ids.length) return
 		
-		await proxy.$api.request({
-			method: 'patch',
-			url: `/admin/manager/status/batch?ids=${ids.join(',')}&status=${status}`,
-			successMsg: '更新成功',
-			success: () => {
-				datas.batchStatusDialogVisible = false
-				tableRef.value?.clearSelection?.()
-				initData()
-			}
-		})
+        await ManagerApi.updateStatusBatch(ids, status).then(() => {
+            proxy.$message.success('更新成功')
+            datas.batchStatusDialogVisible = false
+            tableRef.value?.clearSelection?.()
+            initData()
+        })
 	}
-
-	const deleteItem = (id) => deleteByIds([id])
-	const deleteCheckAll = () => {
-		const ids = (datas.multipleSelection || []).map(x => x.id)
-		deleteByIds(ids)
-	}
-
-	// 表格选择
-	const handleSelectionChange = (val) => {
-		datas.multipleSelection = val
-	}
-
-	// 分页事件
-	const handleSizeChange = (val) => onSizeChange(val, initData)
-	const handleCurrentChange = (val) => onCurrentChange(val, initData)
 
 	// 初始加载
 	onMounted(() => {
