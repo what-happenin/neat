@@ -100,12 +100,14 @@
 	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import EditPage from './edit.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
-	import { useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
+	import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
+	import { TestingApi } from '@/api/testing.js'
 	
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)
 	const { confirmDelete } = useConfirmDelete(proxy)
-	const { fetchPagedList } = useListHelpers(proxy.$api)
+	const { fetchApiList } = useListHelpers(proxy.$api)
+	const { patchField } = usePatchField(TestingApi.patchCategory, val => { datas.loading = val })
 	
 	const datas = reactive({
 		loading: false,
@@ -123,13 +125,9 @@
 	})
 	
 	const loadBankOptions = async() => {
-		await proxy.$api.request({
-			url: `/api/testing/question-banks/options?limit=500`,
-			success(res) {
-				const items = res.data?.items || res.data || []
-				datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
-			}
-		})
+		const res = await TestingApi.getBankOptions({ limit: 500 })
+		const items = res.data?.items || res.data || []
+		datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
 	}
 
 	const loadParentList = async() => {
@@ -137,12 +135,11 @@
 			datas.parentList = []
 			return
 		}
-		await proxy.$api.request({
-		url: `/api/testing/question-categories/options?questionBankId=${datas.searchBankId}&includeNone=false`,
-		success(res) {
-			datas.parentList = res.data.items || []
-		}
+		const res = await TestingApi.getCategoryOptions({ 
+			questionBankId: datas.searchBankId, 
+			includeNone: false 
 		})
+		datas.parentList = res.data.items || []
 	}
 	
 	const onBankChanged = async() => {
@@ -156,19 +153,19 @@
 			datas.listData = []
 			return
 		}
-		const baseUrl = `/api/testing/question-categories`
+		
 		let parentId = datas.searchParentId
 		if (Array.isArray(parentId)) parentId = parentId[parentId.length - 1]
-		const query = {
-			questionBankId: datas.searchBankId,
-			keyword: datas.keyword,
-			parentId,
-			isactive: datas.searchActive,
-			includeNone: false
-		}
-		await fetchPagedList({
-			url: baseUrl,
-			query,
+		
+		await fetchApiList({
+			apiMethod: TestingApi.getCategories,
+			params: {
+				questionBankId: datas.searchBankId,
+				keyword: datas.keyword,
+				parentId,
+				isactive: datas.searchActive,
+				includeNone: false
+			},
 			onBefore: () => { datas.loading = true },
 			onSuccess: ({ items }) => { datas.listData = items || [] },
 			onError: () => { datas.listData = [] },
@@ -182,8 +179,7 @@
 			return
 		}
 		await confirmDelete({
-			url: `/api/testing/question-categories?ids=${ids.join(',')}`,
-			method: 'delete',
+			apiMethod: () => TestingApi.deleteCategories(ids),
 			successMsg: '已删除成功',
 			onSuccess: () => {
 				tableRef.value?.clearSelection?.()
@@ -197,14 +193,11 @@
 		deleteByIds(ids)
 	}
 	
-	const updateField = (id, path, val) => {
-		proxy.$api.request({
-			method: 'patch',
-			url: `/api/testing/question-categories/${id}`,
-			data: [{ "op": "replace", "path": path, "value": val }],
-			loading: true,
-			success () { initData() }
-		})
+	const updateField = async (id, path, val) => {
+		await patchField(id, path, val)
+		// 树状结构局部更新可能影响子节点或排序，建议刷新，或者直接更新本地数据
+		// 此处保持原逻辑刷新
+		// initData() // patchField 不会自动刷新，如果需要刷新可以解开注释，或者只修改本地值
 	}
 	
 	const handleSelectionChange = (val) => { datas.multipleSelection = val }

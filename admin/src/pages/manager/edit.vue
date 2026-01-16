@@ -88,7 +88,7 @@
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance } from "vue"
+	import { ref,reactive,getCurrentInstance,computed,watch,onMounted } from "vue"
 	import FormBox from '@/components/layout/FormBox.vue'
 	import UploadImage from '@/components/upload/UploadImage.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -156,31 +156,23 @@
 	
 	//初始化数据
 	const initData = async() => {
-		//修改时赋值
-		if (props.id) {
-            datas.loading = true
-            try {
-                const res = await ManagerApi.getManager(props.id)
-                datas.model = res.data
-            } finally {
-                datas.loading = false
+        datas.loading = true
+        try {
+            const promises = [
+                ManagerApi.getRoleOptions().then(res => datas.roleList = res.data),
+                orgApi.getTree({ isActive: true }).then(res => datas.orgList = res.data || [])
+            ]
+            
+            if (props.id) {
+                promises.push(ManagerApi.getManager(props.id).then(res => datas.model = res.data))
             }
-		}
-		//加载角色列表
-		try {
-			const res = await ManagerApi.getRoleOptions()
-			datas.roleList = res.data
-		} catch (e) {
-			console.error(e)
-		}
-
-		// 加载组织树
-		try {
-			const res = await orgApi.getTree({ isActive: true })
-			datas.orgList = res.data || []
-		} catch (e) {
-			console.error(e)
-		}
+            
+            await Promise.all(promises)
+        } catch (e) {
+            console.error(e)
+        } finally {
+            datas.loading = false
+        }
 	}
 
 	//提交表单
@@ -212,5 +204,7 @@
 	}
 	
 	//运行初始化
-	initData()
+	onMounted(() => {
+		initData()
+	})
 </script>

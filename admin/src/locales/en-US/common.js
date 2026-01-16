@@ -1,6 +1,7 @@
 export default {
   search: 'Search',
   reset: 'Reset',
+  operator: 'Operation',
   add: 'Add',
   edit: 'Edit',
   delete: 'Delete',
@@ -11,6 +12,7 @@ export default {
   success: 'Operation Success',
   error: 'Operation Failed',
   tips: 'Tips',
+  createdTime: 'Created Time',
   placeholder: {
     input: 'Please input',
     select: 'Please select'

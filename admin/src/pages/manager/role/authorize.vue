@@ -2,7 +2,7 @@
 	<div class="mainbody">
 		<location-bar :data="[{title:$t('manager.moduleName')},{title:$t('manager.role.title'), url:'/manager/role/list'},{title:$t('manager.role.authorizeTitle')}]"></location-bar>
 		<div class="content-box">
-			<form-box ref="formRef" v-model="datas.model" :rules="datas.rules" activeName="permission">
+			<form-box ref="formRef" v-model="datas.model" :rules="datas.rules" activeName="permission" label-width="150px">
 				<el-tab-pane :label="$t('manager.role.menuPermission')" name="permission">
 					<div class="tab-content">
 						<el-form-item :label="$t('manager.role.displayName')">
@@ -118,7 +118,7 @@
 			const enums = enumStore.dict['DataScopeMode'] || []
 			return enums.map(item => ({
 				value: item.value,
-				label: item.description || item.name
+				label: item.label || item.name
 			}))
 		}),
 		
