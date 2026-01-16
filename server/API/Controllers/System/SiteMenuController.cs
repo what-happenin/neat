@@ -34,7 +34,7 @@ namespace API.Controllers.System
         [HttpGet("{id}")]
         
         [AuthorizeFilter("SiteMenu", ActionType.View)]
-        public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
+        public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<SiteMenusDto>())
@@ -54,33 +54,24 @@ namespace API.Controllers.System
 
         /// <summary>
         /// 获取树目录列表
-        /// 示例：/admin/site/menu
+        /// 示例：/admin/site/menu/tree
         /// </summary>
-        [HttpGet]
-        
+        [HttpGet("tree")]
         [AuthorizeFilter("SiteMenu", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
+        public async Task<IActionResult> GetTree([FromQuery] string? keyword, [FromQuery] bool? isActive, [FromQuery] long? parentId)
         {
-            //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<SiteMenusDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-            //如果有查询关健字
-            int parentId = 0; //父节点ID
-            if (param.SiteId > 0 || !string.IsNullOrWhiteSpace(param.Keyword))
-            {
-                var model = await _siteMenuService.QueryAsync<SiteMenus>(x => 
-                    string.IsNullOrWhiteSpace(param.Keyword) || (x.Title != null && x.Title.Contains(param.Keyword)))
-                    ?? throw new ResponseException("暂无查询记录");
-                parentId = model.Id;
-            }
-            //获取数据库列表
-            var resultFrom = await _siteMenuService.QueryListAsync(parentId);
-            //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //返回成功200
-            return Ok(resultDto);
+            var tree = await _siteMenuService.GetTreeAsync(keyword, isActive, parentId);
+            return Ok(tree);
+        }
+
+        /// <summary>
+        /// 获取轻量级选项树（用于下拉选择器）
+        /// </summary>
+        [HttpGet("options")]
+        public async Task<IActionResult> GetOptions([FromQuery] string? keyword, [FromQuery] long? parentId, [FromQuery] bool? isActive, [FromQuery] int limit = 500)
+        {
+            var options = await _siteMenuService.GetOptionsAsync(keyword, parentId, isActive, limit);
+            return Ok(options);
         }
 
         /// <summary>
@@ -92,13 +83,8 @@ namespace API.Controllers.System
         [AuthorizeFilter("SiteMenu", ActionType.Add)]
         public async Task<IActionResult> Add([FromBody] SiteMenusEditDto modelDto)
         {
-            //映射成实体
-            var model = _mapper.Map<SiteMenus>(modelDto);
-            //获取当前用户名
-            model.AddBy = _userService.GetUserName();
-            model.AddTime = DateTime.Now;
             //写入数据库
-            await _siteMenuService.AddAsync(model);
+            var model = await _siteMenuService.AddAsync(modelDto);
             //映射成DTO再返回，否则出错
             var result = _mapper.Map<SiteMenusDto>(model);
             return Ok(result);
@@ -111,19 +97,9 @@ namespace API.Controllers.System
         [HttpPut("{id}")]
         
         [AuthorizeFilter("SiteMenu", ActionType.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteMenusEditDto modelDto)
+        public async Task<IActionResult> Update([FromRoute] long id, [FromBody] SiteMenusEditDto modelDto)
         {
-            //查找记录
-            var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write)
-                ?? throw new ResponseException($"数据[{id}]不存在或已删除");
-
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
-            _mapper.Map(modelDto, model);
-            var result = await _siteMenuService.SaveAsync();
-
-            //手动删除缓存
-            await _siteMenuService.RemoveCacheAsync<SiteMenus>(true);
-
+            await _siteMenuService.UpdateAsync(id, modelDto);
             return NoContent();
         }
 
@@ -135,7 +111,7 @@ namespace API.Controllers.System
         [HttpPatch("{id}")]
         
         [AuthorizeFilter("SiteMenu", ActionType.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
+        public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
         {
             var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
@@ -147,12 +123,8 @@ namespace API.Controllers.System
             {
                 return ValidationProblem(ModelState);
             }
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
-            _mapper.Map(modelToPatch, model);
-            await _siteMenuService.SaveAsync();
-
-            //手动删除缓存
-            await _siteMenuService.RemoveCacheAsync<SiteMenus>(true);
+            
+            await _siteMenuService.UpdateAsync(id, modelToPatch);
 
             return NoContent();
         }
@@ -189,7 +161,7 @@ namespace API.Controllers.System
                 throw new ResponseException("传输参数不可为空");
             }
             //将ID列表转换成IEnumerable
-            var arrIds = Ids.ToIEnumerable<int>();
+            var arrIds = Ids.ToIEnumerable<long>();
             if (arrIds == null)
             {
                 throw new ResponseException("传输参数不符合规范");
@@ -207,7 +179,7 @@ namespace API.Controllers.System
         /// 示例：/client/site/menu/1
         /// </summary>
         [HttpGet("/client/site/menu/{parentId}")]
-        public async Task<IActionResult> ClientGetList([FromRoute] int parentId, [FromQuery] BaseParameter param)
+        public async Task<IActionResult> ClientGetList([FromRoute] long parentId, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<SiteMenusDto>())
@@ -218,7 +190,7 @@ namespace API.Controllers.System
             //获取缓存Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
             //获取数据库列表
-            var resultFrom = await _siteMenuService.QueryListAsync(cacheKey, parentId);
+            var resultFrom = await _siteMenuService.GetTreeAsync(cacheKey, parentId);
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
             //返回成功200

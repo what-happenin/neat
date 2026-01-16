@@ -4,6 +4,7 @@ using Model.Entities;
 using Model.Dtos;
 using Model.Entities.System;
 using Model.Dtos.System;
+using Model.Dtos.Common;
 
 namespace Model.Profiles
 {
@@ -25,6 +26,7 @@ namespace Model.Profiles
             //站点菜单,将源数据映射到DTO
             CreateMap<SiteMenus, SiteMenusDto>();
             CreateMap<SiteMenus, SiteMenusEditDto>();
+            CreateMap<SiteMenusDto, OptionTreeDto>(); // For lightweight options
             //站点菜单,将DTO映射到源数据
             CreateMap<SiteMenusEditDto, SiteMenus>();
 

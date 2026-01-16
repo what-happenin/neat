@@ -4506,66 +4506,130 @@ namespace DBFactory.Migrations
 
             modelBuilder.Entity("Model.Entities.System.SiteMenus", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("分类编码");
+
+                    b.Property<string>("Cover")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("分类封面图片");
+
+                    b.Property<int>("CreateId")
                         .HasColumnType("int")
-                        .HasComment("自增ID");
+                        .HasComment("创建人ID（数据拥有者）");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AddBy")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
                         .HasComment("创建人");
 
-                    b.Property<DateTime>("AddTime")
+                    b.Property<DateTime>("CreatedTime")
                         .HasColumnType("datetime2")
                         .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类描述");
+
+                    b.Property<bool>("Enable")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用（已过时）");
+
+                    b.Property<string>("ExtendedProperties")
+                        .HasColumnType("text")
+                        .HasComment("扩展属性");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类图标");
 
                     b.Property<string>("IconUrl")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("图标地址");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int")
+                        .HasComment("分类层级");
+
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("链接地址");
 
-                    b.Property<int>("ParentId")
-                        .HasColumnType("int")
-                        .HasComment("所属父级");
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类名称");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<long?>("ParentId")
+                        .HasColumnType("bigint")
+                        .HasComment("父分类ID");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类路径");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("备注说明");
 
-                    b.Property<int>("SortId")
+                    b.Property<int>("SortOrder")
                         .HasColumnType("int")
-                        .HasComment("排序数字");
-
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint")
-                        .HasComment("状态");
+                        .HasComment("排序值");
 
                     b.Property<string>("SubTitle")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("副标题");
 
-                    b.Property<string>("Title")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("菜单标题");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("ParentId");
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
-                    b.HasIndex("SortId");
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
 
-                    b.HasIndex("Status");
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
                     b.ToTable("Menu", "system", t =>
                         {

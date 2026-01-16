@@ -1,3 +1,5 @@
+@charset "utf-8";
+
 /* ========== Element Plus 主题变量覆盖 ========== */
 :root {
   /* 主色调 - 黑色系 (更深的黑色) */
@@ -20,12 +22,12 @@
   /* ========== 菜单配色变量 ========== */
   --menu-bg-color: #ffffff; /* 菜单背景 */
   --menu-primary-color: var(--el-color-primary);
-  --menu-active-bg: var(--el-color-primary);
-  --menu-active-text: #ffffff;
+  --menu-active-bg: var(--el-color-primary-light-9);
+  --menu-active-text: var(--el-color-primary);
   --menu-hover-bg: var(--el-color-primary-light-9);
   --menu-icon-color: var(--el-color-primary);
-  --menu-text-color: #606266;
-  --menu-text-secondary: #909399;
+  --menu-text-color: #303133; /* 加深菜单文字颜色 */
+  --menu-text-secondary: #606266; /* 加深次要文字颜色 */
 }
 
 /* ========== 暗夜模式配置 ========== */
@@ -1000,8 +1002,8 @@ ol, ul {
     background: #f5f5f5;       /* 与内容区做区分 */
   }
 }
-/* 内页通用.End */
 
+/* 内页通用.End */
 /* ========== 新增页面使用用：工具栏布局，不影响cms自带页面 ========== */
 .toolbar-box {
 	.lc-toolbar {
@@ -1077,3 +1079,4 @@ ol, ul {
 .mainbody::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
 .mainbody::-webkit-scrollbar-track { background: transparent; }
 /* ========== 全局滚动条优化 END ========== */
+

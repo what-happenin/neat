@@ -11,20 +11,31 @@ namespace Model.Dtos.System
         /// 自增ID
         /// </summary>
         [Display(Name = "自增ID")]
-        public int Id { get; set; }
+        public long Id { get; set; }
 
         /// <summary>
         /// 创建人
         /// </summary>
         [Display(Name = "创建人")]
-        public string? AddBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime AddTime { get; set; }
+        public DateTime CreatedTime { get; set; }
 
+        /// <summary>
+        /// 路径
+        /// </summary>
+        [Display(Name = "路径")]
+        public string? Path { get; set; }
+
+        /// <summary>
+        /// 层级
+        /// </summary>
+        [Display(Name = "层级")]
+        public int Level { get; set; }
 
         /// <summary>
         /// 子类列表
@@ -41,7 +52,7 @@ namespace Model.Dtos.System
         /// 所属父类ID
         /// </summary>
         [Display(Name = "所属父类")]
-        public int ParentId { get; set; } = 0;
+        public long? ParentId { get; set; }
 
         /// <summary>
         /// 菜单标题
@@ -50,7 +61,7 @@ namespace Model.Dtos.System
         [Required(ErrorMessage = "{0}不可为空")]
         [MaxLength(128, ErrorMessage = "{0}不可超出{1}字符")]
         [MinLength(1, ErrorMessage = "{0}不可小于{1}字符")]
-        public string? Title { get; set; }
+        public string? Name { get; set; }
 
         /// <summary>
         /// 菜单副标题
@@ -77,13 +88,13 @@ namespace Model.Dtos.System
         /// 排序数字
         /// </summary>
         [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态(0正常1禁用)
+        /// 是否启用
         /// </summary>
-        [Display(Name = "状态")]
-        public byte Status { get; set; } = 0;
+        [Display(Name = "是否启用")]
+        public bool IsActive { get; set; } = true;
 
         /// <summary>
         /// 备注说明

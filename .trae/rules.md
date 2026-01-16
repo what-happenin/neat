@@ -29,6 +29,7 @@
     *   列表页必须使用 `utils/useListHelpers.js` (或 `usePagination`)。
     *   API 请求使用 `request/index.js` 封装的 axios 实例。
 *   **组件**：使用 Element Plus 组件库。
+    *   滚动区域强制使用 `<el-scrollbar>` 替代原生滚动条。
 
 ## 4. 关键文件路径
 *   后端入口：`Server/API/Program.cs`

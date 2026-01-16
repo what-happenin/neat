@@ -1,3 +1,4 @@
+using AutoMapper;
 using Common.Enums;
 using Common.Extensions;
 using Common.Helpers;
@@ -5,10 +6,11 @@ using Common.Infrastructure.Cache;
 using Common.Exceptions;
 using DBFactory.Database;
 using IServices;
-using Model.Entities;
-using Model.Dtos;
+using Model.Entities.System;
+using Model.Dtos.System;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using Model.Dtos.Common;
 using Services;
 
 namespace Services.System
@@ -16,18 +18,101 @@ namespace Services.System
     /// <summary>
     /// 站点菜单接口实现
     /// </summary>
-    public class SiteMenuService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), ISiteMenuService
+    public class SiteMenuService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper) : BaseService(contentFactory, cacheService), ISiteMenuService
     {
+        private readonly IMapper _mapper = mapper;
+
         /// <summary>
-        /// 根据父ID返回目录树
+        /// 获取菜单树列表
         /// </summary>
-        public async Task<IEnumerable<SiteMenusDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
-            var listData = await _context.Set<SiteMenus>().ToListAsync();
-            //调用递归重新生成目录树
-            List<SiteMenusDto> result = await GetChilds(listData, parentId);
-            return result;
+            _context = _contextFactory.CreateContext(writeAndRead);
+            var query = _context.Set<SiteMenus>().AsNoTracking().AsQueryable();
+
+            // 1. 获取全量数据
+            var allData = await query.OrderBy(x => x.SortOrder).ToListAsync();
+
+            // 2. 内存过滤
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                var kw = keyword.Trim();
+                var seeds = allData.Where(c => (c.Name != null && c.Name.Contains(kw))
+                                            || (c.SubTitle != null && c.SubTitle.Contains(kw))).ToList();
+
+                // 补全祖先
+                var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
+                allData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
+            }
+
+            if (isActive.HasValue)
+            {
+                var seeds = allData.Where(x => x.IsActive == isActive.Value).ToList();
+                var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
+                allData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
+            }
+
+            // 3. 构建树
+            var dtoList = _mapper.Map<List<SiteMenusDto>>(allData);
+            var dtoTree = TreeHelper.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
+            
+            return dtoTree;
+        }
+
+        /// <summary>
+        /// 从缓存中返回目录树
+        /// </summary>
+        public async Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string cacheKey, long? parentId)
+        {
+            string className = typeof(SiteMenus).Name;
+            string classKey = $"{className}:List:{cacheKey}";
+
+            return await _cacheService.GetOrSetAsync(classKey, async () =>
+            {
+                return await GetTreeAsync(null, null, parentId);
+            }) ?? [];
+        }
+
+        /// <summary>
+        /// 获取轻量级选项树（用于下拉选择器）
+        /// </summary>
+        public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var query = _context.Set<SiteMenus>().AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                var kw = keyword.Trim();
+                query = query.Where(c => c.Name.Contains(kw) || (c.SubTitle != null && c.SubTitle.Contains(kw)));
+            }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(c => c.IsActive == isActive.Value);
+            }
+
+            // 限制数量
+            var finalLimit = Math.Min(Math.Max(limit, 1), 500);
+            var take = finalLimit + 1;
+            query = query.OrderBy(c => c.SortOrder); 
+            var pulled = await query.Take(take).ToListAsync();
+            var hasMore = pulled.Count > finalLimit;
+            var allData = hasMore ? pulled.Take(finalLimit).ToList() : pulled;
+
+            // 构建树
+            var dtoList = _mapper.Map<List<SiteMenusDto>>(allData);
+            
+            var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
+            var tree = TreeHelper.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
+
+            var dtoTree = _mapper.Map<List<OptionTreeDto>>(tree);
+
+            return new OptionsResult<OptionTreeDto>
+            {
+                Items = dtoTree,
+                HasMore = hasMore
+            };
         }
 
         /// <summary>
@@ -35,21 +120,37 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SiteMenus, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
-            var listData = await _context.Set<SiteMenus>().ToListAsync();//查询所有数据
-            var list = await _context.Set<SiteMenus>().Where(funcWhere).ToListAsync();
-            if (list == null)
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            
+            // 1. 查找符合条件的节点
+            var targets = await _context.Set<SiteMenus>().Where(funcWhere).ToListAsync();
+            if (targets.Count == 0) return false;
+
+            // 2. 查找所有需要删除的节点 ID (包含子孙)
+            var allIdsToDelete = new HashSet<long>();
+            foreach (var target in targets)
             {
-                return false;
-            }
-            foreach (var modelt in list)
-            {
-                await DeleteChilds(listData, modelt.Id);//删除子节点
-                _context.RemoveRange(modelt);//删除当前节点
+                allIdsToDelete.Add(target.Id);
+                // 如果有 Path，使用 Path 高效查找子孙
+                if (!string.IsNullOrEmpty(target.Path))
+                {
+                    var children = await _context.Set<SiteMenus>()
+                        .Where(x => x.Path != null && x.Path.StartsWith(target.Path) && x.Id != target.Id)
+                        .Select(x => x.Id)
+                        .ToListAsync();
+                    foreach (var childId in children) allIdsToDelete.Add(childId);
+                }
             }
 
+            // 3. 执行批量删除
+            // EF Core 7+ 支持 ExecuteDelete，但为了兼容性和级联效果，这里先用传统方式或根据项目版本
+            // 既然 BaseService 里没有 ExecuteDelete 封装，我们用 RemoveRange
+            var entitiesToDelete = await _context.Set<SiteMenus>().Where(x => allIdsToDelete.Contains(x.Id)).ToListAsync();
+            _context.RemoveRange(entitiesToDelete);
+
             var result = await this.SaveAsync();
-            //删除缓存
+            
+            // 删除缓存
             if (result)
             {
                 await this.RemoveCacheAsync<SiteMenus>(true);
@@ -58,90 +159,118 @@ namespace Services.System
         }
 
         /// <summary>
-        /// 从缓存中返回所有地区目录树
+        /// 创建菜单
         /// </summary>
-        public async Task<IEnumerable<SiteMenusDto>> QueryListAsync(string cacheKey, int parentId)
+        public async Task<SiteMenus> AddAsync(SiteMenusEditDto reqDto)
         {
-            string className = typeof(SiteMenus).Name; //获取类名的字符串
-            string classKey = $"{className}:List:{cacheKey}";
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var entity = _mapper.Map<SiteMenus>(reqDto);
 
-            return await _cacheService.GetOrSetAsync(classKey, async () =>
+            // 1. 校验父节点
+            SiteMenus? parent = null;
+            if (entity.ParentId.HasValue && entity.ParentId.Value > 0)
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//连接数据库
-                var listData = await _context.Set<SiteMenus>().Where(x => x.Status == 0).ToListAsync();
-                //调用递归重新生成目录树
-                return await GetChilds(listData, parentId);
-            }) ?? [];
-        }
-
-        #region 辅助私有方法
-        /// <summary>
-        /// 迭代循环删除
-        /// </summary>
-        private async Task DeleteChilds(IEnumerable<SiteMenus> listData, int parentId)
-        {
-            if (_context == null)
+                parent = await _context.Set<SiteMenus>().FindAsync(entity.ParentId.Value)
+                    ?? throw new ResponseException($"父级菜单[{entity.ParentId}]不存在");
+            }
+            else
             {
-                throw new ResponseException("请先连接到数据库");
+                entity.ParentId = null;
             }
 
-            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId);
-            foreach (var modelt in models)
-            {
-                await DeleteChilds(listData, modelt.Id);//迭代
-                _context.RemoveRange(modelt);
-            }
+            // 2. 校验同级名称重复
+            var exists = await _context.Set<SiteMenus>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
+            if (exists) throw new ResponseException($"同级下已存在名称为[{entity.Name}]的菜单");
+
+            // 3. 计算 Level
+            entity.Level = (parent?.Level ?? 0) + 1;
+
+            // 4. 保存获取 ID
+            await _context.Set<SiteMenus>().AddAsync(entity);
+            await this.SaveAsync();
+
+            // 5. 计算并更新 Path
+            entity.Path = parent != null ? $"{parent.Path}{entity.Id}," : $",{entity.Id},";
+            await SaveAsync(); // 二次保存 Path
+
+            // 清除缓存
+            await this.RemoveCacheAsync<SiteMenus>(true);
+
+            return entity;
         }
 
         /// <summary>
-        /// 递归返回子级数，不是目录树
+        /// 更新菜单
         /// </summary>
-        /// <param name="data">主数据</param>
-        /// <param name="parentId">父级</param>
-        private List<SiteMenus> GetChildList(List<SiteMenus> listData, List<SiteMenus> list, int parentId)
+        public async Task<bool> UpdateAsync(long id, SiteMenusEditDto reqDto)
         {
-            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//查找并排序
-            if (models != null)
+            _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var entity = await _context.Set<SiteMenus>().FindAsync(id)
+                ?? throw new ResponseException($"菜单[{id}]不存在");
+
+            var oldParentId = entity.ParentId;
+            var oldPath = entity.Path;
+
+            _mapper.Map(reqDto, entity);
+
+            // 规范化 ParentId
+            if (entity.ParentId == 0) entity.ParentId = null;
+            if (entity.ParentId == id) throw new ResponseException("父级不能是自己");
+
+            // 1. 校验同级名称重复 (排除自己)
+            var exists = await _context.Set<SiteMenus>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
+            if (exists) throw new ResponseException($"同级下已存在名称为[{entity.Name}]的菜单");
+
+            // 2. 处理父级变更 -> 级联更新 Path
+            if (oldParentId != entity.ParentId)
             {
-                foreach (var m in models)
+                if (entity.ParentId.HasValue)
                 {
-                    list.Add(m);
-                    GetChildList(listData, list, m.Id);
+                    var newParent = await _context.Set<SiteMenus>().FindAsync(entity.ParentId.Value)
+                         ?? throw new ResponseException($"父级菜单[{entity.ParentId}]不存在");
+                    
+                    if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
+                    {
+                        throw new ResponseException("不能将节点移动到自己的子节点下");
+                    }
+
+                    entity.Level = newParent.Level + 1;
+                    entity.Path = $"{newParent.Path}{entity.Id},";
+                }
+                else
+                {
+                    entity.Level = 1;
+                    entity.Path = $",{entity.Id},";
+                }
+
+                await UpdateChildrenPathAsync(id, oldPath, entity.Path, entity.Level);
+            }
+
+            var result = await this.SaveAsync();
+            if (result)
+            {
+                await this.RemoveCacheAsync<SiteMenus>(true);
+            }
+            return result;
+        }
+
+        private async Task UpdateChildrenPathAsync(long parentId, string? oldParentPath, string newParentPath, int newParentLevel)
+        {
+            if (string.IsNullOrEmpty(oldParentPath)) return;
+
+            var children = await _context.Set<SiteMenus>()
+                .Where(x => x.Path != null && x.Path.StartsWith(oldParentPath) && x.Id != parentId)
+                .ToListAsync();
+
+            foreach (var child in children)
+            {
+                if (child.Path != null)
+                {
+                    var suffix = child.Path.Substring(oldParentPath.Length);
+                    child.Path = $"{newParentPath}{suffix}";
+                    child.Level = child.Path.Count(c => c == ',') - 1;
                 }
             }
-            return list;
         }
-
-        /// <summary>
-        /// 迭代循环返回目录树(私有方法)
-        /// </summary>
-        private async Task<List<SiteMenusDto>> GetChilds(IEnumerable<SiteMenus> listData, int parentId)
-        {
-            List<SiteMenusDto> listDto = [];
-            IEnumerable<SiteMenus> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//查找并排序
-            foreach (SiteMenus modelt in models)
-            {
-                SiteMenusDto modelDto = new()
-                {
-                    Id = modelt.Id,
-                    ParentId = modelt.ParentId,
-                    Title = modelt.Title,
-                    SubTitle = modelt.SubTitle,
-                    IconUrl=modelt.IconUrl,
-                    LinkUrl = modelt.LinkUrl,
-                    SortId = modelt.SortId,
-                    Status = modelt.Status,
-                    Remark = modelt.Remark,
-                    AddBy = modelt.AddBy,
-                    AddTime = modelt.AddTime,
-                };
-                modelDto.Children.AddRange(
-                    await GetChilds(listData, modelt.Id)
-                );
-                listDto.Add(modelDto);
-            }
-            return listDto;
-        }
-        #endregion
     }
 }
