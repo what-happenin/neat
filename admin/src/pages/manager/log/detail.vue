@@ -94,6 +94,7 @@
 
 <script setup>
 import { ref, getCurrentInstance, computed } from 'vue'
+import { ManagerApi } from '@/api/manager'
 
 const { proxy } = getCurrentInstance()
 const visible = ref(false)
@@ -112,17 +113,11 @@ const open = (id) => {
     loading.value = true
     activeTab.value = 'basic' // 重置为第一个tab
     
-    proxy.$api.request({
-        url: `/admin/manager/log/${id}`,
-        method: 'get',
-        success(res) {
-            currentLog.value = res.data
-            // 如果有异常信息，自动切换到异常Tab (可选，暂不开启，由用户自己切换)
-            loading.value = false
-        },
-        error() {
-            loading.value = false
-        }
+    ManagerApi.getLog(id).then(res => {
+        currentLog.value = res.data
+        loading.value = false
+    }).catch(() => {
+        loading.value = false
     })
 }
 

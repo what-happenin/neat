@@ -111,10 +111,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
+import { ref, reactive, getCurrentInstance, computed, watch, onMounted, nextTick } from 'vue'
 import FormBox from '@/components/layout/FormBox.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import orgApi from '@/api/manager/org.js'
+import { ManagerApi } from '@/api/manager.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -166,7 +166,7 @@ const datas = reactive({
 // 加载上级组织树 (使用 lightweight options)
 const loadParentList = async () => {
   try {
-    const res = await orgApi.getOptions({ isActive: true }) // 仅加载启用的作为父级候选项
+    const res = await ManagerApi.getOrgOptions({ isActive: true }) // 仅加载启用的作为父级候选项
     datas.parentList = res.data.items || []
   } catch (e) {
     console.error(e)
@@ -181,7 +181,7 @@ const initData = async () => {
   if (currentId.value > 0) {
     datas.loading = true
     try {
-      const res = await orgApi.get(currentId.value)
+      const res = await ManagerApi.getOrg(currentId.value)
       datas.model = res.data
       // 修正 parentId null 为 0 以适配 DropdownSelect (视组件实现而定)
       if (!datas.model.parentId) datas.model.parentId = 0
@@ -230,14 +230,18 @@ const submitForm = () => {
       if (payload.parentId === 0) payload.parentId = null // 后端通常用 null 表示根节点
 
       if (currentId.value > 0) {
-        await orgApi.update(currentId.value, payload)
+        await ManagerApi.updateOrg(currentId.value, payload)
         proxy.$message.success('修改成功')
       } else {
-        await orgApi.create(payload)
+        await ManagerApi.createOrg(payload)
         proxy.$message.success('新增成功')
       }
       emits('saved')
-      dialogVisible.value = false
+      
+      // 使用 nextTick 关闭，确保 UI 状态同步
+      nextTick(() => {
+        closeDialog()
+      })
     } catch (e) {
       // error handled by request interceptor
     } finally {

@@ -2,7 +2,7 @@
 	<div class="dialog-box">
 		<el-dialog :title="dialogTitle" v-model="dialogVisible" width="760px" top="15vh" append-to-body destroy-on-close
 			@closed="handleClosed">
-			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" label-width="150px">
 				<el-tab-pane :label="$t('manager.role.basicInfo')" name="info">
 					<div class="tab-content">
 						<div class="form-wrapper" style="width:100%">

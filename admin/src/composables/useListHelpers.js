@@ -83,6 +83,9 @@ export function useListHelpers(api) {
   }
 
   // 统一发起列表请求（分页接口），并透传生命周期钩子
+  // [不推荐] 旧版写法，直接传 URL 字符串，难以维护 API 定义。
+  // 建议新代码使用 fetchApiList 配合 API 模块。
+  // 后续将逐步迁移并移除此方法。
   const fetchPagedList = async ({
     url,
     query = {},
@@ -121,6 +124,8 @@ export function useListHelpers(api) {
   }
 
   // 统一发起 API 函数请求 (支持封装好的 API 方法)
+  // [推荐] 新版写法，传入 API 方法 (如 ManagerApi.getLogs)，参数为对象。
+  // 优点：强类型(配合TS/JSDoc)、API 集中管理、易于重构。
   const fetchApiList = async ({
     apiMethod, // 封装好的 API 方法，例如 TestingApi.getBanks
     params = {}, // 查询参数对象

@@ -32,9 +32,9 @@
 							<el-tag type="info">{{ formatDataScope(scope.row.dataScope) }}</el-tag>
 						</template>
 					</el-table-column>
-					<el-table-column prop="sortOrder" :label="$t('manager.role.sortOrder')" width="100" align="center" sortable="custom"></el-table-column>
+					<el-table-column prop="sortOrder" :label="$t('manager.role.sortOrder')" width="120" align="center" sortable="custom"></el-table-column>
 					<el-table-column prop="createdTime" :label="$t('common.createdTime')" width="160" sortable="custom"></el-table-column>
-					<el-table-column prop="isActive" :label="$t('manager.role.isActive')" width="80" align="center">
+					<el-table-column prop="isActive" :label="$t('manager.role.isActive')" width="100" align="center">
 						<template #default="scope">
 							<el-tag v-if="scope.row.isActive" type="success">{{ $t('common.status.enable') }}</el-tag>
 							<el-tag v-else type="info">{{ $t('common.status.disable') }}</el-tag>
@@ -48,7 +48,7 @@
 					</el-table-column>
 					<el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
 						<template #default="scope">
-							<el-button size="small" :title="$t('manager.role.authorize')"  icon="Key" @click="$router.push(`/manager/role/authorize/${scope.row.id}`)"></el-button>
+							<el-button size="small" :title="$t('manager.role.authorize')"  icon="Key" @click="$router.push(`/manager/role/authorize/${scope.row.id}`)" :disabled="scope.row.name=='SuperAdmin'"></el-button>
 							<el-button size="small" :title="$t('common.edit')"  icon="Edit" @click="openEdit(scope.row.id)"></el-button>
 							<el-button size="small" :title="$t('manager.role.tips.systemRoleDelete')" type="danger" plain icon="Delete" :disabled="scope.row.isSystem==1" @click="deleteItem(scope.row.id)"></el-button>
 						</template>
@@ -101,11 +101,11 @@
 		editId: 0
 	})
 	
-	// DataScope Formatter
+	// 数据范围格式化
 	const formatDataScope = (val) => {
 		const list = enumStore.dict['DataScopeMode'] || []
 		const found = list.find(x => x.value === val)
-		return found ? (found.description || found.name) : '-'
+		return found ? (found.label || found.name) : '-'
 	}
 
 	// 修改部分字段（JSON Patch）
@@ -113,7 +113,7 @@
 		await patchField(id, path, val)
 	}
 	
-	//初始化数据
+	// 初始化数据
 	const initData = async() => {
 		const params = {
 			keyword: datas.keyword,
@@ -136,19 +136,19 @@
 		})
 	}
 	
-	// Open Add Dialog
+	// 打开新增弹窗
 	const openAdd = () => {
 		datas.editId = 0
 		datas.dialogVisible = true
 	}
 
-	// Open Edit Dialog
+	// 打开编辑弹窗
 	const openEdit = (id) => {
 		datas.editId = id
 		datas.dialogVisible = true
 	}
 
-	// Handle Saved Event
+	// 处理保存成功事件
 	const handleSaved = () => {
 		initData()
 	}
@@ -216,7 +216,8 @@
 		})
 	}
 	
-	onMounted(() => {
+	onMounted(async () => {
+		await enumStore.getEnum('DataScopeMode')
 		initData()
 	})
 </script>

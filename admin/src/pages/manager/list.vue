@@ -46,16 +46,6 @@
 							/>
 						</div>
 
-						<!-- 登录时间范围 -->
-						<!-- <div class="ctrl">
-							<DateRangePicker
-								v-model="datas.loginTimeRange"
-								start-placeholder="登录开始"
-								end-placeholder="登录结束"
-								@change="initData"
-							/>
-						</div> -->
-
 						<el-button type="primary" icon="Search" @click="initData">搜索</el-button>
 					</div>
 					<div class="actions-row">
@@ -240,21 +230,23 @@
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
 	import DateRangePicker from '@/components/control/DateRangePicker.vue'
 	
-	import { usePagination, useListHelpers, useConfirmDelete } from '@/composables/useListHelpers'
+	import { usePagination, useListHelpers, useConfirmDelete, buildOrderByFromSort } from '@/composables/useListHelpers'
 	import { exportFile } from '@/utils/fileUtils'
     import { ManagerApi } from '@/api/manager'
 	import orgApi from '@/api/manager/org.js'
     import { ManagerStatus } from '@/constants/manager'
+    import { useEnumStore } from '@/stores/enums'
 
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)
     const statusOptions = ManagerStatus.getOptions()
+    const enumStore = useEnumStore()
 	
 	// 分页与列表助手
-	const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
-	const { buildQueryParams, fetchApiList } = useListHelpers(proxy.$api)
-	// const { confirmDelete } = useConfirmDelete(proxy) // Use manual confirm for API encapsulation
+	const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
+	const { fetchApiList } = useListHelpers(proxy.$api)
+    const { confirmDelete } = useConfirmDelete(proxy)
 
 	//定义属性
 	const datas = reactive({
@@ -262,6 +254,8 @@
 		exportLoading: false,
 		importDialogVisible: false,
 		batchStatusDialogVisible: false,
+        dialogVisible: false,
+        editId: 0,
 		batchStatus: 0,
 		keyword: '',
 		roleId: null,
@@ -273,6 +267,7 @@
 		orgList: [], // 组织列表
 		listData: [],
 		multipleSelection: [],
+        orderBy: '',
 	})
 	
 	// 格式化时间
@@ -308,16 +303,18 @@
 
 	// 排序变化
 	const onSortChange = ({ prop, order }) => {
-		if (!order) {
-			datas.orderBy = ''
-		} else {
-			const prefix = order === 'descending' ? '-' : ''
-			let field = prop
-			// 字段映射
-			if(prop === 'lastLoginTime' || prop === 'LastLoginTime') field = 'User.LastLoginTime'
-			
-			datas.orderBy = `${prefix}${field}`
-		}
+        const orderBy = buildOrderByFromSort(
+            { prop, order },
+            {
+                defaultOrderBy: '',
+                mapField: { 
+                    lastLoginTime: 'User.LastLoginTime',
+                    createdTime: 'CreatedTime',
+                    modifiedTime: 'ModifiedTime'
+                }
+            }
+        )
+        datas.orderBy = orderBy
 		p.pageIndex = 1
 		initData()
 	}
@@ -415,19 +412,14 @@
 			return
 		}
         
-        proxy.$confirm('确认要删除该记录吗？', '提示', {
-            type: 'warning'
-        }).then(async () => {
-            datas.loading = true
-            try {
-                await ManagerApi.deleteManagers(ids)
-                proxy.$message.success('删除成功')
-                tableRef.value?.clearSelection?.()
-                initData()
-            } finally {
-                datas.loading = false
+        confirmDelete({
+            apiMethod: () => ManagerApi.deleteManagers(ids),
+            successMsg: '删除成功',
+            onSuccess: () => {
+                 tableRef.value?.clearSelection?.()
+                 initData()
             }
-        }).catch(() => {})
+        })
 	}
 
 	const deleteItem = (id) => deleteByIds([id])
@@ -457,9 +449,14 @@
 
 	// 初始加载
 	onMounted(() => {
-		loadRoles()
-		loadOrgList()
-		initData()
+        // 并行加载
+        Promise.all([
+            loadRoles(),
+            loadOrgList(),
+            enumStore.getEnum('DataScopeMode') 
+        ]).then(() => {
+             initData()
+        })
 	})
 
 </script>
@@ -483,6 +480,4 @@
   display: flex;
   align-items: center;
 }
-
-
 </style>

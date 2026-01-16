@@ -81,6 +81,7 @@
   import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
   import FormBox from '@/components/layout/FormBox.vue'
   import DropdownSelect from '@/components/control/DropdownSelect.vue'
+  import { TestingApi } from '@/api/testing.js'
 
   const { proxy } = getCurrentInstance()
   const editFormRef = ref(null)
@@ -136,13 +137,9 @@
   const currentId = computed(() => props.id || 0)
 
   const loadBankOptions = async () => {
-    await proxy.$api.request({
-      url: `/api/testing/question-banks/options?limit=500`,
-      success(res) {
-        const items = res.data?.items || res.data || []
-        datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
-      }
-    })
+    const res = await TestingApi.getBankOptions({ limit: 500 })
+    const items = res.data?.items || res.data || []
+    datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
   }
 
   const loadParentList = async () => {
@@ -150,12 +147,11 @@
       datas.parentList = []
       return
     }
-    await proxy.$api.request({
-      url: `/api/testing/question-categories/options?questionBankId=${datas.model.questionBankId}&includeNone=false`,
-      success(res) {
-        datas.parentList = res.data.items || []
-      }
+    const res = await TestingApi.getCategoryOptions({ 
+      questionBankId: datas.model.questionBankId, 
+      includeNone: false 
     })
+    datas.parentList = res.data.items || []
   }
 
   const onBankChanged = async () => {
@@ -166,13 +162,13 @@
   const initData = async () => {
     // 编辑加载详情
     if (currentId.value) {
-      await proxy.$api.request({
-        url: `/api/testing/question-categories/${currentId.value}`,
-        loading: true,
-        success(res) {
-          datas.model = res.data
-        }
-      })
+      datas.loading = true
+      try {
+        const res = await TestingApi.getCategory(currentId.value)
+        datas.model = res.data
+      } finally {
+        datas.loading = false
+      }
     } else {
       // 新增时带入父级
       if (props.parentId != null) {
@@ -191,37 +187,40 @@
   }
 
   const submitForm = () => {
-    editFormRef.value.form.validate((valid) => {
+    editFormRef.value.form.validate(async (valid) => {
       if (!valid) return
 
-      const payload = { ...datas.model }
-      if (Array.isArray(payload.parentId)) {
-        payload.parentId = payload.parentId[payload.parentId.length - 1]
+      datas.loading = true
+      try {
+        const payload = { ...datas.model }
+        if (Array.isArray(payload.parentId)) {
+          payload.parentId = payload.parentId[payload.parentId.length - 1]
+        }
+        if (payload.parentId === 0) payload.parentId = null
+
+        const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
+        const targetId = currentId.value || payload.id || 0
+
+        let res
+        if (isEdit) {
+           res = await TestingApi.updateCategory(targetId, payload)
+           proxy.$message.success('修改成功')
+        } else {
+           res = await TestingApi.createCategory(payload)
+           proxy.$message.success('新增成功')
+        }
+
+        if (props.asDialog) {
+          emits('saved', res.data)
+          closeDialog()
+        } else {
+          proxy.$common.linkUrl('/testing/category/list')
+        }
+      } catch (e) {
+        // error handled by request interceptor
+      } finally {
+        datas.loading = false
       }
-      if (payload.parentId === 0) payload.parentId = null
-
-      const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
-      const targetId = currentId.value || payload.id || 0
-      const method = isEdit ? 'put' : 'post'
-      const url = isEdit ? `/api/testing/question-categories/${targetId}` : `/api/testing/question-categories`
-      const successMsg = isEdit ? '修改成功' : '新增成功'
-
-      proxy.$api.request({
-        method,
-        url,
-        data: payload,
-        successMsg,
-        beforeSend() { datas.loading = true },
-        success(res) {
-          if (props.asDialog) {
-            emits('saved', res.data)
-            closeDialog()
-          } else {
-            proxy.$common.linkUrl('/testing/category/list')
-          }
-        },
-        complete() { datas.loading = false }
-      })
     })
   }
 

@@ -114,6 +114,45 @@ export const ManagerApi = {
   },
 
   // ==========================================
+  // 管理日志 (Manager Logs)
+  // ==========================================
+
+  /**
+   * 获取日志分页列表
+   * @param {Object} params 查询参数
+   */
+  getLogs(params) {
+    return request.request({
+      url: '/admin/manager/log',
+      method: 'get',
+      params: params
+    })
+  },
+
+  /**
+   * 获取日志详情
+   * @param {Number} id 日志ID
+   */
+  getLog(id) {
+    return request.request({
+      url: `/admin/manager/log/${id}`,
+      method: 'get'
+    })
+  },
+
+  /**
+   * 清理日志
+   * @param {Number} daysAgo 保留天数
+   */
+  deleteLogs(daysAgo = 30) {
+    return request.request({
+      url: `/admin/manager/log`,
+      method: 'delete',
+      params: { daysAgo }
+    })
+  },
+
+  // ==========================================
   // 角色管理 (Manager Roles)
   // ==========================================
 
@@ -217,6 +256,94 @@ export const ManagerApi = {
       url: `/api/system/manager-roles/${id}/authorize`,
       method: 'put',
       data: data
+    })
+  },
+
+  // ==========================================
+  // 组织架构 (Organization)
+  // ==========================================
+
+  /**
+   * 获取组织树
+   * @param {Object} params 查询参数
+   */
+  getOrgTree(params) {
+    return request.request({
+      url: '/api/system/sysorg/tree',
+      method: 'get',
+      params: params
+    })
+  },
+
+  /**
+   * 获取组织选项树
+   * @param {Object} params 查询参数
+   */
+  getOrgOptions(params) {
+    return request.request({
+      url: '/api/system/sysorg/options',
+      method: 'get',
+      params: params
+    })
+  },
+
+  /**
+   * 获取组织详情
+   * @param {Number} id 组织ID
+   */
+  getOrg(id) {
+    return request.request({
+      url: `/api/system/sysorg/${id}`,
+      method: 'get'
+    })
+  },
+
+  /**
+   * 创建组织
+   * @param {Object} data 组织对象
+   */
+  createOrg(data) {
+    return request.request({
+      url: '/api/system/sysorg',
+      method: 'post',
+      data: data
+    })
+  },
+
+  /**
+   * 更新组织
+   * @param {Number} id 组织ID
+   * @param {Object} data 组织对象
+   */
+  updateOrg(id, data) {
+    return request.request({
+      url: `/api/system/sysorg/${id}`,
+      method: 'put',
+      data: data
+    })
+  },
+
+  /**
+   * 局部更新组织
+   * @param {Number} id 组织ID
+   * @param {Array} patchOps Patch操作
+   */
+  patchOrg(id, patchOps) {
+    return request.request({
+      url: `/api/system/sysorg/${id}`,
+      method: 'patch',
+      data: patchOps
+    })
+  },
+
+  /**
+   * 删除组织
+   * @param {Number} id 组织ID
+   */
+  deleteOrg(id) {
+    return request.request({
+      url: `/api/system/sysorg/${id}`,
+      method: 'delete'
     })
   }
 }

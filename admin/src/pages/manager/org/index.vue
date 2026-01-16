@@ -119,8 +119,8 @@ import { ref, reactive, getCurrentInstance, onMounted } from "vue"
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import { useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
-import orgApi from '@/api/manager/org.js'
+import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
+import { ManagerApi } from '@/api/manager.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -129,6 +129,7 @@ const tableRef = ref(null)
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
+const { patchField } = usePatchField(ManagerApi.patchOrg, val => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -148,7 +149,7 @@ const datas = reactive({
 // 加载筛选用的组织树
 const loadParentList = async () => {
   try {
-    const res = await orgApi.getOptions({ isActive: true }) 
+    const res = await ManagerApi.getOrgOptions({ isActive: true }) 
     datas.parentList = res.data.items || []
   } catch (e) {
     console.error(e)
@@ -163,7 +164,7 @@ const initData = async () => {
   if (pId === 0) pId = null
 
   await fetchApiList({
-    apiMethod: orgApi.getTree,
+    apiMethod: ManagerApi.getOrgTree,
     params: {
       keyword: datas.keyword,
       isActive: datas.searchActive,
@@ -182,16 +183,29 @@ onMounted(() => {
 })
 
 // 局部更新
-const updateField = (id, path, val) => {
-  orgApi.patch(id, [{ "op": "replace", "path": path, "value": val }])
-    .then(() => {
-      // proxy.$message.success('更新成功')
-      initData()
-    })
+const updateField = async (id, path, val) => {
+  await patchField(id, path, val)
+  // 如果是排序变更，可能影响树结构，建议刷新
+  if (path === '/sortOrder') {
+    initData()
+  }
 }
 
-// 删除
-const deleteByIds = async (ids) => {
+// 单个删除
+const deleteItem = (id) => {
+  confirmDelete({
+    apiMethod: () => ManagerApi.deleteOrg(id),
+    successMsg: '已删除成功',
+    onSuccess: () => {
+      initData()
+      loadParentList() // 删除后刷新下拉列表
+    }
+  })
+}
+
+// 批量删除
+const deleteCheckAll = () => {
+  const ids = (datas.multipleSelection || []).map(x => x.id)
   if (!ids?.length) {
     proxy.$message.warning('请选择要删除的记录')
     return
@@ -201,23 +215,9 @@ const deleteByIds = async (ids) => {
     proxy.$message.warning('暂不支持批量删除，请逐个删除')
     return
   }
-
-  await confirmDelete({
-    url: `/api/system/sysorg/${ids[0]}`, // 修正：添加 /api 前缀
-    method: 'delete',
-    successMsg: '已删除成功',
-    onSuccess: () => {
-      tableRef.value?.clearSelection?.()
-      initData()
-      loadParentList() // 删除后刷新下拉列表
-    }
-  })
-}
-
-const deleteItem = (id) => deleteByIds([id])
-const deleteCheckAll = () => {
-  const ids = (datas.multipleSelection || []).map(x => x.id)
-  deleteByIds(ids)
+  
+  // 目前接口只支持单个删除，若支持批量可改用 ids
+  deleteItem(ids[0])
 }
 
 const handleSelectionChange = (val) => {
@@ -241,3 +241,9 @@ const handleSaved = () => {
     loadParentList() // 保存后刷新下拉列表
 }
 </script>
+
+<style scoped>
+.table-card {
+  min-height: calc(100vh - 200px);
+}
+</style>
