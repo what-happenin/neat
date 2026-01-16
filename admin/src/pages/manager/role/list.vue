@@ -73,18 +73,21 @@
 	import Pager from '@/components/table/Pager.vue'
 	import EditPage from './edit.vue'
 	import { ManagerApi } from '@/api/manager.js'
-	import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
+	import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort, usePatchField } from '@/composables/useListHelpers'
 	import { useI18n } from 'vue-i18n'
+	import { useEnumStore } from '@/stores/enums'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const { t } = useI18n()
+	const enumStore = useEnumStore()
 	const tableRef = ref(null)
 	
 	// 通用工具
 	const { confirmDelete } = useConfirmDelete(proxy)
 	const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
 	const { fetchApiList } = useListHelpers(proxy.$api)
+	const { patchField } = usePatchField(ManagerApi.patchRole, val => { datas.loading = val })
 
 	//定义属性
 	const datas = reactive({
@@ -100,14 +103,14 @@
 	
 	// DataScope Formatter
 	const formatDataScope = (val) => {
-		switch(val) {
-			case 1: return t('manager.role.dataScopes.all');
-			case 2: return t('manager.role.dataScopes.custom');
-			case 3: return t('manager.role.dataScopes.dept');
-			case 4: return t('manager.role.dataScopes.deptAndChild');
-			case 5: return t('manager.role.dataScopes.self');
-			default: return '-';
-		}
+		const list = enumStore.dict['DataScopeMode'] || []
+		const found = list.find(x => x.value === val)
+		return found ? (found.description || found.name) : '-'
+	}
+
+	// 修改部分字段（JSON Patch）
+	const updateField = async (id, path, val) => {
+		await patchField(id, path, val)
 	}
 	
 	//初始化数据
@@ -193,7 +196,7 @@
 	//单个删除
 	const deleteItem = (id) => {
 		confirmDelete({
-			url: `/api/system/manager-roles?ids=${id}`,
+			apiMethod: () => ManagerApi.deleteRoles([id]),
 			message: t('common.confirmDelete'),
 			onSuccess: initData
 		})
@@ -205,9 +208,9 @@
 			proxy.$message.error(t('manager.role.tips.selectDelete'))
 			return
 		}
-		const ids = datas.multipleSelection.map(item => `ids=${item.id}`).join('&')
+		const ids = datas.multipleSelection.map(item => item.id)
 		confirmDelete({
-			url: `/api/system/manager-roles?${ids}`,
+			apiMethod: () => ManagerApi.deleteRoles(ids),
 			message: t('common.confirmDelete'),
 			onSuccess: initData
 		})

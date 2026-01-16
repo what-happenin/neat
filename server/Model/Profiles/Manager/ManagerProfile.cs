@@ -56,7 +56,7 @@ namespace Model.Profiles
                     dest => dest.Status,
                     opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.Status : 0);
+                        opt.MapFrom(src => src.User != null ? src.User.Status : (byte)0);
                     }
                 ).ForMember(
                     dest => dest.LastLoginIp,

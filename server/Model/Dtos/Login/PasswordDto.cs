@@ -13,7 +13,6 @@ namespace Model.Dtos.Login
         [Display(Name = "旧密码")]
         [Required(ErrorMessage = "{0}不能为空")]
         [MinLength(6, ErrorMessage = "{0}至少{1}位字符")]
-        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}至少6位且是字母和数字组合")]
         public string? Password { get; set; }
 
         /// <summary>
@@ -21,8 +20,8 @@ namespace Model.Dtos.Login
         /// </summary>
         [Display(Name = "新密码")]
         [Required(ErrorMessage = "{0}不能为空")]
-        [MinLength(6, ErrorMessage = "{0}至少{1}位字符")]
-        [RegularExpression(@"^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{6,20}$", ErrorMessage = "{0}至少6位且是字母和数字组合")]
+        [MinLength(8, ErrorMessage = "{0}至少{1}位字符")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$", ErrorMessage = "密码需包含大写、小写、数字和符号，且长度≥8")]
         public string? NewPassword { get; set; }
 
         /// <summary>
