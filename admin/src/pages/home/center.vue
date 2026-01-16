@@ -72,7 +72,10 @@
 	//获取今日日期
 	const getToday = () => {
 		let day = new Date()
-		return `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`
+		const year = day.getFullYear()
+		const month = (day.getMonth() + 1).toString().padStart(2, '0')
+		const date = day.getDate().toString().padStart(2, '0')
+		return `${year}-${month}-${date}`
 	}
 	
 </script>

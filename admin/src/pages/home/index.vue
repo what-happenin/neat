@@ -3,9 +3,11 @@
 		<el-container class="main-container">
 			<el-aside class="main-left" :width="datas.isCollapse?'46px':'226px'">
 				<div class="menu-container" v-loading="datas.menuLoading">
-					<transition name="el-fade-in-linear">
-						<tree-menu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav"></tree-menu>
-					</transition>
+					<el-scrollbar>
+						<transition name="el-fade-in-linear">
+							<tree-menu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav"></tree-menu>
+						</transition>
+					</el-scrollbar>
 				</div>
 			</el-aside>
 			
@@ -205,6 +207,10 @@
 			bottom: 0;
 			left: 0;
 			width: 100%;
+			overflow: hidden;
+			.el-scrollbar {
+				height: 100%;
+			}
 			.el-scrollbar__wrap {
 				overflow-x: hidden;
 			}

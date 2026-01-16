@@ -1,0 +1,32 @@
+[Vue warn]: Unhandled error during execution of native event handler 
+  at <TreeNode key=120 item= 
+{id: 120, parentId: 100, channelId: 0, name: 'sys_manager', text: '管理员列表', …}
+ root-item= 
+{id: 100, parentId: 0, channelId: 0, name: 'sys_root', text: '系统管理', …}
+ > 
+  at <BaseTransition onBeforeEnter=fn<onBeforeEnter> onEnter=fn onAfterEnter=fn<afterEnter>  ... > 
+  at <Transition name="el-collapse-transition" onBeforeEnter=fn<beforeEnter> onEnter=fn<enter>  ... > 
+  at <ElCollapseTransition> 
+  at <TreeMenu mini=false data= 
+(7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ class="sidebar-nav" > 
+  at <BaseTransition appear=false persisted=false mode=undefined  ... > 
+  at <Transition name="el-fade-in-linear" > 
+  at <ElAside class="main-left" width="226px" > 
+  at <ElContainer class="main-container" > 
+  at <Index onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< 
+Proxy(Object) {__v_skip: true}
+ > > 
+  at <RouterView> 
+  at <ElConfigProvider locale= 
+{name: 'zh-cn', el: {…}}
+ > 
+  at <App>
+chunk-EJ7EDN65.js?v=106d2bd0:2610 Uncaught TypeError: Cannot set properties of undefined (setting 'isSelected')
+    at onSelect (TreeMenu.vue?t=1768573054135:100:22)
+    at onClick (TreeMenu.vue?t=1768573054135:51:6)
+
+
+chunk-EJ7EDN65.js?v=106d2bd0:2610 Uncaught TypeError: Cannot set properties of undefined (setting 'isSelected')
+    at onSelect (TreeMenu.vue?t=1768573054135:100:22)
+    at onClick (TreeMenu.vue?t=1768573054135:51:6)

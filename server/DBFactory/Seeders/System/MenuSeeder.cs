@@ -30,15 +30,27 @@ namespace DBFactory.Seeders.System
                         await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [system].[ManagerMenu] ON");
                     }
 
-                    // 递归同步逻辑 (实际上是扁平列表的幂等更新)
+                    // 递归同步逻辑 (删除不存在的，更新存在的，插入新增的)
+                    var existingMenus = await _context.Set<ManagerMenus>().ToListAsync();
+                    var existingIds = existingMenus.Select(m => m.Id).ToList();
+                    var newMenuIds = Menus.Select(m => m.Id).ToList();
+
+                    // 1. 删除不再存在的菜单
+                    var idsToDelete = existingIds.Except(newMenuIds).ToList();
+                    if (idsToDelete.Count > 0)
+                    {
+                        var menusToDelete = existingMenus.Where(m => idsToDelete.Contains(m.Id)).ToList();
+                        _context.Set<ManagerMenus>().RemoveRange(menusToDelete);
+                    }
+
+                    // 2. 更新或插入
                     foreach (var menu in Menus)
                     {
-                        var existingMenu = await _context.Set<ManagerMenus>().FirstOrDefaultAsync(m => m.Id == menu.Id);
+                        var existingMenu = existingMenus.FirstOrDefault(m => m.Id == menu.Id);
                         
                         if (existingMenu == null)
                         {
                             // 不存在则插入
-                            // 确保审计字段有值（虽然 ManagerMenus 没有继承 FullAuditableEntity，但有 AddBy/AddTime）
                             if (string.IsNullOrEmpty(menu.AddBy)) menu.AddBy = "system_seed";
                             if (menu.AddTime == default) menu.AddTime = DateTime.Now;
 
@@ -46,7 +58,7 @@ namespace DBFactory.Seeders.System
                         }
                         else
                         {
-                            // 存在则更新 (覆盖所有属性以确保一致性)
+                            // 存在则更新
                             existingMenu.ParentId = menu.ParentId;
                             existingMenu.ChannelId = menu.ChannelId;
                             existingMenu.Name = menu.Name;
@@ -60,7 +72,6 @@ namespace DBFactory.Seeders.System
                             existingMenu.Remark = menu.Remark;
                             existingMenu.Controller = menu.Controller;
                             existingMenu.Resource = menu.Resource;
-                            // 不更新 AddBy/AddTime 以保留原始创建信息
                             
                             _context.Set<ManagerMenus>().Update(existingMenu);
                         }

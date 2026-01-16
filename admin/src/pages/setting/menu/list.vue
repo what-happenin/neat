@@ -1,169 +1,244 @@
 <template>
-	<div class="mainbody">
-		<location-bar :data="[{title:'系统功能'},{title:'前台菜单'}]"></location-bar>
-		<toolbar-box>
-			<template #default>
-				<div class="list-box">
-					<div class="l-list">
-						<el-button-group>
-							<el-button icon="Plus" @click="$common.linkUrl('/setting/menu/edit')">新增</el-button>
-							<el-button icon="Delete" @click="deleteCheckAll">删除</el-button>
-						</el-button-group>
-					</div>
-					<div class="r-list">
-						<div class="search-box">
-							<el-input placeholder="输入关健字" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable>
-								<template #append>
-									<el-button icon="Search" @click="initData"></el-button>
-								</template>
-							</el-input>
-						</div>
-					</div>
-				</div>
-			</template>
-		</toolbar-box>
-		
-		<div class="content-box">
-			<el-card class="table-card">
-				<el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" default-expand-all stripe
-					:tree-props="{children: 'children', hasChildren: 'hasChildren'}" class="table-list" @selection-change="handleSelectionChange">
-					<el-table-column type="selection" width="45"></el-table-column>
-					<el-table-column label="标题" min-width="150">
-						<template #default="scope">
-							<span class="grey">{{scope.row.id}}.</span>
-							<span>{{scope.row.title}}</span>
-						</template>
-					</el-table-column>
-					<el-table-column prop="linkUrl" label="链接" min-width="150">
-						<template #default="scope">
-							<span class="nowrap">{{scope.row.linkUrl}}</span>
-						</template>
-					</el-table-column>
-					<el-table-column label="排序" width="120">
-						<template #default="scope">
-							<el-input-number size="small" v-model="scope.row.sortId"
-								@change="updateField(scope.row.id, '/sortId', scope.row.sortId)" :min="-99999999" :max="99999999"></el-input-number>
-						</template>
-					</el-table-column>
-					<el-table-column label="显示" width="80" align="center">
-						<template #default="scope">
-							<el-switch :active-value="0" :inactive-value="1" v-model="scope.row.status"
-								@change="updateField(scope.row.id, '/status', scope.row.status)"></el-switch>
-						</template>
-					</el-table-column>
-					<el-table-column fixed="right" label="操作" width="120">
-						<template #default="scope">
-							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/setting/menu/edit/${scope.row.id}`)"></el-button>
-							<el-button size="small" icon="Plus" @click="$common.linkUrl('/setting/menu/edit', {parentId:scope.row.id})"></el-button>
-							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
-						</template>
-					</el-table-column>
-				</el-table>
-			</el-card>
-		</div>
-	</div>
+  <div class="mainbody">
+    <location-bar :data="[{title:'系统功能'},{title:'前台菜单'}]"></location-bar>
+    <toolbar-box style="margin-bottom: 0px;">
+      <template #default>
+        <div class="lc-toolbar">
+          <div class="filters-row">
+            <el-input class="w-240" placeholder="菜单名称" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
+            
+            <!-- 父级菜单筛选 -->
+            <dropdown-select
+                v-model="datas.searchParentId"
+                :data="datas.parentList"
+                :props-options="{label:'name'}"
+                placeholder="上级菜单"
+                :clearable="true"
+                @change="initData"
+            />
+
+            <el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
+              <el-option label="启用" :value="true" />
+              <el-option label="禁用" :value="false" />
+            </el-select>
+
+            <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
+          </div>
+          <div class="actions-row">
+            <el-button type="primary" icon="Plus" @click="openAddChild(null)">新增</el-button>
+            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+          </div>
+        </div>
+      </template>
+    </toolbar-box>
+    
+    <div class="content-box">
+      <el-card class="table-card">
+        <el-table 
+          ref="tableRef" 
+          v-loading="datas.loading" 
+          :data="datas.listData" 
+          row-key="id" 
+          :default-expand-all="true" 
+          stripe
+          :tree-props="{children: 'children', hasChildren: 'hasChildren'}" 
+          class="table-list" 
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column type="selection" width="45"></el-table-column>
+          
+          <el-table-column label="菜单名称" min-width="200">
+            <template #default="scope">
+              <span>{{scope.row.name}}</span>
+              <span v-if="scope.row.subTitle" class="grey ml-10">({{scope.row.subTitle}})</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="图标" width="60" align="center">
+            <template #default="scope">
+              <img v-if="scope.row.iconUrl && scope.row.iconUrl.includes('.')" :src="scope.row.iconUrl" style="width: 20px; height: 20px; vertical-align: middle;" />
+              <i v-else-if="scope.row.iconUrl" :class="scope.row.iconUrl"></i>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="linkUrl" label="链接地址" min-width="150"></el-table-column>
+
+          <el-table-column label="排序" width="160" align="center">
+            <template #default="scope">
+              <el-input-number 
+                size="small" 
+                v-model="scope.row.sortOrder"
+                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)" 
+                :min="0" 
+                :max="99999999"
+                controls-position="right"
+                style="width: 120px"
+              ></el-input-number>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="显示" width="80" align="center">
+            <template #default="scope">
+              <el-switch 
+                :active-value="true" 
+                :inactive-value="false" 
+                v-model="scope.row.isActive"
+                @change="updateField(scope.row.id, '/isActive', scope.row.isActive)"
+              ></el-switch>
+            </template>
+          </el-table-column>
+
+          <el-table-column fixed="right" label="操作" width="140" align="center">
+            <template #default="scope">
+              <el-button link type="primary" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
+              <el-button link type="primary" icon="Plus" @click="openAddChild(scope.row.id)"></el-button>
+              <el-button link type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
+    </div>
+
+    <!-- 编辑弹框 -->
+    <EditPage
+      v-model="datas.dialogVisible"
+      :asDialog="true"
+      :id="datas.editId"
+      :parentId="datas.parentId"
+      @saved="handleSaved"
+    />
+  </div>
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance } from "vue"
-	import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
-	
-	//获取全局属性
-	const { proxy } = getCurrentInstance()
-	const tableRef = ref(null)
-	
-	//定义属性
-	const datas = reactive({
-		loading: false,
-		keyword: '',
-		listData: [],
-		multipleSelection: [],
-	})
-	
-	//初始化数据
-	const initData = async() => {
-		let sendUrl = '/admin/site/menu'
-		if (datas.keyword.length > 0) {
-			sendUrl += `?keyword=${encodeURI(datas.keyword)}`
-		}
-		//获取分页列表
-		await proxy.$api.request({
-			url: sendUrl,
-			beforeSend() {
-				datas.loading = true
-			},
-			success(res) {
-				datas.listData = res.data
-			},
-			error(err) {
-				datas.listData = []
-			},
-			complete() {
-				datas.loading = false
-			}
-		})
-	}
-	//多选删除
-	const deleteCheckAll = () => {
-		//拿到选中的数据
-		let list = datas.multipleSelection
-		//检查是否有选中
-		if (!list.length) {
-			proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
-			return false
-		}
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			let ids = list.map(obj => obj.id)
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/site/menu?ids=${ids.toString()}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					tableRef.value.clearSelection() //清除选中状态
-					initData() //重新加载列表
-				}
-			})
-		}).catch(() => { })
-	}
-	//单项删除
-	const deleteItem = (val) => {
-		//执行删除操作
-		proxy.$confirm('确认要删除该记录吗？', '提示', {
-			confirmButtonText: '确定',
-			cancelButtonText: '取消',
-			type: 'warning'
-		}).then(() => {
-			proxy.$api.request({
-				method: 'delete',
-				url: `/admin/site/menu/${val}`,
-				loading: true,
-				successMsg: '已删除成功',
-				success(res) {
-					initData() //重新加载列表
-				}
-			})
-		}).catch(() => { })
-	}
-	//修改部分字段
-	const updateField = (id, path, val) => {
-		proxy.$api.request({
-			method: 'patch',
-			url: `/admin/site/menu/${id}`,
-			data: [{ "op": "replace", "path": path, "value": val }],
-			success(res) { }
-		})
-	}
-	//选中第几行
-	const handleSelectionChange = (val) => {
-		datas.multipleSelection = val
-	}
-	
-	//执行初始化方法
-	initData()
+import { ref, reactive, getCurrentInstance, onMounted } from "vue"
+import ToolbarBox from '@/components/layout/ToolbarBox.vue'
+import EditPage from './edit.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
+import { SiteMenuApi } from '@/api/siteMenu.js'
+
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+const tableRef = ref(null)
+
+// 通用工具
+const { confirmDelete } = useConfirmDelete(proxy)
+const { fetchApiList } = useListHelpers(proxy.$api)
+const { patchField } = usePatchField(SiteMenuApi.patch, val => { datas.loading = val })
+
+const datas = reactive({
+  loading: false,
+  keyword: '',
+  listData: [],
+  multipleSelection: [],
+  searchActive: null,
+  searchParentId: null,
+  parentList: [], // 用于筛选下拉
+  
+  // 弹框
+  dialogVisible: false,
+  editId: 0,
+  parentId: null
+})
+
+// 加载筛选用的菜单树
+const loadParentList = async () => {
+  try {
+    const res = await SiteMenuApi.getOptions({ isActive: true }) 
+    datas.parentList = res.data.items || []
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+// 初始化数据
+const initData = async () => {
+  // 处理 DropdownSelect 可能返回数组的情况
+  let pId = datas.searchParentId
+  if (Array.isArray(pId)) pId = pId.length > 0 ? pId[pId.length - 1] : null
+  if (pId === 0) pId = null
+
+  await fetchApiList({
+    apiMethod: SiteMenuApi.getTree,
+    params: {
+      keyword: datas.keyword,
+      isActive: datas.searchActive,
+      parentId: pId
+    },
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items }) => { datas.listData = items || [] },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false }
+  })
+}
+
+onMounted(() => {
+    loadParentList()
+    initData()
+})
+
+// 局部更新
+const updateField = async (id, path, val) => {
+  await patchField(id, path, val)
+  // 如果是排序变更，可能影响树结构，建议刷新
+  if (path === '/sortOrder') {
+    initData()
+  }
+}
+
+// 单个删除
+const deleteItem = (id) => {
+  confirmDelete({
+    apiMethod: () => SiteMenuApi.delete(id),
+    successMsg: '已删除成功',
+    onSuccess: () => {
+      initData()
+      loadParentList() // 刷新父级列表
+    }
+  })
+}
+
+// 批量删除
+const deleteCheckAll = () => {
+  if (!datas.multipleSelection.length) {
+    proxy.$message.warning('请选择要删除的记录')
+    return
+  }
+  const ids = datas.multipleSelection.map(x => x.id)
+  confirmDelete({
+    apiMethod: () => SiteMenuApi.batchDelete(ids),
+    successMsg: '批量删除成功',
+    onSuccess: () => {
+      tableRef.value.clearSelection()
+      initData()
+      loadParentList()
+    }
+  })
+}
+
+// 选中处理
+const handleSelectionChange = (val) => {
+  datas.multipleSelection = val
+}
+
+// 打开编辑
+const openEdit = (id) => {
+  datas.editId = id
+  datas.parentId = null
+  datas.dialogVisible = true
+}
+
+// 打开新增子级
+const openAddChild = (parentId) => {
+  datas.editId = 0
+  datas.parentId = parentId
+  datas.dialogVisible = true
+}
+
+// 保存回调
+const handleSaved = () => {
+  initData()
+  loadParentList()
+}
 </script>
