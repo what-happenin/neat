@@ -105,7 +105,7 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
-import { formatFileSize } from '@/utils/fileUtils'
+import { formatFileSize } from '@/utils/file'
 // 资源模块内的枚举封装（仅本模块使用）
 import { resourceTypeMeta, getResourceTypeMeta, resourceTypeOptions } from './data.js'
 

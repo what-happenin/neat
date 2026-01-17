@@ -160,8 +160,8 @@ import EditPage from './edit.vue'
 import Pager from '@/components/table/Pager.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
-import { toPlain } from '@/utils/stringUtils'
-import { exportFile } from '@/utils/fileUtils'
+import { toPlain } from '@/utils/string'
+import { exportFile } from '@/utils/file'
 import { useEnumStore } from '@/stores/enums'
 
 const { proxy } = getCurrentInstance()
