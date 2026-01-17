@@ -152,6 +152,8 @@ namespace Model.Dtos.Manager
         /// </summary>
         [Display(Name = "登录密码")]
         [DataType(DataType.Password)]
+        [MinLength(8, ErrorMessage = "密码长度不能少于8位")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$", ErrorMessage = "密码需包含大写、小写、数字和符号，且长度≥8")]
         public string? Password { get; set; }
 
         /// <summary>

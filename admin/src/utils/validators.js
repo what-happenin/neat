@@ -9,7 +9,7 @@ export const Validators = {
   // 密码校验规则 (Element Plus)
   passwordComplexity: { 
     pattern: PASSWORD_COMPLEXITY_REGEX, 
-    message: '密码至少8位，包含大小写字母、数字和特殊字符', 
+    message: '8位以上，包含大小写字母、数字及特殊符号', 
     trigger: 'blur' 
   },
   

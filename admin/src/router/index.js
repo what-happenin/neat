@@ -26,8 +26,8 @@ router.beforeEach((to, from, next) => {
 		// 判断是否已登录
 		if (store.isLoggedIn) {
             // 强制修改密码
-            if (store.token.forceChangePassword && to.path !== '/manager/password') {
-                next('/manager/password')
+            if (store.token.forceChangePassword && to.path !== '/account/force-password') {
+                next('/account/force-password')
                 return
             }
 			next()

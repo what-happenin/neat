@@ -82,7 +82,8 @@ namespace Model.Profiles
                     dest => dest.LockoutEnd,
                     opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LockoutEnd : null);
+                        // 转换为本地时间
+                        opt.MapFrom(src => src.User != null && src.User.LockoutEnd.HasValue ? src.User.LockoutEnd.Value.ToLocalTime() : (DateTimeOffset?)null);
                     }
                 ).ForMember(
                     dest => dest.LockoutEnabled,

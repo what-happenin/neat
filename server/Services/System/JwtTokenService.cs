@@ -67,8 +67,13 @@ namespace Services.System
             {
                 if (loginResult.IsLockedOut)
                 {
-                    var end = await _userManager.GetLockoutEndDateAsync(user);
-                    var time = end?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                    // bugfix:重新查询最新的 LockoutEnd（因为 user 是无跟踪的旧对象）
+                    var lockoutEnd = await _context.Set<ApplicationUser>()
+                        .Where(u => u.Id == user.Id)
+                        .Select(u => u.LockoutEnd)
+                        .FirstOrDefaultAsync();
+                    
+                    var time = lockoutEnd?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
                     throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked, 423);
                 }
                 throw new ResponseException("用户名或密码不正确");
@@ -273,7 +278,7 @@ namespace Services.System
             //返回Token
             return new Tokens(accessToken, refreshToken)
             {
-                ForceChangePassword = user.ForceChangePassword
+                ForceChangePassword = _configuration.GetValue("IdentitySettings:EnableForcePasswordChange", true) && user.ForceChangePassword
             };
         }
 
@@ -388,8 +393,11 @@ namespace Services.System
         /// </summary>
         private async Task UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
+            // 统一使用中国时间（UTC+8）确保数据库记录一致，避免服务器时区差异
+            var now = DateTime.UtcNow.AddHours(8);
+
             user.RefreshToken = refreshToken;
-            user.RefreshTokenExpiredTime = DateTime.Now.AddDays(GetRefreshTokenExpiredDays());
+            user.RefreshTokenExpiredTime = now.AddDays(GetRefreshTokenExpiredDays());
 
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null)
@@ -397,7 +405,7 @@ namespace Services.System
                 user.LastLoginIp = httpContext.Connection.RemoteIpAddress?.ToString();
             }
 
-            user.LastLoginTime = DateTime.Now;
+            user.LastLoginTime = now;
             _context.Set<ApplicationUser>().Update(user);
 
             var result = await SaveAsync();

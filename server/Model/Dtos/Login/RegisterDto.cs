@@ -49,7 +49,8 @@ namespace Model.Dtos.Login
         /// 登录密码
         /// </summary>
         [Display(Name = "登录密码")]
-        [MinLength(6, ErrorMessage = "{0}至少{1}位字符")]
+        [MinLength(8, ErrorMessage = "{0}至少{1}位字符")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$", ErrorMessage = "8位以上，包含大小写字母、数字及特殊符号")]
         [DataType(DataType.Password)]
         public string? Password { get; set; }
     }
