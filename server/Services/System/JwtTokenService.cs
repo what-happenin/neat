@@ -398,6 +398,7 @@ namespace Services.System
 
             user.RefreshToken = refreshToken;
             user.RefreshTokenExpiredTime = now.AddDays(GetRefreshTokenExpiredDays());
+            user.LoginCount++;
 
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null)

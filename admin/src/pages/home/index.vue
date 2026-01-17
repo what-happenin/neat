@@ -88,7 +88,7 @@
 </template>
 
 <script setup>
-	import { ref,reactive,computed,onMounted,getCurrentInstance,nextTick } from "vue"
+	import { ref,reactive,computed,onMounted,getCurrentInstance,nextTick,watch } from "vue"
 	import router from "../../router"
 	import { useUserStore } from '../../stores/userStore.js'
 	import TreeMenu from '../../components/control/TreeMenu.vue'
@@ -171,6 +171,16 @@
 	const handleLogout = () => {
 		userStore.logout()
 	}
+
+	// 监听 Token 变化，如果 Token 更新了（例如自动刷新后），重新加载菜单和用户信息
+	watch(() => userStore.token, (newToken, oldToken) => {
+		// 只有当新 Token 存在且与旧 Token 不同时才刷新
+		// 注意：Token 刷新场景下，accessToken 会变
+		if (newToken?.accessToken && newToken.accessToken !== oldToken?.accessToken) {
+			// console.log('Token updated, reloading menu...')
+			loadMenu()
+		}
+	}, { deep: true })
 	
 	//初始化数据
 	initData()

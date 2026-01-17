@@ -44,7 +44,7 @@ $page-padding-y: 8vh; // 顶底留白
     max-width: 92vw;
     opacity: 0.98;
     // Element Plus 卡片内边距
-    .el-card__body {
+    :deep(.el-card__body) {
         padding: 28px 28px 12px;
     }
 }

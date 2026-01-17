@@ -14,6 +14,7 @@ import { getToken, setToken, removeToken } from '../utils/auth.js'
  */
 
 // 状态标记
+let isRelogging = false
 let isRefreshing = false
 let requests = []
 
@@ -85,10 +86,15 @@ service.interceptors.response.use(
             return Promise.reject(error)
         }
 
-        // --- 场景 3: Token 过期 (401 + Header 标识) ---
+        // --- 场景 3: Token 过期 (401 + Header 标识 或 ErrorCode=403) ---
         // 后端通常会在 Header 中通过 'token-expired': 'true' 告知前端这是 Token 过期而非无效
-        if (resp && resp.status === 401 && resp.headers['token-expired']) {
-            return handleTokenRefresh(error)
+        // 同时也兼容后端返回的 ErrorCode.TokenExpired (403)
+        const serverCode = resp && resp.data ? resp.data.code : null
+        
+        if (resp && resp.status === 401) {
+            if (resp.headers['token-expired'] || serverCode === 403) {
+                return handleTokenRefresh(error)
+            }
         }
 
         // --- 场景 4: 通用错误消息提取 ---
@@ -116,8 +122,12 @@ service.interceptors.response.use(
         if (resp) {
             switch (resp.status) {
                 case 401:
-                    if (!resp.headers['token-expired']) {
-                        // 真正的未授权（非过期），强制登出
+                    // ErrorCode.NoPermission (407) 也会返回 401 状态码，但不应强制登出
+                    if (serverCode === 407) {
+                        // 仅提示消息，不执行登出
+                        // message 已在场景 4 中提取
+                    } else if (!resp.headers['token-expired'] && serverCode !== 403) {
+                        // 真正的未授权（非过期，且非无权限），强制登出
                         handleUnauthorized()
                     }
                     break
@@ -181,6 +191,9 @@ function handleTokenRefresh(error) {
                     // 更新 Token
                     setToken(accessToken, refreshToken)
 
+                    // 同步更新 Pinia Store 状态 (修复：避免 Store 中的 Token 仍是旧值)
+                    store.updateToken({ accessToken, refreshToken })
+
                     // 重试队列中的请求
                     requests.forEach(cb => cb(accessToken))
                     requests = []
@@ -224,14 +237,19 @@ function handleTokenRefresh(error) {
  */
 function handleUnauthorized() {
     // 避免重复弹窗或跳转
+    if (isRelogging) return
+    isRelogging = true
+
     const store = useUserStore()
     ElMessageBox.confirm('登录状态已失效，您可以继续留在该页面，或者重新登录', '系统提示', {
         confirmButtonText: '重新登录',
         cancelButtonText: '取消',
         type: 'warning'
     }).then(() => {
+        isRelogging = false
         store.logout()
     }).catch(() => {
+        isRelogging = false
         // 用户选择留在页面，不做操作，或者也可以强制登出
         store.logout() // 安全起见，通常还是强制登出
     })
