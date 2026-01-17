@@ -6,13 +6,13 @@
 				<el-tab-pane label="修改密码" name="info">
 					<div class="tab-content">
 						<el-form-item prop="password" label="当前密码">
-							<el-input show-password v-model="datas.model.password" placeholder="必填，最少6位英文字母"></el-input>
+							<el-input show-password v-model="datas.model.password" placeholder="必填，8位以上含大小写字母数字及符号"></el-input>
 						</el-form-item>
 						<el-form-item prop="newPassword" label="新 密 码">
-							<el-input show-password v-model="datas.model.newPassword" placeholder="必填，最少6位英文字母"></el-input>
+							<el-input show-password v-model="datas.model.newPassword" placeholder="必填，8位以上含大小写字母数字及符号"></el-input>
 						</el-form-item>
 						<el-form-item prop="confirmPassword" label="确认密码">
-							<el-input show-password v-model="datas.model.confirmPassword" placeholder="必填，最少6位英文字母"></el-input>
+							<el-input show-password v-model="datas.model.confirmPassword" placeholder="必填，8位以上含大小写字母数字及符号"></el-input>
 						</el-form-item>
 					</div>
 				</el-tab-pane>
@@ -32,6 +32,7 @@
 	import { ref,reactive,getCurrentInstance } from "vue"
 	import FormBox from '../../components/layout/FormBox.vue'
     import { useUserStore } from '../../stores/userStore.js'
+    import { Validators } from '../../utils/validators.js'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
@@ -64,7 +65,7 @@
 			],
 			newPassword: [
 				{ required: true, message: '请输入新密码', trigger: 'blur' },
-				{ pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/, message: '密码至少8位，包含大小写字母、数字和特殊字符', trigger: 'blur' }
+				Validators.passwordComplexity
 			],
 			confirmPassword: [
 				{ required: true, validator: validatePass, trigger: 'blur' }

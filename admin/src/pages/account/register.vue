@@ -9,7 +9,7 @@
             <el-input v-model="model.userName" placeholder="请输入用户名" prefix-icon="User" autocomplete="off" />
           </el-form-item>
           <el-form-item prop="password">
-            <el-input v-model="model.password" show-password type="password" placeholder="请设置密码（至少8位，含大小写、数字和符号）" prefix-icon="Lock" autocomplete="new-password" />
+            <el-input v-model="model.password" show-password type="password" placeholder="请设置密码（8位以上含大小写字母数字及符号）" prefix-icon="Lock" autocomplete="new-password" />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :loading="loading" @click="onSubmit">注 册</el-button>
@@ -25,11 +25,11 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance } from 'vue'
+import { Validators } from '../../utils/validators'
 const { proxy } = getCurrentInstance()
 const formRef = ref(null)
 const loading = ref(false)
 const model = reactive({ userName: '', password: '' })
-const passwordComplexity = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/
 const rules = {
   userName: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -37,7 +37,7 @@ const rules = {
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { validator: (rule, val, cb) => { if (!val || passwordComplexity.test(val)) return cb(); cb(new Error('密码需包含大写、小写、数字和符号，且长度≥8')) }, trigger: 'blur' }
+    Validators.passwordComplexity
   ]
 }
 const onSubmit = () => {

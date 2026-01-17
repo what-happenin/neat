@@ -2,29 +2,24 @@ import axios from 'axios'
 import {useUserStore} from '../stores/userStore.js'
 import {ElMessage,ElLoading} from 'element-plus'
 import config from '/public/config.js'
+import router from '../router'
+import { getToken, setToken, removeToken, tokenKey } from '../utils/auth.js'
+import { loadFile, loadEditor, replaceEditor } from '../utils/tools.js'
+
+/**
+ * [已过时] 建议新功能使用 src/request/http.js
+ * 这是一个历史遗留的请求封装，包含了很多冗余的回调逻辑。
+ * 为了保持旧页面的兼容性，暂时保留。
+ */
 
 //请求配置属性
 const httpConfig = {
 	baseApi: config.baseApi,
-	tokenKey: 'dtcms_admin_token', //Token存取的key
+	tokenKey: tokenKey, //Token存取的key
 	isRefreshing: false, //是否正在刷新的标记
 	requests: [] //重试队列，每一项将是一个待执行的函数形式
 }
 
-//获取Token
-const getToken = () => {
-	let tokenObj = JSON.parse(window.localStorage.getItem(httpConfig.tokenKey))
-	return tokenObj ? tokenObj : {}
-}
-//存入Token
-const setToken = (accessToken, refreshToken, extra = {}) => {
-	let token = { 'accessToken' : accessToken, 'refreshToken' : refreshToken, ...extra }
-	window.localStorage.setItem(httpConfig.tokenKey, JSON.stringify(token))
-}
-//删除Token
-const removeToken = () => {
-	window.localStorage.removeItem(httpConfig.tokenKey)
-}
 //刷新Token
 const refreshToken = (error) => {
 	const store = useUserStore() //引用Store
@@ -40,6 +35,10 @@ const refreshToken = (error) => {
 		return new Promise((resolve, reject) => {
 			instance.post('/auth/retoken', {'refreshToken': reToken}).then(res => {
 				config.headers.Authorization = `Bearer ${res.data.accessToken}` //设置请求头
+                // 修复 Axios 重试时 baseURL 拼接逻辑：只有当 URL 已经是绝对路径时才清空 baseURL
+                if (config.url.startsWith('http') || config.url.startsWith('//')) {
+                    config.baseURL = ''
+                }
 				setToken(res.data.accessToken, res.data.refreshToken) //存储Token
 				//已经刷新了token，将所有队列中的请求进行重试
 				httpConfig.requests.forEach(cb => cb(res.data.accessToken))
@@ -48,6 +47,8 @@ const refreshToken = (error) => {
 				resolve(axios(config))
 			}).catch(err => {
 				//console.log(`获取Token失败:${err}`)
+                // 刷新失败，直接登出
+                store.logout()
 				reject(err)
 			}).finally(() => {
 				httpConfig.isRefreshing = false
@@ -58,6 +59,8 @@ const refreshToken = (error) => {
 		return new Promise((resolve) => {
 			httpConfig.requests.push((accessToken) => {
 				config.headers.Authorization = `Bearer ${accessToken}`;
+                // 修复 Axios 重试时 baseURL 重复拼接的问题
+                config.baseURL = ''
 				resolve(axios(config));
 			})
 		})
@@ -87,6 +90,12 @@ instance.interceptors.response.use(response => {
 	return response;
 }, error => {
 	let resp = error.response
+    
+    // 防止重复请求 loop: 如果是 logout 或 retoken 接口报 401，直接返回错误，不走刷新逻辑
+    if (error.config && (error.config.url.includes('/auth/logout') || error.config.url.includes('/auth/retoken'))) {
+        return Promise.reject(error)
+    }
+
 	if (resp && resp.status === 401 && resp.headers['token-expired']) {
 		return refreshToken(error)
 	}
@@ -109,52 +118,11 @@ export default{
 	//删除Token
 	removeToken,
 	//转换成绝对地址（支持本地/OSS 单活）
-	loadFile: (url) => {
-		if (!url) return ''
-		const u = String(url).trim()
-		// 1) 绝对地址/浏览器源直通
-		if (/^(https?:)?\/\//i.test(u) || /^blob:|^data:/i.test(u)) return u
-		// 2) 根路径相对地址：拼接后端 baseApi（静态与API同源时可直接返回 u）
-		if (u.startsWith('/')) {
-			return httpConfig.baseApi + u
-		}
-		// 3) 其他相对地址：保持不变
-		return u
-	},
+	loadFile,
 	//将编辑器图片视频转换成绝对地址
-	loadEditor: (val) => {
-		if (!val) return
-		let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-			if (!capture.toLowerCase().startsWith('http')) {
-				return match.replace(capture, httpConfig.baseApi + capture)
-			}
-			return match
-		});
-		newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-			if (!capture.toLowerCase().startsWith('http')) {
-				return match.replace(capture, httpConfig.baseApi + capture)
-			}
-			return match
-		});
-		return newVal
-	},
+	loadEditor,
 	//将编辑器图片视频转换成相对地址
-	replaceEditor: (val) => {
-		if (!val) return
-		let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-			if (capture.indexOf(httpConfig.baseApi) != -1) {
-				return match.replace(httpConfig.baseApi, '')
-			}
-			return match;
-		});
-		newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-			if (capture.indexOf(httpConfig.baseApi) != -1) {
-				return match.replace(httpConfig.baseApi, '')
-			}
-			return match
-		});
-		return newVal
-	},
+	replaceEditor,
 	/*封装axios请求
 	* 参数示例
 	* request({method:'get',url:'auth/login',data:...});
@@ -189,6 +157,9 @@ export default{
 			},
 			handleError = (err) => {
 				if (loadingInstance) loadingInstance.close()
+                // 判断是否是认证相关的请求 (logout/retoken)，如果是则不再触发登出，防止死循环
+                const isAuthRequest = err.config && (err.config.url.includes('/auth/logout') || err.config.url.includes('/auth/retoken'))
+
 				//网络错误
 				if (!err.response) {
 					console.log("!err.response",err);
@@ -201,12 +172,24 @@ export default{
 				//401:未登录
 				else if (err.response.status === 401 && !err.response.data) {
 					//注销及跳转登录页
-					store.logout()
+                    if (isAuthRequest) {
+                        removeToken()
+                        store.token = {}
+                        router.replace({path: '/login'})
+                    } else {
+					    store.logout()
+                    }
 				}
 				//403:刷新TOKEN失败
 				else if (err.response.status === 403) {
 					//注销及跳转登录页
-					store.logout()
+                    if (isAuthRequest) {
+                        removeToken()
+                        store.token = {}
+                        router.replace({path: '/login'})
+                    } else {
+					    store.logout()
+                    }
 				}
 				//422:数据验证未通过
 				else if (err.response.status === 422) {

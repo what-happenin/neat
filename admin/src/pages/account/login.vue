@@ -54,7 +54,7 @@
       ],
       password: [
         { required: true, message: '请输入登录密码', trigger: 'blur' },
-        { min: 6, max: 20, message: '长度在 6 到 20 个字符', trigger: 'blur' },
+        { min: 6, max: 128, message: '长度在 6 到 128 个字符', trigger: 'blur' },
       ],
       codeValue: [
         { required: true, message: '请输入验证码', trigger: 'blur' },

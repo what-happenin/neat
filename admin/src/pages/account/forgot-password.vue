@@ -65,6 +65,8 @@
 <script setup>
 import { ref, reactive, computed, getCurrentInstance, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Validators } from '../../utils/validators'
+
 const route = useRoute()
 const router = useRouter()
 const { proxy } = getCurrentInstance()
@@ -130,7 +132,7 @@ const resetModel = reactive({ email: '', token: '', newPassword: '', confirmPass
 const resetRules = {
   newPassword: [
     { required: true, message: '请输入新密码', trigger: 'blur' },
-    { validator: (rule, val, cb) => { if (!val || passwordComplexity.test(val)) return cb(); cb(new Error('密码需包含大写、小写、数字和符号，且长度≥8')) }, trigger: 'blur' }
+    Validators.passwordComplexity
   ],
   confirmPassword: [
     { required: true, message: '请再次输入新密码', trigger: 'blur' },

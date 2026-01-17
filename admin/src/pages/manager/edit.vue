@@ -28,11 +28,11 @@
 								<el-form-item prop="userName" label="用户名">
 									<el-input v-model="datas.model.userName" placeholder="唯一名称，不可重复"></el-input>
 								</el-form-item>
-								<el-form-item label="登录密码" v-if="datas.model.id>0">
+								<el-form-item prop="password" label="登录密码" v-if="datas.model.id>0">
 									<el-input show-password v-model="datas.model.password" placeholder="登录密码,不修改请留空" autocomplete="new-password"></el-input>
 								</el-form-item>
 								<el-form-item prop="password" label="登录密码" v-else>
-									<el-input show-password v-model="datas.model.password" placeholder="必填，最少6位英文字母" autocomplete="new-password"></el-input>
+									<el-input show-password v-model="datas.model.password" placeholder="必填，8位以上含大小写字母数字及符号" autocomplete="new-password"></el-input>
 								</el-form-item>
 								<el-form-item prop="realName" label="真实姓名">
 									<el-input v-model="datas.model.realName" placeholder="非必填，可空"></el-input>
@@ -145,8 +145,22 @@
 				Validators.phone
 			],
 			password: [
-				{ required: true, message: '请输入登录密码', trigger: 'blur' },
-				Validators.passwordComplexity
+				{ 
+                    validator: (rule, value, callback) => {
+                        // 新增模式：必填
+                        if (!props.id && !value) {
+                            return callback(new Error('请输入登录密码'))
+                        }
+                        // 编辑模式：如果输入了密码，则必须符合复杂度要求
+                        if (value) {
+                            if (!Validators.passwordComplexity.pattern.test(value)) {
+                                return callback(new Error(Validators.passwordComplexity.message))
+                            }
+                        }
+                        callback()
+                    }, 
+                    trigger: 'blur' 
+                }
 			],
 			roleId: [
 				{ required: true, message: '请选择管理角色', trigger: 'change' }

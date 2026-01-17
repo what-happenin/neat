@@ -49,6 +49,15 @@ export default {
 			}
 		},
 		{
+			path:'/account/force-password',
+			name:'AccountForcePassword',
+			component: () => import('../pages/account/force-password.vue'),
+			meta:{
+				title:'强制修改密码',
+				requiresAuth:true,
+			}
+		},
+		{
 			path:'/login',
 			redirect:'/account/login'
 		},
