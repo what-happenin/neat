@@ -70,7 +70,7 @@
 <script setup>
 import { ref, reactive, getCurrentInstance, onMounted, computed, watch, nextTick } from "vue"
 import FormBox from '@/components/layout/FormBox.vue'
-import { ManagerApi } from '@/api/manager.js'
+import { ManagerRoleApi } from '@/api/manager/role.js'
 import { useI18n } from 'vue-i18n'
 import { QuestionFilled } from '@element-plus/icons-vue'
 
@@ -127,7 +127,7 @@ const initData = async () => {
 	if (datas.model.id > 0) {
 		datas.loading = true
 		try {
-			const res = await ManagerApi.getRole(datas.model.id)
+			const res = await ManagerRoleApi.getRole(datas.model.id)
 			Object.assign(datas.model, res)
 		} finally {
 			datas.loading = false
@@ -152,10 +152,10 @@ const submitForm = () => {
 		datas.loading = true
 		try {
 			if (datas.model.id > 0) {
-				await ManagerApi.updateRole(datas.model.id, datas.model)
+				await ManagerRoleApi.updateRole(datas.model.id, datas.model)
 				proxy.$message.success(t('manager.role.tips.saveSuccess'))
 			} else {
-				await ManagerApi.createRole(datas.model)
+				await ManagerRoleApi.createRole(datas.model)
 				proxy.$message.success(t('manager.role.tips.addSuccess'))
 			}
 			emits('saved')

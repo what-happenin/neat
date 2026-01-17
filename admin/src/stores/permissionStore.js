@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import router from '../router'
-import { ManagerApi } from '@/api/manager.js'
+import { ManagerMenuApi } from '@/api/manager/menu.js'
 
 // 导入 pages 目录下所有的 vue 文件
 const modules = import.meta.glob('../pages/**/*.vue')
@@ -19,7 +19,7 @@ export const usePermissionStore = defineStore('permissionStore', {
             if (this.routesLoaded) return true
 
             try {
-                const res = await ManagerApi.getNavTree()
+                const res = await ManagerMenuApi.getNavTree()
                 // Fix: http.js returns response.data directly, so res is the array.
                 // If it was wrapped, res.data would be the array. 
                 // We handle both cases for robustness.

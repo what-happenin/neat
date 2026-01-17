@@ -232,7 +232,8 @@
 	
 	import { usePagination, useListHelpers, useConfirmDelete, buildOrderByFromSort } from '@/composables/useListHelpers'
 	import { exportFile } from '@/utils/file'
-    import { ManagerApi } from '@/api/manager'
+    import { ManagerUserApi } from '@/api/manager/user.js'
+    import { ManagerOrgApi } from '@/api/manager/org.js'
     import { ManagerStatus } from '@/constants/manager'
     import { useEnumStore } from '@/stores/enums'
 
@@ -283,7 +284,7 @@
 	// 加载筛选用的组织树
 	const loadOrgList = async () => {
 		try {
-			const res = await ManagerApi.getOrgOptions({ isActive: true }) 
+			const res = await ManagerOrgApi.getOrgOptions({ isActive: true }) 
 			datas.orgList = res.items || []
 		} catch (e) {
 			console.error(e)
@@ -293,7 +294,7 @@
 	//加载角色列表
 	const loadRoles = async () => {
 		try {
-			const res = await ManagerApi.getRoleOptions()
+			const res = await ManagerUserApi.getRoleOptions()
 			datas.roleList = res || []
 		} catch (e) {
 			console.error(e)
@@ -351,7 +352,7 @@
 	//初始化数据
 	const initData = async() => {
         await fetchApiList({
-            apiMethod: ManagerApi.getManagers,
+            apiMethod: ManagerUserApi.getManagers,
             params: buildListParams(),
             makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
             onBefore: () => { datas.loading = true },
@@ -397,7 +398,7 @@
 			cancelButtonText: '取消',
 			type: 'warning'
 		}).then(() => {
-            ManagerApi.unlockManager(id).then(() => {
+            ManagerUserApi.unlockManager(id).then(() => {
                 proxy.$message.success('解锁成功')
                 initData()
             })
@@ -412,7 +413,7 @@
 		}
         
         confirmDelete({
-            apiMethod: () => ManagerApi.deleteManagers(ids),
+            apiMethod: () => ManagerUserApi.deleteManagers(ids),
             successMsg: '删除成功',
             onSuccess: () => {
                  tableRef.value?.clearSelection?.()
@@ -438,7 +439,7 @@
 		const ids = (datas.multipleSelection || []).map(x => x.id)
 		if (!ids.length) return
 		
-        await ManagerApi.updateStatusBatch(ids, status).then(() => {
+        await ManagerUserApi.updateStatusBatch(ids, status).then(() => {
             proxy.$message.success('更新成功')
             datas.batchStatusDialogVisible = false
             tableRef.value?.clearSelection?.()

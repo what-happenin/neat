@@ -27,7 +27,8 @@ router.beforeEach(async (to, from, next) => {
     // 尝试加载动态路由
     if (store.isLoggedIn && !permissionStore.routesLoaded) {
         await permissionStore.loadRoutes()
-        next({ ...to, replace: true })
+        // 使用 path 重新导航，避免使用 to.name (因为刷新时 to 可能匹配到了 404 路由)
+        next({ path: to.path, query: to.query, hash: to.hash, replace: true })
         return
     }
 

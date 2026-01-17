@@ -120,7 +120,7 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import EditPage from './edit.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
-import { ManagerApi } from '@/api/manager.js'
+import { ManagerOrgApi } from '@/api/manager/org.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -129,7 +129,7 @@ const tableRef = ref(null)
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(ManagerApi.patchOrg, val => { datas.loading = val })
+const { patchField } = usePatchField(ManagerOrgApi.patchOrg, val => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -149,7 +149,7 @@ const datas = reactive({
 // 加载筛选用的组织树
 const loadParentList = async () => {
   try {
-    const res = await ManagerApi.getOrgOptions({ isActive: true }) 
+    const res = await ManagerOrgApi.getOrgOptions({ isActive: true }) 
     datas.parentList = res.items || []
   } catch (e) {
     console.error(e)
@@ -164,7 +164,7 @@ const initData = async () => {
   if (pId === 0) pId = null
 
   await fetchApiList({
-    apiMethod: ManagerApi.getOrgTree,
+    apiMethod: ManagerOrgApi.getOrgTree,
     params: {
       keyword: datas.keyword,
       isActive: datas.searchActive,
@@ -194,7 +194,7 @@ const updateField = async (id, path, val) => {
 // 单个删除
 const deleteItem = (id) => {
   confirmDelete({
-    apiMethod: () => ManagerApi.deleteOrg(id),
+    apiMethod: () => ManagerOrgApi.deleteOrg(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()

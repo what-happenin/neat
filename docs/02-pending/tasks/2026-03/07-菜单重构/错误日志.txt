@@ -1,31 +1,134 @@
-2026-01-17 23:56:09.1462||INFO|Program|========== 应用程序启动完成，开始监听请求 ========== |url: |action: 
-2026-01-17 23:56:09.2882||WARN|Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter|An error occurred while trying to create a DataContractSerializer for the type 'Common.Helpers.PaginationList`1[[Model.Dtos.DataOrg.SmartRefine.TemplateDto, Model, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null]]'. System.Runtime.Serialization.InvalidDataContractException: Type 'Common.Helpers.PaginationList`1[Model.Dtos.DataOrg.SmartRefine.TemplateDto]' cannot be serialized. Consider marking it with the DataContractAttribute attribute, and marking all of its members you want serialized with the DataMemberAttribute attribute. Alternatively, you can ensure that the type is public and has a parameterless constructor - all public members of the type will then be serialized, and no attributes will be required.
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.ThrowInvalidDataContractException(String message, Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Int32 id, RuntimeTypeHandle typeHandle, Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.GetDataContractSkipValidation(Int32 id, RuntimeTypeHandle typeHandle, Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.GetDataContract(RuntimeTypeHandle typeHandle)
-   at System.Runtime.Serialization.XsdDataContractExporter.GetRootElementName(Type type)
-   at Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter.CreateSerializer(Type type)|url: |action: 
-2026-01-17 23:56:09.2922||WARN|Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter|An error occurred while trying to create a DataContractSerializer for the type 'Common.Helpers.PaginationList`1[[Model.Dtos.DataOrg.SmartRefine.TemplateGroupDto, Model, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null]]'. System.Runtime.Serialization.InvalidDataContractException: Type 'Common.Helpers.PaginationList`1[Model.Dtos.DataOrg.SmartRefine.TemplateGroupDto]' cannot be serialized. Consider marking it with the DataContractAttribute attribute, and marking all of its members you want serialized with the DataMemberAttribute attribute. Alternatively, you can ensure that the type is public and has a parameterless constructor - all public members of the type will then be serialized, and no attributes will be required.
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.ThrowInvalidDataContractException(String message, Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Int32 id, RuntimeTypeHandle typeHandle, Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.GetDataContractSkipValidation(Int32 id, RuntimeTypeHandle typeHandle, Type type)
-   at System.Runtime.Serialization.DataContracts.DataContract.GetDataContract(RuntimeTypeHandle typeHandle)
-   at System.Runtime.Serialization.XsdDataContractExporter.GetRootElementName(Type type)
-   at Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter.CreateSerializer(Type type)|url: |action: 
-2026-01-17 23:56:09.3233||INFO|Hangfire.BackgroundJobServer|Starting Hangfire Server using job storage: 'SQL Server: 192.168.233.130,1433@Neat' |url: |action: 
-2026-01-17 23:56:09.3233||INFO|Hangfire.BackgroundJobServer|Using the following options for SQL Server job storage: Queue poll interval: 00:00:15. |url: |action: 
-2026-01-17 23:56:09.3233||INFO|Hangfire.BackgroundJobServer|Using the following options for Hangfire Server:
-    Worker count: 12
-    Listening queues: 'default'
-    Shutdown timeout: 00:00:15
-    Schedule polling interval: 00:00:15 |url: |action: 
-2026-01-17 23:56:09.3233||INFO|Hangfire.Server.BackgroundServerProcess|Server whathappenin:34528:2e9bc17e successfully announced in 5.9274 ms |url: |action: 
-2026-01-17 23:56:09.3387||INFO|Hangfire.Server.BackgroundServerProcess|Server whathappenin:34528:2e9bc17e is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, SqlServerHeartbeatProcess, Worker, DelayedJobScheduler, RecurringJobScheduler... |url: |action: 
-2026-01-17 23:56:09.3387||INFO|Hangfire.Server.ServerWatchdog|1 servers were removed due to timeout |url: |action: 
-2026-01-17 23:56:09.3387||INFO|Hangfire.Server.BackgroundServerProcess|Server whathappenin:34528:2e9bc17e all the dispatchers started |url: |action: 
-2026-01-17 23:56:26.0463||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 42 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-17 23:56:26.0612||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 0 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-17 23:56:26.0612||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 0 |url: http://localhost/account/manager/menu|action: GetNavList
+http.js:226  GET http://localhost:5200/admin/article/category/undefined 422 (Unprocessable Entity)
+dispatchXhrRequest @ axios.js?v=106d2bd0:1514
+xhr @ axios.js?v=106d2bd0:1374
+dispatchRequest @ axios.js?v=106d2bd0:1591
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+wrap @ axios.js?v=106d2bd0:8
+(anonymous) @ http.js:226
+(anonymous) @ http.js:198
+(anonymous) @ http.js:198
+Promise.then
+requests.push.config2.headers.Authorization @ http.js:182
+handleTokenRefresh @ http.js:180
+(anonymous) @ http.js:96
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+wrap @ axios.js?v=106d2bd0:8
+(anonymous) @ index.js:68
+request @ index.js:67
+initData @ list.vue:239
+setup @ list.vue:437
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+setupStatefulComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10446
+setupComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10408
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8342
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8455
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+setupRenderEffect @ chunk-EJ7EDN65.js?v=106d2bd0:8583
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8357
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+processFragment @ chunk-EJ7EDN65.js?v=106d2bd0:8256
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7777
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+patchElement @ chunk-EJ7EDN65.js?v=106d2bd0:8095
+processElement @ chunk-EJ7EDN65.js?v=106d2bd0:7949
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7791
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8535
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+runIfDirty @ chunk-EJ7EDN65.js?v=106d2bd0:729
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+flushJobs @ chunk-EJ7EDN65.js?v=106d2bd0:2750
+Promise.then
+queueFlush @ chunk-EJ7EDN65.js?v=106d2bd0:2663
+queuePostFlushCb @ chunk-EJ7EDN65.js?v=106d2bd0:2677
+queueEffectWithSuspense @ chunk-EJ7EDN65.js?v=106d2bd0:9858
+baseWatchOptions.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:3234
+effect2.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:2284
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:719
+endBatch @ chunk-EJ7EDN65.js?v=106d2bd0:777
+notify @ chunk-EJ7EDN65.js?v=106d2bd0:1042
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:1016
+set value @ chunk-EJ7EDN65.js?v=106d2bd0:1927
+finalizeNavigation @ vue-router.js?v=106d2bd0:2410
+(anonymous) @ vue-router.js?v=106d2bd0:2320
+Promise.then
+pushWithRedirect @ vue-router.js?v=106d2bd0:2288
+push @ vue-router.js?v=106d2bd0:2214
+onSelect @ TreeMenu.vue:169
+onClick @ TreeMenu.vue:85
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
+axios.js?v=106d2bd0:1204 Uncaught (in promise) AxiosError {message: 'Request failed with status code 422', name: 'AxiosError', code: 'ERR_BAD_REQUEST', config: {…}, request: XMLHttpRequest, …}
+settle @ axios.js?v=106d2bd0:1204
+onloadend @ axios.js?v=106d2bd0:1421
+XMLHttpRequest.send
+dispatchXhrRequest @ axios.js?v=106d2bd0:1514
+xhr @ axios.js?v=106d2bd0:1374
+dispatchRequest @ axios.js?v=106d2bd0:1591
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+wrap @ axios.js?v=106d2bd0:8
+(anonymous) @ http.js:206
+Promise.then
+requests.push.config2.headers.Authorization @ http.js:182
+handleTokenRefresh @ http.js:180
+(anonymous) @ http.js:96
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+wrap @ axios.js?v=106d2bd0:8
+(anonymous) @ index.js:68
+request @ index.js:67
+initData @ list.vue:239
+setup @ list.vue:437
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+setupStatefulComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10446
+setupComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10408
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8342
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8455
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+setupRenderEffect @ chunk-EJ7EDN65.js?v=106d2bd0:8583
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8357
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+processFragment @ chunk-EJ7EDN65.js?v=106d2bd0:8256
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7777
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+patchElement @ chunk-EJ7EDN65.js?v=106d2bd0:8095
+processElement @ chunk-EJ7EDN65.js?v=106d2bd0:7949
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7791
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8535
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+runIfDirty @ chunk-EJ7EDN65.js?v=106d2bd0:729
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+flushJobs @ chunk-EJ7EDN65.js?v=106d2bd0:2750
+Promise.then
+queueFlush @ chunk-EJ7EDN65.js?v=106d2bd0:2663
+queuePostFlushCb @ chunk-EJ7EDN65.js?v=106d2bd0:2677
+queueEffectWithSuspense @ chunk-EJ7EDN65.js?v=106d2bd0:9858
+baseWatchOptions.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:3234
+effect2.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:2284
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:719
+endBatch @ chunk-EJ7EDN65.js?v=106d2bd0:777
+notify @ chunk-EJ7EDN65.js?v=106d2bd0:1042
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:1016
+set value @ chunk-EJ7EDN65.js?v=106d2bd0:1927
+finalizeNavigation @ vue-router.js?v=106d2bd0:2410
+(anonymous) @ vue-router.js?v=106d2bd0:2320
+Promise.then
+pushWithRedirect @ vue-router.js?v=106d2bd0:2288
+push @ vue-router.js?v=106d2bd0:2214
+onSelect @ TreeMenu.vue:169
+onClick @ TreeMenu.vue:85
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
+axios.js?v=106d2bd0:1204 Uncaught (in promise) AxiosError {message: 'Request failed with status code 422', name: 'AxiosError', code: 'ERR_BAD_REQUEST', config: {…}, request: XMLHttpRequest, …}

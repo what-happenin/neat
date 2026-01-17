@@ -128,7 +128,7 @@ import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import EditPage from './edit.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
-import { ManagerApi } from '@/api/manager.js'
+import { ManagerMenuApi } from '@/api/manager/menu.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -137,7 +137,7 @@ const tableRef = ref(null)
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(ManagerApi.patchMenu, val => { datas.loading = val })
+const { patchField } = usePatchField(ManagerMenuApi.patchMenu, val => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -167,7 +167,7 @@ const deleteCheckAll = () => {
     return
   }
   confirmDelete({
-    apiMethod: () => ManagerApi.deleteMenus(ids),
+    apiMethod: () => ManagerMenuApi.deleteMenus(ids),
     successMsg: '已批量删除成功',
     onSuccess: () => {
       initData()
@@ -179,7 +179,7 @@ const deleteCheckAll = () => {
 // 加载上级菜单树 (用于筛选下拉)
 const loadParentList = async () => {
   try {
-    const res = await ManagerApi.getMenuOptions()
+    const res = await ManagerMenuApi.getMenuOptions()
     datas.parentList = res.items || res.data || res || []
   } catch (e) {
     console.error(e)
@@ -195,7 +195,7 @@ const initData = async () => {
 
   // 1. 获取列表数据
   await fetchApiList({
-    apiMethod: ManagerApi.getMenuTree,
+    apiMethod: ManagerMenuApi.getMenuTree,
     params: {
       keyword: datas.keyword,
       parentId: pId, // 如果后端支持 parentId 过滤
@@ -225,7 +225,7 @@ const updateField = async (id, path, val) => {
 // 单个删除
 const deleteItem = (id) => {
   confirmDelete({
-    apiMethod: () => ManagerApi.deleteMenu(id),
+    apiMethod: () => ManagerMenuApi.deleteMenu(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()

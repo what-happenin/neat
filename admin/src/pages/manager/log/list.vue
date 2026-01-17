@@ -97,7 +97,7 @@
   import Pager from '@/components/table/Pager.vue'
   import DateRangePicker from '@/components/control/DateRangePicker.vue'
   import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
-  import { ManagerApi } from '@/api/manager'
+  import { ManagerLogApi } from '@/api/manager/log.js'
   import Detail from './detail.vue'
   
   //获取全局属性
@@ -144,7 +144,7 @@
   //初始化数据
   const initData = async() => {
     await fetchApiList({
-      apiMethod: ManagerApi.getLogs,
+      apiMethod: ManagerLogApi.getLogs,
       params: buildListParams(),
       makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
       onBefore: () => { datas.loading = true },
@@ -182,7 +182,7 @@
       type: 'warning'
     }).then(() => {
         // 调用清理接口
-        ManagerApi.deleteLogs(30).then(() => {
+        ManagerLogApi.deleteLogs(30).then(() => {
              proxy.$message.success('清理成功')
              initData() //重新加载列表
         })

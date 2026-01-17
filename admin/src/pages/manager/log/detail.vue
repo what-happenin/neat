@@ -94,7 +94,7 @@
 
 <script setup>
 import { ref, getCurrentInstance, computed } from 'vue'
-import { ManagerApi } from '@/api/manager'
+import { ManagerLogApi } from '@/api/manager/log.js'
 
 const { proxy } = getCurrentInstance()
 const visible = ref(false)
@@ -113,7 +113,7 @@ const open = (id) => {
     loading.value = true
     activeTab.value = 'basic' // 重置为第一个tab
     
-    ManagerApi.getLog(id).then(res => {
+    ManagerLogApi.getLog(id).then(res => {
         currentLog.value = res
         loading.value = false
     }).catch(() => {

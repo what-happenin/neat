@@ -37,45 +37,101 @@ namespace DBFactory.Seeders.System
 
         private static List<MenuNode> GetContentMenus()
         {
-            var root = new MenuNode(200, "内容管理", "content_root", "content:root:view", "", "iconfont icon-list-txt", "home/index.vue", "", "Article", "Show")
+            var root = new MenuNode(200, "内容管理", "content_root", "content:root:view", "", "iconfont icon-list-txt", "home/index.vue", "", "", "Article")
             {
                 SortId = 20, IsSystem = true
             };
 
             // News
-            var news = new MenuNode(210, "新闻资讯", "news_root", "content:news:view", "", "", "ParentView", "", "Article@1", "Show") { SortId = 10 };
-            news.AddChild(new MenuNode(211, "内容列表", "news_list", "content:news:list", "/article/list/1", "", "article/list.vue", "/article/list/1", "Article@1", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
-            news.AddChild(new MenuNode(212, "栏目类别", "news_cat", "content:news:category", "/article/category/list/1", "", "article/category/list.vue", "/article/category/list/1", "ArticleCategory@1", "Show,View,Add,Edit,Delete") { SortId = 20 });
-            news.AddChild(new MenuNode(213, "标签管理", "news_label", "content:news:label", "/article/label/list/1", "", "article/label/list.vue", "/article/label/list/1", "ArticleLabel@1", "Show,View,Add,Edit,Delete") { SortId = 30 });
-            news.AddChild(new MenuNode(214, "评论管理", "news_comment", "content:news:comment", "/article/comment/list/1", "", "article/comment/list.vue", "/article/comment/list/1", "ArticleComment@1", "Show,View,Edit,Audit,Delete") { SortId = 40 });
-            news.AddChild(new MenuNode(215, "投稿管理", "news_contribute", "content:news:contribute", "/article/contribute/list/1", "", "article/contribute/list.vue", "/article/contribute/list/1", "ArticleContribute@1", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            var news = new MenuNode(210, "新闻资讯", "news_root", "content:news:view", "", "", "ParentView", "", "", "Article@1") { SortId = 10 };
+            
+            var newsList = new MenuNode(211, "内容列表", "news_list", "content:news:list", "/article/list/:channelId", "", "article/list.vue", "/article/list/:channelId", "", "Article@1") { SortId = 10 };
+            newsList.AddChild(new MenuNode(2111, "内容编辑", "news_edit", "content:news:edit", "/article/edit/:channelId/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "", "Article@1") { IsHidden = true, SortId = 10 });
+            news.AddChild(newsList);
+
+            var newsCat = new MenuNode(212, "栏目类别", "news_cat", "content:news:category", "/article/category/list/:channelId", "", "article/category/list.vue", "/article/category/list/:channelId", "", "ArticleCategory@1") { SortId = 20 };
+            newsCat.AddChild(new MenuNode(2121, "类别编辑", "news_cat_edit", "content:news:category:edit", "/article/category/edit/:channelId/:id?", "", "article/category/edit.vue", "/article/category/edit/:channelId/:id?", "", "ArticleCategory@1") { IsHidden = true, SortId = 10 });
+            news.AddChild(newsCat);
+
+            var newsLabel = new MenuNode(213, "标签管理", "news_label", "content:news:label", "/article/label/list/:channelId", "", "article/label/list.vue", "/article/label/list/:channelId", "", "ArticleLabel@1") { SortId = 30 };
+            newsLabel.AddChild(new MenuNode(2131, "标签编辑", "news_label_edit", "content:news:label:edit", "/article/label/edit/:channelId/:id?", "", "article/label/edit.vue", "/article/label/edit/:channelId/:id?", "", "ArticleLabel@1") { IsHidden = true, SortId = 10 });
+            news.AddChild(newsLabel);
+
+            news.AddChild(new MenuNode(214, "评论管理", "news_comment", "content:news:comment", "/article/comment/list/:channelId", "", "article/comment/list.vue", "/article/comment/list/:channelId", "", "ArticleComment@1") { SortId = 40 });
+
+            var newsContribute = new MenuNode(215, "投稿管理", "news_contribute", "content:news:contribute", "/article/contribute/list/:channelId", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "", "ArticleContribute@1") { SortId = 50 };
+            newsContribute.AddChild(new MenuNode(2151, "投稿编辑", "news_contribute_edit", "content:news:contribute:edit", "/article/contribute/edit/:channelId/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "", "ArticleContribute@1") { IsHidden = true, SortId = 10 });
+            news.AddChild(newsContribute);
+            
             root.AddChild(news);
 
             // Photo
-            var photo = new MenuNode(220, "图片分享", "photo_root", "content:photo:view", "", "", "ParentView", "", "Article@2", "Show") { SortId = 20 };
-            photo.AddChild(new MenuNode(221, "内容列表", "photo_list", "content:photo:list", "/article/list/2", "", "article/list.vue", "/article/list/2", "Article@2", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
-            photo.AddChild(new MenuNode(222, "栏目类别", "photo_cat", "content:photo:category", "/article/category/list/2", "", "article/category/list.vue", "/article/category/list/2", "ArticleCategory@2", "Show,View,Add,Edit,Delete") { SortId = 20 });
-            photo.AddChild(new MenuNode(223, "标签管理", "photo_label", "content:photo:label", "/article/label/list/2", "", "article/label/list.vue", "/article/label/list/2", "ArticleLabel@2", "Show,View,Add,Edit,Delete") { SortId = 30 });
-            photo.AddChild(new MenuNode(224, "评论管理", "photo_comment", "content:photo:comment", "/article/comment/list/2", "", "article/comment/list.vue", "/article/comment/list/2", "ArticleComment@2", "Show,View,Edit,Audit,Delete") { SortId = 40 });
-            photo.AddChild(new MenuNode(225, "投稿管理", "photo_contribute", "content:photo:contribute", "/article/contribute/list/2", "", "article/contribute/list.vue", "/article/contribute/list/2", "ArticleContribute@2", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            var photo = new MenuNode(220, "图片分享", "photo_root", "content:photo:view", "", "", "ParentView", "", "", "Article@2") { SortId = 20 };
+            
+            var photoList = new MenuNode(221, "内容列表", "photo_list", "content:photo:list", "/article/list/:channelId", "", "article/list.vue", "/article/list/:channelId", "", "Article@2") { SortId = 10 };
+            photoList.AddChild(new MenuNode(2211, "内容编辑", "photo_edit", "content:photo:edit", "/article/edit/:channelId/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "", "Article@2") { IsHidden = true, SortId = 10 });
+            photo.AddChild(photoList);
+
+            var photoCat = new MenuNode(222, "栏目类别", "photo_cat", "content:photo:category", "/article/category/list/:channelId", "", "article/category/list.vue", "/article/category/list/:channelId", "", "ArticleCategory@2") { SortId = 20 };
+            photoCat.AddChild(new MenuNode(2221, "类别编辑", "photo_cat_edit", "content:photo:category:edit", "/article/category/edit/:channelId/:id?", "", "article/category/edit.vue", "/article/category/edit/:channelId/:id?", "", "ArticleCategory@2") { IsHidden = true, SortId = 10 });
+            photo.AddChild(photoCat);
+
+            var photoLabel = new MenuNode(223, "标签管理", "photo_label", "content:photo:label", "/article/label/list/:channelId", "", "article/label/list.vue", "/article/label/list/:channelId", "", "ArticleLabel@2") { SortId = 30 };
+            photoLabel.AddChild(new MenuNode(2231, "标签编辑", "photo_label_edit", "content:photo:label:edit", "/article/label/edit/:channelId/:id?", "", "article/label/edit.vue", "/article/label/edit/:channelId/:id?", "", "ArticleLabel@2") { IsHidden = true, SortId = 10 });
+            photo.AddChild(photoLabel);
+
+            photo.AddChild(new MenuNode(224, "评论管理", "photo_comment", "content:photo:comment", "/article/comment/list/:channelId", "", "article/comment/list.vue", "/article/comment/list/:channelId", "", "ArticleComment@2") { SortId = 40 });
+
+            var photoContribute = new MenuNode(225, "投稿管理", "photo_contribute", "content:photo:contribute", "/article/contribute/list/:channelId", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "", "ArticleContribute@2") { SortId = 50 };
+            photoContribute.AddChild(new MenuNode(2251, "投稿编辑", "photo_contribute_edit", "content:photo:contribute:edit", "/article/contribute/edit/:channelId/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "", "ArticleContribute@2") { IsHidden = true, SortId = 10 });
+            photo.AddChild(photoContribute);
+
             root.AddChild(photo);
 
             // Video
-            var video = new MenuNode(230, "视频中心", "video_root", "content:video:view", "", "", "ParentView", "", "Article@3", "Show") { SortId = 30 };
-            video.AddChild(new MenuNode(231, "内容列表", "video_list", "content:video:list", "/article/list/3", "", "article/list.vue", "/article/list/3", "Article@3", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
-            video.AddChild(new MenuNode(232, "栏目类别", "video_cat", "content:video:category", "/article/category/list/3", "", "article/category/list.vue", "/article/category/list/3", "ArticleCategory@3", "Show,View,Add,Edit,Delete") { SortId = 20 });
-            video.AddChild(new MenuNode(233, "标签管理", "video_label", "content:video:label", "/article/label/list/3", "", "article/label/list.vue", "/article/label/list/3", "ArticleLabel@3", "Show,View,Add,Edit,Delete") { SortId = 30 });
-            video.AddChild(new MenuNode(234, "评论管理", "video_comment", "content:video:comment", "/article/comment/list/3", "", "article/comment/list.vue", "/article/comment/list/3", "ArticleComment@3", "Show,View,Edit,Audit,Delete") { SortId = 40 });
-            video.AddChild(new MenuNode(235, "投稿管理", "video_contribute", "content:video:contribute", "/article/contribute/list/3", "", "article/contribute/list.vue", "/article/contribute/list/3", "ArticleContribute@3", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            var video = new MenuNode(230, "视频中心", "video_root", "content:video:view", "", "", "ParentView", "", "", "Article@3") { SortId = 30 };
+            
+            var videoList = new MenuNode(231, "内容列表", "video_list", "content:video:list", "/article/list/:channelId", "", "article/list.vue", "/article/list/:channelId", "", "Article@3") { SortId = 10 };
+            videoList.AddChild(new MenuNode(2311, "内容编辑", "video_edit", "content:video:edit", "/article/edit/:channelId/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "", "Article@3") { IsHidden = true, SortId = 10 });
+            video.AddChild(videoList);
+
+            var videoCat = new MenuNode(232, "栏目类别", "video_cat", "content:video:category", "/article/category/list/:channelId", "", "article/category/list.vue", "/article/category/list/:channelId", "", "ArticleCategory@3") { SortId = 20 };
+            videoCat.AddChild(new MenuNode(2321, "类别编辑", "video_cat_edit", "content:video:category:edit", "/article/category/edit/:channelId/:id?", "", "article/category/edit.vue", "/article/category/edit/:channelId/:id?", "", "ArticleCategory@3") { IsHidden = true, SortId = 10 });
+            video.AddChild(videoCat);
+
+            var videoLabel = new MenuNode(233, "标签管理", "video_label", "content:video:label", "/article/label/list/:channelId", "", "article/label/list.vue", "/article/label/list/:channelId", "", "ArticleLabel@3") { SortId = 30 };
+            videoLabel.AddChild(new MenuNode(2331, "标签编辑", "video_label_edit", "content:video:label:edit", "/article/label/edit/:channelId/:id?", "", "article/label/edit.vue", "/article/label/edit/:channelId/:id?", "", "ArticleLabel@3") { IsHidden = true, SortId = 10 });
+            video.AddChild(videoLabel);
+
+            video.AddChild(new MenuNode(234, "评论管理", "video_comment", "content:video:comment", "/article/comment/list/:channelId", "", "article/comment/list.vue", "/article/comment/list/:channelId", "", "ArticleComment@3") { SortId = 40 });
+
+            var videoContribute = new MenuNode(235, "投稿管理", "video_contribute", "content:video:contribute", "/article/contribute/list/:channelId", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "", "ArticleContribute@3") { SortId = 50 };
+            videoContribute.AddChild(new MenuNode(2351, "投稿编辑", "video_contribute_edit", "content:video:contribute:edit", "/article/contribute/edit/:channelId/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "", "ArticleContribute@3") { IsHidden = true, SortId = 10 });
+            video.AddChild(videoContribute);
+
             root.AddChild(video);
 
             // Download
-            var down = new MenuNode(240, "资源下载", "down_root", "content:down:view", "", "", "ParentView", "", "Article@4", "Show") { SortId = 40 };
-            down.AddChild(new MenuNode(241, "内容列表", "down_list", "content:down:list", "/article/list/4", "", "article/list.vue", "/article/list/4", "Article@4", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
-            down.AddChild(new MenuNode(242, "栏目类别", "down_cat", "content:down:category", "/article/category/list/4", "", "article/category/list.vue", "/article/category/list/4", "ArticleCategory@4", "Show,View,Add,Edit,Delete") { SortId = 20 });
-            down.AddChild(new MenuNode(243, "标签管理", "down_label", "content:down:label", "/article/label/list/4", "", "article/label/list.vue", "/article/label/list/4", "ArticleLabel@4", "Show,View,Add,Edit,Delete") { SortId = 30 });
-            down.AddChild(new MenuNode(244, "评论管理", "down_comment", "content:down:comment", "/article/comment/list/4", "", "article/comment/list.vue", "/article/comment/list/4", "ArticleComment@4", "Show,View,Edit,Audit,Delete") { SortId = 40 });
-            down.AddChild(new MenuNode(245, "投稿管理", "down_contribute", "content:down:contribute", "/article/contribute/list/4", "", "article/contribute/list.vue", "/article/contribute/list/4", "ArticleContribute@4", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            var down = new MenuNode(240, "资源下载", "down_root", "content:down:view", "", "", "ParentView", "", "", "Article@4") { SortId = 40 };
+            
+            var downList = new MenuNode(241, "内容列表", "down_list", "content:down:list", "/article/list/:channelId", "", "article/list.vue", "/article/list/:channelId", "", "Article@4") { SortId = 10 };
+            downList.AddChild(new MenuNode(2411, "内容编辑", "down_edit", "content:down:edit", "/article/edit/:channelId/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "", "Article@4") { IsHidden = true, SortId = 10 });
+            down.AddChild(downList);
+
+            var downCat = new MenuNode(242, "栏目类别", "down_cat", "content:down:category", "/article/category/list/:channelId", "", "article/category/list.vue", "/article/category/list/:channelId", "", "ArticleCategory@4") { SortId = 20 };
+            downCat.AddChild(new MenuNode(2421, "类别编辑", "down_cat_edit", "content:down:category:edit", "/article/category/edit/:channelId/:id?", "", "article/category/edit.vue", "/article/category/edit/:channelId/:id?", "", "ArticleCategory@4") { IsHidden = true, SortId = 10 });
+            down.AddChild(downCat);
+
+            var downLabel = new MenuNode(243, "标签管理", "down_label", "content:down:label", "/article/label/list/:channelId", "", "article/label/list.vue", "/article/label/list/:channelId", "", "ArticleLabel@4") { SortId = 30 };
+            downLabel.AddChild(new MenuNode(2431, "标签编辑", "down_label_edit", "content:down:category:edit", "/article/label/edit/:channelId/:id?", "", "article/label/edit.vue", "/article/label/edit/:channelId/:id?", "", "ArticleLabel@4") { IsHidden = true, SortId = 10 });
+            down.AddChild(downLabel);
+
+            down.AddChild(new MenuNode(244, "评论管理", "down_comment", "content:down:comment", "/article/comment/list/:channelId", "", "article/comment/list.vue", "/article/comment/list/:channelId", "", "ArticleComment@4") { SortId = 40 });
+
+            var downContribute = new MenuNode(245, "投稿管理", "down_contribute", "content:down:contribute", "/article/contribute/list/:channelId", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "", "ArticleContribute@4") { SortId = 50 };
+            downContribute.AddChild(new MenuNode(2451, "投稿编辑", "down_contribute_edit", "content:down:contribute:edit", "/article/contribute/edit/:channelId/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "", "ArticleContribute@4") { IsHidden = true, SortId = 10 });
+            down.AddChild(downContribute);
+
             root.AddChild(down);
 
             return new List<MenuNode> { root };
@@ -89,16 +145,31 @@ namespace DBFactory.Seeders.System
             };
 
             var link = new MenuNode(310, "友情链接", "link_root", "app:link:view", "", "", "ParentView", "", "Link", "Show") { SortId = 10 };
-            link.AddChild(new MenuNode(311, "链接列表", "link_list", "app:link:list", "/apply/link/list", "", "apply/link/list.vue", "/apply/link/list", "Link", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            
+            var linkList = new MenuNode(311, "链接列表", "link_list", "app:link:list", "/apply/link/list", "", "apply/link/list.vue", "/apply/link/list", "Link", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 };
+            linkList.AddChild(new MenuNode(3111, "链接编辑", "link_edit", "app:link:edit", "/apply/link/edit/:id?", "", "apply/link/edit.vue", "/apply/link/edit/:id?", "Link", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            link.AddChild(linkList);
+            
             root.AddChild(link);
 
             var feedback = new MenuNode(320, "留言反馈", "feedback_root", "app:feedback:view", "", "", "ParentView", "", "Feedback", "Show") { SortId = 20 };
-            feedback.AddChild(new MenuNode(321, "留言列表", "feedback_list", "app:feedback:list", "/apply/feedback/list", "", "apply/feedback/list.vue", "/apply/feedback/list", "Feedback", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            
+            var feedbackList = new MenuNode(321, "留言列表", "feedback_list", "app:feedback:list", "/apply/feedback/list", "", "apply/feedback/list.vue", "/apply/feedback/list", "Feedback", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 };
+            feedbackList.AddChild(new MenuNode(3211, "留言编辑", "feedback_edit", "app:feedback:edit", "/apply/feedback/edit/:id?", "", "apply/feedback/edit.vue", "/apply/feedback/edit/:id?", "Feedback", "View,Edit,Audit") { IsHidden = true, SortId = 10 });
+            feedback.AddChild(feedbackList);
+            
             root.AddChild(feedback);
 
             var advert = new MenuNode(330, "广告管理", "advert_root", "app:advert:view", "", "", "ParentView", "", "Advert", "Show") { SortId = 30 };
-            advert.AddChild(new MenuNode(331, "广告位管理", "advert_pos", "app:advert:list", "/apply/advert/list", "", "apply/advert/list.vue", "/apply/advert/list", "Advert", "Show,View,Add,Edit,Delete") { SortId = 10 });
-            advert.AddChild(new MenuNode(332, "内容管理", "advert_content", "app:advert:content", "/apply/advert/banner/list", "", "apply/advert/banner/list.vue", "/apply/advert/banner/list", "AdvertBanner", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            
+            var advertPos = new MenuNode(331, "广告位管理", "advert_pos", "app:advert:list", "/apply/advert/list", "", "apply/advert/list.vue", "/apply/advert/list", "Advert", "Show,View,Add,Edit,Delete") { SortId = 10 };
+            advertPos.AddChild(new MenuNode(3311, "广告位编辑", "advert_pos_edit", "app:advert:edit", "/apply/advert/edit/:id?", "", "apply/advert/edit.vue", "/apply/advert/edit/:id?", "Advert", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            advert.AddChild(advertPos);
+
+            var advertContent = new MenuNode(332, "内容管理", "advert_content", "app:advert:content", "/apply/advert/banner/list", "", "apply/advert/banner/list.vue", "/apply/advert/banner/list", "AdvertBanner", "Show,View,Add,Edit,Delete") { SortId = 20 };
+            advertContent.AddChild(new MenuNode(3321, "内容编辑", "advert_content_edit", "app:advert:banner:edit", "/apply/advert/banner/edit/:id?", "", "apply/advert/banner/edit.vue", "/apply/advert/banner/edit/:id?", "AdvertBanner", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            advert.AddChild(advertContent);
+            
             root.AddChild(advert);
 
             return new List<MenuNode> { root };
@@ -158,20 +229,42 @@ namespace DBFactory.Seeders.System
             };
 
             var member = new MenuNode(710, "会员管理", "member_manage", "member:manage:view", "", "", "ParentView", "", "Member", "Show") { SortId = 10 };
-            member.AddChild(new MenuNode(711, "会员列表", "member_list", "member:list", "/member/list", "", "member/list.vue", "/member/list", "Member", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            
+            var memberList = new MenuNode(711, "会员列表", "member_list", "member:list", "/member/list", "", "member/list.vue", "/member/list", "Member", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 };
+            memberList.AddChild(new MenuNode(7111, "会员编辑", "member_edit", "member:edit", "/member/edit/:id?", "", "member/edit.vue", "/member/edit/:id?", "Member", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            member.AddChild(memberList);
+
             member.AddChild(new MenuNode(712, "会员审核", "member_audit", "member:audit", "/member/audit", "", "member/audit.vue", "/member/audit", "Member", "Show,View,Audit") { SortId = 20 });
-            member.AddChild(new MenuNode(713, "会员组别", "member_group", "member:group:list", "/member/group/list", "", "member/group/list.vue", "/member/group/list", "MemberGroup", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            
+            var memberGroup = new MenuNode(713, "会员组别", "member_group", "member:group:list", "/member/group/list", "", "member/group/list.vue", "/member/group/list", "MemberGroup", "Show,View,Add,Edit,Delete") { SortId = 30 };
+            memberGroup.AddChild(new MenuNode(7131, "组别编辑", "member_group_edit", "member:group:edit", "/member/group/edit/:id?", "", "member/group/edit.vue", "/member/group/edit/:id?", "MemberGroup", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            member.AddChild(memberGroup);
+            
             root.AddChild(member);
 
             var log = new MenuNode(720, "会员日志", "member_log", "member:log:view", "", "", "ParentView", "", "Member", "Show") { SortId = 20 };
-            log.AddChild(new MenuNode(721, "站内消息", "member_msg", "member:message:list", "/member/message/list", "", "member/message/list.vue", "/member/message/list", "MemberMessage", "Show,View,Add,Delete") { SortId = 10 });
-            log.AddChild(new MenuNode(722, "充值记录", "member_recharge", "member:recharge:list", "/member/recharge/list", "", "member/recharge/list.vue", "/member/recharge/list", "MemberRecharge", "Show,View,Add,Complete,Delete") { SortId = 20 });
-            log.AddChild(new MenuNode(723, "消费记录", "member_balance", "member:balance:list", "/member/balance/list", "", "member/balance/list.vue", "/member/balance/list", "MemberBalance", "Show,View,Add,Delete") { SortId = 30 });
+            
+            var memberMsg = new MenuNode(721, "站内消息", "member_msg", "member:message:list", "/member/message/list", "", "member/message/list.vue", "/member/message/list", "MemberMessage", "Show,View,Add,Delete") { SortId = 10 };
+            memberMsg.AddChild(new MenuNode(7211, "消息编辑", "member_msg_edit", "member:message:edit", "/member/message/edit/:id?", "", "member/message/edit.vue", "/member/message/edit/:id?", "MemberMessage", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            log.AddChild(memberMsg);
+            
+            var memberRecharge = new MenuNode(722, "充值记录", "member_recharge", "member:recharge:list", "/member/recharge/list", "", "member/recharge/list.vue", "/member/recharge/list", "MemberRecharge", "Show,View,Add,Complete,Delete") { SortId = 20 };
+            memberRecharge.AddChild(new MenuNode(7221, "充值编辑", "member_recharge_edit", "member:recharge:edit", "/member/recharge/edit/:id?", "", "member/recharge/edit.vue", "/member/recharge/edit/:id?", "MemberRecharge", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            log.AddChild(memberRecharge);
+            
+            var memberBalance = new MenuNode(723, "消费记录", "member_balance", "member:balance:list", "/member/balance/list", "", "member/balance/list.vue", "/member/balance/list", "MemberBalance", "Show,View,Add,Delete") { SortId = 30 };
+            memberBalance.AddChild(new MenuNode(7231, "消费编辑", "member_balance_edit", "member:balance:edit", "/member/balance/edit/:id?", "", "member/balance/edit.vue", "/member/balance/edit/:id?", "MemberBalance", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            log.AddChild(memberBalance);
+            
             root.AddChild(log);
 
             var settings = new MenuNode(730, "会员设置", "member_settings", "member:settings:view", "", "", "ParentView", "", "Member", "Show") { SortId = 30 };
             settings.AddChild(new MenuNode(731, "参数设置", "member_config", "member:config:view", "/member/config", "", "member/config.vue", "/member/config", "Setting@MemberConfig", "Show,View,Edit") { SortId = 10 });
-            settings.AddChild(new MenuNode(732, "消息模板", "member_tpl", "member:template:list", "/member/template/list", "", "member/template/list.vue", "/member/template/list", "NotifyTemplate", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            
+            var memberTpl = new MenuNode(732, "消息模板", "member_tpl", "member:template:list", "/member/template/list", "", "member/template/list.vue", "/member/template/list", "NotifyTemplate", "Show,View,Add,Edit,Delete") { SortId = 20 };
+            memberTpl.AddChild(new MenuNode(7321, "模板编辑", "member_tpl_edit", "member:template:edit", "/member/template/edit/:id?", "", "member/template/edit.vue", "/member/template/edit/:id?", "NotifyTemplate", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            settings.AddChild(memberTpl);
+            
             root.AddChild(settings);
 
             var team = new MenuNode(740, "团队管理", "team_root", "team:root:view", "", "", "ParentView", "", "Team", "Show") { SortId = 40 };
@@ -190,7 +283,10 @@ namespace DBFactory.Seeders.System
             };
 
             var identity = new MenuNode(810, "身份管理", "sys_identity", "system:identity:view", "", "", "ParentView", "", "Identity", "Show") { SortId = 10 };
-            identity.AddChild(new MenuNode(812, "管理员", "sys_manager", "system:manager:list", "/manager/list", "", "manager/list.vue", "/manager/list", "Manager", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            var managerList = new MenuNode(812, "管理员", "sys_manager", "system:manager:list", "/manager/list", "", "manager/list.vue", "/manager/list", "Manager", "Show,View,Add,Edit,Delete") { SortId = 20 };
+            managerList.AddChild(new MenuNode(8121, "管理员编辑", "sys_manager_edit", "system:manager:edit", "/manager/edit/:id?", "", "manager/edit.vue", "/manager/edit/:id?", "ManagerUser", "Show") { IsHidden = true, SortId = 40 });
+            identity.AddChild(managerList);
+
             var role = new MenuNode(813, "角色管理", "sys_role", "system:role:list", "/manager/role/list", "", "manager/role/list.vue", "/manager/role/list", "ManagerRole", "Show,View,Add,Edit,Delete") { SortId = 30 };
             role.AddChild(new MenuNode(815, "角色授权", "sys_role_auth", "system:role:authorize", "/manager/role/authorize/:id", "", "manager/role/authorize.vue", "/manager/role/authorize/:id", "ManagerRole", "View,Edit") { IsHidden = true, SortId = 10 });
             identity.AddChild(role);
@@ -199,23 +295,40 @@ namespace DBFactory.Seeders.System
             root.AddChild(identity);
 
             var siteConfig = new MenuNode(820, "站点配置", "site_config", "system:site:config", "", "", "ParentView", "", "SiteConfig", "Show") { SortId = 20 };
-            siteConfig.AddChild(new MenuNode(821, "站点列表", "site_list", "system:site:list", "/setting/site/list", "", "setting/site/list.vue", "/setting/site/list", "Site", "Show,View,Add,Edit,Delete") { SortId = 10 });
-            siteConfig.AddChild(new MenuNode(822, "频道管理", "channel_list", "system:channel:list", "/setting/channel/list", "", "setting/channel/list.vue", "/setting/channel/list", "Channel", "Show,View,Add,Edit,Delete") { SortId = 20 });
-            siteConfig.AddChild(new MenuNode(824, "前台菜单", "sys_menu_frontend", "system:frontmenu:list", "/setting/menu/list", "", "setting/menu/list.vue", "/setting/menu/list", "SiteMenu", "Show,View,Add,Edit,Delete") { SortId = 40 });
+            var siteList = new MenuNode(821, "站点列表", "site_list", "system:site:list", "/setting/site/list", "", "setting/site/list.vue", "/setting/site/list", "Site", "Show,View,Add,Edit,Delete") { SortId = 10 };
+            siteList.AddChild(new MenuNode(8211, "站点编辑", "site_edit", "system:site:edit", "/setting/site/edit/:id?", "", "setting/site/edit.vue", "/setting/site/edit/:id?", "Site", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            siteConfig.AddChild(siteList);
+
+            var channelList = new MenuNode(822, "频道管理", "channel_list", "system:channel:list", "/setting/channel/list", "", "setting/channel/list.vue", "/setting/channel/list", "Channel", "Show,View,Add,Edit,Delete") { SortId = 20 };
+            channelList.AddChild(new MenuNode(8221, "频道编辑", "channel_edit", "system:channel:edit", "/setting/channel/edit/:id?", "", "setting/channel/edit.vue", "/setting/channel/edit/:id?", "Channel", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            siteConfig.AddChild(channelList);
+
+            var frontMenu = new MenuNode(824, "前台菜单", "sys_menu_frontend", "system:frontmenu:list", "/setting/menu/list", "", "setting/menu/list.vue", "/setting/menu/list", "SiteMenu", "Show,View,Add,Edit,Delete") { SortId = 40 };
+            frontMenu.AddChild(new MenuNode(8241, "菜单编辑", "sys_menu_frontend_edit", "system:frontmenu:edit", "/setting/menu/edit/:id?", "", "setting/menu/edit.vue", "/setting/menu/edit/:id?", "SiteMenu", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            siteConfig.AddChild(frontMenu);
+            
             root.AddChild(siteConfig);
 
             var features = new MenuNode(830, "接口集成", "feature_root", "system:feature:view", "", "", "ParentView", "", "Plugin", "Show")
             {
                 SortId = 30, IsSystem = true
             };
-            features.AddChild(new MenuNode(831, "支付方式", "payment", "system:payment:list", "/setting/payment/list", "", "setting/payment/list.vue", "/setting/payment/list", "Payment", "Show,View,Add,Edit,Delete") { SortId = 20 });
-            features.AddChild(new MenuNode(832, "授权管理", "oauth", "system:oauth:list", "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "Show,View,Add,Edit,Delete") { SortId = 40 });
+            var payment = new MenuNode(831, "支付方式", "payment", "system:payment:list", "/setting/payment/list", "", "setting/payment/list.vue", "/setting/payment/list", "Payment", "Show,View,Add,Edit,Delete") { SortId = 20 };
+            payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", "system:payment:edit", "/setting/payment/edit/:id?", "", "setting/payment/edit.vue", "/setting/payment/edit/:id?", "Payment", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            features.AddChild(payment);
+
+            var oauth = new MenuNode(832, "授权管理", "oauth", "system:oauth:list", "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "Show,View,Add,Edit,Delete") { SortId = 40 };
+            oauth.AddChild(new MenuNode(8321, "授权编辑", "oauth_edit", "system:oauth:edit", "/setting/oauth/edit/:id?", "", "setting/oauth/edit.vue", "/setting/oauth/edit/:id?", "OAuth", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            features.AddChild(oauth);
+            
             root.AddChild(features);
 
             root.AddChild(new MenuNode(860, "任务中心", "jobs", "system:jobs:list", "/setting/jobs/list", "", "setting/jobs/list.vue", "/setting/jobs/list", "Job", "Show,View,Edit,Add,Delete") { SortId = 60 });
             root.AddChild(new MenuNode(861, "文件资产", "file_list", "system:file:list", "/setting/file/list", "", "setting/file/list.vue", "/setting/file/list", "FileAsset", "Show,View,Delete") { SortId = 61 });
             root.AddChild(new MenuNode(862, "OpenAPI", "sys_app", "system:app:list", "/setting/app/list", "", "setting/app/list.vue", "/setting/app/list", "SysApp", "Show,View,Add,Edit,Delete") { SortId = 62 });
-            root.AddChild(new MenuNode(863, "地区管理", "area", "system:area:list", "/setting/area/list", "", "setting/area/list.vue", "/setting/area/list", "Area", "Show,View,Add,Edit,Delete") { SortId = 63 });
+            var area = new MenuNode(863, "地区管理", "area", "system:area:list", "/setting/area/list", "", "setting/area/list.vue", "/setting/area/list", "Area", "Show,View,Add,Edit,Delete") { SortId = 63 };
+            area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", "system:area:edit", "/setting/area/edit/:id?", "", "setting/area/edit.vue", "/setting/area/edit/:id?", "Area", "View,Edit,Add") { IsHidden = true, SortId = 10 });
+            root.AddChild(area);
             root.AddChild(new MenuNode(864, "审计日志", "sys_log", "system:log:list", "/manager/log/list", "", "manager/log/list.vue", "/manager/log/list", "ManagerLog", "Show,View,Delete") { SortId = 64 });
             
             root.AddChild(new MenuNode(880, "系统设置", "sys_config", "system:config:view", "/setting/config", "", "setting/config.vue", "/setting/config", "Setting@SysConfig", "Show,View,Edit") { SortId = 80 });

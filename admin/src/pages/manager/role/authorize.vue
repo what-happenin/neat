@@ -83,7 +83,7 @@
 <script setup>
 	import { ref, reactive, getCurrentInstance, onMounted, computed } from "vue"
 	import FormBox from '@/components/layout/FormBox.vue'
-	import { ManagerApi } from '@/api/manager.js'
+	import { ManagerRoleApi } from '@/api/manager/role.js'
 	import { useRoute } from "vue-router"
 	import { useI18n } from 'vue-i18n'
 	import * as TreeUtils from '@/utils/tree.js'
@@ -132,18 +132,18 @@
 		datas.loading = true
 		try {
 			// 1. Load Role Info (to get name)
-			const roleRes = await ManagerApi.getRole(datas.id)
+			const roleRes = await ManagerRoleApi.getRole(datas.id)
 			datas.roleName = roleRes.title
 			datas.model.dataScope = roleRes.dataScope
 			
 			// 2. Load Menu Tree
-			// 使用 ManagerApi 调用，确保 api/manager.js 中的修改已生效
-			const menuRes = await ManagerApi.getRoleMenuTree()
-			console.log('MenuTree Loaded (ManagerApi):', menuRes)
+			// 使用 ManagerRoleApi 调用
+			const menuRes = await ManagerRoleApi.getRoleMenuTree()
+			console.log('MenuTree Loaded (ManagerRoleApi):', menuRes)
 			const rawTree = menuRes || []
 			
 			// 3. Parse Authorized Permissions
-			const authRes = await ManagerApi.getAuthorize(datas.id)
+			const authRes = await ManagerRoleApi.getAuthorize(datas.id)
 			const rawMenuIds = authRes.menuIds || []
 			const authorizedPerms = new Set()
 
@@ -285,7 +285,7 @@
 			datas.model.roleId = datas.id
 			datas.model.menuIds = Array.from(new Set(selectedPerms))
 			
-			await ManagerApi.saveAuthorize(datas.id, datas.model)
+			await ManagerRoleApi.saveAuthorize(datas.id, datas.model)
 			proxy.$message.success(t('common.tips.saveSuccess'))
 			//proxy.$common.back()
 		} catch (e) {
