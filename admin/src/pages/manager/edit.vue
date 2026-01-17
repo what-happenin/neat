@@ -93,7 +93,6 @@
 	import UploadImage from '@/components/upload/UploadImage.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
     import { ManagerApi } from '@/api/manager'
-	import orgApi from '@/api/manager/org'
     import { ManagerStatus } from '@/constants/manager'
     import { Validators } from '@/utils/validators'
 
@@ -173,12 +172,12 @@
         datas.loading = true
         try {
             const promises = [
-                ManagerApi.getRoleOptions().then(res => datas.roleList = res.data),
-                orgApi.getTree({ isActive: true }).then(res => datas.orgList = res.data || [])
+                ManagerApi.getRoleOptions().then(res => datas.roleList = res),
+                ManagerApi.getOrgTree({ isActive: true }).then(res => datas.orgList = res || [])
             ]
             
             if (props.id) {
-                promises.push(ManagerApi.getManager(props.id).then(res => datas.model = res.data))
+                promises.push(ManagerApi.getManager(props.id).then(res => datas.model = res))
             }
             
             await Promise.all(promises)

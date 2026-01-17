@@ -167,7 +167,7 @@ const datas = reactive({
 const loadParentList = async () => {
   try {
     const res = await ManagerApi.getOrgOptions({ isActive: true }) // 仅加载启用的作为父级候选项
-    datas.parentList = res.data.items || []
+    datas.parentList = res.items || []
   } catch (e) {
     console.error(e)
   }
@@ -182,7 +182,7 @@ const initData = async () => {
     datas.loading = true
     try {
       const res = await ManagerApi.getOrg(currentId.value)
-      datas.model = res.data
+      datas.model = res
       // 修正 parentId null 为 0 以适配 DropdownSelect (视组件实现而定)
       if (!datas.model.parentId) datas.model.parentId = 0
     } finally {

@@ -114,7 +114,7 @@ const open = (id) => {
     activeTab.value = 'basic' // 重置为第一个tab
     
     ManagerApi.getLog(id).then(res => {
-        currentLog.value = res.data
+        currentLog.value = res
         loading.value = false
     }).catch(() => {
         loading.value = false

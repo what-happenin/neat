@@ -147,18 +147,18 @@ export function useListHelpers(api) {
 
       const res = await apiMethod(finalParams)
       // 智能提取列表数据
-      // 1. 如果 res.data 本身是数组，直接使用
-      // 2. 如果 res.data.items 是数组，使用 res.data.items
-      // 3. 否则默认为空数组
+      // 兼容处理：检查 res 是否为 Axios 完整响应对象 (returnRaw: true) 还是直接的数据对象
+      const isRaw = res && res.status && res.headers && res.config
+      const body = isRaw ? res.data : res
+      const headers = isRaw ? res.headers : (res?.headers || {})
+
       let items = []
-      const body = res?.data
       if (Array.isArray(body)) {
         items = body
       } else if (body && Array.isArray(body.items)) {
         items = body.items
       }
       
-      const headers = res?.headers ?? {}
       onSuccess && onSuccess({ items, headers, raw: res })
       
     } catch (err) {

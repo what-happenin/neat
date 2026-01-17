@@ -26,7 +26,7 @@
           </div>
           <div class="actions-row">
             <el-button type="primary" icon="Plus" @click="openAddChild(null)">新增</el-button>
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+            <!-- <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button> -->
           </div>
         </div>
       </template>
@@ -150,7 +150,7 @@ const datas = reactive({
 const loadParentList = async () => {
   try {
     const res = await ManagerApi.getOrgOptions({ isActive: true }) 
-    datas.parentList = res.data.items || []
+    datas.parentList = res.items || []
   } catch (e) {
     console.error(e)
   }

@@ -166,7 +166,7 @@ namespace API.Controllers.Manager
         /// 批量删除记录
         /// 示例：/admin/manager/role?ids=1,2,3
         /// </summary>
-        [HttpDelete]
+        [HttpDelete("batch")]
         [AuthorizeFilter("ManagerRole", ActionType.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] List<int> ids)
         {
