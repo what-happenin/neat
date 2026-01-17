@@ -133,15 +133,15 @@
 		try {
 			// 1. Load Role Info (to get name)
 			const roleRes = await ManagerApi.getRole(datas.id)
-			datas.roleName = roleRes.data.title
-			datas.model.dataScope = roleRes.data.dataScope
+			datas.roleName = roleRes.title
+			datas.model.dataScope = roleRes.dataScope
 			
 			// 2. Load Menu Tree
 			const menuRes = await ManagerApi.getMenuTree()
-			const rawTree = menuRes.data || []
+			const rawTree = menuRes || []
 			
 			const authRes = await ManagerApi.getAuthorize(datas.id)
-			const rawMenuIds = authRes.data.menuIds || []
+			const rawMenuIds = authRes.menuIds || []
 			const authorizedPerms = new Set()
 
 			rawMenuIds.forEach(item => {

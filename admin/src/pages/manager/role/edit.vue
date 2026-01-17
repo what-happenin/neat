@@ -128,7 +128,7 @@ const initData = async () => {
 		datas.loading = true
 		try {
 			const res = await ManagerApi.getRole(datas.model.id)
-			Object.assign(datas.model, res.data)
+			Object.assign(datas.model, res)
 		} finally {
 			datas.loading = false
 		}

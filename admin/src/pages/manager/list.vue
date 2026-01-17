@@ -233,7 +233,6 @@
 	import { usePagination, useListHelpers, useConfirmDelete, buildOrderByFromSort } from '@/composables/useListHelpers'
 	import { exportFile } from '@/utils/fileUtils'
     import { ManagerApi } from '@/api/manager'
-	import orgApi from '@/api/manager/org.js'
     import { ManagerStatus } from '@/constants/manager'
     import { useEnumStore } from '@/stores/enums'
 
@@ -284,8 +283,8 @@
 	// 加载筛选用的组织树
 	const loadOrgList = async () => {
 		try {
-			const res = await orgApi.getOptions({ isActive: true }) 
-			datas.orgList = res.data.items || []
+			const res = await ManagerApi.getOrgOptions({ isActive: true }) 
+			datas.orgList = res.items || []
 		} catch (e) {
 			console.error(e)
 		}
@@ -295,7 +294,7 @@
 	const loadRoles = async () => {
 		try {
 			const res = await ManagerApi.getRoleOptions()
-			datas.roleList = res.data || []
+			datas.roleList = res || []
 		} catch (e) {
 			console.error(e)
 		}

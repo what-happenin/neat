@@ -58,32 +58,19 @@ service.interceptors.request.use(
 // ========================================================================================
 service.interceptors.response.use(
     response => {
-        const res = response.data
+        // 0. 特殊处理：如果配置了 returnRaw: true，则直接返回原始响应对象
+        if (response.config.returnRaw) {
+            return response
+        }
 
-        // 1. 特殊处理：二进制文件流 (Blob/ArrayBuffer) 直接返回，不进行 JSON 解析
+        // 1. 特殊处理：二进制文件流 (Blob/ArrayBuffer) 直接返回
         if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
             return response
         }
 
-        // 2. 业务逻辑判断 (假设后端标准格式: { code: 200, message: "OK", data: ... })
-        // 如果后端仅返回数据没有 code 包装，则直接返回 res
-        if (res.code === undefined) {
-             return res
-        }
-
-        // 3. 成功状态码 (200)
-        if (res.code === 200) {
-            return res.data // 直接返回业务数据，减少一层 .data 调用
-        }
-
-        // 4. 业务错误处理 (非 200)
-        // 可以根据 res.code 做特定处理，例如 401 在这里也可能出现（业务层面的 token 无效）
-        ElMessage({
-            message: res.message || '系统未知错误',
-            type: 'error',
-            duration: 5 * 1000
-        })
-        return Promise.reject(new Error(res.message || 'Error'))
+        // 2. 默认直接返回 response.data (适配标准 RESTful，依靠 HTTP 状态码判断成功)
+        // 修复：不再判断 res.code，避免将业务实体中的 code 字段误判为状态码
+        return response.data
     },
     error => {
         const resp = error.response
@@ -183,10 +170,7 @@ function handleTokenRefresh(error) {
         return new Promise((resolve, reject) => {
             refreshClient.post('/auth/retoken', { refreshToken: tokenObj.refreshToken })
                 .then(res => {
-                    // 假设后端返回结构: { code: 200, data: { accessToken, refreshToken } }
-                    // 注意：这里取决于你的后端接口是否包裹了 code/data。
-                    // 之前的代码似乎直接是 res.data.accessToken，这需要确认。
-                    // 按照通常规范，这里做兼容处理：
+                    // 兼容处理：获取 data
                     const data = res.data.data || res.data 
                     const { accessToken, refreshToken } = data
                     
@@ -194,22 +178,25 @@ function handleTokenRefresh(error) {
                         throw new Error('Refresh failed: No access token received')
                     }
 
+                    // 更新 Token
                     setToken(accessToken, refreshToken)
-                    
-                    // 1. 执行队列中的请求
+
+                    // 重试队列中的请求
                     requests.forEach(cb => cb(accessToken))
                     requests = []
                     
-                    // 2. 重试当前请求
+                    // 重试当前请求
+                    // 修复：不要清空 baseURL，否则相对路径请求会失败
+                    // config.baseURL = '' 
+                    // 更新 Header
                     config.headers.Authorization = `Bearer ${accessToken}`
-                    config.baseURL = '' // 修复 Axios 重试时的 BaseURL 重复拼接问题
                     resolve(service(config))
                 })
                 .catch(err => {
-                    console.error('RefreshToken Failed:', err)
-                    // 刷新失败，清空 Token 并跳转登录
-                    removeToken()
-                    store.logout() 
+                    // 刷新失败，强制登出
+                    requests.forEach(cb => cb(null))
+                    requests = []
+                    handleUnauthorized()
                     reject(err)
                 })
                 .finally(() => {
@@ -217,15 +204,16 @@ function handleTokenRefresh(error) {
                 })
         })
     } else {
-        // 正在刷新中，将请求挂起放入队列
+        // 正在刷新中，将请求加入队列
         return new Promise(resolve => {
-            requests.push(accessToken => {
-                config.headers.Authorization = `Bearer ${accessToken}`
-                // 修复 Axios 重试时 baseURL 拼接逻辑
-                if (config.url.startsWith('http') || config.url.startsWith('//')) {
-                    config.baseURL = ''
+            requests.push(token => {
+                if (token) {
+                    // config.baseURL = '' // 同样不要清空 baseURL
+                    config.headers.Authorization = `Bearer ${token}`
+                    resolve(service(config))
+                } else {
+                    resolve(Promise.reject(new Error('Token refresh failed')))
                 }
-                resolve(service(config))
             })
         })
     }
@@ -252,12 +240,13 @@ function handleUnauthorized() {
 /**
  * 封装通用请求方法 (可选，方便统一调用风格)
  */
-export const http = {
-    get: (url, params, config = {}) => service.get(url, { params, ...config }),
-    post: (url, data, config = {}) => service.post(url, data, config),
-    put: (url, data, config = {}) => service.put(url, data, config),
-    delete: (url, config = {}) => service.delete(url, config),
-    request: (config) => service(config) // 原始调用
-}
+// export const http = {
+//     get: (url, params, config = {}) => service.get(url, { params, ...config }),
+//     post: (url, data, config = {}) => service.post(url, data, config),
+//     put: (url, data, config = {}) => service.put(url, data, config),
+//     patch: (url, data, config = {}) => service.patch(url, data, config),
+//     delete: (url, config = {}) => service.delete(url, config),
+//     request: (config) => service(config) // 原始调用
+// }
 
 export default service
