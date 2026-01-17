@@ -74,6 +74,16 @@ namespace DBFactory.Seeders.System
                 Resource = Resource
             };
 
+            // Parse ChannelId from Resource (e.g., "Article@1")
+            if (!string.IsNullOrEmpty(Resource) && Resource.Contains("@"))
+            {
+                var parts = Resource.Split('@');
+                if (parts.Length > 1 && int.TryParse(parts[1], out int channelId))
+                {
+                    menu.ChannelId = channelId;
+                }
+            }
+
             // Set base.ParentId explicitly for CategoryEntity
             ((Model.Abstractions.Entities.CategoryEntity<int>)menu).ParentId = parentId;
 

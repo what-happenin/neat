@@ -92,7 +92,8 @@
 	import FormBox from '@/components/layout/FormBox.vue'
 	import UploadImage from '@/components/upload/UploadImage.vue'
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
-    import { ManagerApi } from '@/api/manager'
+    import { ManagerUserApi } from '@/api/manager/user.js'
+    import { ManagerOrgApi } from '@/api/manager/org.js'
     import { ManagerStatus } from '@/constants/manager'
     import { Validators } from '@/utils/validator'
 
@@ -172,12 +173,12 @@
         datas.loading = true
         try {
             const promises = [
-                ManagerApi.getRoleOptions().then(res => datas.roleList = res),
-                ManagerApi.getOrgTree({ isActive: true }).then(res => datas.orgList = res || [])
+                ManagerUserApi.getRoleOptions().then(res => datas.roleList = res),
+                ManagerOrgApi.getOrgTree({ isActive: true }).then(res => datas.orgList = res || [])
             ]
             
             if (props.id) {
-                promises.push(ManagerApi.getManager(props.id).then(res => datas.model = res))
+                promises.push(ManagerUserApi.getManager(props.id).then(res => datas.model = res))
             }
             
             await Promise.all(promises)
@@ -199,11 +200,11 @@
                 
                 try {
                     if (isEdit) {
-                        await ManagerApi.updateManager(payload.id, payload)
+                        await ManagerUserApi.updateManager(payload.id, payload)
                         proxy.$message.success('修改成功')
                         proxy.$common.linkUrl('/manager/list')
                     } else {
-                        await ManagerApi.createManager(payload)
+                        await ManagerUserApi.createManager(payload)
                         proxy.$message.success('新增成功')
                         editFormRef.value.form.resetFields()
                     }

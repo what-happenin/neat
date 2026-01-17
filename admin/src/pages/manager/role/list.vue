@@ -72,7 +72,7 @@
 	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	import Pager from '@/components/table/Pager.vue'
 	import EditPage from './edit.vue'
-	import { ManagerApi } from '@/api/manager.js'
+	import { ManagerRoleApi } from '@/api/manager/role.js'
 	import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort, usePatchField } from '@/composables/useListHelpers'
 	import { useI18n } from 'vue-i18n'
 	import { useEnumStore } from '@/stores/enums'
@@ -87,7 +87,7 @@
 	const { confirmDelete } = useConfirmDelete(proxy)
 	const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
 	const { fetchApiList } = useListHelpers(proxy.$api)
-	const { patchField } = usePatchField(ManagerApi.patchRole, val => { datas.loading = val })
+	const { patchField } = usePatchField(ManagerRoleApi.patchRole, val => { datas.loading = val })
 
 	//定义属性
 	const datas = reactive({
@@ -124,7 +124,7 @@
 		}
 
 		await fetchApiList({
-			apiMethod: ManagerApi.getRoles,
+			apiMethod: ManagerRoleApi.getRoles,
 			params: params,
 			makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
 			onBefore: () => { datas.loading = true },
@@ -196,7 +196,7 @@
 	//单个删除
 	const deleteItem = (id) => {
 		confirmDelete({
-			apiMethod: () => ManagerApi.deleteRoles([id]),
+			apiMethod: () => ManagerRoleApi.deleteRoles([id]),
 			message: t('common.confirmDelete'),
 			onSuccess: initData
 		})
@@ -210,7 +210,7 @@
 		}
 		const ids = datas.multipleSelection.map(item => item.id)
 		confirmDelete({
-			apiMethod: () => ManagerApi.deleteRoles(ids),
+			apiMethod: () => ManagerRoleApi.deleteRoles(ids),
 			message: t('common.confirmDelete'),
 			onSuccess: initData
 		})

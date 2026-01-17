@@ -129,7 +129,7 @@
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted, nextTick } from 'vue'
 import FormBox from '@/components/layout/FormBox.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import { ManagerApi } from '@/api/manager.js'
+import { ManagerMenuApi } from '@/api/manager/menu.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -190,7 +190,7 @@ const datas = reactive({
 // 加载上级菜单树
 const loadParentList = async () => {
   try {
-    const res = await ManagerApi.getMenuOptions()
+    const res = await ManagerMenuApi.getMenuOptions()
     datas.parentList = res.items || res.data || res || []
   } catch (e) {
     console.error(e)
@@ -205,7 +205,7 @@ const initData = async () => {
     // 编辑模式
     try {
         datas.loading = true
-        const res = await ManagerApi.getMenu(currentId.value)
+        const res = await ManagerMenuApi.getMenu(currentId.value)
         datas.model = res.data || res
         // 修正 parentId null 为 0 以适配 DropdownSelect
         if (!datas.model.parentId) datas.model.parentId = 0
@@ -255,10 +255,10 @@ const submitForm = async () => {
         if (payload.parentId === 0) payload.parentId = null 
 
         if (currentId.value > 0) {
-            await ManagerApi.updateMenu(currentId.value, payload)
+            await ManagerMenuApi.updateMenu(currentId.value, payload)
             proxy.$message.success('保存成功')
         } else {
-            await ManagerApi.createMenu(payload)
+            await ManagerMenuApi.createMenu(payload)
             proxy.$message.success('新增成功')
         }
         
