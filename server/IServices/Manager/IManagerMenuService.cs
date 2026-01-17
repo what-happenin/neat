@@ -1,6 +1,7 @@
 using Common.Enums;
 using Model.Entities;
 using Model.Dtos;
+using Model.Dtos.Manager;
 using System.Linq.Expressions;
 
 namespace IServices
@@ -18,7 +19,7 @@ namespace IServices
         /// <summary>
         /// 返回所有菜单目录树
         /// </summary>
-        Task<IEnumerable<ManagerMenusDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
         /// 返回当前用户所有菜单目录树
@@ -39,5 +40,15 @@ namespace IServices
         /// 根据条件删除数据(迭代删除)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<ManagerMenus, bool>> funcWhere);
+
+        /// <summary>
+        /// 新增菜单 (自动计算Path/Level)
+        /// </summary>
+        Task<ManagerMenus> AddAsync(ManagerMenus menu);
+
+        /// <summary>
+        /// 更新菜单 (自动处理Path变更)
+        /// </summary>
+        Task<bool> UpdateAsync(ManagerMenus menu);
     }
 }

@@ -1,199 +1,278 @@
 <template>
-	<div class="mainbody">
-		<location-bar :data="[{title:'系统功能'},{title:'后台菜单'},{title:'编辑菜单'}]"></location-bar>
-		<div class="content-box">
-			<form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
-				<el-tab-pane label="基本信息" name="info">
-					<div class="tab-content">
-						<el-form-item label="是否显示">
-							<el-switch :active-value="0" :inactive-value="1" v-model="datas.model.status"></el-switch>
-						</el-form-item>
-						<el-form-item label="所属父级">
-							<dropdown-select v-model="datas.model.parentId"
-								:disabled="datas.model.id"
-								:data="datas.listData"
-								placeholder="请选择">
-							</dropdown-select>
-						</el-form-item>
-						<el-form-item prop="name" label="菜单标识">
-							<el-input v-model="datas.model.name" placeholder="必填，只允许英文下划线"></el-input>
-						</el-form-item>
-						<el-form-item prop="title" label="显示标题">
-							<el-input v-model="datas.model.title" placeholder="必填，128字符内"></el-input>
-						</el-form-item>
-						<el-form-item label="副标题">
-							<el-input v-model="datas.model.subTitle" placeholder="可空，128字符内"></el-input>
-						</el-form-item>
-						<el-form-item label="图标样式">
-							<upload-text v-model="datas.model.iconUrl" placeholder="图标地址或以.开头的CSS样式，不填则默认" exts="jpg,jpeg,png,gif,webp" :size="1024" />
-						</el-form-item>
-						<el-form-item label="链接地址">
-							<el-input v-model="datas.model.linkUrl" placeholder="可空，512字符内"></el-input>
-						</el-form-item>
-						<el-form-item prop="sortId" label="排序数字">
-							<el-input v-model="datas.model.sortId" placeholder="数字越小越排前"></el-input>
-						</el-form-item>
-						<el-form-item prop="controller" label="控制器名称">
-							<el-input v-model="datas.model.controller" placeholder="必填，API权限控制器名称"></el-input>
-						</el-form-item>
-						<el-form-item prop="resource" label="权限资源">
-							<el-input v-model="datas.model.resource" placeholder="必填，大小开头，例如:Show,View,Add"></el-input>
-						</el-form-item>
-						<el-form-item label="备注说明">
-							<el-input type="textarea" :rows="2" v-model="datas.model.remark" placeholder="可空，500字符内"></el-input>
-						</el-form-item>
-						<el-form-item label="系统菜单">
-							<el-switch :active-value="1" :inactive-value="0" v-model="datas.model.isSystem"></el-switch>
-						</el-form-item>
-					</div>
-				</el-tab-pane>
-			</form-box>
-		</div>
-		
-		<div class="footer-box">
-			<div class="footer-btn">
-				<el-button type="primary" :loading="datas.loading" @click="submitForm">确认保存</el-button>
-				<el-button plain @click="$common.back()">返回上一页</el-button>
-			</div>
-		</div>
-	</div>
+  <div class="dialog-box">
+    <!-- 弹框使用 -->
+    <el-dialog
+      :title="dialogTitle"
+      width="820px"
+      v-model="dialogVisible"
+      append-to-body
+      destroy-on-close
+      @closed="handleClosed"
+    >
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
+        <el-tab-pane label="基本信息" name="info">
+          <div class="tab-content content-form">
+             <div class="form-wrapper" style="width:100%">
+                
+                <!-- 第一行：上级菜单 -->
+                <el-row :gutter="20">
+                    <el-col :span="24">
+                        <el-form-item prop="parentId" label="上级菜单:">
+                             <dropdown-select 
+                                v-model="datas.model.parentId" 
+                                :data="datas.parentList" 
+                                :props-options="{label:'name'}" 
+                                :disabled-id="datas.model.id" 
+                                :disabled="datas.model.isSystem && datas.model.id > 0"
+                                placeholder="请选择上级菜单（可搜索）"
+                                :clearable="true"
+                              ></dropdown-select>
+                             <!-- 系统菜单不可修改父级，防止破坏核心结构 -->
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第二行：标题和标识 -->
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item prop="name" label="菜单名称:">
+                            <el-input v-model="datas.model.name" placeholder="菜单显示名称"></el-input>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item prop="code" label="唯一标识:">
+                            <el-input v-model="datas.model.code" placeholder="Code (e.g. system:user)" :disabled="datas.model.isSystem"></el-input>
+                            <span v-if="datas.model.isSystem" class="text-xs grey block lh-1">系统菜单标识不可修改</span>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第三行：路由和组件 -->
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                         <el-form-item prop="routerPath" label="路由地址:">
+                            <el-input v-model="datas.model.routerPath" placeholder="URL路径 (e.g. /sys/user)" :disabled="datas.model.isSystem"></el-input>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                         <el-form-item prop="component" label="组件路径:">
+                            <el-input v-model="datas.model.component" placeholder="Vue文件路径 (e.g. pages/user/list.vue)" :disabled="datas.model.isSystem"></el-input>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第四行：权限和图标 -->
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item prop="permission" label="权限标识:">
+                            <el-input v-model="datas.model.permission" placeholder="Authorize Key (e.g. System.User.View)" :disabled="datas.model.isSystem"></el-input>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="菜单图标:">
+                            <el-input v-model="datas.model.icon" placeholder="Element Plus Icon (e.g. User)">
+                                <template #prefix>
+                                    <i v-if="datas.model.icon && datas.model.icon.startsWith('el-icon-')" :class="datas.model.icon"></i>
+                                    <i v-else-if="datas.model.icon" :class="datas.model.icon"></i>
+                                </template>
+                            </el-input>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第五行：排序和状态 -->
+                <el-row :gutter="20">
+                     <el-col :span="8">
+                        <el-form-item prop="sortOrder" label="排序:">
+                             <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" controls-position="right" style="width:100%"/>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="显示状态:">
+                            <el-switch :active-value="true" :inactive-value="false" v-model="datas.model.isActive" active-text="显示" inactive-text="隐藏"></el-switch>
+                        </el-form-item>
+                    </el-col>
+                     <el-col :span="8">
+                        <el-form-item label="系统菜单:">
+                             <!-- 仅展示，不可手动创建系统菜单，防止误操作 -->
+                             <el-tag v-if="datas.model.isSystem" type="danger">是</el-tag>
+                             <el-tag v-else type="info">否</el-tag>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+                
+                <el-form-item label="备注说明:">
+                    <el-input type="textarea" v-model="datas.model.remark" placeholder="备注信息" :rows="2"></el-input>
+                </el-form-item>
+
+                <!-- 兼容旧字段 (Legacy Hidden) -->
+                <div v-show="false">
+                     <el-input v-model="datas.model.controller"></el-input>
+                     <el-input v-model="datas.model.resource"></el-input>
+                </div>
+
+             </div>
+          </div>
+        </el-tab-pane>
+      </form-box>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="closeDialog">取 消</el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">确 认</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance } from "vue"
-	import FormBox from '../../../components/layout/FormBox.vue'
-	import UploadText from '../../../components/upload/UploadText.vue'
-	import DropdownSelect from '../../../components/control/DropdownSelect.vue'
-	
-	//获取全局属性
-	const { proxy } = getCurrentInstance()
-	//Ref对象
-	const editFormRef = ref(null)
-	//通知父组件响应
-	const emit = defineEmits(['loadMenu'])
-	
-	//接收props传值
-	const props = defineProps({
-		id: 0
-	})
-	
-	//定义页面属性
-	const datas = reactive({
-		loading: false,
-		listData: [],
-		model: {
-			id: 0,
-			parentId: 0,
-			channelId: 0,
-			name: null,
-			title: null,
-			subTitle: null,
-			iconUrl: null,
-			linkUrl: null,
-			remark: null,
-			controller: null,
-			resource: null,
-			sortId: 99,
-			isSystem: 0,
-			status: 0,
-		},
-		rules: {
-			name: [
-				{ required: true, message: '请输入导航菜单名称', trigger: 'blur' },
-				{ min: 2, max: 128, message: '长度在 2 到 128 个字符', trigger: 'blur' },
-				{ pattern: /^[a-zA-Z_]{1,}$/, message: '只能字母和下划线', trigger: 'blur' }
-			],
-			title: [
-				{ required: true, message: '请输入导航菜单标题', trigger: 'blur' }
-			],
-			sortId: [
-				{ required: true, message: '请输入排序数字', trigger: 'blur' },
-				{ pattern: /^[+]{0,1}(\d+)$/, message: '只能为正整数', trigger: 'blur' }
-			],
-			controller: [
-				{ required: true, message: '请填写API控制器名称', trigger: 'blur' }
-			],
-			resource: [
-				{ required: true, message: '请填写权限资源,以逗号分开', trigger: 'blur' }
-			]
-		}
-	})
-	
-	//初始化数据
-	const initData = async() => {
-		let parentId = proxy.$route.query.parentId //获取父ID
-		//修改时赋值
-		if (props.id) {
-			await proxy.$api.request({
-				url: `/admin/manager/menu/${props.id}`,
-				loading: true,
-				success(res) {
-					datas.model = res.data
-				}
-			})
-		} else if (parentId) {
-			datas.model.parentId = parseInt(parentId)
-		}
-		
-		//加载全部菜单
-		await proxy.$api.request({
-			url: '/admin/manager/menu',
-			loading: true,
-			success(res) {
-				datas.listData = res.data
-			}
-		})
-	}
-	//提交表单
-	const submitForm = () => {
-		//调用组件验证表单
-		editFormRef.value.form.validate((valid) => {
-			if(valid) {
-				//如果是数组则取最后一个值
-				if (Array.isArray(datas.model.parentId)) {
-					datas.model.parentId = datas.model.parentId[datas.model.parentId.length - 1]
-				}
-				//Id大于0则修改，否则添加
-				if (datas.model.id > 0) {
-					proxy.$api.request({
-						method: 'put',
-						url: `/admin/manager/menu/${datas.model.id}`,
-						data: datas.model,
-						successMsg: '修改菜单已成功',
-						beforeSend() {
-							datas.loading = true
-						},
-						success(res) {
-							emit('loadMenu') //通知父组件重新加载菜单
-							proxy.$common.linkUrl('/manager/menu/list') //跳转加列表页
-						},
-						complete() {
-							datas.loading = false
-						}
-					})
-				} else {
-					proxy.$api.request({
-						method: 'post',
-						url: '/admin/manager/menu',
-						data: datas.model,
-						successMsg: '新增菜单已成功',
-						beforeSend() {
-							datas.loading = true
-						},
-						success(res) {
-							editFormRef.value.form.resetFields() //重置表单
-							initData() //重新加载菜单
-							emit('loadMenu') //通知父组件重新加载菜单
-						},
-						complete() {
-							datas.loading = false
-						}
-					})
-				}
-			}
-		})
-	}
-	
-	//运行初始化
-	initData()
+import { ref, reactive, getCurrentInstance, computed, watch, onMounted, nextTick } from 'vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import { ManagerApi } from '@/api/manager.js'
+
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+const editFormRef = ref(null)
+
+// props & emits
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  asDialog: { type: Boolean, default: true },
+  id: { type: Number, default: 0 },
+  parentId: { type: [Number, String], default: null }
+})
+const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
+
+// 弹框可见性
+const dialogVisible = computed({
+  get: () => props.modelValue,
+  set: (val) => emits('update:modelValue', val),
+})
+
+const currentId = computed(() => props.id || 0)
+const dialogTitle = computed(() => (currentId.value > 0 ? '编辑菜单' : '新增菜单'))
+
+// 默认模型
+const createDefaultModel = (id = 0, parentId = null) => ({
+  id,
+  parentId: parentId || 0,
+  code: '',         // Identifier
+  name: '',         // Display Name
+  subTitle: '',
+  icon: '',
+  linkUrl: '',      // Legacy or External Link
+  routerPath: '',   // New
+  component: '',    // New
+  permission: '',   // New
+  remark: '',
+  controller: 'Manager', // Default legacy
+  resource: 'View',      // Default legacy
+  sortOrder: 99,
+  isSystem: 0,
+  isActive: true,   // true: Display, false: Hide
+})
+
+const datas = reactive({
+  loading: false,
+  parentList: [],
+  model: createDefaultModel(),
+  rules: {
+    name: [{ required: true, message: '请输入菜单标题', trigger: 'blur' }],
+    code: [
+        { required: true, message: '请输入唯一标识', trigger: 'blur' },
+        { pattern: /^[a-zA-Z0-9_:.-]+$/, message: '只能包含字母、数字、下划线、冒号、点、短横线', trigger: 'blur' }
+    ],
+    sortOrder: [{ required: true, message: '请输入排序', trigger: 'blur' }]
+  }
+})
+
+// 加载上级菜单树
+const loadParentList = async () => {
+  try {
+    const res = await ManagerApi.getMenuOptions()
+    datas.parentList = res.items || res.data || res || []
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+// 初始化
+const initData = async () => {
+  await loadParentList()
+  
+  if (currentId.value > 0) {
+    // 编辑模式
+    try {
+        datas.loading = true
+        const res = await ManagerApi.getMenu(currentId.value)
+        datas.model = res.data || res
+        // 修正 parentId null 为 0 以适配 DropdownSelect
+        if (!datas.model.parentId) datas.model.parentId = 0
+    } catch (e) {
+        console.error(e)
+    } finally {
+        datas.loading = false
+    }
+  } else {
+    // 新增模式
+    datas.model = createDefaultModel(0, props.parentId ? Number(props.parentId) : 0)
+  }
+}
+
+// 监听弹框打开
+watch(() => props.modelValue, (val) => {
+  if (val) {
+    initData()
+  }
+})
+
+const closeDialog = () => {
+  dialogVisible.value = false
+  emits('closed')
+}
+
+const handleClosed = () => {
+    // 重置表单
+    if(editFormRef.value && editFormRef.value.form) {
+        editFormRef.value.form.resetFields()
+    }
+}
+
+const submitForm = async () => {
+  // 关键修复：FormBox组件暴露了form引用，需要通过 editFormRef.value.form 来访问 el-form 的 validate
+  if (!editFormRef.value || !editFormRef.value.form) return
+  
+  await editFormRef.value.form.validate(async (valid) => {
+    if (valid) {
+      datas.loading = true
+      try {
+        const payload = { ...datas.model }
+        // 处理 DropdownSelect 可能返回数组的情况
+        if (Array.isArray(payload.parentId)) {
+           payload.parentId = payload.parentId.length > 0 ? payload.parentId[payload.parentId.length - 1] : 0
+        }
+        if (payload.parentId === 0) payload.parentId = null 
+
+        if (currentId.value > 0) {
+            await ManagerApi.updateMenu(currentId.value, payload)
+            proxy.$message.success('保存成功')
+        } else {
+            await ManagerApi.createMenu(payload)
+            proxy.$message.success('新增成功')
+        }
+        
+        dialogVisible.value = false
+        emits('saved')
+      } catch (e) {
+        console.error(e)
+      } finally {
+        datas.loading = false
+      }
+    }
+  })
+}
 </script>
+
+<style scoped>
+</style>

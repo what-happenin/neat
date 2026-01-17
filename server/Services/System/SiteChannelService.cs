@@ -121,7 +121,7 @@ namespace Services.System
                 .FirstOrDefaultAsync(x => x.ParentId == siteNavModel.Id && x.ChannelId == model.Id);
             if (navModel != null)
             {
-                navModel.Title = modelDto.Title;
+                navModel.Name = modelDto.Title;
                 _context.Set<ManagerMenus>().Update(navModel);
             }
             //将DTO映射到源数据,修改站点信息
@@ -205,16 +205,15 @@ namespace Services.System
                 {
                     ParentId = navParentId,
                     ChannelId = channelModel.Id,
-                    Name = $"{navParentName}_{channelModel.Name}_{modelt.Name}",
-                    Title = modelParentId == 0 ? channelModel.Title : modelt.Title,
+                    Code = $"{navParentName}_{channelModel.Name}_{modelt.Name}",
+                    Name = modelParentId == 0 ? channelModel.Title : modelt.Title,
                     SubTitle = modelt.SubTitle,
-                    IconUrl = modelt.IconUrl,
+                    Icon = modelt.IconUrl,
                     LinkUrl = modelt.LinkUrl,
-                    SortId = modelt.SortId,
-                    IsSystem = 1,
-                    Controller = $"{modelt.Controller}@{channelModel.Id}",
-                    Resource = modelt.Resource,
-                    AddBy = channelModel.AddBy
+                    SortOrder = modelt.SortId,
+                    IsSystem = true,
+                    Permission = $"{modelt.Controller}@{channelModel.Id}.{modelt.Resource}", // Replaced Controller/Resource
+                    CreatedBy = channelModel.AddBy
                 };
                 //保存导航菜单
                 await _context.Set<ManagerMenus>().AddAsync(navModel);

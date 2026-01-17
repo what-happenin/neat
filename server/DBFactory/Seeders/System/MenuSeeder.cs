@@ -31,9 +31,17 @@ namespace DBFactory.Seeders.System
                     }
 
                     // 递归同步逻辑 (删除不存在的，更新存在的，插入新增的)
-                    var existingMenus = await _context.Set<ManagerMenus>().ToListAsync();
+                    var existingMenus = await _context.Set<ManagerMenus>().IgnoreQueryFilters().ToListAsync();
                     var existingIds = existingMenus.Select(m => m.Id).ToList();
-                    var newMenuIds = Menus.Select(m => m.Id).ToList();
+                    
+                    // Convert MenuNodes to ManagerMenus entities
+                    var newMenus = new List<ManagerMenus>();
+                    foreach (var node in Menus)
+                    {
+                        newMenus.AddRange(node.ToEntities());
+                    }
+                    
+                    var newMenuIds = newMenus.Select(m => m.Id).ToList();
 
                     // 1. 删除不再存在的菜单
                     var idsToDelete = existingIds.Except(newMenuIds).ToList();
@@ -44,32 +52,46 @@ namespace DBFactory.Seeders.System
                     }
 
                     // 2. 更新或插入
-                    foreach (var menu in Menus)
+                    foreach (var menu in newMenus)
                     {
                         var existingMenu = existingMenus.FirstOrDefault(m => m.Id == menu.Id);
                         
                         if (existingMenu == null)
                         {
                             // 不存在则插入
-                            if (string.IsNullOrEmpty(menu.AddBy)) menu.AddBy = "system_seed";
-                            if (menu.AddTime == default) menu.AddTime = DateTime.Now;
-
                             await _context.Set<ManagerMenus>().AddAsync(menu);
                         }
                         else
                         {
                             // 存在则更新
                             existingMenu.ParentId = menu.ParentId;
+                            // Update base CategoryEntity properties
+                            ((Model.Abstractions.Entities.CategoryEntity<int>)existingMenu).ParentId = ((Model.Abstractions.Entities.CategoryEntity<int>)menu).ParentId;
+                            
                             existingMenu.ChannelId = menu.ChannelId;
-                            existingMenu.Name = menu.Name;
-                            existingMenu.Title = menu.Title;
-                            existingMenu.SubTitle = menu.SubTitle;
-                            existingMenu.IconUrl = menu.IconUrl;
+                            existingMenu.Name = menu.Name; // Title -> Name
+                            existingMenu.Code = menu.Code;
+                            existingMenu.Permission = menu.Permission;
+                            
+                            // Legacy properties (mapped to new ones or kept for compatibility)
+                            // existingMenu.Title = menu.Title; // Title is Name now
+                            // existingMenu.SubTitle = menu.SubTitle; 
+                            
+                            existingMenu.Icon = menu.Icon;
                             existingMenu.LinkUrl = menu.LinkUrl;
-                            existingMenu.SortId = menu.SortId;
-                            existingMenu.Status = menu.Status;
+                            existingMenu.Component = menu.Component;
+                            existingMenu.RouterPath = menu.RouterPath;
+                            
+                            existingMenu.SortOrder = menu.SortOrder;
+                            existingMenu.IsActive = menu.IsActive;
+                            existingMenu.IsHidden = menu.IsHidden;
                             existingMenu.IsSystem = menu.IsSystem;
-                            existingMenu.Remark = menu.Remark;
+                            existingMenu.Description = menu.Description;
+                            
+                            existingMenu.Level = menu.Level;
+                            existingMenu.Path = menu.Path;
+                            
+                            // Legacy mapping
                             existingMenu.Controller = menu.Controller;
                             existingMenu.Resource = menu.Resource;
                             

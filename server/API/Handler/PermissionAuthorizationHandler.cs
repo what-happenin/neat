@@ -8,43 +8,42 @@ using System.Security.Claims;
 namespace API.Handler
 {
     /// <summary>
-    /// 授权资源处理Handler
+    /// 权限授权处理程序
     /// </summary>
-    public class PermissionAuthorizationHandler(RoleManager<ApplicationRole> roleManager) : AuthorizationHandler<OperationAuthorizationRequirement>
+    public class PermissionAuthorizationHandler : AuthorizationHandler<OperationAuthorizationRequirement>
     {
-        private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
-
         /// <summary>
-        /// 实现接口方法
+        /// 处理授权需求
         /// </summary>
-        protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement)
+        /// <param name="context">授权上下文</param>
+        /// <param name="requirement">授权需求</param>
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement)
         {
-            //取得当前Claim里的角色名称
-            List<Claim> claimsList = context.User.Claims.Where(t => t.Type == ClaimTypes.Role).ToList();
-            if (claimsList != null)
+            // 1. 检查用户是否已认证
+            if (context.User?.Identity?.IsAuthenticated != true)
             {
-                //遍历用户所拥有的角色
-                foreach (var claim in claimsList)
-                {
-                    var role = await _roleManager.FindByNameAsync(claim.Value);
-                    if (role == null)
-                    {
-                        continue;
-                    }
-                    //如果是超级管理员则直接允许访问
-                    if(role.Name!.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
-                    {
-                        context.Succeed(requirement);
-                        return;
-                    }
-                    //验证角色的权限是否一致
-                    IList<Claim> roleClaims = await _roleManager.GetClaimsAsync(role);
-                    if (roleClaims != null && roleClaims.Any(x => x.Value.Equals(requirement.Name, StringComparison.CurrentCultureIgnoreCase)))
-                    {
-                        context.Succeed(requirement);
-                    }
-                }
+                return Task.CompletedTask;
             }
+
+            // 2. 超级管理员绕过检查
+            // 检查用户是否拥有 "SuperAdmin" 角色声明
+            // 注意：确保 JwtTokenService 为 "SuperAdmin" 添加了 ClaimTypes.Role
+            if (context.User.IsInRole("SuperAdmin"))
+            {
+                context.Succeed(requirement);
+                return Task.CompletedTask;
+            }
+
+            // 3. 检查 Claims 中的权限
+            // JwtTokenService 现在会将权限 Claims 添加到 Token 中。
+            // 我们检查是否有任何 Claim 的值与需求名称匹配。
+            // 注意：这里假设权限 Claims 的 Value 存储的是权限字符串。
+            if (context.User.Claims.Any(x => x.Value.Equals(requirement.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                context.Succeed(requirement);
+            }
+
+            return Task.CompletedTask;
         }
     }
 }

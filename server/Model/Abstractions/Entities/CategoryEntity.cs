@@ -9,7 +9,7 @@ namespace Model.Abstractions.Entities
     /// </summary>
     /// <typeparam name="TKey">主键类型</typeparam>
     [Comment("分类实体基类")]
-    public abstract class CategoryEntity<TKey> : FullAuditableEntity where TKey : struct
+    public abstract class CategoryEntity<TKey> : FullAuditableEntity<TKey> where TKey : struct
     {
         /// <summary>
         /// 分类名称

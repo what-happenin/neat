@@ -1,263 +1,237 @@
 using System.Collections.Generic;
-using Model.Entities.Manager;
 
 namespace DBFactory.Seeders.System
 {
     public partial class MenuSeeder
     {
         /// <summary>
-        /// 获取所有后台菜单数据
-        /// 遵循模块化原则，将不同模块的菜单分开定义，便于裁剪
+        /// 获取所有后台菜单数据 (使用 MenuNode 构建器模式)
         /// </summary>
-        private static List<ManagerMenus> Menus
+        private static List<MenuNode> Menus
         {
             get
             {
-                var list = new List<ManagerMenus>();
-                list.AddRange(GetHomeMenus());      // 1. 首页 (100)
-                list.AddRange(GetContentMenus());   // 2. 内容管理 (200+)
-                list.AddRange(GetAppMenus());       // 3. 应用管理 (300+)
-                list.AddRange(GetLearningMenus());  // 4. 在线学习 (400+)
-                list.AddRange(GetAssessmentMenus());// 5. 测评中心 (500+)
-                list.AddRange(GetDataMenus());      // 6. 数据整理 (600+)
-                list.AddRange(GetMemberMenus());    // 7. 会员管理 (700+)
-                list.AddRange(GetSystemMenus());    // 8. 系统管理 (800+)
+                var list = new List<MenuNode>();
+                list.AddRange(GetHomeMenus());
+                list.AddRange(GetContentMenus());
+                list.AddRange(GetAppMenus());
+                list.AddRange(GetLearningMenus());
+                list.AddRange(GetAssessmentMenus());
+                list.AddRange(GetDataMenus());
+                list.AddRange(GetMemberMenus());
+                list.AddRange(GetSystemMenus());
                 return list;
             }
         }
 
-        /// <summary>
-        /// 1. 首页 (Home)
-        /// ID Range: 100 - 199
-        /// </summary>
-        private static List<ManagerMenus> GetHomeMenus()
+        private static List<MenuNode> GetHomeMenus()
         {
-            return new List<ManagerMenus>
+            return new List<MenuNode>
             {
-                new ManagerMenus { Id = 100, ParentId = 0, ChannelId = 0, Name = "home_root", Title = "首页", SubTitle = "首页", IconUrl = "iconfont icon-home", SortId = 10, Status = 0, IsSystem = 1, Remark = "系统首页", LinkUrl = "/", Controller = "Home", Resource = "Show" }
+                new MenuNode(100, "首页", "home_root", "system:home:view", "/", "iconfont icon-home", "home/index.vue", "/", "Home", "Show") 
+                { 
+                    SortId = 10, IsSystem = true 
+                }
             };
         }
 
-        /// <summary>
-        /// 2. 内容管理模块 (CMS)
-        /// ID Range: 200 - 299
-        /// </summary>
-        private static List<ManagerMenus> GetContentMenus()
+        private static List<MenuNode> GetContentMenus()
         {
-            return new List<ManagerMenus>
+            var root = new MenuNode(200, "内容管理", "content_root", "content:root:view", "", "iconfont icon-list-txt", "home/index.vue", "", "Article", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 200, ParentId = 0, ChannelId = 0, Name = "content_root", Title = "内容管理", SubTitle = "内容", IconUrl = "iconfont icon-list-txt", SortId = 20, Status = 0, IsSystem = 1, Remark = "CMS内容管理", Controller = "Article", Resource = "Show" },
-
-                // News
-                new ManagerMenus { Id = 210, ParentId = 200, ChannelId = 1, Name = "news_root", Title = "新闻资讯", SortId = 10, Controller = "Article@1", Resource = "Show" },
-                new ManagerMenus { Id = 211, ParentId = 210, ChannelId = 1, Name = "news_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@1", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 212, ParentId = 210, ChannelId = 1, Name = "news_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@1", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 213, ParentId = 210, ChannelId = 1, Name = "news_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@1", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 214, ParentId = 210, ChannelId = 1, Name = "news_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@1", Resource = "Show,View,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 215, ParentId = 210, ChannelId = 1, Name = "news_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@1", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                
-                // Photo
-                new ManagerMenus { Id = 220, ParentId = 200, ChannelId = 2, Name = "photo_root", Title = "图片分享", SortId = 20, Controller = "Article@2", Resource = "Show" },
-                new ManagerMenus { Id = 221, ParentId = 220, ChannelId = 2, Name = "photo_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@2", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 222, ParentId = 220, ChannelId = 2, Name = "photo_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@2", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 223, ParentId = 220, ChannelId = 2, Name = "photo_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@2", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 224, ParentId = 220, ChannelId = 2, Name = "photo_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@2", Resource = "Show,View,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 225, ParentId = 220, ChannelId = 2, Name = "photo_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@2", Resource = "Show,View,Add,Edit,Audit,Delete" },
-
-                // Video
-                new ManagerMenus { Id = 230, ParentId = 200, ChannelId = 3, Name = "video_root", Title = "视频中心", SortId = 30, Controller = "Article@3", Resource = "Show" },
-                new ManagerMenus { Id = 231, ParentId = 230, ChannelId = 3, Name = "video_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@3", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 232, ParentId = 230, ChannelId = 3, Name = "video_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@3", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 233, ParentId = 230, ChannelId = 3, Name = "video_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@3", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 234, ParentId = 230, ChannelId = 3, Name = "video_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@3", Resource = "Show,View,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 235, ParentId = 230, ChannelId = 3, Name = "video_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@3", Resource = "Show,View,Add,Edit,Audit,Delete" },
-
-                // Download
-                new ManagerMenus { Id = 240, ParentId = 200, ChannelId = 4, Name = "down_root", Title = "资源下载", SortId = 40, Controller = "Article@4", Resource = "Show" },
-                new ManagerMenus { Id = 241, ParentId = 240, ChannelId = 4, Name = "down_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@4", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 242, ParentId = 240, ChannelId = 4, Name = "down_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@4", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 243, ParentId = 240, ChannelId = 4, Name = "down_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@4", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 244, ParentId = 240, ChannelId = 4, Name = "down_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@4", Resource = "Show,View,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 245, ParentId = 240, ChannelId = 4, Name = "down_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@4", Resource = "Show,View,Add,Edit,Audit,Delete" },
+                SortId = 20, IsSystem = true
             };
+
+            // News
+            var news = new MenuNode(210, "新闻资讯", "news_root", "content:news:view", "", "", "ParentView", "", "Article@1", "Show") { SortId = 10 };
+            news.AddChild(new MenuNode(211, "内容列表", "news_list", "content:news:list", "/article/list/1", "", "article/list.vue", "/article/list/1", "Article@1", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            news.AddChild(new MenuNode(212, "栏目类别", "news_cat", "content:news:category", "/article/category/list/1", "", "article/category/list.vue", "/article/category/list/1", "ArticleCategory@1", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            news.AddChild(new MenuNode(213, "标签管理", "news_label", "content:news:label", "/article/label/list/1", "", "article/label/list.vue", "/article/label/list/1", "ArticleLabel@1", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            news.AddChild(new MenuNode(214, "评论管理", "news_comment", "content:news:comment", "/article/comment/list/1", "", "article/comment/list.vue", "/article/comment/list/1", "ArticleComment@1", "Show,View,Edit,Audit,Delete") { SortId = 40 });
+            news.AddChild(new MenuNode(215, "投稿管理", "news_contribute", "content:news:contribute", "/article/contribute/list/1", "", "article/contribute/list.vue", "/article/contribute/list/1", "ArticleContribute@1", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            root.AddChild(news);
+
+            // Photo
+            var photo = new MenuNode(220, "图片分享", "photo_root", "content:photo:view", "", "", "ParentView", "", "Article@2", "Show") { SortId = 20 };
+            photo.AddChild(new MenuNode(221, "内容列表", "photo_list", "content:photo:list", "/article/list/2", "", "article/list.vue", "/article/list/2", "Article@2", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            photo.AddChild(new MenuNode(222, "栏目类别", "photo_cat", "content:photo:category", "/article/category/list/2", "", "article/category/list.vue", "/article/category/list/2", "ArticleCategory@2", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            photo.AddChild(new MenuNode(223, "标签管理", "photo_label", "content:photo:label", "/article/label/list/2", "", "article/label/list.vue", "/article/label/list/2", "ArticleLabel@2", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            photo.AddChild(new MenuNode(224, "评论管理", "photo_comment", "content:photo:comment", "/article/comment/list/2", "", "article/comment/list.vue", "/article/comment/list/2", "ArticleComment@2", "Show,View,Edit,Audit,Delete") { SortId = 40 });
+            photo.AddChild(new MenuNode(225, "投稿管理", "photo_contribute", "content:photo:contribute", "/article/contribute/list/2", "", "article/contribute/list.vue", "/article/contribute/list/2", "ArticleContribute@2", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            root.AddChild(photo);
+
+            // Video
+            var video = new MenuNode(230, "视频中心", "video_root", "content:video:view", "", "", "ParentView", "", "Article@3", "Show") { SortId = 30 };
+            video.AddChild(new MenuNode(231, "内容列表", "video_list", "content:video:list", "/article/list/3", "", "article/list.vue", "/article/list/3", "Article@3", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            video.AddChild(new MenuNode(232, "栏目类别", "video_cat", "content:video:category", "/article/category/list/3", "", "article/category/list.vue", "/article/category/list/3", "ArticleCategory@3", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            video.AddChild(new MenuNode(233, "标签管理", "video_label", "content:video:label", "/article/label/list/3", "", "article/label/list.vue", "/article/label/list/3", "ArticleLabel@3", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            video.AddChild(new MenuNode(234, "评论管理", "video_comment", "content:video:comment", "/article/comment/list/3", "", "article/comment/list.vue", "/article/comment/list/3", "ArticleComment@3", "Show,View,Edit,Audit,Delete") { SortId = 40 });
+            video.AddChild(new MenuNode(235, "投稿管理", "video_contribute", "content:video:contribute", "/article/contribute/list/3", "", "article/contribute/list.vue", "/article/contribute/list/3", "ArticleContribute@3", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            root.AddChild(video);
+
+            // Download
+            var down = new MenuNode(240, "资源下载", "down_root", "content:down:view", "", "", "ParentView", "", "Article@4", "Show") { SortId = 40 };
+            down.AddChild(new MenuNode(241, "内容列表", "down_list", "content:down:list", "/article/list/4", "", "article/list.vue", "/article/list/4", "Article@4", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            down.AddChild(new MenuNode(242, "栏目类别", "down_cat", "content:down:category", "/article/category/list/4", "", "article/category/list.vue", "/article/category/list/4", "ArticleCategory@4", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            down.AddChild(new MenuNode(243, "标签管理", "down_label", "content:down:label", "/article/label/list/4", "", "article/label/list.vue", "/article/label/list/4", "ArticleLabel@4", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            down.AddChild(new MenuNode(244, "评论管理", "down_comment", "content:down:comment", "/article/comment/list/4", "", "article/comment/list.vue", "/article/comment/list/4", "ArticleComment@4", "Show,View,Edit,Audit,Delete") { SortId = 40 });
+            down.AddChild(new MenuNode(245, "投稿管理", "down_contribute", "content:down:contribute", "/article/contribute/list/4", "", "article/contribute/list.vue", "/article/contribute/list/4", "ArticleContribute@4", "Show,View,Add,Edit,Audit,Delete") { SortId = 50 });
+            root.AddChild(down);
+
+            return new List<MenuNode> { root };
         }
 
-        /// <summary>
-        /// 3. 应用管理模块 (App Management) - 原站点运营
-        /// ID Range: 300 - 399
-        /// </summary>
-        private static List<ManagerMenus> GetAppMenus()
+        private static List<MenuNode> GetAppMenus()
         {
-            return new List<ManagerMenus>
+            var root = new MenuNode(300, "应用管理", "app_root", "app:root:view", "", "iconfont icon-plugin-full", "home/index.vue", "", "Site", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 300, ParentId = 0, ChannelId = 0, Name = "app_root", Title = "应用管理", SubTitle = "应用", IconUrl = "iconfont icon-plugin-full", SortId = 30, Status = 0, IsSystem = 1, Remark = "应用管理", Controller = "Site", Resource = "Show" },
-                
-                // 互动反馈
-                new ManagerMenus { Id = 310, ParentId = 300, ChannelId = 0, Name = "link_root", Title = "友情链接", SortId = 10, Controller = "Link", Resource = "Show" },
-                new ManagerMenus { Id = 311, ParentId = 310, ChannelId = 0, Name = "link_list", Title = "链接列表", LinkUrl = "/apply/link/list", SortId = 10, Controller = "Link", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                
-                new ManagerMenus { Id = 320, ParentId = 300, ChannelId = 0, Name = "feedback_root", Title = "留言反馈", SortId = 20, Controller = "Feedback", Resource = "Show" },
-                new ManagerMenus { Id = 321, ParentId = 320, ChannelId = 0, Name = "feedback_list", Title = "留言列表", LinkUrl = "/apply/feedback/list", SortId = 10, Controller = "Feedback", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                
-                new ManagerMenus { Id = 330, ParentId = 300, ChannelId = 0, Name = "advert_root", Title = "广告管理", SortId = 30, Controller = "Advert", Resource = "Show" },
-                new ManagerMenus { Id = 331, ParentId = 330, ChannelId = 0, Name = "advert_pos", Title = "广告位管理", LinkUrl = "/apply/advert/list", SortId = 10, Controller = "Advert", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 332, ParentId = 330, ChannelId = 0, Name = "advert_content", Title = "内容管理", LinkUrl = "/apply/advert/banner/list", SortId = 20, Controller = "AdvertBanner", Resource = "Show,View,Add,Edit,Delete" },
+                SortId = 30, IsSystem = true
             };
+
+            var link = new MenuNode(310, "友情链接", "link_root", "app:link:view", "", "", "ParentView", "", "Link", "Show") { SortId = 10 };
+            link.AddChild(new MenuNode(311, "链接列表", "link_list", "app:link:list", "/apply/link/list", "", "apply/link/list.vue", "/apply/link/list", "Link", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            root.AddChild(link);
+
+            var feedback = new MenuNode(320, "留言反馈", "feedback_root", "app:feedback:view", "", "", "ParentView", "", "Feedback", "Show") { SortId = 20 };
+            feedback.AddChild(new MenuNode(321, "留言列表", "feedback_list", "app:feedback:list", "/apply/feedback/list", "", "apply/feedback/list.vue", "/apply/feedback/list", "Feedback", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            root.AddChild(feedback);
+
+            var advert = new MenuNode(330, "广告管理", "advert_root", "app:advert:view", "", "", "ParentView", "", "Advert", "Show") { SortId = 30 };
+            advert.AddChild(new MenuNode(331, "广告位管理", "advert_pos", "app:advert:list", "/apply/advert/list", "", "apply/advert/list.vue", "/apply/advert/list", "Advert", "Show,View,Add,Edit,Delete") { SortId = 10 });
+            advert.AddChild(new MenuNode(332, "内容管理", "advert_content", "app:advert:content", "/apply/advert/banner/list", "", "apply/advert/banner/list.vue", "/apply/advert/banner/list", "AdvertBanner", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            root.AddChild(advert);
+
+            return new List<MenuNode> { root };
         }
 
-        /// <summary>
-        /// 4. 在线学习模块 (Learning)
-        /// ID Range: 400 - 499
-        /// </summary>
-        private static List<ManagerMenus> GetLearningMenus()
+        private static List<MenuNode> GetLearningMenus()
         {
-            return new List<ManagerMenus>
+            var root = new MenuNode(400, "在线学习", "learning_root", "learning:root:view", "", "iconfont icon-list-txt", "home/index.vue", "", "Learning", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 400, ParentId = 0, ChannelId = 0, Name = "learning_root", Title = "在线学习", SubTitle = "学习", IconUrl = "iconfont icon-list-txt", SortId = 40, Status = 0, IsSystem = 0, Remark = "在线课程学习", Controller = "Learning", Resource = "Show" },
-
-                // Children
-                new ManagerMenus { Id = 410, ParentId = 400, ChannelId = 0, Name = "course_manage", Title = "课程管理", LinkUrl = "/learning/course/list", SortId = 10, Controller = "Course", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 420, ParentId = 400, ChannelId = 0, Name = "course_cat", Title = "课程分类", LinkUrl = "/learning/category/list", SortId = 20, Controller = "CourseCategory", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 430, ParentId = 400, ChannelId = 0, Name = "course_resource", Title = "资源管理", LinkUrl = "/learning/resource/list", SortId = 30, Controller = "Resource", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 440, ParentId = 400, ChannelId = 0, Name = "course_content", Title = "内容管理", LinkUrl = "/learning/content/list", SortId = 40, Controller = "Content", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 450, ParentId = 400, ChannelId = 0, Name = "course_chapter", Title = "章节管理", LinkUrl = "/learning/chapter/list", SortId = 50, Controller = "Chapter", Resource = "Show,View,Add,Edit,Delete" },
+                SortId = 40, IsSystem = false
             };
+
+            root.AddChild(new MenuNode(410, "课程管理", "course_manage", "learning:course:list", "/learning/course/list", "", "learning/course/list.vue", "/learning/course/list", "Course", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            root.AddChild(new MenuNode(420, "课程分类", "course_cat", "learning:category:list", "/learning/category/list", "", "learning/category/list.vue", "/learning/category/list", "CourseCategory", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            root.AddChild(new MenuNode(430, "资源管理", "course_resource", "learning:resource:list", "/learning/resource/list", "", "learning/resource/list.vue", "/learning/resource/list", "Resource", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            root.AddChild(new MenuNode(440, "内容管理", "course_content", "learning:content:list", "/learning/content/list", "", "learning/content/list.vue", "/learning/content/list", "Content", "Show,View,Add,Edit,Delete") { SortId = 40 });
+            root.AddChild(new MenuNode(450, "章节管理", "course_chapter", "learning:chapter:list", "/learning/chapter/list", "", "learning/chapter/list.vue", "/learning/chapter/list", "Chapter", "Show,View,Add,Edit,Delete") { SortId = 50 });
+
+            return new List<MenuNode> { root };
         }
 
-        /// <summary>
-        /// 5. 测评中心 (Assessment) - 原考试系统
-        /// ID Range: 500 - 599
-        /// </summary>
-        private static List<ManagerMenus> GetAssessmentMenus()
+        private static List<MenuNode> GetAssessmentMenus()
         {
-            return new List<ManagerMenus>
+            var root = new MenuNode(500, "测评中心", "testing_root", "testing:root:view", "", "iconfont icon-order-full", "home/index.vue", "", "Testing", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 500, ParentId = 0, ChannelId = 0, Name = "testing_root", Title = "测评中心", SubTitle = "测评", IconUrl = "iconfont icon-order-full", SortId = 50, Status = 0, IsSystem = 0, Remark = "在线考试与题库", Controller = "Testing", Resource = "Show" },
-
-                // Children
-                new ManagerMenus { Id = 510, ParentId = 500, ChannelId = 0, Name = "question_bank", Title = "题库管理", LinkUrl = "/testing/question/list", SortId = 10, Controller = "Question", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 515, ParentId = 500, ChannelId = 0, Name = "question_cat", Title = "题库分类", LinkUrl = "/testing/question/category/list", SortId = 15, Controller = "QuestionCategory", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 520, ParentId = 500, ChannelId = 0, Name = "paper_manage", Title = "试卷管理", LinkUrl = "/testing/paper/list", SortId = 20, Controller = "TestPaper", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 530, ParentId = 500, ChannelId = 0, Name = "quiz_manage", Title = "测验管理", LinkUrl = "/testing/quiz/list", SortId = 30, Controller = "Quiz", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 540, ParentId = 500, ChannelId = 0, Name = "answer_sheet", Title = "答卷记录", LinkUrl = "/testing/answersheet/list", SortId = 40, Controller = "AnswerSheet", Resource = "Show,View,Delete" },
+                SortId = 50, IsSystem = false
             };
+
+            root.AddChild(new MenuNode(510, "题库管理", "question_bank", "testing:question:list", "/testing/question/list", "", "testing/question/list.vue", "/testing/question/list", "Question", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            root.AddChild(new MenuNode(515, "题库分类", "question_cat", "testing:category:list", "/testing/question/category/list", "", "testing/category/list.vue", "/testing/question/category/list", "QuestionCategory", "Show,View,Add,Edit,Delete") { SortId = 15 });
+            root.AddChild(new MenuNode(520, "试卷管理", "paper_manage", "testing:paper:list", "/testing/paper/list", "", "testing/paper/list.vue", "/testing/paper/list", "TestPaper", "Show,View,Add,Edit,Audit,Delete") { SortId = 20 });
+            root.AddChild(new MenuNode(530, "测验管理", "quiz_manage", "testing:quiz:list", "/testing/quiz/list", "", "testing/quiz/list.vue", "/testing/quiz/list", "Quiz", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            root.AddChild(new MenuNode(540, "答卷记录", "answer_sheet", "testing:answer:list", "/testing/answersheet/list", "", "testing/answersheet/list.vue", "/testing/answersheet/list", "AnswerSheet", "Show,View,Delete") { SortId = 40 });
+
+            return new List<MenuNode> { root };
         }
 
-        /// <summary>
-        /// 6. 数据整理模块 (Data Refinement) - 原数据治理
-        /// ID Range: 600 - 699
-        /// </summary>
-        private static List<ManagerMenus> GetDataMenus()
+        private static List<MenuNode> GetDataMenus()
         {
-            return new List<ManagerMenus>
+            var root = new MenuNode(600, "数据整理", "dataorg_root", "dataorg:root:view", "", "iconfont icon-stats-full", "home/index.vue", "", "DataOrg", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 600, ParentId = 0, ChannelId = 0, Name = "dataorg_root", Title = "数据整理", SubTitle = "数据", IconUrl = "iconfont icon-stats-full", SortId = 60, Status = 0, IsSystem = 0, Remark = "数据组织与治理", Controller = "DataOrg", Resource = "Show" },
-
-                // Children
-                new ManagerMenus { Id = 610, ParentId = 600, ChannelId = 0, Name = "smart_refine", Title = "智能清洗", LinkUrl = "/dataorg/refine/list", SortId = 10, Controller = "SmartRefine", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 620, ParentId = 600, ChannelId = 0, Name = "template_manage", Title = "模板管理", LinkUrl = "/dataorg/template/list", SortId = 20, Controller = "Template", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 630, ParentId = 600, ChannelId = 0, Name = "template_group", Title = "模板分组", LinkUrl = "/dataorg/template/group/list", SortId = 30, Controller = "TemplateGroup", Resource = "Show,View,Add,Edit,Delete" },
+                SortId = 60, IsSystem = false
             };
+
+            root.AddChild(new MenuNode(610, "智能清洗", "smart_refine", "dataorg:refine:list", "/data-org/refine/list", "", "data-org/refine/list.vue", "/data-org/refine/list", "SmartRefine", "Show,View,Add,Edit,Delete") { SortId = 10 });
+            root.AddChild(new MenuNode(620, "模板管理", "template_manage", "dataorg:template:list", "/data-org/template/list", "", "data-org/template/list.vue", "/data-org/template/list", "Template", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            root.AddChild(new MenuNode(630, "模板分组", "template_group", "dataorg:group:list", "/data-org/template/group/list", "", "data-org/template/group/list.vue", "/data-org/template/group/list", "TemplateGroup", "Show,View,Add,Edit,Delete") { SortId = 30 });
+
+            return new List<MenuNode> { root };
         }
 
-        /// <summary>
-        /// 7. 会员管理模块 (Member)
-        /// ID Range: 700 - 799
-        /// </summary>
-        private static List<ManagerMenus> GetMemberMenus()
+        private static List<MenuNode> GetMemberMenus()
         {
-            return new List<ManagerMenus>
+            var root = new MenuNode(700, "会员管理", "member_root", "member:root:view", "", "iconfont icon-user-full", "home/index.vue", "", "Member", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 700, ParentId = 0, ChannelId = 0, Name = "member_root", Title = "会员管理", SubTitle = "会员", IconUrl = "iconfont icon-user-full", SortId = 70, Status = 0, IsSystem = 1, Remark = "会员中心", Controller = "Member", Resource = "Show" },
-
-                // Children
-                new ManagerMenus { Id = 710, ParentId = 700, ChannelId = 0, Name = "member_manage", Title = "会员管理", SortId = 10, Controller = "Member", Resource = "Show" },
-                new ManagerMenus { Id = 711, ParentId = 710, ChannelId = 0, Name = "member_list", Title = "会员列表", LinkUrl = "/member/list", SortId = 10, Controller = "Member", Resource = "Show,View,Add,Edit,Audit,Delete" },
-                new ManagerMenus { Id = 712, ParentId = 710, ChannelId = 0, Name = "member_audit", Title = "会员审核", LinkUrl = "/member/audit", SortId = 20, Controller = "Member", Resource = "Show,View,Audit" },
-                new ManagerMenus { Id = 713, ParentId = 710, ChannelId = 0, Name = "member_group", Title = "会员组别", LinkUrl = "/member/group/list", SortId = 30, Controller = "MemberGroup", Resource = "Show,View,Add,Edit,Delete" },
-
-                new ManagerMenus { Id = 720, ParentId = 700, ChannelId = 0, Name = "member_log", Title = "会员日志", SortId = 20, Controller = "Member", Resource = "Show" },
-                new ManagerMenus { Id = 721, ParentId = 720, ChannelId = 0, Name = "member_msg", Title = "站内消息", LinkUrl = "/member/message/list", SortId = 10, Controller = "MemberMessage", Resource = "Show,View,Add,Delete" },
-                new ManagerMenus { Id = 722, ParentId = 720, ChannelId = 0, Name = "member_recharge", Title = "充值记录", LinkUrl = "/member/recharge/list", SortId = 20, Controller = "MemberRecharge", Resource = "Show,View,Add,Complete,Delete" },
-                new ManagerMenus { Id = 723, ParentId = 720, ChannelId = 0, Name = "member_balance", Title = "消费记录", LinkUrl = "/member/balance/list", SortId = 30, Controller = "MemberBalance", Resource = "Show,View,Add,Delete" },
-                
-                new ManagerMenus { Id = 730, ParentId = 700, ChannelId = 0, Name = "member_settings", Title = "会员设置", SortId = 30, Controller = "Member", Resource = "Show" },
-                new ManagerMenus { Id = 731, ParentId = 730, ChannelId = 0, Name = "member_config", Title = "参数设置", LinkUrl = "/member/config", SortId = 10, Controller = "Setting@MemberConfig", Resource = "Show,View,Edit" },
-                new ManagerMenus { Id = 732, ParentId = 730, ChannelId = 0, Name = "member_tpl", Title = "消息模板", LinkUrl = "/member/template/list", SortId = 20, Controller = "NotifyTemplate", Resource = "Show,View,Add,Edit,Delete" },
-
-                new ManagerMenus { Id = 740, ParentId = 700, ChannelId = 0, Name = "team_root", Title = "团队管理", SortId = 40, Controller = "Team", Resource = "Show" },
-                new ManagerMenus { Id = 741, ParentId = 740, ChannelId = 0, Name = "team_list", Title = "团队列表", LinkUrl = "/team/list", SortId = 10, Controller = "Team", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 742, ParentId = 740, ChannelId = 0, Name = "team_member", Title = "成员管理", LinkUrl = "/team/member/list", SortId = 20, Controller = "TeamMember", Resource = "Show,View,Add,Edit,Delete" },
+                SortId = 70, IsSystem = true
             };
+
+            var member = new MenuNode(710, "会员管理", "member_manage", "member:manage:view", "", "", "ParentView", "", "Member", "Show") { SortId = 10 };
+            member.AddChild(new MenuNode(711, "会员列表", "member_list", "member:list", "/member/list", "", "member/list.vue", "/member/list", "Member", "Show,View,Add,Edit,Audit,Delete") { SortId = 10 });
+            member.AddChild(new MenuNode(712, "会员审核", "member_audit", "member:audit", "/member/audit", "", "member/audit.vue", "/member/audit", "Member", "Show,View,Audit") { SortId = 20 });
+            member.AddChild(new MenuNode(713, "会员组别", "member_group", "member:group:list", "/member/group/list", "", "member/group/list.vue", "/member/group/list", "MemberGroup", "Show,View,Add,Edit,Delete") { SortId = 30 });
+            root.AddChild(member);
+
+            var log = new MenuNode(720, "会员日志", "member_log", "member:log:view", "", "", "ParentView", "", "Member", "Show") { SortId = 20 };
+            log.AddChild(new MenuNode(721, "站内消息", "member_msg", "member:message:list", "/member/message/list", "", "member/message/list.vue", "/member/message/list", "MemberMessage", "Show,View,Add,Delete") { SortId = 10 });
+            log.AddChild(new MenuNode(722, "充值记录", "member_recharge", "member:recharge:list", "/member/recharge/list", "", "member/recharge/list.vue", "/member/recharge/list", "MemberRecharge", "Show,View,Add,Complete,Delete") { SortId = 20 });
+            log.AddChild(new MenuNode(723, "消费记录", "member_balance", "member:balance:list", "/member/balance/list", "", "member/balance/list.vue", "/member/balance/list", "MemberBalance", "Show,View,Add,Delete") { SortId = 30 });
+            root.AddChild(log);
+
+            var settings = new MenuNode(730, "会员设置", "member_settings", "member:settings:view", "", "", "ParentView", "", "Member", "Show") { SortId = 30 };
+            settings.AddChild(new MenuNode(731, "参数设置", "member_config", "member:config:view", "/member/config", "", "member/config.vue", "/member/config", "Setting@MemberConfig", "Show,View,Edit") { SortId = 10 });
+            settings.AddChild(new MenuNode(732, "消息模板", "member_tpl", "member:template:list", "/member/template/list", "", "member/template/list.vue", "/member/template/list", "NotifyTemplate", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            root.AddChild(settings);
+
+            var team = new MenuNode(740, "团队管理", "team_root", "team:root:view", "", "", "ParentView", "", "Team", "Show") { SortId = 40 };
+            team.AddChild(new MenuNode(741, "团队列表", "team_list", "team:list", "/team/list", "", "team/list.vue", "/team/list", "Team", "Show,View,Add,Edit,Delete") { SortId = 10 });
+            team.AddChild(new MenuNode(742, "成员管理", "team_member", "team:member:list", "/team/member/list", "", "team/member/list.vue", "/team/member/list", "TeamMember", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            root.AddChild(team);
+
+            return new List<MenuNode> { root };
         }
 
-        /// <summary>
-        /// 8. 系统管理模块 (System Management)
-        /// ID Range: 800 - 899
-        /// </summary>
-        private static List<ManagerMenus> GetSystemMenus()
+        private static List<MenuNode> GetSystemMenus()
         {
-            var list = new List<ManagerMenus>
+            var root = new MenuNode(800, "系统管理", "sys_root", "system:root:view", "", "iconfont icon-setting-full", "home/index.vue", "", "Setting", "Show")
             {
-                // Root
-                new ManagerMenus { Id = 800, ParentId = 0, ChannelId = 0, Name = "sys_root", Title = "系统管理", SubTitle = "系统", IconUrl = "iconfont icon-setting-full", SortId = 80, Status = 0, IsSystem = 1, Remark = "系统核心功能", Controller = "Setting", Resource = "Show" },
-
-                // 身份管理 (Identity)
-                new ManagerMenus { Id = 810, ParentId = 800, ChannelId = 0, Name = "sys_identity", Title = "身份管理", SortId = 10, Controller = "Identity", Resource = "Show" },
-                
-                new ManagerMenus { Id = 812, ParentId = 810, ChannelId = 0, Name = "sys_manager", Title = "管理员", LinkUrl = "/manager/list", SortId = 20, Controller = "Manager", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 813, ParentId = 810, ChannelId = 0, Name = "sys_role", Title = "角色管理", LinkUrl = "/manager/role/list", SortId = 30, Controller = "ManagerRole", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 811, ParentId = 810, ChannelId = 0, Name = "sys_org", Title = "组织架构", LinkUrl = "/manager/org/list", SortId = 40, Controller = "SysOrg", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 814, ParentId = 810, ChannelId = 0, Name = "sys_menu_backend", Title = "后台菜单", LinkUrl = "/manager/menu/list", SortId = 50, Controller = "ManagerMenu", Resource = "Show,View,Add,Edit,Delete" },
-
-                // 站点配置 (Site Config) - 原站点运营核心功能
-                new ManagerMenus { Id = 820, ParentId = 800, ChannelId = 0, Name = "site_config", Title = "站点配置", SortId = 20, Controller = "SiteConfig", Resource = "Show" },
-                new ManagerMenus { Id = 821, ParentId = 820, ChannelId = 0, Name = "site_list", Title = "站点列表", LinkUrl = "/setting/site/list", SortId = 10, Controller = "Site", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 822, ParentId = 820, ChannelId = 0, Name = "channel_list", Title = "频道管理", LinkUrl = "/setting/channel/list", SortId = 20, Controller = "Channel", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 824, ParentId = 820, ChannelId = 0, Name = "sys_menu_frontend", Title = "前台菜单", LinkUrl = "/setting/menu/list", SortId = 40, Controller = "SiteMenu", Resource = "Show,View,Add,Edit,Delete" },
-
-                // 接口集成
-                new ManagerMenus { Id = 830, ParentId = 800, ChannelId = 0, Name = "feature_root", Title = "接口集成", SortId = 30, Status = 0, IsSystem = 1, Remark = "扩展功能模块", Controller = "Plugin", Resource = "Show" },
-                new ManagerMenus { Id = 831, ParentId = 830, ChannelId = 0, Name = "payment", Title = "支付方式", LinkUrl = "/setting/payment/list", SortId = 20, Controller = "Payment", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 832, ParentId = 830, ChannelId = 0, Name = "oauth", Title = "授权管理", LinkUrl = "/setting/oauth/list", SortId = 40, Controller = "OAuth", Resource = "Show,View,Add,Edit,Delete" },
-
-                // System Settings
-                new ManagerMenus { Id = 860, ParentId = 800, ChannelId = 0, Name = "jobs", Title = "任务中心", LinkUrl = "/setting/jobs/list", SortId = 60, Controller = "Job", Resource = "Show,View,Edit,Add,Delete" },
-                new ManagerMenus { Id = 861, ParentId = 800, ChannelId = 0, Name = "file_list", Title = "文件资产", LinkUrl = "/setting/file/list", SortId = 61, Controller = "FileAsset", Resource = "Show,View,Delete" },
-                new ManagerMenus { Id = 862, ParentId = 800, ChannelId = 0, Name = "sys_app", Title = "OpenAPI", LinkUrl = "/setting/app/list", SortId = 62, Controller = "SysApp", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 863, ParentId = 800, ChannelId = 0, Name = "area", Title = "地区管理", LinkUrl = "/setting/area/list", SortId = 63, Controller = "Area", Resource = "Show,View,Add,Edit,Delete" },
-                new ManagerMenus { Id = 864, ParentId = 800, ChannelId = 0, Name = "sys_log", Title = "审计日志", LinkUrl = "/manager/log/list", SortId = 64, Controller = "ManagerLog", Resource = "Show,View,Delete" },
-
-                new ManagerMenus { Id = 880, ParentId = 800, ChannelId = 0, Name = "sys_config", Title = "系统设置", LinkUrl = "/setting/config", SortId = 80, Controller = "Setting@SysConfig", Resource = "Show,View,Edit" },
+                SortId = 80, IsSystem = true
             };
 
-            list.AddRange(GetDevMenus());     // 890+
+            var identity = new MenuNode(810, "身份管理", "sys_identity", "system:identity:view", "", "", "ParentView", "", "Identity", "Show") { SortId = 10 };
+            identity.AddChild(new MenuNode(812, "管理员", "sys_manager", "system:manager:list", "/manager/list", "", "manager/list.vue", "/manager/list", "Manager", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            var role = new MenuNode(813, "角色管理", "sys_role", "system:role:list", "/manager/role/list", "", "manager/role/list.vue", "/manager/role/list", "ManagerRole", "Show,View,Add,Edit,Delete") { SortId = 30 };
+            role.AddChild(new MenuNode(815, "角色授权", "sys_role_auth", "system:role:authorize", "/manager/role/authorize/:id", "", "manager/role/authorize.vue", "/manager/role/authorize/:id", "ManagerRole", "View,Edit") { IsHidden = true, SortId = 10 });
+            identity.AddChild(role);
+            identity.AddChild(new MenuNode(811, "组织架构", "sys_org", "system:org:list", "/manager/org/list", "", "manager/org/index.vue", "/manager/org/list", "SysOrg", "Show,View,Add,Edit,Delete") { SortId = 40 });
+            identity.AddChild(new MenuNode(814, "后台菜单", "sys_menu_backend", "system:menu:list", "/manager/menu/list", "", "manager/menu/list.vue", "/manager/menu/list", "ManagerMenu", "Show,View,Add,Edit,Delete") { SortId = 50 });
+            root.AddChild(identity);
 
-            return list;
-        }
+            var siteConfig = new MenuNode(820, "站点配置", "site_config", "system:site:config", "", "", "ParentView", "", "SiteConfig", "Show") { SortId = 20 };
+            siteConfig.AddChild(new MenuNode(821, "站点列表", "site_list", "system:site:list", "/setting/site/list", "", "setting/site/list.vue", "/setting/site/list", "Site", "Show,View,Add,Edit,Delete") { SortId = 10 });
+            siteConfig.AddChild(new MenuNode(822, "频道管理", "channel_list", "system:channel:list", "/setting/channel/list", "", "setting/channel/list.vue", "/setting/channel/list", "Channel", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            siteConfig.AddChild(new MenuNode(824, "前台菜单", "sys_menu_frontend", "system:frontmenu:list", "/setting/menu/list", "", "setting/menu/list.vue", "/setting/menu/list", "SiteMenu", "Show,View,Add,Edit,Delete") { SortId = 40 });
+            root.AddChild(siteConfig);
 
-        /// <summary>
-        /// 10. 开发工具模块 (DevTools) - 移动到系统管理下
-        /// ID Range: 860 - 869
-        /// </summary>
-        private static List<ManagerMenus> GetDevMenus()
-        {
-            return new List<ManagerMenus>
+            var features = new MenuNode(830, "接口集成", "feature_root", "system:feature:view", "", "", "ParentView", "", "Plugin", "Show")
             {
-                // Root - 作为二级菜单
-                new ManagerMenus { Id = 890, ParentId = 800, ChannelId = 0, Name = "dev_root", Title = "开发工具", SortId = 90, Status = 0, IsSystem = 0, Remark = "开发人员工具", Controller = "DevTools", Resource = "Show" },
-
-                // Children
-                new ManagerMenus { Id = 891, ParentId = 890, ChannelId = 0, Name = "dev_comp", Title = "常用组件", LinkUrl = "/devtool/components", SortId = 10, Controller = "DevTools", Resource = "Show,View" },
-                new ManagerMenus { Id = 892, ParentId = 890, ChannelId = 0, Name = "dev_swagger", Title = "接口调试", LinkUrl = "/devtool/swagger", SortId = 20, Controller = "DevTools", Resource = "Show,View" },
-                new ManagerMenus { Id = 893, ParentId = 890, ChannelId = 0, Name = "dev_hangfire", Title = "定时任务", LinkUrl = "/devtool/hangfire", SortId = 30, Controller = "DevTools", Resource = "Show,View" },
+                SortId = 30, IsSystem = true
             };
+            features.AddChild(new MenuNode(831, "支付方式", "payment", "system:payment:list", "/setting/payment/list", "", "setting/payment/list.vue", "/setting/payment/list", "Payment", "Show,View,Add,Edit,Delete") { SortId = 20 });
+            features.AddChild(new MenuNode(832, "授权管理", "oauth", "system:oauth:list", "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "Show,View,Add,Edit,Delete") { SortId = 40 });
+            root.AddChild(features);
+
+            root.AddChild(new MenuNode(860, "任务中心", "jobs", "system:jobs:list", "/setting/jobs/list", "", "setting/jobs/list.vue", "/setting/jobs/list", "Job", "Show,View,Edit,Add,Delete") { SortId = 60 });
+            root.AddChild(new MenuNode(861, "文件资产", "file_list", "system:file:list", "/setting/file/list", "", "setting/file/list.vue", "/setting/file/list", "FileAsset", "Show,View,Delete") { SortId = 61 });
+            root.AddChild(new MenuNode(862, "OpenAPI", "sys_app", "system:app:list", "/setting/app/list", "", "setting/app/list.vue", "/setting/app/list", "SysApp", "Show,View,Add,Edit,Delete") { SortId = 62 });
+            root.AddChild(new MenuNode(863, "地区管理", "area", "system:area:list", "/setting/area/list", "", "setting/area/list.vue", "/setting/area/list", "Area", "Show,View,Add,Edit,Delete") { SortId = 63 });
+            root.AddChild(new MenuNode(864, "审计日志", "sys_log", "system:log:list", "/manager/log/list", "", "manager/log/list.vue", "/manager/log/list", "ManagerLog", "Show,View,Delete") { SortId = 64 });
+            
+            root.AddChild(new MenuNode(880, "系统设置", "sys_config", "system:config:view", "/setting/config", "", "setting/config.vue", "/setting/config", "Setting@SysConfig", "Show,View,Edit") { SortId = 80 });
+
+            root.AddChild(new MenuNode(870, "开发者工具", "devtool", "system:devtool:list", "", "", "ParentView", "", "DevTool", "Show")
+            {
+                SortId = 70, IsSystem = true,
+                Children = new List<MenuNode>
+                {
+                    new MenuNode(871, "组件库", "devtool_components", "system:devtool:components", "/devtool/components", "", "devtool/components.vue", "/devtool/components", "DevTool", "Show"),
+                    new MenuNode(872, "接口文档", "devtool_swagger", "system:devtool:swagger", "/devtool/swagger", "", "devtool/swagger.vue", "/devtool/swagger", "DevTool", "Show"),
+                    new MenuNode(873, "任务调度", "devtool_hangfire", "system:devtool:hangfire", "/devtool/hangfire", "", "devtool/hangfire.vue", "/devtool/hangfire", "DevTool", "Show"),
+                }
+            });
+
+            return new List<MenuNode> { root };
         }
     }
 }

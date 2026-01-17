@@ -99,7 +99,7 @@
 	
 	const defaultProps = {
 		children: 'children',
-		label: 'title'
+		label: 'name'
 	}
 	
 	// 定义页面属性
@@ -137,22 +137,19 @@
 			datas.model.dataScope = roleRes.dataScope
 			
 			// 2. Load Menu Tree
-			const menuRes = await ManagerApi.getMenuTree()
+			// 使用 ManagerApi 调用，确保 api/manager.js 中的修改已生效
+			const menuRes = await ManagerApi.getRoleMenuTree()
+			console.log('MenuTree Loaded (ManagerApi):', menuRes)
 			const rawTree = menuRes || []
 			
+			// 3. Parse Authorized Permissions
 			const authRes = await ManagerApi.getAuthorize(datas.id)
 			const rawMenuIds = authRes.menuIds || []
 			const authorizedPerms = new Set()
 
 			rawMenuIds.forEach(item => {
-				if (!item) {
-					return
-				}
-				const str = String(item)
-				const parts = str.split("|")
-				const value = parts.length === 2 ? parts[1] : parts[0]
-				if (value && value.includes(".")) {
-					authorizedPerms.add(value)
+				if (item) {
+					authorizedPerms.add(item)
 				}
 			})
 			
@@ -163,8 +160,13 @@
 				// 但如果 Resource 包含在权限列表中，将其设为选中
 				if (node.resource && node.resource.length) {
 					node.resource.forEach(res => {
-						const permId = `${node.controller}.${res.name}`
-						if (authorizedPerms.has(permId)) {
+						// Standard Permission Format: Permission.Action
+						const permId = `${node.permission}.${res.name}`
+						
+						// Special handling for Show: check base permission too (for menu visibility)
+						if (res.name === 'Show' && authorizedPerms.has(node.permission)) {
+							res.isSelected = true
+						} else if (authorizedPerms.has(permId)) {
 							res.isSelected = true
 						} else {
 							res.isSelected = false
@@ -268,7 +270,13 @@
 				if (node.resource && node.resource.length) {
 					node.resource.forEach(res => {
 						if (res.isSelected) {
-							selectedPerms.push(`${node.name}|${node.controller}.${res.name}`)
+							// Push standard Action permission
+							selectedPerms.push(`${node.permission}.${res.name}`)
+							
+							// If Show is selected, save base permission (for menu visibility)
+							if (res.name === 'Show') {
+								selectedPerms.push(node.permission)
+							}
 						}
 					})
 				}

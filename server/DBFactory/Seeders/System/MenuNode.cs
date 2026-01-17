@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using Model.Entities.Manager;
+
+namespace DBFactory.Seeders.System
+{
+    public class MenuNode
+    {
+        public int Id { get; set; } // Explicit ID
+        public string Title { get; set; }
+        public string Code { get; set; }       // 对应 CategoryEntity.Code
+        public string Permission { get; set; } // 对应 Permission
+        public string LinkUrl { get; set; }
+        public string Icon { get; set; }
+        public string Component { get; set; }
+        public string RouterPath { get; set; }
+        public bool IsSystem { get; set; } = false;
+        public bool IsHidden { get; set; } = false;
+        public int SortId { get; set; } = 0;
+        
+        // Legacy support
+        public string Controller { get; set; }
+        public string Resource { get; set; }
+        
+        public List<MenuNode> Children { get; set; } = new();
+
+        public MenuNode(int id, string title, string code, string permission, string linkUrl = "", string icon = "", string component = "", string routerPath = "", string controller = "", string resource = "")
+        {
+            Id = id;
+            Title = title;
+            Code = code;
+            Permission = permission;
+            LinkUrl = linkUrl;
+            Icon = icon;
+            Component = component;
+            RouterPath = routerPath;
+            Controller = controller;
+            Resource = resource;
+        }
+
+        public MenuNode AddChild(MenuNode child)
+        {
+            Children.Add(child);
+            return this;
+        }
+
+        /// <summary>
+        /// 递归转换为实体列表
+        /// </summary>
+        public List<ManagerMenus> ToEntities(int? parentId = null, string parentPath = "/")
+        {
+            var result = new List<ManagerMenus>();
+            
+            // 当前节点实体
+            var menu = new ManagerMenus
+            {
+                Id = Id,
+                ParentId = parentId ?? 0, // Legacy int ParentId
+                Code = Code,
+                Name = Title, // Title maps to base.Name
+                Permission = Permission,
+                LinkUrl = LinkUrl,
+                Icon = Icon,
+                Component = Component,
+                RouterPath = RouterPath,
+                IsSystem = IsSystem,
+                IsHidden = IsHidden,
+                SortOrder = SortId,
+                IsActive = true,
+                Level = parentId == null ? 1 : parentPath.Split('/', StringSplitOptions.RemoveEmptyEntries).Length + 1,
+                Path = $"{parentPath}{Id}/",
+                
+                // Legacy
+                Controller = Controller,
+                Resource = Resource
+            };
+
+            // Set base.ParentId explicitly for CategoryEntity
+            ((Model.Abstractions.Entities.CategoryEntity<int>)menu).ParentId = parentId;
+
+            result.Add(menu);
+
+            // 递归处理子节点
+            foreach (var child in Children)
+            {
+                result.AddRange(child.ToEntities(Id, menu.Path));
+            }
+            
+            return result;
+        }
+    }
+}

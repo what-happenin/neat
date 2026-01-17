@@ -1,11 +1,12 @@
 import Home from '../pages/home/index.vue'
 import AccountLogin from '../pages/account/login.vue'
-import { appRoutes } from './modules'
+// import { appRoutes } from './modules'
 
 export default {
 	routes: [
 		{
 			path:'/',
+			name: 'Home',
 			component: Home,
 			children: [
 				{
@@ -18,7 +19,7 @@ export default {
 					}
 				},
 				// 聚合的所有业务模块路由
-				...appRoutes
+				// ...appRoutes
 			]
 		},
 		{

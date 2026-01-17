@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <PackageReference Include="HtmlAgilityPack" Version="1.11.57" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.2.0" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
     <!-- Hangfire 核心 API（用于 IRecurringJobManager 等类型） -->
     <PackageReference Include="Hangfire.Core" Version="1.8.15" />

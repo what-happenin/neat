@@ -137,9 +137,14 @@ namespace Model.Profiles
 
             //管理菜单,将源数据映射到DTO
             CreateMap<ManagerMenus, ManagerMenusDto>();
+            
             CreateMap<ManagerMenus, ManagerMenusEditDto>();
+
             //管理菜单,将DTO映射到源数据
             CreateMap<ManagerMenusEditDto, ManagerMenus>();
+
+            //管理菜单,将源数据映射到客户端DTO
+            CreateMap<ManagerMenus, ManagerMenusClientDto>();
         }
     }
 }

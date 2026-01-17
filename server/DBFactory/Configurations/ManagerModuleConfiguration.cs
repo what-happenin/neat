@@ -58,6 +58,9 @@ namespace DBFactory.Configurations
         {
             #region ManagerMenus 配置
             builder.ToTable("ManagerMenu", "system");
+
+            // Index for ParentId
+            builder.HasIndex(x => x.ParentId);
             #endregion
         }
     }
