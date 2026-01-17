@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers.System
 {
@@ -33,7 +34,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("SiteMenu", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -57,7 +58,7 @@ namespace API.Controllers.System
         /// 示例：/admin/site/menu/tree
         /// </summary>
         [HttpGet("tree")]
-        [AuthorizeFilter("SiteMenu", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.View)]
         public async Task<IActionResult> GetTree([FromQuery] string? keyword, [FromQuery] bool? isActive, [FromQuery] long? parentId)
         {
             var tree = await _siteMenuService.GetTreeAsync(keyword, isActive, parentId);
@@ -80,7 +81,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("SiteMenu", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.Add)]
         public async Task<IActionResult> Add([FromBody] SiteMenusEditDto modelDto)
         {
             //写入数据库
@@ -96,7 +97,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("SiteMenu", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] SiteMenusEditDto modelDto)
         {
             await _siteMenuService.UpdateAsync(id, modelDto);
@@ -110,7 +111,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("SiteMenu", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
         {
             var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write)
@@ -135,7 +136,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("SiteMenu", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             if (!await _siteMenuService.ExistsAsync<SiteMenus>(x => x.Id == id))
@@ -153,7 +154,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("SiteMenu", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.SiteMenu.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

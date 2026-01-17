@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -33,7 +34,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [AuthorizeFilter("Channel", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Channel.View)]
         public async Task<IActionResult> GetById([FromRoute] int channelId, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -57,7 +58,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("Channel", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Channel.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -90,7 +91,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Channel", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Channel.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -134,7 +135,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Channel", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.Channel.Add)]
         public async Task<IActionResult> Add([FromBody] SiteChannelsEditDto modelDto)
         {
             var model = await _channelService.AddAsync(modelDto);
@@ -148,7 +149,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("Channel", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Channel.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteChannelsEditDto modelDto)
         {
             await _channelService.UpdateAsync(id, modelDto);
@@ -162,7 +163,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("Channel", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Channel.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteChannelsEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
@@ -191,7 +192,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("Channel", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Channel.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //应还要检查频道下是否有文章，有则删除失败
@@ -205,7 +206,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Channel", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Channel.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -229,7 +230,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}/field")]
         
-        [AuthorizeFilter("Channel", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Channel.View)]
         public async Task<IActionResult> GetFieldList([FromRoute] int id, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法

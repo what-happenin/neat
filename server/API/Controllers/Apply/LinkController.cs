@@ -11,6 +11,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers.Apply
 {
@@ -34,7 +35,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("Link", ActionType.View)]
+        [PermissionAuthorize(Permissions.Apply.Link.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -60,7 +61,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Link", ActionType.View)]
+        [PermissionAuthorize(Permissions.Apply.Link.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -102,7 +103,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Link", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Apply.Link.Add)]
         public async Task<IActionResult> Add([FromBody] LinksEditDto modelDto)
         {
             //映射成实体
@@ -120,7 +121,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("Link", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Apply.Link.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] LinksEditDto modelDto)
         {
             //查找记录
@@ -148,7 +149,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpPut]
         
-        [AuthorizeFilter("Link", ActionType.Audit)]
+        [PermissionAuthorize(Permissions.Apply.Link.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -186,7 +187,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("Link", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Apply.Link.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<LinksEditDto> patchDocument)
         {
             var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null, WriteRoRead.Write);
@@ -221,7 +222,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("Link", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Apply.Link.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _linkService.ExistsAsync<Links>(x => x.Id == id, WriteRoRead.Write))
@@ -239,7 +240,7 @@ namespace API.Controllers.Apply
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Link", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Apply.Link.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

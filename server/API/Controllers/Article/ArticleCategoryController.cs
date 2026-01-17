@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -33,7 +34,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -56,7 +57,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{channelId}/{parentId}/{top}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.View)]
         public async Task<IActionResult> GetList([FromRoute] int parentId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -79,7 +80,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param, [FromRoute] int channelId)
         {
             //检测参数是否合法
@@ -102,7 +103,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost("{channelId}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.Add, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.Add)]
         public async Task<IActionResult> Add([FromBody] ArticleCategorysEditDto modelDto)
         {
             //验证数据是否合法
@@ -136,7 +137,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCategorysEditDto modelDto)
         {
             //验证数据是否合法
@@ -159,7 +160,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleCategorysEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
@@ -192,7 +193,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _categoryService.ExistsAsync<ArticleCategorys>(x => x.Id == id))
@@ -210,7 +211,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}")]
         
-        [AuthorizeFilter("ArticleCategory", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Category.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

@@ -19,6 +19,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.JsonPatch;
 using System.ComponentModel.DataAnnotations;
 using Server.Common.Infrastructure.Localization.Abstractions;
+using System.Text.RegularExpressions;
 
 namespace Services.Manager
 {
@@ -280,6 +281,13 @@ namespace Services.Manager
 
                 if (!string.IsNullOrWhiteSpace(value))
                 {
+                    // 过滤非法格式 (如 "view.show", "view.add" 等包含点的旧数据)
+                    // 只允许小写字母、数字、下划线、冒号
+                    if (!Regex.IsMatch(value, "^[a-z0-9_:]+$"))
+                    {
+                        continue;
+                    }
+
                     newClaims.Add(new ApplicationRoleClaim
                     {
                         RoleId = role.Id,

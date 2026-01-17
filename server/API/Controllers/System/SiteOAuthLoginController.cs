@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers.Application
 {
@@ -32,7 +33,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("OAuth", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -76,7 +77,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("OAuth", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _siteOAuthLoginService.ExistsAsync<SiteOAuthLogins>(x => x.Id == id))
@@ -94,7 +95,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("OAuth", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

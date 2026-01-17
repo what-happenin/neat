@@ -11,6 +11,7 @@ using Model.Dtos.Manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers.Manager
 {
@@ -104,7 +105,7 @@ namespace API.Controllers.Manager
         /// </summary>
         [HttpPut("{navId}")]
 
-        [AuthorizeFilter("ManagerMenu", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Menu.Edit)]
         public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] ManagerMenusEditDto modelDto)
         {
             //查找菜单信息
@@ -131,7 +132,7 @@ namespace API.Controllers.Manager
         /// </summary>
         [HttpPatch("{navId}")]
 
-        [AuthorizeFilter("ManagerMenu", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Menu.Edit)]
         public async Task<IActionResult> Patch([FromRoute] int navId, [FromBody] JsonPatchDocument<ManagerMenusEditDto> patchDocument)
         {
             var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => x.Id == navId);
@@ -162,7 +163,7 @@ namespace API.Controllers.Manager
         /// </summary>
         [HttpDelete("{navId}")]
 
-        [AuthorizeFilter("ManagerMenu", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Menu.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int navId)
         {
             if (!await _managerMenuService.ExistsAsync<ManagerMenus>(x => x.Id == navId))
@@ -180,7 +181,7 @@ namespace API.Controllers.Manager
         /// </summary>
         [HttpDelete]
 
-        [AuthorizeFilter("ManagerMenu", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Menu.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

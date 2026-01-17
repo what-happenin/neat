@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -34,7 +35,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             // NLog日志测试 - 不同级别的日志记录
@@ -70,7 +71,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -102,7 +103,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -145,7 +146,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost("{channelId}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.Add, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.Add)]
         public async Task<IActionResult> Add([FromBody] ArticleLabelsEditDto modelDto)
         {
             //映射成实体
@@ -166,7 +167,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleLabelsEditDto modelDto)
         {
             //查找记录
@@ -193,7 +194,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleLabelsEditDto> patchDocument)
         {
             var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
@@ -225,7 +226,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             if (!await _articleLabelService.ExistsAsync<ArticleLabels>(x => x.Id == id))
@@ -243,7 +244,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}")]
         
-        [AuthorizeFilter("ArticleLabel", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Label.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

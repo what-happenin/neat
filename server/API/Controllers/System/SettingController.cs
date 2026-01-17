@@ -9,6 +9,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
+using Common.Constants;
 
 namespace API.Controllers.System
 {
@@ -32,7 +33,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpGet("{type}")]
         
-        [AuthorizeFilter("Setting", ActionType.View, "type")]
+        [PermissionAuthorize(Permissions.System.Setting.View)]
         public async Task<IActionResult> Get([FromRoute] ConfigType type)
         {
             var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type == type.ToString(), null, WriteRoRead.Write)
@@ -54,7 +55,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPut("sysconfig")]
         
-        [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] SysConfigDto modelDto)
         {
             var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write)
@@ -85,7 +86,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPatch("sysconfig")]
         
-        [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> PatchSysConfig([FromBody] JsonPatchDocument<SysConfigDto> patchDocument)
         {
             // 1) 安全校验：请求体不能为空
@@ -147,7 +148,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPut("memberconfig")]
         
-        [AuthorizeFilter("Setting", ActionType.Edit, "MemberConfig")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
         {
             var model = await _configService.QueryByTypeAsync(ConfigType.MemberConfig, WriteRoRead.Write)
@@ -183,7 +184,7 @@ namespace API.Controllers.System
         /// </summary>
         [HttpPost("sms/account/test")]
         
-        [AuthorizeFilter("Setting", ActionType.Edit, "SysConfig")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> SmsSend([FromBody] SmsMessageDto modelDto)
         {
             await _smsService.Send(modelDto);

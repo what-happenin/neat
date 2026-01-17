@@ -222,8 +222,29 @@ namespace Services.Manager
                      foreach (var action in actions)
                     {
                         var actionName = action.ToString().ToLower();
-                        // Standard Permission Format: Permission.Action (e.g., system.user.View -> system.user.view)
-                        var permString = $"{m.Permission}.{actionName}";
+                        
+                        // New Logic: Generate proper permission string
+                        string permString;
+                        
+                        // Treat Show/View as the base read permission
+                        if (action == ActionType.Show || action == ActionType.View)
+                        {
+                            permString = m.Permission;
+                        }
+                        else
+                        {
+                            // For Add/Edit/Delete, derive from base permission
+                            if (m.Permission.EndsWith(":view", StringComparison.OrdinalIgnoreCase))
+                            {
+                                // system:user:view -> system:user:add
+                                permString = m.Permission.Substring(0, m.Permission.Length - 5) + ":" + actionName;
+                            }
+                            else
+                            {
+                                // system:root -> system:root:add
+                                permString = $"{m.Permission}:{actionName}";
+                            }
+                        }
                         
                         bool isSelected = false;
                         // Check if claim exists
@@ -236,6 +257,7 @@ namespace Services.Manager
                         {
                             Name = actionName, // e.g. "view"
                             Title = action.DisplayName(), // e.g. "查看"
+                            Permission = permString,
                             IsSelected = isSelected
                         });
                     }

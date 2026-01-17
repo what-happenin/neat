@@ -11,6 +11,7 @@ using Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -35,7 +36,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -56,7 +57,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}/{id}/view")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetByIdView([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -91,7 +92,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -123,7 +124,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] long channelId)
         {
             //检测参数是否合法
@@ -168,7 +169,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost("{channelId}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.Add, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.Add)]
         public async Task<IActionResult> Add([FromBody] ArticleContributesAddDto modelDto)
         {
             //验证数据是否合法
@@ -218,7 +219,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleContributesEditDto modelDto)
         {
             //验证数据是否合法
@@ -245,7 +246,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleContributesEditDto> patchDocument)
         {
             var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id, null, WriteRoRead.Write)
@@ -271,7 +272,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _articleContributeService.ExistsAsync<ArticleContributes>(x => x.Id == id))
@@ -289,7 +290,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}")]
         
-        [AuthorizeFilter("ArticleContribute", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Contribute.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

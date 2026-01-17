@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -36,7 +37,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Comment.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -59,7 +60,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [AuthorizeFilter("ArticleComment", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Comment.View)]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -102,7 +103,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleComment", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Comment.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCommentsEditDto modelDto)
         {
             //查找记录
@@ -121,7 +122,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{channelId}")]
         
-        [AuthorizeFilter("ArticleComment", ActionType.Audit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Comment.Audit)]
         public async Task<IActionResult> Updates([FromRoute] int channelId, [FromQuery] string ids)
         {
             if (ids == null)
@@ -148,7 +149,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
-        [AuthorizeFilter("ArticleComment", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Comment.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id, [FromRoute] int channelId)
         {
             if (!await _commentService.ExistsAsync<ArticleComments>(x => x.Id == id))
@@ -166,7 +167,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{channelId}")]
         
-        [AuthorizeFilter("ArticleComment", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Comment.Delete)]
         public async Task<IActionResult> DeleteByIds([FromRoute] int channelId, [FromQuery] string Ids)
         {
             if (Ids == null)

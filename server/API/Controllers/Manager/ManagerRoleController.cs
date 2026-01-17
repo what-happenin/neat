@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.Entities.System;
 using Microsoft.AspNetCore.JsonPatch;
+using Common.Constants;
 
 namespace API.Controllers.Manager
 {
@@ -36,7 +37,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpGet("{id}")]
-        [AuthorizeFilter("ManagerRole", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Role.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //查询数据库获取实体
@@ -51,7 +52,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        [AuthorizeFilter("ManagerRole", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Role.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] ManagerRoleParameter searchParam)
         {
             // Limit override
@@ -70,7 +71,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [AuthorizeFilter("ManagerRole", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Role.View)]
         public async Task<IActionResult> GetList([FromQuery] ManagerRoleParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             var page = await _managerRoleService.GetPageAsync(pageParam, searchParam);
@@ -93,7 +94,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role
         /// </summary>
         [HttpPost]
-        [AuthorizeFilter("ManagerRole", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.Role.Add)]
         public async Task<IActionResult> Add([FromBody] ManagerRolesEditDto modelDto)
         {
             if (!ModelState.IsValid)
@@ -109,7 +110,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpPut("{id}")]
-        [AuthorizeFilter("ManagerRole", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Role.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagerRolesEditDto modelDto)
         {
             if (!ModelState.IsValid)
@@ -124,7 +125,7 @@ namespace API.Controllers.Manager
         /// 局部更新
         /// </summary>
         [HttpPatch("{id}")]
-        [AuthorizeFilter("ManagerRole", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Role.Edit)]
         public async Task<IActionResult> Patch([FromRoute] int id, [FromBody] JsonPatchDocument<ManagerRolesEditDto> patchDoc)
         {
             if (patchDoc == null)
@@ -140,7 +141,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/1
         /// </summary>
         [HttpDelete("{id}")]
-        [AuthorizeFilter("ManagerRole", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Role.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             await _managerRoleService.DeleteAsync(x => x.Id == id);
@@ -152,7 +153,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role?ids=1,2,3
         /// </summary>
         [HttpDelete("batch")]
-        [AuthorizeFilter("ManagerRole", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Role.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] List<int> ids)
         {
             if (ids == null || !ids.Any())
@@ -169,7 +170,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/role/menu
         /// </summary>
         [HttpGet("menu-tree")]
-        [AuthorizeFilter("ManagerRole", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Role.View)]
         public async Task<IActionResult> GetNavigation()
         {
             //查询数据库获取实体
@@ -189,7 +190,7 @@ namespace API.Controllers.Manager
         /// 需要 ManagerRole.View 权限。
         /// </remarks>
         [HttpGet("{id}/authorize")]
-        [AuthorizeFilter("ManagerRole", ActionType.View)] 
+        [PermissionAuthorize(Permissions.System.Role.View)] 
         public async Task<IActionResult> GetAuthorize([FromRoute] int id)
         {
             var result = await _managerRoleService.GetAuthorizeAsync(id);
@@ -204,7 +205,7 @@ namespace API.Controllers.Manager
         /// 需要 ManagerRole.Edit 权限。
         /// </remarks>
         [HttpPut("{id}/authorize")]
-        [AuthorizeFilter("ManagerRole", ActionType.Edit)] // 授权通常属于编辑权限
+        [PermissionAuthorize(Permissions.System.Role.Edit)] // 授权通常属于编辑权限
         public async Task<IActionResult> SaveAuthorize([FromRoute] int id, [FromBody] RoleAuthorizeDto dto)
         {
             if (id != dto.RoleId)

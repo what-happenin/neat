@@ -9,6 +9,7 @@ using Model.Entities;
 using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers.Manager
 {
@@ -30,7 +31,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/log?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [AuthorizeFilter("ManagerLog", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Log.View)]
         public async Task<IActionResult> GetList([FromQuery] ManagerLogParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -68,7 +69,7 @@ namespace API.Controllers.Manager
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpGet("{id}")]
-        [AuthorizeFilter("ManagerLog", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Log.View)]
         public async Task<IActionResult> Get(int id)
         {
             var entity = await _managerLogService.GetDetailAsync(id);
@@ -84,7 +85,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/log
         /// </summary>
         [HttpDelete]
-        [AuthorizeFilter("ManagerLog", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Log.Delete)]
         public async Task<IActionResult> Delete()
         {
             // 调用 Service 清理 30 天前的日志

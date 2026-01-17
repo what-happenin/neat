@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -33,7 +34,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{siteId}")]
         
-        [AuthorizeFilter("Site", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Site.View)]
         public async Task<IActionResult> GetById([FromRoute] int siteId, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -71,7 +72,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("Site", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Site.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -103,7 +104,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Site", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Site.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -145,7 +146,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Site", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.Site.Add)]
         public async Task<IActionResult> Add([FromBody] SitesEditDto modelDto)
         {
             var model = await _siteService.AddAsync(modelDto);
@@ -159,7 +160,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("Site", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Site.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SitesEditDto modelDto)
         {
             await _siteService.UpdateAsync(id, modelDto);
@@ -173,7 +174,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("Site", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Site.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitesEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
@@ -205,7 +206,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("Site", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Site.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if(!await _siteService.ExistsAsync<Sites>(x => x.Id == id))
@@ -223,7 +224,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Site", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Site.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

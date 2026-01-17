@@ -36,7 +36,7 @@ namespace API.Controllers.Testing
         /// 支持关键字、启用状态筛选，命中子节点时自动补全祖先节点
         /// </summary>
         [HttpGet]
-        [AuthorizeFilter(Permissions.QuestionCategory, ActionType.View)]
+        [PermissionAuthorize(Permissions.Testing.Category.View)]
         public async Task<IActionResult> GetTreeList([FromQuery] QuestionCategoryParameter query)
         {
             if (query == null) query = new QuestionCategoryParameter();
@@ -49,7 +49,7 @@ namespace API.Controllers.Testing
         /// 仅返回必要字段，性能优化，支持关键字过滤和数量限制
         /// </summary>
         [HttpGet("options")]
-        [AuthorizeFilter(Permissions.QuestionCategory, ActionType.View)]
+        [PermissionAuthorize(Permissions.Testing.Category.View)]
         public async Task<IActionResult> GetOptions([FromQuery] QuestionCategoryParameter query)
         {
             if (query == null) query = new QuestionCategoryParameter();
@@ -61,7 +61,7 @@ namespace API.Controllers.Testing
         /// 根据ID获取单个分类
         /// </summary>
         [HttpGet("{id}")]
-        [AuthorizeFilter(Permissions.QuestionCategory, ActionType.View)]
+        [PermissionAuthorize(Permissions.Testing.Category.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
             var category = await _categoryService.QueryAsync<QuestionCategory>(c => c.Id == id)
@@ -74,7 +74,7 @@ namespace API.Controllers.Testing
         /// 添加分类
         /// </summary>
         [HttpPost]
-        [AuthorizeFilter(Permissions.QuestionCategory, ActionType.Add)]
+        [PermissionAuthorize(Permissions.Testing.Category.Add)]
         public async Task<IActionResult> Add([FromBody] QuestionCategoryReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -91,7 +91,7 @@ namespace API.Controllers.Testing
         /// 修改分类
         /// </summary>
         [HttpPut("{id}")]
-        [AuthorizeFilter(Permissions.QuestionCategory, ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Testing.Category.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] QuestionCategoryReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -143,7 +143,7 @@ namespace API.Controllers.Testing
         /// 规则：若存在子分类或已被题目关联，则不允许删除并给出提示
         /// </summary>
         [HttpDelete]
-        [AuthorizeFilter(Permissions.QuestionCategory, ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Testing.Category.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException("参数不符合规范");
