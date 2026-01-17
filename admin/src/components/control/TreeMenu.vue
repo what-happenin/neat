@@ -55,6 +55,32 @@ const isIconFont = (icon) => {
 	return icon && icon.includes('iconfont')
 }
 
+const EXPAND_STATE_KEY = 'neat_admin_menu_expanded_ids'
+
+// 辅助函数：获取展开的菜单ID列表
+const getExpandedIds = () => {
+    try {
+        const json = localStorage.getItem(EXPAND_STATE_KEY)
+        return json ? JSON.parse(json) : []
+    } catch (e) {
+        return []
+    }
+}
+
+// 辅助函数：保存展开状态
+const saveExpandState = (id, isExpand) => {
+    const ids = getExpandedIds()
+    const index = ids.indexOf(id)
+    
+    if (isExpand) {
+        if (index === -1) ids.push(id)
+    } else {
+        if (index > -1) ids.splice(index, 1)
+    }
+    
+    localStorage.setItem(EXPAND_STATE_KEY, JSON.stringify(ids))
+}
+
 // 递归树节点组件
 const TreeNode = (props) => {
 	// 处理 props (支持 rootItem 的驼峰和短横线命名)
@@ -87,12 +113,14 @@ const TreeNode = (props) => {
 					// 切换展开
 					const willExpand = !item.isExpand
 					item.isExpand = willExpand
+                    saveExpandState(item.id, willExpand)
 					
 					// 手风琴效果：如果展开，关闭同级其他节点
 					if (willExpand && siblings.length > 0) {
 						siblings.forEach(sibling => {
 							if (sibling !== item) {
 								sibling.isExpand = false
+                                saveExpandState(sibling.id, false)
 							}
 						})
 					}
@@ -134,12 +162,18 @@ const onRootClick = (item, index) => {
 	} else {
 		item.isExpand = !item.isExpand
 	}
+    saveExpandState(item.id, item.isExpand)
 	
 	// 手风琴效果：关闭其他
 	if (item.isExpand) {
 		datas.listData.forEach((other, idx) => {
-			if (index !== idx) other.isExpand = false
+			if (index !== idx) {
+				other.isExpand = false
+                saveExpandState(other.id, false)
+			}
 		})
+		// 保存当前激活的根节点 ID
+		localStorage.setItem('active_root_menu_id', item.id)
 	}
 }
 
@@ -179,15 +213,17 @@ const clearSelection = (list) => {
 
 // 根据 URL 选中逻辑
 const selectUrl = (list, href) => {
-	// 移除 query 参数，只匹配 path
-	const targetPath = href.split('?')[0]
+	// 移除 query 参数，只匹配 path，统一转换为小写以忽略大小写差异
+	const targetPath = href.split('?')[0].toLowerCase()
 
 	for (const item of list) {
 		let linkUrl = item.href
 		if (linkUrl && item.channelId > 0) linkUrl += `/${item.channelId}`
 		
+        const currentPath = linkUrl ? linkUrl.toLowerCase() : ''
+
 		// 找到匹配 (忽略 query 参数)
-		if ((!item.children || item.children.length === 0) && linkUrl === targetPath) {
+		if ((!item.children || item.children.length === 0) && currentPath === targetPath) {
 			item.isSelected = true
 			
 			// 找到父节点并展开
@@ -195,7 +231,7 @@ const selectUrl = (list, href) => {
 			return true
 		}
 		
-		if (item.children && selectUrl(item.children, targetPath)) {
+		if (item.children && selectUrl(item.children, href)) { // 递归传递原始 href (内部会再次处理)
 			return true
 		}
 	}
@@ -219,20 +255,43 @@ const expandParents = (list, targetItem) => {
 	if (path) {
 		path.forEach(node => {
 			node.isExpand = true
+            // 同步保存到 LocalStorage
+            saveExpandState(node.id, true)
 			if (node.parentId === 0) node.isSelected = true
 		})
+        // 保存当前激活的根节点 ID
+        if (path.length > 0) {
+            localStorage.setItem('active_root_menu_id', path[0].id)
+        }
 		
 		// 关闭相邻的顶级节点
 		if (path.length > 0) {
 			const root = path[0]
 			list.forEach(node => {
-				if (node !== root && node.parentId === 0) node.isExpand = false
+				if (node !== root && node.parentId === 0) {
+                    node.isExpand = false
+                    // 同步更新 LocalStorage
+                    saveExpandState(node.id, false)
+                }
 			})
 		}
 	}
 }
 
 const initData = () => {
+    // 1. 尝试恢复展开状态 (从 LocalStorage)
+    const restoreExpand = (nodes) => {
+        const expandedIds = getExpandedIds()
+        nodes.forEach(node => {
+            // 如果ID在展开列表中，设置为展开
+            if (expandedIds.includes(node.id)) {
+                node.isExpand = true
+            }
+            if (node.children) restoreExpand(node.children)
+        })
+    }
+    restoreExpand(datas.listData)
+
 	// 优先使用当前路由 path
 	let href = route.path
 	if (!href || href === '/') {

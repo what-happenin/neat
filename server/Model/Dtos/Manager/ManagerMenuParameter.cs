@@ -12,5 +12,10 @@ namespace Model.Dtos.Manager
         /// 父级ID
         /// </summary>
         public int? ParentId { get; set; }
+
+        /// <summary>
+        /// 是否包含隐藏菜单 (默认false)
+        /// </summary>
+        public bool IsIncludeHidden { get; set; } = false;
     }
 }

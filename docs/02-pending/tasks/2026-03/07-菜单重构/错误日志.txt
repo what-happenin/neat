@@ -1,17 +1,123 @@
-http.js:226  GET http://localhost:5200/admin/article/category/undefined 422 (Unprocessable Entity)
+🍍 "userStore" store installed 🆕
+prepare.js:1 🍍 "permissionStore" store installed 🆕
+TreeMenu.vue:265 props.data Proxy(Array) {0: {…}, 1: {…}, 2: {…}, 3: {…}, 4: {…}, 5: {…}, 6: {…}, 7: {…}}
+prepare.js:1 🍍 "enums" store installed 🆕
+index.js:68  GET http://localhost:5200/admin/article/label/view/1/100?status=0 401 (Unauthorized)
 dispatchXhrRequest @ axios.js?v=106d2bd0:1514
 xhr @ axios.js?v=106d2bd0:1374
 dispatchRequest @ axios.js?v=106d2bd0:1591
 Promise.then
 request @ axios.js?v=106d2bd0:1838
 wrap @ axios.js?v=106d2bd0:8
-(anonymous) @ http.js:226
-(anonymous) @ http.js:198
-(anonymous) @ http.js:198
+(anonymous) @ index.js:68
+request @ index.js:67
+initLoad @ list.vue:272
+setup @ list.vue:439
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+setupStatefulComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10446
+setupComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10408
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8342
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8455
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+setupRenderEffect @ chunk-EJ7EDN65.js?v=106d2bd0:8583
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8357
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+processFragment @ chunk-EJ7EDN65.js?v=106d2bd0:8256
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7777
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+patchElement @ chunk-EJ7EDN65.js?v=106d2bd0:8095
+processElement @ chunk-EJ7EDN65.js?v=106d2bd0:7949
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7791
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8535
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+runIfDirty @ chunk-EJ7EDN65.js?v=106d2bd0:729
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+flushJobs @ chunk-EJ7EDN65.js?v=106d2bd0:2750
 Promise.then
-requests.push.config2.headers.Authorization @ http.js:182
-handleTokenRefresh @ http.js:180
-(anonymous) @ http.js:96
+queueFlush @ chunk-EJ7EDN65.js?v=106d2bd0:2663
+queuePostFlushCb @ chunk-EJ7EDN65.js?v=106d2bd0:2677
+queueEffectWithSuspense @ chunk-EJ7EDN65.js?v=106d2bd0:9858
+baseWatchOptions.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:3234
+effect2.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:2284
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:719
+endBatch @ chunk-EJ7EDN65.js?v=106d2bd0:777
+notify @ chunk-EJ7EDN65.js?v=106d2bd0:1042
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:1016
+set value @ chunk-EJ7EDN65.js?v=106d2bd0:1927
+finalizeNavigation @ vue-router.js?v=106d2bd0:2410
+(anonymous) @ vue-router.js?v=106d2bd0:2320
+Promise.then
+pushWithRedirect @ vue-router.js?v=106d2bd0:2288
+push @ vue-router.js?v=106d2bd0:2214
+onSelect @ TreeMenu.vue:175
+onClick @ TreeMenu.vue:85
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
+index.js:68  GET http://localhost:5200/admin/article/category/1 401 (Unauthorized)
+dispatchXhrRequest @ axios.js?v=106d2bd0:1514
+xhr @ axios.js?v=106d2bd0:1374
+dispatchRequest @ axios.js?v=106d2bd0:1591
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+wrap @ axios.js?v=106d2bd0:8
+(anonymous) @ index.js:68
+request @ index.js:67
+initLoad @ list.vue:265
+setup @ list.vue:439
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+setupStatefulComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10446
+setupComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10408
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8342
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8455
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+setupRenderEffect @ chunk-EJ7EDN65.js?v=106d2bd0:8583
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8357
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+processFragment @ chunk-EJ7EDN65.js?v=106d2bd0:8256
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7777
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+patchElement @ chunk-EJ7EDN65.js?v=106d2bd0:8095
+processElement @ chunk-EJ7EDN65.js?v=106d2bd0:7949
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7791
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8535
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+runIfDirty @ chunk-EJ7EDN65.js?v=106d2bd0:729
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+flushJobs @ chunk-EJ7EDN65.js?v=106d2bd0:2750
+Promise.then
+queueFlush @ chunk-EJ7EDN65.js?v=106d2bd0:2663
+queuePostFlushCb @ chunk-EJ7EDN65.js?v=106d2bd0:2677
+queueEffectWithSuspense @ chunk-EJ7EDN65.js?v=106d2bd0:9858
+baseWatchOptions.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:3234
+effect2.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:2284
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:719
+endBatch @ chunk-EJ7EDN65.js?v=106d2bd0:777
+notify @ chunk-EJ7EDN65.js?v=106d2bd0:1042
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:1016
+set value @ chunk-EJ7EDN65.js?v=106d2bd0:1927
+finalizeNavigation @ vue-router.js?v=106d2bd0:2410
+(anonymous) @ vue-router.js?v=106d2bd0:2320
+Promise.then
+pushWithRedirect @ vue-router.js?v=106d2bd0:2288
+push @ vue-router.js?v=106d2bd0:2214
+onSelect @ TreeMenu.vue:175
+onClick @ TreeMenu.vue:85
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
+index.js:68  GET http://localhost:5200/admin/article/1?pageSize=10&pageIndex=1&categoryId=0&labelId=0 401 (Unauthorized)
+dispatchXhrRequest @ axios.js?v=106d2bd0:1514
+xhr @ axios.js?v=106d2bd0:1374
+dispatchRequest @ axios.js?v=106d2bd0:1591
 Promise.then
 request @ axios.js?v=106d2bd0:1838
 wrap @ axios.js?v=106d2bd0:8
@@ -59,33 +165,25 @@ finalizeNavigation @ vue-router.js?v=106d2bd0:2410
 Promise.then
 pushWithRedirect @ vue-router.js?v=106d2bd0:2288
 push @ vue-router.js?v=106d2bd0:2214
-onSelect @ TreeMenu.vue:169
+onSelect @ TreeMenu.vue:175
 onClick @ TreeMenu.vue:85
 callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
 callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
 invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
-axios.js?v=106d2bd0:1204 Uncaught (in promise) AxiosError {message: 'Request failed with status code 422', name: 'AxiosError', code: 'ERR_BAD_REQUEST', config: {…}, request: XMLHttpRequest, …}
-settle @ axios.js?v=106d2bd0:1204
-onloadend @ axios.js?v=106d2bd0:1421
-XMLHttpRequest.send
-dispatchXhrRequest @ axios.js?v=106d2bd0:1514
-xhr @ axios.js?v=106d2bd0:1374
-dispatchRequest @ axios.js?v=106d2bd0:1591
-Promise.then
-request @ axios.js?v=106d2bd0:1838
-wrap @ axios.js?v=106d2bd0:8
-(anonymous) @ http.js:206
-Promise.then
-requests.push.config2.headers.Authorization @ http.js:182
-handleTokenRefresh @ http.js:180
-(anonymous) @ http.js:96
+http.js:244 [HTTP] handleUnauthorized called. Stack trace:
+handleUnauthorized @ http.js:244
+(anonymous) @ http.js:217
+Promise.catch
+requests.push.config2.headers.Authorization @ http.js:213
+handleTokenRefresh @ http.js:185
+(anonymous) @ http.js:100
 Promise.then
 request @ axios.js?v=106d2bd0:1838
 wrap @ axios.js?v=106d2bd0:8
 (anonymous) @ index.js:68
 request @ index.js:67
-initData @ list.vue:239
-setup @ list.vue:437
+initLoad @ list.vue:272
+setup @ list.vue:439
 callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
 setupStatefulComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10446
 setupComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10408
@@ -126,9 +224,77 @@ finalizeNavigation @ vue-router.js?v=106d2bd0:2410
 Promise.then
 pushWithRedirect @ vue-router.js?v=106d2bd0:2288
 push @ vue-router.js?v=106d2bd0:2214
-onSelect @ TreeMenu.vue:169
+onSelect @ TreeMenu.vue:175
 onClick @ TreeMenu.vue:85
 callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
 callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
 invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
-axios.js?v=106d2bd0:1204 Uncaught (in promise) AxiosError {message: 'Request failed with status code 422', name: 'AxiosError', code: 'ERR_BAD_REQUEST', config: {…}, request: XMLHttpRequest, …}
+userStore.js:42 Uncaught (in promise) ReferenceError: usePermissionStore is not defined
+    at Proxy.updateToken (userStore.js:42:37)
+    at Proxy.<anonymous> (pinia.js?v=106d2bd0:1102:22)
+    at store.<computed> (pinia.js?v=106d2bd0:783:44)
+    at http.js:200:27
+updateToken @ userStore.js:42
+(anonymous) @ pinia.js?v=106d2bd0:1102
+store.<computed> @ pinia.js?v=106d2bd0:783
+(anonymous) @ http.js:200
+Promise.then
+requests.push.config2.headers.Authorization @ http.js:187
+handleTokenRefresh @ http.js:185
+(anonymous) @ http.js:100
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+wrap @ axios.js?v=106d2bd0:8
+(anonymous) @ index.js:68
+request @ index.js:67
+initLoad @ list.vue:272
+setup @ list.vue:439
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+setupStatefulComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10446
+setupComponent @ chunk-EJ7EDN65.js?v=106d2bd0:10408
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8342
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8455
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+setupRenderEffect @ chunk-EJ7EDN65.js?v=106d2bd0:8583
+mountComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8357
+processComponent @ chunk-EJ7EDN65.js?v=106d2bd0:8308
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7803
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+processFragment @ chunk-EJ7EDN65.js?v=106d2bd0:8256
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7777
+patchBlockChildren @ chunk-EJ7EDN65.js?v=106d2bd0:8177
+patchElement @ chunk-EJ7EDN65.js?v=106d2bd0:8095
+processElement @ chunk-EJ7EDN65.js?v=106d2bd0:7949
+patch @ chunk-EJ7EDN65.js?v=106d2bd0:7791
+componentUpdateFn @ chunk-EJ7EDN65.js?v=106d2bd0:8535
+run @ chunk-EJ7EDN65.js?v=106d2bd0:691
+runIfDirty @ chunk-EJ7EDN65.js?v=106d2bd0:729
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+flushJobs @ chunk-EJ7EDN65.js?v=106d2bd0:2750
+Promise.then
+queueFlush @ chunk-EJ7EDN65.js?v=106d2bd0:2663
+queuePostFlushCb @ chunk-EJ7EDN65.js?v=106d2bd0:2677
+queueEffectWithSuspense @ chunk-EJ7EDN65.js?v=106d2bd0:9858
+baseWatchOptions.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:3234
+effect2.scheduler @ chunk-EJ7EDN65.js?v=106d2bd0:2284
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:719
+endBatch @ chunk-EJ7EDN65.js?v=106d2bd0:777
+notify @ chunk-EJ7EDN65.js?v=106d2bd0:1042
+trigger @ chunk-EJ7EDN65.js?v=106d2bd0:1016
+set value @ chunk-EJ7EDN65.js?v=106d2bd0:1927
+finalizeNavigation @ vue-router.js?v=106d2bd0:2410
+(anonymous) @ vue-router.js?v=106d2bd0:2320
+Promise.then
+pushWithRedirect @ vue-router.js?v=106d2bd0:2288
+push @ vue-router.js?v=106d2bd0:2214
+onSelect @ TreeMenu.vue:175
+onClick @ TreeMenu.vue:85
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+invoker @ chunk-EJ7EDN65.js?v=106d2bd0:11678
+2http.js:233 Uncaught (in promise) Error: Token refresh failed
+    at http.js:233:44
+    at http.js:215:44
+    at Array.forEach (<anonymous>)
