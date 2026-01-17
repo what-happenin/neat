@@ -1,5 +1,6 @@
 import {createRouter,createWebHashHistory} from "vue-router"
 import {useUserStore} from "../stores/userStore.js"
+import {usePermissionStore} from "../stores/permissionStore.js"
 import config from './config.js'
 
 //检查是否重复跳转
@@ -15,12 +16,21 @@ const router = createRouter({
 })
 
 //全局路由守卫
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
 	const store = useUserStore()
+    const permissionStore = usePermissionStore()
 	//设置页面标题
 	if (to.meta.title) {
 		document.title = to.meta.title
 	}
+
+    // 尝试加载动态路由
+    if (store.isLoggedIn && !permissionStore.routesLoaded) {
+        await permissionStore.loadRoutes()
+        next({ ...to, replace: true })
+        return
+    }
+
 	// 检测路由配置中是否有requiresAuth这个meta属性
 	if (to.matched.some(record => record.meta.requiresAuth)) {
 		// 判断是否已登录

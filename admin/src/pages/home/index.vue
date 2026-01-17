@@ -91,6 +91,7 @@
 	import { ref,reactive,computed,onMounted,getCurrentInstance,nextTick,watch } from "vue"
 	import router from "../../router"
 	import { useUserStore } from '../../stores/userStore.js'
+	import { usePermissionStore } from '../../stores/permissionStore.js'
 	import TreeMenu from '../../components/control/TreeMenu.vue'
 	import LangSwitch from '@/components/common/LangSwitch.vue'
 	import { useDark } from '@vueuse/core'
@@ -98,6 +99,7 @@
 
 	const { proxy } = getCurrentInstance()
 	const userStore  = useUserStore()
+	const permissionStore = usePermissionStore()
 	const isDark = useDark()
 	
 	const datas = reactive({
@@ -122,21 +124,22 @@
 		return router.currentRoute.value.path
 	})
 	
-	//加载菜单
+	//加载目录
 	const loadMenu = async() => {
-		//加载菜单列表
-		await proxy.$api.request({
-			url: '/account/manager/menu',
-			beforeSend() {
-				datas.menuLoading = true
-			},
-			success(res) {
-				datas.listData = res.data
-			},
-			complete() {
-				datas.menuLoading = false
+		datas.menuLoading = true
+		try {
+			if (permissionStore.menuList && permissionStore.menuList.length > 0) {
+				datas.listData = permissionStore.menuList
+			} else {
+				await permissionStore.loadRoutes()
+				datas.listData = permissionStore.menuList
 			}
-		});
+		} catch (e) {
+			console.error(e)
+			datas.listData = []
+		} finally {
+			datas.menuLoading = false
+		}
 	}
 	//初始化数据
 	const initData = async() => {

@@ -233,11 +233,10 @@ namespace Services.Manager
             // 获取该角色当前所有权限 Claims
             var claims = await _roleManager.GetClaimsAsync(role);
 
-            // 提取权限标识，前端按 "MenuName|Controller.Action" 解析
-            // 这里保留 Type + Value 方便前端精确定位到菜单维度
+            // Return permission strings directly
             var menuIds = claims
-                .Where(c => c.Value.Contains('.'))
-                .Select(c => $"{c.Type}|{c.Value}")
+                .Where(c => !string.IsNullOrEmpty(c.Value))
+                .Select(c => c.Value)
                 .ToList();
 
             return new RoleAuthorizeDto
@@ -267,71 +266,30 @@ namespace Services.Manager
             }
 
             // 2. 更新功能权限 (Claims)
-            // 获取所有菜单，便于根据菜单标识(Name) 做匹配
-            var menus = await _context.Set<ManagerMenus>().ToListAsync();
+            // Use (Value) for deduplication
+            var distinctPerms = dto.MenuIds?.Distinct().ToList() ?? new List<string>();
+            var newClaims = new List<ApplicationRoleClaim>();
 
-            // 使用 (Type, Value) 维度去重，避免生成重复 Claim
-            // 仅处理新协议格式：MenuName|Controller.Action
-            var distinctRawPerms = dto.MenuIds?.Distinct().ToList() ?? new List<string>();
-            var claimSet = new HashSet<(string Type, string Value)>();
-
-            foreach (var rawPerm in distinctRawPerms)
+            foreach (var perm in distinctPerms)
             {
-                if (string.IsNullOrWhiteSpace(rawPerm))
+                if (string.IsNullOrWhiteSpace(perm)) continue;
+
+                // Handle "MenuName|Permission" format if sent by frontend
+                var parts = perm.Split('|');
+                var value = parts.Length > 1 ? parts[1] : parts[0];
+
+                if (!string.IsNullOrWhiteSpace(value))
                 {
-                    continue;
-                }
-
-                // 拆分 "MenuName|Controller.Action"
-                var parts = rawPerm.Split('|');
-                var menuName = parts[0];
-                var valuePart = parts.Length > 1 ? parts[1] : parts[0]; // 兼容旧格式
-
-                // 查找菜单 (精确匹配 Name)
-                var menuByName = menus.FirstOrDefault(m => m.Name == menuName);
-                if (menuByName == null)
-                {
-                    // 如果找不到菜单，说明前端传递了无效的 menuName
-                    // 这里选择忽略，或者记录日志
-                    continue;
-                }
-
-                // 构造 Value: Controller.Action
-                // 如果菜单定义了 Controller，优先使用菜单的 Controller 前缀 (安全起见)
-                // 但 Action 部分需要从前端传来的 valuePart 中提取 (假设 valuePart = Controller.Action)
-                string finalValue = valuePart;
-
-                // 提取 Action
-                if (valuePart.Contains('.'))
-                {
-                    var valParts = valuePart.Split('.');
-                    if (valParts.Length == 2)
+                    newClaims.Add(new ApplicationRoleClaim
                     {
-                        var action = valParts[1];
-                        // 如果菜单有 Controller，重新拼接
-                        if (!string.IsNullOrWhiteSpace(menuByName.Controller))
-                        {
-                            finalValue = $"{menuByName.Controller}.{action}";
-                        }
-                    }
+                        RoleId = role.Id,
+                        ClaimType = "Permission", // Constant type for permissions
+                        ClaimValue = value
+                    });
                 }
-
-                // 添加到去重集合
-                claimSet.Add((menuByName.Name, finalValue));
             }
 
-            // 构造新的 Claim 列表
-            var newClaims = claimSet.Select(c => new ApplicationRoleClaim
-            {
-                RoleId = role.Id,
-                ClaimType = c.Type,
-                ClaimValue = c.Value
-            }).ToList();
-
             // 3. 批量更新 Claims (优化：使用 RemoveRange / AddRange)
-            // 注意：Identity 的 RoleManager 默认会缓存 Claims，直接操作数据库可能会导致缓存不一致。
-            // 但考虑到 SaveAuthorize 是低频管理操作，且 UpdateSecurityStamp 可以强制刷新，这里优先考虑性能。
-
             // 获取旧的 Claims 实体
             var oldClaims = await _context.Set<ApplicationRoleClaim>()
                                           .Where(rc => rc.RoleId == role.Id)

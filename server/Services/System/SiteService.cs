@@ -58,13 +58,12 @@ namespace Services.System
                     {
                         ParentId = 1,
                         ChannelId = 0,
-                        Name = "site_" + model.DirPath,
-                        Title = model.Title,
-                        IsSystem = 1,
-                        Controller = "Site",
-                        Resource = "Show",
-                        AddBy = model.AddBy,
-                        AddTime = DateTime.Now
+                        Code = "site_" + model.DirPath,
+                        Name = model.Title,
+                        IsSystem = true,
+                        Permission = "Site.Show", // Replaced Controller/Resource
+                        CreatedBy = model.AddBy,
+                        CreatedTime = DateTime.Now
                     };
                     await _context.Set<ManagerMenus>().AddAsync(navModel);
                     await this.SaveAsync();
@@ -114,7 +113,7 @@ namespace Services.System
                 if(navModel != null)
                 {
                     navModel.Name = "site_" + modelDto.DirPath;
-                    navModel.Title = modelDto.Title;
+                    navModel.Name = modelDto.Title;
                     _context.Set<ManagerMenus>().Update(navModel);
                 }
             }

@@ -11,6 +11,7 @@ namespace API.Filters
     /// <summary>
     /// 验证授权过滤器
     /// </summary>
+    [Obsolete("该过滤器已废弃，请使用 PermissionAuthorizeAttribute")]
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
     public class AuthorizeFilterAttribute : Attribute, IAsyncAuthorizationFilter
     {

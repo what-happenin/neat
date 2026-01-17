@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Model.Entities.Learning;
 
 namespace Model.Dtos.Manager
 {
@@ -38,82 +37,118 @@ namespace Model.Dtos.Manager
         public int? ChannelId { get; set; } = 0;
 
         /// <summary>
-        /// 导航标识
+        /// 导航标识 (Code)
         /// </summary>
         [Display(Name = "导航标识")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        [MaxLength(128, ErrorMessage = "{0}不可超出{1}字符")]
-        public string? Name { get; set; }
+        [StringLength(50, ErrorMessage = "{0}不可超出{1}字符")]
+        public string? Code { get; set; }
 
         /// <summary>
-        /// 标题
+        /// 标题 (Name)
         /// </summary>
         [Display(Name = "标题")]
         [Required(ErrorMessage = "{0}不可为空")]
-        [MaxLength(128, ErrorMessage = "{0}不可超出{1}字符")]
-        public string? Title { get; set; }
+        [StringLength(100, ErrorMessage = "{0}不可超出{1}字符")]
+        public string Name { get; set; } = string.Empty;
 
         /// <summary>
         /// 副标题
         /// </summary>
         [Display(Name = "副标题")]
-        [MaxLength(128, ErrorMessage = "{0}不可超出{1}字符")]
+        [StringLength(128, ErrorMessage = "{0}不可超出{1}字符")]
         public string? SubTitle { get; set; }
 
         /// <summary>
-        /// 图标地址
+        /// 图标
         /// </summary>
-        [Display(Name = "图标地址")]
-        [StringLength(512, ErrorMessage = "{0}不可超出{1}字符")]
-        public string? IconUrl { get; set; }
+        [Display(Name = "图标")]
+        [StringLength(100, ErrorMessage = "{0}不可超出{1}字符")]
+        public string? Icon { get; set; }
+
+        /// <summary>
+        /// 权限标识
+        /// </summary>
+        [Display(Name = "权限标识")]
+        [StringLength(100, ErrorMessage = "{0}不可超出{1}字符")]
+        public string? Permission { get; set; }
+
+        /// <summary>
+        /// 路由路径
+        /// </summary>
+        [Display(Name = "路由路径")]
+        [StringLength(256)]
+        public string? RouterPath { get; set; }
+
+        /// <summary>
+        /// 组件路径
+        /// </summary>
+        [Display(Name = "组件路径")]
+        [StringLength(256)]
+        public string? Component { get; set; }
+
+        /// <summary>
+        /// 重定向
+        /// </summary>
+        [Display(Name = "重定向")]
+        [StringLength(256)]
+        public string? Redirect { get; set; }
+
+        /// <summary>
+        /// 是否缓存
+        /// </summary>
+        [Display(Name = "是否缓存")]
+        public bool IsKeepAlive { get; set; } = true;
+
+        /// <summary>
+        /// 是否固定
+        /// </summary>
+        [Display(Name = "是否固定")]
+        public bool IsAffix { get; set; } = false;
+
+        /// <summary>
+        /// 徽标
+        /// </summary>
+        [Display(Name = "徽标")]
+        [StringLength(20)]
+        public string? Badge { get; set; }
+
+        /// <summary>
+        /// 是否隐藏
+        /// </summary>
+        [Display(Name = "是否隐藏")]
+        public bool IsHidden { get; set; } = false;
 
         /// <summary>
         /// 链接地址
         /// </summary>
         [Display(Name = "链接地址")]
-        [MaxLength(512, ErrorMessage = "{0}不可超出{1}字符")]
+        [StringLength(512, ErrorMessage = "{0}不可超出{1}字符")]
         public string? LinkUrl { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 0;
 
         /// <summary>
-        /// 状态0显示1隐藏
+        /// 是否启用
         /// </summary>
-        [Display(Name = "状态")]
-        public byte Status { get; set; } = 0;
+        [Display(Name = "是否启用")]
+        public bool IsActive { get; set; } = true;
 
         /// <summary>
-        /// 系统默认0否1是
+        /// 系统默认
         /// </summary>
         [Display(Name = "系统默认")]
-        public byte IsSystem { get; set; } = 0;
+        public bool IsSystem { get; set; } = false;
 
         /// <summary>
-        /// 备注说明
+        /// 描述
         /// </summary>
-        [Display(Name = "备注说明")]
-        [MaxLength(512, ErrorMessage = "{0}不可超出{1}字符")]
-        public string? Remark { get; set; }
-
-        /// <summary>
-        /// 控制器名称
-        /// </summary>
-        [Display(Name = "控制器名称")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        [MaxLength(128, ErrorMessage = "{0}不可超出{1}字符")]
-        public string? Controller { get; set; }
-
-        /// <summary>
-        /// 权限资源
-        /// </summary>
-        [Display(Name = "权限资源")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        [MaxLength(512, ErrorMessage = "{0}不可超出{1}字符")]
-        public string? Resource { get; set; }
+        [Display(Name = "描述")]
+        [StringLength(500, ErrorMessage = "{0}不可超出{1}字符")]
+        public string? Description { get; set; }
     }
 
     /// <summary>
@@ -121,54 +156,28 @@ namespace Model.Dtos.Manager
     /// </summary>
     public class ManagerMenusClientDto
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
         public int Id { get; set; }
-
-        /// <summary>
-        /// 父节点ID
-        /// </summary>
         public int ParentId { get; set; }
-
-        /// <summary>
-        /// 频道ID
-        /// </summary>
         public int ChannelId { get; set; }
-
+        
         /// <summary>
-        /// 菜单名称
+        /// 标识 (Code)
+        /// </summary>
+        public string? Code { get; set; }
+        
+        /// <summary>
+        /// 名称 (Display Name)
         /// </summary>
         public string? Name { get; set; }
-
-        /// <summary>
-        /// 菜单标题
-        /// </summary>
-        public string? Text { get; set; }
-
-        /// <summary>
-        /// 图标
-        /// </summary>
+        
+        public string? Component { get; set; }
         public string? Icon { get; set; }
-
-        /// <summary>
-        /// 链接
-        /// </summary>
-        public string? Href { get; set; }
-
-        /// <summary>
-        /// 是否展开
-        /// </summary>
-        public bool IsExpand { get; set; } = false;
-
-        /// <summary>
-        /// 是否选中
-        /// </summary>
-        public bool IsSelected { get; set; } = false;
-
-        /// <summary>
-        /// 子菜单列表
-        /// </summary>
+        public string? RouterPath { get; set; }
+        public string? Redirect { get; set; }
+        public bool IsKeepAlive { get; set; }
+        public bool IsAffix { get; set; }
+        public bool IsHidden { get; set; }
+        
         public List<ManagerMenusClientDto> Children { get; set; } = new List<ManagerMenusClientDto>();
     }
 
@@ -177,34 +186,15 @@ namespace Model.Dtos.Manager
     /// </summary>
     public class ManagerMenuRolesDto
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
         public int Id { get; set; }
-
-        /// <summary>
-        /// 名称
-        /// </summary>
+        public int ParentId { get; set; }
+        public string? Code { get; set; }
         public string? Name { get; set; }
-
         /// <summary>
-        /// 标题
+        /// 权限标识
         /// </summary>
-        public string? Title { get; set; }
-
-        /// <summary>
-        /// 控制器名称
-        /// </summary>
-        public string? Controller { get; set; }
-
-        /// <summary>
-        /// 权限列表
-        /// </summary>
+        public string? Permission { get; set; }
         public List<ManagerMenuResourcesDto> Resource { get; set; } = new List<ManagerMenuResourcesDto>();
-
-        /// <summary>
-        /// 子菜单列表
-        /// </summary>
         public List<ManagerMenuRolesDto> Children { get; set; } = new List<ManagerMenuRolesDto>();
     }
 

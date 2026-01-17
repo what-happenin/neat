@@ -2770,85 +2770,182 @@ namespace DBFactory.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasComment("自增ID");
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AddBy")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("Badge")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("徽标");
 
                     b.Property<int>("ChannelId")
                         .HasColumnType("int")
                         .HasComment("所属频道ID");
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("分类编码");
+
+                    b.Property<string>("Component")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("组件路径");
+
                     b.Property<string>("Controller")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
-                        .HasComment("控制器名称");
+                        .HasComment("控制器");
 
-                    b.Property<string>("IconUrl")
+                    b.Property<string>("Cover")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
-                        .HasComment("图标地址");
+                        .HasComment("分类封面图片");
 
-                    b.Property<byte>("IsSystem")
-                        .HasColumnType("tinyint")
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类描述");
+
+                    b.Property<bool>("Enable")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用（已过时）");
+
+                    b.Property<string>("ExtendedProperties")
+                        .HasColumnType("text")
+                        .HasComment("扩展属性");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类图标");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<bool>("IsAffix")
+                        .HasColumnType("bit")
+                        .HasComment("是否固定");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit")
+                        .HasComment("是否隐藏");
+
+                    b.Property<bool>("IsKeepAlive")
+                        .HasColumnType("bit")
+                        .HasComment("是否缓存");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("bit")
                         .HasComment("系统默认");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int")
+                        .HasComment("分类层级");
 
                     b.Property<string>("LinkUrl")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("链接地址");
 
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("导航标识");
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("分类名称");
 
-                    b.Property<int>("ParentId")
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<int?>("ParentId")
                         .HasColumnType("int")
-                        .HasComment("父导航ID");
+                        .HasComment("父分类ID");
 
-                    b.Property<string>("Remark")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("备注说明");
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("分类路径");
+
+                    b.Property<string>("Permission")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("权限标识");
+
+                    b.Property<string>("Redirect")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("重定向路径");
 
                     b.Property<string>("Resource")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("资源");
 
-                    b.Property<int>("SortId")
+                    b.Property<string>("RouterPath")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("路由路径");
+
+                    b.Property<int>("SortOrder")
                         .HasColumnType("int")
-                        .HasComment("排序数字");
-
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint")
-                        .HasComment("状态");
+                        .HasComment("排序值");
 
                     b.Property<string>("SubTitle")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
                         .HasComment("副标题");
 
-                    b.Property<string>("Title")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("标题");
-
                     b.HasKey("Id");
 
                     b.HasIndex("ChannelId");
+
+                    b.HasIndex("Code");
+
+                    b.HasIndex("IsActive");
 
                     b.HasIndex("Name");
 
                     b.HasIndex("ParentId");
 
-                    b.HasIndex("Status");
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
                     b.ToTable("ManagerMenu", "system", t =>
                         {

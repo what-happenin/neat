@@ -1,32 +1,31 @@
-[Vue warn]: Unhandled error during execution of native event handler 
-  at <TreeNode key=120 item= 
-{id: 120, parentId: 100, channelId: 0, name: 'sys_manager', text: '管理员列表', …}
- root-item= 
-{id: 100, parentId: 0, channelId: 0, name: 'sys_root', text: '系统管理', …}
- > 
-  at <BaseTransition onBeforeEnter=fn<onBeforeEnter> onEnter=fn onAfterEnter=fn<afterEnter>  ... > 
-  at <Transition name="el-collapse-transition" onBeforeEnter=fn<beforeEnter> onEnter=fn<enter>  ... > 
-  at <ElCollapseTransition> 
-  at <TreeMenu mini=false data= 
-(7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
- class="sidebar-nav" > 
-  at <BaseTransition appear=false persisted=false mode=undefined  ... > 
-  at <Transition name="el-fade-in-linear" > 
-  at <ElAside class="main-left" width="226px" > 
-  at <ElContainer class="main-container" > 
-  at <Index onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< 
-Proxy(Object) {__v_skip: true}
- > > 
-  at <RouterView> 
-  at <ElConfigProvider locale= 
-{name: 'zh-cn', el: {…}}
- > 
-  at <App>
-chunk-EJ7EDN65.js?v=106d2bd0:2610 Uncaught TypeError: Cannot set properties of undefined (setting 'isSelected')
-    at onSelect (TreeMenu.vue?t=1768573054135:100:22)
-    at onClick (TreeMenu.vue?t=1768573054135:51:6)
-
-
-chunk-EJ7EDN65.js?v=106d2bd0:2610 Uncaught TypeError: Cannot set properties of undefined (setting 'isSelected')
-    at onSelect (TreeMenu.vue?t=1768573054135:100:22)
-    at onClick (TreeMenu.vue?t=1768573054135:51:6)
+2026-01-17 23:56:09.1462||INFO|Program|========== 应用程序启动完成，开始监听请求 ========== |url: |action: 
+2026-01-17 23:56:09.2882||WARN|Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter|An error occurred while trying to create a DataContractSerializer for the type 'Common.Helpers.PaginationList`1[[Model.Dtos.DataOrg.SmartRefine.TemplateDto, Model, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null]]'. System.Runtime.Serialization.InvalidDataContractException: Type 'Common.Helpers.PaginationList`1[Model.Dtos.DataOrg.SmartRefine.TemplateDto]' cannot be serialized. Consider marking it with the DataContractAttribute attribute, and marking all of its members you want serialized with the DataMemberAttribute attribute. Alternatively, you can ensure that the type is public and has a parameterless constructor - all public members of the type will then be serialized, and no attributes will be required.
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.ThrowInvalidDataContractException(String message, Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Int32 id, RuntimeTypeHandle typeHandle, Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.GetDataContractSkipValidation(Int32 id, RuntimeTypeHandle typeHandle, Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.GetDataContract(RuntimeTypeHandle typeHandle)
+   at System.Runtime.Serialization.XsdDataContractExporter.GetRootElementName(Type type)
+   at Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter.CreateSerializer(Type type)|url: |action: 
+2026-01-17 23:56:09.2922||WARN|Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter|An error occurred while trying to create a DataContractSerializer for the type 'Common.Helpers.PaginationList`1[[Model.Dtos.DataOrg.SmartRefine.TemplateGroupDto, Model, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null]]'. System.Runtime.Serialization.InvalidDataContractException: Type 'Common.Helpers.PaginationList`1[Model.Dtos.DataOrg.SmartRefine.TemplateGroupDto]' cannot be serialized. Consider marking it with the DataContractAttribute attribute, and marking all of its members you want serialized with the DataMemberAttribute attribute. Alternatively, you can ensure that the type is public and has a parameterless constructor - all public members of the type will then be serialized, and no attributes will be required.
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.ThrowInvalidDataContractException(String message, Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.CreateDataContract(Int32 id, RuntimeTypeHandle typeHandle, Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.DataContractCriticalHelper.GetDataContractSkipValidation(Int32 id, RuntimeTypeHandle typeHandle, Type type)
+   at System.Runtime.Serialization.DataContracts.DataContract.GetDataContract(RuntimeTypeHandle typeHandle)
+   at System.Runtime.Serialization.XsdDataContractExporter.GetRootElementName(Type type)
+   at Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter.CreateSerializer(Type type)|url: |action: 
+2026-01-17 23:56:09.3233||INFO|Hangfire.BackgroundJobServer|Starting Hangfire Server using job storage: 'SQL Server: 192.168.233.130,1433@Neat' |url: |action: 
+2026-01-17 23:56:09.3233||INFO|Hangfire.BackgroundJobServer|Using the following options for SQL Server job storage: Queue poll interval: 00:00:15. |url: |action: 
+2026-01-17 23:56:09.3233||INFO|Hangfire.BackgroundJobServer|Using the following options for Hangfire Server:
+    Worker count: 12
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15 |url: |action: 
+2026-01-17 23:56:09.3233||INFO|Hangfire.Server.BackgroundServerProcess|Server whathappenin:34528:2e9bc17e successfully announced in 5.9274 ms |url: |action: 
+2026-01-17 23:56:09.3387||INFO|Hangfire.Server.BackgroundServerProcess|Server whathappenin:34528:2e9bc17e is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, SqlServerHeartbeatProcess, Worker, DelayedJobScheduler, RecurringJobScheduler... |url: |action: 
+2026-01-17 23:56:09.3387||INFO|Hangfire.Server.ServerWatchdog|1 servers were removed due to timeout |url: |action: 
+2026-01-17 23:56:09.3387||INFO|Hangfire.Server.BackgroundServerProcess|Server whathappenin:34528:2e9bc17e all the dispatchers started |url: |action: 
+2026-01-17 23:56:26.0463||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 42 |url: http://localhost/account/manager/menu|action: GetNavList
+2026-01-17 23:56:26.0612||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 0 |url: http://localhost/account/manager/menu|action: GetNavList
+2026-01-17 23:56:26.0612||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 0 |url: http://localhost/account/manager/menu|action: GetNavList

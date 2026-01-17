@@ -16,13 +16,15 @@
 					<component v-else-if="item.icon" :is="item.icon" class="el-icon" />
 					<i v-else class="iconfont icon-folder"></i>
 					<span>{{ item.text }}</span>
-					<b class="iconfont icon-arrow-down" v-if="item.children && item.children.length > 0"
+					<b class="iconfont icon-arrow-down" v-if="item.children && item.children.some(c => !c.isHidden)"
 						:style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"></b>
 				</h2>
 
 				<el-collapse-transition>
 					<ul v-show="item.isExpand">
-						<tree-node v-for="subItem in item.children" :key="subItem.id" :item="subItem" :root-item="item" :siblings="item.children" />
+						<template v-for="subItem in item.children" :key="subItem.id">
+							<tree-node v-if="!subItem.isHidden" :item="subItem" :root-item="item" :siblings="item.children" />
+						</template>
 					</ul>
 				</el-collapse-transition>
 			</div>
@@ -60,7 +62,8 @@ const TreeNode = (props) => {
 	const rootItem = props.rootItem || props['root-item']
 	const siblings = props.siblings || []
 	
-	const hasChildren = item.children && item.children.length > 0
+	const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
+	const hasChildren = visibleChildren.length > 0
 	
 	// 图标渲染
 	const renderNodeIcon = (icon) => {
@@ -105,11 +108,11 @@ const TreeNode = (props) => {
 		hasChildren ? h(ElCollapseTransition, {}, {
 			default: () => h('ul', { 
 				style: { display: item.isExpand ? 'block' : 'none' } 
-			}, item.children.map(child => h(TreeNode, { 
+			}, visibleChildren.map(child => h(TreeNode, { 
 				key: child.id, 
 				item: child, 
 				rootItem: rootItem,
-				siblings: item.children
+				siblings: visibleChildren
 			})))
 		}) : null
 	])
@@ -117,8 +120,9 @@ const TreeNode = (props) => {
 
 // 事件处理
 const onRootClick = (item, index) => {
-	// 如果没有子菜单，直接跳转
-	if (!item.children || item.children.length === 0) {
+	const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
+	// 如果没有可见子菜单，直接跳转
+	if (visibleChildren.length === 0) {
 		onSelect(item, item)
 		return
 	}
@@ -150,7 +154,13 @@ const onSelect = (rootItem, item) => {
 	// 构建 URL
 	let linkUrl = item.href
 	if (linkUrl && item.channelId > 0) {
-		linkUrl += `/${item.channelId}`
+		// 智能替换参数或追加ID
+		if (linkUrl.includes(':channelId') || linkUrl.includes(':id')) {
+			linkUrl = linkUrl.replace(/:channelId(\(.*\))?/, item.channelId)
+							 .replace(/:id(\(.*\))?/, item.channelId)
+		} else {
+			linkUrl += `/${item.channelId}`
+		}
 	}
 	
 	// 存储并跳转
@@ -246,6 +256,7 @@ const initData = () => {
 }
 
 watch(() => props.data, (val) => {
+	console.log('props.data', val)
 	datas.listData = val
 	initData()
 }, { immediate: true })

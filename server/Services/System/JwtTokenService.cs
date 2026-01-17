@@ -32,12 +32,14 @@ namespace Services.System
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+        RoleManager<ApplicationRole> roleManager,
         ICacheService cacheService,
         IMd5HashingService md5HashingService) : BaseService(contentFactory, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
+        private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
 
@@ -367,6 +369,21 @@ namespace Services.System
             {
                 var roleClaim = new Claim(ClaimTypes.Role, roleName);
                 claims.Add(roleClaim);
+
+                // Add Role Permissions to Claims
+                var role = await _roleManager.FindByNameAsync(roleName);
+                if (role != null)
+                {
+                    var roleClaims = await _roleManager.GetClaimsAsync(role);
+                    foreach (var rc in roleClaims)
+                    {
+                        // Avoid duplicates if multiple roles have same permission
+                        if (!claims.Any(c => c.Type == rc.Type && c.Value == rc.Value))
+                        {
+                            claims.Add(rc);
+                        }
+                    }
+                }
             }
 
             return claims;

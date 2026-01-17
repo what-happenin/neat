@@ -184,14 +184,30 @@ export const ManagerApi = {
    * 获取所有菜单
    */
   getAllMenus() {
-    return http.get('/api/system/manager-roles/menu-tree')
+    return http.get('/admin/manager/menu')
   },
 
   /**
-   * 获取所有菜单树 (Alias for getAllMenus, used in authorize.vue)
+   * 获取当前用户导航菜单树
+   * Use this for Sidebar/Router (Client View)
    */
-  getMenuTree() {
+  getNavTree() {
+    return http.get('/account/manager/menu')
+  },
+
+  /**
+   * 获取菜单选项树 (用于下拉选择)
+   */
+  getMenuOptions() {
     return this.getAllMenus()
+  },
+
+  /**
+   * 获取角色授权专用的菜单树 (包含 Resource 按钮权限)
+   * Used in authorize.vue
+   */
+  getRoleMenuTree() {
+    return http.get('/api/system/manager-roles/menu-tree')
   },
   
   /**
@@ -287,5 +303,79 @@ export const ManagerApi = {
   deleteOrgs(ids) {
     // 后端暂无批量删除接口，使用并发删除
     return Promise.all(ids.map(id => this.deleteOrg(id)))
+  },
+
+  // ==========================================
+  // 菜单管理 (Menus)
+  // ==========================================
+
+  /**
+   * 获取菜单树
+   * @param {Object} params 查询参数 (keyword, isActive)
+   */
+  getMenuTree(params) {
+    return http.get('/admin/manager/menu', { params })
+  },
+
+  /**
+   * 获取菜单详情
+   * @param {Number} id 菜单ID
+   */
+  getMenu(id) {
+    return http.get(`/admin/manager/menu/${id}`)
+  },
+
+  /**
+   * 创建菜单
+   * @param {Object} data 菜单对象
+   */
+  createMenu(data) {
+    return http.post('/admin/manager/menu', data)
+  },
+
+  /**
+   * 更新菜单
+   * @param {Number} id 菜单ID
+   * @param {Object} data 菜单对象
+   */
+  updateMenu(id, data) {
+    return http.put(`/admin/manager/menu/${id}`, data)
+  },
+
+  /**
+   * 局部更新菜单
+   * @param {Number} id 菜单ID
+   * @param {String} path 字段路径 (e.g., "/sortOrder")
+   * @param {Any} value 值
+   */
+  patchMenu(id, path, value) {
+    return http.patch(`/admin/manager/menu/${id}`, [
+      { op: "replace", path: path, value: value }
+    ])
+  },
+
+  /**
+   * 删除菜单
+   * @param {Number} id 菜单ID
+   */
+  deleteMenu(id) {
+    return http.delete(`/admin/manager/menu/${id}`)
+  },
+
+  /**
+   * 批量删除菜单
+   * @param {Array<Number>} ids 菜单ID数组
+   */
+  deleteMenus(ids) {
+    return http.delete(`/admin/manager/menu?ids=${ids.toString()}`)
+  },
+
+  /**
+   * 获取上级菜单选项 (用于下拉框)
+   * 通常也是返回树结构，但可能经过轻量化处理
+   */
+  getMenuOptions() {
+    return http.get('/admin/manager/menu') // 复用列表接口，前端自行处理下拉树
   }
+
 }

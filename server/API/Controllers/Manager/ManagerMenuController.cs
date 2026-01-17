@@ -7,6 +7,7 @@ using Common.Exceptions;
 using IServices;
 using Model.Entities;
 using Model.Dtos;
+using Model.Dtos.Manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -32,28 +33,17 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpGet]
-
-        [AuthorizeFilter("ManagerMenu", ActionType.View)]
-        public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
+        [PermissionAuthorize("system:menu:list")]
+        public async Task<IActionResult> GetList([FromQuery] ManagerMenuParameter param)
         {
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<ManagerMenusDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            //如果有查询关健字
-            var parentId = 0; //父节点ID
-            if (!string.IsNullOrWhiteSpace(param.Keyword))
-            {
-                var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => (x.Title != null && x.Title.Contains(param.Keyword)));
-                if (model == null)
-                {
-                    throw new ResponseException("暂无查询记录");
-                }
-                parentId = model.Id;
-            }
+            
             //获取数据库列表
-            var resultFrom = await _managerMenuService.QueryListAsync(parentId);
+            var resultFrom = await _managerMenuService.QueryListAsync(param);
             //使用AutoMapper转换成ViewModel
             //根据字段进行塑形
             var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
@@ -66,8 +56,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpGet("{navId}")]
-
-        [AuthorizeFilter("ManagerMenu", ActionType.View)]
+        [PermissionAuthorize("system:menu:list")]
         public async Task<IActionResult> GetById([FromRoute] int navId, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -88,20 +77,20 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpPost]
-
-        [AuthorizeFilter("ManagerMenu", ActionType.Add)]
+        [PermissionAuthorize("system:menu:add")]
         public async Task<IActionResult> Add([FromBody] ManagerMenusEditDto modelDto)
         {
             //检查菜单名称是否重复
-            if (await _managerMenuService.ExistsAsync<ManagerMenus>(x => x.Name != null && x.Name.ToLower().Equals(modelDto.Name!.ToLower())))
+            // Name (Identifier) maps to Code
+            if (await _managerMenuService.ExistsAsync<ManagerMenus>(x => x.Code != null && x.Code.ToLower().Equals(modelDto.Name!.ToLower())))
             {
                 throw new ResponseException($"菜单名称[{modelDto.Name}]已存在，请更换后重试", ErrorCode.RepeatField);
             }
             //映射成实体
             var model = _mapper.Map<ManagerMenus>(modelDto);
             //获取当前用户名
-            model.AddBy = _userService.GetUserName();
-            model.AddTime = DateTime.Now;
+            model.CreatedBy = _userService.GetUserName();
+            model.CreatedTime = DateTime.Now;
             //写入数据库
             var sourceModel = await _managerMenuService.AddAsync(model);
             //映射成DTO再返回，否则出错
@@ -122,15 +111,16 @@ namespace API.Controllers.Manager
             var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => x.Id == navId)
                 ?? throw new ResponseException($"数据不存在或已删除");
             //检查站点名称是否重复
-            if (model.Name?.ToLower() != modelDto.Name?.ToLower()
-                && await _managerMenuService.ExistsAsync<Sites>(x => x.Name!.ToLower() == modelDto.Name!.ToLower()))
-            {
-                throw new ResponseException($"菜单名称[{modelDto.Name}]已存在", ErrorCode.RepeatField);
-            }
-
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
+            // Logic moved to Service.UpdateAsync, but checking here is also fine or redundant.
+            // Service.UpdateAsync checks Code uniqueness. 
+            // Here checks Name? modelDto.Name maps to Code.
+            
+            //更新操作AutoMapper替我们完成
             _mapper.Map(modelDto, model);
-            var result = await _managerMenuService.SaveAsync();
+            
+            // Call specific UpdateAsync to handle Path cascading
+            await _managerMenuService.UpdateAsync(model);
+            
             return NoContent();
         }
 
@@ -157,9 +147,11 @@ namespace API.Controllers.Manager
             {
                 return ValidationProblem(ModelState);
             }
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
+            //更新操作AutoMapper替我们完成
             _mapper.Map(modelToPatch, model);
-            await _managerMenuService.SaveAsync();
+            
+            // Call specific UpdateAsync to handle Path cascading
+            await _managerMenuService.UpdateAsync(model);
 
             return NoContent();
         }

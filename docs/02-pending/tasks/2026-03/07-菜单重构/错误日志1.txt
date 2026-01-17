@@ -1,0 +1,85 @@
+edit.vue:209 [Vue warn]: Invalid prop: type check failed for prop "disabled". Expected Boolean, got Number with value 0. 
+  at <ElInput modelValue="/devtool/components" onUpdate:modelValue=fn placeholder="URL路径 (e.g. /sys/user)"  ... > 
+  at <ElFormItem prop="routerPath" label="路由地址:" > 
+  at <ElCol span=12 > 
+  at <ElRow gutter=20 > 
+  at <ElTabPane label="基本信息" name="info" > 
+  at <ElTabs modelValue="info" onUpdate:modelValue=fn type="card" > 
+  at <ElForm ref="formRef" model= 
+{id: 871, children: Array(0), parentId: 870, channelId: 0, name: '组件库', …}
+ rules= 
+{title: Array(1), name: Array(2), sortId: Array(1)}
+  ... > 
+  at <FormBox ref="editFormRef" modelValue= 
+{id: 871, children: Array(0), parentId: 870, channelId: 0, name: '组件库', …}
+ onUpdate:modelValue=fn  ... > 
+  at <ElDialogContent key=0 ref_key="dialogContentRef" ref=Ref< 
+Proxy(Object) {…}
+ >  ... > 
+  at <ElFocusTrap loop="" trapped=true focus-start-el="container"  ... > 
+  at <ElOverlay custom-mask-event="" mask=true overlay-class=undefined  ... > 
+  at <BaseTransition onAfterEnter=fn<afterEnter> onAfterLeave=fn<afterLeave> onBeforeLeave=fn<beforeLeave>  ... > 
+  at <Transition name="dialog-fade" onAfterEnter=fn<afterEnter> onAfterLeave=fn<afterLeave>  ... > 
+  at <ElDialog title="编辑菜单" width="820px" modelValue=true  ... > 
+  at <Edit modelValue=true onUpdate:modelValue=fn asDialog=true  ... > 
+  at <List onLoadMenu=fn<loadMenu> config= 
+{webName: '简序Neat', webLogo: null, webUrl: 'http://www.neatu.cn', webVersion: 'v0.0.1', webCompany: 'xxx软件有限公司', …}
+ user= 
+{id: 1, userId: 1, createdTime: '2026-01-15 14:55:43', lastLoginIp: '::1', lastLoginTime: '2026-01-17 21:50:41', …}
+  ... > 
+  at <RouterView key="/manager/menu/list" onLoadMenu=fn<loadMenu> config= 
+{webName: '简序Neat', webLogo: null, webUrl: 'http://www.neatu.cn', webVersion: 'v0.0.1', webCompany: 'xxx软件有限公司', …}
+  ... > 
+  at <ElMain class="main-right" > 
+  at <ElContainer> 
+  at <ElContainer class="main-container" > 
+  at <Index onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< 
+Proxy(Object) {__v_skip: true}
+ > > 
+  at <RouterView> 
+  at <ElConfigProvider locale= 
+{name: 'zh-cn', el: {…}}
+ > 
+
+
+ manager.js:351  PATCH http://localhost:5200/admin/manager/menu/610 422 (Unprocessable Entity)
+dispatchXhrRequest @ axios.js?v=106d2bd0:1514
+xhr @ axios.js?v=106d2bd0:1374
+dispatchRequest @ axios.js?v=106d2bd0:1591
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+httpMethod @ axios.js?v=106d2bd0:1885
+wrap @ axios.js?v=106d2bd0:8
+patchMenu @ manager.js:351
+patchField @ useListHelpers.js:178
+updateField @ list.vue:196
+onChange @ list.vue:80
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+emit @ chunk-EJ7EDN65.js?v=106d2bd0:6771
+(anonymous) @ chunk-EJ7EDN65.js?v=106d2bd0:10638
+setCurrentValue @ element-plus.js?v=106d2bd0:21442
+increase @ element-plus.js?v=106d2bd0:21392
+handler @ element-plus.js?v=106d2bd0:8654
+(anonymous) @ element-plus.js?v=106d2bd0:8669
+manager.js:351  PATCH http://localhost:5200/admin/manager/menu/610 422 (Unprocessable Entity)
+dispatchXhrRequest @ axios.js?v=106d2bd0:1514
+xhr @ axios.js?v=106d2bd0:1374
+dispatchRequest @ axios.js?v=106d2bd0:1591
+Promise.then
+request @ axios.js?v=106d2bd0:1838
+httpMethod @ axios.js?v=106d2bd0:1885
+wrap @ axios.js?v=106d2bd0:8
+patchMenu @ manager.js:351
+patchField @ useListHelpers.js:178
+updateField @ list.vue:196
+onChange @ list.vue:80
+callWithErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2541
+callWithAsyncErrorHandling @ chunk-EJ7EDN65.js?v=106d2bd0:2548
+emit @ chunk-EJ7EDN65.js?v=106d2bd0:6771
+(anonymous) @ chunk-EJ7EDN65.js?v=106d2bd0:10638
+setCurrentValue @ element-plus.js?v=106d2bd0:21442
+increase @ element-plus.js?v=106d2bd0:21392
+handler @ element-plus.js?v=106d2bd0:8654
+(anonymous) @ element-plus.js?v=106d2bd0:8669
+manager.js:351  PATCH http://localhost:5200/admin/manager/menu/610 422 (Unprocessable Entity)
