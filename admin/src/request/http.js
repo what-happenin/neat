@@ -86,14 +86,20 @@ service.interceptors.response.use(
             return Promise.reject(error)
         }
 
-        // --- 场景 3: Token 过期 (401 + Header 标识 或 ErrorCode=403) ---
-        // 后端通常会在 Header 中通过 'token-expired': 'true' 告知前端这是 Token 过期而非无效
-        // 同时也兼容后端返回的 ErrorCode.TokenExpired (403)
+        // --- 场景 3: Token 过期 (401) ---
+        // 逻辑梳理：
+        // 1. HTTP 401 通常意味着未授权（Token 无效/过期）。
+        // 2. 业务状态码 407 (ErrorCode.NoPermission) 有时也会返回 HTTP 401，但这表示"已登录但无权访问"，不应刷新 Token。
+        // 3. 因此，只要是 HTTP 401 且非 407，我们都尝试刷新 Token。
+        const status = resp ? resp.status : 0
         const serverCode = resp && resp.data ? resp.data.code : null
         
-        if (resp && resp.status === 401) {
-            if (resp.headers['token-expired'] || serverCode === 403) {
+        if (status === 401) {
+            if (serverCode !== 407) {
+                console.debug('[HTTP] 401 detected, attempting refresh. URL:', error.config.url)
                 return handleTokenRefresh(error)
+            } else {
+                console.debug('[HTTP] 401 detected but code is 407 (NoPermission). URL:', error.config.url)
             }
         }
 
@@ -120,14 +126,13 @@ service.interceptors.response.use(
 
         // --- 场景 5: HTTP 状态码处理 ---
         if (resp) {
-            switch (resp.status) {
+            switch (status) {
                 case 401:
-                    // ErrorCode.NoPermission (407) 也会返回 401 状态码，但不应强制登出
-                    if (serverCode === 407) {
-                        // 仅提示消息，不执行登出
-                        // message 已在场景 4 中提取
-                    } else if (!resp.headers['token-expired'] && serverCode !== 403) {
-                        // 真正的未授权（非过期，且非无权限），强制登出
+                    // 既然上面的逻辑已经拦截了"非 407 的 401"去刷新 Token
+                    // 能走到这里的 401，理论上只应该是 serverCode === 407
+                    // 如果出现其他情况，说明漏网了，为了安全起见打印日志
+                    if (serverCode !== 407) {
+                        console.warn('[HTTP] Unhandled 401 reached switch block. Code:', serverCode)
                         handleUnauthorized()
                     }
                     break

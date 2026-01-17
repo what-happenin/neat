@@ -123,6 +123,13 @@
 	const routeKey = computed(() => {
 		return router.currentRoute.value.path
 	})
+
+    // 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
+    watch(() => permissionStore.menuList, (val) => {
+        if (val && val.length > 0) {
+            datas.listData = val
+        }
+    })
 	
 	//加载目录
 	const loadMenu = async() => {

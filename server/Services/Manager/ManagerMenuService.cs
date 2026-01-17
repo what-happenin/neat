@@ -73,6 +73,17 @@ namespace Services.Manager
                 query = query.Where(x => x.Name.Contains(param.Keyword) || x.Code.Contains(param.Keyword));
             }
 
+            // Filter Hidden Menus (IsHidden)
+            // 默认情况下，如果不显式指定 IsIncludeHidden=true，则过滤掉 IsHidden=true 的菜单
+            // 这样满足：
+            // 1. 角色授权列表 (默认不传) -> 过滤隐藏菜单
+            // 2. 左侧导航菜单 (默认不传) -> 过滤隐藏菜单
+            // 3. 菜单管理列表 (前端已修改传 true) -> 显示所有菜单
+            if (!param.IsIncludeHidden)
+            {
+                query = query.Where(x => !x.IsHidden);
+            }
+            
             // Filter by ParentId (Subtree)
             long? rootId = null;
             if (param.ParentId.HasValue && param.ParentId.Value > 0)
@@ -181,7 +192,8 @@ namespace Services.Manager
             }
 
             var allList = await _context.Set<ManagerMenus>()
-                .Where(x => !x.IsDeleted)
+                
+                .Where(x => !x.IsDeleted && x.IsHidden == false)
                 .OrderBy(x => x.SortOrder)
                 .ToListAsync();
 
@@ -208,25 +220,25 @@ namespace Services.Manager
                      var actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
                      
                      foreach (var action in actions)
-                     {
-                         var actionName = action.ToString();
-                         // Standard Permission Format: Permission.Action (e.g., system.user.View)
-                         var permString = $"{m.Permission}.{actionName}";
-                         
-                         bool isSelected = false;
-                         // Check if claim exists
-                         if (claims.Any(x => x.Value == permString))
-                         {
-                             isSelected = true;
-                         }
-                         
-                         dto.Resource.Add(new ManagerMenuResourcesDto
-                         {
-                             Name = actionName, // e.g. "View"
-                             Title = action.DisplayName(), // e.g. "查看"
-                             IsSelected = isSelected
-                         });
-                     }
+                    {
+                        var actionName = action.ToString().ToLower();
+                        // Standard Permission Format: Permission.Action (e.g., system.user.View -> system.user.view)
+                        var permString = $"{m.Permission}.{actionName}";
+                        
+                        bool isSelected = false;
+                        // Check if claim exists
+                        if (claims.Any(x => x.Value == permString))
+                        {
+                            isSelected = true;
+                        }
+                        
+                        dto.Resource.Add(new ManagerMenuResourcesDto
+                        {
+                            Name = actionName, // e.g. "view"
+                            Title = action.DisplayName(), // e.g. "查看"
+                            IsSelected = isSelected
+                        });
+                    }
                 }
                 
                 dtoList.Add(dto);

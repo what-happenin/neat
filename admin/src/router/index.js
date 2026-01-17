@@ -47,6 +47,14 @@ router.beforeEach(async (to, from, next) => {
 		// 未登录则跳转到登录界面
 		next('/login')
 	} else {
+        // 如果是 404 页面，且用户未登录，并且路径不是公开页面，则跳转到登录
+        // 解决清空 Storage 后刷新动态路由页面跳转 404 而不是 Login 的问题
+        if (to.name === '404' && !store.isLoggedIn) {
+            // 排除明确的公开路径（如 /login, /register 等已在 requiresAuth=false 中处理）
+            // 这里主要针对"原本需要权限但因为动态路由未加载而掉入 404"的情况
+            next('/login')
+            return
+        }
 		next()
 	}
 });

@@ -132,7 +132,7 @@ namespace API.Controllers.Manager
         [HttpPatch("{navId}")]
 
         [AuthorizeFilter("ManagerMenu", ActionType.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] JsonPatchDocument<ManagerMenusEditDto> patchDocument)
+        public async Task<IActionResult> Patch([FromRoute] int navId, [FromBody] JsonPatchDocument<ManagerMenusEditDto> patchDocument)
         {
             var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => x.Id == navId);
             if (model == null)
@@ -153,7 +153,7 @@ namespace API.Controllers.Manager
             // Call specific UpdateAsync to handle Path cascading
             await _managerMenuService.UpdateAsync(model);
 
-            return NoContent();
+            return Ok();
         }
 
         /// <summary>
@@ -206,7 +206,7 @@ namespace API.Controllers.Manager
         /// 示例：/account/manager/menu
         /// </summary>
         [HttpGet("/account/manager/menu")]
-
+        [Authorize]
         public async Task<IActionResult> GetNavList([FromQuery] BaseParameter param)
         {
             //检测参数是否合法
