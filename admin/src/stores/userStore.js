@@ -30,6 +30,14 @@ export const useUserStore = defineStore('userStore', {
 			    router.push({path: '/'})
             }
 		},
+        /**
+         * 更新 Token (仅更新状态，不跳转)
+         * 用于 Token 自动刷新场景
+         */
+        updateToken(token) {
+            this.token = token
+            // localStorage 已在 http.js 中更新，此处主要同步 Store 状态
+        },
 		async logout() {
 			//调用后端注销接口
 			try {

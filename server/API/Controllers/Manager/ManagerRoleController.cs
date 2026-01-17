@@ -29,22 +29,7 @@ namespace API.Controllers.Manager
         private readonly IManagerMenuService _managerMenuService = managerMenuService;
 
         #region 管理员调用接口==========================
-        /// <summary>
-        /// 根据ID获取数据
-        /// 示例：/admin/manager/role/menu
-        /// </summary>
-        [HttpGet("menu-tree")]
-        [AuthorizeFilter("ManagerRole", ActionType.View)]
-        public async Task<IActionResult> GetNavigation()
-        {
-            //查询数据库获取实体
-            var result = await _managerMenuService.QueryListByRoleIdAsync(0, WriteRoRead.Write);
-            if (result == null)
-            {
-                throw new ResponseException("菜单导航不存在或已删除");
-            }
-            return Ok(result);
-        }
+        
 
         /// <summary>
         /// 根据ID获取数据
@@ -177,6 +162,23 @@ namespace API.Controllers.Manager
             
             await _managerRoleService.DeleteAsync(x => ids.Contains(x.Id));
             return NoContent();
+        }
+
+        /// <summary>
+        /// 根据ID获取数据
+        /// 示例：/admin/manager/role/menu
+        /// </summary>
+        [HttpGet("menu-tree")]
+        [AuthorizeFilter("ManagerRole", ActionType.View)]
+        public async Task<IActionResult> GetNavigation()
+        {
+            //查询数据库获取实体
+            var result = await _managerMenuService.QueryListByRoleIdAsync(0, WriteRoRead.Write);
+            if (result == null)
+            {
+                throw new ResponseException("菜单导航不存在或已删除");
+            }
+            return Ok(result);
         }
 
         /// <summary>

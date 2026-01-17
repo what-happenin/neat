@@ -53,21 +53,33 @@ namespace DBFactory.Seeders.System
                 new ManagerMenus { Id = 210, ParentId = 200, ChannelId = 1, Name = "news_root", Title = "新闻资讯", SortId = 10, Controller = "Article@1", Resource = "Show" },
                 new ManagerMenus { Id = 211, ParentId = 210, ChannelId = 1, Name = "news_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@1", Resource = "Show,View,Add,Edit,Audit,Delete" },
                 new ManagerMenus { Id = 212, ParentId = 210, ChannelId = 1, Name = "news_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@1", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 213, ParentId = 210, ChannelId = 1, Name = "news_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@1", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 214, ParentId = 210, ChannelId = 1, Name = "news_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@1", Resource = "Show,View,Edit,Audit,Delete" },
+                new ManagerMenus { Id = 215, ParentId = 210, ChannelId = 1, Name = "news_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@1", Resource = "Show,View,Add,Edit,Audit,Delete" },
                 
                 // Photo
                 new ManagerMenus { Id = 220, ParentId = 200, ChannelId = 2, Name = "photo_root", Title = "图片分享", SortId = 20, Controller = "Article@2", Resource = "Show" },
                 new ManagerMenus { Id = 221, ParentId = 220, ChannelId = 2, Name = "photo_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@2", Resource = "Show,View,Add,Edit,Audit,Delete" },
                 new ManagerMenus { Id = 222, ParentId = 220, ChannelId = 2, Name = "photo_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@2", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 223, ParentId = 220, ChannelId = 2, Name = "photo_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@2", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 224, ParentId = 220, ChannelId = 2, Name = "photo_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@2", Resource = "Show,View,Edit,Audit,Delete" },
+                new ManagerMenus { Id = 225, ParentId = 220, ChannelId = 2, Name = "photo_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@2", Resource = "Show,View,Add,Edit,Audit,Delete" },
 
                 // Video
                 new ManagerMenus { Id = 230, ParentId = 200, ChannelId = 3, Name = "video_root", Title = "视频中心", SortId = 30, Controller = "Article@3", Resource = "Show" },
                 new ManagerMenus { Id = 231, ParentId = 230, ChannelId = 3, Name = "video_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@3", Resource = "Show,View,Add,Edit,Audit,Delete" },
                 new ManagerMenus { Id = 232, ParentId = 230, ChannelId = 3, Name = "video_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@3", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 233, ParentId = 230, ChannelId = 3, Name = "video_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@3", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 234, ParentId = 230, ChannelId = 3, Name = "video_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@3", Resource = "Show,View,Edit,Audit,Delete" },
+                new ManagerMenus { Id = 235, ParentId = 230, ChannelId = 3, Name = "video_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@3", Resource = "Show,View,Add,Edit,Audit,Delete" },
 
                 // Download
                 new ManagerMenus { Id = 240, ParentId = 200, ChannelId = 4, Name = "down_root", Title = "资源下载", SortId = 40, Controller = "Article@4", Resource = "Show" },
                 new ManagerMenus { Id = 241, ParentId = 240, ChannelId = 4, Name = "down_list", Title = "内容列表", LinkUrl = "/article/list", SortId = 10, Controller = "Article@4", Resource = "Show,View,Add,Edit,Audit,Delete" },
                 new ManagerMenus { Id = 242, ParentId = 240, ChannelId = 4, Name = "down_cat", Title = "栏目类别", LinkUrl = "/article/category/list", SortId = 20, Controller = "ArticleCategory@4", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 243, ParentId = 240, ChannelId = 4, Name = "down_label", Title = "标签管理", LinkUrl = "/article/label/list", SortId = 30, Controller = "ArticleLabel@4", Resource = "Show,View,Add,Edit,Delete" },
+                new ManagerMenus { Id = 244, ParentId = 240, ChannelId = 4, Name = "down_comment", Title = "评论管理", LinkUrl = "/article/comment/list", SortId = 40, Controller = "ArticleComment@4", Resource = "Show,View,Edit,Audit,Delete" },
+                new ManagerMenus { Id = 245, ParentId = 240, ChannelId = 4, Name = "down_contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", SortId = 50, Controller = "ArticleContribute@4", Resource = "Show,View,Add,Edit,Audit,Delete" },
             };
         }
 
