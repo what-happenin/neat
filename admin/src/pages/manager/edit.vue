@@ -94,7 +94,7 @@
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
     import { ManagerApi } from '@/api/manager'
     import { ManagerStatus } from '@/constants/manager'
-    import { Validators } from '@/utils/validators'
+    import { Validators } from '@/utils/validator'
 
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

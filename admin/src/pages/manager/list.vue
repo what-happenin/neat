@@ -231,7 +231,7 @@
 	import DateRangePicker from '@/components/control/DateRangePicker.vue'
 	
 	import { usePagination, useListHelpers, useConfirmDelete, buildOrderByFromSort } from '@/composables/useListHelpers'
-	import { exportFile } from '@/utils/fileUtils'
+	import { exportFile } from '@/utils/file'
     import { ManagerApi } from '@/api/manager'
     import { ManagerStatus } from '@/constants/manager'
     import { useEnumStore } from '@/stores/enums'

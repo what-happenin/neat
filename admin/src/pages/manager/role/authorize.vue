@@ -86,7 +86,7 @@
 	import { ManagerApi } from '@/api/manager.js'
 	import { useRoute } from "vue-router"
 	import { useI18n } from 'vue-i18n'
-	import * as TreeUtils from '@/utils/treeUtils.js'
+	import * as TreeUtils from '@/utils/tree.js'
 	import { useEnumStore } from '@/stores/enums'
 	
 	// 获取全局属性

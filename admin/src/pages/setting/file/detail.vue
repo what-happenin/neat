@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import { formatFileSize } from '@/utils/fileUtils'
+import { formatFileSize } from '@/utils/file'
 
 const props = defineProps({
   data: {

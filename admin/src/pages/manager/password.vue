@@ -32,7 +32,7 @@
 	import { ref,reactive,getCurrentInstance } from "vue"
 	import FormBox from '../../components/layout/FormBox.vue'
     import { useUserStore } from '../../stores/userStore.js'
-    import { Validators } from '../../utils/validators.js'
+    import { Validators } from '../../utils/validator.js'
 	
 	//获取全局属性
 	const { proxy } = getCurrentInstance()

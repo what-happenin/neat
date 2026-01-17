@@ -74,7 +74,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from "vue"
-	import * as treeUtils from '@/utils/treeUtils.js'
+	import * as treeUtils from '@/utils/tree.js'
 	import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 	
 	//获取全局属性

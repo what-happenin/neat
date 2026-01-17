@@ -25,7 +25,7 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance } from 'vue'
-import { Validators } from '../../utils/validators'
+import { Validators } from '../../utils/validator'
 const { proxy } = getCurrentInstance()
 const formRef = ref(null)
 const loading = ref(false)
@@ -57,5 +57,5 @@ const onSubmit = () => {
 </script>
 
 <style lang="scss" scoped>
-@use '../../styles/modules/account.scss' as *;
+@use '../../assets/scss/modules/account.scss' as *;
 </style>

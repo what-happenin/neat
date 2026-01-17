@@ -90,7 +90,7 @@
 <script setup>
 import { ref, computed, watch, getCurrentInstance } from 'vue'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { importFile, exportFile } from '@/utils/fileUtils'
+import { importFile, exportFile } from '@/utils/file'
 
 const { proxy } = getCurrentInstance()
 

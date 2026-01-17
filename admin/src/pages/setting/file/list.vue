@@ -102,7 +102,7 @@ import Detail from './detail.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
 import { SettingApi } from '@/api/setting'
-import { formatFileSize } from '@/utils/fileUtils'
+import { formatFileSize } from '@/utils/file'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/userStore'
 

@@ -65,7 +65,7 @@
 <script setup>
 import { ref, reactive, computed, getCurrentInstance, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Validators } from '../../utils/validators'
+import { Validators } from '../../utils/validator'
 
 const route = useRoute()
 const router = useRouter()
@@ -178,7 +178,7 @@ watch(() => route.query, () => { hydrateFromQuery() })
 </script>
 
 <style lang="scss" scoped>
-  @use '../../styles/modules/account.scss' as *;
+  @use '../../assets/scss/modules/account.scss' as *;
 
 </style>
 

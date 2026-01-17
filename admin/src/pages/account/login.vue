@@ -95,7 +95,7 @@
 </script>
 
 <style lang="scss" scoped>
-@use '../../styles/modules/account.scss' as *;
+@use '../../assets/scss/modules/account.scss' as *;
 
 .account-body .box {
   position: relative;
