@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers.Member
 {
@@ -33,7 +34,7 @@ namespace API.Controllers.Member
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("MemberBalance", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Balance.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -57,7 +58,7 @@ namespace API.Controllers.Member
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("MemberBalance", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Balance.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -101,7 +102,7 @@ namespace API.Controllers.Member
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("MemberBalance", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Member.Balance.Add)]
         public async Task<IActionResult> Add([FromBody] MemberBalanceRecordsEditDto modelDto)
         {
             //检查会员是否存在
@@ -128,7 +129,7 @@ namespace API.Controllers.Member
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("MemberBalance", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Balance.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             //检查记录是否存在
@@ -147,7 +148,7 @@ namespace API.Controllers.Member
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("MemberBalance", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Balance.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             //检查参数是否为空

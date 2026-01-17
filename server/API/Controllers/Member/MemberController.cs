@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -43,7 +44,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{userId}")]
         
-        [AuthorizeFilter("Member", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.View)]
         public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] MemberParameter param)
         {
             //检测参数是否合法
@@ -104,7 +105,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Member", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.View)]
         public async Task<IActionResult> GetList([FromQuery] MemberParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -155,7 +156,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Member", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.Add)]
         public async Task<IActionResult> Add([FromBody] MembersEditDto modelDto)
         {
             var model = await _memberService.AddAsync(modelDto);
@@ -169,7 +170,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{userId}")]
         
-        [AuthorizeFilter("Member", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] MembersEditDto modelDto)
         {
             var result = await _memberService.UpdateAsync(userId, modelDto);
@@ -183,7 +184,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{userId}")]
         
-        [AuthorizeFilter("Member", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<MembersEditDto> patchDocument)
         {
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null, WriteRoRead.Write)
@@ -208,7 +209,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{userId}")]
         
-        [AuthorizeFilter("Member", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int userId)
         {
             //查找记录是否存在
@@ -227,7 +228,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Member", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -252,7 +253,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("/admin/member")]
         
-        [AuthorizeFilter("Member", ActionType.Audit)]
+        [PermissionAuthorize(Permissions.Member.MemberInfo.Audit)]
         public async Task<IActionResult> Audit([FromQuery] string Ids)
         {
             if (Ids == null)

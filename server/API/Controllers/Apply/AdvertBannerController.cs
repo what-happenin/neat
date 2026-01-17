@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -34,7 +35,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.View)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -60,7 +61,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.View)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam, [FromQuery] int parentId = 0)
         {
             //检测参数是否合法
@@ -103,7 +104,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.Add)]
         public async Task<IActionResult> Add([FromBody] AdvertBannersEditDto modelDto)
         {
             //映射成实体
@@ -127,7 +128,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] AdvertBannersEditDto modelDto)
         {
             //查找记录
@@ -154,7 +155,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<AdvertBannersEditDto> patchDocument)
         {
             var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null, WriteRoRead.Write)
@@ -186,7 +187,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _advertBannersService.ExistsAsync<AdvertBanners>(x => x.Id == id, WriteRoRead.Write))
@@ -204,7 +205,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
 
-        [AuthorizeFilter("AdvertBanner", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Apply.AdvertBanner.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

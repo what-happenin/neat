@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers.Article
 {
@@ -38,7 +39,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
-        [AuthorizeFilter("Article", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -68,7 +69,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
         
-        [AuthorizeFilter("Article", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.View)]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -102,7 +103,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [AuthorizeFilter("Article", ActionType.View, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.View)]
         public async Task<IActionResult> GetList([FromQuery] ArticleParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] int channelId)
         {
             //检测参数是否合法
@@ -150,7 +151,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPost("{channelId}")]
         
-        [AuthorizeFilter("Article", ActionType.Add, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.Add)]
         public async Task<IActionResult> Add([FromBody] ArticlesAddDto modelDto)
         {
             //验证数据是否合法
@@ -196,7 +197,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
-        [AuthorizeFilter("Article", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] ArticlesEditDto modelDto)
         {
             //验证数据是否合法
@@ -252,7 +253,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
-        [AuthorizeFilter("Article", ActionType.Edit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<ArticlesEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
@@ -285,7 +286,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPut("{channelId}")]
         
-        [AuthorizeFilter("Article", ActionType.Audit, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -323,7 +324,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
-        [AuthorizeFilter("Article", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             if (!await _articleService.ExistsAsync<Articles>(x => x.Id == id))
@@ -341,7 +342,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpDelete("{channelId}")]
         
-        [AuthorizeFilter("Article", ActionType.Delete, "channelId")]
+        [PermissionAuthorize(Permissions.Article.Base.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -32,7 +33,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -75,7 +76,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -100,7 +101,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{type}/{callIndex}")]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
         public async Task<IActionResult> GetCallIndex([FromRoute] int type, [FromRoute] string callIndex, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -130,7 +131,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.Add)]
         public async Task<IActionResult> Add([FromBody] NotifyTemplatesEditDto modelDto)
         {
             //映射成实体
@@ -148,7 +149,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] NotifyTemplatesEditDto modelDto)
         {
             //查找记录
@@ -174,7 +175,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<NotifyTemplatesEditDto> patchDocument)
         {
             var model = await _notifyTemplateService.QueryAsync<NotifyTemplates>(x => x.Id == id, null, WriteRoRead.Write)
@@ -203,7 +204,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //系统默认不允许删除
@@ -222,7 +223,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("NotifyTemplate", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.NotifyTemplate.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

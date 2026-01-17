@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -34,7 +35,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("Payment", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Payment.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] PaymentParameter param)
         {
             //检测参数是否合法
@@ -58,7 +59,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("Payment", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Payment.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] PaymentParameter searchParam)
         {
             //检测参数是否合法
@@ -95,7 +96,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Payment", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Payment.View)]
         public async Task<IActionResult> GetList([FromQuery] PaymentParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -143,7 +144,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Payment", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.Payment.Add)]
         public async Task<IActionResult> Add([FromBody] SitePaymentsEditDto modelDto)
         {
             //映射成实体
@@ -164,7 +165,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("Payment", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Payment.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SitePaymentsEditDto modelDto)
         {
             //查找记录
@@ -191,7 +192,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("Payment", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Payment.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitePaymentsEditDto> patchDocument)
         {
             var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null, WriteRoRead.Write)
@@ -223,7 +224,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("Payment", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Payment.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //检查参数是否正确
@@ -242,7 +243,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Payment", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Payment.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             //检查参数是否为空

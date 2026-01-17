@@ -70,6 +70,7 @@ namespace Model.Dtos.Manager
         /// </summary>
         [Display(Name = "权限标识")]
         [StringLength(100, ErrorMessage = "{0}不可超出{1}字符")]
+        [RegularExpression(@"^[a-z0-9_:]+$", ErrorMessage = "权限标识只能包含小写字母、数字、下划线和冒号")]
         public string? Permission { get; set; }
 
         /// <summary>
@@ -212,6 +213,11 @@ namespace Model.Dtos.Manager
         /// 标题
         /// </summary>
         public string? Title { get; set; }
+
+        /// <summary>
+        /// 权限标识 (Full Permission String)
+        /// </summary>
+        public string? Permission { get; set; }
 
         /// <summary>
         /// 是否选中

@@ -5,54 +5,21 @@ namespace Common.Constants
     /// </summary>
     public static class Permissions
     {
-        #region Legacy Permissions (To be deprecated)
-        // Testing Module
-        public const string Question = "TestingQuestion";
-        public const string QuestionCategory = "TestingQuestionCategory";
-        public const string TestingPaper = "TestingPaper";
-        public const string TestingPaperCategory = "TestingPaperCategory";
-        public const string TestingQuiz = "TestingQuiz";
-
-        // Member Module
-        public const string Member = "Member";
-        public const string MemberGroup = "MemberGroup";
-        public const string MemberMessage = "MemberMessage";
-        public const string MemberRecharge = "MemberRecharge";
-        public const string MemberBalance = "MemberBalance";
-        public const string MemberPoint = "MemberPoint";
-        public const string NotifyTemplate = "NotifyTemplate";
-
-        // System/Manager Module
-        public const string Manager = "Manager";
-        public const string ManagerRole = "ManagerRole";
-        public const string ManagerLog = "ManagerLog";
-        public const string Site = "Site";
-        public const string Channel = "Channel";
-        public const string SiteMenu = "SiteMenu";
-        public const string ManagerMenu = "ManagerMenu";
-        public const string Area = "Area";
-        public const string Payment = "Payment";
-        public const string OAuth = "OAuth";
-
-        // Learning Module
-        public const string Course = "Course";
-        public const string CourseCategory = "CourseCategory";
-        public const string Chapter = "Chapter";
-
-        // Article Module
-        // Note: Article resources often use dynamic names like "Article@1", handling these might need specific logic or constants for base types
-        public const string Article = "Article";
-        public const string ArticleCategory = "ArticleCategory";
-        public const string ArticleLabel = "ArticleLabel";
-        public const string ArticleComment = "ArticleComment";
-        public const string ArticleContribute = "ArticleContribute";
-        #endregion
-
         #region New RBAC Permission Keys
         public static class System
         {
             public const string Root = "system:root";
             
+            public static class Identity
+            {
+                public const string View = "system:identity:view";
+            }
+
+            public static class Feature
+            {
+                public const string View = "system:feature:view";
+            }
+
             public static class User
             {
                 public const string View = "system:user:view";
@@ -86,10 +53,292 @@ namespace Common.Constants
                 public const string Edit = "system:org:edit";
                 public const string Delete = "system:org:delete";
             }
+
+            public static class Log
+            {
+                public const string View = "system:log:view";
+                public const string Delete = "system:log:delete"; // 通常只有查看和删除
+            }
+
+            public static class Site
+            {
+                public const string View = "system:site:view";
+                public const string Config = "system:site:config";
+                public const string Add = "system:site:add";
+                public const string Edit = "system:site:edit";
+                public const string Delete = "system:site:delete";
+            }
+
+            public static class Channel
+            {
+                public const string View = "system:channel:view";
+                public const string Add = "system:channel:add";
+                public const string Edit = "system:channel:edit";
+                public const string Delete = "system:channel:delete";
+            }
+
+            public static class SiteMenu
+            {
+                public const string View = "system:sitemenu:view";
+                public const string Add = "system:sitemenu:add";
+                public const string Edit = "system:sitemenu:edit";
+                public const string Delete = "system:sitemenu:delete";
+            }
+
+            public static class Area
+            {
+                public const string View = "system:area:view";
+                public const string Add = "system:area:add";
+                public const string Edit = "system:area:edit";
+                public const string Delete = "system:area:delete";
+            }
+
+            public static class Payment
+            {
+                public const string View = "system:payment:view";
+                public const string Add = "system:payment:add";
+                public const string Edit = "system:payment:edit";
+                public const string Delete = "system:payment:delete";
+            }
+
+            public static class OAuth
+            {
+                public const string View = "system:oauth:view";
+                public const string Add = "system:oauth:add";
+                public const string Edit = "system:oauth:edit";
+                public const string Delete = "system:oauth:delete";
+            }
+            
+            public static class NotifyTemplate
+            {
+                public const string View = "system:notifytemplate:view";
+                public const string Add = "system:notifytemplate:add";
+                public const string Edit = "system:notifytemplate:edit";
+                public const string Delete = "system:notifytemplate:delete";
+            }
+            
+            public static class Setting
+            {
+                public const string View = "system:setting:view";
+                public const string Edit = "system:setting:edit";
+            }
+        }
+        
+        public static class Article
+        {
+             public static class Base
+             {
+                 public const string View = "article:view";
+                 public const string Add = "article:add";
+                 public const string Edit = "article:edit";
+                 public const string Delete = "article:delete";
+                 public const string Audit = "article:audit";
+             }
+             
+             public static class Category
+             {
+                 public const string View = "article:category:view";
+                 public const string Add = "article:category:add";
+                 public const string Edit = "article:category:edit";
+                 public const string Delete = "article:category:delete";
+             }
+             
+             public static class Label
+             {
+                 public const string View = "article:label:view";
+                 public const string Add = "article:label:add";
+                 public const string Edit = "article:label:edit";
+                 public const string Delete = "article:label:delete";
+             }
+             
+             public static class Comment
+             {
+                 public const string View = "article:comment:view";
+                 public const string Delete = "article:comment:delete";
+                 public const string Audit = "article:comment:audit";
+                 public const string Edit = "article:comment:edit";
+             }
+             
+             public static class Contribute
+             {
+                 public const string View = "article:contribute:view";
+                 public const string Audit = "article:contribute:audit";
+                 public const string Edit = "article:contribute:edit";
+                 public const string Add = "article:contribute:add";
+                 public const string Delete = "article:contribute:delete";
+             }
+        }
+        
+        public static class Learning
+        {
+            public const string Root = "learning:root:view";
+
+            public static class Course
+            {
+                 public const string View = "learning:course:view";
+                 public const string Add = "learning:course:add";
+                 public const string Edit = "learning:course:edit";
+                 public const string Delete = "learning:course:delete";
+            }
+            
+            public static class Category
+            {
+                 public const string View = "learning:category:view";
+                 public const string Add = "learning:category:add";
+                 public const string Edit = "learning:category:edit";
+                 public const string Delete = "learning:category:delete";
+            }
+            
+            public static class Chapter
+            {
+                 public const string View = "learning:chapter:view";
+                 public const string Add = "learning:chapter:add";
+                 public const string Edit = "learning:chapter:edit";
+                 public const string Delete = "learning:chapter:delete";
+            }
+            
+            public static class Resource
+            {
+                 public const string View = "learning:resource:view";
+                 public const string Add = "learning:resource:add";
+                 public const string Edit = "learning:resource:edit";
+                 public const string Delete = "learning:resource:delete";
+            }
+
+            public static class Content
+            {
+                 public const string View = "learning:content:view";
+                 public const string Add = "learning:content:add";
+                 public const string Edit = "learning:content:edit";
+                 public const string Delete = "learning:content:delete";
+            }
+        }
+        
+        public static class Testing
+        {
+            public const string Root = "testing:root:view";
+
+            public static class Question
+            {
+                 public const string View = "testing:question:view";
+                 public const string Add = "testing:question:add";
+                 public const string Edit = "testing:question:edit";
+                 public const string Delete = "testing:question:delete";
+                 public const string Import = "testing:question:import";
+            }
+            
+            public static class Category
+            {
+                 public const string View = "testing:category:view";
+                 public const string Add = "testing:category:add";
+                 public const string Edit = "testing:category:edit";
+                 public const string Delete = "testing:category:delete";
+            }
+            
+            public static class Paper
+            {
+                 public const string View = "testing:paper:view";
+                 public const string Add = "testing:paper:add";
+                 public const string Edit = "testing:paper:edit";
+                 public const string Delete = "testing:paper:delete";
+            }
+            
+            public static class Quiz
+            {
+                 public const string View = "testing:quiz:view";
+                 public const string Add = "testing:quiz:add";
+                 public const string Edit = "testing:quiz:edit";
+                 public const string Delete = "testing:quiz:delete";
+            }
+
+            public static class AnswerSheet
+            {
+                 public const string View = "testing:answersheet:view";
+                 public const string Delete = "testing:answersheet:delete";
+            }
+        }
+
+        public static class DataOrg
+        {
+            public const string Root = "dataorg:root:view";
+
+            public static class SmartRefine
+            {
+                public const string View = "dataorg:refine:view";
+                public const string Add = "dataorg:refine:add";
+                public const string Edit = "dataorg:refine:edit";
+                public const string Delete = "dataorg:refine:delete";
+            }
+
+            public static class Template
+            {
+                public const string View = "dataorg:template:view";
+                public const string Add = "dataorg:template:add";
+                public const string Edit = "dataorg:template:edit";
+                public const string Delete = "dataorg:template:delete";
+            }
+
+            public static class TemplateGroup
+            {
+                public const string View = "dataorg:group:view";
+                public const string Add = "dataorg:group:add";
+                public const string Edit = "dataorg:group:edit";
+                public const string Delete = "dataorg:group:delete";
+            }
+        }
+        
+        public static class Apply
+        {
+            public const string Root = "app:root:view";
+
+            public static class Advert
+            {
+                public const string View = "apply:advert:view";
+                public const string Add = "apply:advert:add";
+                public const string Edit = "apply:advert:edit";
+                public const string Delete = "apply:advert:delete";
+            }
+            
+            public static class AdvertBanner
+            {
+                public const string View = "apply:advertbanner:view";
+                public const string Add = "apply:advertbanner:add";
+                public const string Edit = "apply:advertbanner:edit";
+                public const string Delete = "apply:advertbanner:delete";
+            }
+            
+            public static class Feedback
+            {
+                public const string View = "apply:feedback:view";
+                public const string Add = "apply:feedback:add";
+                public const string Edit = "apply:feedback:edit";
+                public const string Audit = "apply:feedback:audit";
+                public const string Delete = "apply:feedback:delete";
+            }
+            
+            public static class Link
+            {
+                public const string View = "apply:link:view";
+                public const string Add = "apply:link:add";
+                public const string Edit = "apply:link:edit";
+                public const string Audit = "apply:link:audit";
+                public const string Delete = "apply:link:delete";
+            }
+        }
+        
+        public static class Order
+        {
+            public static class Payment
+            {
+                public const string View = "order:payment:view";
+                public const string Delete = "order:payment:delete";
+            }
         }
         
         public static class Content
         {
+            public const string Root = "content:root:view";
+
             public static class Article
             {
                 public const string View = "content:article:view";
@@ -149,6 +398,113 @@ namespace Common.Constants
                 public const string Label = "content:down:label";
                 public const string Comment = "content:down:comment";
                 public const string Contribute = "content:down:contribute";
+            }
+        }
+
+        public static class Member
+        {
+            public const string Root = "member:root:view";
+            
+            public static class Manage
+            {
+                 public const string View = "member:manage:view";
+            }
+
+            public static class Log
+            {
+                 public const string View = "member:log:view";
+            }
+
+            public static class Settings
+            {
+                 public const string View = "member:settings:view";
+            }
+            
+            public static class Config
+            {
+                 public const string View = "member:config:view";
+            }
+
+            public static class NotifyTemplate
+            {
+                public const string View = "member:template:list";
+                public const string Add = "member:template:add";
+                public const string Edit = "member:template:edit";
+                public const string Delete = "member:template:delete";
+            }
+
+            public static class MemberInfo
+            {
+                public const string View = "member:info:view";
+                public const string Add = "member:info:add";
+                public const string Edit = "member:info:edit";
+                public const string Delete = "member:info:delete";
+                public const string Audit = "member:info:audit";
+            }
+
+            public static class Group
+            {
+                public const string View = "member:group:view";
+                public const string Add = "member:group:add";
+                public const string Edit = "member:group:edit";
+                public const string Delete = "member:group:delete";
+            }
+
+            public static class Message
+            {
+                public const string View = "member:message:view";
+                public const string Add = "member:message:add";
+                public const string Edit = "member:message:edit";
+                public const string Delete = "member:message:delete";
+            }
+
+            public static class Attach
+            {
+                public const string View = "member:attach:view";
+                public const string Delete = "member:attach:delete";
+            }
+
+            public static class Recharge
+            {
+                public const string View = "member:recharge:view";
+                public const string Add = "member:recharge:add";
+                public const string Audit = "member:recharge:audit";
+                public const string Delete = "member:recharge:delete";
+            }
+            
+            public static class Balance
+            {
+                public const string View = "member:balance:view";
+                public const string Add = "member:balance:add"; // 充值/扣款
+                public const string Delete = "member:balance:delete";
+            }
+            
+            public static class Point
+            {
+                public const string View = "member:point:view";
+                public const string Add = "member:point:add"; // 积分调整
+                public const string Delete = "member:point:delete";
+            }
+        }
+
+        public static class Team
+        {
+            public const string Root = "team:root:view";
+
+            public static class TeamInfo
+            {
+                 public const string View = "team:list";
+                 public const string Add = "team:add";
+                 public const string Edit = "team:edit";
+                 public const string Delete = "team:delete";
+            }
+
+            public static class Member
+            {
+                 public const string View = "team:member:list";
+                 public const string Add = "team:member:add";
+                 public const string Edit = "team:member:edit";
+                 public const string Delete = "team:member:delete";
             }
         }
         #endregion

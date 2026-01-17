@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -34,7 +35,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("MemberGroup", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Group.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -57,7 +58,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("MemberGroup", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Group.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] GroupParameter searchParam)
         {
             //检测参数是否合法
@@ -90,7 +91,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("MemberGroup", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Group.View)]
         public async Task<IActionResult> GetList([FromQuery] GroupParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -134,7 +135,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("MemberGroup", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Member.Group.Add)]
         public async Task<IActionResult> Add([FromBody] MemberGroupsEditDto modelDto)
         {
             //映射成实体
@@ -155,7 +156,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("MemberGroup", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Member.Group.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] MemberGroupsEditDto modelDto)
         {
             //查找记录
@@ -175,7 +176,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("MemberGroup", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Member.Group.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<MemberGroupsEditDto> patchDocument)
         {
             //检查记录是否存在
@@ -202,7 +203,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("MemberGroup", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Group.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //检查参数是否正确
@@ -221,7 +222,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("MemberGroup", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Group.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             //检查参数是否为空

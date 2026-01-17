@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -33,7 +34,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("OrderPayment", ActionType.View)]
+        [PermissionAuthorize(Permissions.Order.Payment.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -58,7 +59,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("OrderPayment", ActionType.View)]
+        [PermissionAuthorize(Permissions.Order.Payment.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -90,7 +91,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("OrderPayment", ActionType.View)]
+        [PermissionAuthorize(Permissions.Order.Payment.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -133,7 +134,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("OrderPayment", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Order.Payment.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _orderPaymentService.ExistsAsync<OrderPayments>(x => x.Id == id))
@@ -151,7 +152,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("OrderPayment", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Order.Payment.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

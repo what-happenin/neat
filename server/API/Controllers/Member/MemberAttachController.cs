@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -33,7 +34,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("MemberAttach", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Attach.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -56,7 +57,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("MemberAttach", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Attach.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -100,7 +101,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("MemberAttach", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Attach.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //检查记录是否存在
@@ -119,7 +120,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("MemberAttach", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Attach.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             //检查参数是否为空

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers.Application
 {
@@ -34,7 +35,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("OAuth", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -57,7 +58,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("OAuth", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -88,7 +89,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("OAuth", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -131,7 +132,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("OAuth", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.OAuth.Add)]
         public async Task<IActionResult> Add([FromBody] SiteOAuthsEditDto modelDto)
         {
             //映射成实体
@@ -152,7 +153,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("OAuth", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.OAuth.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteOAuthsEditDto modelDto)
         {
             //查找记录
@@ -179,7 +180,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("OAuth", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.OAuth.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteOAuthsEditDto> patchDocument)
         {
             var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.Id == id, null, WriteRoRead.Write)
@@ -211,7 +212,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("OAuth", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _oAuthService.ExistsAsync<SiteOAuths>(x => x.Id == id))
@@ -229,7 +230,7 @@ namespace API.Controllers.Application
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("OAuth", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

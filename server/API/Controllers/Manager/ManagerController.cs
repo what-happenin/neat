@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using Common.Infrastructure.IO.Factories;
 using Common.Infrastructure.IO.Models;
+using Common.Constants;
 
 namespace API.Controllers.Manager
 {
@@ -45,7 +46,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpGet("{id}")]
-        [AuthorizeFilter("Manager", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.User.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -69,7 +70,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [AuthorizeFilter("Manager", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.User.View)]
         public async Task<IActionResult> GetList([FromQuery] ManagerParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -104,7 +105,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager
         /// </summary>
         [HttpPost]
-        [AuthorizeFilter("Manager", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.User.Add)]
         public async Task<IActionResult> Add([FromBody] ManagersEditDto modelDto)
         {
             var result = await _managerService.AddAsync(modelDto);
@@ -116,7 +117,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpPut("{id}")]
-        [AuthorizeFilter("Manager", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ManagersEditDto modelDto)
         {
             await _managerService.UpdateAsync(id, modelDto);
@@ -129,7 +130,7 @@ namespace API.Controllers.Manager
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [AuthorizeFilter("Manager", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ManagersDto> patchDocument)
         {
             var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, null, WriteRoRead.Write)
@@ -152,7 +153,7 @@ namespace API.Controllers.Manager
         /// 解锁账号
         /// </summary>
         [HttpPost("{id}/unlock")]
-        [AuthorizeFilter("Manager", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> Unlock([FromRoute] int id)
         {
             await _managerService.UnlockAsync(id);
@@ -164,7 +165,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpDelete("{id}")]
-        [AuthorizeFilter("Manager", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.User.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             await _managerService.DeleteAsync(id);
@@ -176,7 +177,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager?ids=1&amp;ids=2
         /// </summary>
         [HttpDelete("batch")]
-        [AuthorizeFilter("Manager", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.User.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] int[] ids)
         {
             if (ids == null || ids.Length == 0)
@@ -194,7 +195,7 @@ namespace API.Controllers.Manager
         /// Body: { "ids": [1, 2], "status": 1 }
         /// </summary>
         [HttpPatch("status/batch")]
-        [AuthorizeFilter("Manager", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> UpdateStatusBatch([FromBody] BatchStatusDto dto)
         {
             if (dto == null || dto.Ids == null || dto.Ids.Count == 0)
@@ -214,7 +215,7 @@ namespace API.Controllers.Manager
         /// 导出管理员列表
         /// </summary>
         [HttpGet("export")]
-        [AuthorizeFilter("Manager", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.User.View)]
         public async Task<IActionResult> Export([FromQuery] ManagerParameter searchParam)
         {
             try
@@ -246,13 +247,14 @@ namespace API.Controllers.Manager
         /// 导入管理员数据
         /// </summary>
         [HttpPost("import")]
-        [AuthorizeFilter("Manager", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.User.Add)]
         public async Task<IActionResult> Import(IFormFile file)
         {
             if (file == null || file.Length == 0)
                 return BadRequest(new { message = "请上传文件" });
 
             using var stream = file.OpenReadStream();
+
             var result = await _managerService.ImportAsync(stream, Path.GetExtension(file.FileName));
             return Ok(result);
         }
@@ -261,7 +263,7 @@ namespace API.Controllers.Manager
         /// 下载导入模板
         /// </summary>
         [HttpGet("import/template")]
-        [AuthorizeFilter("Manager", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.User.View)]
         public async Task<IActionResult> ImportTemplate([FromQuery] string format = "xlsx")
         {
             var result = await _managerService.GenerateTemplateAsync(format);

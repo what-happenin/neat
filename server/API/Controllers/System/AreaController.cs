@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -32,7 +33,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{areaId}")]
         
-        [AuthorizeFilter("Area", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -58,7 +59,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("view/{top}")]
         
-        [AuthorizeFilter("Area", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -95,7 +96,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Area", ActionType.View)]
+        [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -125,7 +126,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Area", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
             //映射成实体
@@ -143,7 +144,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{areaId}")]
         
-        [AuthorizeFilter("Area", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
             //查找记录
@@ -167,7 +168,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{areaId}")]
         
-        [AuthorizeFilter("Area", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] JsonPatchDocument<AreasEditDto> patchDocument)
         {
             var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write);
@@ -202,7 +203,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{areaId}")]
         
-        [AuthorizeFilter("Area", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Area.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int areaId)
         {
             if (!await _areaService.ExistsAsync<Areas>(x => x.Id == areaId))
@@ -220,7 +221,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Area", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.System.Area.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -245,7 +246,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost("import")]
         
-        [AuthorizeFilter("Area", ActionType.Add)]
+        [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
             var list = JsonHelper.ToJson<List<AreasImportDto>>(modelDto.JsonData) ?? throw new ResponseException("数据格式有误，请检查重试");

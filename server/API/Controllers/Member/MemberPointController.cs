@@ -10,6 +10,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -33,7 +34,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("MemberPoint", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Point.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -56,7 +57,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("MemberPoint", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Point.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -100,7 +101,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("MemberPoint", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Member.Point.Add)]
         public async Task<IActionResult> Add([FromBody] MemberPointRecordsEditDto modelDto)
         {
             //检查会员是否存在
@@ -127,7 +128,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("MemberPoint", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Point.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //检查记录是否存在
@@ -146,7 +147,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("MemberPoint", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Point.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             //检查参数是否为空

@@ -11,6 +11,7 @@ using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -35,7 +36,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("Feedback", ActionType.View)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -58,7 +59,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("Feedback", ActionType.View)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -100,7 +101,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("Feedback", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.Add)]
         public async Task<IActionResult> Add([FromBody] FeedbacksEditDto modelDto)
         {
             //映射成实体
@@ -121,7 +122,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("Feedback", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] FeedbacksEditDto modelDto)
         {
             //查找记录
@@ -154,7 +155,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("Feedback", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<FeedbacksEditDto> patchDocument)
         {
             var model = await _feedbackService.QueryAsync<Feedbacks>(x => x.Id == id, null, WriteRoRead.Write)
@@ -186,7 +187,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut]
         
-        [AuthorizeFilter("Feedback", ActionType.Audit)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -227,7 +228,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("Feedback", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!await _feedbackService.ExistsAsync<Feedbacks>(x => x.Id == id, WriteRoRead.Write))
@@ -245,7 +246,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("Feedback", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Apply.Feedback.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)

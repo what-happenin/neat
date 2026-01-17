@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Common.Constants;
 
 namespace API.Controllers
 {
@@ -34,7 +35,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet("{id}")]
         
-        [AuthorizeFilter("MemberMessage", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Message.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -88,7 +89,7 @@ namespace API.Controllers
         /// </summary>
         [HttpGet]
         
-        [AuthorizeFilter("MemberMessage", ActionType.View)]
+        [PermissionAuthorize(Permissions.Member.Message.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -132,7 +133,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPost]
         
-        [AuthorizeFilter("MemberMessage", ActionType.Add)]
+        [PermissionAuthorize(Permissions.Member.Message.Add)]
         public async Task<IActionResult> Add([FromBody] MemberMessagesEditDto modelDto)
         {
             //检查会员是否存在
@@ -156,7 +157,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPut("{id}")]
         
-        [AuthorizeFilter("MemberMessage", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Member.Message.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] MemberMessagesEditDto modelDto)
         {
             //查找记录
@@ -176,7 +177,7 @@ namespace API.Controllers
         /// </summary>
         [HttpPatch("{id}")]
         
-        [AuthorizeFilter("MemberMessage", ActionType.Edit)]
+        [PermissionAuthorize(Permissions.Member.Message.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<MemberMessagesEditDto> patchDocument)
         {
             //检查记录是否存在
@@ -202,7 +203,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("{id}")]
         
-        [AuthorizeFilter("MemberMessage", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Message.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             //检查参数是否正确
@@ -220,7 +221,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete]
         
-        [AuthorizeFilter("MemberMessage", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Message.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             //检查参数是否为空
@@ -349,7 +350,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("/account/member/message/{id}")]
         [Authorize]
-        [AuthorizeFilter("MemberMessage", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Message.Delete)]
         public async Task<IActionResult> AccountDelete([FromRoute] int id)
         {
             //获取登录用户ID
@@ -373,7 +374,7 @@ namespace API.Controllers
         /// </summary>
         [HttpDelete("/account/member/message")]
         [Authorize]
-        [AuthorizeFilter("MemberMessage", ActionType.Delete)]
+        [PermissionAuthorize(Permissions.Member.Message.Delete)]
         public async Task<IActionResult> AccountDeleteByIds([FromQuery] string Ids)
         {
             //获取登录用户ID

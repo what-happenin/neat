@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Model.Entities.Manager;
 
 namespace DBFactory.Seeders.System
@@ -28,6 +29,16 @@ namespace DBFactory.Seeders.System
             Id = id;
             Title = title;
             Code = code;
+            
+            // Validate Permission format (must not contain dots, only lowercase letters, numbers, colons, underscores)
+            if (!string.IsNullOrEmpty(permission) && !Regex.IsMatch(permission, "^[a-z0-9_:]+$"))
+            {
+                // Fallback or throw? For debugging, we throw.
+                // But wait, the user wants to FIX it. If I throw, the seeder crashes.
+                // Better to throw so we know which one is bad.
+                throw new Exception($"Invalid permission format: '{permission}'. Must be lowercase, numbers, colons or underscores.");
+            }
+
             Permission = permission;
             LinkUrl = linkUrl;
             Icon = icon;

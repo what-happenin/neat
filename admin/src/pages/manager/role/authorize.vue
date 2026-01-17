@@ -160,13 +160,10 @@
 				// 但如果 Resource 包含在权限列表中，将其设为选中
 				if (node.resource && node.resource.length) {
 					node.resource.forEach(res => {
-						// Standard Permission Format: Permission.Action
-						const permId = `${node.permission}.${res.name}`
+						// Use backend provided permission string
+						const permId = res.permission || `${node.permission}:${res.name}`
 						
-						// Special handling for Show: check base permission too (for menu visibility)
-						if (res.name === 'Show' && authorizedPerms.has(node.permission)) {
-							res.isSelected = true
-						} else if (authorizedPerms.has(permId)) {
+						if (authorizedPerms.has(permId)) {
 							res.isSelected = true
 						} else {
 							res.isSelected = false
@@ -270,13 +267,9 @@
 				if (node.resource && node.resource.length) {
 					node.resource.forEach(res => {
 						if (res.isSelected) {
-							// Push standard Action permission
-							selectedPerms.push(`${node.permission}.${res.name}`)
-							
-							// If Show is selected, save base permission (for menu visibility)
-							if (res.name === 'Show') {
-								selectedPerms.push(node.permission)
-							}
+							// Use backend provided permission string
+							const permId = res.permission || `${node.permission}:${res.name}`
+							selectedPerms.push(permId)
 						}
 					})
 				}
