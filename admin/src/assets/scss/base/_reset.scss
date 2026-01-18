@@ -1,0 +1,43 @@
+/* 全局样式============================ */
+* {
+	padding: 0;
+	margin: 0;
+	font-family: "Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","微软雅黑",Arial,sans-serif;
+}
+html, body, #app {
+	height: 100%;
+	font-size: 14px;
+}
+[v-cloak] {
+	display: none;
+}
+ol, ul {
+	list-style: none;
+}
+.clearfix:before, .clearfix:after {
+	display: table;
+	content: "";
+}
+.clearfix:after {
+	clear: both;
+}
+.slide-enter-active {
+	transition: all .3s ease;
+}
+.slide-leave-active {
+	display: none;
+}
+.slide-enter, .slide-leave-to {
+	opacity: 0.6;
+	overflow: hidden;
+}
+.mainbody {
+	min-width: 320px;
+	background: var(--el-bg-color-page);
+	height: 100%;
+	overflow-y: auto;
+}
+.grey {
+	color: #999;
+}
+/* 全局样式.End */

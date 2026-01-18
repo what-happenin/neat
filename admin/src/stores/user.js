@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import router from "../router"
 import http from '../request'
-import { usePermissionStore } from './permissionStore.js'
+import { usePermissionStore } from './permission.js'
 
 export const useUserStore = defineStore('userStore', {
 	state: () => {

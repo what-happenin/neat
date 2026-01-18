@@ -90,8 +90,8 @@
 <script setup>
 	import { ref,reactive,computed,onMounted,getCurrentInstance,nextTick,watch } from "vue"
 	import router from "../../router"
-	import { useUserStore } from '../../stores/userStore.js'
-	import { usePermissionStore } from '../../stores/permissionStore.js'
+	import { useUserStore } from '../../stores/user.js'
+	import { usePermissionStore } from '../../stores/permission.js'
 	import TreeMenu from '../../components/control/TreeMenu.vue'
 	import LangSwitch from '@/components/common/LangSwitch.vue'
 	import { useDark } from '@vueuse/core'

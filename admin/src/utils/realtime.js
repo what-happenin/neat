@@ -1,5 +1,5 @@
 import config from '/public/config.js'
-import { useUserStore } from '../stores/userStore.js'
+import { useUserStore } from '../stores/user.js'
 
 class RealtimeClient {
   constructor() {

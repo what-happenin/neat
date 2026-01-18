@@ -30,7 +30,7 @@
 
 <script setup>
 	import { ref,reactive,getCurrentInstance } from 'vue'
-	import { useUserStore } from '../../stores/userStore.js'
+	import { useUserStore } from '../../stores/user.js'
 	
 	const { proxy } = getCurrentInstance()
 	const userStore  = useUserStore()

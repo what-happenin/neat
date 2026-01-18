@@ -1,0 +1,28 @@
+/*底部按钮（通用）
+  说明：
+  - position: sticky 让元素在其“滚动容器”内吸附，随内容滚动，到达底部时固定在底部。
+  - bottom: 0 指定吸附在容器底部；同时把 top 设为 auto，避免与 bottom 冲突。
+  - z-index: 3 确保按钮条不被表单控件（如下拉面板）遮挡。
+  - 具体按钮的“居中”由 .footer-btn 负责。 */
+.footer-box {
+  position: sticky; /* 在滚动容器内吸附 */
+  bottom: 0;        /* 吸附于容器底部 */
+  top: auto;        /* 避免与 bottom 冲突 */
+  right: 0;
+  left: 0;
+  margin: 0 20px;   /* 与页面左右保持 20px 的一致留白 */
+  padding: 0;
+  z-index: 3;       /* 盖住可能的浮层 */
+
+  /* 承载按钮区域：用 flex 实现水平居中与等距 */
+  .footer-btn {
+    display: flex;             /* 横向排列按钮 */
+    justify-content: center;   /* 水平居中 */
+    align-items: center;       /* 垂直居中 */
+    gap: 12px;                 /* 按钮间距（比 margin 更直观） */
+    margin: 0;
+    padding: 12px 0 20px 0;    /* 上 12 下 20，留出呼吸空间 */
+    min-width: 285px;          /* 维持最小宽度，避免过窄布局 */
+    background: #f5f5f5;       /* 与内容区做区分 */
+  }
+}

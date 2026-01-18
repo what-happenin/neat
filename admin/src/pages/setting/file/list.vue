@@ -104,7 +104,7 @@ import { useI18n } from 'vue-i18n'
 import { SettingApi } from '@/api/setting'
 import { formatFileSize } from '@/utils/file'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { useUserStore } from '@/stores/userStore'
+import { useUserStore } from '@/stores/user'
 
 const DEFAULT_ORDER_BY = '-Id'
 

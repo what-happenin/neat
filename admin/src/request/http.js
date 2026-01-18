@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { useUserStore } from '../stores/userStore.js'
+import { useUserStore } from '../stores/user.js'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import config from '/public/config.js'
 import { getToken, setToken, removeToken } from '../utils/auth.js'

@@ -23,7 +23,7 @@
 
 <script setup>
 import { getCurrentInstance } from 'vue'
-import { useUserStore } from '../../stores/userStore.js'
+import { useUserStore } from '../../stores/user.js'
 import config from '/public/config.js'
 
 const { proxy } = getCurrentInstance()
