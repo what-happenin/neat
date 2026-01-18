@@ -134,7 +134,7 @@
 	import DropdownSelect from '@/components/control/DropdownSelect.vue'
     import { ManagerUserApi } from '@/api/manager/user.js'
     import { ManagerOrgApi } from '@/api/manager/org.js'
-    import { ManagerStatus } from '@/constants/manager'
+    import { useEnumStore } from '@/stores/enums'
     import { Validators } from '@/utils/validator'
     import { QuestionFilled } from '@element-plus/icons-vue'
 
@@ -142,7 +142,8 @@
 	const { proxy } = getCurrentInstance()
 	//Ref对象
 	const editFormRef = ref(null)
-    const statusOptions = ManagerStatus.getOptions()
+    const statusOptions = ref([])
+    const enumStore = useEnumStore()
 	
 	//接收props传值
 	const props = defineProps({
@@ -223,7 +224,8 @@
         try {
             const promises = [
                 ManagerUserApi.getRoleOptions().then(res => datas.roleList = res),
-                ManagerOrgApi.getOrgTree({ isActive: true }).then(res => datas.orgList = res || [])
+                ManagerOrgApi.getOrgTree({ isActive: true }).then(res => datas.orgList = res || []),
+                enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res)
             ]
             
             if (props.id) {

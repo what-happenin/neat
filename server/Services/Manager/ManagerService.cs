@@ -242,7 +242,7 @@ namespace Services.Manager
             user.OrgId = modelDto.OrgId;
 
             // 如果用户被锁定，强制下线
-            bool isLocked = user.Status == (byte)UserAccountStatus.Locked;
+            bool isLocked = user.Status == UserAccountStatus.Disable;
             if (isLocked)
             {
                 user.RefreshToken = null;
@@ -312,7 +312,7 @@ namespace Services.Manager
 
             foreach (var user in users)
             {
-                user.Status = (byte)status;
+                user.Status = (UserAccountStatus)status;
             }
 
             await ctx.SaveChangesAsync();
@@ -456,7 +456,7 @@ namespace Services.Manager
                 }
 
                 // 转换状态
-                byte status = ParseStatus(item.Status);
+                UserAccountStatus status = ParseStatus(item.Status);
 
                 // 创建用户
                 user = new ApplicationUser
@@ -665,7 +665,7 @@ namespace Services.Manager
             if (searchParam.Status >= 0)
             {
                 // Assuming ApplicationUser.Status is byte/int
-                q = q.Where(x => x.User != null && x.User.Status == (byte)searchParam.Status);
+                q = q.Where(x => x.User != null && x.User.Status == (UserAccountStatus)searchParam.Status);
             }
 
             // 锁定筛选
@@ -705,15 +705,15 @@ namespace Services.Manager
             return q;
         }
 
-        private static byte ParseStatus(string? statusStr)
+        private static UserAccountStatus ParseStatus(string? statusStr)
         {
-            if (string.IsNullOrWhiteSpace(statusStr)) return 0;
+            if (string.IsNullOrWhiteSpace(statusStr)) return UserAccountStatus.Normal;
             return statusStr switch
             {
-                "待验证" => 1,
-                "待审核" => 2,
-                "锁定" => 3,
-                _ => 0
+                "待验证" => UserAccountStatus.PendingVerification,
+                "待审核" => UserAccountStatus.PendingReview,
+                "锁定" => UserAccountStatus.Disable,
+                _ => UserAccountStatus.Normal
             };
         }
 
