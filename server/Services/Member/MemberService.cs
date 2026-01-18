@@ -212,7 +212,7 @@ namespace Services.Member
             user.Status = modelDto.Status;
 
             // 如果用户被锁定，强制下线
-            bool isLocked = user.Status == (byte)UserAccountStatus.Locked;
+            bool isLocked = user.Status == UserAccountStatus.Disable;
             if (isLocked)
             {
                 user.RefreshToken = null;

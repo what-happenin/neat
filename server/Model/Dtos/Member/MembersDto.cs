@@ -147,7 +147,7 @@ namespace Model.Dtos.Member
         /// 状态(0正常1待验证2待审核3锁定)
         /// </summary>
         [Display(Name = "账户状态")]
-        public byte Status { get; set; } = 0;
+        public Model.Enums.System.UserAccountStatus Status { get; set; } = Model.Enums.System.UserAccountStatus.Normal;
 
         /// <summary>
         /// 会员组

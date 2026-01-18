@@ -321,17 +321,17 @@ namespace Services.System
         /// </summary>
         private static void EnsureUserStatusValid(ApplicationUser user)
         {
-            if (user.Status == (byte)UserAccountStatus.PendingVerification)
+            if (user.Status == UserAccountStatus.PendingVerification)
             {
                 throw new ResponseException("账户未验证，请验证通过后登录");
             }
 
-            if (user.Status == (byte)UserAccountStatus.PendingReview)
+            if (user.Status == UserAccountStatus.PendingReview)
             {
                 throw new ResponseException("账户待审核，请等待审核后登录");
             }
 
-            if (user.Status == (byte)UserAccountStatus.Locked)
+            if (user.Status == UserAccountStatus.Disable)
             {
                 throw new ResponseException("账户异常，请联系管理员");
             }

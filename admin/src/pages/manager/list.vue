@@ -24,10 +24,7 @@
 
 						<!-- 状态筛选 -->
 						<el-select class="w-160" v-model="datas.status" placeholder="账号状态" clearable @change="initData">
-							<el-option label="正常" :value="0" />
-							<el-option label="待验证" :value="1" />
-							<el-option label="待审核" :value="2" />
-							<el-option label="禁用" :value="3" />
+                            <el-option v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
 						</el-select>
 
 						<!-- 锁定筛选 -->
@@ -151,8 +148,8 @@
 					<el-table-column label="状态" width="120" align="center">
 						<template #default="scope">
 							<div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
-                                <el-tag size="small" :type="ManagerStatus.getType(scope.row.status)" effect="dark">
-                                    {{ ManagerStatus.getLabel(scope.row.status) }}
+                                <el-tag size="small" :type="getStatusType(scope.row.status)" effect="dark">
+                                    {{ getStatusLabel(scope.row.status) }}
                                 </el-tag>
 							</div>
 						</template>
@@ -234,13 +231,12 @@
 	import { exportFile } from '@/utils/file'
     import { ManagerUserApi } from '@/api/manager/user.js'
     import { ManagerOrgApi } from '@/api/manager/org.js'
-    import { ManagerStatus } from '@/constants/manager'
     import { useEnumStore } from '@/stores/enums'
 
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const tableRef = ref(null)
-    const statusOptions = ManagerStatus.getOptions()
+    const statusOptions = ref([])
     const enumStore = useEnumStore()
 	
 	// 分页与列表助手
@@ -453,11 +449,22 @@
         Promise.all([
             loadRoles(),
             loadOrgList(),
-            enumStore.getEnum('DataScopeMode') 
+            enumStore.getEnum('DataScopeMode'),
+            enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res)
         ]).then(() => {
              initData()
         })
 	})
+
+    const getStatusLabel = (val) => {
+        const opt = statusOptions.value.find(x => x.value === val)
+        return opt ? opt.label : '未知'
+    }
+
+    const getStatusType = (val) => {
+        const opt = statusOptions.value.find(x => x.value === val)
+        return opt ? (opt.tagType || 'info') : 'info'
+    }
 
 </script>
 

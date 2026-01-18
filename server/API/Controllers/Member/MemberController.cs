@@ -1,6 +1,7 @@
 using AutoMapper;
 using API.Filters;
 using Common.Enums;
+using Model.Enums.System;
 using Common.Helpers;
 using Common.Exceptions;
 using Common.Extensions;
@@ -71,7 +72,7 @@ namespace API.Controllers
         [Authorize]
         public async Task<IActionResult> GetCount([FromQuery] MemberParameter searchParam)
         {
-            var result = await _memberService.QueryCountAsync(x => searchParam.Status < 0 || (x.User != null && x.User.Status == searchParam.Status));
+            var result = await _memberService.QueryCountAsync(x => searchParam.Status < 0 || (x.User != null && x.User.Status == (UserAccountStatus)searchParam.Status));
             //返回成功200
             return Ok(result);
         }
@@ -125,7 +126,7 @@ namespace API.Controllers
                 pageParam.PageIndex,
                 x => x.User != null
                 && (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
-                && (searchParam.Status < 0 || x.User.Status == searchParam.Status)
+                && (searchParam.Status < 0 || x.User.Status == (UserAccountStatus)searchParam.Status)
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword)
                     || (x.RealName != null && x.RealName.Contains(searchParam.Keyword))
                     || (x.User.UserName != null && x.User.UserName.Contains(searchParam.Keyword))
@@ -265,7 +266,7 @@ namespace API.Controllers
             //将符合条件的会员ID一次查询出来
             var list = await _memberService.QueryListAsync<Members>(0,
                 x => x.User != null
-                && (x.User.Status == 1 || x.User.Status == 2)
+                && (x.User.Status == UserAccountStatus.PendingVerification || x.User.Status == UserAccountStatus.PendingReview)
                 && listIds.Contains(x.UserId),
                 query => query.Include(x => x.User), "-RegTime,-Id",
                 WriteRoRead.Write);
@@ -274,7 +275,7 @@ namespace API.Controllers
             {
                 if (modelt.User != null)
                 {
-                    modelt.User.Status = 0;
+                    modelt.User.Status = UserAccountStatus.Normal;
                 }
             }
             var result = await _memberService.SaveAsync();
@@ -370,7 +371,7 @@ namespace API.Controllers
             //新用户是否开启人工审核
             if (memberConfig.RegVerify == 1)
             {
-                modelDto.Status = 2;
+                modelDto.Status = UserAccountStatus.PendingReview;
             }
 
             var model = await _memberService.AddAsync(modelDto);

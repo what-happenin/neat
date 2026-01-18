@@ -20,12 +20,11 @@ namespace Model.Entities.System
     public class ApplicationUser : IdentityUser<int>
     {
         /// <summary>
-        /// 状态(0正常1待验证2待审核3锁定)
+        /// 状态(0正常1待验证2待审核3禁用)
         /// </summary>
         [Display(Name = "账户状态")]
         [Comment("账户状态")]
-        [Range(0, 9)]
-        public byte Status { get; set; } = 0;
+        public UserAccountStatus Status { get; set; } = UserAccountStatus.Normal;
 
         /// <summary>
         /// 用于登录刷新的Token

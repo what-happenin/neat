@@ -1,3 +1,4 @@
+using Model.Enums.System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Model.Dtos.Manager
@@ -98,10 +99,10 @@ namespace Model.Dtos.Manager
         [Display(Name = "状态")]
         public string StatusLabel => Status switch
         {
-            0 => "正常",
-            1 => "待验证",
-            2 => "待审核",
-            3 => "锁定",
+            UserAccountStatus.Normal => "正常",
+            UserAccountStatus.PendingVerification => "待验证",
+            UserAccountStatus.PendingReview => "待审核",
+            UserAccountStatus.Disable => "禁用",
             _ => "未知"
         };
 
@@ -169,10 +170,10 @@ namespace Model.Dtos.Manager
         public long? OrgId { get; set; }
 
         /// <summary>
-        /// 状态(0正常1待验证2待审核3锁定)
+        /// 状态(0正常1待验证2待审核3禁用)
         /// </summary>
         [Display(Name = "账户状态")]
-        public byte Status { get; set; } = 0;
+        public UserAccountStatus Status { get; set; } = UserAccountStatus.Normal;
 
         /// <summary>
         /// 会员头像
