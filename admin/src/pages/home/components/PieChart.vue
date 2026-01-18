@@ -1,0 +1,129 @@
+<!-- 
+  PieChart.vue
+  功能：饼图组件，用于展示数据分布（如用户浏览器分布）。
+  包含：
+  - ECharts 饼图渲染
+  - 自动适配主题颜色 (CSS Variables)
+  - 响应式调整
+-->
+<template>
+  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 45px)' }">
+    <template #header>
+      <div class="card-header">
+        <span>{{ title }}</span>
+      </div>
+    </template>
+    <div ref="chartRef" style="width: 100%; height: 100%;"></div>
+  </el-card>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted, watch } from 'vue'
+import * as echarts from 'echarts'
+
+const props = defineProps({
+  title: String,
+  data: {
+    type: Array,
+    default: () => []
+  }
+})
+
+const chartRef = ref(null)
+let chartInstance = null
+
+const initChart = () => {
+  if (!chartRef.value) return
+  chartInstance = echarts.init(chartRef.value)
+  setOption()
+  window.addEventListener('resize', resizeChart)
+}
+
+const setOption = () => {
+  if (!chartInstance) return
+
+  // 获取 CSS 变量颜色，确保与主题一致
+  const style = getComputedStyle(document.documentElement)
+  const colors = [
+    style.getPropertyValue('--el-color-primary').trim() || '#409EFF',
+    style.getPropertyValue('--el-color-success').trim() || '#67C23A',
+    style.getPropertyValue('--el-color-warning').trim() || '#E6A23C',
+    style.getPropertyValue('--el-color-danger').trim() || '#F56C6C',
+    style.getPropertyValue('--el-color-info').trim() || '#909399'
+  ]
+
+  const option = {
+    tooltip: {
+      trigger: 'item'
+    },
+    color: colors, // 应用主题色
+    legend: {
+      bottom: '0%',
+      left: 'center'
+    },
+    series: [
+      {
+        name: props.title,
+        type: 'pie',
+        radius: ['40%', '70%'],
+        center: ['50%', '45%'],
+        avoidLabelOverlap: false,
+        itemStyle: {
+          borderRadius: 10,
+          borderColor: '#fff',
+          borderWidth: 2
+        },
+        label: {
+          show: false,
+          position: 'center'
+        },
+        emphasis: {
+          label: {
+            show: true,
+            fontSize: 20,
+            fontWeight: 'bold'
+          }
+        },
+        labelLine: {
+          show: false
+        },
+        data: props.data
+      }
+    ]
+  }
+  chartInstance.setOption(option)
+}
+
+const resizeChart = () => {
+  chartInstance?.resize()
+}
+
+watch(() => props.data, () => {
+  setOption()
+}, { deep: true })
+
+onMounted(() => {
+  initChart()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', resizeChart)
+  chartInstance?.dispose()
+})
+</script>
+
+<style scoped>
+.chart-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+:deep(.el-card__header) {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--el-border-color-light);
+}
+:deep(.el-card__body) {
+    flex: 1;
+    overflow: hidden;
+}
+</style>
