@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
 		<location-bar :data="[{title:'系统管理'},{title:'管理员列表'}]"></location-bar>
-		<toolbar-box style="margin-bottom: 0px;">
+		<toolbar-box>
 			<template #default>
 				<div class="lc-toolbar">
 					<div class="filters-row">
@@ -171,11 +171,11 @@
 							{{ formatTime(scope.row.modifiedTime) }}
 						</template>
 					</el-table-column>
-					<el-table-column fixed="right" label="操作" width="160">
+					<el-table-column fixed="right" label="操作" width="160" align="center">
 						<template #default="scope">
 							<el-button size="small" icon="Edit" @click="$common.linkUrl(`/manager/edit/${scope.row.id}`)" title="编辑"></el-button>
 							<el-button size="small" type="warning" icon="Unlock" v-if="isLocked(scope.row)" @click="handleUnlock(scope.row.id)" title="解锁"></el-button>
-							<el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)" title="删除"></el-button>
+							<el-button size="small" type="danger" plain icon="Delete" @click="deleteItem(scope.row.id)" title="删除"></el-button>
 						</template>
 					</el-table-column>
 				</el-table>

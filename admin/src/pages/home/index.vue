@@ -20,11 +20,12 @@
 								<i v-else><Expand /></i>
 							</a>
 						</div>
-						<!-- <div class="head-nav-center">
-							<div class="logo">
-								<img src="../../assets/images/logo.png" />
+						<div class="head-nav-center">
+							<div class="logo" v-if="!datas.isCollapse || datas.screenWidth > 800">
+								<!-- <img src="../../assets/images/logo.png" alt="Logo" /> -->
+								<span>{{ datas.config.webName || 'Neat Admin' }}</span>
 							</div>
-						</div> -->
+						</div>
 						<ul class="head-nav-right">
 							<li>
 								<lang-switch style="padding: 0 10px;" />
@@ -94,18 +95,20 @@
 	import { usePermissionStore } from '../../stores/permission.js'
 	import TreeMenu from '../../components/control/TreeMenu.vue'
 	import LangSwitch from '@/components/common/LangSwitch.vue'
-	import { useDark } from '@vueuse/core'
+	import { useDark, useWindowSize } from '@vueuse/core'
 	import { Moon, Sunny } from '@element-plus/icons-vue'
 
 	const { proxy } = getCurrentInstance()
 	const userStore  = useUserStore()
 	const permissionStore = usePermissionStore()
 	const isDark = useDark()
+	const { width } = useWindowSize()
 	
 	const datas = reactive({
-		isCollapse: true,
+		isCollapse: false,
 		menuLoading: false,
-		screenWidth: document.body.clientWidth,
+		screenWidth: width.value,
+		enableAnimation: true,
 		listData: [],
 		config: {
 			webName: '',
@@ -123,6 +126,16 @@
 	const routeKey = computed(() => {
 		return router.currentRoute.value.path
 	})
+
+    // 监听窗口大小自动折叠菜单
+    watch(width, (val) => {
+        datas.screenWidth = val
+        if (val < 800) {
+            datas.isCollapse = true
+        } else {
+            datas.isCollapse = false
+        }
+    }, { immediate: true })
 
     // 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
     watch(() => permissionStore.menuList, (val) => {
@@ -167,16 +180,7 @@
 			}
 		});
 	}
-	//展开或隐藏菜单栏
-	const pageResize = () => {
-		nextTick(() => {
-			if(datas.screenWidth > 800){
-				datas.isCollapse = false;
-			}else{
-				datas.isCollapse = true;
-			}
-		});
-	}
+	
 	//退出登录
 	const handleLogout = () => {
 		userStore.logout()
@@ -197,13 +201,7 @@
 	
 	//当页面加载完成事件
 	onMounted(() => {
-		pageResize()
-		window.onresize = () => {
-			return (() => {
-				datas.screenWidth = window.screenWidth = document.body.clientWidth
-				pageResize()
-			})()
-		}
+		// Removed manual resize listener in favor of useWindowSize
 	})
 </script>
 
@@ -220,6 +218,7 @@
 		display: block;
 		position: relative;
 		overflow: visible !important;
+		transition: width 0.3s; /* 平滑折叠动画 */
 		.menu-container {
 			position: absolute;
 			top: 0;
@@ -228,6 +227,7 @@
 			left: 0;
 			width: 100%;
 			overflow: hidden;
+			border-right: 1px solid var(--el-border-color-light);
 			.el-scrollbar {
 				height: 100%;
 			}
@@ -241,6 +241,7 @@
 		justify-content: space-between;
 		align-items: center;
 		min-width: 285px;
+		height: 100%; /* Fill header height */
 		background: var(--el-bg-color);
 		.head-nav-left {
 			flex-shrink: 0;
@@ -248,8 +249,8 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
-				width: 46px;
-				height: 46px;
+				width: 50px; /* Match new header height */
+				height: 50px;
 				color: #7b8187;
 				text-align: center;
 				i {
@@ -267,14 +268,21 @@
 			flex-grow: 1;
 			display: flex;
 			align-items: center;
+			justify-content: flex-start; /* Left align */
+			padding-left: 20px;
 			.logo {
-				position: relative;
-				width: 180px;
+				display: flex;
+				align-items: center;
 				height: 32px;
-				opacity: 0.3;
 				img {
-					max-width: 100%;
-					max-height: 100%;
+					height: 100%;
+					margin-right: 10px;
+				}
+				span {
+					font-size: 18px;
+					font-weight: bold;
+					color: var(--el-text-color-primary);
+					white-space: nowrap;
 				}
 			}
 		}
@@ -284,7 +292,7 @@
 				float: left;
 				h3 {
 					display: inline;
-					line-height: 46px;
+					line-height: 50px; /* Match new header height */
 					color: var(--el-text-color-regular);
 					font-size: 14px;
 					font-weight: 600;
@@ -293,7 +301,7 @@
 					position: relative;
 					display: block;
 					float: left;
-					margin: 8px 5px auto 0;
+					margin: 10px 5px auto 0; /* Center vertically */
 					width: 30px;
 					height: 30px;
 					line-height: 30px;
@@ -319,8 +327,8 @@
 					display: flex;
 					justify-content: center;
 					align-items: center;
-					width: 46px;
-					height: 46px;
+					width: 50px; /* Match new header height */
+					height: 50px;
 					color: var(--el-text-color-primary);
 					text-align: center;
 					cursor: pointer;

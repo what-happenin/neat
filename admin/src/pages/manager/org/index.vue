@@ -1,7 +1,7 @@
 <template>
   <div class="mainbody">
     <location-bar :data="[{title:'系统管理'},{title:'组织架构'}]"></location-bar>
-    <toolbar-box style="margin-bottom: 0px;">
+    <toolbar-box>
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">
@@ -92,11 +92,11 @@
             </template>
           </el-table-column>
 
-          <el-table-column fixed="right" label="操作" width="140" align="center">
+          <el-table-column fixed="right" label="操作" width="160" align="center">
             <template #default="scope">
-              <el-button link type="primary" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
-              <el-button link type="primary" icon="Plus" @click="openAddChild(scope.row.id)"></el-button>
-              <el-button link type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
+              <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)" title="编辑"></el-button>
+              <el-button size="small" icon="Plus" @click="openAddChild(scope.row.id)" title="新增子级"></el-button>
+              <el-button size="small" type="danger" plain icon="Delete" @click="deleteItem(scope.row.id)" title="删除"></el-button>
             </template>
           </el-table-column>
         </el-table>

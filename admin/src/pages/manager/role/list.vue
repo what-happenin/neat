@@ -1,7 +1,7 @@
 <template>
 	<div class="mainbody">
 		<location-bar :data="[{title:$t('manager.moduleName')},{title:$t('manager.role.title')}]"></location-bar>
-		<toolbar-box style="margin-bottom: 0px;">
+		<toolbar-box>
 			<template #default>
 				<div class="lc-toolbar">
 					<div class="filters-row">

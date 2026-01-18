@@ -1,10 +1,13 @@
 /* 内页通用============================ */
 /* 工具栏：页面顶部的搜索与操作区域容器 */
 .toolbar-box {
-	position: relative;            /* 作为“更多”按钮的定位参照 */
-	margin: 0 20px 8px 20px;      /* 与内容区左右保持 20px 的一致留白 */
-	padding: 0;
+	position: sticky;              /* 吸顶效果 */
+	top: 0;                        /* 紧贴容器顶部（容器为 el-main，已扣除 Header 高度） */
+	z-index: 99;                   /* 保证在表格内容之上 */
+	margin: 0 20px 8px 20px;       /* 与内容区左右保持 20px 的一致留白 */
+	padding: 8px 0 0;             /* 增加顶部呼吸感 */
 	background: var(--el-bg-color-page);          /* 与主体背景一致，弱化工具栏存在感 */
+	transition: all 0.3s;
 
 	/* 左右两侧布局容器：左边放按钮，右边放搜索/更多 */
 	.list-box {
@@ -108,6 +111,7 @@
 		}
 		.filters-actions { /* 将搜索按钮顶到筛选行最右侧 */
 			margin-left: auto;
+			margin-bottom: 16px;
 		}
 		.actions-row {
 			display: flex;
