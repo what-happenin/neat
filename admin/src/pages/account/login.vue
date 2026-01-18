@@ -37,7 +37,7 @@
 
 <script setup>
   import { ref,reactive,getCurrentInstance } from 'vue'
-  import { useUserStore } from '../../stores/userStore.js'
+  import { useUserStore } from '../../stores/user.js'
   import LangSwitch from '../../components/common/LangSwitch.vue'
   const { proxy } = getCurrentInstance()
   const userStore  = useUserStore()
@@ -95,7 +95,6 @@
 </script>
 
 <style lang="scss" scoped>
-@use '../../assets/scss/modules/account.scss' as *;
 
 .account-body .box {
   position: relative;

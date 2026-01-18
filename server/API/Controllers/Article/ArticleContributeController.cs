@@ -86,6 +86,17 @@ namespace API.Controllers
         }
 
         /// <summary>
+        /// 获取所有数据总数
+        /// 示例：/admin/article/contribute/view/count
+        /// </summary>
+        [HttpGet("view/count")]
+        public async Task<IActionResult> GetTotalCount([FromQuery] BaseParameter searchParam)
+        {
+            var result = await _articleContributeService.CountAsync<ArticleContributes>(x => (searchParam.Status < 0 || x.Status == searchParam.Status));
+            return Ok(result);
+        }
+
+        /// <summary>
         /// 获取指定数量列表
         /// 示例：/admin/article/contribute/view/1/10
         /// </summary>

@@ -340,11 +340,11 @@ namespace DBFactory.Seeders.System
             root.AddChild(area);
             root.AddChild(new MenuNode(864, "审计日志", "sys_log", Permissions.System.Log.View, "/manager/log/list", "", "manager/log/list.vue", "/manager/log/list", "ManagerLog", "show,view,delete") { SortId = 64 });
             
-            root.AddChild(new MenuNode(880, "系统设置", "sys_config", Permissions.System.Setting.View, "/setting/config", "", "setting/config.vue", "/setting/config", "Setting@SysConfig", "show,view,edit") { SortId = 80 });
+            root.AddChild(new MenuNode(880, "系统设置", "sys_config", Permissions.System.Setting.View, "/setting/config", "", "setting/config.vue", "/setting/config", "Setting@SysConfig", "show,view,edit") { SortId = 70 });
 
             root.AddChild(new MenuNode(870, "开发者工具", "devtool", Permissions.System.DevTool.View, "", "", "ParentView", "", "DevTool", "show")
             {
-                SortId = 70, IsSystem = true,
+                SortId = 80, IsSystem = true,
                 Children = new List<MenuNode>
                 {
                     new MenuNode(871, "组件库", "devtool_components", "system:devtool:components", "/devtool/components", "", "devtool/components.vue", "/devtool/components", "DevTool", "show"),

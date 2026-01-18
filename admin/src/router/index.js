@@ -1,6 +1,6 @@
 import {createRouter,createWebHashHistory} from "vue-router"
-import {useUserStore} from "../stores/userStore.js"
-import {usePermissionStore} from "../stores/permissionStore.js"
+import {useUserStore} from "../stores/user.js"
+import {usePermissionStore} from "../stores/permission.js"
 import config from './config.js'
 
 //检查是否重复跳转

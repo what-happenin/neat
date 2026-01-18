@@ -36,7 +36,7 @@
 <script setup>
 import { ref, reactive, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '../../stores/userStore.js'
+import { useUserStore } from '../../stores/user.js'
 import { Validators } from '../../utils/validator.js'
 
 const { proxy } = getCurrentInstance()
@@ -106,7 +106,6 @@ const submitForm = () => {
 </script>
 
 <style lang="scss" scoped>
-@use '../../assets/scss/modules/account.scss' as *;
 .mb10 {
     margin-bottom: 20px;
 }

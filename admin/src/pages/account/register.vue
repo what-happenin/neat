@@ -57,5 +57,4 @@ const onSubmit = () => {
 </script>
 
 <style lang="scss" scoped>
-@use '../../assets/scss/modules/account.scss' as *;
 </style>
