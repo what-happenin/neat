@@ -85,7 +85,7 @@ import Pager from '@/components/table/Pager.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort, usePatchField } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
 import { useEnumStore } from '@/stores/enums'
-import { SettingApi } from '@/api/setting'
+import { SettingAppApi } from '@/api/setting/app.js'
 
 const ENUM_ACTIVE_STATUS = 'ActiveStatus'
 const DEFAULT_ORDER_BY = 'SortOrder,-Id'
@@ -111,7 +111,7 @@ const datas = reactive({
   orderBy: DEFAULT_ORDER_BY
 })
 
-const { patchField } = usePatchField(SettingApi.patchApp, val => { datas.loading = val })
+const { patchField } = usePatchField(SettingAppApi.patchApp, val => { datas.loading = val })
 
 const loadEnums = async () => {
   await enumStore.getEnums([ENUM_ACTIVE_STATUS])
@@ -126,7 +126,7 @@ const initData = async () => {
   }
 
   await fetchApiList({
-    apiMethod: SettingApi.getApps,
+    apiMethod: SettingAppApi.getApps,
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },

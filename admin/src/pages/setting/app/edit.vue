@@ -89,7 +89,7 @@
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
 import FormBox from '@/components/layout/FormBox.vue'
 import { useI18n } from 'vue-i18n'
-import { SettingApi } from '@/api/setting'
+import { SettingAppApi } from '@/api/setting/app.js'
 
 const { t } = useI18n()
 const { proxy } = getCurrentInstance()
@@ -152,7 +152,7 @@ const initData = async () => {
   if (currentId.value) {
     datas.loading = true
     try {
-      const res = await SettingApi.getApp(currentId.value)
+      const res = await SettingAppApi.getApp(currentId.value)
       datas.model = res.data
     } finally {
       datas.loading = false
@@ -172,9 +172,9 @@ const submitForm = async () => {
   datas.loading = true
   try {
     if (isEdit) {
-      await SettingApi.updateApp(targetId, payload)
+      await SettingAppApi.updateApp(targetId, payload)
     } else {
-      const res = await SettingApi.createApp(payload)
+      const res = await SettingAppApi.createApp(payload)
       datas.model = res.data
     }
     proxy.$message.success(t('common.success'))

@@ -1,14 +1,10 @@
 import request from '@/request/index.js'
 
 /**
- * 系统设置模块接口封装
- * 对应后端 System 模块
+ * 系统设置 - 三方应用接口
+ * 对应后端 System 模块 (SysApp)
  */
-export const SettingApi = {
-  // ==========================================
-  // 三方应用配置 (SysApp)
-  // ==========================================
-
+export const SettingAppApi = {
   /**
    * 获取三方应用分页列表
    * @param {Object} params 查询参数 { keyword, isActive, ownerUserId, orderBy, pageIndex, pageSize, ... }
@@ -90,44 +86,6 @@ export const SettingApi = {
       url: '/api/system/sys-apps/options',
       method: 'get',
       data: params
-    })
-  },
-
-  // ==========================================
-  // 文件资产 (FileAsset)
-  // ==========================================
-
-  /**
-   * 获取文件资产分页列表
-   * @param {Object} params
-   */
-  getFileAssets(params) {
-    return request.request({
-      url: '/api/system/file-assets',
-      method: 'get',
-      data: params
-    })
-  },
-
-  /**
-   * 获取文件资产详情
-   * @param {Number} id
-   */
-  getFileAsset(id) {
-    return request.request({
-      url: `/api/system/file-assets/${id}`,
-      method: 'get'
-    })
-  },
-
-  /**
-   * 删除文件资产
-   * @param {Array<Number>} ids
-   */
-  deleteFileAssets(ids) {
-    return request.request({
-      url: `/api/system/file-assets?ids=${ids.join(',')}`,
-      method: 'delete'
     })
   }
 }
