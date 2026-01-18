@@ -49,6 +49,16 @@ namespace Services.Manager
         }
 
         /// <summary>
+        /// 获取菜单详情 (忽略全局过滤器)
+        /// </summary>
+        public async Task<ManagerMenus?> GetAsync(int id)
+        {
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            return await _context.Set<ManagerMenus>().FindAsync(id);
+        }
+
+        /// <summary>
         /// 返回所有菜单目录树
         /// </summary>
         public async Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
@@ -238,6 +248,13 @@ namespace Services.Manager
                          // Default fallback for legacy/unconfigured menus
                          actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
                      }
+
+                     // HOTFIX: Ensure 'sys_role' menu always has 'Auth' action available for assignment
+                     // This allows 'Authorize' permission to be granted via checkbox instead of a hidden tree node
+                     if (m.Code == "sys_role" && !actions.Contains(ActionType.Auth))
+                     {
+                         actions = actions.Append(ActionType.Auth);
+                     }
                      
                      foreach (var action in actions)
                     {
@@ -306,6 +323,7 @@ namespace Services.Manager
         public async Task<ManagerMenus> AddAsync(ManagerMenus menu)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
 
             // 1. 校验父节点
             ManagerMenus? parent = null;
@@ -345,6 +363,7 @@ namespace Services.Manager
         public async Task<bool> UpdateAsync(ManagerMenus menu)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
+            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
             
             // Re-fetch the existing entity from the current context to ensure tracking and original values
             var existing = await _context.Set<ManagerMenus>().FindAsync(menu.Id)
@@ -462,8 +481,10 @@ namespace Services.Manager
         public async Task<bool> DeleteAsync(Expression<Func<ManagerMenus, bool>> funcWhere)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            var listData = await _context.Set<ManagerMenus>().ToListAsync();//查询所有数据
-            var list = await _context.Set<ManagerMenus>().Where(funcWhere).ToListAsync();
+            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+
+            var listData = await _context.Set<ManagerMenus>().Where(x => !x.IsDeleted).ToListAsync();//查询所有数据
+            var list = await _context.Set<ManagerMenus>().Where(x => !x.IsDeleted).Where(funcWhere).ToListAsync();
             if (list == null || list.Count == 0)
             {
                 return false;

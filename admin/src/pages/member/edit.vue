@@ -179,7 +179,7 @@
 			password: [
 				{ required: true, message: '请输入登录密码', trigger: 'blur' },
 				{ min: 6, max: 128, message: '密码长度在至少6位', trigger: 'blur' },
-				{ pattern: /^[a-zA-Z][a-zA-Z0-9_]*$/, message: '以字母开头至少包含数字', trigger: 'blur' }
+				// { pattern: /^[a-zA-Z][a-zA-Z0-9_]*$/, message: '以字母开头至少包含数字', trigger: 'blur' }
 			],
 			sex: [
 				{ required: true, message: '请选择性别', trigger: 'change' }

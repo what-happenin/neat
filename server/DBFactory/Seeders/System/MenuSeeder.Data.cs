@@ -262,7 +262,7 @@ namespace DBFactory.Seeders.System
             root.AddChild(log);
 
             var settings = new MenuNode(730, "会员设置", "member_settings", Permissions.Member.Settings.View, "", "", "ParentView", "", "Member", "show") { SortId = 30 };
-            settings.AddChild(new MenuNode(731, "参数设置", "member_config", Permissions.Member.Config.View, "/member/config", "", "member/config.vue", "/member/config", "Setting@MemberConfig", "show,view,edit") { SortId = 10 });
+            settings.AddChild(new MenuNode(731, "参数设置", "member_config", Permissions.Member.Setting.View, "/member/config", "", "member/config.vue", "/member/config", "Setting@MemberConfig", "show,view,edit") { SortId = 10 });
             
             var memberTpl = new MenuNode(732, "消息模板", "member_tpl", Permissions.Member.NotifyTemplate.View, "/member/template/list", "", "member/template/list.vue", "/member/template/list", "NotifyTemplate", "show,view,add,edit,delete") { SortId = 20 };
             memberTpl.AddChild(new MenuNode(7321, "模板编辑", "member_tpl_edit", Permissions.Member.NotifyTemplate.Edit, "/member/template/edit/:id?", "", "member/template/edit.vue", "/member/template/edit/:id?", "NotifyTemplate", "view,edit,add") { IsHidden = true, SortId = 10 });
@@ -290,7 +290,7 @@ namespace DBFactory.Seeders.System
             managerList.AddChild(new MenuNode(8121, "管理员编辑", "sys_manager_edit", Permissions.System.User.Edit, "/manager/edit/:id?", "", "manager/edit.vue", "/manager/edit/:id?", "ManagerUser", "show") { IsHidden = true, SortId = 40 });
             identity.AddChild(managerList);
 
-            var role = new MenuNode(813, "角色管理", "sys_role", Permissions.System.Role.View, "/manager/role/list", "", "manager/role/list.vue", "/manager/role/list", "ManagerRole", "show,view,add,edit,delete") { SortId = 30 };
+            var role = new MenuNode(813, "角色管理", "sys_role", Permissions.System.Role.View, "/manager/role/list", "", "manager/role/list.vue", "/manager/role/list", "ManagerRole", "show,view,add,edit,delete,auth") { SortId = 30 };
             role.AddChild(new MenuNode(815, "角色授权", "sys_role_auth", Permissions.System.Role.Auth, "/manager/role/authorize/:id", "", "manager/role/authorize.vue", "/manager/role/authorize/:id", "ManagerRole", "view,edit") { IsHidden = true, SortId = 10 });
             identity.AddChild(role);
             identity.AddChild(new MenuNode(811, "组织架构", "sys_org", Permissions.System.Org.View, "/manager/org/list", "", "manager/org/index.vue", "/manager/org/list", "SysOrg", "show,view,add,edit,delete") { SortId = 40 });

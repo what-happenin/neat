@@ -17,6 +17,11 @@ namespace IServices
         Task<ManagerMenus?> QueryBySiteIdAsync(int siteId, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
+        /// 获取菜单详情 (忽略全局过滤器)
+        /// </summary>
+        Task<ManagerMenus?> GetAsync(int id);
+
+        /// <summary>
         /// 返回所有菜单目录树
         /// </summary>
         Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param, WriteRoRead writeAndRead = WriteRoRead.Read);
