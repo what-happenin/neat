@@ -101,7 +101,7 @@ import Pager from '@/components/table/Pager.vue'
 import Detail from './detail.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
-import { SettingApi } from '@/api/setting'
+import { SettingFileApi } from '@/api/setting/file.js'
 import { formatFileSize } from '@/utils/file'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
@@ -142,7 +142,7 @@ const initData = async () => {
   }
 
   await fetchApiList({
-    apiMethod: SettingApi.getFileAssets,
+    apiMethod: SettingFileApi.getFileAssets,
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
