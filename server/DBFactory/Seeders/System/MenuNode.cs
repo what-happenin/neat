@@ -82,16 +82,27 @@ namespace DBFactory.Seeders.System
                 
                 // Legacy
                 Controller = Controller,
-                Resource = Resource
+                // Resource = Resource // Moved logic below to handle cleanup
             };
 
             // Parse ChannelId from Resource (e.g., "Article@1")
-            if (!string.IsNullOrEmpty(Resource) && Resource.Contains("@"))
+            if (!string.IsNullOrEmpty(Resource))
             {
-                var parts = Resource.Split('@');
-                if (parts.Length > 1 && int.TryParse(parts[1], out int channelId))
+                if (Resource.Contains("@"))
                 {
-                    menu.ChannelId = channelId;
+                    var parts = Resource.Split('@');
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int channelId))
+                    {
+                        menu.ChannelId = channelId;
+                    }
+                    // Resource containing '@' is for ChannelId binding.
+                    // We extract the base resource name (e.g. "article") for permission generation.
+                    menu.Resource = parts[0];
+                }
+                else
+                {
+                    // Valid permission resource list (e.g. "show,view,delete")
+                    menu.Resource = Resource;
                 }
             }
 

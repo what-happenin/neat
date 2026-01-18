@@ -93,6 +93,33 @@ namespace Common.Constants
                 public const string Delete = "system:area:delete";
             }
 
+            public static class Jobs
+            {
+                public const string View = "system:jobs:view";
+                public const string Add = "system:jobs:add";
+                public const string Edit = "system:jobs:edit";
+                public const string Delete = "system:jobs:delete";
+            }
+
+            public static class FileAsset
+            {
+                public const string View = "system:file:view";
+                public const string Delete = "system:file:delete";
+            }
+
+            public static class OpenApi
+            {
+                public const string View = "system:app:view";
+                public const string Add = "system:app:add";
+                public const string Edit = "system:app:edit";
+                public const string Delete = "system:app:delete";
+            }
+
+            public static class DevTool
+            {
+                public const string View = "system:devtool:view";
+            }
+
             public static class Payment
             {
                 public const string View = "system:payment:view";
@@ -427,10 +454,16 @@ namespace Common.Constants
 
             public static class NotifyTemplate
             {
-                public const string View = "member:template:list";
+                public const string View = "member:template:view";
                 public const string Add = "member:template:add";
                 public const string Edit = "member:template:edit";
                 public const string Delete = "member:template:delete";
+            }
+
+            public static class Setting
+            {
+                public const string View = "member:setting:view";
+                public const string Edit = "member:setting:edit";
             }
 
             public static class MemberInfo
@@ -493,10 +526,10 @@ namespace Common.Constants
 
             public static class TeamInfo
             {
-                 public const string View = "team:list";
-                 public const string Add = "team:add";
-                 public const string Edit = "team:edit";
-                 public const string Delete = "team:delete";
+                 public const string View = "team:info:view";
+                 public const string Add = "team:info:add";
+                 public const string Edit = "team:info:edit";
+                 public const string Delete = "team:info:delete";
             }
 
             public static class Member

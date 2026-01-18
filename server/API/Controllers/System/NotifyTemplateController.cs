@@ -8,9 +8,11 @@ using IServices;
 using Model.Entities;
 using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Common.Constants;
+using System.Linq.Expressions;
 
 namespace API.Controllers
 {
@@ -21,10 +23,11 @@ namespace API.Controllers
     [Route("api/system/notify-templates")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class NotifyTemplateController(INotifyTemplateService notifyTemplateService, IMapper mapper) : ControllerBase
+    public class NotifyTemplateController(INotifyTemplateService notifyTemplateService, IMapper mapper, IAuthorizationService authorizationService) : ControllerBase
     {
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IMapper _mapper = mapper;
+        private readonly IAuthorizationService _authorizationService = authorizationService;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -32,10 +35,17 @@ namespace API.Controllers
         /// 示例：/admin/notify/template?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
+            // 权限检查
+            var sysAuth = await _authorizationService.AuthorizeAsync(User, null, new OperationAuthorizationRequirement() { Name = Permissions.System.NotifyTemplate.View });
+            var memAuth = await _authorizationService.AuthorizeAsync(User, null, new OperationAuthorizationRequirement() { Name = Permissions.Member.NotifyTemplate.View });
+
+            if (!sysAuth.Succeeded && !memAuth.Succeeded)
+            {
+                throw new ResponseException($"您没有权限执行此操作", ErrorCode.NoPermission);
+            }
+
             //检测参数是否合法
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<NotifyTemplatesDto>())
@@ -47,11 +57,20 @@ namespace API.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
 
+            // 构建查询条件
+            Expression<Func<NotifyTemplates, bool>> whereExpression = x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)));
+
+            // 如果仅有会员权限，限制 Type = 2 (Member)
+            if (!sysAuth.Succeeded && memAuth.Succeeded)
+            {
+                whereExpression = x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))) && x.Type == 2;
+            }
+
             //获取数据列表
             var list = await _notifyTemplateService.QueryPageAsync<NotifyTemplates>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                whereExpression,
                 null,
                 searchParam.OrderBy ?? "-Id");
 

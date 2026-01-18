@@ -22,6 +22,7 @@ namespace API.Controllers.Manager
     /// </summary>
     [Route("admin/manager/role")]
     [Route("api/system/manager-roles")]
+    [Route("api/manager/role")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
     public class ManagerRoleController(IManagerRoleService managerRoleService, IManagerMenuService managerMenuService) : ControllerBase
