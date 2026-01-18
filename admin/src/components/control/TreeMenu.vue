@@ -223,7 +223,8 @@ const selectUrl = (list, href) => {
         const currentPath = linkUrl ? linkUrl.toLowerCase() : ''
 
 		// 找到匹配 (忽略 query 参数)
-		if ((!item.children || item.children.length === 0) && currentPath === targetPath) {
+		// 只要 URL 匹配即可，不再强制要求是叶子节点（因为列表页可能包含隐藏的编辑页子节点）
+		if (currentPath === targetPath) {
 			item.isSelected = true
 			
 			// 找到父节点并展开

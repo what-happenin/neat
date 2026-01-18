@@ -66,7 +66,7 @@ namespace API.Controllers.Manager
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => x.Id == navId)
+            var model = await _managerMenuService.GetAsync(navId)
                 ?? throw new ResponseException($"数据{navId}不存在或已删除");
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<ManagerMenusDto>(model).ShapeData(param.Fields);
@@ -109,7 +109,7 @@ namespace API.Controllers.Manager
         public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] ManagerMenusEditDto modelDto)
         {
             //查找菜单信息
-            var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => x.Id == navId)
+            var model = await _managerMenuService.GetAsync(navId)
                 ?? throw new ResponseException($"数据不存在或已删除");
             //检查站点名称是否重复
             // Logic moved to Service.UpdateAsync, but checking here is also fine or redundant.
@@ -135,7 +135,7 @@ namespace API.Controllers.Manager
         [PermissionAuthorize(Permissions.System.Menu.Edit)]
         public async Task<IActionResult> Patch([FromRoute] int navId, [FromBody] JsonPatchDocument<ManagerMenusEditDto> patchDocument)
         {
-            var model = await _managerMenuService.QueryAsync<ManagerMenus>(x => x.Id == navId);
+            var model = await _managerMenuService.GetAsync(navId);
             if (model == null)
             {
                 throw new ResponseException($"数据[{navId}]不存在或已删除");
@@ -166,7 +166,7 @@ namespace API.Controllers.Manager
         [PermissionAuthorize(Permissions.System.Menu.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int navId)
         {
-            if (!await _managerMenuService.ExistsAsync<ManagerMenus>(x => x.Id == navId))
+            if (await _managerMenuService.GetAsync(navId) == null)
             {
                 throw new ResponseException($"数据[{navId}]不存在或已删除");
             }

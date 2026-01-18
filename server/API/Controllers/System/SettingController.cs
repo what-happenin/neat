@@ -28,6 +28,7 @@ namespace API.Controllers.System
         private readonly IMapper _mapper = mapper;
         private readonly IAuthorizationService _authorizationService = authorizationService;
 
+
         #region 管理员调用接口==========================
         /// <summary>
         /// 获取系统配置

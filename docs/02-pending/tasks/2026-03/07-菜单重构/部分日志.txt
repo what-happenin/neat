@@ -1,457 +1,1281 @@
-
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:09.6390||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 83 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 122 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点列表 (system:site:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点编辑 (system:site:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员编辑 (member:info:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组别编辑 (member:group:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值编辑 (member:recharge:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费编辑 (member:balance:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 新闻资讯 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 首页 (system:home:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:manage:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员列表 (member:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站内消息 (member:message:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 参数设置 (member:config:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队列表 (team:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 身份管理 (system:identity:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值记录 (member:recharge:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员审核 (member:info:audit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员 (system:user:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7350||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 成员管理 (team:member:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消息模板 (member:template:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 图片分享 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员日志 (member:log:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点配置 (system:site:config) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 视频中心 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 角色管理 (system:role:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员组别 (member:group:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费记录 (member:balance:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员设置 (member:settings:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组织架构 (system:org:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 83 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 122 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点列表 (system:site:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点编辑 (system:site:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7434||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员编辑 (member:info:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组别编辑 (member:group:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值编辑 (member:recharge:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费编辑 (member:balance:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 新闻资讯 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 首页 (system:home:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:manage:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员列表 (member:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站内消息 (member:message:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 参数设置 (member:config:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队列表 (team:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 身份管理 (system:identity:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值记录 (member:recharge:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员审核 (member:info:audit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员 (system:user:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 成员管理 (team:member:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消息模板 (member:template:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 图片分享 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员日志 (member:log:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点配置 (system:site:config) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 视频中心 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 角色管理 (system:role:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员组别 (member:group:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费记录 (member:balance:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员设置 (member:settings:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组织架构 (system:org:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:42.7588||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8678||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 83 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 122 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点列表 (system:site:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点编辑 (system:site:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员编辑 (member:info:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组别编辑 (member:group:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值编辑 (member:recharge:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费编辑 (member:balance:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 新闻资讯 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 首页 (system:home:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:manage:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员列表 (member:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站内消息 (member:message:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 参数设置 (member:config:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队列表 (team:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 身份管理 (system:identity:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值记录 (member:recharge:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员审核 (member:info:audit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员 (system:user:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 成员管理 (team:member:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消息模板 (member:template:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 图片分享 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员日志 (member:log:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点配置 (system:site:config) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 视频中心 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 角色管理 (system:role:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员组别 (member:group:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费记录 (member:balance:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员设置 (member:settings:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组织架构 (system:org:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:29:46.8715||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:30:01.1367||INFO|Services.BackgroundJobs.Jobs.Member.ClearExpiredVerificationsJob|ClearExpiredVerificationsJob completed |url: |action: 
-2026-01-18 13:30:30.3919||WARN|API.Filters.GlobalExceptionFilter|{"code":40000,"message":"组织[10333]不存在","request":"PATCH /api/system/sysorg/10333"} |url: http://localhost/api/system/sysorg/10333|action: Patch
-2026-01-18 13:30:32.8407||WARN|API.Filters.GlobalExceptionFilter|{"code":40000,"message":"组织[10331]不存在","request":"PATCH /api/system/sysorg/10331"} |url: http://localhost/api/system/sysorg/10331|action: Patch
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 83 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 122 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点列表 (system:site:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点编辑 (system:site:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员编辑 (member:info:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组别编辑 (member:group:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值编辑 (member:recharge:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费编辑 (member:balance:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 新闻资讯 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 首页 (system:home:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:manage:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员列表 (member:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站内消息 (member:message:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 参数设置 (member:config:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队列表 (team:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 身份管理 (system:identity:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值记录 (member:recharge:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员审核 (member:info:audit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员 (system:user:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 成员管理 (team:member:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消息模板 (member:template:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 图片分享 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员日志 (member:log:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点配置 (system:site:config) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 视频中心 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 角色管理 (system:role:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员组别 (member:group:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费记录 (member:balance:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员设置 (member:settings:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组织架构 (system:org:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3551||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 83 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 122 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点列表 (system:site:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点编辑 (system:site:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员编辑 (member:info:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组别编辑 (member:group:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值编辑 (member:recharge:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费编辑 (member:balance:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 新闻资讯 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 首页 (system:home:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:manage:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3767||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员列表 (member:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站内消息 (member:message:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 参数设置 (member:config:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队列表 (team:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 身份管理 (system:identity:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值记录 (member:recharge:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员审核 (member:info:audit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员 (system:user:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 成员管理 (team:member:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消息模板 (member:template:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 图片分享 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员日志 (member:log:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点配置 (system:site:config) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 视频中心 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 角色管理 (system:role:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员组别 (member:group:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费记录 (member:balance:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员设置 (member:settings:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组织架构 (system:org:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:31:12.3846||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] IsSuperAdmin: False, Claims Count: 83 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Total Menus in DB: 122 |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点列表 (system:site:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点编辑 (system:site:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容编辑 (article:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 类别编辑 (article:category:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签编辑 (article:label:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿编辑 (article:contribute:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员编辑 (member:info:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组别编辑 (member:group:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值编辑 (member:recharge:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费编辑 (member:balance:add) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 新闻资讯 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 首页 (system:home:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 内容列表 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:manage:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员列表 (member:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站内消息 (member:message:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 参数设置 (member:config:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队列表 (team:info:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 身份管理 (system:identity:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 充值记录 (member:recharge:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员审核 (member:info:audit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员 (system:user:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 成员管理 (team:member:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消息模板 (member:template:list) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 图片分享 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 栏目类别 (article:category:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.7983||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员日志 (member:log:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 站点配置 (system:site:config) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 视频中心 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 标签管理 (article:label:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 角色管理 (system:role:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员组别 (member:group:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 消费记录 (member:balance:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员设置 (member:settings:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 组织架构 (system:org:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 团队管理 (team:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 资源下载 (article:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 评论管理 (article:comment:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 管理员编辑 (system:user:edit) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 投稿管理 (article:contribute:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 后台菜单 (system:menu:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 会员管理 (member:root:view) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Menu Allowed: 系统管理 (system:root) |url: http://localhost/account/manager/menu|action: GetNavList
-2026-01-18 13:32:18.8070||INFO|Services.Manager.ManagerMenuService|[MenuDebug] Filtered Menus Count: 70 |url: http://localhost/account/manager/menu|action: GetNavList
+[
+    {
+        "id": 100,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "home_root",
+        "name": "首页",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-home",
+        "routerPath": "/",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": []
+    },
+    {
+        "id": 300,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "app_root",
+        "name": "应用管理",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-plugin-full",
+        "routerPath": "",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": [
+            {
+                "id": 310,
+                "parentId": 300,
+                "channelId": 0,
+                "code": "link_root",
+                "name": "友情链接",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 311,
+                        "parentId": 310,
+                        "channelId": 0,
+                        "code": "link_list",
+                        "name": "链接列表",
+                        "component": "apply/link/list.vue",
+                        "icon": "",
+                        "routerPath": "/apply/link/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 3111,
+                                "parentId": 311,
+                                "channelId": 0,
+                                "code": "link_edit",
+                                "name": "链接编辑",
+                                "component": "apply/link/edit.vue",
+                                "icon": "",
+                                "routerPath": "/apply/link/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 320,
+                "parentId": 300,
+                "channelId": 0,
+                "code": "feedback_root",
+                "name": "留言反馈",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 321,
+                        "parentId": 320,
+                        "channelId": 0,
+                        "code": "feedback_list",
+                        "name": "留言列表",
+                        "component": "apply/feedback/list.vue",
+                        "icon": "",
+                        "routerPath": "/apply/feedback/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 3211,
+                                "parentId": 321,
+                                "channelId": 0,
+                                "code": "feedback_edit",
+                                "name": "留言编辑",
+                                "component": "apply/feedback/edit.vue",
+                                "icon": "",
+                                "routerPath": "/apply/feedback/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 330,
+                "parentId": 300,
+                "channelId": 0,
+                "code": "advert_root",
+                "name": "广告管理",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 331,
+                        "parentId": 330,
+                        "channelId": 0,
+                        "code": "advert_pos",
+                        "name": "广告位管理",
+                        "component": "apply/advert/list.vue",
+                        "icon": "",
+                        "routerPath": "/apply/advert/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 3311,
+                                "parentId": 331,
+                                "channelId": 0,
+                                "code": "advert_pos_edit",
+                                "name": "广告位编辑",
+                                "component": "apply/advert/edit.vue",
+                                "icon": "",
+                                "routerPath": "/apply/advert/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 332,
+                        "parentId": 330,
+                        "channelId": 0,
+                        "code": "advert_content",
+                        "name": "内容管理",
+                        "component": "apply/advert/banner/list.vue",
+                        "icon": "",
+                        "routerPath": "/apply/advert/banner/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 3321,
+                                "parentId": 332,
+                                "channelId": 0,
+                                "code": "advert_content_edit",
+                                "name": "内容编辑",
+                                "component": "apply/advert/banner/edit.vue",
+                                "icon": "",
+                                "routerPath": "/apply/advert/banner/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": 400,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "learning_root",
+        "name": "在线学习",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-list-txt",
+        "routerPath": "",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": [
+            {
+                "id": 410,
+                "parentId": 400,
+                "channelId": 0,
+                "code": "course_manage",
+                "name": "课程管理",
+                "component": "learning/course/list.vue",
+                "icon": "",
+                "routerPath": "/learning/course/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 420,
+                "parentId": 400,
+                "channelId": 0,
+                "code": "course_cat",
+                "name": "课程分类",
+                "component": "learning/category/list.vue",
+                "icon": "",
+                "routerPath": "/learning/category/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 430,
+                "parentId": 400,
+                "channelId": 0,
+                "code": "course_resource",
+                "name": "资源管理",
+                "component": "learning/resource/list.vue",
+                "icon": "",
+                "routerPath": "/learning/resource/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 440,
+                "parentId": 400,
+                "channelId": 0,
+                "code": "course_content",
+                "name": "内容管理",
+                "component": "learning/content/list.vue",
+                "icon": "",
+                "routerPath": "/learning/content/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 450,
+                "parentId": 400,
+                "channelId": 0,
+                "code": "course_chapter",
+                "name": "章节管理",
+                "component": "learning/chapter/list.vue",
+                "icon": "",
+                "routerPath": "/learning/chapter/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": 500,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "testing_root",
+        "name": "测评中心",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-order-full",
+        "routerPath": "",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": [
+            {
+                "id": 510,
+                "parentId": 500,
+                "channelId": 0,
+                "code": "question_bank",
+                "name": "题库管理",
+                "component": "testing/question/list.vue",
+                "icon": "",
+                "routerPath": "/testing/question/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 515,
+                "parentId": 500,
+                "channelId": 0,
+                "code": "question_cat",
+                "name": "题库分类",
+                "component": "testing/category/list.vue",
+                "icon": "",
+                "routerPath": "/testing/question/category/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 520,
+                "parentId": 500,
+                "channelId": 0,
+                "code": "paper_manage",
+                "name": "试卷管理",
+                "component": "testing/paper/list.vue",
+                "icon": "",
+                "routerPath": "/testing/paper/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 530,
+                "parentId": 500,
+                "channelId": 0,
+                "code": "quiz_manage",
+                "name": "测验管理",
+                "component": "testing/quiz/list.vue",
+                "icon": "",
+                "routerPath": "/testing/quiz/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 540,
+                "parentId": 500,
+                "channelId": 0,
+                "code": "answer_sheet",
+                "name": "答卷记录",
+                "component": "testing/answersheet/list.vue",
+                "icon": "",
+                "routerPath": "/testing/answersheet/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": 600,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "dataorg_root",
+        "name": "数据整理",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-stats-full",
+        "routerPath": "",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": [
+            {
+                "id": 610,
+                "parentId": 600,
+                "channelId": 0,
+                "code": "smart_refine",
+                "name": "智能清洗",
+                "component": "data-org/refine/list.vue",
+                "icon": "",
+                "routerPath": "/data-org/refine/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 620,
+                "parentId": 600,
+                "channelId": 0,
+                "code": "template_manage",
+                "name": "模板管理",
+                "component": "data-org/template/list.vue",
+                "icon": "",
+                "routerPath": "/data-org/template/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 630,
+                "parentId": 600,
+                "channelId": 0,
+                "code": "template_group",
+                "name": "模板分组",
+                "component": "data-org/template/group/list.vue",
+                "icon": "",
+                "routerPath": "/data-org/template/group/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": 700,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "member_root",
+        "name": "会员管理",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-user-full",
+        "routerPath": "",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": [
+            {
+                "id": 710,
+                "parentId": 700,
+                "channelId": 0,
+                "code": "member_manage",
+                "name": "会员管理",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 711,
+                        "parentId": 710,
+                        "channelId": 0,
+                        "code": "member_list",
+                        "name": "会员列表",
+                        "component": "member/list.vue",
+                        "icon": "",
+                        "routerPath": "/member/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 7111,
+                                "parentId": 711,
+                                "channelId": 0,
+                                "code": "member_edit",
+                                "name": "会员编辑",
+                                "component": "member/edit.vue",
+                                "icon": "",
+                                "routerPath": "/member/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 712,
+                        "parentId": 710,
+                        "channelId": 0,
+                        "code": "member_audit",
+                        "name": "会员审核",
+                        "component": "member/audit.vue",
+                        "icon": "",
+                        "routerPath": "/member/audit",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 713,
+                        "parentId": 710,
+                        "channelId": 0,
+                        "code": "member_group",
+                        "name": "会员组别",
+                        "component": "member/group/list.vue",
+                        "icon": "",
+                        "routerPath": "/member/group/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 7131,
+                                "parentId": 713,
+                                "channelId": 0,
+                                "code": "member_group_edit",
+                                "name": "组别编辑",
+                                "component": "member/group/edit.vue",
+                                "icon": "",
+                                "routerPath": "/member/group/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 720,
+                "parentId": 700,
+                "channelId": 0,
+                "code": "member_log",
+                "name": "会员日志",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 721,
+                        "parentId": 720,
+                        "channelId": 0,
+                        "code": "member_msg",
+                        "name": "站内消息",
+                        "component": "member/message/list.vue",
+                        "icon": "",
+                        "routerPath": "/member/message/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 7212,
+                                "parentId": 721,
+                                "channelId": 0,
+                                "code": "member_msg_add",
+                                "name": "消息新增",
+                                "component": "member/message/edit.vue",
+                                "icon": "",
+                                "routerPath": "/member/message/edit",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 722,
+                        "parentId": 720,
+                        "channelId": 0,
+                        "code": "member_recharge",
+                        "name": "充值记录",
+                        "component": "member/recharge/list.vue",
+                        "icon": "",
+                        "routerPath": "/member/recharge/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 7221,
+                                "parentId": 722,
+                                "channelId": 0,
+                                "code": "member_recharge_edit",
+                                "name": "充值编辑",
+                                "component": "member/recharge/edit.vue",
+                                "icon": "",
+                                "routerPath": "/member/recharge/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 723,
+                        "parentId": 720,
+                        "channelId": 0,
+                        "code": "member_balance",
+                        "name": "消费记录",
+                        "component": "member/balance/list.vue",
+                        "icon": "",
+                        "routerPath": "/member/balance/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 7231,
+                                "parentId": 723,
+                                "channelId": 0,
+                                "code": "member_balance_edit",
+                                "name": "消费编辑",
+                                "component": "member/balance/edit.vue",
+                                "icon": "",
+                                "routerPath": "/member/balance/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 730,
+                "parentId": 700,
+                "channelId": 0,
+                "code": "member_settings",
+                "name": "会员设置",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 731,
+                        "parentId": 730,
+                        "channelId": 0,
+                        "code": "member_config",
+                        "name": "参数设置",
+                        "component": "member/config.vue",
+                        "icon": "",
+                        "routerPath": "/member/config",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 732,
+                        "parentId": 730,
+                        "channelId": 0,
+                        "code": "member_tpl",
+                        "name": "消息模板",
+                        "component": "member/template/list.vue",
+                        "icon": "",
+                        "routerPath": "/member/template/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 7321,
+                                "parentId": 732,
+                                "channelId": 0,
+                                "code": "member_tpl_edit",
+                                "name": "模板编辑",
+                                "component": "member/template/edit.vue",
+                                "icon": "",
+                                "routerPath": "/member/template/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 740,
+                "parentId": 700,
+                "channelId": 0,
+                "code": "team_root",
+                "name": "团队管理",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 741,
+                        "parentId": 740,
+                        "channelId": 0,
+                        "code": "team_list",
+                        "name": "团队列表",
+                        "component": "team/list.vue",
+                        "icon": "",
+                        "routerPath": "/team/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 742,
+                        "parentId": 740,
+                        "channelId": 0,
+                        "code": "team_member",
+                        "name": "成员管理",
+                        "component": "team/member/list.vue",
+                        "icon": "",
+                        "routerPath": "/team/member/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": 800,
+        "parentId": 0,
+        "channelId": 0,
+        "code": "sys_root",
+        "name": "系统管理",
+        "component": "home/index.vue",
+        "icon": "iconfont icon-setting-full",
+        "routerPath": "",
+        "redirect": null,
+        "isKeepAlive": true,
+        "isAffix": false,
+        "isHidden": false,
+        "children": [
+            {
+                "id": 810,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "sys_identity",
+                "name": "身份管理",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 812,
+                        "parentId": 810,
+                        "channelId": 0,
+                        "code": "sys_manager",
+                        "name": "管理员",
+                        "component": "manager/list.vue",
+                        "icon": "",
+                        "routerPath": "/manager/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 8121,
+                                "parentId": 812,
+                                "channelId": 0,
+                                "code": "sys_manager_edit",
+                                "name": "管理员编辑",
+                                "component": "manager/edit.vue",
+                                "icon": "",
+                                "routerPath": "/manager/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 813,
+                        "parentId": 810,
+                        "channelId": 0,
+                        "code": "sys_role",
+                        "name": "角色管理",
+                        "component": "manager/role/list.vue",
+                        "icon": "",
+                        "routerPath": "/manager/role/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 811,
+                        "parentId": 810,
+                        "channelId": 0,
+                        "code": "sys_org",
+                        "name": "组织架构",
+                        "component": "manager/org/index.vue",
+                        "icon": "",
+                        "routerPath": "/manager/org/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 814,
+                        "parentId": 810,
+                        "channelId": 0,
+                        "code": "sys_menu_backend",
+                        "name": "后台菜单",
+                        "component": "manager/menu/list.vue",
+                        "icon": "",
+                        "routerPath": "/manager/menu/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": 820,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "site_config",
+                "name": "站点配置",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 821,
+                        "parentId": 820,
+                        "channelId": 0,
+                        "code": "site_list",
+                        "name": "站点列表",
+                        "component": "setting/site/list.vue",
+                        "icon": "",
+                        "routerPath": "/setting/site/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 8211,
+                                "parentId": 821,
+                                "channelId": 0,
+                                "code": "site_edit",
+                                "name": "站点编辑",
+                                "component": "setting/site/edit.vue",
+                                "icon": "",
+                                "routerPath": "/setting/site/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 822,
+                        "parentId": 820,
+                        "channelId": 0,
+                        "code": "channel_list",
+                        "name": "频道管理",
+                        "component": "setting/channel/list.vue",
+                        "icon": "",
+                        "routerPath": "/setting/channel/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 8221,
+                                "parentId": 822,
+                                "channelId": 0,
+                                "code": "channel_edit",
+                                "name": "频道编辑",
+                                "component": "setting/channel/edit.vue",
+                                "icon": "",
+                                "routerPath": "/setting/channel/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 824,
+                        "parentId": 820,
+                        "channelId": 0,
+                        "code": "sys_menu_frontend",
+                        "name": "前台菜单",
+                        "component": "setting/menu/list.vue",
+                        "icon": "",
+                        "routerPath": "/setting/menu/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 8241,
+                                "parentId": 824,
+                                "channelId": 0,
+                                "code": "sys_menu_frontend_edit",
+                                "name": "菜单编辑",
+                                "component": "setting/menu/edit.vue",
+                                "icon": "",
+                                "routerPath": "/setting/menu/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 830,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "feature_root",
+                "name": "接口集成",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 831,
+                        "parentId": 830,
+                        "channelId": 0,
+                        "code": "payment",
+                        "name": "支付方式",
+                        "component": "setting/payment/list.vue",
+                        "icon": "",
+                        "routerPath": "/setting/payment/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 8311,
+                                "parentId": 831,
+                                "channelId": 0,
+                                "code": "payment_edit",
+                                "name": "支付编辑",
+                                "component": "setting/payment/edit.vue",
+                                "icon": "",
+                                "routerPath": "/setting/payment/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            },
+                            {
+                                "id": 8312,
+                                "parentId": 831,
+                                "channelId": 0,
+                                "code": "payment_site",
+                                "name": "接入配置",
+                                "component": "setting/payee/list.vue",
+                                "icon": "",
+                                "routerPath": "/setting/payee/list",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            },
+                            {
+                                "id": 8313,
+                                "parentId": 831,
+                                "channelId": 0,
+                                "code": "payment_site_edit",
+                                "name": "接入编辑",
+                                "component": "setting/payee/edit.vue",
+                                "icon": "",
+                                "routerPath": "/setting/payee/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 832,
+                        "parentId": 830,
+                        "channelId": 0,
+                        "code": "oauth",
+                        "name": "授权管理",
+                        "component": "setting/oauth/list.vue",
+                        "icon": "",
+                        "routerPath": "/setting/oauth/list",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": [
+                            {
+                                "id": 8321,
+                                "parentId": 832,
+                                "channelId": 0,
+                                "code": "oauth_edit",
+                                "name": "授权编辑",
+                                "component": "setting/oauth/edit.vue",
+                                "icon": "",
+                                "routerPath": "/setting/oauth/edit/:id?",
+                                "redirect": null,
+                                "isKeepAlive": true,
+                                "isAffix": false,
+                                "isHidden": true,
+                                "children": []
+                            }
+                        ]
+                    },
+                    {
+                        "id": 834,
+                        "parentId": 830,
+                        "channelId": 0,
+                        "code": "oauth_login",
+                        "name": "授权记录",
+                        "component": "setting/oauth/login.vue",
+                        "icon": "",
+                        "routerPath": "/setting/oauth/login",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": 860,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "jobs",
+                "name": "任务中心",
+                "component": "setting/jobs/list.vue",
+                "icon": "",
+                "routerPath": "/setting/jobs/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 861,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "file_list",
+                "name": "文件资产",
+                "component": "setting/file/list.vue",
+                "icon": "",
+                "routerPath": "/setting/file/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 862,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "sys_app",
+                "name": "OpenAPI",
+                "component": "setting/app/list.vue",
+                "icon": "",
+                "routerPath": "/setting/app/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 863,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "area",
+                "name": "地区管理",
+                "component": "setting/area/list.vue",
+                "icon": "",
+                "routerPath": "/setting/area/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 8631,
+                        "parentId": 863,
+                        "channelId": 0,
+                        "code": "area_edit",
+                        "name": "地区编辑",
+                        "component": "setting/area/edit.vue",
+                        "icon": "",
+                        "routerPath": "/setting/area/edit/:id?",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": true,
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": 864,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "sys_log",
+                "name": "审计日志",
+                "component": "manager/log/list.vue",
+                "icon": "",
+                "routerPath": "/manager/log/list",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            },
+            {
+                "id": 870,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "devtool",
+                "name": "开发者工具",
+                "component": "ParentView",
+                "icon": "",
+                "routerPath": "",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": [
+                    {
+                        "id": 871,
+                        "parentId": 870,
+                        "channelId": 0,
+                        "code": "devtool_components",
+                        "name": "组件库",
+                        "component": "devtool/components.vue",
+                        "icon": "",
+                        "routerPath": "/devtool/components",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 872,
+                        "parentId": 870,
+                        "channelId": 0,
+                        "code": "devtool_swagger",
+                        "name": "接口文档",
+                        "component": "devtool/swagger.vue",
+                        "icon": "",
+                        "routerPath": "/devtool/swagger",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    },
+                    {
+                        "id": 873,
+                        "parentId": 870,
+                        "channelId": 0,
+                        "code": "devtool_hangfire",
+                        "name": "任务调度",
+                        "component": "devtool/hangfire.vue",
+                        "icon": "",
+                        "routerPath": "/devtool/hangfire",
+                        "redirect": null,
+                        "isKeepAlive": true,
+                        "isAffix": false,
+                        "isHidden": false,
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": 880,
+                "parentId": 800,
+                "channelId": 0,
+                "code": "sys_config",
+                "name": "系统设置",
+                "component": "setting/config.vue",
+                "icon": "",
+                "routerPath": "/setting/config",
+                "redirect": null,
+                "isKeepAlive": true,
+                "isAffix": false,
+                "isHidden": false,
+                "children": []
+            }
+        ]
+    }
+]

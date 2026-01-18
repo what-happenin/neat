@@ -124,6 +124,11 @@ namespace Common.Enums
         /// 复制
         /// </summary>
         [Display(Name = "复制")]
-        Copy
+        Copy,
+        /// <summary>
+        /// 授权
+        /// </summary>
+        [Display(Name = "授权")]
+        Auth
     }
 }
