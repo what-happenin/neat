@@ -62,11 +62,24 @@ namespace API.Filters
 
         private void HandlerAuthenticationFailed(AuthorizationFilterContext context, string errorMsg, ErrorCode errorCode)
         {
-            context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden; 
-            // 之前的 AuthorizeFilter 使用 401。
-            // 通常 401 是未认证，403 是无权限。
-            // 这里如果是已认证但无权限，应该是 403。
+            // 修正：根据 ErrorCode 动态设置 HTTP 状态码
+            // 已经在 ErrorCode.cs 中修正了 TokenExpired=401, NoPermission=403
+            // 所以这里可以直接转换，但为了保险起见，显式处理映射关系
             
+            if (errorCode == ErrorCode.AuthFailed || errorCode == ErrorCode.TokenExpired)
+            {
+                context.HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            }
+            else if (errorCode == ErrorCode.NoPermission)
+            {
+                context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+            }
+            else
+            {
+                context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden; // 默认禁止访问
+            }
+            
+            // 返回标准 ProblemDetails 或统一 ResponseMessage
             context.Result = new JsonResult(new ResponseMessage(errorCode, errorMsg, context.HttpContext));
         }
     }

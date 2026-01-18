@@ -17,12 +17,18 @@ namespace Common.Exceptions
         /// <summary>
         /// 构造函数
         /// </summary>
-        public ResponseException() : base("服务器繁忙，请稍后再试!")
+        public ResponseException() : this("服务器繁忙，请稍后再试!", ErrorCode.Fail)
         {
-            _errorCode = ErrorCode.Fail;
-            _code = 400;
         }
-        public ResponseException(string? message = "服务器繁忙，请稍后再试!", ErrorCode errorCode = ErrorCode.Fail, int code = 400) : base(message)
+
+        public ResponseException(string? message, ErrorCode errorCode = ErrorCode.Fail) : base(message ?? "服务器繁忙，请稍后再试!")
+        {
+            _errorCode = errorCode;
+            _code = 0; // 0 表示由 Filter 根据 ErrorCode 自动推断 HTTP 状态码
+        }
+
+        [Obsolete("建议使用不带 code 参数的构造函数，让系统自动映射状态码")]
+        public ResponseException(string? message, ErrorCode errorCode, int code) : base(message ?? "服务器繁忙，请稍后再试!")
         {
             _errorCode = errorCode;
             _code = code;

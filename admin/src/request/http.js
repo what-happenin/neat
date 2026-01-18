@@ -88,19 +88,20 @@ service.interceptors.response.use(
 
         // --- 场景 3: Token 过期 (401) ---
         // 逻辑梳理：
-        // 1. HTTP 401 通常意味着未授权（Token 无效/过期）。
-        // 2. 业务状态码 407 (ErrorCode.NoPermission) 有时也会返回 HTTP 401，但这表示"已登录但无权访问"，不应刷新 Token。
-        // 3. 因此，只要是 HTTP 401 且非 407，我们都尝试刷新 Token。
+        // 1. HTTP 401 仅代表未认证/Token失效 (Token Expired/Invalid)。
+        // 2. HTTP 403 代表已认证但无权限 (Forbidden)。
+        // 3. 彻底分离处理，不再依赖 serverCode。
         const status = resp ? resp.status : 0
-        const serverCode = resp && resp.data ? resp.data.code : null
         
         if (status === 401) {
-            if (serverCode !== 407) {
-                console.debug('[HTTP] 401 detected, attempting refresh. URL:', error.config.url)
-                return handleTokenRefresh(error)
-            } else {
-                console.debug('[HTTP] 401 detected but code is 407 (NoPermission). URL:', error.config.url)
-            }
+            console.debug('[HTTP] 401 detected, attempting refresh. URL:', error.config.url)
+            return handleTokenRefresh(error)
+        }
+
+        if (status === 403) {
+            const msg = (resp && resp.data && resp.data.message) ? resp.data.message : '您没有权限执行此操作'
+            ElMessage.error(msg)
+            return Promise.reject(error)
         }
 
         // --- 场景 4: 通用错误消息提取 ---
@@ -127,18 +128,7 @@ service.interceptors.response.use(
         // --- 场景 5: HTTP 状态码处理 ---
         if (resp) {
             switch (status) {
-                case 401:
-                    // 既然上面的逻辑已经拦截了"非 407 的 401"去刷新 Token
-                    // 能走到这里的 401，理论上只应该是 serverCode === 407
-                    // 如果出现其他情况，说明漏网了，为了安全起见打印日志
-                    if (serverCode !== 407) {
-                        console.warn('[HTTP] Unhandled 401 reached switch block. Code:', serverCode)
-                        handleUnauthorized()
-                    }
-                    break
-                case 403:
-                    message = '您没有权限执行此操作'
-                    break
+                // 401 & 403 Handled above
                 case 404:
                     message = '请求的资源未找到'
                     break
