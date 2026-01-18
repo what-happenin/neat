@@ -40,7 +40,7 @@ namespace Services.Manager
             {
                 throw new ResponseException("无法查询到当前站点信息");
             }
-            // Use Code (Identifier) instead of Name (Display)
+            // 使用代码(标识符)代替名称(显示名称)
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
             var n = await _context.Set<ManagerMenus>()
                 .Where(x => !x.IsDeleted)
@@ -70,20 +70,20 @@ namespace Services.Manager
                 .Where(x => !x.IsDeleted)
                 .AsQueryable();
 
-            // Filter by Status
+            // 按状态过滤
             if (param.Status != -1)
             {
                 bool isActive = param.Status == 0;
                 query = query.Where(x => x.IsActive == isActive);
             }
 
-            // Filter by Keyword (Name/Display Name or Code/Identifier)
+            // 按关键字过滤 (名称/显示名称 或 标识符/代码)
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
                 query = query.Where(x => x.Name.Contains(param.Keyword) || x.Code.Contains(param.Keyword));
             }
 
-            // Filter Hidden Menus (IsHidden)
+            // 过滤隐藏菜单 (IsHidden)
             // 默认情况下，如果不显式指定 IsIncludeHidden=true，则过滤掉 IsHidden=true 的菜单
             // 这样满足：
             // 1. 角色授权列表 (默认不传) -> 过滤隐藏菜单
@@ -94,7 +94,7 @@ namespace Services.Manager
                 query = query.Where(x => !x.IsHidden);
             }
             
-            // Filter by ParentId (Subtree)
+            // 按父级ID过滤 (子树)
             long? rootId = null;
             if (param.ParentId.HasValue && param.ParentId.Value > 0)
             {
@@ -116,10 +116,10 @@ namespace Services.Manager
 
             var dtoList = _mapper.Map<List<ManagerMenusDto>>(allList);
 
-            // Use TreeHelper
-            // If filtering caused breaks in hierarchy, TreeHelper behavior determines result.
-            // If rootId is specified, we build from there.
-            // If rootId is null (0), we build from roots.
+            // 使用 TreeHelper
+            // 如果过滤导致层级中断，TreeHelper 的行为决定结果。
+            // 如果指定了 rootId，则从那里构建。
+            // 如果 rootId 为 null (0)，则从根节点构建。
             
             return TreeHelper.BuildTree(dtoList, rootId, x => x.ParentId == 0 ? (long?)null : (long?)x.ParentId, x => (long)x.Id, (p, c) => p.Children = c, x => x.SortOrder);
         }
@@ -147,27 +147,35 @@ namespace Services.Manager
 
             _logger.LogInformation($"[MenuDebug] Total Menus in DB: {allList.Count}");
 
-            // Filter logic
+            // 过滤逻辑
             var filteredList = allList.Where(m => 
             {
                 if (isSuperAdmin) return true;
 
-                // 1. 新版权限检查 (Permission字段)
+                    // 1. 新版权限检查 (Permission字段)
                 if (!string.IsNullOrEmpty(m.Permission))
                 {
+                    // 解析动态权限 (处理 :channelId 占位符)
+                    var checkPermission = m.Permission;
+                    if (m.ChannelId > 0)
+                    {
+                        checkPermission = checkPermission.Replace(":channelId", m.ChannelId.ToString())
+                                                       .Replace("{channelId}", m.ChannelId.ToString());
+                    }
+
                     // 检查用户是否拥有该资源前缀的任意权限
                     // 例如: 数据库存的是 "system:home:view.Add"，菜单Permission是 "system:home:view"
                     // 所以需要匹配 "system:home:view." 前缀
                     // 同时也兼容完全匹配的情况
                     // 使用 IgnoreCase 忽略大小写差异
                     bool hasPermission = claims.Any(c => 
-                        string.Equals(c.Value, m.Permission, StringComparison.OrdinalIgnoreCase) || 
-                        c.Value.StartsWith(m.Permission + ".", StringComparison.OrdinalIgnoreCase));
+                        string.Equals(c.Value, checkPermission, StringComparison.OrdinalIgnoreCase) || 
+                        c.Value.StartsWith(checkPermission + ".", StringComparison.OrdinalIgnoreCase));
                     
                     if (hasPermission) {
-                         _logger.LogInformation($"[MenuDebug] Menu Allowed: {m.Name} ({m.Permission})");
+                         _logger.LogInformation($"[MenuDebug] Menu Allowed: {m.Name} ({checkPermission})");
                     } else {
-                         _logger.LogInformation($"[MenuDebug] Menu Denied: {m.Name} ({m.Permission})");
+                         _logger.LogInformation($"[MenuDebug] Menu Denied: {m.Name} ({checkPermission})");
                     }
                     return hasPermission;
                 }
@@ -207,11 +215,11 @@ namespace Services.Manager
                 .OrderBy(x => x.SortOrder)
                 .ToListAsync();
 
-            // Manual Map & Process
+            // 手动映射与处理
             var dtoList = new List<ManagerMenuRolesDto>();
             foreach (var m in allList)
             {
-                // if (!m.IsActive) continue; // Allow seeing inactive menus in authorization? Usually yes.
+                // if (!m.IsActive) continue; // 允许在授权中查看未激活的菜单？通常是的。
 
                 var dto = new ManagerMenuRolesDto
                 {
@@ -223,15 +231,15 @@ namespace Services.Manager
                     Resource = []
                 };
 
-                // Resource Logic (Auto-generate standard CRUD actions if Permission is set)
+                // 资源逻辑 (如果设置了权限，自动生成标准 CRUD 操作)
                 if (!string.IsNullOrEmpty(m.Permission))
                 {
-                     // Determine available actions from Resource field or default
+                     // 从 Resource 字段或默认值确定可用操作
                      IEnumerable<ActionType> actions;
                      
                      if (!string.IsNullOrEmpty(m.Resource))
                      {
-                         // Parse actions from DB Resource field (e.g. "show,view,delete")
+                         // 解析数据库 Resource 字段中的操作 (例如 "show,view,delete")
                          var actionList = new List<ActionType>();
                          var parts = m.Resource.Split(',', StringSplitOptions.RemoveEmptyEntries);
                          foreach (var part in parts)
@@ -245,46 +253,54 @@ namespace Services.Manager
                      }
                      else
                      {
-                         // Default fallback for legacy/unconfigured menus
+                         // 旧版/未配置菜单的默认回退
                          actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
                      }
 
-                     // HOTFIX: Ensure 'sys_role' menu always has 'Auth' action available for assignment
-                     // This allows 'Authorize' permission to be granted via checkbox instead of a hidden tree node
+                     // 紧急修复: 确保 'sys_role' 菜单始终有 'Auth' 操作可用于分配
+                     // 这允许通过复选框授予 'Authorize' 权限，而不是隐藏的树节点
                      if (m.Code == "sys_role" && !actions.Contains(ActionType.Auth))
                      {
                          actions = actions.Append(ActionType.Auth);
                      }
                      
+                     // 解析动态权限基准 (处理 :channelId)
+                     var resolvedBasePermission = m.Permission;
+                     if (m.ChannelId > 0)
+                     {
+                         resolvedBasePermission = resolvedBasePermission.Replace(":channelId", m.ChannelId.ToString())
+                                                                      .Replace("{channelId}", m.ChannelId.ToString());
+                     }
+
                      foreach (var action in actions)
                     {
                         var actionName = action.ToString().ToLower();
                         
-                        // New Logic: Generate proper permission string
+                        // 新逻辑: 生成正确的权限字符串
                         string permString;
                         
-                        // Treat Show/View as the base read permission
+                        // 将 Show/View 视为基础读取权限
                         if (action == ActionType.Show || action == ActionType.View)
                         {
-                            permString = m.Permission;
+                            permString = resolvedBasePermission;
                         }
                         else
                         {
-                            // For Add/Edit/Delete, derive from base permission
-                            if (m.Permission.EndsWith(":view", StringComparison.OrdinalIgnoreCase))
+                            // 对于 Add/Edit/Delete，从基础权限派生
+                            if (resolvedBasePermission.EndsWith(":view", StringComparison.OrdinalIgnoreCase))
                             {
-                                // system:user:view -> system:user:add
-                                permString = m.Permission.Substring(0, m.Permission.Length - 5) + ":" + actionName;
+                                // 例如: system:user:view -> system:user:add
+                                permString = resolvedBasePermission.Substring(0, resolvedBasePermission.Length - 5) + ":" + actionName;
                             }
                             else
                             {
-                                // system:root -> system:root:add
-                                permString = $"{m.Permission}:{actionName}";
+                                // 例如: system:root -> system:root:add
+                                permString = $"{resolvedBasePermission}:{actionName}";
                             }
                         }
                         
                         bool isSelected = false;
-                        // Check if claim exists
+                        // 检查 Claim 是否存在
                         if (claims.Any(x => x.Value == permString))
                         {
                             isSelected = true;
@@ -292,8 +308,8 @@ namespace Services.Manager
                         
                         dto.Resource.Add(new ManagerMenuResourcesDto
                         {
-                            Name = actionName, // e.g. "view"
-                            Title = action.DisplayName(), // e.g. "查看"
+                            Name = actionName, // 例如 "view"
+                            Title = action.DisplayName(), // 例如 "查看"
                             Permission = permString,
                             IsSelected = isSelected
                         });
@@ -349,7 +365,7 @@ namespace Services.Manager
             await base.AddAsync(menu);
 
             // 5. 计算并更新 Path
-            // Path format: ,1,5,
+            // Path 格式: ,1,5,
             menu.Path = parent != null ? $"{parent.Path}{menu.Id}," : $",{menu.Id},";
             
             await SaveAsync(); // 二次保存 Path
@@ -365,22 +381,22 @@ namespace Services.Manager
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
             
-            // Re-fetch the existing entity from the current context to ensure tracking and original values
+            // 从当前上下文重新获取现有实体以确保跟踪和原始值
             var existing = await _context.Set<ManagerMenus>().FindAsync(menu.Id)
                 ?? throw new ResponseException($"菜单[{menu.Id}]不存在");
 
-            // Check System Menu Constraints
+            // 检查系统菜单约束
             if (existing.IsSystem)
             {
-                // Prevent modification of critical fields for system menus
-                // Allowed: Name (Display), SortOrder, Icon, Description, IsActive
-                // Disallowed: Code, Permission, RouterPath, Component, ParentId, LinkUrl, Controller, Resource
+                // 防止修改系统菜单的关键字段
+                // 允许: Name (显示名称), SortOrder (排序), Icon (图标), Description (描述), IsActive (激活状态)
+                // 禁止: Code, Permission, RouterPath, Component, ParentId, LinkUrl, Controller, Resource
                 
                 if (existing.Code != menu.Code) throw new ResponseException("系统菜单标识(Code)不可修改");
                 if (existing.Permission != menu.Permission) throw new ResponseException("系统菜单权限标识(Permission)不可修改");
                 if (existing.RouterPath != menu.RouterPath) throw new ResponseException("系统菜单路由路径(RouterPath)不可修改");
                 if (existing.Component != menu.Component) throw new ResponseException("系统菜单组件路径(Component)不可修改");
-                // if (existing.ParentId != menu.ParentId) throw new ResponseException("系统菜单父节点不可修改"); // Optional: Allow moving if needed, but risky
+                // if (existing.ParentId != menu.ParentId) throw new ResponseException("系统菜单父节点不可修改"); // 可选: 如果需要允许移动，但这有风险
             }
 
             var oldParentId = existing.ParentId;
@@ -393,7 +409,7 @@ namespace Services.Manager
                  if (exists) throw new ResponseException($"菜单标识[{menu.Code}]已存在");
             }
 
-            // Update properties
+            // 更新属性
             existing.Name = menu.Name;
             existing.SubTitle = menu.SubTitle; 
             existing.Code = menu.Code;
@@ -405,9 +421,9 @@ namespace Services.Manager
             existing.SortOrder = menu.SortOrder;
             existing.IsActive = menu.IsActive;
             existing.Description = menu.Description;
-            existing.Controller = menu.Controller; // Legacy
-            existing.Resource = menu.Resource; // Legacy
-            // Note: IsSystem should not be changeable via update usually, or only by super admin. Assuming mapped.
+            existing.Controller = menu.Controller; // 遗留字段
+            existing.Resource = menu.Resource; // 遗留字段
+            // 注意: IsSystem 通常不能通过更新进行更改，或者只能由超级管理员更改。假设已映射。
 
             // 2. 处理父级变更 -> 级联更新 Path
             if (menu.ParentId != oldParentId)
@@ -415,7 +431,7 @@ namespace Services.Manager
                 if (menu.ParentId == menu.Id) throw new ResponseException("父级不能是自己");
 
                 existing.ParentId = menu.ParentId;
-                // ((Model.Abstractions.Entities.CategoryEntity<int>)existing).ParentId = menu.ParentId; // Sync base - No longer needed as shadowing property removed
+                // ((Model.Abstractions.Entities.CategoryEntity<int>)existing).ParentId = menu.ParentId; // 同步基类 - 不再需要，因为隐藏属性已移除
 
                 // 校验新父级不能是自己的子孙
                 if (menu.ParentId > 0)
@@ -441,10 +457,10 @@ namespace Services.Manager
                 await UpdateChildrenPathAsync(existing.Id, oldPath, existing.Path, existing.Level);
             }
 
-            // Using base.UpdateAsync might attach 'menu' which conflicts with 'existing'. 
-            // Since we updated 'existing' which is tracked, we just need to Save.
-            // But base.UpdateAsync usually does _dbSet.Update(entity) + Save.
-            // Here we should call SaveAsync directly or use base.UpdateAsync(existing).
+            // 使用 base.UpdateAsync 可能会附加与 'existing' 冲突的 'menu'。
+            // 由于我们更新了被跟踪的 'existing'，只需要保存即可。
+            // 但 base.UpdateAsync 通常执行 _dbSet.Update(entity) + Save。
+            // 这里应该直接调用 SaveAsync 或使用 base.UpdateAsync(existing)。
             
             _context.Set<ManagerMenus>().Update(existing);
             return await SaveAsync();
@@ -512,7 +528,7 @@ namespace Services.Manager
             {
                 throw new ResponseException("请先连接数据库");
             }
-            // In Memory: ParentId is shadowed (int), so it works.
+            // 内存中: ParentId 被隐藏 (int)，所以有效。
             IEnumerable<ManagerMenus> models = listData.Where(x => x.ParentId == parentId);
             foreach (var modelt in models)
             {

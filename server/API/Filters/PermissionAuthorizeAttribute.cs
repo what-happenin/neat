@@ -47,16 +47,44 @@ namespace API.Filters
                 return;
             }
 
-            // 4. 检查权限
+            // 4. 计算有效权限字符串 (支持动态占位符)
+            string effectivePermission = Permission;
+            
+            // 支持 {channelId} 占位符
+            if (effectivePermission.Contains("{channelId}"))
+            {
+                if (context.RouteData.Values.TryGetValue("channelId", out var channelIdObj) && channelIdObj != null)
+                {
+                    effectivePermission = effectivePermission.Replace("{channelId}", channelIdObj.ToString());
+                }
+                else
+                {
+                    // 如果路由中没有channelId，但权限要求它，则可能是配置错误或非预期调用
+                    // 尝试从 QueryString 获取 (兼容某些 Get 请求)
+                    if (context.HttpContext.Request.Query.TryGetValue("channelId", out var channelIdQuery))
+                    {
+                         effectivePermission = effectivePermission.Replace("{channelId}", channelIdQuery.ToString());
+                    }
+                    else 
+                    {
+                        // 依然找不到，记录警告并拒绝? 或者继续尝试校验带占位符的(肯定失败)
+                        // 选择拒绝
+                        HandlerAuthenticationFailed(context, "无法确定当前操作的频道上下文(ChannelId)", ErrorCode.NoPermission);
+                        return;
+                    }
+                }
+            }
+
+            // 5. 检查权限
             // 这里复用 IAuthorizationService，它会调用 PermissionAuthorizationHandler
             // 之前的 Handler 逻辑是根据 Requirement.Name 进行判断。
             // 我们需要确认 PermissionAuthorizationHandler 的逻辑。
             // 假设 Handler 会检查 Claims 中是否有匹配的权限。
-            AuthorizationResult authorizationResult = await authorizationService.AuthorizeAsync(claimsPrincipal, null, new Microsoft.AspNetCore.Authorization.Infrastructure.OperationAuthorizationRequirement() { Name = Permission });
+            AuthorizationResult authorizationResult = await authorizationService.AuthorizeAsync(claimsPrincipal, null, new Microsoft.AspNetCore.Authorization.Infrastructure.OperationAuthorizationRequirement() { Name = effectivePermission });
 
             if (!authorizationResult.Succeeded)
             {
-                HandlerAuthenticationFailed(context, $"您没有权限执行此操作: {Permission}", ErrorCode.NoPermission);
+                HandlerAuthenticationFailed(context, $"您没有权限执行此操作: {effectivePermission}", ErrorCode.NoPermission);
             }
         }
 
