@@ -21,9 +21,54 @@ namespace API.Filters
         {
             if (context.Exception is ResponseException cmsException)
             {
-                ResponseMessage warnResponse = new ResponseMessage(cmsException.GetErrorCode(), cmsException.Message, context.HttpContext);
+                // 1. 获取业务错误码
+                var errorCode = cmsException.GetErrorCode();
+                
+                // 2. 智能推导 HTTP 状态码
+                // 优先使用异常中自带的 code (为了兼容旧代码)
+                // 但如果 errorCode 是特定的认证/授权错误，强制覆盖为标准状态码
+                int statusCode = cmsException.GetCode();
+
+                // 强制纠正认证与授权相关的状态码 (确保前端能正确拦截)
+                if (errorCode == ErrorCode.TokenExpired || errorCode == ErrorCode.AuthFailed)
+                {
+                    statusCode = StatusCodes.Status401Unauthorized;
+                }
+                else if (errorCode == ErrorCode.NoPermission)
+                {
+                    statusCode = StatusCodes.Status403Forbidden;
+                }
+                // 如果状态码无效 (0 或 非标准HTTP码) 或 误设为 200，则根据 ErrorCode 映射
+                else if (statusCode < 100 || statusCode > 599 || statusCode == 200)
+                {
+                    switch (errorCode)
+                    {
+                        case ErrorCode.NotFound:
+                            statusCode = StatusCodes.Status404NotFound;
+                            break;
+                        case ErrorCode.UserLocked:
+                            statusCode = StatusCodes.Status423Locked;
+                            break;
+                        case ErrorCode.Error:
+                            statusCode = StatusCodes.Status500InternalServerError;
+                            break;
+                        case ErrorCode.ManyRequests:
+                            statusCode = StatusCodes.Status503ServiceUnavailable;
+                            break;
+                        // 业务错误 (40000, 40001...) 默认映射为 400
+                        case ErrorCode.Fail:
+                        case ErrorCode.ParamError:
+                        case ErrorCode.RepeatField:
+                        case ErrorCode.Inoperable:
+                        default:
+                            statusCode = 400;
+                            break;
+                    }
+                }
+
+                ResponseMessage warnResponse = new ResponseMessage(errorCode, cmsException.Message, context.HttpContext);
                 _logger.LogWarning(JsonHelper.ToJson(warnResponse));
-                HandlerException(context, warnResponse, cmsException.GetCode());
+                HandlerException(context, warnResponse, statusCode);
                 return;
             }
             string error = "异常信息：";
