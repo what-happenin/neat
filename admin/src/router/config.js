@@ -81,7 +81,7 @@ export default {
 				{
 					path: '/',
 					props: true,
-					component: () => import('../pages/home/center.vue'),
+					component: () => import('../pages/home/dashboard.vue'),
 					meta: { 
 						title:'管理中心',
 						requiresAuth: true,

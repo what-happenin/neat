@@ -1,0 +1,166 @@
+<!--
+  TrendChart.vue
+  功能：趋势图表组件，用于展示时间维度的统计数据。
+  包含：
+  - 7日/30日 切换功能
+  - ECharts 折线图渲染
+  - 渐变色区域填充
+-->
+<template>
+  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 55px)' }">
+    <template #header>
+      <div class="card-header">
+        <span>{{ title }}</span>
+        <el-radio-group v-model="dateRange" size="small" @change="handleDateChange">
+          <el-radio-button label="7d">近7日</el-radio-button>
+          <el-radio-button label="30d">近30日</el-radio-button>
+          <el-radio-button label="1y">近一年</el-radio-button>
+        </el-radio-group>
+      </div>
+    </template>
+    <div ref="chartRef" style="width: 100%; height: 100%;"></div>
+  </el-card>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted, watch } from 'vue'
+import * as echarts from 'echarts'
+
+const props = defineProps({
+  title: String
+})
+
+const dateRange = ref('30d')
+const chartRef = ref(null)
+let chartInstance = null
+
+// Mock Data Generators
+const getDays = (count) => {
+  const days = []
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    days.push(`${d.getMonth() + 1}-${d.getDate()}`)
+  }
+  return days
+}
+
+const getMonths = () => {
+  const months = []
+  const today = new Date()
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth() - i, 1)
+    months.push(`${d.getFullYear()}-${d.getMonth() + 1}`)
+  }
+  return months
+}
+
+const getData = (count) => {
+  return Array.from({ length: count }, () => Math.floor(Math.random() * 200) + 50)
+}
+
+const updateChartData = () => {
+  let xData, yData
+  
+  if (dateRange.value === '1y') {
+    xData = getMonths()
+    yData = getData(12)
+  } else {
+    const count = dateRange.value === '7d' ? 7 : 30
+    xData = getDays(count)
+    yData = getData(count)
+  }
+  
+  // 获取 CSS 变量颜色
+  const style = getComputedStyle(document.documentElement)
+  const primaryColor = style.getPropertyValue('--el-color-primary').trim() || '#409EFF'
+  
+  const option = {
+    tooltip: {
+      trigger: 'axis'
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: xData,
+      axisLine: { lineStyle: { color: '#909399' } }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#E4E7ED', type: 'dashed' } }
+    },
+    series: [
+      {
+        name: '访问量',
+        type: 'line',
+        smooth: true,
+        showSymbol: false,
+        itemStyle: { color: primaryColor },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: primaryColor }, // 使用主色
+            { offset: 1, color: 'rgba(255, 255, 255, 0)' }
+          ]),
+          opacity: 0.2
+        },
+        data: yData
+      }
+    ]
+  }
+  chartInstance.setOption(option)
+}
+
+const handleDateChange = () => {
+  updateChartData()
+}
+
+const initChart = () => {
+  if (!chartRef.value) return
+  chartInstance = echarts.init(chartRef.value)
+  updateChartData()
+  window.addEventListener('resize', resizeChart)
+}
+
+const resizeChart = () => {
+  chartInstance?.resize()
+}
+
+onMounted(() => {
+  initChart()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', resizeChart)
+  chartInstance?.dispose()
+})
+</script>
+
+<style scoped>
+.chart-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+:deep(.el-card__header) {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--el-border-color-light);
+}
+:deep(.el-card__body) {
+    flex: 1;
+    overflow: hidden;
+}
+</style>
