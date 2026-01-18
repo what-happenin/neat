@@ -144,7 +144,8 @@ namespace Model.Profiles
             CreateMap<ManagerMenusEditDto, ManagerMenus>();
 
             //管理菜单,将源数据映射到客户端DTO
-            CreateMap<ManagerMenus, ManagerMenusClientDto>();
+            CreateMap<ManagerMenus, ManagerMenusClientDto>()
+                .ForMember(dest => dest.Href, opt => opt.MapFrom(src => src.LinkUrl));
         }
     }
 }

@@ -73,27 +73,26 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// 获取总记录数量
-        /// 示例：/admin/article/contribute/view/count
+        /// 获取数据总数
+        /// 示例：/admin/article/contribute/view/1/count
         /// </summary>
-        [HttpGet("view/count")]
-
-        [Authorize]
-        public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
+        [HttpGet("view/{channelId}/count")]
+        // [PermissionAuthorize(Permissions.Article.Contribute.View)]
+        public async Task<IActionResult> GetCount([FromRoute] int channelId, [FromQuery] BaseParameter searchParam)
         {
-            var result = await _articleContributeService.CountAsync<ArticleContributes>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
+            var result = await _articleContributeService.CountAsync<ArticleContributes>(x => x.ChannelId == channelId && (searchParam.Status < 0 || x.Status == searchParam.Status));
             //返回成功200
             return Ok(result);
         }
 
         /// <summary>
         /// 获取指定数量列表
-        /// 示例：/admin/article/contribute/view/10
+        /// 示例：/admin/article/contribute/view/1/10
         /// </summary>
-        [HttpGet("view/{top}")]
+        [HttpGet("view/{channelId}/{top}")]
         
         [PermissionAuthorize(Permissions.Article.Contribute.View)]
-        public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
+        public async Task<IActionResult> GetList([FromRoute] int channelId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
@@ -108,7 +107,7 @@ namespace API.Controllers
 
             //获取数据库列表
             var resultFrom = await _articleContributeService.QueryListAsync<ArticleContributes>(top,
-                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
+                x => x.ChannelId == channelId && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
                 searchParam.OrderBy ?? "Status,-Id");
 

@@ -39,7 +39,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpGet("{channelId}/{id}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.View)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -69,7 +69,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.View)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.View)]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -103,7 +103,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpGet("{channelId}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.View)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.View)]
         public async Task<IActionResult> GetList([FromQuery] ArticleParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] int channelId)
         {
             //检测参数是否合法
@@ -151,7 +151,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPost("{channelId}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.Add)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.Add)]
         public async Task<IActionResult> Add([FromBody] ArticlesAddDto modelDto)
         {
             //验证数据是否合法
@@ -197,7 +197,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPut("{channelId}/{id}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.Edit)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] ArticlesEditDto modelDto)
         {
             //验证数据是否合法
@@ -253,7 +253,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.Edit)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<ArticlesEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
@@ -286,7 +286,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpPut("{channelId}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.Audit)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -324,7 +324,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.Delete)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             if (!await _articleService.ExistsAsync<Articles>(x => x.Id == id))
@@ -342,7 +342,7 @@ namespace API.Controllers.Article
         /// </summary>
         [HttpDelete("{channelId}")]
         
-        [PermissionAuthorize(Permissions.Article.Base.Delete)]
+        [PermissionAuthorize(Permissions.Article.Dynamic.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (Ids == null)
@@ -358,15 +358,15 @@ namespace API.Controllers.Article
         }
 
         /// <summary>
-        /// 获取总记录数量
-        /// 示例：/admin/article/view/count
+        /// 获取数据总数
+        /// 示例：/admin/article/view/1/count
         /// </summary>
-        [HttpGet("view/count")]
-        
-        public async Task<IActionResult> GetCount([FromQuery] ArticleParameter searchParam)
+        [HttpGet("view/{channelId}/count")]
+        // [PermissionAuthorize(Permissions.Article.Dynamic.View)]
+        public async Task<IActionResult> GetCount([FromRoute] int channelId, [FromQuery] ArticleParameter searchParam)
         {
             var result = await _articleService.CountAsync<Articles>(
-                x => (searchParam.Status <= 0 || x.Status == searchParam.Status));
+                x => x.ChannelId == channelId && (searchParam.Status <= 0 || x.Status == searchParam.Status));
             //返回成功200
             return Ok(result);
         }

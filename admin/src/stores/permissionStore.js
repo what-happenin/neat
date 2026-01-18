@@ -54,11 +54,17 @@ export const usePermissionStore = defineStore('permissionStore', {
          */
         transformMenus(menus) {
             return menus.map(menu => {
+                // Ensure routerPath starts with /
+                const routePath = menu.routerPath ? (menu.routerPath.startsWith('/') ? menu.routerPath : '/' + menu.routerPath) : ''
+                
                 const newItem = {
                     ...menu,
                     text: menu.name, // Name is the display title
                     icon: menu.icon,
-                    href: menu.routerPath ? (menu.routerPath.startsWith('/') ? menu.routerPath : '/' + menu.routerPath) : '',
+                    // Use href from DB (LinkUrl) if available for concrete navigation, otherwise fallback to routePath
+                    href: menu.href || routePath,
+                    // Store routePath for router generation
+                    routePath: routePath,
                     component: menu.component,
                 }
                 
@@ -91,7 +97,8 @@ export const usePermissionStore = defineStore('permissionStore', {
                     
                     if (componentLoader) {
                         const route = {
-                            path: menu.href || '', // 使用 href 作为路径
+                            // Prefer routePath (dynamic) for route definition, fallback to href
+                            path: menu.routePath || menu.href || '', 
                             name: menu.code || `route_${menu.id}`, // 使用标识(Code)作为路由名称
                             component: componentLoader,
                             meta: {

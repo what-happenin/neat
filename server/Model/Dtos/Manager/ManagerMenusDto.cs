@@ -175,6 +175,12 @@ namespace Model.Dtos.Manager
         public string? Icon { get; set; }
         public string? RouterPath { get; set; }
         public string? Redirect { get; set; }
+        
+        /// <summary>
+        /// 链接地址 (LinkUrl mapped to Href)
+        /// </summary>
+        public string? Href { get; set; }
+        
         public bool IsKeepAlive { get; set; }
         public bool IsAffix { get; set; }
         public bool IsHidden { get; set; }
