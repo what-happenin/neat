@@ -118,7 +118,7 @@
 								</span>
 							</div>
 							<div style="font-size: 12px; color: #999;">{{ scope.row.realName || '-' }}</div>
-							<div style="font-size: 12px; color: #999;" v-if="scope.row.managerCode">编码: {{ scope.row.managerCode }}</div>
+							<!-- <div style="font-size: 12px; color: #999;" v-if="scope.row.managerCode">编码: {{ scope.row.managerCode }}</div> -->
 						</template>
 					</el-table-column>
 					<el-table-column prop="roleTitle" label="角色" width="120" show-overflow-tooltip>
