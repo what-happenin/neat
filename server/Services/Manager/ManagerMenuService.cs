@@ -70,31 +70,7 @@ namespace Services.Manager
                 .Where(x => !x.IsDeleted)
                 .AsQueryable();
 
-            // 按状态过滤
-            if (param.Status != -1)
-            {
-                bool isActive = param.Status == 0;
-                query = query.Where(x => x.IsActive == isActive);
-            }
-
-            // 按关键字过滤 (名称/显示名称 或 标识符/代码)
-            if (!string.IsNullOrWhiteSpace(param.Keyword))
-            {
-                query = query.Where(x => x.Name.Contains(param.Keyword) || x.Code.Contains(param.Keyword));
-            }
-
-            // 过滤隐藏菜单 (IsHidden)
-            // 默认情况下，如果不显式指定 IsIncludeHidden=true，则过滤掉 IsHidden=true 的菜单
-            // 这样满足：
-            // 1. 角色授权列表 (默认不传) -> 过滤隐藏菜单
-            // 2. 左侧导航菜单 (默认不传) -> 过滤隐藏菜单
-            // 3. 菜单管理列表 (前端已修改传 true) -> 显示所有菜单
-            if (!param.IsIncludeHidden)
-            {
-                query = query.Where(x => !x.IsHidden);
-            }
-            
-            // 按父级ID过滤 (子树)
+            // 按父级ID预过滤 (子树) - 仅做范围限制
             long? rootId = null;
             if (param.ParentId.HasValue && param.ParentId.Value > 0)
             {
@@ -110,17 +86,45 @@ namespace Services.Manager
                 }
             }
 
-            var allList = await query
+            // 1. 获取全量数据 (对于菜单表，数据量不大，全量加载后内存处理以支持树形补全  注意如果是数据量的表处理 需要单独重新优化。)
+            var allData = await query
                 .OrderBy(x => x.SortOrder)
                 .ToListAsync();
 
-            var dtoList = _mapper.Map<List<ManagerMenusDto>>(allList);
+            // 2. 构造过滤种子集合
+            var seeds = allData.AsEnumerable();
 
-            // 使用 TreeHelper
-            // 如果过滤导致层级中断，TreeHelper 的行为决定结果。
-            // 如果指定了 rootId，则从那里构建。
-            // 如果 rootId 为 null (0)，则从根节点构建。
-            
+            // 按状态过滤
+            if (param.Status != -1)
+            {
+                bool isActive = param.Status == 1;
+                seeds = seeds.Where(x => x.IsActive == isActive);
+            }
+
+            // 按关键字过滤
+            if (!string.IsNullOrWhiteSpace(param.Keyword))
+            {
+                seeds = seeds.Where(x => x.Name.Contains(param.Keyword) || x.Code.Contains(param.Keyword));
+            }
+
+            // 过滤隐藏菜单
+            // 如果 IsIncludeHidden=false，则严格排除 Hidden 菜单 (无论是否有关键字)
+            if (!param.IsIncludeHidden)
+            {
+                seeds = seeds.Where(x => !x.IsHidden);
+            }
+
+            var seedList = seeds.ToList();
+
+            // 3. 收集种子节点及其所有祖先 (确保树形结构完整)
+            var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seedList, x => x.Id, x => x.ParentId == 0 ? (long?)null : (long?)x.ParentId);
+
+            // 4. 过滤最终数据
+            var listData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
+
+            var dtoList = _mapper.Map<List<ManagerMenusDto>>(listData);
+
+            // 5. 构建树
             return TreeHelper.BuildTree(dtoList, rootId, x => x.ParentId == 0 ? (long?)null : (long?)x.ParentId, x => (long)x.Id, (p, c) => p.Children = c, x => x.SortOrder);
         }
 

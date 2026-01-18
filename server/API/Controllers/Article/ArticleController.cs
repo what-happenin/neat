@@ -370,6 +370,38 @@ namespace API.Controllers.Article
             //返回成功200
             return Ok(result);
         }
+
+        /// <summary>
+        /// 获取所有频道数据总数
+        /// 示例：/admin/article/view/count
+        /// </summary>
+        [HttpGet("view/count")]
+        public async Task<IActionResult> GetTotalCount([FromQuery] ArticleParameter searchParam)
+        {
+            var result = await _articleService.CountAsync<Articles>(
+                x => (searchParam.Status <= 0 || x.Status == searchParam.Status));
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 根据频道标识获取数据总数
+        /// 示例：/admin/article/contribute/view/count
+        /// </summary>
+        [HttpGet("{channelKey}/view/count")]
+        public async Task<IActionResult> GetChannelCountByKey([FromRoute] string channelKey, [FromQuery] ArticleParameter searchParam)
+        {
+            // 根据 Key 查找频道
+            var channel = await _articleService.QueryAsync<SiteChannels>(x => x.Name == channelKey);
+            if (channel == null) 
+            {
+                // 如果找不到频道，返回0 (或者可以返回错误，但为了首页不报错，返回0较好)
+                return Ok(0); 
+            }
+
+            var result = await _articleService.CountAsync<Articles>(
+                x => x.ChannelId == channel.Id && (searchParam.Status <= 0 || x.Status == searchParam.Status));
+            return Ok(result);
+        }
         #endregion
 
         #region 当前用户调用接口========================

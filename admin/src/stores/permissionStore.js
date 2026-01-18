@@ -20,9 +20,9 @@ export const usePermissionStore = defineStore('permissionStore', {
 
             try {
                 const res = await ManagerMenuApi.getNavTree()
-                // Fix: http.js returns response.data directly, so res is the array.
-                // If it was wrapped, res.data would be the array. 
-                // We handle both cases for robustness.
+                // 修复: http.js 直接返回 response.data，所以 res 是数组。
+                // 如果它被包装了，res.data 将是数组。
+                // 为了稳健性，我们处理这两种情况。
                 const rawMenus = Array.isArray(res) ? res : (res.data || [])
                 
                 // 1. 转换菜单数据 (适配 UI 和 路由生成)
@@ -38,8 +38,15 @@ export const usePermissionStore = defineStore('permissionStore', {
                         router.addRoute('Home', route)
                     }
                 })
+
+                // 4. 添加通配符路由 (放在最后，防止动态路由加载前匹配到 404)
+                router.addRoute({
+                    path: '/:pathMatch(.*)*',
+                    name: 'NotFound',
+                    redirect: '/404'
+                })
                 
-                // 4. 标记为已加载
+                // 5. 标记为已加载
                 this.routesLoaded = true
                 return true
             } catch (error) {
@@ -54,16 +61,16 @@ export const usePermissionStore = defineStore('permissionStore', {
          */
         transformMenus(menus) {
             return menus.map(menu => {
-                // Ensure routerPath starts with /
+                // 确保 routerPath 以 / 开头
                 const routePath = menu.routerPath ? (menu.routerPath.startsWith('/') ? menu.routerPath : '/' + menu.routerPath) : ''
                 
                 const newItem = {
                     ...menu,
-                    text: menu.name, // Name is the display title
+                    text: menu.name, // Name 是显示标题
                     icon: menu.icon,
-                    // Use href from DB (LinkUrl) if available for concrete navigation, otherwise fallback to routePath
+                    // 如果可用，使用 DB 中的 href (LinkUrl) 进行具体导航，否则回退到 routePath
                     href: menu.href || routePath,
-                    // Store routePath for router generation
+                    // 存储 routePath 用于路由生成
                     routePath: routePath,
                     component: menu.component,
                 }
@@ -97,7 +104,7 @@ export const usePermissionStore = defineStore('permissionStore', {
                     
                     if (componentLoader) {
                         const route = {
-                            // Prefer routePath (dynamic) for route definition, fallback to href
+                            // 优先使用 routePath (动态) 进行路由定义，回退到 href
                             path: menu.routePath || menu.href || '', 
                             name: menu.code || `route_${menu.id}`, // 使用标识(Code)作为路由名称
                             component: componentLoader,

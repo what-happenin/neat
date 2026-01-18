@@ -84,7 +84,7 @@ namespace API.Filters
 
             if (!authorizationResult.Succeeded)
             {
-                HandlerAuthenticationFailed(context, $"您没有权限执行此操作: {effectivePermission}", ErrorCode.NoPermission);
+                HandlerAuthenticationFailed(context, "您没有权限执行此操作", ErrorCode.NoPermission);
             }
         }
 

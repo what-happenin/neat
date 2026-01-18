@@ -61,7 +61,7 @@ const redirectRoutes = [
 // 错误页面路由
 const errorRoutes = [
 	{
-		path: '/:catchAll(.*)',
+		path: '/404',
 		name: '404',
 		component: () => import('../pages/error/404.vue'),
 		meta: {

@@ -32,6 +32,12 @@ router.beforeEach(async (to, from, next) => {
         return
     }
 
+    // 处理未匹配路由 (防止未登录用户访问不存在的路由报错)
+    if (to.matched.length === 0) {
+        next('/login')
+        return
+    }
+
 	// 检测路由配置中是否有requiresAuth这个meta属性
 	if (to.matched.some(record => record.meta.requiresAuth)) {
 		// 判断是否已登录

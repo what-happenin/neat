@@ -3,7 +3,7 @@
     <!-- 弹框使用 -->
     <el-dialog
       :title="dialogTitle"
-      width="820px"
+      width="1000px"
       v-model="dialogVisible"
       append-to-body
       destroy-on-close
@@ -11,7 +11,7 @@
     >
       <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info">
         <el-tab-pane label="基本信息" name="info">
-          <div class="tab-content content-form">
+          <div class="tab-content content-form" style="min-height: 450px;">
              <div class="form-wrapper" style="width:100%">
                 
                 <!-- 第一行：上级菜单 -->
@@ -23,7 +23,7 @@
                                 :data="datas.parentList" 
                                 :props-options="{label:'name'}" 
                                 :disabled-id="datas.model.id" 
-                                :disabled="datas.model.isSystem && datas.model.id > 0"
+                                :disabled="!!(datas.model.isSystem && datas.model.id > 0)"
                                 placeholder="请选择上级菜单（可搜索）"
                                 :clearable="true"
                               ></dropdown-select>
@@ -40,8 +40,16 @@
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                        <el-form-item prop="code" label="唯一标识:">
-                            <el-input v-model="datas.model.code" placeholder="Code (e.g. system:user)" :disabled="datas.model.isSystem"></el-input>
+                        <el-form-item prop="code">
+                            <template #label>
+                                <span class="label-help">
+                                    <span>唯一标识</span>
+                                    <el-tooltip content="菜单唯一标识符，用于后端逻辑绑定 (Code)" placement="top" effect="dark">
+                                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                    </el-tooltip>
+                                </span>
+                            </template>
+                            <el-input v-model="datas.model.code" placeholder="Code (e.g. system:user)" :disabled="!!datas.model.isSystem"></el-input>
                             <span v-if="datas.model.isSystem" class="text-xs grey block lh-1">系统菜单标识不可修改</span>
                         </el-form-item>
                     </el-col>
@@ -50,13 +58,29 @@
                 <!-- 第三行：路由和组件 -->
                 <el-row :gutter="20">
                     <el-col :span="12">
-                         <el-form-item prop="routerPath" label="路由地址:">
-                            <el-input v-model="datas.model.routerPath" placeholder="URL路径 (e.g. /sys/user)" :disabled="datas.model.isSystem"></el-input>
+                         <el-form-item prop="routerPath">
+                            <template #label>
+                                <span class="label-help">
+                                    <span>路由地址</span>
+                                    <el-tooltip content="浏览器访问的URL路径 (RouterPath)" placement="top" effect="dark">
+                                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                    </el-tooltip>
+                                </span>
+                            </template>
+                            <el-input v-model="datas.model.routerPath" placeholder="URL路径 (e.g. /sys/user)" :disabled="!!datas.model.isSystem"></el-input>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                         <el-form-item prop="component" label="组件路径:">
-                            <el-input v-model="datas.model.component" placeholder="Vue文件路径 (e.g. pages/user/list.vue)" :disabled="datas.model.isSystem"></el-input>
+                         <el-form-item prop="component">
+                            <template #label>
+                                <span class="label-help">
+                                    <span>组件路径</span>
+                                    <el-tooltip content="Vue组件文件路径，基于src/目录 (Component)" placement="top" effect="dark">
+                                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                    </el-tooltip>
+                                </span>
+                            </template>
+                            <el-input v-model="datas.model.component" placeholder="Vue文件路径 (e.g. pages/user/list.vue)" :disabled="!!datas.model.isSystem"></el-input>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -64,8 +88,16 @@
                 <!-- 第四行：权限和图标 -->
                 <el-row :gutter="20">
                     <el-col :span="12">
-                        <el-form-item prop="permission" label="权限标识:">
-                            <el-input v-model="datas.model.permission" placeholder="Authorize Key (e.g. System.User.View)" :disabled="datas.model.isSystem"></el-input>
+                        <el-form-item prop="permission">
+                            <template #label>
+                                <span class="label-help">
+                                    <span>权限标识</span>
+                                    <el-tooltip content="后端API权限验证标识 (Permission)" placement="top" effect="dark">
+                                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                    </el-tooltip>
+                                </span>
+                            </template>
+                            <el-input v-model="datas.model.permission" placeholder="Authorize Key (e.g. System.User.View)" :disabled="!!datas.model.isSystem"></el-input>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -82,37 +114,110 @@
 
                 <!-- 第五行：排序和状态 -->
                 <el-row :gutter="20">
-                     <el-col :span="8">
+                     <el-col :span="12">
                         <el-form-item prop="sortOrder" label="排序:">
                              <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" controls-position="right" style="width:100%"/>
                         </el-form-item>
                     </el-col>
-                    <el-col :span="8">
-                        <el-form-item label="显示状态:">
-                            <el-switch :active-value="true" :inactive-value="false" v-model="datas.model.isActive" active-text="显示" inactive-text="隐藏"></el-switch>
+                    <el-col :span="12">
+                        <el-form-item label="启用状态:">
+                            <el-switch :active-value="true" :inactive-value="false" v-model="datas.model.isActive" inline-prompt active-text="启用" inactive-text="禁用"></el-switch>
                         </el-form-item>
                     </el-col>
-                     <el-col :span="8">
+                </el-row>
+
+                <!-- 第六行：系统菜单标记 -->
+                <el-row :gutter="20">
+                     <el-col :span="12">
                         <el-form-item label="系统菜单:">
                              <!-- 仅展示，不可手动创建系统菜单，防止误操作 -->
                              <el-tag v-if="datas.model.isSystem" type="danger">是</el-tag>
                              <el-tag v-else type="info">否</el-tag>
+                             <span class="text-xs grey ml-2">系统内置菜单不可删除</span>
                         </el-form-item>
                     </el-col>
                 </el-row>
-                
-                <el-form-item label="备注说明:">
-                    <el-input type="textarea" v-model="datas.model.remark" placeholder="备注信息" :rows="2"></el-input>
-                </el-form-item>
-
-                <!-- 兼容旧字段 (Legacy Hidden) -->
-                <div v-show="false">
-                     <el-input v-model="datas.model.controller"></el-input>
-                     <el-input v-model="datas.model.resource"></el-input>
-                </div>
-
              </div>
           </div>
+        </el-tab-pane>
+
+        <el-tab-pane label="高级配置" name="advanced">
+            <div class="tab-content content-form" style="min-height: 450px;">
+                <div class="form-wrapper" style="width:100%">
+                    <el-row :gutter="20">
+                        <el-col :span="12">
+                            <el-form-item label="副标题:">
+                                <el-input v-model="datas.model.subTitle" placeholder="菜单副标题"></el-input>
+                            </el-form-item>
+                        </el-col>
+                        <el-col :span="12">
+                             <el-form-item label="徽标(Badge):">
+                                <el-input v-model="datas.model.badge" placeholder="菜单右上角徽标 (e.g. new)" :disabled="!!datas.model.isSystem"></el-input>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+
+                    <el-row :gutter="20">
+                        <el-col :span="12">
+                            <el-form-item label="重定向:">
+                                <template #label>
+                                    <span class="label-help">
+                                        <span>重定向</span>
+                                        <el-tooltip content="点击面包屑时跳转的地址 (Redirect)" placement="top" effect="dark">
+                                            <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                        </el-tooltip>
+                                    </span>
+                                </template>
+                                <el-input v-model="datas.model.redirect" placeholder="Redirect Path" :disabled="!!datas.model.isSystem"></el-input>
+                            </el-form-item>
+                        </el-col>
+                         <el-col :span="12">
+                            <el-form-item label="链接地址:">
+                                <template #label>
+                                    <span class="label-help">
+                                        <span>链接地址</span>
+                                        <el-tooltip content="外部链接(http开头)或特定跳转链接 (LinkUrl)" placement="top" effect="dark">
+                                            <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                        </el-tooltip>
+                                    </span>
+                                </template>
+                                <el-input v-model="datas.model.linkUrl" placeholder="External Link URL" :disabled="!!datas.model.isSystem"></el-input>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+
+                    <el-row :gutter="20">
+                        <el-col :span="12">
+                            <el-form-item label="是否缓存:">
+                                 <el-switch v-model="datas.model.isKeepAlive" inline-prompt active-text="缓存" inactive-text="不缓存" :disabled="!!datas.model.isSystem"></el-switch>
+                            </el-form-item>
+                        </el-col>
+                        <el-col :span="12">
+                            <el-form-item label="是否固定:">
+                                 <el-switch v-model="datas.model.isAffix" inline-prompt active-text="固定" inactive-text="不固定" :disabled="!!datas.model.isSystem"></el-switch>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+
+                    <el-row :gutter="20">
+                        <el-col :span="12">
+                            <el-form-item label="是否隐藏:">
+                                 <el-switch v-model="datas.model.isHidden" inline-prompt active-text="隐藏" inactive-text="显示"></el-switch>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+
+                    <el-form-item label="备注说明:">
+                        <el-input type="textarea" v-model="datas.model.remark" placeholder="备注信息" :rows="3"></el-input>
+                    </el-form-item>
+
+                    <!-- 兼容旧字段 (Legacy Hidden) -->
+                    <div v-show="false">
+                         <el-input v-model="datas.model.controller"></el-input>
+                         <el-input v-model="datas.model.resource"></el-input>
+                    </div>
+                </div>
+            </div>
         </el-tab-pane>
       </form-box>
       <template #footer>
@@ -130,6 +235,7 @@ import { ref, reactive, getCurrentInstance, computed, watch, onMounted, nextTick
 import FormBox from '@/components/layout/FormBox.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import { ManagerMenuApi } from '@/api/manager/menu.js'
+import { QuestionFilled } from '@element-plus/icons-vue'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -157,20 +263,25 @@ const dialogTitle = computed(() => (currentId.value > 0 ? '编辑菜单' : '新�
 const createDefaultModel = (id = 0, parentId = null) => ({
   id,
   parentId: parentId || 0,
-  code: '',         // Identifier
-  name: '',         // Display Name
+  code: '',         // 唯一标识
+  name: '',         // 显示名称
   subTitle: '',
   icon: '',
-  linkUrl: '',      // Legacy or External Link
-  routerPath: '',   // New
-  component: '',    // New
-  permission: '',   // New
+  linkUrl: '',      // 旧版或外部链接
+  routerPath: '',   // 新增
+  component: '',    // 新增
+  permission: '',   // 新增
+  redirect: '',     // 新增
+  badge: '',        // 新增
+  isKeepAlive: true, // 新增
+  isAffix: false,   // 新增
+  isHidden: false,  // 新增
   remark: '',
-  controller: 'Manager', // Default legacy
-  resource: 'View',      // Default legacy
+  controller: 'Manager', // 默认旧版
+  resource: 'View',      // 默认旧版
   sortOrder: 99,
   isSystem: 0,
-  isActive: true,   // true: Display, false: Hide
+  isActive: true,   // true: 显示, false: 隐藏
 })
 
 const datas = reactive({
@@ -275,4 +386,14 @@ const submitForm = async () => {
 </script>
 
 <style scoped>
+/* .label-help {
+  display: inline-flex;
+  align-items: center;
+}
+.label-help .qtip {
+  margin-left: 4px;
+  cursor: help;
+  color: #909399;
+  font-size: 14px;
+} */
 </style>

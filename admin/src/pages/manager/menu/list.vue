@@ -19,8 +19,8 @@
 
             <!-- 状态筛选 -->
             <el-select class="w-160" v-model="datas.searchStatus" placeholder="启用状态" clearable @change="initData">
-              <el-option label="显示" :value="0" />
-              <el-option label="隐藏" :value="1" />
+              <el-option label="启用" :value="0" />
+              <el-option label="禁用" :value="1" />
             </el-select>
 
             <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
@@ -49,10 +49,10 @@
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="菜单标题" min-width="200">
             <template #default="scope">
-              <i v-if="scope.row.icon && scope.row.icon.startsWith('el-icon-')" :class="scope.row.icon" class="mr-5"></i>
-              <i v-else-if="scope.row.icon" :class="scope.row.icon" class="mr-5"></i>
+              <i v-if="scope.row.icon && scope.row.icon.startsWith('el-icon-')" :class="scope.row.icon" style="margin-right: 8px;"></i>
+              <i v-else-if="scope.row.icon" :class="scope.row.icon" style="margin-right: 8px;"></i>
               <span>{{scope.row.name}}</span>
-              <el-tag v-if="scope.row.isSystem" type="danger" size="small" class="ml-10" effect="plain">系统</el-tag>
+              <el-tag v-if="scope.row.isSystem" type="danger" size="small" style="margin-left: 8px;" effect="plain">系统</el-tag>
             </template>
           </el-table-column>
 
@@ -199,7 +199,8 @@ const initData = async () => {
     params: {
       keyword: datas.keyword,
       parentId: pId, // 如果后端支持 parentId 过滤
-      status: datas.searchStatus
+      status: (datas.searchStatus === '' || datas.searchStatus === null) ? -1 : datas.searchStatus,
+      isIncludeHidden: false
     },
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, data }) => { 
