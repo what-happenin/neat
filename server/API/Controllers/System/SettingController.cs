@@ -7,6 +7,7 @@ using IServices;
 using Model.Entities;
 using Model.Dtos;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
 using Common.Constants;
@@ -20,11 +21,12 @@ namespace API.Controllers.System
     [Route("api/system/settings")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class SettingController(IConfigService configService, ISmsService smsService, IMapper mapper) : ControllerBase
+    public class SettingController(IConfigService configService, ISmsService smsService, IMapper mapper, IAuthorizationService authorizationService) : ControllerBase
     {
         private readonly IConfigService _configService = configService;
         private readonly ISmsService _smsService = smsService;
         private readonly IMapper _mapper = mapper;
+        private readonly IAuthorizationService _authorizationService = authorizationService;
 
         #region 管理员调用接口==========================
         /// <summary>
@@ -32,10 +34,21 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/sysconfig
         /// </summary>
         [HttpGet("{type}")]
-        
-        [PermissionAuthorize(Permissions.System.Setting.View)]
         public async Task<IActionResult> Get([FromRoute] ConfigType type)
         {
+            // 动态权限检查
+            string permission = Permissions.System.Setting.View;
+            if (type == ConfigType.MemberConfig)
+            {
+                permission = Permissions.Member.Setting.View;
+            }
+
+            var authResult = await _authorizationService.AuthorizeAsync(User, null, new OperationAuthorizationRequirement() { Name = permission });
+            if (!authResult.Succeeded)
+            {
+                throw new ResponseException($"您没有权限执行此操作: {permission}", ErrorCode.NoPermission);
+            }
+
             var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type == type.ToString(), null, WriteRoRead.Write)
                 ?? throw new ResponseException($"系统参数{type}无法找到");
             if (model.Type == ConfigType.SysConfig.ToString())
@@ -147,8 +160,7 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/memberconfig
         /// </summary>
         [HttpPut("memberconfig")]
-        
-        [PermissionAuthorize(Permissions.System.Setting.Edit)]
+        [PermissionAuthorize(Permissions.Member.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
         {
             var model = await _configService.QueryByTypeAsync(ConfigType.MemberConfig, WriteRoRead.Write)

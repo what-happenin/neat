@@ -34,7 +34,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize("system:menu:list")]
+        [PermissionAuthorize(Permissions.System.Menu.View)]
         public async Task<IActionResult> GetList([FromQuery] ManagerMenuParameter param)
         {
             //检测参数是否合法
@@ -57,7 +57,7 @@ namespace API.Controllers.Manager
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpGet("{navId}")]
-        [PermissionAuthorize("system:menu:list")]
+        [PermissionAuthorize(Permissions.System.Menu.View)]
         public async Task<IActionResult> GetById([FromRoute] int navId, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法

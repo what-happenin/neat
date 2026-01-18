@@ -246,7 +246,9 @@ namespace DBFactory.Seeders.System
             var log = new MenuNode(720, "会员日志", "member_log", Permissions.Member.Log.View, "", "", "ParentView", "", "Member", "show") { SortId = 20 };
             
             var memberMsg = new MenuNode(721, "站内消息", "member_msg", Permissions.Member.Message.View, "/member/message/list", "", "member/message/list.vue", "/member/message/list", "MemberMessage", "show,view,add,delete") { SortId = 10 };
-            memberMsg.AddChild(new MenuNode(7211, "消息编辑", "member_msg_edit", Permissions.Member.Message.Edit, "/member/message/edit/:id?", "", "member/message/edit.vue", "/member/message/edit/:id?", "MemberMessage", "view,edit,add") { IsHidden = true, SortId = 10 });
+            // Separate Add/Edit routes for permission control
+            memberMsg.AddChild(new MenuNode(7212, "消息新增", "member_msg_add", Permissions.Member.Message.Add, "/member/message/edit", "", "member/message/edit.vue", "/member/message/edit", "MemberMessage", "add") { IsHidden = true, SortId = 5 });
+            memberMsg.AddChild(new MenuNode(7211, "消息编辑", "member_msg_edit", Permissions.Member.Message.Edit, "/member/message/edit/:id", "", "member/message/edit.vue", "/member/message/edit/:id", "MemberMessage", "view,edit") { IsHidden = true, SortId = 10 });
             log.AddChild(memberMsg);
             
             var memberRecharge = new MenuNode(722, "充值记录", "member_recharge", Permissions.Member.Recharge.View, "/member/recharge/list", "", "member/recharge/list.vue", "/member/recharge/list", "MemberRecharge", "show,view,add,complete,delete") { SortId = 20 };
@@ -316,25 +318,31 @@ namespace DBFactory.Seeders.System
             };
             var payment = new MenuNode(831, "支付方式", "payment", Permissions.System.Payment.View, "/setting/payment/list", "", "setting/payment/list.vue", "/setting/payment/list", "Payment", "show,view,add,edit,delete") { SortId = 20 };
             payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", Permissions.System.Payment.Edit, "/setting/payment/edit/:id?", "", "setting/payment/edit.vue", "/setting/payment/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortId = 10 });
+            // Add Payee (SitePayment) - 接入商配置
+            payment.AddChild(new MenuNode(8312, "接入配置", "payment_site", Permissions.System.Payment.View, "/setting/payee/list", "", "setting/payee/list.vue", "/setting/payee/list", "Payment", "show,view,add,edit,delete") { IsHidden = true, SortId = 20 });
+            payment.AddChild(new MenuNode(8313, "接入编辑", "payment_site_edit", Permissions.System.Payment.Edit, "/setting/payee/edit/:id?", "", "setting/payee/edit.vue", "/setting/payee/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortId = 21 });
             features.AddChild(payment);
 
             var oauth = new MenuNode(832, "授权管理", "oauth", Permissions.System.OAuth.View, "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "show,view,add,edit,delete") { SortId = 40 };
             oauth.AddChild(new MenuNode(8321, "授权编辑", "oauth_edit", Permissions.System.OAuth.Edit, "/setting/oauth/edit/:id?", "", "setting/oauth/edit.vue", "/setting/oauth/edit/:id?", "OAuth", "view,edit,add") { IsHidden = true, SortId = 10 });
             features.AddChild(oauth);
             
+            // Add OAuth Login Records
+            features.AddChild(new MenuNode(834, "授权记录", "oauth_login", Permissions.System.OAuth.View, "/setting/oauth/login", "", "setting/oauth/login.vue", "/setting/oauth/login", "OAuth", "show,view,delete") { SortId = 45 });
+            
             root.AddChild(features);
 
-            root.AddChild(new MenuNode(860, "任务中心", "jobs", "system:jobs:list", "/setting/jobs/list", "", "setting/jobs/list.vue", "/setting/jobs/list", "Job", "show,view,edit,add,delete") { SortId = 60 });
-            root.AddChild(new MenuNode(861, "文件资产", "file_list", "system:file:list", "/setting/file/list", "", "setting/file/list.vue", "/setting/file/list", "FileAsset", "show,view,delete") { SortId = 61 });
-            root.AddChild(new MenuNode(862, "OpenAPI", "sys_app", "system:app:list", "/setting/app/list", "", "setting/app/list.vue", "/setting/app/list", "SysApp", "show,view,add,edit,delete") { SortId = 62 });
-            var area = new MenuNode(863, "地区管理", "area", "system:area:list", "/setting/area/list", "", "setting/area/list.vue", "/setting/area/list", "Area", "show,view,add,edit,delete") { SortId = 63 };
-            area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", "system:area:edit", "/setting/area/edit/:id?", "", "setting/area/edit.vue", "/setting/area/edit/:id?", "Area", "view,edit,add") { IsHidden = true, SortId = 10 });
+            root.AddChild(new MenuNode(860, "任务中心", "jobs", Permissions.System.Jobs.View, "/setting/jobs/list", "", "setting/jobs/list.vue", "/setting/jobs/list", "Job", "show,view,edit,add,delete") { SortId = 60 });
+            root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/setting/file/list", "", "setting/file/list.vue", "/setting/file/list", "FileAsset", "show,view,delete") { SortId = 61 });
+            root.AddChild(new MenuNode(862, "OpenAPI", "sys_app", Permissions.System.OpenApi.View, "/setting/app/list", "", "setting/app/list.vue", "/setting/app/list", "SysApp", "show,view,add,edit,delete") { SortId = 62 });
+            var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/setting/area/list", "", "setting/area/list.vue", "/setting/area/list", "Area", "show,view,add,edit,delete") { SortId = 63 };
+            area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", Permissions.System.Area.Edit, "/setting/area/edit/:id?", "", "setting/area/edit.vue", "/setting/area/edit/:id?", "Area", "view,edit,add") { IsHidden = true, SortId = 10 });
             root.AddChild(area);
-            root.AddChild(new MenuNode(864, "审计日志", "sys_log", "system:log:list", "/manager/log/list", "", "manager/log/list.vue", "/manager/log/list", "ManagerLog", "show,view,delete") { SortId = 64 });
+            root.AddChild(new MenuNode(864, "审计日志", "sys_log", Permissions.System.Log.View, "/manager/log/list", "", "manager/log/list.vue", "/manager/log/list", "ManagerLog", "show,view,delete") { SortId = 64 });
             
-            root.AddChild(new MenuNode(880, "系统设置", "sys_config", "system:config:view", "/setting/config", "", "setting/config.vue", "/setting/config", "Setting@SysConfig", "show,view,edit") { SortId = 80 });
+            root.AddChild(new MenuNode(880, "系统设置", "sys_config", Permissions.System.Setting.View, "/setting/config", "", "setting/config.vue", "/setting/config", "Setting@SysConfig", "show,view,edit") { SortId = 80 });
 
-            root.AddChild(new MenuNode(870, "开发者工具", "devtool", "system:devtool:list", "", "", "ParentView", "", "DevTool", "show")
+            root.AddChild(new MenuNode(870, "开发者工具", "devtool", Permissions.System.DevTool.View, "", "", "ParentView", "", "DevTool", "show")
             {
                 SortId = 70, IsSystem = true,
                 Children = new List<MenuNode>

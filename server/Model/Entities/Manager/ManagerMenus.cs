@@ -127,9 +127,8 @@ namespace Model.Entities.Manager
         [StringLength(128)]
         public string? Controller { get; set; }
 
-        [Obsolete("Use Permission instead")]
         [Display(Name = "资源")]
-        [Comment("资源")]
+        [Comment("资源(权限操作列表)")]
         [StringLength(128)]
         public string? Resource { get; set; }
 

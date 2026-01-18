@@ -157,7 +157,7 @@ namespace Services.Manager
                     if (hasPermission) {
                          _logger.LogInformation($"[MenuDebug] Menu Allowed: {m.Name} ({m.Permission})");
                     } else {
-                         // _logger.LogInformation($"[MenuDebug] Menu Denied: {m.Name} ({m.Permission})");
+                         _logger.LogInformation($"[MenuDebug] Menu Denied: {m.Name} ({m.Permission})");
                     }
                     return hasPermission;
                 }
@@ -216,8 +216,28 @@ namespace Services.Manager
                 // Resource Logic (Auto-generate standard CRUD actions if Permission is set)
                 if (!string.IsNullOrEmpty(m.Permission))
                 {
-                     // Standard actions defined in ActionType
-                     var actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
+                     // Determine available actions from Resource field or default
+                     IEnumerable<ActionType> actions;
+                     
+                     if (!string.IsNullOrEmpty(m.Resource))
+                     {
+                         // Parse actions from DB Resource field (e.g. "show,view,delete")
+                         var actionList = new List<ActionType>();
+                         var parts = m.Resource.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                         foreach (var part in parts)
+                         {
+                             if (Enum.TryParse<ActionType>(part.Trim(), true, out var actionType))
+                             {
+                                 actionList.Add(actionType);
+                             }
+                         }
+                         actions = actionList.Distinct();
+                     }
+                     else
+                     {
+                         // Default fallback for legacy/unconfigured menus
+                         actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
+                     }
                      
                      foreach (var action in actions)
                     {
