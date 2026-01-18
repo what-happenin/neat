@@ -27,7 +27,7 @@
 <style lang="scss">
 	/*面包屑导航*/
 	.location {
-		margin: 0 20px 20px 20px;
+		margin: 0 20px 8px 20px;
 		padding: 20px 0 5px;
 		.el-breadcrumb {
 			font-size: 13px;

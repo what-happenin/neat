@@ -1,18 +1,16 @@
 <template>
-	<el-affix :offset="46">
-		<div ref="toolbar" class="toolbar-box">
-			<slot name="default"></slot>
-			<div v-if="slotMore" class="more-wrap">
-				<el-icon class="more-btn" @click="change">
-					<ArrowUp v-if="datas.more" />
-					<ArrowDown v-else />
-				</el-icon>
-				<div v-show="datas.more">
-					<slot name="more"></slot>
-				</div>
+	<div ref="toolbar" class="toolbar-box">
+		<slot name="default"></slot>
+		<div v-if="slotMore" class="more-wrap">
+			<el-icon class="more-btn" @click="change">
+				<ArrowUp v-if="datas.more" />
+				<ArrowDown v-else />
+			</el-icon>
+			<div v-show="datas.more">
+				<slot name="more"></slot>
 			</div>
 		</div>
-	</el-affix>
+	</div>
 </template>
 
 <script setup>

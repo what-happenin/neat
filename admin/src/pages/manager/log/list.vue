@@ -1,7 +1,7 @@
 <template>
   <div class="mainbody">
     <location-bar :data="[{title:'系统用户'},{title:'管理日志'}]"></location-bar>
-    <toolbar-box style="margin-bottom: 0px;">
+    <toolbar-box>
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">

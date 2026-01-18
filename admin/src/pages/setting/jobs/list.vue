@@ -2,7 +2,7 @@
     <div class="mainbody">
       <location-bar :data="[{ title: $t('jobs.system') }, { title: $t('jobs.title') }]"></location-bar>
   
-      <toolbar-box style="margin-bottom: 0px;">
+      <toolbar-box>
         <template #default>
           <div class="lc-toolbar">
             <div class="filters-row">

@@ -2,7 +2,7 @@
   <div class="mainbody">
     <location-bar :data="[{ title: '系统设置' }, { title: $t('setting.file.title') }]"></location-bar>
 
-    <toolbar-box style="margin-bottom: 0px;">
+    <toolbar-box>
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">
