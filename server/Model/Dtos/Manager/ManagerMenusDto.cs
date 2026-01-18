@@ -37,14 +37,14 @@ namespace Model.Dtos.Manager
         public int? ChannelId { get; set; } = 0;
 
         /// <summary>
-        /// 导航标识 (Code)
+        /// 导航标识 (代码)
         /// </summary>
         [Display(Name = "导航标识")]
         [StringLength(50, ErrorMessage = "{0}不可超出{1}字符")]
         public string? Code { get; set; }
 
         /// <summary>
-        /// 标题 (Name)
+        /// 标题 (名称)
         /// </summary>
         [Display(Name = "标题")]
         [Required(ErrorMessage = "{0}不可为空")]
@@ -162,12 +162,12 @@ namespace Model.Dtos.Manager
         public int ChannelId { get; set; }
         
         /// <summary>
-        /// 标识 (Code)
+        /// 标识 (代码)
         /// </summary>
         public string? Code { get; set; }
         
         /// <summary>
-        /// 名称 (Display Name)
+        /// 名称 (显示名称)
         /// </summary>
         public string? Name { get; set; }
         
@@ -221,7 +221,7 @@ namespace Model.Dtos.Manager
         public string? Title { get; set; }
 
         /// <summary>
-        /// 权限标识 (Full Permission String)
+        /// 权限标识 (完整权限字符串)
         /// </summary>
         public string? Permission { get; set; }
 

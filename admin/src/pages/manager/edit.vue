@@ -7,7 +7,15 @@
 					<div class="tab-content">
 						<el-row :gutter="20">
 							<el-col :span="12">
-								<el-form-item label="管理角色" prop="roleId">
+								<el-form-item prop="roleId">
+                                    <template #label>
+                                        <span class="label-help">
+                                            <span>管理角色</span>
+                                            <el-tooltip content="决定用户在系统中的功能操作权限 (Role)" placement="top" effect="dark">
+                                                <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                            </el-tooltip>
+                                        </span>
+                                    </template>
 									<el-select v-model="datas.model.roleId" placeholder="请选择...">
 										<el-option v-for="item in datas.roleList"
 											:key="item.id"
@@ -16,7 +24,15 @@
 										</el-option>
 									</el-select>
 								</el-form-item>
-								<el-form-item label="归属组织" prop="orgId">
+								<el-form-item prop="orgId">
+                                    <template #label>
+                                        <span class="label-help">
+                                            <span>归属组织</span>
+                                            <el-tooltip content="决定用户的数据查看与管理范围 (Organization)" placement="top" effect="dark">
+                                                <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                            </el-tooltip>
+                                        </span>
+                                    </template>
 									<dropdown-select 
 										v-model="datas.model.orgId" 
 										:data="datas.orgList" 
@@ -25,7 +41,15 @@
 										:clearable="true"
 									></dropdown-select>
 								</el-form-item>
-								<el-form-item prop="userName" label="用户名">
+								<el-form-item prop="userName">
+                                    <template #label>
+                                        <span class="label-help">
+                                            <span>用户名</span>
+                                            <el-tooltip content="用于系统登录的唯一账号 (User Name)" placement="top" effect="dark">
+                                                <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                            </el-tooltip>
+                                        </span>
+                                    </template>
 									<el-input v-model="datas.model.userName" placeholder="唯一名称，不可重复"></el-input>
 								</el-form-item>
 								<el-form-item prop="password" label="登录密码" v-if="datas.model.id>0">
@@ -49,14 +73,30 @@
 									<upload-image v-model="datas.model.avatar"></upload-image>
 								</el-form-item>
 								
-								<el-form-item label="账号状态">
+								<el-form-item>
+                                    <template #label>
+                                        <span class="label-help">
+                                            <span>账号状态</span>
+                                            <el-tooltip content="禁用后该用户将无法登录系统 (Status)" placement="top" effect="dark">
+                                                <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                            </el-tooltip>
+                                        </span>
+                                    </template>
 									<el-radio-group v-model="datas.model.status">
                                         <el-radio-button v-for="opt in statusOptions" :key="opt.value" :label="opt.value">
                                             {{ opt.label }}
                                         </el-radio-button>
 									</el-radio-group>
 								</el-form-item>
-								<el-form-item label="发布需审核">
+								<el-form-item>
+                                    <template #label>
+                                        <span class="label-help">
+                                            <span>发布需审核</span>
+                                            <el-tooltip content="开启后，该用户发布的内容需上级审核通过后才可见 (Audit)" placement="top" effect="dark">
+                                                <el-icon class="qtip"><QuestionFilled /></el-icon>
+                                            </el-tooltip>
+                                        </span>
+                                    </template>
 									<el-switch :active-value="1" :inactive-value="0" v-model="datas.model.isAudit"></el-switch>
 								</el-form-item>
 								<template v-if="datas.model.id > 0">
@@ -96,6 +136,7 @@
     import { ManagerOrgApi } from '@/api/manager/org.js'
     import { ManagerStatus } from '@/constants/manager'
     import { Validators } from '@/utils/validator'
+    import { QuestionFilled } from '@element-plus/icons-vue'
 
 	//获取全局属性
 	const { proxy } = getCurrentInstance()
@@ -146,6 +187,7 @@
 			],
 			password: [
 				{ 
+                    required: !props.id,
                     validator: (rule, value, callback) => {
                         // 新增模式：必填
                         if (!props.id && !value) {
@@ -168,6 +210,13 @@
 		}
 	})
 	
+    // 监听ID变化，动态控制密码必填校验的小红点
+    watch(() => props.id, (val) => {
+        if (datas.rules.password && datas.rules.password[0]) {
+            datas.rules.password[0].required = !val
+        }
+    })
+
 	//初始化数据
 	const initData = async() => {
         datas.loading = true
@@ -222,3 +271,16 @@
 		initData()
 	})
 </script>
+
+<style scoped>
+.label-help {
+  display: inline-flex;
+  align-items: center;
+}
+.label-help .qtip {
+  margin-left: 4px;
+  cursor: help;
+  color: #909399;
+  font-size: 14px;
+}
+</style>
