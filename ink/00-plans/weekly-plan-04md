@@ -11,9 +11,9 @@
 
 **Architecture & Core (架构与核心) - 决定稳定性与复用性**
 - [x] [ARCH] **数据权限语义重构 (High)**: 彻底梳理 `CreateId` (Owner) 与 `OrgId` (Scope) 的语义边界。解决超管无组织归属、子账号权限继承、跨组织数据访问等核心问题。明确 `IDataScoped` 过滤规则，避免逻辑混用。
-- [ ] [ARCH] **模块化架构拆分**: 将项目拆分为独立且解耦的模块（Core, Auth, Sys, Generator）。统一前后端模块化目录结构（API/Store/Router/Views），实现“即插即用”的轻量级模块化方案。
+- [x] [ARCH] **模块化架构拆分**: 将项目拆分为独立且解耦的模块（Core, Auth, Sys, Generator）。统一前后端模块化目录结构（API/Store/Router/Views），实现“即插即用”的轻量级模块化方案。
 - [ ] [ARCH] **事务一致性 (UnitOfWork)**: 移除 Service 层跨服务直接写库操作，引入 UnitOfWork 模式或事务切面，确保业务操作的原子性。
-- [ ] [REFACTOR] **核心命名修复**: 重命名 `system` 数据架构/命名空间，消除与系统内置变量/关键字的冲突隐患。
+- [x] [REFACTOR] **核心命名修复**: 重命名 `system` 数据架构/命名空间，消除与系统内置变量/关键字的冲突隐患。
 
 **Base Features & UI (基础功能与体验) - 决定可用性**
 - [ ] [FEATURE] **基础功能标准化**: 完善身份认证、RBAC 权限、组织架构、系统配置、文件管理、通知中心等 8 大核心模块，确保无业务逻辑漏洞。

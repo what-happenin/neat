@@ -2340,237 +2340,6 @@ namespace DBFactory.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Model.Entities.Manager.ClassInfo", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("AuthorizedCourseGroupIds")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)")
-                        .HasComment("授权课程组ID列表");
-
-                    b.Property<string>("Code")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasComment("班级编码");
-
-                    b.Property<int>("CreateId")
-                        .HasColumnType("int")
-                        .HasComment("创建人ID（数据拥有者）");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<int>("CurrentStudents")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("删除时间");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasComment("班级描述");
-
-                    b.Property<DateTime?>("ExpiredTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("授权到期时间");
-
-                    b.Property<string>("ExtendedConfig")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit")
-                        .HasComment("是否启用");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit")
-                        .HasComment("是否已删除");
-
-                    b.Property<bool>("IsLiveStreamRestricted")
-                        .HasColumnType("bit")
-                        .HasComment("限制直播功能");
-
-                    b.Property<bool>("IsShowCorrectAnswer")
-                        .HasColumnType("bit")
-                        .HasComment("显示正确答案");
-
-                    b.Property<bool>("IsTrainingAIEnabled")
-                        .HasColumnType("bit")
-                        .HasComment("启用实训AI");
-
-                    b.Property<int?>("MaxStudents")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("最后修改人");
-
-                    b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("最后修改时间");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasComment("班级名称");
-
-                    b.Property<long?>("OrgId")
-                        .HasColumnType("bigint")
-                        .HasComment("组织ID（预留）");
-
-                    b.Property<long>("SchoolId")
-                        .HasColumnType("bigint")
-                        .HasComment("所属学校ID");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int")
-                        .HasComment("排序");
-
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint")
-                        .HasComment("班级状态");
-
-                    b.Property<string>("TeacherName")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint")
-                        .HasComment("班级类型");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code");
-
-                    b.HasIndex("IsActive");
-
-                    b.HasIndex("SchoolId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
-
-                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
-
-                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
-
-                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
-
-                    b.ToTable("ClassInfo", "system", t =>
-                        {
-                            t.HasComment("班级信息");
-                        });
-                });
-
-            modelBuilder.Entity("Model.Entities.Manager.ManagerClass", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime?>("AssignedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("分配时间");
-
-                    b.Property<long>("ClassId")
-                        .HasColumnType("bigint")
-                        .HasComment("班级ID");
-
-                    b.Property<int>("CreateId")
-                        .HasColumnType("int")
-                        .HasComment("创建人ID（数据拥有者）");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("删除时间");
-
-                    b.Property<DateTime?>("EffectiveTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("生效时间");
-
-                    b.Property<DateTime?>("ExpiryTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("失效时间");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit")
-                        .HasComment("是否启用");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit")
-                        .HasComment("是否已删除");
-
-                    b.Property<long>("ManagerId")
-                        .HasColumnType("bigint")
-                        .HasComment("管理员ID");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("最后修改人");
-
-                    b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("最后修改时间");
-
-                    b.Property<long?>("OrgId")
-                        .HasColumnType("bigint")
-                        .HasComment("组织ID（预留）");
-
-                    b.Property<string>("Remarks")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasComment("备注");
-
-                    b.Property<long>("RoleId")
-                        .HasColumnType("bigint")
-                        .HasComment("角色ID");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ClassId");
-
-                    b.HasIndex("ManagerId");
-
-                    b.HasIndex("RoleId");
-
-                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
-
-                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
-
-                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
-
-                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
-
-                    b.ToTable("ManagerClass", "system", t =>
-                        {
-                            t.HasComment("管理员班级关联");
-                        });
-                });
-
             modelBuilder.Entity("Model.Entities.Manager.ManagerLogs", b =>
                 {
                     b.Property<int>("Id")
@@ -2690,7 +2459,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("ManagerLog", "system", t =>
+                    b.ToTable("ManagerLog", null, t =>
                         {
                             t.HasComment("管理日志");
                         });
@@ -2759,7 +2528,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("ManagerMenuModel", "system", t =>
+                    b.ToTable("ManagerMenuModel", null, t =>
                         {
                             t.HasComment("导航菜单生成模型");
                         });
@@ -2937,8 +2706,6 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Name");
 
-                    b.HasIndex("ParentId");
-
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
                     b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
@@ -2947,7 +2714,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("ManagerMenu", "system", t =>
+                    b.ToTable("ManagerMenu", null, t =>
                         {
                             t.HasComment("导航菜单");
                         });
@@ -3043,185 +2810,9 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Manager", "system", t =>
+                    b.ToTable("Manager", null, t =>
                         {
                             t.HasComment("管理员信息");
-                        });
-                });
-
-            modelBuilder.Entity("Model.Entities.Manager.School", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("Address")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasComment("学校地址");
-
-                    b.Property<string>("AuthorizedCourseIds")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("CanAccessRealTimeData")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Code")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasComment("学校编码");
-
-                    b.Property<byte>("CourseNavTemplate")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Cover")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
-
-                    b.Property<int>("CreateId")
-                        .HasColumnType("int")
-                        .HasComment("创建人ID（数据拥有者）");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<int>("CurrentUsers")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("删除时间");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("学校描述");
-
-                    b.Property<byte>("Edition")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<bool>("EnableMultiLanguage")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("EstablishedTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("ExpiredTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("授权到期时间");
-
-                    b.Property<string>("ExtendedConfig")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit")
-                        .HasComment("是否启用");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit")
-                        .HasComment("是否已删除");
-
-                    b.Property<bool>("IsTrainingAIEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<byte>("Language")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Logo")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
-
-                    b.Property<int>("MaxUsers")
-                        .HasColumnType("int")
-                        .HasComment("最大用户数量");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("最后修改人");
-
-                    b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("最后修改时间");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasComment("学校名称");
-
-                    b.Property<long?>("OrgId")
-                        .HasColumnType("bigint")
-                        .HasComment("组织ID（预留）");
-
-                    b.Property<string>("Phone")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)")
-                        .HasComment("联系电话");
-
-                    b.Property<bool>("RequirePostAudit")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ShortName")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasComment("学校简称");
-
-                    b.Property<bool>("ShowLiveStream")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int")
-                        .HasComment("排序");
-
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint")
-                        .HasComment("学校状态");
-
-                    b.Property<int?>("StudentCount")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TeacherCount")
-                        .HasColumnType("int");
-
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint")
-                        .HasComment("学校类型");
-
-                    b.Property<string>("Website")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasComment("学校网站");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code");
-
-                    b.HasIndex("IsActive");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
-
-                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
-
-                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
-
-                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
-
-                    b.ToTable("School", "system", t =>
-                        {
-                            t.HasComment("学校信息");
                         });
                 });
 
@@ -3751,7 +3342,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("RoleType");
 
-                    b.ToTable("Role", "system", t =>
+                    b.ToTable("Role", null, t =>
                         {
                             t.HasComment("应用角色");
                         });
@@ -3778,7 +3369,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("RoleClaim", "system");
+                    b.ToTable("RoleClaim", (string)null);
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUser", b =>
@@ -3899,7 +3490,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("User", "system", t =>
+                    b.ToTable("User", null, t =>
                         {
                             t.HasComment("应用用户");
                         });
@@ -3926,7 +3517,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserClaim", "system");
+                    b.ToTable("UserClaim", (string)null);
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserLogin", b =>
@@ -3947,7 +3538,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserLogin", "system");
+                    b.ToTable("UserLogin", (string)null);
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserRole", b =>
@@ -3962,7 +3553,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("UserRole", "system");
+                    b.ToTable("UserRole", (string)null);
                 });
 
             modelBuilder.Entity("Model.Entities.System.ApplicationUserToken", b =>
@@ -3981,7 +3572,7 @@ namespace DBFactory.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("UserToken", "system");
+                    b.ToTable("UserToken", (string)null);
                 });
 
             modelBuilder.Entity("Model.Entities.System.Areas", b =>
@@ -4012,7 +3603,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("SortId");
 
-                    b.ToTable("Area", "system", t =>
+                    b.ToTable("Area", null, t =>
                         {
                             t.HasComment("全国省市区");
                         });
@@ -4117,7 +3708,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("FileAsset", "system", t =>
+                    b.ToTable("FileAsset", null, t =>
                         {
                             t.HasComment("通用文件资产");
                         });
@@ -4214,7 +3805,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Job", "system", t =>
+                    b.ToTable("Job", null, t =>
                         {
                             t.HasComment("通用任务表");
                         });
@@ -4297,7 +3888,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("JobItem", "system", t =>
+                    b.ToTable("JobItem", null, t =>
                         {
                             t.HasComment("通用任务明细表");
                         });
@@ -4351,7 +3942,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Type");
 
-                    b.ToTable("NotifyTemplate", "system", t =>
+                    b.ToTable("NotifyTemplate", null, t =>
                         {
                             t.HasComment("系统通知模板");
                         });
@@ -4412,7 +4003,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Type");
 
-                    b.ToTable("Payment", "system", t =>
+                    b.ToTable("Payment", null, t =>
                         {
                             t.HasComment("支付方式");
                         });
@@ -4491,7 +4082,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Name");
 
-                    b.ToTable("SiteChannelField", "system", t =>
+                    b.ToTable("SiteChannelField", null, t =>
                         {
                             t.HasComment("频道扩展字段");
                         });
@@ -4563,7 +4154,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Channel", "system", t =>
+                    b.ToTable("Channel", null, t =>
                         {
                             t.HasComment("站点频道");
                         });
@@ -4599,7 +4190,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("SiteId");
 
-                    b.ToTable("SiteDomain", "system", t =>
+                    b.ToTable("SiteDomain", null, t =>
                         {
                             t.HasComment("站点域名");
                         });
@@ -4732,7 +4323,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("Menu", "system", t =>
+                    b.ToTable("Menu", null, t =>
                         {
                             t.HasComment("站点菜单");
                         });
@@ -4777,7 +4368,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("SiteOAuthLogin", "system", t =>
+                    b.ToTable("SiteOAuthLogin", null, t =>
                         {
                             t.HasComment("开放平台授权");
                         });
@@ -4853,7 +4444,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Type");
 
-                    b.ToTable("SiteOAuth", "system", t =>
+                    b.ToTable("SiteOAuth", null, t =>
                         {
                             t.HasComment("第三方开放平台");
                         });
@@ -4932,7 +4523,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Type");
 
-                    b.ToTable("SitePayment", "system", t =>
+                    b.ToTable("SitePayment", null, t =>
                         {
                             t.HasComment("站点支付方式");
                         });
@@ -5049,7 +4640,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Site", "system", t =>
+                    b.ToTable("Site", null, t =>
                         {
                             t.HasComment("站点列表");
                         });
@@ -5175,7 +4766,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex("Type");
 
-                    b.ToTable("Config", "system", t =>
+                    b.ToTable("Config", null, t =>
                         {
                             t.HasComment("系统配置");
                         });
@@ -6974,28 +6565,6 @@ namespace DBFactory.Migrations
                         .IsRequired();
 
                     b.Navigation("Work");
-                });
-
-            modelBuilder.Entity("Model.Entities.Manager.ClassInfo", b =>
-                {
-                    b.HasOne("Model.Entities.Manager.School", "School")
-                        .WithMany()
-                        .HasForeignKey("SchoolId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("School");
-                });
-
-            modelBuilder.Entity("Model.Entities.Manager.ManagerClass", b =>
-                {
-                    b.HasOne("Model.Entities.Manager.ClassInfo", "Class")
-                        .WithMany()
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Class");
                 });
 
             modelBuilder.Entity("Model.Entities.Manager.Managers", b =>

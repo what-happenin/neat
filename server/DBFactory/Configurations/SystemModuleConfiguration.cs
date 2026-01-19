@@ -24,7 +24,7 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<SysConfig> builder)
         {
             #region SysConfig 配置
-            builder.ToTable("Config", "system");
+            builder.ToTable("Config");
             #endregion
         }
 
@@ -37,91 +37,91 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<Areas> builder)
         {
             #region Areas 配置
-            builder.ToTable("Area", "system");
+            builder.ToTable("Area");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SiteMenus> builder)
         {
             #region SiteMenus 配置
-            builder.ToTable("Menu", "system");
+            builder.ToTable("Menu");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Sites> builder)
         {
             #region Sites 配置
-            builder.ToTable("Site", "system");
+            builder.ToTable("Site");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SiteChannels> builder)
         {
             #region SiteChannels 配置
-            builder.ToTable("Channel", "system");
+            builder.ToTable("Channel");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SiteChannelFields> builder)
         {
             #region SiteChannelFields 配置
-            builder.ToTable("SiteChannelField", "system");
+            builder.ToTable("SiteChannelField");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SiteDomains> builder)
         {
             #region SiteDomains 配置
-            builder.ToTable("SiteDomain", "system");
+            builder.ToTable("SiteDomain");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SiteOAuthLogins> builder)
         {
             #region SiteOAuthLogins 配置
-            builder.ToTable("SiteOAuthLogin", "system");
+            builder.ToTable("SiteOAuthLogin");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SiteOAuths> builder)
         {
             #region SiteOAuths 配置
-            builder.ToTable("SiteOAuth", "system");
+            builder.ToTable("SiteOAuth");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<SitePayments> builder)
         {
             #region SitePayments 配置
-            builder.ToTable("SitePayment", "system");
+            builder.ToTable("SitePayment");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Payments> builder)
         {
             #region Payments 配置
-            builder.ToTable("Payment", "system");
+            builder.ToTable("Payment");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<Job> builder)
         {
             #region Jobs 配置
-            builder.ToTable("Job", "system");
+            builder.ToTable("Job");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<JobItem> builder)
         {
             #region JobItems 配置
-            builder.ToTable("JobItem", "system");
+            builder.ToTable("JobItem");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<FileAsset> builder)
         {
             #region FileAssets 配置
-            builder.ToTable("FileAsset", "system");
+            builder.ToTable("FileAsset");
             #endregion
         }
 
@@ -130,7 +130,7 @@ namespace DBFactory.Configurations
         public void Configure(EntityTypeBuilder<NotifyTemplates> builder)
         {
             #region NotifyTemplates 配置
-            builder.ToTable("NotifyTemplate", "system");
+            builder.ToTable("NotifyTemplate");
             #endregion
         }
     }

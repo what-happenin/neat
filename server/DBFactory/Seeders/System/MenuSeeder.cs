@@ -47,7 +47,7 @@ namespace DBFactory.Seeders.System
                     var isSqlServer = _context.Database.IsSqlServer();
                     if (isSqlServer)
                     {
-                        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [system].[ManagerMenu] ON");
+                        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [ManagerMenu] ON");
                     }
 
                     // 递归同步逻辑 (删除不存在的，更新存在的，插入新增的)
