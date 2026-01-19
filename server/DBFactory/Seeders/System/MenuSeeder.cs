@@ -14,6 +14,26 @@ namespace DBFactory.Seeders.System
         public int Order => 10; // System data
         public string Environment => "All";
 
+        /// <summary>
+        /// 获取所有后台菜单数据 (使用 MenuNode 构建器模式)
+        /// </summary>
+        private static List<MenuNode> Menus
+        {
+            get
+            {
+                var list = new List<MenuNode>();
+                list.AddRange(GetHomeMenus());
+                list.AddRange(GetContentMenus());
+                list.AddRange(GetAppMenus());
+                list.AddRange(GetLearningMenus());
+                list.AddRange(GetAssessmentMenus());
+                list.AddRange(GetDataMenus());
+                list.AddRange(GetMemberMenus());
+                list.AddRange(GetSystemMenus());
+                return list;
+            }
+        }
+
         public async Task SeedAsync()
         {
             // 开启 IDENTITY_INSERT 以便插入指定 ID
