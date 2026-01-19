@@ -1,5 +1,7 @@
 ---
-title: 📋 项目部署运维常用命令速查手册 (Ubuntu 20.04 + Docker)
+title: 运维命令速查手册
+order: 60
+lastUpdated: true
 ---
 
 # 📋 项目部署运维常用命令速查手册 (Ubuntu 20.04 + Docker)

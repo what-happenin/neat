@@ -1,8 +1,10 @@
 ---
-title: Neat 项目配置与安全规范
+title: 配置管理规范
+order: 40
+lastUpdated: true
 ---
 
-# Neat 项目配置与安全规范
+# 配置管理规范
 
 > **摘要**: 本文档详细说明了 Neat 项目的配置管理策略，重点解释了环境变量、`appsettings.json` 的层级关系，以及如何处理敏感信息（密码、密钥）。
 

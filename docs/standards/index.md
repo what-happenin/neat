@@ -9,12 +9,12 @@ order: 999
 
 ## 目录
 
-- [01-core-principles](01-core-principles.md)
-- [02-api-design-specs](02-api-design-specs.md)
-- [02-coding-standards](02-coding-standards.md)
-- [02-configuration-spec](02-configuration-spec.md)
-- [02-git-workflow-guide](02-git-workflow-guide.md)
-- [04-dev-guidelines](04-dev-guidelines.md)
-- [06-container-management-guide](06-container-management-guide.md)
-- [07-directory-structure-and-scripts](07-directory-structure-and-scripts.md)
-- [08-documentation-guidelines](08-documentation-guidelines.md)
+- [核心开发原则](core-principles.md)
+- [API 设计规范](api-design-specs.md)
+- [代码开发规范](coding-standards.md)
+- [配置管理规范](configuration-spec.md)
+- [Git 工作流指南](git-workflow-guide.md)
+- [模块化与架构规范](development-guidelines.md)
+- [容器化管理指南](container-management-guide.md)
+- [目录结构与脚本说明](directory-structure-scripts.md)
+- [文档编写规范](documentation-guidelines.md)

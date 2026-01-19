@@ -1,5 +1,7 @@
 ---
-title: 阿里云 ACR 个人版使用指南 (实操版)
+title: 阿里云 ACR 使用指南
+order: 40
+lastUpdated: true
 ---
 
 # 阿里云 ACR 个人版使用指南 (实操版)

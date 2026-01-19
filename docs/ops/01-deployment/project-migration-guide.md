@@ -1,5 +1,7 @@
 ---
-title: 服务器项目迁移与重命名指南 (DataOrg -> Neat)
+title: 项目迁移指南 (DataOrg -> Neat)
+order: 50
+lastUpdated: true
 ---
 
 # 服务器项目迁移与重命名指南 (DataOrg -> Neat)

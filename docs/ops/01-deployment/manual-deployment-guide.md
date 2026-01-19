@@ -1,5 +1,7 @@
 ---
-title: 手动部署与更新指南
+title: 手动部署指南
+order: 20
+lastUpdated: true
 ---
 
 # 手动部署与更新指南

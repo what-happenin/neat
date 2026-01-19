@@ -1,8 +1,10 @@
 ---
-title: 04-dev-guidelines.md - 模版化开发规范
+title: 模块化与架构规范
+order: 60
+lastUpdated: true
 ---
 
-# 04-dev-guidelines.md - 模版化开发规范
+# 模块化与架构规范
 
 ## 🎯 目标
 为了让 `Neat` 项目能随时顺滑地裁剪出 `Neat-Template`，我们需要在主分支（Main）的日常开发中遵守以下规范。

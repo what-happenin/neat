@@ -1,8 +1,10 @@
 ---
-title: 项目核心开发原则（Core Development Principles）
+title: 核心开发原则
+order: 10
+lastUpdated: true
 ---
 
-# 项目核心开发原则（Core Development Principles）
+# 核心开发原则
 
 > 本文档用于约束和指导本项目的长期开发与重构。  
 > 后续所有功能设计、代码拆分、架构调整，均以本准则为第一参考。

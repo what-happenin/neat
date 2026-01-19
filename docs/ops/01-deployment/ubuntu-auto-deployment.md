@@ -1,5 +1,7 @@
 ---
-title: Ubuntu 部署与更新指南
+title: Ubuntu 自动化部署
+order: 30
+lastUpdated: true
 ---
 
 # Ubuntu 部署与更新指南

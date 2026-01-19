@@ -1,17 +1,16 @@
 ---
-title: 01 开发部署
-order: 999
+title: 部署运维
+order: 10
+lastUpdated: true
 ---
 
-# 01 Deployment
-
-欢迎访问 01 Deployment 模块文档。
+# 部署运维
 
 ## 目录
 
-- [01-docker-build](01-docker-build.md)
-- [02-manual-deployment](02-manual-deployment.md)
-- [03-auto-deployment](03-auto-deployment.md)
-- [04-aliyun-acr-guide](04-aliyun-acr-guide.md)
-- [05-migrate-to-neat](05-migrate-to-neat.md)
-- [06-ops-command-manual](06-ops-command-manual.md)
+- [Docker 构建指南](docker-build-guide.md)
+- [手动部署指南](manual-deployment-guide.md)
+- [Ubuntu 自动化部署](ubuntu-auto-deployment.md)
+- [阿里云 ACR 使用指南](aliyun-acr-guide.md)
+- [项目迁移指南 (DataOrg -> Neat)](project-migration-guide.md)
+- [运维命令速查手册](ops-command-reference.md)
