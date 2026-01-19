@@ -1,7 +1,12 @@
 ---
 title: 异常处理
+order: 999
 ---
 
 # 异常处理
 
-异常处理 目录下的文档列表。
+欢迎访问 异常处理 模块文档。
+
+## 目录
+
+- [02-exception-handling-mechanism](02-exception-handling-mechanism.md)

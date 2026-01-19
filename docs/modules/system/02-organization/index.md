@@ -1,11 +1,11 @@
 ---
-title: 02 Organization
+title: 组织架构
 order: 999
 ---
 
-# 02 Organization
+# 组织架构
 
-欢迎访问 02 Organization 模块文档。
+欢迎访问 组织架构 模块文档。
 
 ## 目录
 

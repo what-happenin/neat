@@ -1,11 +1,11 @@
 ---
-title: 01 Menu Permission
+title: 菜单权限
 order: 999
 ---
 
-# 01 Menu Permission
+# 菜单权限
 
-欢迎访问 01 Menu Permission 模块文档。
+欢迎访问 菜单权限 模块文档。
 
 ## 目录
 

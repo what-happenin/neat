@@ -112,7 +112,7 @@ function getSidebarItems(relativePath) {
 }
 
 export default defineConfig({
-  title: "Neat",
+  title: "简序 · Neat",
   description: "企业级全栈开发模版文档中心",
   lang: 'zh-CN',
   
@@ -121,7 +121,7 @@ export default defineConfig({
 
   themeConfig: {
     logo: '/logo.png',
-    siteTitle: 'Neat',
+    siteTitle: '简序 · Neat',
     
     // 开启本地搜索
     search: {

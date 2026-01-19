@@ -1,11 +1,11 @@
 ---
-title: 02 Request Logging
+title: 请求日志
 order: 999
 ---
 
-# 02 Request Logging
+# 请求日志
 
-欢迎访问 02 Request Logging 模块文档。
+欢迎访问 请求日志 模块文档。
 
 ## 目录
 

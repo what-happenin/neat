@@ -1,7 +1,13 @@
 ---
 title: 国际化
+order: 999
 ---
 
 # 国际化
 
-国际化 目录下的文档列表。
+欢迎访问 国际化 模块文档。
+
+## 目录
+
+- [01-backend-localization](01-backend-localization.md)
+- [02-frontend-localization](02-frontend-localization.md)

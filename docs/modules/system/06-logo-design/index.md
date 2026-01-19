@@ -1,11 +1,11 @@
 ---
-title: 06 Logo Design
+title: Logo 设计
 order: 999
 ---
 
-# 06 Logo Design
+# Logo 设计
 
-欢迎访问 06 Logo Design 模块文档。
+欢迎访问 Logo 设计 模块文档。
 
 ## 目录
 

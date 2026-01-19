@@ -1,7 +1,13 @@
 ---
-title: 学习中心
+title: Learning
+order: 999
 ---
 
-# 学习中心
+# Learning
 
-学习中心 目录下的文档列表。
+欢迎访问 Learning 模块文档。
+
+## 目录
+
+- [01 Course Category Optimization](01-course-category-optimization/)
+- [03 Chapter Content Optimization](03-chapter-content-optimization/)

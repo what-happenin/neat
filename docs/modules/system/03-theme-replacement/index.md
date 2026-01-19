@@ -1,11 +1,11 @@
 ---
-title: 03 Theme Replacement
+title: 主题样式
 order: 999
 ---
 
-# 03 Theme Replacement
+# 主题样式
 
-欢迎访问 03 Theme Replacement 模块文档。
+欢迎访问 主题样式 模块文档。
 
 ## 目录
 

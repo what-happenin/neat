@@ -1,7 +1,12 @@
 ---
-title: 读写分离
+title: 06 Read Write Splitting
+order: 999
 ---
 
-# 读写分离
+# 06 Read Write Splitting
 
-读写分离 目录下的文档列表。
+欢迎访问 06 Read Write Splitting 模块文档。
+
+## 目录
+
+- [01-read-write-splitting](01-read-write-splitting.md)

@@ -1,11 +1,11 @@
 ---
-title: 01 Authentication
+title: 身份认证
 order: 999
 ---
 
-# 01 Authentication
+# 身份认证
 
-欢迎访问 01 Authentication 模块文档。
+欢迎访问 身份认证 模块文档。
 
 ## 目录
 

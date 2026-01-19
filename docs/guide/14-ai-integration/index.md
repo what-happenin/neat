@@ -1,7 +1,13 @@
 ---
 title: AI 集成
+order: 999
 ---
 
 # AI 集成
 
-AI 集成 目录下的文档列表。
+欢迎访问 AI 集成 模块文档。
+
+## 目录
+
+- [01-bailian-api-refactor](01-bailian-api-refactor.md)
+- [02-generic-ai-api-guide](02-generic-ai-api-guide.md)
