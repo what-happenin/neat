@@ -1,3 +1,7 @@
+---
+title: 阿里云 OSS 配置与故障排查指南
+---
+
 # 阿里云 OSS 配置与故障排查指南
 
 > **适用场景**: 后端使用 `aliyun-oss` 作为文件存储提供程序 (`FileServer: "aliyun-oss"`)。
@@ -17,11 +21,11 @@
 
 ## 2. 常见报错排查
 
-### 🔴 错误：AccessDenied (EC: 0003-00000001)
+### 🔴 errors：AccessDenied (EC: 0003-00000001)
 
 **现象**:
 *   图片上传成功（后台有权限）。
-*   但前端访问图片链接时显示 XML 错误信息：
+*   但前端访问图片链接时显示 XML errors信息：
     ```xml
     <Code>AccessDenied</Code>
     <Message>You have no right to access this object because of bucket acl.</Message>

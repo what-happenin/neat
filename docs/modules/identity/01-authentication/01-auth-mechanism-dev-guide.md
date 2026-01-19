@@ -1,3 +1,7 @@
+---
+title: 身份认证开发文档（Neat 项目）
+---
+
 # 身份认证开发文档（Neat 项目）
 
 > 范围说明：本篇只关注「身份认证」相关能力，包括登录 / 登出、JWT Token 生成与校验、刷新机制、密码重置与策略、Token 失效行为等，不涉及管理员管理、用户列表等后台管理功能。
@@ -292,12 +296,12 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 5. 使用 Identity 官方流重置密码：
    - `GeneratePasswordResetTokenAsync(user)` 生成一次性 Token；
    - `ResetPasswordAsync(user, token, modelDto.NewPassword)` 进行密码重置；
-   - 若失败，直接把 Identity 返回的错误描述抛给前端。
+   - 若失败，直接把 Identity 返回的errors描述抛给前端。
 
 特点：
 
 - 重置密码完全走 Identity 提供的标准流程（生成内部 Token，不手写 Hash）；
-- 验证码和手机 / 邮箱绑定，防止被错误使用；
+- 验证码和手机 / 邮箱绑定，防止被errors使用；
 - 当前重置密码不会主动使现有 AccessToken / RefreshToken 失效（可在后续优化中补充）。
 
 ### 7.2 密码策略现状

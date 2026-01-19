@@ -1,3 +1,7 @@
+---
+title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
+---
+
 # 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 
 > 这篇文档从“前端视角”整理：  
@@ -295,7 +299,7 @@ const refreshToken = (error) => {
    - 调用 `/auth/retoken`：
      - 成功：更新本地 Token（`setToken`），重试原请求；  
        同时执行等待队列里的其他请求；
-     - 失败：直接 reject，外部可以再走统一错误提示。
+     - 失败：直接 reject，外部可以再走统一errors提示。
 3. **刷新期间有多个请求同时 401**：
    - 后面的请求不会再次去调 `/auth/retoken`；
    - 而是被放入 `requests` 队列，等待第一次刷新成功后统一重试。

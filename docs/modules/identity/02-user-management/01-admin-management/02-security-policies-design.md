@@ -1,3 +1,7 @@
+---
+title: 管理员安全策略设计 (Security Policies Design)
+---
+
 # 管理员安全策略设计 (Security Policies Design)
 
 > **版本**: V1.0
@@ -37,7 +41,7 @@ services.Configure<IdentityOptions>(options =>
 
 ### 1.4 交互体验
 *   **前端校验**：注册/修改密码表单需实时提示密码强度。
-*   **后端校验**：Identity 框架自动拦截不合规密码，错误信息需本地化为中文返回。
+*   **后端校验**：Identity 框架自动拦截不合规密码，errors信息需本地化为中文返回。
 
 ---
 

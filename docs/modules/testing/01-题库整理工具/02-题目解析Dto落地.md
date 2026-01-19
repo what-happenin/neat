@@ -1,4 +1,8 @@
-# P1 题目解析响应 DTO 落地 - 需求理解与优化方案:BEGIN
+---
+title: P1 题目解析响应 DTO 落地 - requirements理解与优化方案:BEGIN
+---
+
+# P1 题目解析响应 DTO 落地 - requirements理解与优化方案:BEGIN
 
 目标解读：
 

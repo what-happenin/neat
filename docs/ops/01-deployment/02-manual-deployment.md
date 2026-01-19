@@ -1,3 +1,7 @@
+---
+title: 手动部署与更新指南
+---
+
 # 手动部署与更新指南
 
 > **目标**：20分钟内完成服务器部署，10分钟内完成代码更新  
@@ -425,7 +429,7 @@ docker exec -it app-sqlserver /opt/mssql-tools/bin/sqlcmd \
 | 问题 | 排查命令 | 解决方案 |
 |------|---------|---------|
 | 端口不通 | `docker compose ps` | 检查容器状态、防火墙 |
-| 502 错误 | `docker compose logs app-nginx` | 检查后端服务、配置文件 |
+| 502 errors | `docker compose logs app-nginx` | 检查后端服务、配置文件 |
 | 前端空白 | `ls -la Admin/dist/` | 检查 dist 目录、挂载路径 |
 | API 连接失败 | `docker compose logs app-api` | 检查数据库连接串、网络 |
 | 数据库连接失败 | `docker exec -it app-sqlserver bash` | 检查密码、端口、权限 |

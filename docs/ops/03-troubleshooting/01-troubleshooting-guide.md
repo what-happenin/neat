@@ -1,3 +1,7 @@
+---
+title: 故障排查与运维常见问题 (FAQ)
+---
+
 # 故障排查与运维常见问题 (FAQ)
 
 > **文档说明**：本文档汇总了项目在 Docker 部署、.NET/前端构建、运行时配置及 Git 协作中遇到的常见问题。旨在作为技术资产沉淀，帮助团队快速定位故障，减少重复排查时间。
@@ -75,7 +79,7 @@ RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.
 1.  **缺少环境变量**：检查 `.env` 文件或 `docker-compose.yml`。
 2.  **启动脚本权限**：Entrypoint 脚本需有执行权限 (`chmod +x`).
 3.  **端口冲突**：宿主机端口被占用。
-4.  **配置错误**：通过 `docker compose logs <service>` 查看具体报错。
+4.  **配置errors**：通过 `docker compose logs <service>` 查看具体报错。
 
 ---
 
@@ -143,7 +147,7 @@ RUN dotnet publish ...
 ## 5. 数据库与存储
 
 ### 5.1 数据库挂载目录权限 (Permission denied)
-**现象**：SQL Server 容器无法启动，日志报文件权限错误。
+**现象**：SQL Server 容器无法启动，日志报文件权限errors。
 **原因**：容器内用户 (UID 10001) 无权写入宿主机挂载目录。
 **解决方案**：
 ```bash

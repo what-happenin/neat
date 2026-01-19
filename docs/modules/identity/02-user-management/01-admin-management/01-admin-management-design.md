@@ -1,3 +1,7 @@
+---
+title: 管理员管理功能设计 (Admin Management Design)
+---
+
 # 管理员管理功能设计 (Admin Management Design)
 
 > **版本**: MVP V1.0

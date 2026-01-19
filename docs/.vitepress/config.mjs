@@ -7,58 +7,108 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 const docsDir = resolve(__dirname, '..')
 
+// Helper: 解析 Markdown 元数据 (Title & Order)
+function getFileMeta(filePath, fileName) {
+  const meta = {
+    title: fileName.replace(/\.md$/, ''),
+    order: 999
+  }
+
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8')
+    
+    // 1. 尝试匹配 Frontmatter title
+    const titleMatch = content.match(/^---\s+[\s\S]*?title:\s*(.+?)\s*[\r\n][\s\S]*?---/)
+    if (titleMatch && titleMatch[1]) {
+      meta.title = titleMatch[1].replace(/^['"]|['"]$/g, '').trim()
+    } else {
+      // 2. 尝试匹配第一个 H1 标题
+      const h1Match = content.match(/^#\s+(.+?)(\r|\n|$)/m)
+      if (h1Match && h1Match[1]) {
+        meta.title = h1Match[1].trim()
+      }
+    }
+
+    // 3. 尝试匹配 Frontmatter order
+    const orderMatch = content.match(/^---\s+[\s\S]*?order:\s*(\d+)\s*[\r\n][\s\S]*?---/)
+    if (orderMatch && orderMatch[1]) {
+      meta.order = parseInt(orderMatch[1], 10)
+    }
+
+  } catch (e) {
+    // ignore error
+  }
+  
+  return meta
+}
+
 // Helper: 递归生成侧边栏
 function getSidebarItems(relativePath) {
   const fullPath = join(docsDir, relativePath)
   if (!fs.existsSync(fullPath)) return []
 
-  const items = []
+  const rawItems = []
   const files = fs.readdirSync(fullPath, { withFileTypes: true })
-
-  // 简单的排序：文件夹优先，然后按名称排序
-  files.sort((a, b) => {
-    if (a.isDirectory() && !b.isDirectory()) return -1
-    if (!a.isDirectory() && b.isDirectory()) return 1
-    return a.name.localeCompare(b.name)
-  })
 
   for (const file of files) {
     if (file.name.startsWith('.')) continue
     
     // 忽略一些特定的目录或文件
-    if (['images', 'assets', 'img'].includes(file.name.toLowerCase())) continue
+    if (['images', 'assets', 'img', 'public'].includes(file.name.toLowerCase())) continue
 
     const itemPath = join(relativePath, file.name).replace(/\\/g, '/')
+    const absoluteItemPath = join(fullPath, file.name)
+    
+    let itemMeta = { title: file.name, order: 999 }
+    let isDir = file.isDirectory()
+    let sidebarItem = null
 
-    if (file.isDirectory()) {
+    if (isDir) {
+      // 目录：尝试从 index.md 获取元数据
+      const indexFile = ['index.md', 'readme.md', 'README.md'].find(f => fs.existsSync(join(absoluteItemPath, f)))
+      if (indexFile) {
+        itemMeta = getFileMeta(join(absoluteItemPath, indexFile), file.name)
+      }
+      
       const children = getSidebarItems(itemPath)
       if (children.length > 0) {
-        items.push({
-          text: file.name,
+        sidebarItem = {
+          text: itemMeta.title,
           collapsed: true,
-          items: children
-        })
+          items: children,
+          order: itemMeta.order,
+          isDir: true
+        }
       }
     } else if (file.name.endsWith('.md')) {
-      // 移除 .md 后缀
+      // 文件
       const name = file.name.replace(/\.md$/, '')
       // 忽略 index.md 或 readme.md (通常作为目录的入口，不放在子项里，除非需要)
-      if (name.toLowerCase() === 'index' || name.toLowerCase() === 'readme') {
-          // 可选：如果希望 readme 显示为 "概述" 或其他名字，可以特殊处理
-          items.unshift({
-              text: '概述',
-              link: '/' + itemPath.replace(/\.md$/, '')
-          })
-      } else {
-          items.push({
-            text: name,
-            link: '/' + itemPath.replace(/\.md$/, '')
-          })
+      if (name.toLowerCase() === 'index' || name.toLowerCase() === 'readme') continue
+
+      itemMeta = getFileMeta(absoluteItemPath, file.name)
+      sidebarItem = {
+        text: itemMeta.title,
+        link: '/' + itemPath.replace(/\.md$/, ''),
+        order: itemMeta.order,
+        isDir: false
       }
+    }
+
+    if (sidebarItem) {
+      rawItems.push(sidebarItem)
     }
   }
 
-  return items
+  // 排序：Order (asc) -> IsDir (Directory first) -> Title (asc)
+  rawItems.sort((a, b) => {
+    if (a.order !== b.order) return a.order - b.order
+    if (a.isDir !== b.isDir) return a.isDir ? -1 : 1 // 目录在前
+    return a.text.localeCompare(b.text)
+  })
+
+  // 清理掉 order 和 isDir 属性 (VitePress 不需要)
+  return rawItems.map(({ order, isDir, ...rest }) => rest)
 }
 
 export default defineConfig({
@@ -79,9 +129,9 @@ export default defineConfig({
     },
 
     nav: [
-      { text: '开发规范', link: '/standards/01-项目核心开发原则' },
-      { text: '组件指南', link: '/guide/01-core-setup/01-program重构技术方案' }, // 暂时链到第一个文件，后续调整
-      { text: '架构设计', link: '/architecture/data-access/01-architecture/01-架构设计优化方案' },
+      { text: '开发规范', link: '/standards/01-core-principles' },
+      { text: '组件指南', link: '/guide/01-core-setup/01-program-refactoring' }, // 暂时链到第一个文件，后续调整
+      { text: '架构设计', link: '/architecture/data-access/01-architecture/01-arch-optimization' },
       { text: '业务模块', link: '/modules/dataorg/readme' },
       { text: '运维手册', link: '/ops/readme' },
     ],

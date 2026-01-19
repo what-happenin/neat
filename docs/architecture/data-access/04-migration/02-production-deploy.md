@@ -1,3 +1,7 @@
+---
+title: 生产部署与脚本管理 (Production Deployment)
+---
+
 # 生产部署与脚本管理 (Production Deployment)
 
 本文档规范了数据库脚本的版本管理、生成方式及目录结构，适用于生产环境发布。

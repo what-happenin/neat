@@ -1,3 +1,7 @@
+---
+title: 会员中心重构方案 (Refactoring Plan)
+---
+
 # 会员中心重构方案 (Refactoring Plan)
 
 > **版本**：V2.0  

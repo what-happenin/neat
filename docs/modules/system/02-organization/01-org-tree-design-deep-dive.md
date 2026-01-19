@@ -1,3 +1,7 @@
+---
+title: 组织架构树形设计与核心算法解析
+---
+
 # 组织架构树形设计与核心算法解析
 
 > **写在前面**：
@@ -195,7 +199,7 @@ public static List<T> BuildTree<T>(...)
 ### 4.1 CollectSelfAndAncestors（搜索时补全祖先）
 
 **场景**：用户搜索“后端组”，界面上如果只显示“后端组”一行，用户不知道它是哪个部门的。
-**需求**：虽然只搜到了“后端组”，但我得把“技术部”和“总公司”也一并查出来，这样才能画出一棵完整的树。
+**requirements**：虽然只搜到了“后端组”，但我得把“技术部”和“总公司”也一并查出来，这样才能画出一棵完整的树。
 
 ```csharp
 public static HashSet<long> CollectSelfAndAncestors<T>(...)

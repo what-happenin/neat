@@ -1,3 +1,7 @@
+---
+title: 数据权限架构设计方案
+---
+
 # 数据权限架构设计方案
 
 ## 1. 设计目标
@@ -179,7 +183,7 @@ WHERE IsDeleted = 0
   )
 ```
 
-**扩展性体现**：如果未来需求变了，比如加了“按行政区划查看”，我们只需要修改 `AppDbContext` 这一处的过滤规则，全系统所有查询**自动生效**。
+**扩展性体现**：如果未来requirements变了，比如加了“按行政区划查看”，我们只需要修改 `AppDbContext` 这一处的过滤规则，全系统所有查询**自动生效**。
 
 ---
 
@@ -206,7 +210,7 @@ public class DataScopeContext
 
 ### 4.2 过滤器逻辑升级 (AppDbContext)
 
-修改 `SetDataScopeFilter`，支持 `IN` 操作，完美解决跨部门需求。
+修改 `SetDataScopeFilter`，支持 `IN` 操作，完美解决跨部门requirements。
 
 ```csharp
 // 伪代码：在 OnModelCreating 中配置

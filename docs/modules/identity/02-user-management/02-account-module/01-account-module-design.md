@@ -1,3 +1,7 @@
+---
+title: 账号模块设计 (Account Module Design)
+---
+
 # 账号模块设计 (Account Module Design)
 
 > **版本**: V1.0 (精简版)
@@ -35,7 +39,7 @@
 - **ApplicationRole**:
   - 使用种子数据: `Name=Teacher`, `RoleType=1`。
 
-## 4. 功能需求
+## 4. 功能requirements
 
 ### 4.1 教师注册
 - **输入**: UserName, Password

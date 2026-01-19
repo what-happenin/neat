@@ -1,3 +1,7 @@
+---
+title: 📦 Neat 项目模板化实施手册 (SOP)
+---
+
 # 📦 Neat 项目模板化实施手册 (SOP)
 
 > **版本**: V2.0 (Script-Enhanced)
@@ -59,7 +63,7 @@ python docs/02-pending/tasks/05-项目模版化方案/prune_template.py
 > **注意**: 脚本会要求输入 `yes` 确认。
 
 ### Step 3: 手动修复与验证 (Manual Fixes)
-脚本只负责删除文件，你需要手动修复因删除文件导致的编译错误。
+脚本只负责删除文件，你需要手动修复因删除文件导致的编译errors。
 
 1.  **修复 DbContext**:
     *   打开 `server/Model/AppDbContext.cs`。

@@ -1,3 +1,7 @@
+---
+title: 快速开始 (Getting Started)
+---
+
 # 快速开始 (Getting Started)
 
 欢迎使用 **Neat Template**！本文档将帮助你快速搭建本地开发环境。

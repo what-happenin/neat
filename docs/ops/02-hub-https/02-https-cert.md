@@ -1,3 +1,7 @@
+---
+title: Neat 接入 Hub 统一网关 HTTPS 配置指南
+---
+
 # Neat 接入 Hub 统一网关 HTTPS 配置指南
 
 本文档指导如何在已有的 Hub 统一网关环境中，为 Neat 项目（包含 Web 端和 Admin 端）配置自动续期的 HTTPS 证书。

@@ -1,3 +1,7 @@
+---
+title: Neat 项目配置与安全规范
+---
+
 # Neat 项目配置与安全规范
 
 > **摘要**: 本文档详细说明了 Neat 项目的配置管理策略，重点解释了环境变量、`appsettings.json` 的层级关系，以及如何处理敏感信息（密码、密钥）。
@@ -31,7 +35,7 @@ Neat 项目基于 .NET Core，遵循标准的配置加载顺序。配置项会�
 ### 2.2 敏感字段处理
 在 `appsettings.json` 中，所有敏感字段（如密码、Key）应设为空字符串 `""` 或占位符。
 
-**错误示例 (❌ Don't do this)**:
+**errors示例 (❌ Don't do this)**:
 ```json
 "AccessKeyId": "LTAI5t8P4avuqzyGWnaJATLX"  // 严禁硬编码真实 Key！
 ```

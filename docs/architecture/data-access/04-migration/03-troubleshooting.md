@@ -1,8 +1,12 @@
+---
+title: 常见问题与故障排除 (Troubleshooting)
+---
+
 # 常见问题与故障排除 (Troubleshooting)
 
-## 1. IDENTITY_INSERT 错误
+## 1. IDENTITY_INSERT errors
 
-**错误信息**:
+**errors信息**:
 > Cannot insert explicit value for identity column in table 'Questions' when IDENTITY_INSERT is set to OFF.
 
 **原因**:
@@ -12,7 +16,7 @@
 在 Seeder 代码中使用 `SeedHelper.InsertWithIdentityAsync` 方法，它会自动处理 `SET IDENTITY_INSERT ON/OFF`。
 
 ```csharp
-// 错误写法
+// errors写法
 // context.SysOrg.AddRange(orgs);
 // await context.SaveChangesAsync();
 

@@ -1,3 +1,7 @@
+---
+title: Neat 服务接入 Hub 统一网关完整指南 (Docker Compose版)
+---
+
 # Neat 服务接入 Hub 统一网关完整指南 (Docker Compose版)
 
 > **版本**: 1.0.0
@@ -183,7 +187,7 @@ Neat 的网关服务名为 `neat-gateway` (容器名也是 `neat-gateway`)。
 
 这通常意味着 Nginx 找不到后端的 Neat 容器。
 
-**检查 Hub Nginx 错误日志**:
+**检查 Hub Nginx errors日志**:
 
 ```bash
 # 方式 1: 使用 docker compose (需在 ~/hub 目录下)
@@ -230,7 +234,7 @@ exit
 ## 4. 常见问题 (FAQ)
 
 **Q1: 修改了 `neat.conf` 为什么不生效？**
-A: 必须执行 `docker compose exec nginx nginx -s reload`。如果配置有语法错误，Reload 会失败，建议先用 `nginx -t` 检查。
+A: 必须执行 `docker compose exec nginx nginx -s reload`。如果配置有语法errors，Reload 会失败，建议先用 `nginx -t` 检查。
 
 **Q2: 为什么我看不到最新的日志？**
 A: 使用 `docker logs --tail=20 hub-nginx` 可以看静态的最后 20 行。如果想看实时的（会滚动），加 `-f` 参数：`docker logs -f --tail=20 hub-nginx` (按 Ctrl+C 退出)。

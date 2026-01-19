@@ -1,3 +1,7 @@
+---
+title: 03-manual-cleanup-checklist.md - 手动清理经验总结
+---
+
 # 03-manual-cleanup-checklist.md - 手动清理经验总结
 
 ## 📝 背景
@@ -74,5 +78,5 @@
 ## 💡 提速建议 (Tips)
 
 1.  **先后端，后前端**: 后端编译器检查更严格，先修好后端能保证 API 定义清晰。
-2.  **利用编译器**: 不要肉眼找，直接运行 `dotnet build` 和 `npm run build`，根据错误列表逐个击破。
+2.  **利用编译器**: 不要肉眼找，直接运行 `dotnet build` 和 `npm run build`，根据errors列表逐个击破。
 3.  **占位符**: 遇到前端删除困难的组件，可以暂时用 `div` 空标签替代，先保证编译通过。

@@ -11,7 +11,7 @@
   面向运维/发布：如何生成生产环境脚本、脚本目录结构、版本管理策略。
 
 - **[03. 常见问题 (Troubleshooting)](./03-troubleshooting.md)**  
-  常见错误（如 Identity Insert、Schema 冲突）的解决方案。
+  常见errors（如 Identity Insert、Schema 冲突）的解决方案。
 
 ## 核心原则
 

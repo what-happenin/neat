@@ -1,3 +1,7 @@
+---
+title: 📋 项目部署运维常用命令速查手册 (Ubuntu 20.04 + Docker)
+---
+
 # 📋 项目部署运维常用命令速查手册 (Ubuntu 20.04 + Docker)
 
 > **适用场景**：新购阿里云/腾讯云 Ubuntu 20.04 服务器初始化、项目部署、日常运维排查。
@@ -24,7 +28,7 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y curl wget git vim htop unzip ufw
 ```
 
-### 1.2 设置时区 (防止日志时间错误)
+### 1.2 设置时区 (防止日志时间errors)
 ```bash
 # 设置为中国上海时间
 sudo timedatectl set-timezone Asia/Shanghai

@@ -1,3 +1,7 @@
+---
+title: Ubuntu 部署与更新指南
+---
+
 # Ubuntu 部署与更新指南
 
 本指南用于在 Ubuntu 服务器上部署和更新一个全栈系统（Vue 管理端、Nuxt 用户端、.NET 8 API）。
@@ -35,7 +39,7 @@ cd your-project
 ```
 
 ### 2.2 检查配置
-1.  **docker-compose.yml**: 确认数据库密码、端口映射是否符合需求。
+1.  **docker-compose.yml**: 确认数据库密码、端口映射是否符合requirements。
 2.  **server/API/appsettings.json**: 确认生产环境配置（如连接字符串、百炼 API Key）。
     *   建议使用 `appsettings.Production.json` 或环境变量覆盖敏感信息。
 

@@ -1,3 +1,7 @@
+---
+title: 服务器项目迁移与重命名指南 (DataOrg -> Neat)
+---
+
 # 服务器项目迁移与重命名指南 (DataOrg -> Neat)
 
 > **适用场景**: 将服务器上旧的 `dataorg` 项目完全替换为新的 `neat` 项目。
@@ -85,7 +89,7 @@ cd neat
     chmod -R u+rwX deploy
     
     # 3) 核心步骤：把 mssql 数据目录的所有权交给容器内的 mssql 用户 (UID 10001)
-    # 如果不执行这一步，容器启动时会报 "Access Denied" 错误
+    # 如果不执行这一步，容器启动时会报 "Access Denied" errors
     sudo chown -R 10001:0 ./deploy/data/mssql
     sudo chmod -R 770      ./deploy/data/mssql
     ```

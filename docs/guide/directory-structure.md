@@ -1,3 +1,7 @@
+---
+title: 目录结构说明
+---
+
 # 目录结构说明
 
 Neat Template 采用标准的 Monorepo 结构，各目录职责如下：

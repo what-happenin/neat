@@ -1,4 +1,8 @@
-# 身份认证安全增强需求规格说明书 (v1.0)
+---
+title: 身份认证安全增强requirements规格说明书 (v1.0)
+---
+
+# 身份认证安全增强requirements规格说明书 (v1.0)
 
 ## 1. 引言
 
@@ -8,7 +12,7 @@
 - RefreshToken 缺乏显式过期时间，仅依赖“最后登录时间”判断，不够严谨；
 - 登出和改密后，旧的凭证（RefreshToken）未在服务端失效，存在安全隐患。
 
-本需求文档旨在**明确**上述安全增强功能的具体实现方案，消除技术决策的不确定性，指导开发团队直接进行编码实现。
+本requirements文档旨在**明确**上述安全增强功能的具体实现方案，消除技术决策的不确定性，指导开发团队直接进行编码实现。
 
 ### 1.2 适用范围
 - 后端服务：`Neat.Server`
@@ -33,12 +37,12 @@
 
 ---
 
-## 3. 功能需求详细设计
+## 3. 功能requirements详细设计
 
 ### FR-01: 登录锁定策略 (Account Lockout)
 
 #### 3.1 业务规则
-- **触发条件**：用户连续输入密码错误达到 **5次**。
+- **触发条件**：用户连续输入密码errors达到 **5次**。
 - **锁定行为**：
     - 账户自动锁定 **15分钟**。
     - 锁定期间，即使用户输入正确密码，也直接拒绝登录。
@@ -47,7 +51,7 @@
     - 或管理员在后台手动解锁（调用 `SetLockoutEndDateAsync`）。
 
 #### 3.2 接口响应规范
-当登录被锁定时，接口 `POST /auth/login` 必须返回明确的结构化错误：
+当登录被锁定时，接口 `POST /auth/login` 必须返回明确的结构化errors：
 
 - **HTTP Status**: `403 Forbidden`
 - **Error Code**: `Auth.UserLocked`
@@ -84,7 +88,7 @@
 1. **存在性校验**：数据库中是否存在该用户的 RefreshToken？
 2. **匹配校验**：前端提交的 Token 是否与数据库字段一致？
 3. **过期校验**：`DateTime.Now > User.RefreshTokenExpiredTime`？
-    - 若已过期：视为无效，返回 HTTP 401，错误码 `Auth.TokenExpired`，前端需跳转登录页。
+    - 若已过期：视为无效，返回 HTTP 401，errors码 `Auth.TokenExpired`，前端需跳转登录页。
     - 若未过期：允许刷新。
 
 ### FR-03: 主动安全登出 (Secure Logout)
@@ -186,7 +190,7 @@ services.Configure<IdentityOptions>(options =>
     options.Password.RequiredUniqueChars = 1;
 });
 ```
-- **前端适配**：修改密码表单需增加相应的正则校验提示，或捕获后端 `IdentityResult.Errors` 直接展示错误信息。
+- **前端适配**：修改密码表单需增加相应的正则校验提示，或捕获后端 `IdentityResult.Errors` 直接展示errors信息。
 
 ---
 

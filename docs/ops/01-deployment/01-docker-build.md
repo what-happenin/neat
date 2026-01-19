@@ -1,3 +1,7 @@
+---
+title: asp.net web 项目 docker 构建指南
+---
+
 # asp.net web 项目 docker 构建指南
 
 > **目标**：30分钟内完成任意 ASP.NET Web 项目的 Docker 化部署  
@@ -161,7 +165,7 @@ server {
 **修改要点**：
 
 - `app-api:5000` 改为实际后端服务名和端口
-- 调整 `client_max_body_size` 根据上传需求
+- 调整 `client_max_body_size` 根据上传requirements
 - 子路径部署需修改 `location` 和 `proxy_pass`
 
 ---
