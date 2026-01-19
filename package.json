@@ -7,9 +7,14 @@
     "install:all": "npm install && cd web && npm install && cd ../admin && npm install",
     "dev": "concurrently \"npm run dev:web\" \"npm run dev:admin\" --names \"web,admin\" --prefix-colors \"green,blue\"",
     "dev:web": "cd web && npm run dev",
-    "dev:admin": "cd admin && npm run dev"
+    "dev:admin": "cd admin && npm run dev",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.27"
   }
 }
