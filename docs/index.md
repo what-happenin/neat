@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: "Neat Template Docs"
+  name: "Neat"
   text: "企业级 .NET + Vue 全栈开发模版"
   tagline: "稳定 · 易用 · 准确 · 安全"
   actions:
@@ -10,13 +10,19 @@ hero:
       text: 快速开始
       link: /guide/getting-started
     - theme: alt
-      text: GitHub
-      link: https://github.com/your-repo
+      text: 开发规范
+      link: /standards/01-项目核心开发原则
 
 features:
-  - title: 模块化架构
-    details: 清晰的模块划分，核心业务与基础设施解耦，支持即插即用的模块开发。
-  - title: 开箱即用
-    details: 内置 RBAC 权限、身份认证、任务调度、文件存储等 8 大核心基础设施。
-  - title: 开发者友好
-    details: 提供代码生成器、API SDK 自动化脚本，让开发效率提升 50% 以上。
+  - title: 开发规范 (Standards)
+    details: 统一的代码风格与协作流程，降低维护成本。
+    link: /standards/01-项目核心开发原则
+  - title: 组件指南 (Guide)
+    details: 开箱即用的基础设施组件：日志、缓存、OSS、AI集成。
+    link: /guide/01-core-setup/01-program重构技术方案
+  - title: 运维手册 (Ops)
+    details: Docker 容器化部署与 CI/CD 流水线支持。
+    link: /ops/readme
+  - title: 业务模块 (Modules)
+    details: 核心业务模块设计文档 (Identity, DataOrg)。
+    link: /modules/dataorg/readme

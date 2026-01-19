@@ -62,7 +62,7 @@ function getSidebarItems(relativePath) {
 }
 
 export default defineConfig({
-  title: "Neat Template",
+  title: "Neat",
   description: "企业级全栈开发模版文档中心",
   lang: 'zh-CN',
   
@@ -71,7 +71,7 @@ export default defineConfig({
 
   themeConfig: {
     logo: '/logo.png',
-    siteTitle: 'Neat Template',
+    siteTitle: 'Neat',
     
     // 开启本地搜索
     search: {
@@ -79,11 +79,11 @@ export default defineConfig({
     },
 
     nav: [
-      { text: '指南', link: '/guide/getting-started' },
-      { text: '开发规范', link: '/05-organized/01-dev-standards/01-项目核心开发原则' },
-      { text: '运维手册', link: '/05-organized/02-ops-manual/readme' },
-      { text: '架构设计', link: '/05-organized/03-arch-design/data-access/01-architecture/01-架构设计优化方案' },
-      { text: '模块参考', link: '/05-organized/04-module-reference/dataorg/readme' },
+      { text: '开发规范', link: '/standards/01-项目核心开发原则' },
+      { text: '组件指南', link: '/guide/01-core-setup/01-program重构技术方案' }, // 暂时链到第一个文件，后续调整
+      { text: '架构设计', link: '/architecture/data-access/01-architecture/01-架构设计优化方案' },
+      { text: '业务模块', link: '/modules/dataorg/readme' },
+      { text: '运维手册', link: '/ops/readme' },
     ],
     
     sidebar: {
@@ -95,13 +95,16 @@ export default defineConfig({
             { text: '目录结构', link: '/guide/directory-structure' },
             { text: '配置说明', link: '/guide/configuration' }
           ]
-        }
+        },
+        // 动态生成的组件指南
+        ...getSidebarItems('guide')
       ],
       // 动态生成各模块的 Sidebar
-      '/05-organized/01-dev-standards/': getSidebarItems('05-organized/01-dev-standards'),
-      '/05-organized/02-ops-manual/': getSidebarItems('05-organized/02-ops-manual'),
-      '/05-organized/03-arch-design/': getSidebarItems('05-organized/03-arch-design'),
-      '/05-organized/04-module-reference/': getSidebarItems('05-organized/04-module-reference'),
+      '/standards/': getSidebarItems('standards'),
+      '/ops/': getSidebarItems('ops'),
+      '/architecture/': getSidebarItems('architecture'),
+      '/modules/': getSidebarItems('modules'),
+      '/changes/': getSidebarItems('changes'),
     },
     
     socialLinks: [
