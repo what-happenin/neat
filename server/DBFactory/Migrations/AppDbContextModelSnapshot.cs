@@ -2911,7 +2911,7 @@ namespace DBFactory.Migrations
                     b.Property<string>("Resource")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
-                        .HasComment("资源");
+                        .HasComment("资源(权限操作列表)");
 
                     b.Property<string>("RouterPath")
                         .HasMaxLength(256)
@@ -3795,6 +3795,10 @@ namespace DBFactory.Migrations
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
 
                     b.Property<int>("DataScope")
                         .HasColumnType("int")
