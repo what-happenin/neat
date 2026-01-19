@@ -17,8 +17,15 @@ namespace Model.Entities.System
     [Comment("应用用户")]
     [Index(nameof(Status))]
     [Index(nameof(LoginCount))]
-    public class ApplicationUser : IdentityUser<int>
+    public class ApplicationUser : IdentityUser<int>, IDataScoped
     {
+        /// <summary>
+        /// 数据拥有者用户ID（用于行级权限控制）
+        /// </summary>
+        [Display(Name = "创建人ID")]
+        [Comment("创建人ID（数据拥有者）")]
+        public int CreateId { get; set; }
+
         /// <summary>
         /// 状态(0正常1待验证2待审核3禁用)
         /// </summary>

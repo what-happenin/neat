@@ -14,7 +14,7 @@ namespace Model.Abstractions.Entities
     [Index(nameof(CreatedTime), Name = "IX_CreatedTime")]
     [Index(nameof(CreateId), Name = "IX_CreateId")]
     [Index(nameof(OrgId), Name = "IX_OrgId")]
-    public abstract class AuditableEntity<TKey> : Entity<TKey>, IAuditableEntity, IDataScoped
+    public abstract class AuditableEntity<TKey> : Entity<TKey>, IAuditableEntity
     {
         /// <summary>
         /// 创建时间

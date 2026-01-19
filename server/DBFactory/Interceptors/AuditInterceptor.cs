@@ -66,6 +66,7 @@ namespace DBFactory.Interceptors
                 if (entity is IDataScoped scoped && entry.State == EntityState.Added)
                 {
                     // 当 CreateId 尚未正确赋值时，自动按当前上下文用户填充
+                    // 注意：允许业务层显式指定 CreateId (如：管理员代建账号场景)，此时 CreateId > 0，跳过自动填充
                     if (scoped.CreateId <= 0 && currentUserId > 0)
                         scoped.CreateId = currentUserId;
 

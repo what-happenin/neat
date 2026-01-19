@@ -121,7 +121,7 @@ namespace Services.System
                 .FirstOrDefaultAsync(x => x.ParentId == siteNavModel.Id && x.ChannelId == model.Id);
             if (navModel != null)
             {
-                navModel.Name = modelDto.Title;
+                navModel.Name = modelDto.Title ?? string.Empty;
                 _context.Set<ManagerMenus>().Update(navModel);
             }
             //将DTO映射到源数据,修改站点信息
@@ -206,7 +206,7 @@ namespace Services.System
                     ParentId = navParentId,
                     ChannelId = channelModel.Id,
                     Code = $"{navParentName}_{channelModel.Name}_{modelt.Name}",
-                    Name = modelParentId == 0 ? channelModel.Title : modelt.Title,
+                    Name = (modelParentId == 0 ? channelModel.Title : modelt.Title) ?? string.Empty,
                     SubTitle = modelt.SubTitle,
                     Icon = modelt.IconUrl,
                     LinkUrl = modelt.LinkUrl,

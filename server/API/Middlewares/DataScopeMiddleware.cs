@@ -32,7 +32,8 @@ namespace API.Middlewares
         /// <param name="context">HTTP 上下文</param>
         /// <param name="userService">用户服务（从 DI 容器注入）</param>
         /// <param name="dbContextFactory">数据库上下文工厂（从 DI 容器注入）</param>
-        public async Task InvokeAsync(HttpContext context, IUserService userService, IDbContextFactory dbContextFactory)
+        /// <param name="logger">日志服务</param>
+        public async Task InvokeAsync(HttpContext context, IUserService userService, IDbContextFactory dbContextFactory, ILogger<DataScopeMiddleware> logger)
         {
             // 获取当前用户信息
             var userId = userService.GetUserId();
@@ -100,8 +101,24 @@ namespace API.Middlewares
                             // 暂时包含主组织
                             allowedOrgIds.Add(user.OrgId.Value);
                         }
+                        else // Self or None
+                        {
+                            // Self: 只能看自己的数据，组织ID列表为空 (或者不使用 AllowedOrgs 过滤)
+                            // 这里可以根据具体实现决定是否要放 OrgId
+                        }
                     }
+
                     context.Items["AllowedOrgIds"] = allowedOrgIds;
+
+                    // 调试日志：记录数据权限上下文
+                    if (logger.IsEnabled(LogLevel.Debug))
+                    {
+                        logger.LogDebug("DataScope Context: User={UserId}, IsSuper={IsSuper}, Mode={Mode}, AllowedOrgs={Orgs}", 
+                            userId, 
+                            isSuperAdmin, 
+                            user.DataScope, 
+                            string.Join(",", allowedOrgIds));
+                    }
                 }
             }
 

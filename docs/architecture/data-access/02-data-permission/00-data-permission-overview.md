@@ -1,5 +1,6 @@
 ---
 title: 数据权限架构总览 (Data Permission Architecture)
+lastUpdated: true
 ---
 
 # 数据权限架构总览 (Data Permission Architecture)
@@ -18,15 +19,14 @@ title: 数据权限架构总览 (Data Permission Architecture)
 
 ### 2.1 权限维度 (Dimensions)
 
-| 维度 | 字段 | 说明 | 典型场景 |
-| :--- | :--- | :--- | :--- |
-| **行级 (Row-Level)** | `CreateId` | 数据归属人 | 个人笔记、错题本、考试记录 |
-| **组织级 (Org-Level)** | `OrgId` | 数据归属组织 | 班级花名册、学校题库、部门报表 |
-| **列级 (Col-Level)** | (DTO Shape) | 字段可见性 | 手机号脱敏、薪资字段隐藏 (本版暂不涉及) |
+| 维度 | 字段 | 对应代码 | 说明 | 典型场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| **行级 (Row-Level)** | `CreateId` | `IDataScoped.CreateId` | **所有权 (Ownership)**<br>谁创建/拥有这条数据？ | 个人笔记、错题本、私有配置 |
+| **组织级 (Org-Level)** | `OrgId` | `IDataScoped.OrgId` | **归属域 (Domain)**<br>数据属于哪个组织？ | 班级花名册、学校题库、部门报表 |
 
 ### 2.2 角色策略 (Data Scope Strategies)
 
-我们通过 `DataScopeType` 枚举定义策略，决定用户能看到多大的圈子：
+系统通过 `DataScopeMode` 枚举定义策略，决定用户能看到多大的圈子：
 
 1.  **全部 (All)**: 上帝视角，无视过滤 (e.g. 超管)。
 2.  **本部门及以下 (OrgAndChild)**: 树形向下包含 (e.g. 校长看全校)。
@@ -38,107 +38,62 @@ title: 数据权限架构总览 (Data Permission Architecture)
 
 ## 3. 详细设计
 
-### 3.1 实体模型 (ERD)
+### 3.1 实体模型与继承关系
+
+目前系统大多数实体通过继承 `AuditableEntity` 自动获得数据权限能力：
 
 ```mermaid
 classDiagram
-    class SysOrg {
-        +int Id
-        +string Name
-        +int ParentId
-        +string Ancestors
-        +OrgType Type (School/Class/Dept)
+    class IAuditableEntity {
+        +DateTime CreatedTime
+        +string CreatedBy
     }
-    
-    class ApplicationUser {
-        +int Id
-        +int? OrgId (FK)
+    class IDataScoped {
+        +int CreateId (Owner)
+        +long? OrgId (Scope)
     }
-    
-    class ApplicationRole {
-        +int Id
-        +DataScopeType DataScope
+    class AuditableEntity {
+        <<Abstract>>
+        Implements IAuditableEntity
+        Implements IDataScoped
     }
-    
-    class SysUserOrg {
-        +int UserId
-        +int OrgId
-    }
-    
     class BusinessEntity {
-        <<IDataScoped>>
-        +int CreateId
-        +int OrgId
+        Inherits AuditableEntity
     }
 
-    SysOrg "1" -- "N" ApplicationUser : BelongsTo
-    ApplicationUser "1" -- "N" SysUserOrg : HasMany
-    SysOrg "1" -- "N" BusinessEntity : Owns
+    IDataScoped <|-- AuditableEntity
+    IAuditableEntity <|-- AuditableEntity
+    AuditableEntity <|-- BusinessEntity
 ```
 
-### 3.2 流程逻辑 (Flow)
+> **注意**: 这种继承结构意味着所有审计实体默认都是“带权限控制”的。对于公共数据（如 `SysApp`, `SysDict`），如果 `OrgId` 为空，在组织级过滤模式下可能会不可见，需特别注意（见架构文档中的“公共数据策略”）。
 
-1.  **请求进入 (Middleware)**:
-    *   解析 JWT Token，获取 `UserId`。
-    *   加载用户角色，计算 `DataScopeType`。
-    *   加载用户组织，计算 `AllowedOrgIds` (主OrgId + 副OrgIds)。
-    *   构建 `DataScopeContext` 并注入到 `AppDbContext`。
+### 3.2 过滤逻辑 (Filter Logic)
 
-2.  **数据查询 (EF Core)**:
-    *   业务代码执行 `db.Students.ToList()`。
-    *   EF Core 检查 `Student` 是否实现了 `IDataScoped`。
-    *   发现实现了接口，自动应用全局过滤器 (Global Query Filter)。
-    *   生成带 `WHERE` 条件的 SQL。
+在 `AppDbContext` 中，全局查询过滤器 (Global Query Filter) 会自动应用以下逻辑：
 
-3.  **数据写入 (Service)**:
-    *   新增数据时，拦截器自动填充 `CreateId` 和 `OrgId`。
-    *   修改/删除数据时，由于查询过滤器存在，用户无法查到无权数据，自然无法修改（或在 Service 层显式 `Guard`）。
-
----
-
-## 4. 实施指南
-
-### 4.1 基础阶段 (V1 - Current)
-*   **配置**: `AppDbContext` 启用 `CreateId` 过滤。
-*   **代码**: 确保所有业务表继承 `IDataScoped`。
-*   **效果**: 用户只能看到自己创建的数据。
-
-### 4.2 增强阶段 (V2 - Org Support)
-*   **配置**: 启用 `OrgId` 过滤。
-*   **逻辑**: `AllowedOrgIds.Contains(e.OrgId)`。
-*   **效果**: 实现班级/部门隔离。
-
-### 4.3 高级阶段 (V3 - Cross-Dept)
-*   **配置**: 引入 `SysUserOrg` 表。
-*   **逻辑**: 中间件填充 `AllowedOrgIds` 时包含多对多关系。
-*   **效果**: 支持复杂矩阵权限。
-
----
-
-## 5. 常见问题 (FAQ)
-
-**Q: 为什么不用多个表存学校和班级？**
-A: **统一性**。在权限视角下，学校和班级都是“资源容器”。用一个 `OrgId` 可以统一处理所有层级，避免代码中出现 `if (SchoolId != null) ... else if (ClassId != null)` 的丑陋逻辑。
-
-**Q: 性能会差吗？**
-A: 不会。
-*   `CreateId` 和 `OrgId` 都是整型，加索引后查询极快。
-*   `AllowedOrgIds.Contains` 会翻译成 SQL `IN (...)`，只要 ID 列表不过千，数据库处理毫无压力。
-*   对于“本部门及以下”，建议配合 `Ancestors` (祖级列表) 字段使用左匹配 (`LIKE '0,1,5%'`)，避免递归查询。
-
-**Q: 如何临时绕过权限（如后台统计）？**
-A: EF Core 提供标准方法 `IgnoreQueryFilters()`。
-```csharp
-// 统计全校人数
-var count = db.Students.IgnoreQueryFilters().Count();
+```sql
+-- 伪代码逻辑
+WHERE (
+    IsSuperAdmin = 1                      -- 1. 超管无视规则
+    OR ScopeMode = 'All'                  -- 2. "全部"模式无视规则
+    OR (ScopeMode = 'Self' AND CreateId = @CurrentUserId)  -- 3. "仅本人"模式只看 CreateId
+    OR (
+        ScopeMode IN ('OrgOnly', 'OrgAndChild', 'Custom')  -- 4. 组织模式
+        AND OrgId IN (@AllowedOrgIds)     -- 必须在允许的组织列表中
+    )
+)
 ```
 
 ---
 
-## 6. 验收标准
+## 4. 常见问题 (FAQ)
 
-1.  **超管账号**: 能看到所有数据。
-2.  **普通老师**: 只能看到自己班级的数据。
-3.  **学生**: 只能看到自己的作业/考试记录。
-4.  **跨班老师**: 能看到班级A和班级B的数据 (V3阶段)。
-5.  **非法访问**: 拿到了别人的 ID 直接调接口，返回 404 (找不到) 或 403 (无权)。
+**Q: 为什么 `CreateId` 既是审计字段又是权限字段？**
+A: 在 V1 架构中为了简化模型，我们将“创建人”视为“默认拥有者”。在 `AuditInterceptor` 中会自动填充此字段。如果需要“代客下单”场景（创建人!=拥有者），请在 Service 层显式给 `CreateId` 赋值，拦截器会尊重已有值。
+
+**Q: 公共数据（如 `SysConfig`）如何处理？**
+A: `SysConfig` 等纯配置表并未继承 `AuditableEntity`，因此不受 `IDataScoped` 限制，全员可见。对于继承了 `AuditableEntity` 但希望全员可见的数据（如 `SysApp`），需确保查询时使用 `.IgnoreQueryFilters()` 或为其分配一个“公共组织ID”。
+
+**Q: 如何实现跨部门权限？**
+A: 核心在于 `AllowedOrgIds` 列表。`DataScopeMiddleware` 会负责计算这个列表（包含主部门 + 兼职部门），数据库层只管 `IN` 查询，无需修改。

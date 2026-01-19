@@ -59,7 +59,7 @@ namespace Services.System
                         ParentId = 1,
                         ChannelId = 0,
                         Code = "site_" + model.DirPath,
-                        Name = model.Title,
+                        Name = model.Title ?? string.Empty,
                         IsSystem = true,
                         Permission = "Site.Show", // Replaced Controller/Resource
                         CreatedBy = model.AddBy,
@@ -113,7 +113,7 @@ namespace Services.System
                 if(navModel != null)
                 {
                     navModel.Name = "site_" + modelDto.DirPath;
-                    navModel.Name = modelDto.Title;
+                    navModel.Name = modelDto.Title ?? string.Empty;
                     _context.Set<ManagerMenus>().Update(navModel);
                 }
             }
