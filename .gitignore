@@ -428,3 +428,8 @@ neat-secrets.md
 
 # Personal Plan (Private)
 docs/00-plans/private/
+
+# VitePress
+docs/.vitepress/cache
+docs/.vitepress/dist
+node_modules/

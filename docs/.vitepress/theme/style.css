@@ -1,0 +1,228 @@
+/**
+ * 简序 · Neat - 定制主题
+ * 风格：极简黑白，专业深邃 (Enhanced)
+ */
+
+/* =========================================================
+   1. 动画定义 (Animations)
+   ========================================================= */
+@keyframes vp-hero-name-shine {
+  0% { background-position: 100% center; }
+  100% { background-position: -100% center; }
+}
+
+@keyframes vp-hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+:root {
+  /* =========================================================
+     2. 品牌色重定义 (Brand Colors)
+     ========================================================= */
+  
+  /* 基础主色 - #1a1a1a (接近纯黑) */
+  --vp-c-brand-1: #1a1a1a;
+  --vp-c-brand-2: #333333;
+  --vp-c-brand-3: #000000;
+  
+  --vp-c-brand-soft: rgba(26, 26, 26, 0.08);
+
+  /* =========================================================
+     3. 首页 Hero 高级感增强 (Hero Enhancements)
+     ========================================================= */
+
+  /* 
+     流光渐变文本 (Liquid Metal Gradient) 
+     使用了 3 段式渐变：黑 -> 灰 -> 黑，配合动画实现光泽流动感
+  */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(
+    135deg, 
+    #000000 30%, 
+    #666666 50%, 
+    #000000 70%
+  );
+
+  /* =========================================================
+     4. 组件级覆盖 (Component Overrides)
+     ========================================================= */
+
+  /* 按钮 (Button) */
+  --vp-button-brand-bg: var(--vp-c-brand-1);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-hover-bg: #000000;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-active-bg: #000000;
+  --vp-button-brand-active-text: #ffffff;
+  
+  /* 链接颜色 */
+  --vp-c-brand-text: var(--vp-c-brand-1);
+  
+  /* 选中文字背景 */
+  --vp-c-selection-bg: rgba(0, 0, 0, 0.9);
+  --vp-c-selection-text: #ffffff;
+}
+
+/* =========================================================
+   5. 深色模式适配 (Dark Mode)
+   ========================================================= */
+.dark {
+  --vp-c-brand-1: #ffffff;
+  --vp-c-brand-2: #e5e5e5;
+  --vp-c-brand-3: #d4d4d4;
+  --vp-c-brand-soft: rgba(255, 255, 255, 0.12);
+
+  --vp-button-brand-bg: #ffffff;
+  --vp-button-brand-text: #000000;
+  --vp-button-brand-hover-bg: #e5e5e5;
+  --vp-button-brand-hover-text: #000000;
+  --vp-button-brand-active-bg: #d4d4d4;
+
+  /* 深色模式流光：白 -> 灰 -> 白 */
+  --vp-home-hero-name-background: linear-gradient(
+    135deg, 
+    #ffffff 30%, 
+    #888888 50%, 
+    #ffffff 70%
+  );
+  
+  --vp-c-selection-bg: rgba(255, 255, 255, 0.9);
+  --vp-c-selection-text: #000000;
+}
+
+/* =========================================================
+   6. 高级视觉效果实现 (Visual Effects)
+   ========================================================= */
+
+/* 6.1 Hero 标题流光动画 */
+.VPHomeHero .name {
+  background-size: 200% auto;
+  animation: vp-hero-name-shine 4s linear infinite;
+  /* 增加一点字重，让渐变更明显 */
+  font-weight: 800; 
+  /* 增加文字阴影增加层次感 (Subtle Drop Shadow) */
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,0.1));
+}
+.dark .VPHomeHero .name {
+  filter: drop-shadow(0 2px 10px rgba(255,255,255,0.15));
+}
+
+/* 6.2 首页背景网格 (Technical Grid Background) */
+.VPHome {
+  background-image: 
+    linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px), 
+    linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center top;
+}
+.dark .VPHome {
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), 
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+}
+
+/* 6.3 首页 Hero 区域氛围光 (Ambient Glow) - Enhanced Visibility */
+.VPHomeHero {
+  position: relative; /* Ensure stacking context */
+  z-index: 1;
+}
+
+.VPHomeHero:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    /* 调整位置使其更居中于标题后方 */
+    top: 50%; 
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120%; /* 加大范围 */
+    max-width: 1200px;
+    height: 600px;
+    /* 浅色模式：更明显的阴影 */
+    background: radial-gradient(circle, rgba(0,0,0,0.08) 0%, transparent 70%);
+    filter: blur(80px);
+    pointer-events: none;
+}
+.dark .VPHomeHero:before {
+    /* 深色模式：更亮的辉光，带一点点冷色调增加科技感 */
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+}
+
+/* 6.4 特性卡片悬停效果 (Feature Card Hover) */
+.VPFeature {
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border: 1px solid transparent;
+}
+.VPFeature:hover {
+  transform: translateY(-8px);
+  /* 玻璃拟态边框效果 */
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+}
+.dark .VPFeature:hover {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 20px 40px -10px rgba(255,255,255,0.1);
+  background-color: rgba(255,255,255,0.05);
+}
+
+/* =========================================================
+   7. 排版与布局微调 (Typography & Layout)
+   ========================================================= */
+
+/* 7.1 首页 Hero 文本优化 (User Requested: Make text smaller) */
+.VPHomeHero .text {
+  font-size: 2rem !important; /* 原生通常很大，缩小至 32px 左右 */
+  line-height: 1.4 !important;
+  font-weight: 500 !important;
+  color: var(--vp-c-text-2) !important;
+  max-width: 800px;
+  margin: 1rem auto 0;
+  letter-spacing: -0.5px;
+}
+
+/* 7.2 Tagline 优化 (Badge Style) */
+.VPHomeHero .tagline {
+  display: inline-block;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--vp-c-brand-1);
+  opacity: 0.8;
+  margin-top: 2rem;
+  padding: 4px 12px;
+  border: 1px solid var(--vp-c-brand-soft);
+  border-radius: 100px;
+  background: var(--vp-c-brand-soft);
+}
+
+/* 7.3 入场动画 (Entry Animation) */
+@keyframes vp-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.VPHomeHero .container {
+  animation: vp-fade-up 0.8s ease-out forwards;
+}
+
+.VPFeatures {
+  animation: vp-fade-up 0.8s ease-out 0.2s forwards; /* 延迟 0.2s */
+  opacity: 0; /* 初始隐藏 */
+}
+
+/* 侧边栏激活项样式优化 */
+.VPDocAside .link.active, 
+.VPSidebarItem.level-2.is-active > .item > .link,
+.VPSidebarItem.level-3.is-active > .item > .link {
+  color: var(--vp-c-brand-1) !important;
+  font-weight: 600;
+  border-left: 2px solid var(--vp-c-brand-1);
+  padding-left: 14px; /* 补偿边框宽度 */
+  margin-left: -16px; /* 保持对齐 */
+}
+
+:root {
+  --vp-font-family-mono: "JetBrains Mono", "Fira Code", monospace;
+}
