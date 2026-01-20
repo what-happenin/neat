@@ -44,9 +44,9 @@ builder.Logging.AddNLog("nlog.config");
 // 获取NLog Logger用于程序启动日志
 var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
 
-//Autofac注入
-builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
-builder.Host.ConfigureContainer<ContainerBuilder>(builder => builder.ConfigureAutofacModule());
+//Autofac注入 (已移除，改用原生 DI)
+//builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+//builder.Host.ConfigureContainer<ContainerBuilder>(builder => builder.ConfigureAutofacModule());
 
 // DI 模块注册
 builder.Services.AddConfigurationOptions(builder.Configuration);
@@ -68,6 +68,9 @@ builder.Services.AddParsingModule();
 builder.Services.AddDataOrgModule();
 builder.Services.AddSwaggerModule();
 builder.Services.AddCustomLocalization(builder.Environment);
+
+// 注册项目业务服务
+builder.Services.AddProjectServices();
 builder.Services.AddRateLimiter(options =>
 {
     options.AddPolicy("OpenApiPerClient", httpContext =>

@@ -29,6 +29,7 @@
 
 
 
+
 **Security & Stability (安全与稳健) - 决定底线**
 - [ ] [SECURITY] **系统内置保护**: 实现“系统级”数据锁定机制。防止关键内置角色（Admin）、内置字典被误删或误改。
 - [ ] [TEST] **核心测试体系**: 搭建 xUnit + WebApplicationFactory 集成测试框架，覆盖 Auth 和 User 核心模块，确保基座重构不崩塌。

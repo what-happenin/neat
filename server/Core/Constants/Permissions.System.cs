@@ -141,6 +141,22 @@ namespace Core.Constants
                 public const string Edit = "system:notifytemplate:edit";
                 public const string Delete = "system:notifytemplate:delete";
             }
+
+            public static class Announcement
+            {
+                public const string View = "system:announcement:view";
+                public const string Add = "system:announcement:add";
+                public const string Edit = "system:announcement:edit";
+                public const string Delete = "system:announcement:delete";
+            }
+
+            public static class UserMessage
+            {
+                public const string View = "system:usermessage:view";
+                public const string Delete = "system:usermessage:delete";
+                public const string Send = "system:usermessage:send";
+                public const string Edit = "system:usermessage:edit";
+            }
             
             public static class Setting
             {
