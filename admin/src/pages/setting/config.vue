@@ -219,32 +219,6 @@
 						<!-- 其他水印字段简化处理，确保 backend DTO 包含即可 -->
 					</div>
 				</el-tab-pane>
-			</form-box>
-		</div>
-		
-		<div class="footer-box">
-			<div class="footer-btn">
-				<el-button type="primary" :loading="datas.loading" @click="saveTab(datas.activeTab)">确认保存</el-button>
-				<el-button plain @click="$common.back()">返回上一页</el-button>
-			</div>
-		</div>
-		
-		<el-dialog v-model="datas.smsShowDialog" title="发送测试短信" destroy-on-close append-to-body>
-			<div class="dialog-box">
-				<form-box ref="sendFormRef" v-model="datas.smsModel" :rules="datas.smsRules" activeName="info">
-					<el-tab-pane label="字段信息" name="info">
-						<div class="tab-content">
-							<el-form-item prop="phoneNumbers" label="手机号码">
-								<el-input v-model="datas.smsModel.phoneNumbers" placeholder="多个手机号以英文逗号分隔"></el-input>
-							</el-form-item>
-							<el-form-item prop="templateId" label="模板标识">
-								<el-input v-model="datas.smsModel.templateId" placeholder="已报备的模板标识"></el-input>
-							</el-form-item>
-							<el-form-item prop="templateParam" label="模板变量">
-								<el-input v-model="datas.smsModel.templateParam" placeholder="阿里云是JSON格式,腾讯云以逗号分隔"></el-input>
-							</el-form-item>
-					</div>
-				</el-tab-pane>
 
 				<!-- 会员配置 -->
 				<el-tab-pane label="会员配置" name="member">
@@ -322,6 +296,34 @@
 						</el-form-item>
 					</div>
 				</el-tab-pane>
+			</form-box>
+		</div>
+		
+		<div class="footer-box">
+			<div class="footer-btn">
+				<el-button type="primary" :loading="datas.loading" @click="saveTab(datas.activeTab)">确认保存</el-button>
+				<el-button plain @click="$common.back()">返回上一页</el-button>
+			</div>
+		</div>
+		
+		<el-dialog v-model="datas.smsShowDialog" title="发送测试短信" destroy-on-close append-to-body>
+			<div class="dialog-box">
+				<form-box ref="sendFormRef" v-model="datas.smsModel" :rules="datas.smsRules" activeName="info">
+					<el-tab-pane label="字段信息" name="info">
+						<div class="tab-content">
+							<el-form-item prop="phoneNumbers" label="手机号码">
+								<el-input v-model="datas.smsModel.phoneNumbers" placeholder="多个手机号以英文逗号分隔"></el-input>
+							</el-form-item>
+							<el-form-item prop="templateId" label="模板标识">
+								<el-input v-model="datas.smsModel.templateId" placeholder="已报备的模板标识"></el-input>
+							</el-form-item>
+							<el-form-item prop="templateParam" label="模板变量">
+								<el-input v-model="datas.smsModel.templateParam" placeholder="阿里云是JSON格式,腾讯云以逗号分隔"></el-input>
+							</el-form-item>
+					</div>
+				</el-tab-pane>
+
+				
 			</form-box>
 			</div>
 			<template #footer>
@@ -518,7 +520,7 @@
 				res = await ConfigApi.saveStorage(payload)
 			}
 			
-			if (res && res.success) {
+			if (res) {
 				proxy.$message.success("保存成功")
 			}
 		} catch (e) {

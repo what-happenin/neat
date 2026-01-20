@@ -35,7 +35,7 @@ namespace Model.Dtos.Config
         /// 欢迎短信息内容
         /// </summary>
         [Display(Name = "短消息内容")]
-        [Required(ErrorMessage = "{0}不可为空")]
+        // [Required(ErrorMessage = "{0}不可为空")]
         public string? RegMsgTxt { get; set; }
 
         /// <summary>

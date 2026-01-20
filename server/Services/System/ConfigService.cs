@@ -74,7 +74,7 @@ namespace Services.System
                 }
                 
                 return new T();
-            });
+            }) ?? new T();
         }
 
         /// <summary>
