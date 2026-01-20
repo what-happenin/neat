@@ -6,6 +6,7 @@ using Common.Exceptions;
 using Common.Infrastructure.Http;
 using IServices;
 using Model.Dtos;
+using Model.Dtos.Config;
 using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.Tokens;
 using System.Collections;
@@ -33,7 +34,7 @@ namespace Services.System
             _storage = storage;
         }
 
-        private static string BuildObjectKey(SysConfigDto config, string fileName)
+        private static string BuildObjectKey(StorageConfig config, string fileName)
         {
             // 与本地一致的目录结构：/FilePath/yyyyMM/dd/ 或 yyyyMMdd/
             string prefix = config.FilePath?.Trim('/') ?? "upload";
@@ -361,22 +362,12 @@ namespace Services.System
         /// <summary>
         /// 获取系统配置信息
         /// </summary>
-        private async Task<SysConfigDto> GetConfigAsync()
+        private async Task<StorageConfig> GetConfigAsync()
         {
-            var sysConfig = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
-            if (sysConfig == null)
-            {
-                throw new ResponseException("系统配置信息不存在");
-            }
-            var config = JsonHelper.ToJson<SysConfigDto>(sysConfig.JsonData);
-            if (config == null)
-            {
-                throw new ResponseException("系统配置信息格式有误");
-            }
-            return config;
+            return await _configService.GetAsync<StorageConfig>();
         }
 
-        private string GetUpLoadPath(SysConfigDto config)
+        private string GetUpLoadPath(StorageConfig config)
         {
             string path = $"/{config.FilePath}/";
             switch (config.FileSave)
@@ -411,7 +402,7 @@ namespace Services.System
             return false;
         }
 
-        private bool CheckFileExt(SysConfigDto config, string fileExt)
+        private bool CheckFileExt(StorageConfig config, string fileExt)
         {
             //检查危险文件
             string[] excExt = { "asp", "aspx", "ashx", "asa", "asmx", "asax", "php", "jsp", "htm", "html" };
@@ -434,7 +425,7 @@ namespace Services.System
             return false;
         }
 
-        private bool CheckFileSize(SysConfigDto config, string fileExt, long fileSize)
+        private bool CheckFileSize(StorageConfig config, string fileExt, long fileSize)
         {
             if (config.VideoExtension == null) return false;
             ArrayList lsVideoExt = new(config.VideoExtension.ToLower().Split(','));

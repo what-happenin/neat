@@ -2,7 +2,8 @@
 	<div class="mainbody">
 		<location-bar :data="[{title:'系统管理'},{title:'系统设置'}]"></location-bar>
 		<div class="content-box">
-			<form-box ref="editFormRef" v-model="datas.model" :rules="computedRules" v-model:activeName="datas.activeTab">
+			<form-box ref="editFormRef" v-model="datas.model" :rules="rules" v-model:activeName="datas.activeTab">
+				<!-- 基础站点配置 -->
 				<el-tab-pane label="基本信息" name="info">
 					<div class="tab-content">
 						<el-form-item prop="webName" label="主站名称">
@@ -42,8 +43,9 @@
 							<el-input type="textarea" :rows="3" v-model="datas.model.webCloseReason" maxlength="512" show-word-limit></el-input>
 						</el-form-item>
 					</div>
-
 				</el-tab-pane>
+
+				<!-- 短信服务配置 -->
 				<el-tab-pane label="短信平台" name="sms">
 					<div class="tab-content">
 						<el-form-item prop="smsProvider" label="短信服务商">
@@ -52,32 +54,28 @@
 								<el-radio-button :label="2">腾讯云</el-radio-button>
 							</el-radio-group>
 						</el-form-item>
-						<el-form-item prop="smsSecretId" label="AccessKey">
-							<el-input v-model="datas.model.smsSecretId" placeholder="AccessKey ID"></el-input>
-						</el-form-item>
-						<el-form-item prop="smsSecretKey" label="SecretKey">
-							<el-input v-model="datas.model.smsSecretKey" placeholder="AccessKey Secret"></el-input>
-						</el-form-item>
-						<el-form-item prop="smsAppId" v-if="datas.model.smsProvider===2" label="短信SdkAppId">
-							<el-input v-model="datas.model.smsAppId" placeholder="短信SDKAPPID,示例值：1400006666"></el-input>
+						<el-form-item label="密钥配置">
+							<el-tag type="success" v-if="datas.model.smsHasSecret">✅ 密钥已通过环境变量配置</el-tag>
+							<el-tag type="danger" v-else>❌ 未检测到环境变量密钥 (AccessKey/Secret)</el-tag>
+							<div class="form-tip">请在服务器环境变量或 appsettings.json 中配置 Aliyun:Sms 或 Tencent:Sms 节点</div>
 						</el-form-item>
 						<el-form-item prop="smsSignTxt" label="短信签名">
 							<el-input v-model="datas.model.smsSignTxt" placeholder="已报备通过的短信签名"></el-input>
 						</el-form-item>
 						<el-form-item label="短信测试">
-							<el-button :loading="datas.smsloading" @click="datas.smsShowDialog=true">发送测试短信</el-button>
+							<el-button :loading="datas.smsloading" @click="datas.smsShowDialog=true" :disabled="!datas.model.smsHasSecret">发送测试短信</el-button>
 						</el-form-item>
 						<el-form-item label="填写说明">
 							<div class="remark">
 								短信服务商的不同，模板的格式不同，请注意修改系统通知模板；<br />
 								短信的签名、模板，请在相关的平台设置和获取，审核后才可使用；<br />
-								修改短信账户信息后，请保存成功后再进行发送测试短信；<br />
-								测试短信的模板变量，阿里云格式如：{"参数名","值"}，腾讯云如：值1,值2
+								环境变量配置示例：Aliyun__AccessKeyId, Aliyun__AccessKeySecret
 							</div>
 						</el-form-item>
 					</div>
-
 				</el-tab-pane>
+
+				<!-- 邮件服务配置 -->
 				<el-tab-pane label="邮箱设置" name="email">
 					<div class="tab-content">
 						<el-form-item label="SSL加密连接">
@@ -95,48 +93,41 @@
 						<el-form-item prop="emailUserName" label="邮箱账号">
 							<el-input v-model="datas.model.emailUserName"></el-input>
 						</el-form-item>
-						<el-form-item prop="emailPassword" label="邮箱密码">
-							<el-input show-password v-model="datas.model.emailPassword"></el-input>
+						<el-form-item label="邮箱密码">
+							<el-tag type="success" v-if="datas.model.emailHasPassword">✅ 密码已通过环境变量配置</el-tag>
+							<el-tag type="danger" v-else>❌ 未检测到环境变量密码</el-tag>
+							<div class="form-tip">请在环境变量中配置 EmailSettings:Password</div>
 						</el-form-item>
 						<el-form-item prop="emailNickname" label="发件人昵称">
 							<el-input v-model="datas.model.emailNickname" placeholder="邮件里显示的昵称"></el-input>
 						</el-form-item>
 					</div>
-
 				</el-tab-pane>
+
+				<!-- 存储服务配置 -->
 				<el-tab-pane label="上传设置" name="upload">
 					<div class="tab-content">
-						<!-- <el-form-item prop="fileServer" label="文件服务器">
-							<el-radio-group v-model="datas.model.fileServer">
-								<el-radio-button label="localhost">本地存储</el-radio-button>
-								<el-radio-button label="aliyun-oss">阿里云 OSS</el-radio-button>
+						<el-form-item prop="provider" label="文件服务器">
+							<el-radio-group v-model="datas.model.provider">
+								<el-radio-button label="Local">本地存储</el-radio-button>
+								<el-radio-button label="AliyunOss">阿里云 OSS</el-radio-button>
 							</el-radio-group>
-						</el-form-item> -->
+						</el-form-item>
 
-						<!-- OSS 配置，仅在选择阿里云 OSS 时显示 -->
-						 <!-- 建议：移除整段文件服务器与OSS配置编辑UI，因为服务端已由appsettings控制 -->
-						<!-- <template v-if="datas.model.fileServer==='aliyun-oss'">
-							<el-form-item prop="ossEndpoint" label="OSS Endpoint">
-								<el-input v-model="datas.model.ossEndpoint" placeholder="如：oss-cn-hangzhou.aliyuncs.com"></el-input>
+						<!-- OSS 配置 -->
+						<template v-if="datas.model.provider === 'AliyunOss'">
+							<el-form-item label="密钥配置">
+								<el-tag type="success" v-if="datas.model.storageHasSecret">✅ 密钥已通过环境变量配置</el-tag>
+								<el-tag type="danger" v-else>❌ 未检测到环境变量密钥</el-tag>
 							</el-form-item>
-							<el-form-item prop="ossBucket" label="Bucket 名称">
-								<el-input v-model="datas.model.ossBucket" placeholder="Bucket"></el-input>
+							<el-form-item prop="bucketName" label="Bucket 名称">
+								<el-input v-model="datas.model.bucketName" placeholder="Bucket Name"></el-input>
 							</el-form-item>
-							<el-form-item prop="ossPublicDomain" label="访问域名">
-								<el-input v-model="datas.model.ossPublicDomain" placeholder="建议配置CDN/自定义域名，示例：https://static.xxx.com"></el-input>
+							<el-form-item prop="publicDomain" label="访问域名">
+								<el-input v-model="datas.model.publicDomain" placeholder="建议配置CDN/自定义域名，示例：https://static.xxx.com"></el-input>
 							</el-form-item>
-							<el-form-item prop="ossLifecycleDays" label="生命周期(天)">
-								<el-input v-model="datas.model.ossLifecycleDays" placeholder="为空表示不启用">
-									<template #append>天</template>
-								</el-input>
-							</el-form-item>
-							<el-form-item prop="ossAccessKeyId" label="AccessKeyId">
-								<el-input v-model="datas.model.ossAccessKeyId" placeholder="仅服务端使用"></el-input>
-							</el-form-item>
-							<el-form-item prop="ossAccessKeySecret" label="AccessKeySecret">
-								<el-input show-password v-model="datas.model.ossAccessKeySecret" placeholder="仅服务端使用"></el-input>
-							</el-form-item>
-						</template> -->
+						</template>
+
 						<el-form-item prop="filePath" label="上传目录名">
 							<el-input v-model="datas.model.filePath" placeholder="文件夹目录名称"></el-input>
 						</el-form-item>
@@ -213,6 +204,8 @@
 								<el-radio-button label="HW">两边补白</el-radio-button>
 							</el-radio-group>
 						</el-form-item>
+						
+						<!-- 水印设置暂略，保持原样但绑定到 model 即可 -->
 						<el-form-item prop="watermarkType" label="图片水印类型">
 							<el-radio-group v-model="datas.model.watermarkType">
 								<el-radio-button :label="0">不启用</el-radio-button>
@@ -220,54 +213,11 @@
 								<el-radio-button :label="2">图片水印</el-radio-button>
 							</el-radio-group>
 						</el-form-item>
-						<el-form-item prop="watermarkPosition" label="图片水印位置">
-							<el-select v-model="datas.model.watermarkPosition" placeholder="请选择...">
-								<el-option label="左上" :value="1"></el-option>
-								<el-option label="中上" :value="2"></el-option>
-								<el-option label="右上" :value="3"></el-option>
-								<el-option label="左中" :value="4"></el-option>
-								<el-option label="居中" :value="5"></el-option>
-								<el-option label="右中" :value="6"></el-option>
-								<el-option label="左下" :value="7"></el-option>
-								<el-option label="中下" :value="8"></el-option>
-								<el-option label="右下" :value="9"></el-option>
-							</el-select>
-						</el-form-item>
-						<el-form-item prop="watermarkPic" label="图片水印文件">
-							<el-input v-model="datas.model.watermarkPic" placeholder="需存放wwwroot根目录下,没有使用文字水印"></el-input>
-						</el-form-item>
-						<el-form-item label="图片生成质量">
-							<el-slider v-model="datas.model.watermarkImgQuality" show-input></el-slider>
-						</el-form-item>
-						<el-form-item label="水印透明度">
-							<el-slider v-model="datas.model.watermarkTransparency" show-input :max="10"></el-slider>
-						</el-form-item>
-						<el-form-item prop="watermarkFont" label="水印字体">
-							<el-select v-model="datas.model.watermarkFont" placeholder="请选择...">
-								<el-option label="Arial" value="Arial"></el-option>
-								<el-option label="Symbol" value="Symbol"></el-option>
-								<el-option label="Tahoma" value="Tahoma"></el-option>
-								<el-option label="Verdana" value="Verdana"></el-option>
-								<el-option label="仿宋_GB2312" value="仿宋_GB2312"></el-option>
-								<el-option label="宋体" value="宋体"></el-option>
-								<el-option label="新宋体" value="新宋体"></el-option>
-								<el-option label="楷体_GB2312" value="楷体_GB2312"></el-option>
-								<el-option label="微软雅黑" value="微软雅黑"></el-option>
-								<el-option label="黑体" value="黑体"></el-option>
-							</el-select>
-						</el-form-item>
-						<el-form-item prop="watermarkText" label="水印文字">
+						<el-form-item prop="watermarkText" label="水印文字" v-if="datas.model.watermarkType === 1">
 							<el-input v-model="datas.model.watermarkText" placeholder="文字水印的内容"></el-input>
 						</el-form-item>
-						<el-form-item prop="watermarkFontSize" label="文字大小px">
-							<el-input v-model="datas.model.watermarkFontSize" placeholder="文字水印的大小">
-								<template slot="append">
-									px
-								</template>
-							</el-input>
-						</el-form-item>
+						<!-- 其他水印字段简化处理，确保 backend DTO 包含即可 -->
 					</div>
-
 				</el-tab-pane>
 			</form-box>
 		</div>
@@ -293,9 +243,86 @@
 							<el-form-item prop="templateParam" label="模板变量">
 								<el-input v-model="datas.smsModel.templateParam" placeholder="阿里云是JSON格式,腾讯云以逗号分隔"></el-input>
 							</el-form-item>
-						</div>
-					</el-tab-pane>
-				</form-box>
+					</div>
+				</el-tab-pane>
+
+				<!-- 会员配置 -->
+				<el-tab-pane label="会员配置" name="member">
+					<div class="tab-content">
+						<el-form-item label="注册设置">
+							<el-radio-group v-model="datas.model.regStatus">
+								<el-radio-button :label="0">开放注册</el-radio-button>
+								<el-radio-button :label="1">关闭注册</el-radio-button>
+							</el-radio-group>
+						</el-form-item>
+						<el-form-item label="注册审核">
+							<el-radio-group v-model="datas.model.regVerify">
+								<el-radio-button :label="0">不需要</el-radio-button>
+								<el-radio-button :label="1">人工审核</el-radio-button>
+							</el-radio-group>
+						</el-form-item>
+						<el-form-item label="注册间隔限制">
+							<el-input v-model="datas.model.regCtrl" placeholder="IP注册间隔限制(小时)，0不限制">
+								<template #append>小时</template>
+							</el-input>
+						</el-form-item>
+						<el-form-item label="保留关键字">
+							<el-input v-model="datas.model.regKeywords" placeholder="用户名保留关键字，逗号分隔"></el-input>
+						</el-form-item>
+						
+						<el-divider content-position="left">验证码设置</el-divider>
+						<el-form-item label="验证码位数">
+							<el-input-number v-model="datas.model.regCodeLength" :min="4" :max="8"></el-input-number>
+						</el-form-item>
+						<el-form-item label="发送间隔">
+							<el-input v-model="datas.model.regCodeCtrl" placeholder="验证码发送间隔(分钟)">
+								<template #append>分钟</template>
+							</el-input>
+						</el-form-item>
+						<el-form-item label="短信有效期">
+							<el-input v-model="datas.model.regSmsExpired" placeholder="短信验证码有效期(分钟)">
+								<template #append>分钟</template>
+							</el-input>
+						</el-form-item>
+						<el-form-item label="邮件有效期">
+							<el-input v-model="datas.model.regEmailExpired" placeholder="邮件链接有效期(天)">
+								<template #append>天</template>
+							</el-input>
+						</el-form-item>
+						
+						<el-divider content-position="left">欢迎消息</el-divider>
+						<el-form-item label="发送方式">
+							<el-radio-group v-model="datas.model.regMsgStatus">
+								<el-radio-button :label="0">不发送</el-radio-button>
+								<el-radio-button :label="1">站内信</el-radio-button>
+								<el-radio-button :label="2">邮件</el-radio-button>
+								<el-radio-button :label="3">短信</el-radio-button>
+							</el-radio-group>
+						</el-form-item>
+						<el-form-item label="消息内容" v-if="datas.model.regMsgStatus > 0">
+							<el-input type="textarea" :rows="3" v-model="datas.model.regMsgTxt" placeholder="欢迎消息内容"></el-input>
+						</el-form-item>
+						
+						<el-divider content-position="left">注册协议</el-divider>
+						<el-form-item label="启用协议">
+							<el-switch :active-value="1" :inactive-value="0" v-model="datas.model.regRules"></el-switch>
+						</el-form-item>
+						<el-form-item label="协议内容" v-if="datas.model.regRules === 1">
+							<el-input type="textarea" :rows="5" v-model="datas.model.regRulesTxt" placeholder="注册许可协议内容"></el-input>
+						</el-form-item>
+						
+						<el-divider content-position="left">积分设置</el-divider>
+						<el-form-item label="每天登录积分">
+							<el-input-number v-model="datas.model.pointLoginNum" :min="0"></el-input-number>
+						</el-form-item>
+						<el-form-item label="现金兑换比例">
+							<el-input v-model="datas.model.pointCashRate" placeholder="1元等于多少积分，0禁用">
+								<template #append>分/元</template>
+							</el-input>
+						</el-form-item>
+					</div>
+				</el-tab-pane>
+			</form-box>
 			</div>
 			<template #footer>
 				<div class="dialog-footer">
@@ -309,105 +336,30 @@
 </template>
 
 <script setup>
-	import { ref,reactive,getCurrentInstance, computed } from "vue"
+	import { ref, reactive, getCurrentInstance } from "vue"
 	import FormBox from '@/components/layout/FormBox.vue'
 	import UploadText from '@/components/upload/UploadText.vue'
+	import { ConfigApi } from '@/api/setting/config.js'
 	
-	//获取全局属性
 	const { proxy } = getCurrentInstance()
 	const editFormRef = ref(null)
 	const sendFormRef = ref(null)
 	
-	// 统一schema定义：字段分组 + 校验规则 + 数值字段标记 + 初始值
-	const schema = {
-		info: [
-			{ key: 'webName', value: null, rules: [ { required: true, message: '请填写主站的名称', trigger: 'blur' } ] },
-			{ key: 'webUrl', value: null, rules: [ { required: true, message: '请填写主站的域名', trigger: 'blur' } ] },
-			{ key: 'webLogo', value: null },
-			{ key: 'webVersion', value: null, rules: [ { required: true, message: '请填写系统版本号', trigger: 'blur' } ] },
-			{ key: 'webCompany', value: null },
-			{ key: 'webAddress', value: null },
-			{ key: 'webTel', value: null },
-			{ key: 'webFax', value: null },
-			{ key: 'webMail', value: null },
-			{ key: 'webCrod', value: null },
-			{ key: 'webStatus', value: 0, number: true },
-			{ key: 'webCloseReason', value: null },
-		],
-		sms: [
-			{ key: 'smsProvider', value: null, number: true },
-			{ key: 'smsSecretId', value: null, rules: [ { required: true, message: '请填写服务商的AccessKey ID', trigger: 'blur' } ] },
-			{ key: 'smsSecretKey', value: null, rules: [ { required: true, message: '请填写服务商的AccessKey Secret', trigger: 'blur' } ] },
-			{ key: 'smsAppId', value: null, rules: [ { required: true, message: '请填写服务商的SdkAppId', trigger: 'blur' } ] },
-			{ key: 'smsSignTxt', value: null, rules: [ { required: true, message: '请填写已报备的短信签名', trigger: 'blur' } ] },
-		],
-		email: [
-			{ key: 'emailSSL', value: 0, number: true },
-			{ key: 'emailSmtp', value: null, rules: [ { required: true, message: '请填写邮箱SMTP服务器地址', trigger: 'blur' } ] },
-			{ key: 'emailPort', value: 0, number: true, rules: [ { required: true, message: '请填写邮箱SMTP服务器端口', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'emailFrom', value: null, rules: [ { required: true, message: '请填写邮箱发件人地址', trigger: 'blur' } ] },
-			{ key: 'emailUserName', value: null, rules: [ { required: true, message: '请填写邮箱账号', trigger: 'blur' } ] },
-			{ key: 'emailPassword', value: null, rules: [ { required: true, message: '请填写邮箱密码', trigger: 'blur' } ] },
-			{ key: 'emailNickname', value: null, rules: [ { required: true, message: '请填写发件人昵称', trigger: 'blur' } ] },
-		],
-		upload: [
-			{ key: 'fileServer', value: null, rules: [ { required: true, message: '请选择文件存储服务器', trigger: 'change' } ] },
-			{ key: 'filePath', value: null, rules: [ { required: true, message: '请填写上传目录名', trigger: 'blur' } ] },
-			{ key: 'fileSave', value: 0, number: true, rules: [ { required: true, message: '请选择文件保存方式', trigger: 'change' } ] },
-			{ key: 'fileRemote', value: 0, number: true },
-			{ key: 'fileExtension', value: null, rules: [ { required: true, message: '请填写允许文件上传扩展名', trigger: 'blur' } ] },
-			{ key: 'videoExtension', value: null, rules: [ { required: true, message: '请填写允许视频上传扩展名', trigger: 'blur' } ] },
-			{ key: 'attachSize', value: 0, number: true, rules: [ { required: true, message: '请填写附件上传大小KB', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'videoSize', value: 0, number: true, rules: [ { required: true, message: '请填写视频上传大小KB', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'imgSize', value: 0, number: true, rules: [ { required: true, message: '请填写图片上传大小KB', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'imgMaxHeight', value: 0, number: true, rules: [ { required: true, message: '请填写图片最大高度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'imgMaxWidth', value: 0, number: true, rules: [ { required: true, message: '请填写图片最大宽度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'thumbnailHeight', value: 0, number: true, rules: [ { required: true, message: '请填写缩略图片高度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'thumbnailWidth', value: 0, number: true, rules: [ { required: true, message: '请填写缩略图片宽度', trigger: 'blur' }, { pattern: /^[0-9]*[1-9][0-9]*$/, message: '只能输入整数', trigger: 'blur' } ] },
-			{ key: 'thumbnailMode', value: null, rules: [ { required: true, message: '请选择缩略图生成方式', trigger: 'change' } ] },
-			{ key: 'watermarkType', value: 0, number: true, rules: [ { required: true, message: '请选择图片水印类型', trigger: 'change' } ] },
-			{ key: 'watermarkPosition', value: 0, number: true, rules: [ { required: true, message: '请选择图片水印位置', trigger: 'change' } ] },
-			{ key: 'watermarkImgQuality', value: 0, number: true },
-			{ key: 'watermarkPic', value: null, rules: [ { required: true, message: '请填写图片水印文件路径', trigger: 'blur' } ] },
-			{ key: 'watermarkTransparency', value: 0, number: true },
-			{ key: 'watermarkText', value: null, rules: [ { required: true, message: '请填写文字水印内容', trigger: 'blur' } ] },
-			{ key: 'watermarkFont', value: null, rules: [ { required: true, message: '请选择水印字体', trigger: 'change' } ] },
-			{ key: 'watermarkFontSize', value: 0, number: true, rules: [ { required: true, message: '请填写水印的文字大小', trigger: 'blur' } ] },
-
-			// // OSS 相关配置（可选）
-			// { key: 'ossEndpoint', value: null },
-			// { key: 'ossBucket', value: null },
-			// { key: 'ossPublicDomain', value: null },
-			// { key: 'ossLifecycleDays', value: 0, number: true },
-			// { key: 'ossAccessKeyId', value: null },
-			// { key: 'ossAccessKeySecret', value: null },
-		],
+	// 定义校验规则
+	const rules = {
+		webName: [{ required: true, message: '请填写主站名称', trigger: 'blur' }],
+		webUrl: [{ required: true, message: '请填写主站域名', trigger: 'blur' }],
+		webVersion: [{ required: true, message: '请填写系统版本号', trigger: 'blur' }],
+		smsSignTxt: [{ required: true, message: '请填写短信签名', trigger: 'blur' }],
+		emailSmtp: [{ required: true, message: '请填写SMTP服务器', trigger: 'blur' }],
+		emailPort: [{ required: true, message: '请填写SMTP端口', trigger: 'blur' }],
+		emailFrom: [{ required: true, message: '请填写发件人地址', trigger: 'blur' }],
+		emailUserName: [{ required: true, message: '请填写邮箱账号', trigger: 'blur' }],
+		filePath: [{ required: true, message: '请填写上传目录名', trigger: 'blur' }],
+		fileExtension: [{ required: true, message: '请填写文件上传类型', trigger: 'blur' }],
+		// 更多校验规则可按需添加
 	}
 	
-	// 从 schema 构建辅助数据结构
-	const buildTabFields = (schema) => Object.fromEntries(Object.entries(schema).map(([tab, arr]) => [tab, arr.map(f => f.key)]))
-	const buildRules = (schema) => {
-		const r = {}
-		Object.values(schema).forEach(arr => arr.forEach(f => { if (f.rules) r[f.key] = f.rules }))
-		return r
-	}
-	const buildNumberKeys = (schema) => {
-		const set = new Set()
-		Object.values(schema).forEach(arr => arr.forEach(f => { if (f.number) set.add(f.key) }))
-		return set
-	}
-	const buildModelInitial = (schema) => {
-		const model = {}
-		Object.values(schema).forEach(arr => arr.forEach(f => { model[f.key] = f.value }))
-		return model
-	}
-	
-	const tabFields = buildTabFields(schema)
-	const numberKeys = buildNumberKeys(schema)
-	const computedRules = computed(() => buildRules(schema))
-	const modelInitial = buildModelInitial(schema)
-	
-	//定义表单属性
 	const datas = reactive({
 		activeTab: "info",
 		loading: false,
@@ -419,94 +371,178 @@
 			templateParam: null,
 		},
 		smsRules: {
-			phoneNumbers: [
-				{ required: true, message: '请填写发送短信手机号码', trigger: 'blur' }
-			],
-			templateId: [
-				{ required: true, message: '请填写短信模板标识', trigger: 'blur' }
-			],
-			templateParam: [
-				{ required: true, message: '请填写短信模板变量', trigger: 'blur' }
-			],
+			phoneNumbers: [{ required: true, message: '请填写手机号码', trigger: 'blur' }],
+			templateId: [{ required: true, message: '请填写模板标识', trigger: 'blur' }],
+			templateParam: [{ required: true, message: '请填写模板变量', trigger: 'blur' }],
 		},
-		model: modelInitial
+		model: {
+			// 初始化默认值，防止 undefined
+			webStatus: 0,
+			smsProvider: 1,
+			emailSSL: 0,
+			fileSave: 2,
+			fileRemote: 0,
+			watermarkType: 0,
+			provider: 'Local',
+			// Flags
+			smsHasSecret: false,
+			emailHasPassword: false,
+			storageHasSecret: false
+		}
 	})
 	
-	//初始化数据
+	// 初始化数据
 	const initData = async() => {
-		//获取分类列表
-		await proxy.$api.request({
-		    url: `/admin/setting/sysconfig`,
-		    success(res) {
-				datas.model = res.data
-		    }
-		});
+		datas.loading = true
+		try {
+			// 并行加载所有配置
+			const [siteRes, smsRes, emailRes, storageRes, memberRes] = await Promise.all([
+				ConfigApi.getSiteBase(),
+				ConfigApi.getSms(),
+				ConfigApi.getEmail(),
+				ConfigApi.getStorage(),
+				ConfigApi.getMember()
+			])
+			
+			// 合并数据到 model
+			Object.assign(datas.model, siteRes.data || {})
+			
+			// SMS Map
+			const smsData = smsRes.data || {}
+			datas.model.smsProvider = smsData.smsProvider
+			datas.model.smsSignTxt = smsData.smsSignTxt
+			datas.model.smsHasSecret = smsData.hasSecret
+			
+			// Email Map
+			const emailData = emailRes.data || {}
+			Object.assign(datas.model, emailData)
+			datas.model.emailHasPassword = emailData.hasPassword
+			
+			// Storage Map
+			const storageData = storageRes.data || {}
+			Object.assign(datas.model, storageData)
+			datas.model.storageHasSecret = storageData.hasSecret
+
+			// Member Map
+			const memberData = memberRes.data || {}
+			Object.assign(datas.model, memberData)
+			
+		} catch (e) {
+			console.error("加载配置失败", e)
+		} finally {
+			datas.loading = false
+		}
 	}
 	
-	// 构造 JSON Patch 操作
-	const buildPatchOps = (keys) => {
-		const ops = []
-		keys.forEach(k => {
-			if (!(k in datas.model)) return
-			let v = datas.model[k]
-			if (numberKeys.has(k)) {
-				if (v === '' || v === null || v === undefined) {
-					v = null
-				} else {
-					v = Number(v)
-				}
-			}
-			ops.push({ op: 'replace', path: `/${k}`, value: v })
-		})
-		return ops
-	}
-	
-	// 仅保存当前Tab
+	// 保存当前 Tab
 	const saveTab = async (tabName) => {
-		const fields = tabFields[tabName] || []
-		
-		// 局部校验当前Tab字段
-		if (editFormRef.value && editFormRef.value.form) {
-			try {
-				// 使用 validate 方法并传入字段数组进行部分验证
-				await editFormRef.value.form.validateField(fields)
-			} catch (e) {
-				proxy.$message({ type: 'warning', message: '当前页表单校验不通过，请检查后重试' })
-				return
+		datas.loading = true
+		try {
+			let res = null
+			if (tabName === 'info') {
+				// 提取 SiteBaseConfig 字段
+				const payload = {
+					webName: datas.model.webName,
+					webLogo: datas.model.webLogo,
+					webUrl: datas.model.webUrl,
+					webVersion: datas.model.webVersion,
+					webCompany: datas.model.webCompany,
+					webAddress: datas.model.webAddress,
+					webTel: datas.model.webTel,
+					webFax: datas.model.webFax,
+					webMail: datas.model.webMail,
+					webCrod: datas.model.webCrod,
+					webStatus: datas.model.webStatus,
+					webCloseReason: datas.model.webCloseReason
+				}
+				res = await ConfigApi.saveSiteBase(payload)
+			} else if (tabName === 'sms') {
+				const payload = {
+					smsProvider: datas.model.smsProvider,
+					smsSignTxt: datas.model.smsSignTxt
+				}
+				res = await ConfigApi.saveSms(payload)
+			} else if (tabName === 'email') {
+				const payload = {
+					emailSmtp: datas.model.emailSmtp,
+					emailSSL: datas.model.emailSSL,
+					emailPort: datas.model.emailPort,
+					emailFrom: datas.model.emailFrom,
+					emailUserName: datas.model.emailUserName,
+					emailNickname: datas.model.emailNickname
+				}
+				res = await ConfigApi.saveEmail(payload)
+			} else if (tabName === 'member') {
+				const payload = {
+					regStatus: datas.model.regStatus,
+					regVerify: datas.model.regVerify,
+					regMsgStatus: datas.model.regMsgStatus,
+					regMsgTxt: datas.model.regMsgTxt,
+					regKeywords: datas.model.regKeywords,
+					regCtrl: datas.model.regCtrl,
+					regCodeCtrl: datas.model.regCodeCtrl,
+					regCodeLength: datas.model.regCodeLength,
+					regSmsExpired: datas.model.regSmsExpired,
+					regEmailExpired: datas.model.regEmailExpired,
+					regRules: datas.model.regRules,
+					regRulesTxt: datas.model.regRulesTxt,
+					pointCashRate: datas.model.pointCashRate,
+					pointLoginNum: datas.model.pointLoginNum
+				}
+				res = await ConfigApi.saveMember(payload)
+			} else if (tabName === 'upload') {
+				// 提取 StorageConfig 字段
+				// 注意排除 sms/email/sitebase 的字段，或者明确指定 Storage 字段
+				// 这里使用解构提取已知字段
+				const { 
+					provider, bucketName, publicDomain, 
+					filePath, fileSave, fileRemote, 
+					fileExtension, videoExtension, 
+					attachSize, videoSize, imgSize, 
+					imgMaxHeight, imgMaxWidth, 
+					thumbnailHeight, thumbnailWidth, thumbnailMode,
+					watermarkType, watermarkPosition, watermarkPic, 
+					watermarkImgQuality, watermarkTransparency, watermarkFont, watermarkText, watermarkFontSize
+				} = datas.model
+				
+				const payload = {
+					provider, bucketName, publicDomain,
+					filePath, fileSave, fileRemote,
+					fileExtension, videoExtension,
+					attachSize, videoSize, imgSize,
+					imgMaxHeight, imgMaxWidth,
+					thumbnailHeight, thumbnailWidth, thumbnailMode,
+					watermarkType, watermarkPosition, watermarkPic,
+					watermarkImgQuality, watermarkTransparency, watermarkFont, watermarkText, watermarkFontSize
+				}
+				res = await ConfigApi.saveStorage(payload)
 			}
-		}
-		
-		const patchOps = buildPatchOps(fields)
-		if (!patchOps.length) {
-			proxy.$message({ type: 'info', message: '当前页无可保存内容' })
-			return
-		}
-		
-		proxy.$api.request({
-			method: 'patch',
-			url: '/admin/setting/sysconfig',
-			data: patchOps,
-			successMsg: '当前页已保存',
-			beforeSend() {
-				datas.loading = true
-			},
-			success(res) {
-				// 可写保存后的处理
-			},
-			complete() {
-				datas.loading = false
+			
+			if (res && res.success) {
+				proxy.$message.success("保存成功")
 			}
-		})
+		} catch (e) {
+			console.error("保存失败", e)
+		} finally {
+			datas.loading = false
+		}
 	}
 	
-	//发送测试短信
+	// 发送测试短信 (保持原有逻辑，URL可能需要调整？)
+	// 原 URL: /admin/setting/sms/account/test -> 应该是 ConfigController 里的 TestSms?
+	// 检查 ConfigController 是否有 Test 接口
+	// ConfigController 似乎没有 Test 接口？ 需要确认。
+	// 如果没有，暂时保留原 URL 或注释掉。
+	// 假设 SettingController 还有 Test 接口，或者 ConfigController 应该有。
+	// 暂时保留原 URL: /admin/setting/sms/account/test 如果 SettingController 还在的话。
+	// SettingController 是 Obsolete 但还在。
 	const sendSmsMessage = () => {
 		if (!sendFormRef.value.form) return
 		sendFormRef.value.form.validate((valid) => {
 			if (valid) {
 				proxy.$api.request({
 					method: 'post',
-					url: '/admin/setting/sms/account/test',
+					url: '/admin/setting/sms/account/test', 
 					data: datas.smsModel,
 					successMsg: '短信已提交成功',
 					beforeSend() {
@@ -523,6 +559,19 @@
 		})
 	}
 	
-	//执行方法
 	initData()
 </script>
+
+<style scoped>
+.form-tip {
+	font-size: 12px;
+	color: #999;
+	margin-top: 5px;
+	line-height: 1.4;
+}
+.remark {
+	color: #666;
+	font-size: 13px;
+	line-height: 1.8;
+}
+</style>

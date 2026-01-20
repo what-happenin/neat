@@ -7,17 +7,24 @@ using DBFactory.Database;
 using IServices;
 using Model.Dtos;
 using Services;
+using Model.Dtos.Config;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Common.Options;
+using Microsoft.EntityFrameworkCore;
 
 namespace Services.System
 {
     /// <summary>
     /// 手机短信接口实现
     /// </summary>
-    public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory)
+    public class SmsService(DBFactory.Database.IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory, IOptions<AliyunOptions> aliyunOptions, IOptions<TencentOptions> tencentOptions)
         : BaseService(contentFactory, cacheService), ISmsService
     {
         private readonly IConfigService _configService = configService;
         private readonly Func<string, ISmsSender> _smsSenderFactory = smsSenderFactory;
+        private readonly AliyunOptions _aliyunOptions = aliyunOptions.Value;
+        private readonly TencentOptions _tencentOptions = tencentOptions.Value;
 
         /// <summary>
         /// 发送短信
@@ -35,19 +42,28 @@ namespace Services.System
                 throw new ResponseException($"请设置短信模板标识，请检查重试");
             }
             //查询系统配置
-            var configModel = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
-            if (configModel == null)
+            var config = await _configService.GetAsync<SmsConfig>();
+            
+            // 从环境变量获取敏感信息 (通过 Options)
+            string? secretId = null;
+            string? secretKey = null;
+            string? appId = null;
+
+            if (config.SmsProvider == 1) // Aliyun
             {
-                throw new ResponseException($"获取系统参数有误，请联系管理员");
+                secretId = _aliyunOptions.AccessKeyId;
+                secretKey = _aliyunOptions.AccessKeySecret;
             }
-            var config = JsonHelper.ToJson<SysConfigDto>(configModel.JsonData);
-            if (config == null)
+            else if (config.SmsProvider == 2) // Tencent
             {
-                throw new ResponseException($"系统参数格式有误，请联系管理员");
+                secretId = _tencentOptions.SecretId;
+                secretKey = _tencentOptions.SecretKey;
+                appId = _tencentOptions.AppId;
             }
-            if (string.IsNullOrEmpty(config.SmsSecretId) || string.IsNullOrEmpty(config.SmsSecretKey) || string.IsNullOrEmpty(config.SmsSignTxt))
+
+            if (string.IsNullOrEmpty(secretId) || string.IsNullOrEmpty(secretKey) || string.IsNullOrEmpty(config.SmsSignTxt))
             {
-                throw new ResponseException($"短信配置参数有误，请联系管理员");
+                throw new ResponseException($"短信配置参数(Secret/Sign)有误，请联系管理员");
             }
 
             //检查短信平台
@@ -62,9 +78,9 @@ namespace Services.System
 
             var context = new SmsSenderContext
             {
-                AccessKey = config.SmsSecretId,
-                SecretKey = config.SmsSecretKey,
-                AppId = config.SmsAppId,
+                AccessKey = secretId,
+                SecretKey = secretKey,
+                AppId = appId,
                 SignName = config.SmsSignTxt,
                 PhoneNumbers = modelDto.PhoneNumbers,
                 TemplateId = modelDto.TemplateId,

@@ -35,6 +35,7 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/sysconfig
         /// </summary>
         [HttpGet("{type}")]
+        [Obsolete("请使用 ConfigController 相关接口替代")]
         public async Task<IActionResult> Get([FromRoute] ConfigType type)
         {
             // 动态权限检查
@@ -68,7 +69,7 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/sysconfig
         /// </summary>
         [HttpPut("sysconfig")]
-        
+        [Obsolete("请使用 ConfigController 相关接口替代")]
         [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] SysConfigDto modelDto)
         {
@@ -99,7 +100,7 @@ namespace API.Controllers.System
         /// - 我们仅使用 replace 操作，避免 remove/move/copy 等高风险操作（可在服务端限制）。
         /// </summary>
         [HttpPatch("sysconfig")]
-        
+        [Obsolete("请使用 ConfigController 相关接口替代")]
         [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> PatchSysConfig([FromBody] JsonPatchDocument<SysConfigDto> patchDocument)
         {
@@ -161,6 +162,7 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/memberconfig
         /// </summary>
         [HttpPut("memberconfig")]
+        [Obsolete("请使用 ConfigController 相关接口替代")]
         [PermissionAuthorize(Permissions.Member.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
         {
@@ -182,7 +184,7 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/center/config
         /// </summary>
         [HttpGet("center/config")]
-        
+        [Obsolete("请使用 ConfigController 相关接口替代")]
         public async Task<IActionResult> AdminGetSysConfig()
         {
             var model = await _configService.QueryByTypeAsync($"Admin-{ConfigType.SysConfig}", ConfigType.SysConfig)
@@ -196,7 +198,7 @@ namespace API.Controllers.System
         /// 示例：/admin/setting/sms/account/test
         /// </summary>
         [HttpPost("sms/account/test")]
-        
+        [Obsolete("请使用 ConfigController 或 SmsService 直接测试")]
         [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> SmsSend([FromBody] SmsMessageDto modelDto)
         {
@@ -211,6 +213,7 @@ namespace API.Controllers.System
         /// 示例：/client/setting/sysconfig
         /// </summary>
         [HttpGet("/client/setting/{type}")]
+        [Obsolete("请使用 ConfigController 相关接口替代")]
         public async Task<IActionResult> ClientGetSysConfig([FromRoute] ConfigType type)
         {
             var configType = type;

@@ -5,6 +5,7 @@ namespace Model.Dtos.Config
     /// <summary>
     /// 系统设置
     /// </summary>
+    [Obsolete("该类已废弃，请使用 SiteBaseConfig、EmailConfig、SmsConfig 等细分 DTO")]
     public class SysConfigDto
     {
         #region 基本设置======================================

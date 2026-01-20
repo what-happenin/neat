@@ -4738,7 +4738,7 @@ namespace DBFactory.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("SysApp", "system", t =>
+                    b.ToTable("SysApp", t =>
                         {
                             t.HasComment("三方应用配置");
                         });

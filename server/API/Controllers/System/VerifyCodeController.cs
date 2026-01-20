@@ -7,7 +7,9 @@ using Common.Infrastructure.Security.Hash;
 using IServices;
 using Model.Entities;
 using Model.Dtos;
+using Model.Dtos.Config;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using System.Text.RegularExpressions;
 
 namespace API.Controllers
@@ -24,7 +26,8 @@ namespace API.Controllers
         IEmailSender emailSender,
         INotifyTemplateService notifyTemplateService, IUserService userService,
         ICacheService cacheService,
-        IMd5HashingService md5HashingService) : ControllerBase
+        IMd5HashingService md5HashingService,
+        IConfiguration configuration) : ControllerBase
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly ISmsService _smsService = smsService;
@@ -34,6 +37,7 @@ namespace API.Controllers
         private readonly IUserService _userService = userService;
         private readonly IEmailSender _emailSender = emailSender;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
+        private readonly IConfiguration _configuration = configuration;
 
         #region 前台调用接口============================
         /// <summary>
@@ -91,16 +95,7 @@ namespace API.Controllers
                 throw new ResponseException("短信模板有误，请联系管理员");
             }
             //取出站点和会员设置
-            var jsonData1 = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
-            if (jsonData1 == null)
-            {
-                throw new ResponseException("系统配置有误，请联系管理员");
-            }
-            var sysConfig = JsonHelper.ToJson<SysConfigDto>(jsonData1.JsonData);
-            if (sysConfig == null)
-            {
-                throw new ResponseException("系统配置格式有误，请联系管理员");
-            }
+            var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.MemberConfig);
             if (jsonData2 == null)
             {
@@ -115,9 +110,9 @@ namespace API.Controllers
             var code = UtilConvert.Number(memberConfig.RegCodeLength);
             //替换模板变量
             var smsContent = template.Content;
-            smsContent = smsContent.Replace("{webname}", sysConfig.WebName);
-            smsContent = smsContent.Replace("{weburl}", sysConfig.WebUrl);
-            smsContent = smsContent.Replace("{webtel}", sysConfig.WebTel);
+            smsContent = smsContent.Replace("{webname}", siteConfig.WebName);
+            smsContent = smsContent.Replace("{weburl}", siteConfig.WebUrl);
+            smsContent = smsContent.Replace("{webtel}", siteConfig.WebTel);
             smsContent = smsContent.Replace("{code}", code);
             smsContent = smsContent.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
             smsContent = smsContent.Replace("{min}", memberConfig.RegSmsExpired.ToString());
@@ -163,14 +158,11 @@ namespace API.Controllers
                 throw new ResponseException("邮箱模板有误，请联系管理员");
             }
             //取出站点和会员设置
-            var jsonData1 = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
-            if (jsonData1 == null)
-            {
-                throw new ResponseException("系统配置有误，请联系管理员");
-            }
-            var sysConfig = JsonHelper.ToJson<SysConfigDto>(jsonData1.JsonData);
-            if (sysConfig == null || string.IsNullOrEmpty(sysConfig.EmailSmtp)
-                || string.IsNullOrEmpty(sysConfig.EmailFrom) || string.IsNullOrEmpty(sysConfig.EmailPassword))
+            var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
+            var emailConfig = await _configService.GetAsync<EmailConfig>();
+            var emailPassword = _configuration["Email:Password"];
+
+            if (string.IsNullOrEmpty(emailConfig.EmailSmtp) || string.IsNullOrEmpty(emailConfig.EmailFrom) || string.IsNullOrEmpty(emailPassword))
             {
                 throw new ResponseException("邮箱账户未设置，请联系管理员");
             }
@@ -183,9 +175,9 @@ namespace API.Controllers
             var code = UtilConvert.GetCheckCode(memberConfig.RegCodeLength);
             //替换模板变量
             string content = template.Content;
-            content = content.Replace("{webname}", sysConfig.WebName);
-            content = content.Replace("{weburl}", sysConfig.WebUrl);
-            content = content.Replace("{webtel}", sysConfig.WebTel);
+            content = content.Replace("{webname}", siteConfig.WebName);
+            content = content.Replace("{weburl}", siteConfig.WebUrl);
+            content = content.Replace("{webtel}", siteConfig.WebTel);
             content = content.Replace("{code}", code);
             content = content.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
             //发送邮件
@@ -193,13 +185,13 @@ namespace API.Controllers
             {
                 var emailOptions = new EmailOptions
                 {
-                    Host = sysConfig.EmailSmtp,
-                    Port = sysConfig.EmailPort.GetValueOrDefault(),
-                    UseSsl = sysConfig.EmailSSL > 0,
-                    UserName = sysConfig.EmailUserName,
-                    Password = sysConfig.EmailPassword,
-                    FromName = sysConfig.EmailNickname,
-                    FromAddress = sysConfig.EmailFrom
+                    Host = emailConfig.EmailSmtp,
+                    Port = emailConfig.EmailPort.GetValueOrDefault(),
+                    UseSsl = emailConfig.EmailSSL > 0,
+                    UserName = emailConfig.EmailUserName,
+                    Password = emailPassword,
+                    FromName = emailConfig.EmailNickname,
+                    FromAddress = emailConfig.EmailFrom
                 };
                 await _emailSender.SendAsync(emailOptions, email, template.Title ?? "验证码", content);
             }

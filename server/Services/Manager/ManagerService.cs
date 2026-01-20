@@ -23,15 +23,17 @@ using Common.Constants;
 using Common.Enums;
 using Common.Infrastructure.Email;
 using System.Net;
+using Model.Dtos.Config;
+using Microsoft.Extensions.Configuration;
 
 using Services.System;
 
 namespace Services.Manager
 {
-    public class ManagerService(IDbContextFactory contextFactory, ICacheService cacheService,
+    public class ManagerService(DBFactory.Database.IDbContextFactory contextFactory, ICacheService cacheService,
         IMapper mapper, IUserService userService, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
-        IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender)
+        IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration)
         : BaseService(contextFactory, cacheService), IManagerService
     {
         private readonly IMapper _mapper = mapper;
@@ -43,6 +45,7 @@ namespace Services.Manager
         private readonly IConfigService _configService = configService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IEmailSender _emailSender = emailSender;
+        private readonly IConfiguration _configuration = configuration;
 
         #region 查询与列表 (Query & List)
 
@@ -550,20 +553,18 @@ namespace Services.Manager
             // 生成 Token
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-            // 读取系统邮件配置
-            var sysJson = await _configService.QueryByTypeAsync(ConfigType.SysConfig);
-            if (sysJson == null)
+            // 读取站点和邮件配置
+            var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
+            var emailConfig = await _configService.GetAsync<EmailConfig>();
+            var emailPassword = _configuration["Email:Password"];
+
+            if (string.IsNullOrEmpty(emailConfig.EmailSmtp) || string.IsNullOrEmpty(emailConfig.EmailFrom) || string.IsNullOrEmpty(emailPassword))
             {
-                 throw new ResponseException("系统邮件配置缺失，请联系管理员。");
-            }
-            var sysConfig = JsonHelper.ToJson<SysConfigDto>(sysJson.JsonData);
-            if (sysConfig == null)
-            {
-                 throw new ResponseException("系统邮件配置不完整，请联系管理员。");
+                throw new ResponseException("系统邮件配置不完整，请联系管理员。");
             }
 
             // 生成重置链接
-            var resetLink = $"{sysConfig.WebUrl?.TrimEnd('/')}/#/account/forgot-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
+            var resetLink = $"{siteConfig.WebUrl?.TrimEnd('/')}/#/account/forgot-password?email={WebUtility.UrlEncode(dto.Email)}&token={WebUtility.UrlEncode(token)}";
 
             // 从通知模板读取
             string subject;
@@ -572,10 +573,7 @@ namespace Services.Manager
             var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(
                 x => x.Type == 1
                      && x.CallIndex != null
-                     && EF.Functions.Like(x.CallIndex, "manager_forgot_password"),
-                null,
-                WriteRoRead.Read
-            );
+                     && EF.Functions.Like(x.CallIndex, "manager_forgot_password"));
 
             var tokens = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase)
             {
@@ -596,7 +594,18 @@ namespace Services.Manager
                 body = $"请点击以下链接重置密码：<a href='{resetLink}'>{resetLink}</a>";
             }
 
-            await _emailSender.SendAsync(null, dto.Email, subject, body);
+            var emailOptions = new EmailOptions
+            {
+                Host = emailConfig.EmailSmtp,
+                Port = emailConfig.EmailPort.GetValueOrDefault(),
+                UseSsl = emailConfig.EmailSSL > 0,
+                UserName = emailConfig.EmailUserName,
+                Password = emailPassword,
+                FromName = emailConfig.EmailNickname,
+                FromAddress = emailConfig.EmailFrom
+            };
+
+            await _emailSender.SendAsync(emailOptions, dto.Email, subject, body);
         }
 
         /// <summary>

@@ -1,3 +1,5 @@
+using Common.Options;
+
 namespace API.Extensions
 {
     public static class ConfigurationExtensions
@@ -14,6 +16,19 @@ namespace API.Extensions
             builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
             
             return builder;
+        }
+
+        /// <summary>
+        /// 注册强类型配置选项
+        /// </summary>
+        public static IServiceCollection AddConfigurationOptions(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.Configure<AliyunOptions>(configuration.GetSection(AliyunOptions.SectionName));
+            services.Configure<TencentOptions>(configuration.GetSection(TencentOptions.SectionName));
+            services.Configure<IdentitySettingsOptions>(configuration.GetSection(IdentitySettingsOptions.SectionName));
+            services.Configure<CacheSettingsOptions>(configuration.GetSection(CacheSettingsOptions.SectionName));
+            
+            return services;
         }
     }
 }

@@ -5,6 +5,7 @@ namespace Model.Dtos.Config
     /// <summary>
     /// 会员设置
     /// </summary>
+    [Obsolete("该类已废弃，请使用 MemberConfig 等细分 DTO")]
     public class MemberConfigDto
     {
         /// <summary>

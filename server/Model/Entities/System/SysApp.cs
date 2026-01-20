@@ -5,7 +5,7 @@ using Model.Abstractions.Entities;
 
 namespace Model.Entities.System
 {
-    [Table("SysApp", Schema = "system")]
+    [Table("SysApp")]
     [Comment("三方应用配置")]
     [Index(nameof(AppKey), IsUnique = true)]
     [Index(nameof(IsActive))]

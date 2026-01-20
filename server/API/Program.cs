@@ -48,6 +48,7 @@ builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(builder => builder.ConfigureAutofacModule());
 
 // DI 模块注册
+builder.Services.AddConfigurationOptions(builder.Configuration);
 builder.Services.AddDatabaseModule(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddControllersModule();
