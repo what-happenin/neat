@@ -2995,7 +2995,7 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(128)")
                         .HasComment("标题");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int")
                         .HasComment("接收用户ID");
 
@@ -3035,7 +3035,7 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(512)")
                         .HasComment("备注说明");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int")
                         .HasComment("所属用户ID");
 
@@ -3081,7 +3081,7 @@ namespace DataAccess.Migrations
                         .HasColumnType("tinyint")
                         .HasComment("充值状态(0待办1完成2取消)");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int")
                         .HasComment("所属用户ID");
 
@@ -3185,7 +3185,7 @@ namespace DataAccess.Migrations
                         .HasColumnType("tinyint")
                         .HasComment("状态(0正常1待审2黑名单)");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int")
                         .HasComment("所属用户ID");
 
@@ -3198,7 +3198,8 @@ namespace DataAccess.Migrations
                     b.HasIndex("SiteId");
 
                     b.HasIndex("UserId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
 
                     b.ToTable("Member", "member", t =>
                         {
@@ -3249,7 +3250,7 @@ namespace DataAccess.Migrations
                     b.Property<byte>("TradeType")
                         .HasColumnType("tinyint");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -4356,7 +4357,7 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(20)")
                         .HasComment("平台标识");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int")
                         .HasComment("所属用户ID");
 
@@ -6596,9 +6597,7 @@ namespace DataAccess.Migrations
                 {
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("User");
                 });
@@ -6607,9 +6606,7 @@ namespace DataAccess.Migrations
                 {
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("User");
                 });
@@ -6618,9 +6615,7 @@ namespace DataAccess.Migrations
                 {
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("User");
                 });
@@ -6641,9 +6636,7 @@ namespace DataAccess.Migrations
 
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithOne("Member")
-                        .HasForeignKey("Domain.Entities.Member.Members", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("Domain.Entities.Member.Members", "UserId");
 
                     b.Navigation("Group");
 
@@ -6664,9 +6657,7 @@ namespace DataAccess.Migrations
 
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("MemberRecharge");
 
@@ -6790,9 +6781,7 @@ namespace DataAccess.Migrations
 
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("OAuth");
 

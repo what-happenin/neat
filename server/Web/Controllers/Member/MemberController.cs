@@ -239,11 +239,14 @@ namespace Web.Controllers
             //将ID列表转换成IEnumerable
             var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
             //将符合条件的会员ID一次查询出来
-            var list = await _memberService.QueryListAsync<Members>(0, x => listIds.Contains(x.UserId));
+            var list = await _memberService.QueryListAsync<Members>(0, x => x.UserId != null && listIds.Contains(x.UserId.Value));
             //执行批量删除操作
             foreach (var modelt in list)
             {
-                await _memberService.DeleteAsync(modelt.UserId);
+                if (modelt.UserId != null)
+                {
+                    await _memberService.DeleteAsync(modelt.UserId.Value);
+                }
             }
             return NoContent();
         }
@@ -267,7 +270,7 @@ namespace Web.Controllers
             var list = await _memberService.QueryListAsync<Members>(0,
                 x => x.User != null
                 && (x.User.Status == UserAccountStatus.PendingVerification || x.User.Status == UserAccountStatus.PendingReview)
-                && listIds.Contains(x.UserId),
+                && x.UserId != null && listIds.Contains(x.UserId.Value),
                 query => query.Include(x => x.User), "-RegTime,-Id",
                 WriteRoRead.Write);
             //执行批量删除操作

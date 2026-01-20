@@ -200,7 +200,10 @@ namespace DataAccess.Database
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            // optionsBuilder.ConfigureWarnings(w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteraction));
+             // 忽略因 Identity 实体（如 UserClaim）与启用全局过滤的 ApplicationUser 之间存在必需关系而产生的警告
+             // 由于 IdentityUserClaim<int> 的 UserId 是 int 类型（必需），而 ApplicationUser 启用了 IDataScoped 全局过滤，
+             // EF Core 会警告若 User 被过滤，Claim 可能会状态不一致。此处明确忽略该警告。
+             optionsBuilder.ConfigureWarnings(w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
 
             if (_auditInterceptor != null)
             {
@@ -295,18 +298,6 @@ namespace DataAccess.Database
         /// </summary>
         /// <typeparam name="TEntity">实现 IDataScoped 的实体类型</typeparam>
         /// <param name="modelBuilder">模型构建器</param>
-        /// <remarks>
-        /// V1：仅使用 CreateId 做过滤；IsSuperAdmin=true 时不过滤
-        /// 未来：可根据 ScopeMode/CurrentOrgId 扩展组织范围（不影响现有调用）
-        /// 
-        /// 过滤逻辑：
-        /// 1. 超级管理员（IsSuperAdmin = true）：不应用任何过滤，可访问所有数据
-        /// 2. 普通用户：只能访问 CreateId = CurrentUserId 的数据
-        /// 
-        /// 预留扩展（暂不启用）：
-        /// - 组织范围：ScopeMode == DataScopeMode.Org && e.OrgId == CurrentOrgId
-        /// - 组织及子组织：ScopeMode == DataScopeMode.OrgAndSub && OrgHelper.IsInOrgTree(e.OrgId, CurrentOrgId)
-        /// </remarks>
         private void SetDataScopeFilter<TEntity>(ModelBuilder modelBuilder) where TEntity : class, IDataScoped
         {
             modelBuilder.Entity<TEntity>().HasQueryFilter(e =>

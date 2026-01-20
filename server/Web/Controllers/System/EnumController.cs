@@ -15,7 +15,7 @@ namespace Web.Controllers.System
     public class EnumController : ControllerBase
     {
         // Cache: EnumName -> EnumType
-        private static readonly ConcurrentDictionary<string, Type> _enumTypeCache = new();
+        private static readonly ConcurrentDictionary<string, Type> _enumTypeCache = new(StringComparer.OrdinalIgnoreCase);
         private static bool _isInitialized = false;
         private static readonly object _lock = new();
 
@@ -31,10 +31,13 @@ namespace Web.Controllers.System
             {
                 if (_isInitialized) return;
 
-                // Scan Model and Common assemblies
-                // Note: Ensure these assemblies are loaded. In a web app, they usually are if referenced.
+                // Scan Core and Domain assemblies (and legacy Model/Common if needed)
                 var assemblies = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(a => a.FullName != null && (a.FullName.StartsWith("Model") || a.FullName.StartsWith("Common")))
+                    .Where(a => a.FullName != null && 
+                               (a.FullName.StartsWith("Core") || 
+                                a.FullName.StartsWith("Domain") ||
+                                a.FullName.StartsWith("Model") || 
+                                a.FullName.StartsWith("Common")))
                     .ToArray();
 
                 foreach (var assembly in assemblies)
