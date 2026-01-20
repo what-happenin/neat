@@ -1,16 +1,16 @@
 using AutoMapper;
-using Common.Enums;
-using Common.Extensions;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using DBFactory.Database;
-using IServices;
-using Model.Entities.System;
-using Model.Dtos.System;
+using Core.Enums;
+using Core.Extensions;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using DataAccess.Database;
+using Contracts;
+using Domain.Entities.System;
+using Domain.Dtos.System;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Model.Dtos.Common;
+using Domain.Dtos.Common;
 using Services;
 
 namespace Services.System

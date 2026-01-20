@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
-using Model.Dtos.DataOrg;
-using Model.Dtos.DataOrg.SmartRefine;
-using Model.Dtos.System;
-using Model.Abstractions.Dtos;
+using Domain.Dtos.DataOrg;
+using Domain.Dtos.DataOrg.SmartRefine;
+using Domain.Dtos.System;
+using Domain.Abstractions.Dtos;
 using System.Collections.Generic;
 
 namespace Services.DataOrg.SmartRefine

@@ -1,16 +1,16 @@
-using Common.Enums;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Infrastructure.Sms;
-using DBFactory.Database;
-using IServices;
-using Model.Dtos;
+using Core.Enums;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Infrastructure.Sms;
+using DataAccess.Database;
+using Contracts;
+using Domain.Dtos;
 using Services;
-using Model.Dtos.Config;
+using Domain.Dtos.Config;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using Common.Options;
+using Core.Options;
 using Microsoft.EntityFrameworkCore;
 
 namespace Services.System
@@ -18,7 +18,7 @@ namespace Services.System
     /// <summary>
     /// 手机短信接口实现
     /// </summary>
-    public class SmsService(DBFactory.Database.IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory, IOptions<AliyunOptions> aliyunOptions, IOptions<TencentOptions> tencentOptions)
+    public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory, IOptions<AliyunOptions> aliyunOptions, IOptions<TencentOptions> tencentOptions)
         : BaseService(contentFactory, cacheService), ISmsService
     {
         private readonly IConfigService _configService = configService;

@@ -1,22 +1,22 @@
-using Common.Enums;
-using DBFactory.Database;
-using IServices;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Model.Entities;
-using Model.Entities.System;
+using Core.Enums;
+using DataAccess.Database;
+using Contracts;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Domain.Entities;
+using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
 using Services;
-using Common.Helpers;
+using Core.Helpers;
 
-using Model.Dtos.Config;
+using Domain.Dtos.Config;
 
 namespace Services.System
 {
     /// <summary>
     /// 系统配置接口实现
     /// </summary>
-    public class ConfigService(DBFactory.Database.IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IConfigService
+    public class ConfigService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IConfigService
     {
         /// <summary>
         /// 根据配置类型返回相应数据

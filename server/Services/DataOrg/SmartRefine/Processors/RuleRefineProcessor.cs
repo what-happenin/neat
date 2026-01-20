@@ -2,8 +2,8 @@ using System;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Model.Dtos.DataOrg;
-using Model.Dtos.DataOrg.SmartRefine;
+using Domain.Dtos.DataOrg;
+using Domain.Dtos.DataOrg.SmartRefine;
 using System.Collections.Generic;
 
 namespace Services.DataOrg.SmartRefine.Processors

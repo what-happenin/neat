@@ -1,143 +1,152 @@
-# 后端架构重构与命名规范方案 (Refactoring Proposal)
+# 项目重构与命名规范方案 (Refactoring Proposal)
 
-> **当前状态**: 待审阅
-> **目标**: 重构 `server` 目录结构，采用更清晰的分层架构（类 Onion/DDD），并实现文件夹名称的字母顺序排列（从基础到表现层）。
-> **工具**: Python 脚本自动化迁移
-
----
-
-## 一、 现状分析 (Current State)
-
-当前 `server` 目录结构较为传统且混合：
-*   `API` (表现层)
-*   `Common` (基础设施/通用)
-*   `DBFactory` (数据库工厂/上下文)
-*   `Model` (实体/DTO)
-*   `Service` (业务逻辑实现)
-*   `IService` (业务逻辑接口)
-
-**痛点**:
-1.  命名风格不统一 (`DBFactory` vs `Service` vs `API`).
-2.  分层逻辑不够清晰 (`Model` 混杂了 DTO 和 Entity).
-3.  接口与实现分离在根目录 (`Service` vs `IService`) 导致目录冗余.
-4.  文件夹排序不符合逻辑依赖顺序.
+> **当前状态**: 待执行 (Ready to Execute)
+> **目标**: 优化项目目录与命名空间，采用更清晰的领域驱动设计 (DDD) 风格命名，消除“根命名空间”以支持多项目无缝迁移。
+> **原则**:
+> 1.  **无根命名空间**: 移除 `Neat.` 前缀，直接使用通用层级名称（如 `Core`, `Domain`），方便代码库在不同项目间直接复制复用。
+> 2.  **保留原有依赖**: 保持现有项目的物理依赖关系，仅进行名称映射，避免大规模代码重构带来的风险。
+> 3.  **专业化命名**: 采用 `Domain`, `Contracts`, `DataAccess` 等标准架构术语。
+> 4.  **逻辑分组**: 使用 Visual Studio 解决方案文件夹 (Solution Folders) 进行逻辑归类。
 
 ---
 
-## 二、 重构方案 (Proposed Architecture)
+## 一、 重构映射表 (Refactoring Mapping)
 
-建议采用 **“ABC 架构” (Alphabetical Base-Core Architecture)**，既符合字母顺序排列（A-Z），又隐含了从底层到上层的依赖关系。
+建议将现有的项目结构重映射为以下 6+1 个核心模块：
 
-### 1. 目录结构与命名空间 (Directory & Namespace)
-
-建议将项目根命名空间统一为 我不希望有一个根的命名空间。 这样到别的项目不好复用。所有文件又要重新命名一遍。
-
-| 排序 | 新目录名 (New Name) | 原对应目录 (Mapping) | 职责 (Responsibility) | 依赖关系 |
+| 原目录 (Old) | 新目录/项目名 (New) | Namespace | 职责说明 | 依赖关系 (向下依赖) |
 | :--- | :--- | :--- | :--- | :--- |
-| **01** | **Base** | `Common` | **基础层**: 扩展方法、帮助类、枚举、常量、通用异常。 | 无依赖 |
-| **02** | **Core** | `Model`, `IService` | **核心层 (Domain)**: 实体 (Entities)、DTOs、仓储接口、服务接口。 | 依赖 `Base` |
-| **03** | **Data** | `DBFactory` | **数据层 (Infra)**: EF Core 上下文、仓储实现、数据库迁移。 | 依赖 `Core` |
-| **04** | **Service** | `Service` | **服务层 (App)**: 业务逻辑实现 (Services)。 | 依赖 `Core`, `Data` (仅接口) |
-| **05** | **Web** | `API` | **表现层 (Presentation)**: Controllers, Filters, Middlewares, Program.cs。 | 依赖 `Service` |
+| `Common` | **Core** | `Core` | **基础设施核心**: 扩展方法、工具类 (Utils)、枚举、常量、通用异常。**禁止引用任何业务语义 (User/Order/Exam等)**。 | 无依赖 |
+| `Model` | **Domain** | `Domain` | **领域层**: 包含实体 (Entities)、值对象、核心 DTOs。系统的核心数据定义。(*DTOs 暂放此处作为过渡方案*) | 依赖 `Core` |
+| `IService` | **Contracts** | `Contracts` | **契约层**: 包含应用服务接口 (Interfaces)、行为定义。 | 依赖 `Domain` |
+| `DBFactory` | **DataAccess** | `DataAccess` | **数据访问层**: 包含 EF Core 上下文 (DbContext)、Migrations、仓储实现。 | 依赖 `Domain` |
+| `Service` | **Services** | `Services` | **服务层**: 业务逻辑主要实现层。部分查询逻辑可使用扩展方法。 | 依赖 `Contracts`, `DataAccess` |
+| `API` | **Web** | `Web` | **表现层**: ASP.NET Core Controllers, Filters, Program.cs。负责请求与响应处理。 | 依赖 `Services` |
+| *(New)* | **Background** | `Background` | **作业层**: 定时任务 (Quartz/Hangfire)、Worker Services、后台宿主。 | 依赖 `Contracts`, `Services` (禁止直接依赖 `DataAccess`) |
 
-> **排序优势**: 文件夹在 IDE 中将严格按照 `Base` -> `Core` -> `Data` -> `Service` -> `Web` 排列，完美契合“从基础到应用”的认知心智。
-
-### 2. 详细调整说明
-
-*   **Base**: 
-    *   `Base.Extensions`
-    *   `Base.Helpers`
-*   **Core**: 
-    *   `Core.Entities` (原 `Model/Entities`)
-    *   `Core.Dtos` (原 `Model/Dtos`)
-    *   `Core.Interfaces` (原 `IService`)
-*   **Data**: 
-    *   `Data.Context`
-    *   `Data.Migrations`
-*   **Service**: 
-    *   `Service.System`
-    *   `.Service.Business`
-*   **Web**: 
-    *   `Web.Controllers`
-    *   `Web.Entry` (Program.cs)
+> **命名空间说明**: 
+> *   所有文件直接以层级名为根，例如 `namespace Domain.Entities;` 或 `namespace Web.Controllers;`。
+> *   `Core` 替代了原来的 `Common`，作为整个架构的最底层基石。
 
 ---
 
-## 三、 迁移策略 (Migration Strategy)
+## 二、 架构依赖视图 (Dependency View)
 
-鉴于项目已进入开发中期，手动重构风险较大且繁琐。建议编写 **Python 自动化脚本** 执行重构。
+```mermaid
+graph BT
+    Core(Core / Common)
+    Domain(Domain / Model) --> Core
+    Contracts(Contracts / IService) --> Domain
+    DataAccess(DataAccess / DBFactory) --> Domain
+    Services(Services / Service) --> Contracts
+    Services --> DataAccess
+    Web(Web / API) --> Services
+    Background(Background) --> Contracts
+    Background --> Services
+```
 
-### 1. Python 脚本逻辑
-脚本 (`refactor_neat.py`) 将执行以下步骤：
-1.  **目录映射**: 建立 `OldPath -> NewPath` 的映射字典。
-2.  **文件移动**: 使用 `git mv` 命令移动文件（保留 Git 历史）。
-3.  **内容替换**: 遍历所有 `.cs`, `.cshtml`, `.json`, `.csproj` 文件：
-    *   正则替换 `namespace Common` -> `namespace Neat.Base`
-    *   正则替换 `using Common` -> `using Neat.Base`
-    *   替换项目引用路径。
-4.  **清理**: 删除空文件夹。
-
-### 2. 执行步骤
-1.  **备份**: 提交所有更改，创建新分支 `refactor/structure`.
-2.  **清理**: 运行 `dotnet clean`，删除 `bin/obj` 目录。
-3.  **运行脚本**: 执行 Python 脚本。
-4.  **修复**: 手动修复脚本未覆盖的边缘情况（如反射调用的字符串、配置文件中的连接串路径）。
-5.  **验证**: 编译并运行测试。
-
----
-
-## 四、 成本与风险评估 (Assessment)
-
-| 维度 | 评估 | 说明 |
-| :--- | :--- | :--- |
-| **时间成本** | 中 (4-8小时) | 脚本编写约 2h，执行与手动修复约 2-4h，验证约 2h。 |
-| **代码风险** | 低 | 静态类型语言重构相对安全，编译器会捕获大部分错误。 |
-| **数据风险** | 无 | 不涉及数据库结构变更，仅代码结构调整。 |
-| **Git 历史** | 可控 | 使用 `git mv` 可保留大部分文件历史，但文件名变更在所难免。 |
-| **团队影响** | 短期阵痛 | 其他开发人员需重新拉取代码并适应新命名空间；如有未合并分支，合并将极度困难。 |
-
-### 建议
-*   **立即执行**: 既然目前没有用户且处于开发阶段，**越早重构成本越低**。
-*   **一次性完成**: 避免分批次重构，造成长期的混乱。
+**层级流向**:
+`Core` (基石) 
+↑ 
+`Domain` (数据/模型) 
+↑ 
+`Contracts` (接口/契约) 
+↑ 
+`Services` (实现/业务) 
+↑ 
+`Web` / `Background` (入口)
 
 ---
 
-## 五、 Python 脚本示例 (Draft)
+## 三、 解决方案结构 (Solution Structure)
+
+在 Visual Studio 中，建议使用以下解决方案文件夹结构：
+
+*   **01-Foundation**
+    *   `Core` (原 Common)
+    *   `Domain` (原 Model)
+    *   `DataAccess` (原 DBFactory)
+*   **02-Application**
+    *   `Services` (原 Service)
+    *   `Contracts` (原 IService)
+*   **03-Presentation**
+    *   `Web` (原 API)
+    *   `Background` (新)
+
+---
+
+## 四、 详细调整说明
+
+### 1. Core (原 Common)
+*   **定位**: 系统的通用基础设施。
+*   **规则**: 
+    *   ❌ **禁止引用任何业务语义**。
+    *   ❌ **禁止出现 User / Order / Exam 等词汇**。
+*   **内容**: `Extensions`, `Helpers`, `Enums`, `Consts`.
+*   **命名空间**: `namespace Core.Helpers;`
+
+### 2. Domain (原 Model)
+*   **定位**: 业务领域的核心模型。
+*   **内容**: `Entities` (实体), `Dtos` (数据传输对象).
+*   **命名空间**: `namespace Domain.Entities;`
+*   **注意**: 暂时保持 Entity 和 DTO 在同一个项目中，作为过渡方案。
+
+### 3. Contracts (原 IService)
+*   **定位**: 系统的行为契约。
+*   **内容**: `ISystemService`, `IAuthService` 等接口定义。
+*   **命名空间**: `namespace Contracts.System;`
+
+### 4. DataAccess (原 DBFactory)
+*   **定位**: 数据库交互与持久化。
+*   **内容**: `AppDbContext`, `Migrations`, `Seeders`.
+*   **命名空间**: `namespace DataAccess.Context;`
+
+### 5. Services (原 Service)
+*   **定位**: 业务逻辑的具体实现者。
+*   **内容**: `SystemService`, `AuthService`.
+*   **命名空间**: `namespace Services.System;`
+*   **职责**: 主要业务逻辑实现。简单的查询逻辑可以使用扩展方法 (Extensions) 实现。
+
+### 6. Web (原 API)
+*   **定位**: HTTP API 宿主。
+*   **职责**: 仅处理 HTTP 请求和响应，不包含核心业务逻辑。
+*   **内容**: `Controllers`, `Middlewares`, `Filters`.
+*   **命名空间**: `namespace Web.Controllers;`
+
+### 7. Background (新)
+*   **定位**: 后台任务宿主，与 Web 分离以隔离资源竞争。
+*   **职责**: 运行后台作业。
+*   **依赖限制**: **只依赖 `Contracts` + `Services`**。
+*   **禁止**: ❌ **禁止直接依赖 `DataAccess`**（即使很方便）。
+*   **内容**: `HostedServices`, `Jobs`.
+*   **命名空间**: `namespace Background.Jobs;`
+
+---
+
+## 五、 迁移脚本配置 (Script Configuration)
 
 ```python
-import os
-import re
-import shutil
-
-# 配置映射关系
-MAPPING = {
-    "server/Common": "server/Base",
-    "server/Model": "server/Core", # 需细分
-    "server/IService": "server/Core/Interfaces",
-    "server/DBFactory": "server/Data",
-    "server/Service": "server/Service", # 仅改名
-    "server/API": "server/Web"
+# 文件夹重命名映射
+RENAME_MAP = {
+    "Common": "Core",
+    "Model": "Domain",
+    "DBFactory": "DataAccess",
+    "IService": "Contracts",
+    "Service": "Services",
+    "API": "Web"
 }
 
+# 命名空间内容替换映射 (移除 Neat 前缀)
 NAMESPACE_MAP = {
-    "Common": "Neat.Base",
-    "Model": "Neat.Core",
-    "DBFactory": "Neat.Data",
-    "Services": "Neat.Service",
-    "API": "Neat.Web"
+    "Common": "Core",
+    "Model": "Domain",
+    "DBFactory": "DataAccess",
+    "IService": "Contracts",
+    "Service": "Services",
+    "API": "Web",
+    "Neat.": "" # 关键：移除根命名空间
 }
 
-def process_file(file_path):
-    with open(file_path, 'r', encoding='utf-8') as f:
-        content = f.read()
-    
-    for old, new in NAMESPACE_MAP.items():
-        # 简单替换 namespace 和 using
-        content = content.replace(f"namespace {old}", f"namespace {new}")
-        content = content.replace(f"using {old}", f"using {new}")
-    
-    with open(file_path, 'w', encoding='utf-8') as f:
-        f.write(content)
-
-# ... 更多逻辑 (文件移动, csproj 更新)
+# 项目引用替换逻辑
+# .csproj 中: Include="..\Common\Common.csproj" -> Include="..\Core\Core.csproj"
 ```

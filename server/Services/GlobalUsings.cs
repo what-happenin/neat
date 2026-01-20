@@ -5,36 +5,36 @@ global using System.Text;
 global using System.Threading.Tasks;
 
 // Model Layer - Base
-global using Model.Entities;
-global using Model.Dtos;
-global using Model.Abstractions;
-global using Model.Abstractions.Dtos;
-global using Model.Abstractions.Entities;
+global using Domain.Entities;
+global using Domain.Dtos;
+global using Domain.Abstractions;
+global using Domain.Abstractions.Dtos;
+global using Domain.Abstractions.Entities;
 
 // Infrastructure (Optional, if needed broadly)
-// global using Common.Infrastructure;
+// global using Core.Infrastructure;
 
-global using Model.Entities.Apply;
-global using Model.Entities.Article;
-global using Model.Entities.Manager;
-global using Model.Entities.Member;
-global using Model.Entities.Order;
-global using Model.Entities.System;
+global using Domain.Entities.Apply;
+global using Domain.Entities.Article;
+global using Domain.Entities.Manager;
+global using Domain.Entities.Member;
+global using Domain.Entities.Order;
+global using Domain.Entities.System;
 
 // Module: Learning
-global using Model.Entities.Learning;
-global using Model.Dtos.Learning;
+global using Domain.Entities.Learning;
+global using Domain.Dtos.Learning;
 
 // Module: Testing
-global using Model.Entities.Testing;
-global using Model.Dtos.Testing;
+global using Domain.Entities.Testing;
+global using Domain.Dtos.Testing;
 
-global using Model.Dtos.Apply;
-global using Model.Dtos.Article;
-global using Model.Dtos.Common;
-global using Model.Dtos.Config;
-global using Model.Dtos.Login;
-global using Model.Dtos.Manager;
-global using Model.Dtos.Member;
-global using Model.Dtos.Order;
-global using Model.Dtos.System;
+global using Domain.Dtos.Apply;
+global using Domain.Dtos.Article;
+global using Domain.Dtos.Common;
+global using Domain.Dtos.Config;
+global using Domain.Dtos.Login;
+global using Domain.Dtos.Manager;
+global using Domain.Dtos.Member;
+global using Domain.Dtos.Order;
+global using Domain.Dtos.System;

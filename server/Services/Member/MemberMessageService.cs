@@ -1,7 +1,7 @@
-using DBFactory.Database;
-using IServices;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
+using DataAccess.Database;
+using Contracts;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
 
 using Services.System;
 

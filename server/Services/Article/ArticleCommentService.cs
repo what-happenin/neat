@@ -1,16 +1,16 @@
 using AutoMapper;
-using Common.Exceptions;
-using Common.Enums;
-using Common.Helpers;
-using DBFactory.Database;
-using IServices;
-using Model.Entities;
-using Common.Extensions;
-using Model.Dtos;
+using Core.Exceptions;
+using Core.Enums;
+using Core.Helpers;
+using DataAccess.Database;
+using Contracts;
+using Domain.Entities;
+using Core.Extensions;
+using Domain.Dtos;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
-using Common.Infrastructure.Cache;
+using Core.Infrastructure.Cache;
 
 using Services.System;
 
@@ -185,7 +185,7 @@ namespace Services.Article
                     ?? throw new ResponseException("被评论的内容不存在或已删除");
                 //继承父级的RootId
                 model.RootId = parentModel.RootId == 0 ? parentModel.Id : parentModel.RootId;
-                model.AtUserId = parentModel.UserId;
+                model.AtUserId = parentModel.UserId ?? 0;
                 model.AtUserName = parentModel.UserName;
             }
             else

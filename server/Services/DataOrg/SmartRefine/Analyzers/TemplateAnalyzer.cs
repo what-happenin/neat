@@ -6,15 +6,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
-using Common.Infrastructure.AI.Abstractions.Chat;
-using Common.Infrastructure.AI.Constants;
-using Common.Infrastructure.Storage;
-using DBFactory.Database;
-using Common.Enums;
+using Core.Infrastructure.AI.Abstractions.Chat;
+using Core.Infrastructure.AI.Constants;
+using Core.Infrastructure.Storage;
+using DataAccess.Database;
+using Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Model.Dtos.DataOrg.SmartRefine;
-using Model.Entities.System;
+using Domain.Dtos.DataOrg.SmartRefine;
+using Domain.Entities.System;
 using Newtonsoft.Json;
 
 namespace Services.DataOrg.SmartRefine.Analyzers

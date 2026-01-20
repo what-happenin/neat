@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Common.Infrastructure.IO.Abstractions;
-using Common.Infrastructure.Parsing;
-using Common.Infrastructure.Realtime.Abstractions;
-using Common.Infrastructure.Storage;
-using Common.Infrastructure.Urls;
-using IServices;
+using Core.Infrastructure.IO.Abstractions;
+using Core.Infrastructure.Parsing;
+using Core.Infrastructure.Realtime.Abstractions;
+using Core.Infrastructure.Storage;
+using Core.Infrastructure.Urls;
+using Contracts;
 using Microsoft.Extensions.Logging;
-using Model.Dtos.DataOrg.SmartRefine;
+using Domain.Dtos.DataOrg.SmartRefine;
 
 namespace Services.DataOrg.SmartRefine.Loaders
 {

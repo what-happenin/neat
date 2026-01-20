@@ -1,13 +1,13 @@
 ---
 title: 配置管理
-order: 999
+order: 15
 ---
 
 # 配置管理
 
-欢迎访问 配置管理 模块文档。
+本模块包含配置系统的架构设计与使用指南。
 
 ## 目录
 
-- [01-env-setup-tutorial](01-env-setup-tutorial.md)
-- [02-configuration-guidelines](02-configuration-guidelines.md)
+- [配置系统架构设计](configuration-architecture.md) - 适用于开发人员与架构师
+- [配置系统使用指南](configuration-guide.md) - 适用于运维与实施人员

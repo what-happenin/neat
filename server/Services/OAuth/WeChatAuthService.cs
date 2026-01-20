@@ -1,13 +1,13 @@
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using IServices;
-using Model.Entities;
-using Model.OAuth.WeChat;
-using Model.Dtos;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Contracts;
+using Domain.Entities;
+using Domain.OAuth.WeChat;
+using Domain.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Common.Infrastructure.Http;
+using Core.Infrastructure.Http;
 using System.Net.Http;
 
 using Services.System;
@@ -68,7 +68,7 @@ namespace Services.OAuth
             }
             //第一步：通过Authorization Code获取Access Token
             var tokenUrl = $"{WeChatConfig.TokenEndpoint}?appid={model.ClientId}&secret={model.ClientSecret}&code={code}&grant_type=authorization_code";
-            var tokenResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = tokenUrl });
+            var tokenResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = tokenUrl });
             var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResp.Content);
             if (tokenDto?.AccessToken == null)
             {
@@ -79,11 +79,11 @@ namespace Services.OAuth
             var loginModel = await _oAuthLoginService.QueryAsync<SiteOAuthLogins>(x => x.Provider == WeChatConfig.Provider && x.OpenId == tokenDto.OpenId);
             if (loginModel != null)
             {
-                return loginModel.UserId;
+                return loginModel.UserId ?? 0;
             }
             //第二步：获取用户信息
             var userUrl = $"{WeChatConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&openid={tokenDto.OpenId}&lang=zh_CN";
-            var userResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = userUrl });
+            var userResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = userUrl });
             var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResp.Content);
             if (userDto?.OpenId == null)
             {
@@ -108,7 +108,7 @@ namespace Services.OAuth
                 UserId = memberModel.UserId,
                 OpenId = userDto.OpenId
             });
-            return memberModel.UserId;
+            return memberModel.UserId ?? 0;
         }
     }
 }

@@ -1,14 +1,14 @@
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using IServices;
-using IServices.WeChat;
-using Model.WeChat;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Contracts;
+using Contracts.WeChat;
+using Domain.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
-using Common.Infrastructure.Security.Crypto;
-using Common.Infrastructure.Storage;
-using Common.Infrastructure.Http;
+using Core.Infrastructure.Security.Crypto;
+using Core.Infrastructure.Storage;
+using Core.Infrastructure.Http;
 
 namespace Services.Payment.WeChat
 {
@@ -54,7 +54,7 @@ namespace Services.Payment.WeChat
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
             headers.Add(new KeyValuePair<string, string>("Accept", "application/json"));
-            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
+            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest
             {
                 Method = HttpMethod.Post,
                 Url = url,
@@ -116,7 +116,7 @@ namespace Services.Payment.WeChat
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
             headers.Add(new KeyValuePair<string, string>("Accept", "application/json"));
-            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
+            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest
             {
                 Method = HttpMethod.Post,
                 Url = url,
@@ -139,7 +139,7 @@ namespace Services.Payment.WeChat
         private async Task<string> JsOAuthOpenId(string? appId, string? appSecret, string? jsCode)
         {
             string url = $"{WeChatPayConfig.JsOAuthUrl}?appid={appId}&secret={appSecret}&js_code={jsCode}";
-            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = url });
+            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = url });
             var dic = JsonHelper.ToJson<Dictionary<string, string>>(resp.Content);
             if (dic != null && dic.ContainsKey("openid"))
             {
@@ -154,7 +154,7 @@ namespace Services.Payment.WeChat
         private async Task<string> OAuth2OpenId(string? appId, string? appSecret, string? code)
         {
             string url = $"{WeChatPayConfig.AccessTokenUrl}?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
-            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = url });
+            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = url });
             var dic = JsonHelper.ToJson<Dictionary<string, string>>(resp.Content);
             if (dic != null && dic.ContainsKey("openid"))
             {

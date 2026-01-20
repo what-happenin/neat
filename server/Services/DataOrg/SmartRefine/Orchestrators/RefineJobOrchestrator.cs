@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Infrastructure.Realtime.Abstractions;
-using Common.Infrastructure.Realtime.Constants;
-using IServices;
+using Core.Infrastructure.Realtime.Abstractions;
+using Core.Infrastructure.Realtime.Constants;
+using Contracts;
 using Microsoft.Extensions.Logging;
-using Model.Dtos.DataOrg.SmartRefine;
-using Model.Enums.System;
+using Domain.Dtos.DataOrg.SmartRefine;
+using Domain.Enums.System;
 using Newtonsoft.Json;
 using Services.DataOrg.SmartRefine.Processors;
 

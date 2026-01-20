@@ -1,12 +1,12 @@
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using IServices;
-using Model.Entities;
-using Model.OAuth.QQ;
-using Model.Dtos;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Contracts;
+using Domain.Entities;
+using Domain.OAuth.QQ;
+using Domain.Dtos;
 using Microsoft.AspNetCore.Http;
-using Common.Infrastructure.Http;
+using Core.Infrastructure.Http;
 using System.Net.Http;
 
 using Services.System;
@@ -53,7 +53,7 @@ namespace Services.OAuth
             }
             //第一步：通过Authorization Code获取Access Token
             var tokenUrl = $"{QQConfig.TokenEndpoint}?grant_type=authorization_code&client_id={model.ClientId}&client_secret={model.ClientSecret}&code={code}&redirect_uri={redirectUri}&fmt=json";
-            var tokenResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = tokenUrl });
+            var tokenResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = tokenUrl });
             var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResp.Content);
             if (tokenDto?.AccessToken == null)
             {
@@ -62,7 +62,7 @@ namespace Services.OAuth
             }
             //第二步：获取用户OpenID
             var openUrl = $"{QQConfig.UserIdentityEndpoint}?access_token={tokenDto.AccessToken}&fmt=json";
-            var openResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = openUrl });
+            var openResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = openUrl });
             var openDto = JsonHelper.ToJson<OpenIdResultDto>(openResp.Content);
             if (openDto?.OpenId == null)
             {
@@ -73,11 +73,11 @@ namespace Services.OAuth
             var loginModel = await _oAuthLoginService.QueryAsync<SiteOAuthLogins>(x => x.Provider == QQConfig.Provider && x.OpenId == openDto.OpenId);
             if (loginModel != null)
             {
-                return loginModel.UserId;
+                return loginModel.UserId ?? 0;
             }
             //第三步：获取用户信息
             var userUrl = $"{QQConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&oauth_consumer_key={model.ClientId}&openid={openDto.OpenId}";
-            var userResp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest { Url = userUrl });
+            var userResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = userUrl });
             var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResp.Content);
             if (userDto?.Ret != "0")
             {
@@ -100,7 +100,7 @@ namespace Services.OAuth
                 UserId = memberModel.UserId,
                 OpenId = openDto.OpenId
             });
-            return memberModel.UserId;
+            return memberModel.UserId ?? 0;
         }
     }
 }

@@ -42,8 +42,8 @@ Neat 项目采用了 **“文件 + 数据库”的混合配置策略 (Hybrid Con
 
 项目全面采用 ASP.NET Core 的 `IOptions<T>` 模式来管理静态配置，解耦了配置读取与具体路径。
 
-*   **定义**: 在 `Common/Options` 下定义配置类（如 `AliyunOptions.cs`）。
-*   **注册**: 在 `ConfigurationExtensions.cs` 中绑定配置节。
+*   **定义**: 在 `Core/Options` 下定义配置类（如 `AliyunOptions.cs`）。
+*   **注册**: 在 `Web/Extensions/ConfigurationExtensions.cs` 中绑定配置节。
 *   **使用**: 在 Service 中注入 `IOptions<AliyunOptions>`。
 
 ```csharp
@@ -61,7 +61,7 @@ public class AliyunOptions
 业务配置存储在 SQL Server 的 `SysConfig` 表中，采用 **Key-Value (JSON)** 结构。
 
 *   **实体**: `SysConfig` (Fields: `Type`, `JsonData`)
-*   **DTO**: 在 `Model/Dtos/Config` 下定义具体的配置结构（如 `SiteBaseConfig.cs`, `MemberConfig.cs`）。
+*   **DTO**: 在 `Domain/Dtos/Config` 下定义具体的配置结构（如 `SiteBaseConfig.cs`, `MemberConfig.cs`）。
 *   **优势**: 利用 JSON 存储非结构化配置，新增配置项无需修改表结构（NoSQL 特性）。
 
 ### 3. 配置读取与缓存 (ConfigService)
@@ -80,7 +80,7 @@ public class AliyunOptions
 假设我们要新增一个“积分奖励配置” (`PointConfig`)。
 
 #### 1. 定义 DTO
-在 `server/Model/Dtos/Config/` 下创建 `PointConfig.cs`：
+在 `server/Domain/Dtos/Config/` 下创建 `PointConfig.cs`：
 ```csharp
 public class PointConfig
 {
@@ -98,16 +98,10 @@ public async Task<IActionResult> GetPoint() => Ok(await _configService.GetAsync<
 [HttpPost("point")]
 public async Task<IActionResult> SavePoint([FromBody] PointConfig config) 
 {
-    await _configService.SaveConfigAsync(config);
-    return Ok();
+    await _configService.SaveAsync(config);
+    return Ok(); // 200 OK
 }
 ```
 
-#### 3. 前端实现
-在 `admin/src/api/setting/config.js` 添加 API 调用，并在 `config.vue` 中添加新的 Tab 页进行展示。
-
----
-
-## 五、 相关资源
-
-*   [系统配置重构方案](../../../ink/02-pending/tasks/2026-04/03-配置重构/01-系统配置架构分析与重构方案.md)
+#### 3. 前端调用
+在前端调用 `ConfigController` 的接口，并处理保存成功的反馈（检查 status === 200）。

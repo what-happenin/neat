@@ -1,11 +1,11 @@
-using Common.Enums;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using DBFactory.Database;
-using IServices;
-using Model.Entities;
-using Model.Dtos;
+using Core.Enums;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using DataAccess.Database;
+using Contracts;
+using Domain.Entities;
+using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 

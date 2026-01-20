@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Model.Dtos.DataOrg.SmartRefine;
+using Domain.Dtos.DataOrg.SmartRefine;
 using Newtonsoft.Json;
 using Services.DataOrg.SmartRefine.Abstractions;
 

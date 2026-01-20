@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Model.Dtos.Testing;
+using Domain.Dtos.Testing;
 
 
 namespace Services.Testing.Qo

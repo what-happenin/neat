@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Infrastructure.BackgroundJobs;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
 namespace Services.BackgroundJobs.Jobs.Content

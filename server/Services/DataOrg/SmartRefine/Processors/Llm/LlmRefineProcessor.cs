@@ -1,14 +1,14 @@
 using System;
 using System.Threading.Tasks;
-using Model.Dtos.DataOrg;
-using Model.Dtos.DataOrg.SmartRefine;
+using Domain.Dtos.DataOrg;
+using Domain.Dtos.DataOrg.SmartRefine;
 using System.Collections.Generic;
-using Common.Infrastructure.AI.Abstractions.Chat;
+using Core.Infrastructure.AI.Abstractions.Chat;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Linq;
 using Services.DataOrg.SmartRefine.Constants;
-using Common.Infrastructure.AI.Constants;
+using Core.Infrastructure.AI.Constants;
 using Services.DataOrg.SmartRefine.Abstractions;
 
 namespace Services.DataOrg.SmartRefine.Processors.Llm

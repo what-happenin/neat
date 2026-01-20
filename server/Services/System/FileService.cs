@@ -1,17 +1,17 @@
-using Common.Enums;
-using Common.Extensions;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Infrastructure.Http;
-using IServices;
-using Model.Dtos;
-using Model.Dtos.Config;
+using Core.Enums;
+using Core.Extensions;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Infrastructure.Http;
+using Contracts;
+using Domain.Dtos;
+using Domain.Dtos.Config;
 using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.Tokens;
 using System.Collections;
 using System.Net;
-using Common.Infrastructure.Storage;
+using Core.Infrastructure.Storage;
 using System.Security.Cryptography;
 using Services;
 

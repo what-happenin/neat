@@ -1,17 +1,17 @@
 using AutoMapper;
-using Common.Enums;
-using DBFactory.Database;
-using IServices;
-using IServices.Testing;
-using Model.Entities.Testing;
-using Common.Extensions;
-using Model.Dtos.Testing;
+using Core.Enums;
+using DataAccess.Database;
+using Contracts;
+using Contracts.Testing;
+using Domain.Entities.Testing;
+using Core.Extensions;
+using Domain.Dtos.Testing;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Model.Dtos.Common;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Domain.Dtos.Common;
 
 using Services.System;
 

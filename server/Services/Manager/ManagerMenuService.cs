@@ -1,12 +1,12 @@
-using Common.Enums;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Extensions;
-using Common.Helpers;
-using DBFactory.Database;
-using IServices;
-using Model.Entities;
-using Model.Dtos.Manager;
+using Core.Enums;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Extensions;
+using Core.Helpers;
+using DataAccess.Database;
+using Contracts;
+using Domain.Entities;
+using Domain.Dtos.Manager;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Security.Claims;
@@ -435,7 +435,7 @@ namespace Services.Manager
                 if (menu.ParentId == menu.Id) throw new ResponseException("父级不能是自己");
 
                 existing.ParentId = menu.ParentId;
-                // ((Model.Abstractions.Entities.CategoryEntity<int>)existing).ParentId = menu.ParentId; // 同步基类 - 不再需要，因为隐藏属性已移除
+                // ((Domain.Abstractions.Entities.CategoryEntity<int>)existing).ParentId = menu.ParentId; // 同步基类 - 不再需要，因为隐藏属性已移除
 
                 // 校验新父级不能是自己的子孙
                 if (menu.ParentId > 0)

@@ -1,12 +1,12 @@
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Model.WeChat;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Domain.WeChat;
 using System.Collections.Concurrent;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using Common.Infrastructure.Security.Crypto;
-using Common.Infrastructure.Http;
+using Core.Infrastructure.Security.Crypto;
+using Core.Infrastructure.Http;
 using System.Net.Http;
 
 namespace Services.Payment.WeChat
@@ -56,7 +56,7 @@ namespace Services.Payment.WeChat
                 { "Accept", "application/json" }
             };
             
-            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
+            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest
             {
                 Method = HttpMethod.Get,
                 Url = url,

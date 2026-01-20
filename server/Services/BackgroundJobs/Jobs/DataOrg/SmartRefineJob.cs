@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using Common.Infrastructure.BackgroundJobs;
+using Core.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 using Services.DataOrg.SmartRefine;
 

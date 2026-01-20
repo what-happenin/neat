@@ -1,13 +1,13 @@
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using IServices;
-using IServices.WeChat;
-using Model.WeChat;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Contracts;
+using Contracts.WeChat;
+using Domain.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using Common.Infrastructure.Security.Crypto;
+using Core.Infrastructure.Security.Crypto;
 using System.Security.Cryptography;
 
 namespace Services.Payment.WeChat
@@ -17,11 +17,11 @@ namespace Services.Payment.WeChat
     /// </summary>
     public class WeChatNotifyService(ISitePaymentService sitePaymentService,
         ISignatureService signatureService,
-        IEncryptionService encryptionService, Common.Infrastructure.Http.HttpClientWrapper httpClient) : WeChatBase(sitePaymentService), IWeChatNotifyService
+        IEncryptionService encryptionService, Core.Infrastructure.Http.HttpClientWrapper httpClient) : WeChatBase(sitePaymentService), IWeChatNotifyService
     {
         private readonly ISignatureService _signatureService = signatureService;
         private readonly IEncryptionService _encryptionService = encryptionService;
-        private readonly Common.Infrastructure.Http.HttpClientWrapper _http = httpClient;
+        private readonly Core.Infrastructure.Http.HttpClientWrapper _http = httpClient;
         /// <summary>
         /// 确认解密回调信息
         /// </summary>

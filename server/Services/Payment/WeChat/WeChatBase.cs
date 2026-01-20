@@ -1,9 +1,9 @@
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using IServices;
-using Model.Entities;
-using Model.WeChat;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Contracts;
+using Domain.Entities;
+using Domain.WeChat;
 using Microsoft.EntityFrameworkCore;
 
 namespace Services.Payment.WeChat

@@ -1,12 +1,12 @@
-using Common.Enums;
-using Common.Extensions;
-using Common.Helpers;
-using DBFactory.Database;
-using IServices;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
+using Core.Enums;
+using Core.Extensions;
+using Core.Helpers;
+using DataAccess.Database;
+using Contracts;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
-using Model.Abstractions.Entities;
+using Domain.Abstractions.Entities;
 using System.Linq.Expressions;
 
 namespace Services.System

@@ -1,0 +1,9 @@
+//global using Domain.Entities.Learning;
+//global using Domain.Entities.Manager;
+//global using Domain.Entities.Member;
+//global using Domain.Entities.System;
+//global using Domain.Entities.Testing;
+//global using Domain.Dtos.Common;
+//global using Domain.Dtos.Learning;
+//global using Domain.Dtos.System;
+//global using Domain.Dtos.Testing;

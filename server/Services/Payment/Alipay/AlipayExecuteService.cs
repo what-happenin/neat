@@ -1,15 +1,15 @@
-using Common.Extensions;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Infrastructure.Security.Crypto;
-using IServices;
-using IServices.Alipay;
-using Model.Alipay;
+using Core.Extensions;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Infrastructure.Security.Crypto;
+using Contracts;
+using Contracts.Alipay;
+using Domain.Alipay;
 using Microsoft.AspNetCore.Http;
 using System.Net;
 using System.Text;
-using Common.Infrastructure.Http;
+using Core.Infrastructure.Http;
 using System.Net.Http;
 
 namespace Services.Payment.Alipay
@@ -83,7 +83,7 @@ namespace Services.Payment.Alipay
             dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, alipayAccount.AppPrivateKey ?? string.Empty));
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(dic);
             
-            var resp = await _http.SendAsync(new Common.Infrastructure.Http.HttpRequest
+            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest
             {
                 Method = HttpMethod.Post,
                 Url = url,

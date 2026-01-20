@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Model.Dtos.DataOrg.SmartRefine;
+using Domain.Dtos.DataOrg.SmartRefine;
 
 namespace Services.DataOrg.SmartRefine.Abstractions
 {

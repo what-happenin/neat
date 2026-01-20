@@ -1,16 +1,16 @@
-using DBFactory.Database;
-using IServices;
+using DataAccess.Database;
+using Contracts;
 using Microsoft.EntityFrameworkCore;
-using Model.Entities.System;
-using Model.Dtos.System;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Enums;
-using Model.Enums.System;
+using Domain.Entities.System;
+using Domain.Dtos.System;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Enums;
+using Domain.Enums.System;
 using System.Linq.Expressions;
-using Common.Extensions;
-using Model.Dtos;
+using Core.Extensions;
+using Domain.Dtos;
 using Services;
 
 namespace Services.System
@@ -54,7 +54,7 @@ namespace Services.System
             return page;
         }
 
-        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Model.Abstractions.Dtos.PageParameter pageParam, JobItemParameter searchParam)
+        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Domain.Abstractions.Dtos.PageParameter pageParam, JobItemParameter searchParam)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<JobItem>().Where(x => x.JobId == jobId);

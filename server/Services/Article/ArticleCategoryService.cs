@@ -1,13 +1,13 @@
 using AutoMapper;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using Common.Enums;
-using DBFactory.Database;
-using IServices;
-using Model.Entities;
-using Common.Extensions;
-using Common.Helpers;
-using Model.Dtos;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Core.Enums;
+using DataAccess.Database;
+using Contracts;
+using Domain.Entities;
+using Core.Extensions;
+using Core.Helpers;
+using Domain.Dtos;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 

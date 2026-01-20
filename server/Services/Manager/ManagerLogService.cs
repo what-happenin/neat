@@ -1,14 +1,14 @@
-using DBFactory.Database;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using IServices;
-using Model.Entities;
-using Model.Dtos;
-using Model.Dtos.Common;
+using DataAccess.Database;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using Contracts;
+using Domain.Entities;
+using Domain.Dtos;
+using Domain.Dtos.Common;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Common.Extensions;
-using Common.Helpers;
+using Core.Extensions;
+using Core.Helpers;
 
 using Services.System;
 

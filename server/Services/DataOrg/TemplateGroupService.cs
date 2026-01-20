@@ -1,18 +1,18 @@
 using AutoMapper;
-using Common.Enums;
-using Common.Extensions;
-using Common.Helpers;
-using Common.Infrastructure.Cache;
-using Common.Exceptions;
-using DBFactory.Database;
+using Core.Enums;
+using Core.Extensions;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
+using Core.Exceptions;
+using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
-using Model.Dtos.Common;
-using Model.Dtos.DataOrg.SmartRefine;
-using Model.Entities.DataOrg;
+using Domain.Dtos.Common;
+using Domain.Dtos.DataOrg.SmartRefine;
+using Domain.Entities.DataOrg;
 using Services.System;
 using System.Linq.Expressions;
-using Server.Common.Infrastructure.Localization.Abstractions;
-using IServices.DataOrg;
+using Server.Core.Infrastructure.Localization.Abstractions;
+using Contracts.DataOrg;
 
 namespace Services.DataOrg
 {
