@@ -20,6 +20,11 @@ namespace Services.System
     /// <summary>
     /// 文件资产服务实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责文件元数据管理
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class FileAssetService(IDbContextFactory contextFactory, ICacheService cacheService)
         : BaseService(contextFactory, cacheService), IFileAssetService
     {

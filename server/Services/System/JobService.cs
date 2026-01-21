@@ -18,6 +18,11 @@ namespace Services.System
     /// <summary>
     /// 通用任务服务实现（统一任务域）
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责系统后台任务调度
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class JobService(IDbContextFactory contextFactory, ICacheService cacheService)
         : BaseService(contextFactory, cacheService), IJobService
     {

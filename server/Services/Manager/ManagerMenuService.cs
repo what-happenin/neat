@@ -18,8 +18,13 @@ using Microsoft.Extensions.Logging;
 namespace Services.Manager
 {
     /// <summary>
-    /// 导航菜单接口实现
+    /// 后台菜单接口实现
     /// </summary>
+    /// <remarks>
+    /// [L0 系统管理服务]
+    /// 1. 负责后台菜单管理
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class ManagerMenuService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper, ILogger<ManagerMenuService> logger)
         : BaseService(contentFactory, cacheService), IManagerMenuService
     {

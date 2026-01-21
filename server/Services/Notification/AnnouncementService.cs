@@ -21,9 +21,12 @@ namespace Services.Notification
 {
     /// <summary>
     /// 系统公告服务实现
-    /// 注意：本服务是基础服务，被 INotifyService 调用。
-    /// 请勿在此服务中注入 INotifyService，以避免循环依赖。
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 位于基础层，禁止引用 L1 业务模块
+    /// 2. 被 INotifyService 调用，严禁反向引用 NotifyService
+    /// </remarks>
     public class AnnouncementService : BaseService, IAnnouncementService
     {
         private readonly IMapper _mapper;

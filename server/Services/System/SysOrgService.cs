@@ -17,12 +17,12 @@ namespace Services.System
 {
     /// <summary>
     /// 组织架构服务实现
-    /// 
-    /// 设计说明：
-    /// - 树形结构管理：采用后端构建树 (TreeHelper) + 路径枚举 (Materialized Path)
-    /// - 路径规范：Path 格式为 ",1,5," (首尾逗号)，便于 StartsWith 查询子孙
-    /// - 权限控制：严格遵循 DataScope 过滤，但特定管理接口可能需要绕过过滤器 (BypassQueryFilters)
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责部门、公司等组织结构管理
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class SysOrgService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper)
         : BaseService(contentFactory, cacheService), ISysOrgService
     {

@@ -21,6 +21,11 @@ namespace Services.Notification
     /// <summary>
     /// 站内信服务实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 位于基础层，禁止引用 L1 业务模块
+    /// 2. 属于 Notification 模块的底层服务，不应引用上层的 NotifyService
+    /// </remarks>
     public class UserMessageService : BaseService, IUserMessageService
     {
         private readonly IMapper _mapper;

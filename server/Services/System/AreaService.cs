@@ -16,6 +16,11 @@ namespace Services.System
     /// <summary>
     /// 全国省市区接口实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责行政区划数据
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class AreaService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IAreaService
     {
         /// <summary>

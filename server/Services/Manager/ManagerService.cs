@@ -23,6 +23,14 @@ using static Core.Constants.Permissions.Member;
 
 namespace Services.Manager
 {
+    /// <summary>
+    /// 管理员用户服务实现
+    /// </summary>
+    /// <remarks>
+    /// [L0 系统管理服务]
+    /// 1. 负责管理员账户管理
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class ManagerService(IDbContextFactory contextFactory, ICacheService cacheService,
         IMapper mapper, IUserService userService, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
@@ -502,7 +510,7 @@ namespace Services.Manager
         #region 注册与安全 (Auth & Security)
 
         /// <summary>
-        /// 注册管理员(教师)
+        /// 注册管理员
         /// </summary>
         public async Task<ManagersDto> RegisterManagerAsync(ManagerRegisterDto dto)
         {

@@ -8,8 +8,13 @@ namespace Services.Notification
     /// <summary>
     /// 统一通知服务实现
     /// [聚合服务] 负责协调站内信、公告及外部通知渠道 (Email/SMS/SSE)
-    /// 注意：这是顶层服务，请勿被底层基础服务 (如 UserMessageService) 依赖，否则会造成循环引用。
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 位于基础层，禁止引用 L1 业务模块 (Course, Order)
+    /// 2. 这是通知模块的顶层入口，禁止被 UserMessageService 等底层服务反向引用（防止循环依赖）
+    /// 3. 如果需要业务数据，请通过参数传入或使用 IContentProvider 接口
+    /// </remarks>
     public class NotifyService : INotifyService
     {
         private readonly IUserMessageService _userMessageService;

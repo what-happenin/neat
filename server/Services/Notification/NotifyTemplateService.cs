@@ -20,6 +20,11 @@ namespace Services.Notification
     /// <summary>
     /// 消息模板服务实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责管理通知内容的模板
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class NotifyTemplateService(IDbContextFactory dbContextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider) 
         : BaseService(dbContextFactory, cacheService), INotifyTemplateService
     {

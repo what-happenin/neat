@@ -25,10 +25,12 @@ namespace Services.System
 {
     /// <summary>
     /// 三方应用服务实现
-    /// 说明：
-    /// - 支持按启用状态/拥有者/关键字查询；
-    /// - 遵循 BaseService 的缓存与读写分离模式。
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责第三方应用接入管理
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class SysAppService : BaseService, ISysAppService
     {
         private readonly IMapper _mapper;

@@ -20,6 +20,12 @@ namespace Services.System
     /// <summary>
     /// 文件上传接口实现（单活Provider：通过DI注入IFileStorage）
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 允许依赖 ConfigService
+    /// 2. 严禁引用 User, Org 等同层服务
+    /// 3. 严禁引用 L1 业务模块
+    /// </remarks>
     public class FileService : IFileService
     {
         private const int ChunkSize = 4 * 1024 * 1024; // 每个分片的大小

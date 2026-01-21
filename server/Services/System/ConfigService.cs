@@ -16,6 +16,11 @@ namespace Services.System
     /// <summary>
     /// 系统配置接口实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 位于依赖最底层，禁止引用 User, File 等同层或上层服务
+    /// 2. 严禁引用 L1 业务模块 (Learning, Member 等)
+    /// </remarks>
     public class ConfigService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IConfigService
     {
         /// <summary>

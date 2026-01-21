@@ -16,6 +16,12 @@ namespace Services.System
     /// <summary>
     /// Identity用户接口实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 位于基础层，允许引用 Config, File
+    /// 2. 严禁引用 L1 业务模块 ( Member, Article)
+    /// 3. 禁止在 UserService 中处理业务逻辑（如发放会员卡）
+    /// </remarks>
     public class UserService(IDbContextFactory contentFactory,
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,

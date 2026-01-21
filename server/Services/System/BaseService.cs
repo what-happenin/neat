@@ -15,6 +15,11 @@ namespace Services.System
     /// 构造函数
     /// 依赖注入数据库工厂
     /// </summary>
+    /// <remarks>
+    /// [L0 基础基类]
+    /// 1. 所有 Service 的基类
+    /// 2. 提供 DbContext 生命周期管理
+    /// </remarks>
     public class BaseService(IDbContextFactory contextFactory, ICacheService cacheService) : IBaseService
     {
         protected DbContext? _context { get; set; } //DbContext对象

@@ -27,6 +27,11 @@ namespace Services.System
     /// <summary>
     /// JWT服务实现
     /// </summary>
+    /// <remarks>
+    /// [L0 基础服务]
+    /// 1. 负责 Token 生成与验证
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class JwtTokenService(IDbContextFactory contentFactory,
         IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor,

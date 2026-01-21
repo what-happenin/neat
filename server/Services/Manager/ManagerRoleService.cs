@@ -26,6 +26,11 @@ namespace Services.Manager
     /// <summary>
     /// 管理员角色接口实现
     /// </summary>
+    /// <remarks>
+    /// [L0 系统管理服务]
+    /// 1. 负责角色权限管理
+    /// 2. 严禁引用 L1 业务模块
+    /// </remarks>
     public class ManagerRoleService(IDbContextFactory contentFactory, ICacheService cacheService,
         RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider)
         : BaseService(contentFactory, cacheService), IManagerRoleService
