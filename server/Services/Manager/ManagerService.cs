@@ -1,32 +1,25 @@
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Core.Helpers;
-using DataAccess.Database;
-using DataAccess.Extensions;
 using Contracts;
-using Domain.Entities;
-using Domain.Entities.Manager;
-using Domain.Enums.System;
-using Domain.Dtos;
-using Domain.Dtos.Common;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Core.Infrastructure.IO.Factories;
-using Core.Infrastructure.IO.Models;
-using Server.Core.Infrastructure.Localization.Abstractions;
-using Microsoft.Extensions.Logging;
-using System.Linq.Expressions;
-using Core.Extensions;
+using Contracts.Notification;
 using Core.Constants;
 using Core.Enums;
+using Core.Exceptions;
+using Core.Extensions;
+using Core.Helpers;
+using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
-using System.Net;
-using Domain.Dtos.Config;
+using Core.Infrastructure.IO.Factories;
+using Core.Infrastructure.IO.Models;
+using DataAccess.Database;
+using Domain.Enums.System;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-
+using Server.Core.Infrastructure.Localization.Abstractions;
 using Services.System;
+using System.Net;
+using static Core.Constants.Permissions.Member;
 
 namespace Services.Manager
 {
@@ -570,7 +563,7 @@ namespace Services.Manager
             string subject;
             string body;
             
-            var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(
+            var template = await _notifyTemplateService.QueryAsync<Domain.Entities.Notification.NotifyTemplate>(
                 x => x.Type == 1
                      && x.CallIndex != null
                      && EF.Functions.Like(x.CallIndex, "manager_forgot_password"));

@@ -57,9 +57,6 @@ namespace Web.Extensions
             // 5. 演示数据 (Demo Data - 仅开发环境)
             services.AddScoped<IDataSeeder, DemoDataSeeder>();
 
-            // 禁止迁移创建外键：以工程法覆盖默认 SqlServer Migrations SQL 生成器
-            services.Replace(ServiceDescriptor.Singleton<IMigrationsSqlGenerator, DataAccess.Database.MigrationsSqlGenerator>());
-
             // 注册 EF Core 上下文 (Identity 和 业务共用)
             services.AddDbContext<AppDbContext>();
 

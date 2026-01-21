@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
 
-namespace Domain.Entities.System
+namespace Domain.Entities.Notification
 {
     /// <summary>
     /// 系统通知模板
@@ -12,7 +11,7 @@ namespace Domain.Entities.System
     [Index(nameof(Type))]
     [Index(nameof(CallIndex))]
     [Index(nameof(IsSystem))]
-    public class NotifyTemplates
+    public class NotifyTemplate
     {
         /// <summary>
         /// 自增ID

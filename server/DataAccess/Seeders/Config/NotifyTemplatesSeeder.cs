@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using DataAccess.Seeders;
-using Domain.Entities.System;
+using Domain.Entities.Notification;
 using DataAccess.Database;
 
 namespace DataAccess.Seeders.Config;
@@ -14,9 +14,9 @@ public class NotifyTemplatesSeeder(AppDbContext context) : IDataSeeder
 
     public async Task SeedAsync()
     {
-        if (await _context.Set<NotifyTemplates>().AnyAsync()) return;
+        if (await _context.Set<NotifyTemplate>().AnyAsync()) return;
 
-        var data = new List<NotifyTemplates>
+        var data = new List<NotifyTemplate>
         {
             new() {
                 Id = 1,

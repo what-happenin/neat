@@ -21,6 +21,8 @@ namespace Services.Notification
 {
     /// <summary>
     /// 系统公告服务实现
+    /// 注意：本服务是基础服务，被 INotifyService 调用。
+    /// 请勿在此服务中注入 INotifyService，以避免循环依赖。
     /// </summary>
     public class AnnouncementService : BaseService, IAnnouncementService
     {
@@ -34,16 +36,22 @@ namespace Services.Notification
             _textProvider = textProvider;
         }
 
+        /// <summary>
+        /// 获取公告列表
+        /// </summary>
+        /// <param name="searchParam">查询参数</param>
+        /// <param name="writeAndRead">读写策略</param>
+        /// <returns>公告列表DTO</returns>
         public async Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<Announcement>().ApplyFilters(searchParam);
             
-            // 排序
+            // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
             query = LinqExtensions.OrderByBatch<Announcement>(query, orderBy);
 
-            // Limit
+            // 限制返回条数 (Limit)
             if (searchParam.Limit > 0)
             {
                 query = query.Take(searchParam.Limit);
@@ -53,6 +61,13 @@ namespace Services.Notification
             return _mapper.Map<IEnumerable<AnnouncementDto>>(list);
         }
 
+        /// <summary>
+        /// 分页获取公告
+        /// </summary>
+        /// <param name="pageParam">分页参数</param>
+        /// <param name="searchParam">查询参数</param>
+        /// <param name="writeAndRead">读写策略</param>
+        /// <returns>分页结果</returns>
         public async Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
             _context = _contextFactory.CreateContext(writeAndRead);
@@ -66,6 +81,11 @@ namespace Services.Notification
             return _mapper.Map<PaginationList<AnnouncementDto>>(list);
         }
 
+        /// <summary>
+        /// 创建公告
+        /// </summary>
+        /// <param name="reqDto">请求数据</param>
+        /// <returns>创建后的实体</returns>
         public async Task<Announcement> AddAsync(AnnouncementReqDto reqDto)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
@@ -75,6 +95,12 @@ namespace Services.Notification
             return entity;
         }
 
+        /// <summary>
+        /// 更新公告
+        /// </summary>
+        /// <param name="id">主键ID</param>
+        /// <param name="reqDto">请求数据</param>
+        /// <returns>是否成功</returns>
         public async Task<bool> UpdateAsync(long id, AnnouncementReqDto reqDto)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
@@ -85,6 +111,12 @@ namespace Services.Notification
             return await _context.SaveChangesAsync() > 0;
         }
 
+        /// <summary>
+        /// 局部更新公告 (Patch)
+        /// </summary>
+        /// <param name="id">主键ID</param>
+        /// <param name="patchDoc">Patch文档</param>
+        /// <returns>是否成功</returns>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<AnnouncementReqDto> patchDoc)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
@@ -98,6 +130,11 @@ namespace Services.Notification
             return await _context.SaveChangesAsync() > 0;
         }
 
+        /// <summary>
+        /// 批量删除公告
+        /// </summary>
+        /// <param name="funcWhere">筛选条件</param>
+        /// <returns>是否成功</returns>
         public async Task<bool> DeleteAsync(Expression<Func<Announcement, bool>> funcWhere)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
@@ -111,6 +148,12 @@ namespace Services.Notification
         }
 
 
+        /// <summary>
+        /// 变更公告状态 (发布/撤回)
+        /// </summary>
+        /// <param name="id">主键ID</param>
+        /// <param name="status">新状态</param>
+        /// <returns>是否成功</returns>
         public async Task<bool> ChangeStatusAsync(long id, AnnouncementStatus status)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
@@ -125,6 +168,12 @@ namespace Services.Notification
             return await _context.SaveChangesAsync() > 0;
         }
 
+        /// <summary>
+        /// 标记公告为已读
+        /// </summary>
+        /// <param name="id">公告ID</param>
+        /// <param name="userId">用户ID</param>
+        /// <returns>是否成功</returns>
         public async Task<bool> MarkAsReadAsync(long id, int userId)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);

@@ -10,11 +10,13 @@ using Domain.Entities.Testing;
 using Domain.Abstractions.Entities;
 using Domain.Entities.System;
 using Domain.Entities.Manager;
+using Domain.Entities.Notification;
 using System.Reflection;
 using DataAccess.Interceptors;
 using Domain.Entities.DataOrg;
 using DataAccess.Abstractions;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace DataAccess.Database
 {
@@ -121,7 +123,7 @@ namespace DataAccess.Database
         public DbSet<SiteOAuthLogins>? SiteOAuthLogins { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }
         public DbSet<Payments>? Payments { get; private set; }
-        public DbSet<NotifyTemplates>? NotifyTemplates { get; private set; }
+        public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
 
         //管理员
         public DbSet<Managers>? Managers { get; private set; }
@@ -222,6 +224,8 @@ namespace DataAccess.Database
                 default:
                     //低于SQL Server 2016需要添加兼容配置，否则出错
                     optionsBuilder.UseSqlServer(_connectionString, o => o.UseCompatibilityLevel(120));
+                    // 禁止迁移创建外键：以工程法覆盖默认 SqlServer Migrations SQL 生成器
+                    optionsBuilder.ReplaceService<IMigrationsSqlGenerator, MigrationsSqlGenerator>();
                     break;
             }
         }

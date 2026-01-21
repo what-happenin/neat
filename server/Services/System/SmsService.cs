@@ -17,7 +17,9 @@ namespace Services.System
 {
     /// <summary>
     /// 手机短信接口实现
+    /// [已废弃] 请使用 Notification 模块的 INotifyService 或 INotificationChannel
     /// </summary>
+    [Obsolete("请使用 Notification 模块的 INotifyService 进行统一发送")]
     public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory, IOptions<AliyunOptions> aliyunOptions, IOptions<TencentOptions> tencentOptions)
         : BaseService(contentFactory, cacheService), ISmsService
     {

@@ -3,6 +3,30 @@ using System.ComponentModel;
 namespace Domain.Enums.Notification
 {
     /// <summary>
+    /// 通知模板类型
+    /// </summary>
+    public enum NotifyTemplateType
+    {
+        /// <summary>
+        /// 邮件
+        /// </summary>
+        [Description("邮件")]
+        Email = 1,
+
+        /// <summary>
+        /// 短信
+        /// </summary>
+        [Description("短信")]
+        Sms = 2,
+
+        /// <summary>
+        /// 微信
+        /// </summary>
+        [Description("微信")]
+        WeChat = 3
+    }
+
+    /// <summary>
     /// 站内信类型
     /// </summary>
     public enum UserMessageType

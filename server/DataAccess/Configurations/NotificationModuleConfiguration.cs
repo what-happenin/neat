@@ -6,7 +6,8 @@ namespace DataAccess.Configurations
 {
     public class NotificationModuleConfiguration : IEntityTypeConfiguration<Announcement>,
                                                    IEntityTypeConfiguration<UserMessage>,
-                                                   IEntityTypeConfiguration<AnnouncementRead>
+                                                   IEntityTypeConfiguration<AnnouncementRead>,
+                                                   IEntityTypeConfiguration<NotifyTemplate>
     {
         public void Configure(EntityTypeBuilder<Announcement> builder)
         {
@@ -26,6 +27,13 @@ namespace DataAccess.Configurations
         {
             #region AnnouncementRead 配置
             builder.ToTable("AnnouncementRead");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<NotifyTemplate> builder)
+        {
+            #region NotifyTemplate 配置
+            builder.ToTable("NotifyTemplate");
             #endregion
         }
     }

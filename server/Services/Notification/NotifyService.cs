@@ -7,6 +7,8 @@ namespace Services.Notification
 {
     /// <summary>
     /// 统一通知服务实现
+    /// [聚合服务] 负责协调站内信、公告及外部通知渠道 (Email/SMS/SSE)
+    /// 注意：这是顶层服务，请勿被底层基础服务 (如 UserMessageService) 依赖，否则会造成循环引用。
     /// </summary>
     public class NotifyService : INotifyService
     {

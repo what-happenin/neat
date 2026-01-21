@@ -1,10 +1,8 @@
 using AutoMapper;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Entities.System;
-using Domain.Dtos.System;
+using Domain.Entities.Notification;
+using Domain.Dtos.Notification;
 
-namespace Domain.Profiles
+namespace Domain.Profiles.Notification
 {
     /// <summary>
     /// 通知模板实体映射
@@ -14,9 +12,9 @@ namespace Domain.Profiles
         public NotifyTemplateProfile()
         {
             //将源数据映射到DTO
-            CreateMap<NotifyTemplates, NotifyTemplatesDto>();
+            CreateMap<NotifyTemplate, NotifyTemplateDto>();
             //将DTO映射到源数据
-            CreateMap<NotifyTemplatesEditDto, NotifyTemplates>();
+            CreateMap<NotifyTemplateReqDto, NotifyTemplate>();
         }
     }
 }

@@ -17,9 +17,8 @@ namespace DataAccess.Configurations
                                              IEntityTypeConfiguration<Payments>,
                                              IEntityTypeConfiguration<Job>,
                                              IEntityTypeConfiguration<JobItem>,
-                                             IEntityTypeConfiguration<FileAsset>,
-                                             IEntityTypeConfiguration<NotifyTemplates>,
-                                             IEntityTypeConfiguration<SysApp>
+                                            IEntityTypeConfiguration<FileAsset>,
+                                            IEntityTypeConfiguration<SysApp>
     {
         public void Configure(EntityTypeBuilder<SysConfig> builder)
         {
@@ -122,15 +121,6 @@ namespace DataAccess.Configurations
         {
             #region FileAssets 配置
             builder.ToTable("FileAsset");
-            #endregion
-        }
-
-        
-
-        public void Configure(EntityTypeBuilder<NotifyTemplates> builder)
-        {
-            #region NotifyTemplates 配置
-            builder.ToTable("NotifyTemplate");
             #endregion
         }
     }

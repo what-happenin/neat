@@ -11,6 +11,8 @@ using Domain.Dtos.Config;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using System.Text.RegularExpressions;
+using Contracts.Notification;
+using Domain.Entities.Notification;
 
 namespace Web.Controllers
 {
@@ -89,7 +91,7 @@ namespace Web.Controllers
             }
 
             //取出短信模板
-            var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(x => x.Type == 2 && x.CallIndex != null && x.CallIndex.ToLower().Equals("usercode"));
+            var template = await _notifyTemplateService.QueryAsync<NotifyTemplate>(x => x.Type == 2 && x.CallIndex != null && x.CallIndex.ToLower().Equals("usercode"));
             if (template == null || template.Content == null)
             {
                 throw new ResponseException("短信模板有误，请联系管理员");
@@ -152,7 +154,7 @@ namespace Web.Controllers
                 throw new ResponseException("邮箱账户不存在，请重试");
             }
             //取出邮箱模板
-            var template = await _notifyTemplateService.QueryAsync<NotifyTemplates>(x => x.Type == 1 && x.CallIndex != null && x.CallIndex.ToLower().Equals("usercode"));
+            var template = await _notifyTemplateService.QueryAsync<NotifyTemplate>(x => x.Type == 1 && x.CallIndex != null && x.CallIndex.ToLower().Equals("usercode"));
             if (template == null || template.Content == null)
             {
                 throw new ResponseException("邮箱模板有误，请联系管理员");

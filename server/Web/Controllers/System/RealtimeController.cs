@@ -8,11 +8,13 @@ namespace Web.Controllers.System
 {
     /// <summary>
     /// 实时消息控制器，提供发送消息和查询状态的接口
+    /// [已废弃] 请使用通知中心 (Notification Center) 相关接口
     /// </summary>
     [ApiController]
     [Route("api/system/realtime")]
     [ApiExplorerSettings(GroupName = "system")]
     [Authorize]
+    [Obsolete("该控制器即将废弃，请使用 Notification 模块的接口进行消息发送")]
     public class RealtimeController : ControllerBase
     {
         private readonly IRealtimeService _realtime;

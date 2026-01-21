@@ -35,6 +35,7 @@ namespace Core.Options
     {
         /// <summary>
         /// 地域节点 (Endpoint)
+        /// 示例：oss-cn-hangzhou.aliyuncs.com
         /// </summary>
         public string Endpoint { get; set; }
 
@@ -45,6 +46,7 @@ namespace Core.Options
 
         /// <summary>
         /// 访问域名 (CDN/Custom Domain)
+        /// 用于生成公开访问链接
         /// </summary>
         public string PublicDomain { get; set; }
 
@@ -71,11 +73,12 @@ namespace Core.Options
 
         /// <summary>
         /// 模板代码
+        /// 示例：SMS_123456789
         /// </summary>
         public string TemplateCode { get; set; }
 
         /// <summary>
-        /// 方案名称
+        /// 方案名称 (备用)
         /// </summary>
         public string SchemeName { get; set; }
     }
