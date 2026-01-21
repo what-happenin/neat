@@ -64,11 +64,11 @@
     *   创建语义化类名 `.neat-card-plain` 或 `.neat-panel` 来应用无边框样式，显式添加到需要的卡片上。
 
 ### Phase 2: 组件化 Toolbar (Componentization)
-1.  **封装 `<NeatToolbar>` 组件**: 
+1.  **封装 `<Toolbar>` 组件**: 
     *   不再通过复制粘贴 HTML 结构和 `.filters-row` / `.actions-row` 类名来构建工具栏。
     *   创建一个 Vue 组件，接受 `search` slot 和 `actions` slot。
     *   组件内部封装 Flex 布局和响应式逻辑。
-2.  **删除 `_toolbar.scss`**: 将样式移入 `<NeatToolbar>` 的 `<style scoped>` 中。
+2.  **删除 `_toolbar.scss`**: 将样式移入 `<Toolbar>` 的 `<style scoped>` 中。
 
 ### Phase 3: 样式原子化 (Tokenization)
 1.  **全面使用 CSS Variables**: 

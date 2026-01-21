@@ -47,13 +47,13 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, reactive, watch } from 'vue';
 
 /*
   组件名称：ProTable (高级表格组件)
   作用：封装 Element Plus Table 与 Pagination，统一处理分页、加载状态、工具栏布局。
   特点：
-  1. 内置分页逻辑，通过 v-model:page 和 v-model:size 双向绑定。
+  1. 内置分页逻辑，通过 v-model:page 和 v-model:pageSize 双向绑定。
   2. 提供 toolbar 插槽，支持左/右侧自定义按钮。
   3. 统一 Loading 状态展示。
 */
@@ -63,6 +63,16 @@ const props = defineProps({
   data: {
     type: Array,
     default: () => []
+  },
+  // 分页页码
+  page: {
+    type: Number,
+    default: 1
+  },
+  // 分页大小
+  pageSize: {
+    type: Number,
+    default: 10
   },
   // 加载状态 (Loading)
   loading: {
@@ -102,17 +112,21 @@ const props = defineProps({
 });
 
 // 定义事件
-const emit = defineEmits(['update:page', 'update:size', 'refresh', 'selection-change', 'sort-change']);
+const emit = defineEmits(['update:page', 'update:pageSize', 'refresh', 'selection-change', 'sort-change']);
 
 // 分页信息模型
 const pageInfo = reactive({
-  pageIndex: 1,
-  pageSize: 20
+  pageIndex: props.page,
+  pageSize: props.pageSize
 });
+
+// 监听 props 变化同步到内部 state
+watch(() => props.page, (val) => pageInfo.pageIndex = val);
+watch(() => props.pageSize, (val) => pageInfo.pageSize = val);
 
 // 处理每页条数变化 (Page Size Change)
 const handleSizeChange = (val) => {
-  emit('update:size', val);
+  emit('update:pageSize', val);
   emit('refresh'); // 触发刷新
 };
 
@@ -142,13 +156,15 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
 .pro-table-container {
   /* 工具栏布局：Flex 弹性布局，两端对齐 */
   .table-toolbar {
     display: flex;
     justify-content: space-between; /* 左侧插槽靠左，右侧插槽靠右 */
     align-items: center;            /* 垂直居中 */
-    margin-bottom: 16px;
+    margin-bottom: var(--app-margin); /* 使用 Token */
     
     .left {
       display: flex;
@@ -164,9 +180,9 @@ defineExpose({
 
   /* 分页栏布局：靠左对齐 (还原旧版风格)，顶部留白 */
   .pagination-box {
-    margin-top: 16px;
+    margin-top: var(--app-margin); /* 使用 Token */
     display: flex;
-    justify-content: flex-start;
+    justify-content: flex-end; /* 通常分页靠右更符合习惯，若需靠左可改为 flex-start */
   }
 }
 </style>

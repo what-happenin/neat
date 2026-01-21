@@ -3,113 +3,117 @@
     <el-dialog :title="dialogTitle" top="15vh" width="850px" v-model="dialogVisible" append-to-body destroy-on-close
       @closed="handleClosed">
       
-      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" label-width="170px">
-        <el-tab-pane :label="$t('common.tabs.info') || '基本信息'" name="info">
-          <div class="tab-content">
-            <div class="form-wrapper" style="width:100%">
-              <!-- 1. 应用名称单独一行 -->
-              <el-form-item prop="name">
-                <template #label>
-                  <span>
-                    {{ $t('setting.app.name') }}
-                    <el-tooltip :content="$t('setting.app.placeholder.inputName')">
-                      <el-icon class="qtip"><QuestionFilled /></el-icon>
-                    </el-tooltip>
-                  </span>
-                </template>
-                <el-input v-model="datas.model.name" :placeholder="$t('setting.app.placeholder.inputName')" />
-              </el-form-item>
-
-              <!-- 2. AppKey 和 AppSecret 同一行，并防止自动填充 -->
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="appKey">
+      <PageForm pure>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
+          <el-tabs v-model="activeTab" class="pure-tabs">
+            <el-tab-pane :label="$t('common.tabs.info') || '基本信息'" name="info">
+              <div class="tab-content">
+                <div class="form-wrapper" style="width:100%">
+                  <!-- 1. 应用名称单独一行 -->
+                  <el-form-item prop="name">
                     <template #label>
                       <span>
-                        {{ $t('setting.app.appKey') }}
-                        <el-tooltip :content="$t('setting.app.placeholder.inputAppKey')">
+                        {{ $t('setting.app.name') }}
+                        <el-tooltip :content="$t('setting.app.placeholder.inputName')">
                           <el-icon class="qtip"><QuestionFilled /></el-icon>
                         </el-tooltip>
                       </span>
                     </template>
-                    <el-input v-model="datas.model.appKey" :placeholder="$t('setting.app.placeholder.inputAppKey')"
-                      autocomplete="off" />
+                    <el-input v-model="datas.model.name" :placeholder="$t('setting.app.placeholder.inputName')" />
                   </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item prop="appSecret">
+
+                  <!-- 2. AppKey 和 AppSecret 同一行，并防止自动填充 -->
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item prop="appKey">
+                        <template #label>
+                          <span>
+                            {{ $t('setting.app.appKey') }}
+                            <el-tooltip :content="$t('setting.app.placeholder.inputAppKey')">
+                              <el-icon class="qtip"><QuestionFilled /></el-icon>
+                            </el-tooltip>
+                          </span>
+                        </template>
+                        <el-input v-model="datas.model.appKey" :placeholder="$t('setting.app.placeholder.inputAppKey')"
+                          autocomplete="off" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item prop="appSecret">
+                        <template #label>
+                          <span>
+                            {{ $t('setting.app.appSecret') }}
+                            <el-tooltip :content="$t('setting.app.placeholder.inputAppSecret')">
+                              <el-icon class="qtip"><QuestionFilled /></el-icon>
+                            </el-tooltip>
+                          </span>
+                        </template>
+                        <el-input v-model="datas.model.appSecret" show-password
+                          :placeholder="$t('setting.app.placeholder.inputAppSecret')" autocomplete="new-password" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <!-- 3. 权限范围单独一行，并优化显示 -->
+                  <el-form-item prop="permissions">
                     <template #label>
                       <span>
-                        {{ $t('setting.app.appSecret') }}
-                        <el-tooltip :content="$t('setting.app.placeholder.inputAppSecret')">
+                        {{ $t('setting.app.permissions') }}
+                        <el-tooltip :content="$t('setting.app.placeholder.inputPermissions')">
                           <el-icon class="qtip"><QuestionFilled /></el-icon>
                         </el-tooltip>
                       </span>
                     </template>
-                    <el-input v-model="datas.model.appSecret" show-password
-                      :placeholder="$t('setting.app.placeholder.inputAppSecret')" autocomplete="new-password" />
+                    <el-input v-model="datas.model.permissions"
+                      :placeholder="$t('setting.app.placeholder.inputPermissions')" />
                   </el-form-item>
-                </el-col>
-              </el-row>
 
-              <!-- 3. 权限范围单独一行，并优化显示 -->
-              <el-form-item prop="permissions">
-                <template #label>
-                  <span>
-                    {{ $t('setting.app.permissions') }}
-                    <el-tooltip :content="$t('setting.app.placeholder.inputPermissions')">
-                      <el-icon class="qtip"><QuestionFilled /></el-icon>
-                    </el-tooltip>
-                  </span>
-                </template>
-                <el-input v-model="datas.model.permissions"
-                  :placeholder="$t('setting.app.placeholder.inputPermissions')" />
-              </el-form-item>
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item prop="callbackUrl" :label="$t('setting.app.callbackUrl')">
+                        <el-input v-model="datas.model.callbackUrl" :placeholder="$t('common.placeholder.input')" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item prop="rateLimitPerMinute">
+                        <template #label>
+                          <span>
+                            {{ $t('setting.app.rateLimit') }}
+                            <el-tooltip :content="$t('setting.app.placeholder.inputRateLimit')">
+                              <el-icon class="qtip"><QuestionFilled /></el-icon>
+                            </el-tooltip>
+                          </span>
+                        </template>
+                        <el-input-number v-model="datas.model.rateLimitPerMinute" :min="0" :max="99999999" :step="1"
+                          :precision="0" :placeholder="$t('setting.app.placeholder.inputRateLimit')" style="width:100%" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
 
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="callbackUrl" :label="$t('setting.app.callbackUrl')">
-                    <el-input v-model="datas.model.callbackUrl" :placeholder="$t('common.placeholder.input')" />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item prop="rateLimitPerMinute">
-                    <template #label>
-                      <span>
-                        {{ $t('setting.app.rateLimit') }}
-                        <el-tooltip :content="$t('setting.app.placeholder.inputRateLimit')">
-                          <el-icon class="qtip"><QuestionFilled /></el-icon>
-                        </el-tooltip>
-                      </span>
-                    </template>
-                    <el-input-number v-model="datas.model.rateLimitPerMinute" :min="0" :max="99999999" :step="1"
-                      :precision="0" :placeholder="$t('setting.app.placeholder.inputRateLimit')" style="width:100%" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item prop="sortOrder" :label="$t('setting.app.sortOrder')">
+                        <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" :step="1" :precision="0"
+                          :placeholder="$t('setting.app.placeholder.inputSort')" style="width:100%" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item prop="isActive" :label="$t('setting.app.isActive')">
+                        <el-switch v-model="datas.model.isActive" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
 
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="sortOrder" :label="$t('setting.app.sortOrder')">
-                    <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" :step="1" :precision="0"
-                      :placeholder="$t('setting.app.placeholder.inputSort')" style="width:100%" />
+                  <el-form-item prop="description" :label="$t('setting.app.description')">
+                    <el-input type="textarea" v-model="datas.model.description"
+                      :placeholder="$t('setting.app.placeholder.inputDesc')" :rows="3" />
                   </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item prop="isActive" :label="$t('setting.app.isActive')">
-                    <el-switch v-model="datas.model.isActive" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
-
-              <el-form-item prop="description" :label="$t('setting.app.description')">
-                <el-input type="textarea" v-model="datas.model.description"
-                  :placeholder="$t('setting.app.placeholder.inputDesc')" :rows="3" />
-              </el-form-item>
-            </div>
-          </div>
-        </el-tab-pane>
-      </form-box>
+                </div>
+              </div>
+            </el-tab-pane>
+          </el-tabs>
+        </el-form>
+      </PageForm>
 
       <template #footer>
         <div class="dialog-footer">
@@ -119,7 +123,7 @@
           </el-button>
         </div>
       </template>
-    </el-dialog>
+  </el-dialog>
   </div>
 </template>
 
@@ -141,6 +145,7 @@ import { QuestionFilled } from '@element-plus/icons-vue'
 const { t } = useI18n()
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null) // 表单引用
+const activeTab = ref('info') // 当前激活的 Tab
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false }, // 弹窗显示状态 v-model
@@ -214,7 +219,7 @@ const initData = async () => {
 // 提交表单
 const submitForm = async () => {
   if (!editFormRef.value) return
-  const valid = await editFormRef.value.form.validate().catch(() => false)
+  const valid = await editFormRef.value.validate().catch(() => false)
   if (!valid) return
 
   const payload = { ...datas.model }
@@ -252,6 +257,7 @@ const handleClosed = () => {
 // 监听 ID 或 可见性变化，重新加载数据
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {
+    activeTab.value = 'info' // 重置 Tab 到第一项
     datas.model = createDefaultModel(nid || 0)
     await initData()
   }
@@ -266,7 +272,13 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="scss">
-
-
+/* 
+  新版布局组件开发规范 (Layout Component Standard)
+  ------------------------------------------------
+  1. 严禁引用 @/assets/scss/layout/ 下的旧样式文件 (如 _content.scss, _toolbar.scss)。
+  2. 严禁使用 .mainbody, .content-box, .toolbar-box 等旧类名。
+  3. 仅允许引用 @/assets/scss/utils/tokens (变量)。
+*/
+@use "@/assets/scss/utils/tokens" as *;
 
 </style>

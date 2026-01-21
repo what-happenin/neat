@@ -46,3 +46,35 @@
 .mainbody::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
 .mainbody::-webkit-scrollbar-track { background: transparent; }
 /* ========== 全局滚动条优化 END ========== */
+
+/* ========== 纯净模式 Tabs (Pure Tabs) ========== */
+/* 用于 PageForm 或 弹窗中的简洁 Tab 样式 */
+.pure-tabs {
+  .el-tabs__nav-wrap::after {
+    height: 1px;
+    background-color: var(--el-border-color-lighter);
+  }
+
+  .el-tabs__item {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--el-text-color-regular);
+    
+    &.is-active {
+      color: var(--el-color-primary);
+      font-weight: 600;
+    }
+  }
+
+  .el-tabs__content {
+    padding-top: 16px;
+  }
+}
+
+/* ========== 弹窗底部按钮栏 (Dialog Footer) ========== */
+/* 用于 el-dialog footer 插槽内的按钮容器 */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
