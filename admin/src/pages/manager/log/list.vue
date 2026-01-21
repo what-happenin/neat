@@ -1,220 +1,266 @@
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{title:'系统用户'},{title:'管理日志'}]"></location-bar>
-    <toolbar-box>
-      <template #default>
-        <div class="lc-toolbar">
-          <div class="filters-row">
-            <el-input class="w-240" placeholder="关键字(用户名/IP/控制器/动作)" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
-            
-            <div class="ctrl">
-                <DateRangePicker
-                    v-model="datas.timeRange"
-                    start-placeholder="开始时间"
-                    end-placeholder="结束时间"
-                    @change="initData"
-                />
-            </div>
+  <PageContainer :breadcrumbs="[{ title: '系统用户' }, { title: '管理日志' }]">
+    <!-- 搜索区域 -->
+    <el-card shadow="never" class="search-card">
+      <SearchForm
+        v-model="datas.searchParam"
+        :columns="searchColumns"
+        layout="inline"
+        @search="initData"
+        @reset="resetSearch"
+      />
+    </el-card>
 
-            <el-select class="w-160" v-model="datas.status" placeholder="状态" clearable @change="initData">
-                <el-option label="成功" value="Success" />
-                <el-option label="失败" value="Fail" />
-            </el-select>
+    <!-- 表格区域 -->
+    <el-card shadow="never" class="table-card">
+      <ProTable
+        ref="proTableRef"
+        :data="datas.listData"
+        :loading="datas.loading"
+        :total="p.totalCount"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        v-model:page="p.pageIndex"
+        v-model:pageSize="p.pageSize"
+        @refresh="initData"
+        @sort-change="onSortChange"
+      >
+        <!-- 工具栏 -->
+        <template #toolbar-right>
+          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">清理日志</el-button>
+        </template>
 
-            <el-select class="w-160" v-model="datas.method" placeholder="请求方式" clearable @change="initData">
-                <el-option label="GET" value="GET" />
-                <el-option label="POST" value="POST" />
-                <el-option label="PUT" value="PUT" />
-                <el-option label="DELETE" value="DELETE" />
-                <el-option label="PATCH" value="PATCH" />
-            </el-select>
-
-            <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
-          </div>
-          <div class="actions-row">
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">清理日志</el-button>
-          </div>
-        </div>
-      </template>
-    </toolbar-box>
-    
-    <div class="content-box">
-      <el-card class="table-card">
-        <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" stripe class="table-list" @sort-change="onSortChange">
-          <el-table-column prop="userName" label="用户名" width="110" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="ip" label="IP" width="130"></el-table-column>
-          <el-table-column prop="controllerName" label="控制器" width="160" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="actionName" label="动作" width="160" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="method" label="请求方式" width="100">
-            <template #default="scope">
-              <el-tag size="small" effect="dark">{{scope.row.method}}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="path" label="请求路径" min-width="160">
-            <template #default="scope">
-              <span class="text-ellipsis" :title="scope.row.path">{{scope.row.path}}</span>
-              <span v-if="scope.row.query" class="sub-info text-ellipsis" :title="scope.row.query">{{scope.row.query}}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="osInfo" label="操作系统" width="120" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="duration" label="耗时" width="90" sortable="custom">
-            <template #default="scope">
-                <span :style="{color: scope.row.duration > 1000 ? 'orange' : 'inherit'}">{{ scope.row.duration }}ms</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="80" align="center">
-            <template #default="scope">
-              <el-tag size="small" type="success" effect="dark" v-if="scope.row.statusCode && scope.row.statusCode.toString().startsWith('2')">成功</el-tag>
-              <el-tag size="small" type="danger" effect="dark" v-else>失败</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdTime" label="操作时间" width="160" sortable="custom">
-            <template #default="scope">
-                {{ formatTime(scope.row.createdTime) }}
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="70" fixed="right" align="center">
-            <template #default="scope">
-              <el-button link type="primary" icon="View" title="查看详情" @click="openDetail(scope.row.id)"></el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
-      
-      <Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
-        @update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
-    </div>
+        <!-- 列定义 -->
+        <el-table-column prop="userName" label="用户名" width="110" show-overflow-tooltip />
+        <el-table-column prop="ip" label="IP" width="130" />
+        <el-table-column prop="controllerName" label="控制器" width="160" show-overflow-tooltip />
+        <el-table-column prop="actionName" label="动作" width="160" show-overflow-tooltip />
+        <el-table-column prop="method" label="请求方式" width="100">
+          <template #default="scope">
+            <el-tag size="small" effect="dark">{{ scope.row.method }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="path" label="请求路径" min-width="160">
+          <template #default="scope">
+            <span class="text-ellipsis" :title="scope.row.path">{{ scope.row.path }}</span>
+            <span v-if="scope.row.query" class="sub-info text-ellipsis" :title="scope.row.query">{{ scope.row.query }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip />
+        <el-table-column prop="osInfo" label="操作系统" width="120" show-overflow-tooltip />
+        <el-table-column prop="duration" label="耗时" width="90" sortable="custom">
+          <template #default="scope">
+            <span :style="{ color: scope.row.duration > 1000 ? 'orange' : 'inherit' }">{{ scope.row.duration }}ms</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="80" align="center">
+          <template #default="scope">
+            <el-tag size="small" type="success" effect="dark" v-if="scope.row.statusCode && scope.row.statusCode.toString().startsWith('2')">成功</el-tag>
+            <el-tag size="small" type="danger" effect="dark" v-else>失败</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createdTime" label="操作时间" width="160" sortable="custom">
+          <template #default="scope">
+            {{ formatTime(scope.row.createdTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="70" fixed="right" align="center">
+          <template #default="scope">
+            <el-button link type="primary" icon="View" title="查看详情" @click="openDetail(scope.row.id)"></el-button>
+          </template>
+        </el-table-column>
+      </ProTable>
+    </el-card>
 
     <!-- 详情弹窗组件 -->
-    <Detail ref="detailRef" />
-  </div>
+    <Detail v-model="datas.detailVisible" :id="datas.detailId" />
+  </PageContainer>
 </template>
 
 <script setup>
-  import { ref, reactive, getCurrentInstance, onMounted } from "vue"
-  import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-  import Pager from '@/components/table/Pager.vue'
-  import DateRangePicker from '@/components/control/DateRangePicker.vue'
-  import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
-  import { ManagerLogApi } from '@/api/manager/log.js'
-  import Detail from './detail.vue'
-  
-  //获取全局属性
-  const { proxy } = getCurrentInstance()
-  const tableRef = ref(null)
-  const detailRef = ref(null)
+import { ref, reactive, getCurrentInstance, onMounted, computed } from "vue"
+import PageContainer from '@/components/layout/PageContainer.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
+import ProTable from '@/components/table/ProTable.vue'
+import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
+import { ManagerLogApi } from '@/api/manager/log.js'
+import Detail from './detail.vue'
+import { useI18n } from 'vue-i18n'
 
-  // 分页与列表助手
-  const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
-  const { fetchApiList } = useListHelpers(proxy.$api)
-  
-  //定义属性
-  const datas = reactive({
-    loading: false,
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+const { t } = useI18n()
+const proTableRef = ref(null)
+
+// 分页与列表助手
+const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { fetchApiList } = useListHelpers(proxy.$api)
+
+// 定义属性
+const datas = reactive({
+  loading: false,
+  searchParam: {
     keyword: '',
     timeRange: [], // 时间范围
     status: '',    // 状态
-    method: '',    // 请求方式
-    listData: [],
-    orderBy: '-CreatedTime'
+    method: ''     // 请求方式
+  },
+  listData: [],
+  orderBy: '-CreatedTime',
+  detailVisible: false,
+  detailId: 0
+})
+
+// 搜索栏配置
+const searchColumns = computed(() => [
+  { prop: 'keyword', label: t('common.keyword') || '关键字', placeholder: '用户名/IP/控制器/动作' },
+  { 
+    prop: 'timeRange', 
+    label: '时间范围', 
+    type: 'date-picker', 
+    props: { 
+      type: 'daterange', 
+      startPlaceholder: '开始时间', 
+      endPlaceholder: '结束时间',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]
+    } 
+  },
+  { 
+    prop: 'status', 
+    label: '状态', 
+    type: 'select', 
+    options: [
+      { label: '成功', value: 'Success' },
+      { label: '失败', value: 'Fail' }
+    ],
+    placeholder: '请选择'
+  },
+  { 
+    prop: 'method', 
+    label: '请求方式', 
+    type: 'select', 
+    options: [
+      { label: 'GET', value: 'GET' },
+      { label: 'POST', value: 'POST' },
+      { label: 'PUT', value: 'PUT' },
+      { label: 'DELETE', value: 'DELETE' },
+      { label: 'PATCH', value: 'PATCH' }
+    ],
+    placeholder: '请选择'
+  }
+])
+
+// 格式化时间
+const formatTime = (time) => {
+  return time ? time : '-'
+}
+
+// 构建查询参数
+const buildListParams = () => {
+  const query = {
+    keyword: datas.searchParam.keyword,
+    logStatus: datas.searchParam.status,
+    method: datas.searchParam.method,
+    orderBy: datas.orderBy
+  }
+  // 处理时间范围
+  if (datas.searchParam.timeRange && datas.searchParam.timeRange.length === 2) {
+    query.startTime = datas.searchParam.timeRange[0]
+    query.endTime = datas.searchParam.timeRange[1]
+  }
+  return query
+}
+
+// 初始化数据
+const initData = async() => {
+  await fetchApiList({
+    apiMethod: ManagerLogApi.getLogs,
+    params: buildListParams(),
+    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => {
+      datas.listData = items || []
+      setFromHeaders(headers && headers['x-pagination'])
+    },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false }
   })
-  
-  // 格式化时间
-  const formatTime = (time) => {
-    return time ? time : '-'
-  }
+}
 
-  // 构建查询参数
-  const buildListParams = () => {
-    const query = {
-      keyword: datas.keyword,
-      logStatus: datas.status,
-      method: datas.method,
-      orderBy: datas.orderBy
-    }
-    // 处理时间范围
-    if (datas.timeRange && datas.timeRange.length === 2) {
-      query.startTime = datas.timeRange[0]
-      query.endTime = datas.timeRange[1]
-    }
-    return query
+// 重置搜索
+const resetSearch = () => {
+  datas.searchParam = {
+    keyword: '',
+    timeRange: [],
+    status: '',
+    method: ''
   }
+  initData()
+}
 
-  //初始化数据
-  const initData = async() => {
-    await fetchApiList({
-      apiMethod: ManagerLogApi.getLogs,
-      params: buildListParams(),
-      makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
-      onBefore: () => { datas.loading = true },
-      onSuccess: ({ items, headers }) => {
-        datas.listData = items || []
-        setFromHeaders(headers && headers['x-pagination'])
+// 表头排序
+const onSortChange = ({ prop, order }) => {
+  const orderBy = buildOrderByFromSort(
+    { prop, order },
+    {
+      defaultOrderBy: '-CreatedTime',
+      mapField: { 
+        createdTime: 'CreatedTime',
+        duration: 'Duration'
       },
-      onError: () => { datas.listData = [] },
-      onFinally: () => { datas.loading = false }
-    })
-  }
-
-  // 表头排序
-  const onSortChange = ({ prop, order }) => {
-    const orderBy = buildOrderByFromSort(
-        { prop, order },
-        {
-            defaultOrderBy: '-CreatedTime',
-            mapField: { 
-                createdTime: 'CreatedTime',
-                duration: 'Duration'
-            },
-        }
-    )
-    datas.orderBy = orderBy
-    p.pageIndex = 1
-    initData()
-  }
-
-  // 清理日志
-  const deleteCheckAll = () => {
-    proxy.$confirm('确认要清理30天前的日志吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }).then(() => {
-        // 调用清理接口
-        ManagerLogApi.deleteLogs(30).then(() => {
-             proxy.$message.success('清理成功')
-             initData() //重新加载列表
-        })
-    }).catch(() => { })
-  }
-
-  //分页事件
-  const handleSizeChange = (val) => onSizeChange(val, initData)
-  const handleCurrentChange = (val) => onCurrentChange(val, initData)
-
-  // 打开详情
-  const openDetail = (id) => {
-    if (detailRef.value) {
-        detailRef.value.open(id)
     }
-  }
-  
-  // 初始加载
-  onMounted(() => {
-      initData()
-  })
+  )
+  datas.orderBy = orderBy
+  p.pageIndex = 1
+  initData()
+}
+
+// 清理日志
+const deleteCheckAll = () => {
+  proxy.$confirm('确认要清理30天前的日志吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    // 调用清理接口
+    ManagerLogApi.deleteLogs(30).then(() => {
+      proxy.$message.success('清理成功')
+      initData() //重新加载列表
+    })
+  }).catch(() => { })
+}
+
+// 打开详情
+const openDetail = (id) => {
+  datas.detailId = id
+  datas.detailVisible = true
+}
+
+// 初始加载
+onMounted(() => {
+  initData()
+})
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
+.search-card {
+  margin-bottom: var(--app-margin);
+}
+
+.table-card {
+  border: none;
+}
+
 .sub-info {
-    color: #999; 
-    font-size: 12px; 
-    display: block; 
+  color: #999; 
+  font-size: 12px; 
+  display: block; 
 }
 .text-ellipsis {
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-    white-space: nowrap;
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  white-space: nowrap;
 }
 </style>

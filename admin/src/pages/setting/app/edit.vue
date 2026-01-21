@@ -131,7 +131,6 @@
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SettingAppApi } from '@/api/setting/app.js'
-import FormBox from '@/components/layout/FormBox.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 
 /*

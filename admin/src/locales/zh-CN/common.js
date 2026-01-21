@@ -1,5 +1,6 @@
 export default {
   search: '搜索',
+  keyword: '关键字',
   operator: '操作',
   reset: '重置',
   add: '新增',
