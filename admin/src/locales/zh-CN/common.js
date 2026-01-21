@@ -33,5 +33,8 @@ export default {
   tips: {
     saveSuccess: '保存成功',
     saveError: '保存失败'
+  },
+  tabs: {
+    info: '基本信息'
   }
 }

@@ -99,7 +99,7 @@
 	}
 }
 
-/* ========== 新增页面使用用：工具栏布局，不影响cms自带页面 ========== */
+/* ========== 第二版工具栏内容布局样式 身份挂历页面使用用：工具栏布局，不影响cms自带页面 ========== */
 .toolbar-box {
 	.lc-toolbar {
 		padding: 0px 0 0px;
@@ -129,3 +129,32 @@
 		.w-380 { width: 380px !important;}
 	}
 }
+
+/* =========================================================
+   第三版本 封装了搜索组件使用 Toolbar 布局 (用于新组件架构还原旧版视觉)
+   替代 toolbar-box，配合 SearchForm 和 ProTable 使用
+   ========================================================= */
+.lc-toolbar-container {
+	margin: 0 20px 8px 20px;
+	padding: 8px 0 0;
+
+	/* 搜索区：抵消 SearchForm 内部的 margin */
+	.filters-row {
+		margin-bottom: -10px; 
+	}
+
+	/* 操作按钮行：保留卡片样式 */
+	.actions-row {
+		display: flex;
+		justify-content: flex-end; /* 右对齐 */
+		gap: 10px;                 /* 按钮间距 */
+		margin-top: 18px;          /* 增加间距 (调整为 18px，解决间隙过小问题) */
+		background: var(--el-bg-color); 
+		border: 1px solid var(--el-border-color-light); 
+		border-radius: 4px;
+		padding: 10px;
+		box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
+	}
+}
+
+

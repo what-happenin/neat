@@ -2,28 +2,50 @@
   <div class="dialog-box">
     <el-dialog :title="dialogTitle" top="15vh" width="850px" v-model="dialogVisible" append-to-body destroy-on-close
       @closed="handleClosed">
-      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" label-width="160px">
-        <el-tab-pane :label="$t('common.tips')" name="info">
-          <template #label>
-            <span>{{ $t('setting.app.title') }}</span>
-          </template>
+      
+      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="info" label-width="170px">
+        <el-tab-pane :label="$t('common.tabs.info') || '基本信息'" name="info">
           <div class="tab-content">
             <div class="form-wrapper" style="width:100%">
               <!-- 1. 应用名称单独一行 -->
-              <el-form-item prop="name" :label="$t('setting.app.name')">
+              <el-form-item prop="name">
+                <template #label>
+                  <span>
+                    {{ $t('setting.app.name') }}
+                    <el-tooltip :content="$t('setting.app.placeholder.inputName')">
+                      <el-icon class="qtip"><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </span>
+                </template>
                 <el-input v-model="datas.model.name" :placeholder="$t('setting.app.placeholder.inputName')" />
               </el-form-item>
 
               <!-- 2. AppKey 和 AppSecret 同一行，并防止自动填充 -->
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item prop="appKey" :label="$t('setting.app.appKey')">
+                  <el-form-item prop="appKey">
+                    <template #label>
+                      <span>
+                        {{ $t('setting.app.appKey') }}
+                        <el-tooltip :content="$t('setting.app.placeholder.inputAppKey')">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
                     <el-input v-model="datas.model.appKey" :placeholder="$t('setting.app.placeholder.inputAppKey')"
                       autocomplete="off" />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item prop="appSecret" :label="$t('setting.app.appSecret')">
+                  <el-form-item prop="appSecret">
+                    <template #label>
+                      <span>
+                        {{ $t('setting.app.appSecret') }}
+                        <el-tooltip :content="$t('setting.app.placeholder.inputAppSecret')">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
                     <el-input v-model="datas.model.appSecret" show-password
                       :placeholder="$t('setting.app.placeholder.inputAppSecret')" autocomplete="new-password" />
                   </el-form-item>
@@ -31,7 +53,15 @@
               </el-row>
 
               <!-- 3. 权限范围单独一行，并优化显示 -->
-              <el-form-item prop="permissions" :label="$t('setting.app.permissions')">
+              <el-form-item prop="permissions">
+                <template #label>
+                  <span>
+                    {{ $t('setting.app.permissions') }}
+                    <el-tooltip :content="$t('setting.app.placeholder.inputPermissions')">
+                      <el-icon class="qtip"><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </span>
+                </template>
                 <el-input v-model="datas.model.permissions"
                   :placeholder="$t('setting.app.placeholder.inputPermissions')" />
               </el-form-item>
@@ -43,9 +73,17 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item prop="rateLimitPerMinute" :label="$t('setting.app.rateLimit')">
+                  <el-form-item prop="rateLimitPerMinute">
+                    <template #label>
+                      <span>
+                        {{ $t('setting.app.rateLimit') }}
+                        <el-tooltip :content="$t('setting.app.placeholder.inputRateLimit')">
+                          <el-icon class="qtip"><QuestionFilled /></el-icon>
+                        </el-tooltip>
+                      </span>
+                    </template>
                     <el-input-number v-model="datas.model.rateLimitPerMinute" :min="0" :max="99999999" :step="1"
-                      :precision="0" :placeholder="$t('setting.app.placeholder.inputRateLimit')" />
+                      :precision="0" :placeholder="$t('setting.app.placeholder.inputRateLimit')" style="width:100%" />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -54,7 +92,7 @@
                 <el-col :span="12">
                   <el-form-item prop="sortOrder" :label="$t('setting.app.sortOrder')">
                     <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" :step="1" :precision="0"
-                      :placeholder="$t('setting.app.placeholder.inputSort')" />
+                      :placeholder="$t('setting.app.placeholder.inputSort')" style="width:100%" />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -87,30 +125,42 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import FormBox from '@/components/layout/FormBox.vue'
 import { useI18n } from 'vue-i18n'
 import { SettingAppApi } from '@/api/setting/app.js'
+import FormBox from '@/components/layout/FormBox.vue'
+import { QuestionFilled } from '@element-plus/icons-vue'
+
+/*
+  页面：应用管理 - 编辑/新增 (App Edit)
+  功能：
+  1. 提供应用的创建和修改表单。
+  2. 支持弹窗模式 (asDialog=true) 和页面模式 (预留)。
+  3. 表单验证、数据加载、提交保存。
+*/
 
 const { t } = useI18n()
 const { proxy } = getCurrentInstance()
-const editFormRef = ref(null)
+const editFormRef = ref(null) // 表单引用
 
 const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  asDialog: { type: Boolean, default: true },
-  id: { type: Number, default: 0 }
+  modelValue: { type: Boolean, default: false }, // 弹窗显示状态 v-model
+  asDialog: { type: Boolean, default: true },    // 是否以弹窗形式展示
+  id: { type: Number, default: 0 }               // 编辑的 ID (0表示新增)
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 
+// 弹窗可见性控制 (双向绑定)
 const dialogVisible = computed({
   get: () => props.modelValue,
   set: (val) => emits('update:modelValue', val)
 })
 
+// 弹窗标题 (根据 ID 判断新增还是编辑)
 const dialogTitle = computed(() =>
   datas.model.id > 0 ? t('setting.app.dialog.edit') : t('setting.app.dialog.add')
 )
 
+// 创建默认数据模型 (工厂方法)
 const createDefaultModel = (id = 0) => ({
   id,
   name: '',
@@ -125,9 +175,9 @@ const createDefaultModel = (id = 0) => ({
 })
 
 const datas = reactive({
-  loading: false,
-  model: createDefaultModel(props.id),
-  rules: {
+  loading: false, // 提交/加载 Loading
+  model: createDefaultModel(props.id), // 表单数据模型
+  rules: { // 表单验证规则
     name: [
       { required: true, message: t('setting.app.validate.nameRequired'), trigger: 'blur' },
       { max: 200, message: t('setting.app.validate.nameMax'), trigger: 'blur' }
@@ -148,6 +198,7 @@ const datas = reactive({
 
 const currentId = computed(() => props.id || 0)
 
+// 初始化数据 (加载详情)
 const initData = async () => {
   if (currentId.value) {
     datas.loading = true
@@ -160,6 +211,7 @@ const initData = async () => {
   }
 }
 
+// 提交表单
 const submitForm = async () => {
   if (!editFormRef.value) return
   const valid = await editFormRef.value.form.validate().catch(() => false)
@@ -175,25 +227,29 @@ const submitForm = async () => {
       await SettingAppApi.updateApp(targetId, payload)
     } else {
       const res = await SettingAppApi.createApp(payload)
-      datas.model = res.data
+      datas.model = res.data // 更新为返回的新数据
     }
     proxy.$message.success(t('common.success'))
-    emits('saved', payload)
+    emits('saved', payload) // 触发保存成功事件
     closeDialog()
   } catch (e) {
+    // 错误处理由全局拦截器负责，此处仅需 catch 避免 crash
   } finally {
     datas.loading = false
   }
 }
 
+// 关闭弹窗
 const closeDialog = () => {
   emits('update:modelValue', false)
 }
 
+// 弹窗完全关闭后的回调
 const handleClosed = () => {
   emits('closed')
 }
 
+// 监听 ID 或 可见性变化，重新加载数据
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {
     datas.model = createDefaultModel(nid || 0)
@@ -201,9 +257,16 @@ watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   }
 })
 
+// 组件挂载逻辑
 onMounted(async () => {
   if (!props.asDialog) {
     await initData()
   }
 })
 </script>
+
+<style scoped lang="scss">
+
+
+
+</style>

@@ -172,10 +172,11 @@ export function useListHelpers(api) {
 }
 
 export function usePatchField(apiMethod, setLoading) {
-  const patchField = async (id, path, value) => {
+  const patchField = async (id, path, value, onSuccess) => {
     try {
       if (setLoading) setLoading(true)
       await apiMethod(id, [{ op: 'replace', path, value: value }])
+      if (onSuccess && typeof onSuccess === 'function') onSuccess()
     } catch (err) {
     } finally {
       if (setLoading) setLoading(false)

@@ -1,297 +1,116 @@
-/*主要内容*/
-.content-box {
-	padding: 0 20px;
-	&.block {
-		margin: -10px 0 -30px 0;
-		padding: 0;
-		.tab-content {
-			padding: 0;
-			border: none;
-		}
-		.table-form {
-			th,td {
-				padding: 10px 0;
-			}
-		}
-	}
-	&:after {
-		content: '';
-		display: block;
-		height: 20px;
-	}
-	.el-tree{
-		.tree-node {
-			flex: 1;
-			display: flex;
-			flex-flow: row wrap;
-			align-items: center;
-			justify-content: space-between;
-			padding-right: 5px;
-			line-height: 32px;
-		}
-		.el-tree-node__expand-icon {
-			font-size: 14px;
-		}
-		.el-tree-node__content {
-			padding: 3px 0;
-			height: auto;
-		}
-		.tools-box {
-			display: flex;
-			justify-content: flex-start;
-			flex-flow: row wrap;
-			margin-left: -10px;
-			.el-button--small {
-				margin-left: 5px;
-				padding: 7px;
-			}
-			.el-checkbox__label {
-				color: #999;
-				font-size: 13px;
-				padding-left: 5px;
-			}
-			.el-checkbox {
-				margin-left: 10px;
-				margin-right: 0;
-			}
-			.el-input-number--small {
-				width: 100px;
-			}
-		}
-	}
-	.dropdown{
-		.el-button.select {
-			padding: 12px 10px 12px 15px;
-			
-		}
-		.el-button.select > span {
-			display: flex;
-			justify-content: space-between;
-			min-width: 187px;
-		}
-		.el-button.check {
-			padding: 9px 10px;
-		}
-		.el-tag {
-			margin-left: 3px;
-		}
-	}
-	.picker-list {
-		margin-bottom: -18px;
-		.el-col {
-			margin-bottom: 18px;
-		}
-		.center {
-			text-align: center;
-		}
-	}
-	.select-list {
-		flex-grow: 1;
-		margin-left: -10px;
-		margin-bottom: -18px;
-		overflow: hidden;
-		.el-col {
-			margin-bottom: 18px;
-			padding-left: 10px;
-			.el-select {
-				box-sizing: border-box;
-				width: 100%;
-			}
-		}
-	}
-	.table-list {
-		width: 100%;
-		thead,tbody{
-			line-height: normal;
-		}
-		.el-button--small {
-			margin-left: 5px;
-			padding: 6px;
-		}
-		.el-tag {
-			margin: 3px 3px 3px 0;
-		}
-		.el-input-number--small {
-			width: 100%;
-		}
-		.nowrap {
-			white-space: nowrap;
-			text-overflow: ellipsis;
-			overflow: hidden;
-		}
-		.pic {
-			display: block;
-			float: left;
-			margin-right: 5px;
-			padding: 1px;
-			border: 1px solid #ecf5ff;
-			border-radius: 4px;
-			width: 36px;
-			height: 36px;
-			background: #fff;
-			.image-slot {
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				width: 100%;
-				height: 100%;
-				color: #ccc;
-			}
-			.image-slot {
-				i {
-					font-size: 20px;
-				}
-			}
-		}
-		h4 {
-			margin-bottom: 3px;
-			color: #606266;
-			font-size: 14px;
-			line-height: 1.8em;
-			white-space: nowrap;
-			text-overflow: ellipsis;
-			overflow: hidden;
-			b {
-				margin-left: 2px;
-			}
-		}
-		.date {
-			color: #909399;
-			font-size: 12px;
-			line-height: 1em;
-		}
-	}
-	.table-form {
-		border-radius: 4px;
-		line-height: 34px;
-		&.txt{
-			td {
-				padding: 10px 0;
-			}
-		}
-		th,td{
-			padding: 6px 0;
-			line-height: 23px;
-		}
-		.el-select {
-			width: 100%;
-		}
-		.el-radio {
-			padding: 10px 0;
-		}
-		.el-tag {
-			margin: 7px 0;
-		}
-		.el-link {
-			margin: auto 3px;
-			letter-spacing: 3px;
-		}
-		.el-button--small {
-			margin-left: 5px;
-			padding: 6px;
-		}
-		.nowrap {
-			white-space: nowrap;
-			text-overflow: ellipsis;
-			overflow: hidden;
-		}
-		.pic {
-			display: block;
-			float: left;
-			margin-right: 5px;
-			padding: 1px;
-			border: 1px solid #ecf5ff;
-			border-radius: 4px;
-			width: 50px;
-			height: 50px;
-			background: #fff;
-			.image-slot {
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				width: 100%;
-				height: 100%;
-				color: #ccc;
-				i {
-					font-size: 20px;
-				}
-			}
-		}
-		h4 {
-			margin-bottom: 5px;
-			color: #606266;
-			font-size: 14px;
-			line-height: 1.5em;
-			white-space: nowrap;
-			text-overflow: ellipsis;
-			overflow: hidden;
-			b {
-				margin-left: 2px;
-			}
-		}
-		.date {
-			color: #909399;
-			font-size: 12px;
-			line-height: 1em;
-		}
-	}
+/* =========================================================
+   内容区布局样式
+   包含：新版标准布局 (.main-body) 和 旧版兼容样式 (.content-box)
+   ========================================================= */
+
+/* --- 新版标准页面布局容器 --- */
+.main-body {
+  padding: 10px var(--app-padding) var(--app-padding); /* 减少顶部 Padding，避免面包屑位置过低 */
+  background-color: var(--el-bg-color-page);
+  min-height: calc(100vh - 60px); /* 减去头部高度，确保铺满 */
+
+  /* 标准卡片样式 (用于搜索栏、表格区) */
+  .el-card {
+    border: none;
+    border-radius: 4px;
+    margin-bottom: var(--app-margin);
+
+    /* 始终显示阴影的卡片样式调整 - 增强阴影以匹配旧版 */
+    &.is-always-shadow {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    
+    /* 移除卡片默认边框，使用阴影代替边界 */
+    border: none;
+  }
+
+  /* 搜索区卡片特定样式 */
+  .search-card {
+    .el-card__body {
+      padding: 18px 18px 0; /* 底部留白由 FormItem margin 处理 */
+    }
+    .el-form-item {
+      margin-bottom: 18px;
+    }
+  }
+
+  /* 表格区卡片特定样式 */
+  .table-card {
+    .el-card__body {
+      padding: var(--app-padding);
+    }
+
+    /* 表格上方工具栏 (左侧按钮/右侧操作) */
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    /* 分页器容器 */
+    .pagination-box {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
 }
 
-.content-box,
-.dialog-box {
-	.line {
-		text-align: center;
-	}
-	.mab-20 {
-		margin-bottom: 20px;
-	}
-	.mat-20 {
-		margin-top: 20px;
-	}
-	.note {
-		margin-left: 5px;
-		color: #ccc;
-		white-space: nowrap;
-	}
-	.el-table {
-		width: 100%;
-	}
-	.table-card{
-		.el-card__body {
-			padding: 0;
-		}
-	}
-	.el-tabs__header {
-		margin-bottom: 0;
-		.el-tabs__item {
-			&.is-active{
-				background: #fff;
-			}
-		}
-	}
-	.tab-content {
-		padding: 30px 40px 60px;
-		border-radius: 0 0 4px 4px;
-		border: 1px solid #E4E7ED;
-		border-top: none;
-		background: var(--el-bg-color);
-		.el-form-item__content {
-			color: #606266;
-		}
-		.el-card {
-			width: 100%;
-		}
-		.el-card__header{
-			padding: 15px 20px;
-			color: #606266;
-			font-weight: bold;
-		}
-	}
-	.card-header {
-		display: flex;
-		align-items: center;
-		i {
-			margin-right: 3px;
-		}
-	}
+/* --- 旧版样式兼容 (Deprecated) --- */
+/* 警告：请勿删除，未重构的页面依赖此样式 */
+.content-box {
+  padding: 20px;
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05); /* 恢复原有的阴影效果 */
+  margin: 0 20px; /* 恢复原有的外边距 */
+  min-height: 500px; /* 恢复原有的最小高度，避免空页面塌陷 */
+  
+  /* 确保内部元素有正确的默认排版 */
+  box-sizing: border-box;
+
+  /* 消除最小高度 (用于内容较少的页面，如应用列表) */
+  &.auto-height {
+    min-height: auto;
+  }
+}
+
+/* 兼容旧版容器内的表格样式微调 */
+.content-box .el-table {
+  margin-top: 10px;
+}
+
+/* 优化 Tabs 样式，使其更明显 */
+.el-tabs--card > .el-tabs__header {
+  border-bottom: 1px solid var(--el-border-color-light);
+  margin-bottom: 15px; /* 增加 Tab 和内容的间距 */
+}
+
+.el-tabs--card > .el-tabs__header .el-tabs__nav {
+  border: none;
+}
+
+.el-tabs--card > .el-tabs__header .el-tabs__item {
+  border: 1px solid transparent;
+  border-bottom: none;
+  color: var(--el-text-color-regular);
+  transition: all 0.3s;
+  border-radius: 4px 4px 0 0;
+  margin-right: 4px;
+
+  &:hover {
+    color: var(--el-color-primary);
+    background-color: var(--el-fill-color-light);
+  }
+
+  &.is-active {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-white);
+    border: 1px solid var(--el-border-color-light);
+    border-bottom-color: var(--el-color-white); /* 遮住底部分割线，实现融合效果 */
+    font-weight: bold;
+    position: relative;
+    top: 1px; /* 向下移动 1px 覆盖边框 */
+    box-shadow: 0 -2px 0 0 var(--el-color-primary); /* 顶部高亮条 */
+  }
 }

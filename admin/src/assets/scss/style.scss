@@ -1,23 +1,25 @@
 @charset "utf-8";
 
 /* =========================================================
-   SCSS Refactoring - 7-1 Pattern (Simplified)
+   SCSS 重构 - 7-1 模式 (简化版)
    ========================================================= */
 
-/* 1. Utils: Variables, Mixins, Functions */
+/* 1. 工具层: 变量、Mixins、函数 */
+/* 注意：Tokens 定义了基础设计语言，Variables 包含项目特定的覆盖 */
+@import "utils/tokens";
 @import "utils/variables";
 
-/* 2. Base: Reset, Typography, Global Defaults */
+/* 2. 基础层: 重置、排版、全局默认值 */
 @import "base/reset";
 
-/* 3. Components: Buttons, Forms, Specific Widgets */
+/* 3. 组件层: 按钮、表单、特定挂件 */
 @import "components/element";
 @import "components/business";
 
-/* 4. Layout: Structure, Grid, Header, Footer */
+/* 4. 布局层: 结构、网格、页眉、页脚 */
 @import "layout/toolbar";
 @import "layout/content";
 @import "layout/footer";
 
-/* 5. Pages: Specific Page Styles */
+/* 5. 页面层: 特定页面样式 */
 @import "pages/account";

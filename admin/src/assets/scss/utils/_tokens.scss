@@ -1,0 +1,33 @@
+/* 
+  =========================================================
+  [布局令牌] Layout Tokens
+  =========================================================
+  此文件专注于定义页面的【布局结构】与【间距尺寸】。
+  
+  作用：
+  1. 统一管理非颜色的设计原子（间距、圆角、层级、字体大小）。
+  2. 保持布局的结构化和一致性。
+  
+  区别于 _variables.scss：
+  - _tokens.scss: 负责 "骨架" (Space, Size, Radius, Z-Index)
+  - _variables.scss: 负责 "皮肤" (Color, Theme, Shadow)
+*/
+:root {
+  /* 间距布局 Token (Layout Spacing) */
+  --app-padding: 20px;       /* 页面内边距 */
+  --app-margin: 16px;        /* 模块间距 */
+  
+  /* 容器尺寸 (Container Size) */
+  --header-height: 60px;     /* 顶部导航高度 */
+  --sidebar-width: 220px;    /* 侧边栏宽度 */
+  --footer-height: 40px;     /* 底部高度 */
+  
+  /* 圆角 (Border Radius) */
+  --el-border-radius-base: 4px;
+  --el-border-radius-small: 2px;
+  
+  /* 层级 (Z-Index) - 统一管理以避免遮挡问题 */
+  --z-index-header: 1000;
+  --z-index-sidebar: 1001;
+  --z-index-modal: 2000;
+}

@@ -1,9 +1,24 @@
-/* ========== Element Plus 主题变量覆盖 ========== */
+/* 
+  =========================================================
+  [主题变量] Theme Variables
+  =========================================================
+  此文件专注于定义页面的【颜色系统】与【主题风格】。
+  
+  作用：
+  1. 覆盖 Element Plus 的默认颜色变量 (SCSS Override)。
+  2. 定义项目自定义的语义化颜色（如菜单背景、文字颜色）。
+  
+  区别于 _tokens.scss：
+  - _variables.scss: 负责 "皮肤" (Color, Theme, Shadow)
+  - _tokens.scss: 负责 "骨架" (Space, Size, Radius, Z-Index)
+*/
+
+/* ========== Element Plus 主题变量覆盖 (Element Plus Overrides) ========== */
 :root {
   /* 主色调 - 黑色系 (更深的黑色) */
   --el-color-primary: #1c1c1c;
   
-  /* 衍生色 - 基于 #111111 计算 */
+  /* 衍生色 - 基于 #111111 计算，用于 Hover/Active 状态 */
   --el-color-primary-light-3: #585858;
   --el-color-primary-light-5: #888888;
   --el-color-primary-light-7: #b8b8b8;
@@ -17,18 +32,18 @@
   --el-color-danger: #F56C6C;
   --el-color-info: #909399;
   
-  /* ========== 菜单配色变量 ========== */
+  /* ========== 菜单配色变量 (Sidebar) ========== */
   --menu-bg-color: #ffffff; /* 菜单背景 */
   --menu-primary-color: var(--el-color-primary);
   --menu-active-bg: var(--el-color-primary-light-9);
   --menu-active-text: var(--el-color-primary);
   --menu-hover-bg: var(--el-color-primary-light-9);
   --menu-icon-color: var(--el-color-primary);
-  --menu-text-color: #303133; /* 加深菜单文字颜色 */
-  --menu-text-secondary: #606266; /* 加深次要文字颜色 */
+  --menu-text-color: #303133; /* 菜单文字颜色 */
+  --menu-text-secondary: #606266; /* 次要文字颜色 */
 }
 
-/* ========== 暗夜模式配置 ========== */
+/* ========== 暗夜模式配置 (Dark Mode) ========== */
 html.dark {
   /* 主色调 - 保持灰蓝，适配深色背景 */
   --el-color-primary: #777a7d;
@@ -60,7 +75,7 @@ html.dark {
   --el-bg-color-page: #0a0a0a;
 }
 
-/* ========== 账号模块变量 (Account Module) ========== */
+/* ========== SCSS 变量 (Legacy/Custom) ========== */
 $brand-1: #d3d9e0; // 主色（更亮的考试云蓝）
 $brand-2: #9ba0a5; // 渐变中间色
 $brand-3: #c6d8ec; // 渐变深色

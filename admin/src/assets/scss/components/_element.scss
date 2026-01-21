@@ -17,6 +17,13 @@
 	min-width: 350px;
 }
 
+/* 按钮微调：确保 small 按钮足够紧凑 */
+.el-button--small {
+  padding: 5px 5px;
+  font-size: 12px;
+  border-radius: 3px;
+}
+
 /* ========== 全局滚动条优化 START ========== */
 /* 1) 统一弹框内滚动：让 .el-dialog__body 成为唯一滚动容器 */
 .el-dialog__body {

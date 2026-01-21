@@ -67,6 +67,17 @@ export const SettingAppApi = {
   },
 
   /**
+   * 删除三方应用 (单个)
+   * @param {Number} id 应用ID
+   */
+  deleteApp(id) {
+    return request.request({
+      url: `/api/system/sys-apps/${id}`,
+      method: 'delete'
+    })
+  },
+
+  /**
    * 删除三方应用 (支持批量)
    * @param {Array<Number>} ids ID数组
    */
