@@ -30,8 +30,7 @@ namespace DataAccess.Extensions
             {
                 var kw = searchParam.Keyword.Trim();
                 query = query.Where(x => (x.Name != null && x.Name.Contains(kw))
-                                      || (x.AppKey != null && x.AppKey.Contains(kw))
-                                      || (x.Permissions != null && x.Permissions.Contains(kw)));
+                                      || (x.AppKey != null && x.AppKey.Contains(kw)));
             }
 
             return query;

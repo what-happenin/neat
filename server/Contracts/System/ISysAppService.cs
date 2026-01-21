@@ -30,9 +30,14 @@ namespace Contracts.System
         Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
 
         /// <summary>
+        /// 根据ID获取应用详情
+        /// </summary>
+        Task<SysAppDto> GetByIdAsync(long id);
+
+        /// <summary>
         /// 新增应用
         /// </summary>
-        Task<SysApp> AddAsync(SysAppReqDto reqDto);
+        Task<SysAppDto> AddAsync(SysAppReqDto reqDto);
 
         /// <summary>
         /// 按ID更新应用

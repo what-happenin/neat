@@ -37,12 +37,11 @@ namespace Services.System
         private readonly ITextProvider _textProvider;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public SysAppService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard, ITextProvider textProvider)
+        public SysAppService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService,  ITextProvider textProvider)
             : base(contextFactory, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
-            _dataPermissionGuard = dataPermissionGuard;
             _textProvider = textProvider;
         }
 
@@ -108,12 +107,29 @@ namespace Services.System
         }
 
         /// <summary>
+        /// 根据ID获取应用详情
+        /// </summary>
+        public async Task<SysAppDto> GetByIdAsync(long id)
+        {
+            var app = await QueryAsync<SysApp>(q => q.Id == id)
+                     ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
+            return _mapper.Map<SysAppDto>(app);
+        }
+
+        /// <summary>
         /// 新增应用
         /// </summary>
-        public async Task<SysApp> AddAsync(SysAppReqDto reqDto)
+        public async Task<SysAppDto> AddAsync(SysAppReqDto reqDto)
         {
+            _context = _contextFactory.CreateContext(WriteRoRead.Read);
+            if (await _context.Set<SysApp>().AnyAsync(x => x.AppKey == reqDto.AppKey))
+            {
+                throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
+            }
+
             var entity = _mapper.Map<SysApp>(reqDto);
-            return await base.AddAsync(entity);
+            await base.AddAsync(entity);
+            return _mapper.Map<SysAppDto>(entity);
         }
 
         /// <summary>
@@ -122,6 +138,12 @@ namespace Services.System
         public async Task<bool> UpdateAsync(long id, SysAppReqDto reqDto)
         {
             _context = _contextFactory.CreateContext(WriteRoRead.Write);
+
+            if (await _context.Set<SysApp>().AnyAsync(x => x.AppKey == reqDto.AppKey && x.Id != id))
+            {
+                throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
+            }
+
             var model = await _context.Set<SysApp>().FirstOrDefaultAsync(q => q.Id == id)
                         ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
 

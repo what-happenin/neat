@@ -72,7 +72,7 @@ namespace DataAccess.Seeders.System
 
             root.AddChild(new MenuNode(860, "任务中心", "jobs", Permissions.System.Jobs.View, "/setting/jobs/list", "", "setting/jobs/list.vue", "/setting/jobs/list", "Job", "show,view,edit,add,delete") { SortId = 60 });
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/setting/file/list", "", "setting/file/list.vue", "/setting/file/list", "FileAsset", "show,view,delete") { SortId = 61 });
-            root.AddChild(new MenuNode(862, "OpenAPI", "sys_app", Permissions.System.OpenApi.View, "/setting/app/list", "", "setting/app/list.vue", "/setting/app/list", "SysApp", "show,view,add,edit,delete") { SortId = 62 });
+            root.AddChild(new MenuNode(862, "三方应用", "sys_app", Permissions.System.SysApp.View, "/setting/app/list", "", "setting/app/list.vue", "/setting/app/list", "SysApp", "show,view,add,edit,delete") { SortId = 62 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/setting/area/list", "", "setting/area/list.vue", "/setting/area/list", "Area", "show,view,add,edit,delete") { SortId = 63 };
             area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", Permissions.System.Area.Edit, "/setting/area/edit/:id?", "", "setting/area/edit.vue", "/setting/area/edit/:id?", "Area", "view,edit,add") { IsHidden = true, SortId = 10 });
             root.AddChild(area);

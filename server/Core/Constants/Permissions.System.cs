@@ -105,7 +105,7 @@ namespace Core.Constants
                 public const string Delete = "system:file:delete";
             }
 
-            public static class OpenApi
+            public static class SysApp
             {
                 public const string View = "system:app:view";
                 public const string Add = "system:app:add";

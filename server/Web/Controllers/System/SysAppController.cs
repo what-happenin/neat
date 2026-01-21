@@ -1,4 +1,3 @@
-using AutoMapper;
 using Web.Filters;
 using Core.Enums;
 using Core.Extensions;
@@ -10,20 +9,19 @@ using Domain.Dtos.System;
 using Core.Helpers;
 using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Core.Constants;
 
 namespace Web.Controllers.System
 {
     /// <summary>
     /// 三方应用配置管理
     /// </summary>
-    [Route("system/sys-app")]
     [Route("api/system/sys-apps")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class SysAppController(ISysAppService sysAppService, IMapper mapper, ITextProvider textProvider) : ControllerBase
+    public class SysAppController(ISysAppService sysAppService, ITextProvider textProvider) : ControllerBase
     {
         private readonly ISysAppService _sysAppService = sysAppService;
-        private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
         #region 管理员接口
@@ -32,6 +30,7 @@ namespace Web.Controllers.System
         /// 应用下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
         [HttpGet("options")]
+        [PermissionAuthorize(Permissions.System.SysApp.View)]
         public async Task<IActionResult> Options([FromQuery] SysAppParameter query)
         {
             if (query == null) query = new SysAppParameter();
@@ -44,6 +43,7 @@ namespace Web.Controllers.System
         /// 支持启用状态（IsActive）、拥有者（OwnerUserId）、关键字（Keyword）；可自定义排序（OrderBy 如："SortOrder,-Id"）
         /// </summary>
         [HttpGet]
+        [PermissionAuthorize(Permissions.System.SysApp.View)]
         public async Task<IActionResult> GetList([FromQuery] SysAppParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             if (searchParam.OrderBy != null
@@ -70,11 +70,10 @@ namespace Web.Controllers.System
         /// 根据ID获取单个应用
         /// </summary>
         [HttpGet("{id:long}")]
+        [PermissionAuthorize(Permissions.System.SysApp.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
-            var app = await _sysAppService.QueryAsync<SysApp>(q => q.Id == id)
-                     ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
-            var result = _mapper.Map<SysAppDto>(app);
+            var result = await _sysAppService.GetByIdAsync(id);
             return Ok(result);
         }
 
@@ -82,15 +81,10 @@ namespace Web.Controllers.System
         /// 新增应用
         /// </summary>
         [HttpPost]
+        [PermissionAuthorize(Permissions.System.SysApp.Add)]
         public async Task<IActionResult> Add([FromBody] SysAppReqDto reqDto)
         {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
-
-            var newEntity = await _sysAppService.AddAsync(reqDto);
-            var result = _mapper.Map<SysAppDto>(newEntity);
+            var result = await _sysAppService.AddAsync(reqDto);
             return Ok(result);
         }
 
@@ -98,13 +92,9 @@ namespace Web.Controllers.System
         /// 修改应用
         /// </summary>
         [HttpPut("{id:long}")]
+        [PermissionAuthorize(Permissions.System.SysApp.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] SysAppReqDto reqDto)
         {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
-
             await _sysAppService.UpdateAsync(id, reqDto);
             return NoContent();
         }
@@ -113,6 +103,7 @@ namespace Web.Controllers.System
         /// 局部更新字段（JSON Patch）
         /// </summary>
         [HttpPatch("{id:long}")]
+        [PermissionAuthorize(Permissions.System.SysApp.Edit)]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<SysAppReqDto> patchDocument)
         {
             await _sysAppService.PatchAsync(id, patchDocument);
@@ -124,6 +115,7 @@ namespace Web.Controllers.System
         /// 说明：物理删除（硬删），直接从数据库移除记录
         /// </summary>
         [HttpDelete("{id:long}")]
+        [PermissionAuthorize(Permissions.System.SysApp.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             await _sysAppService.DeleteAsync(q => q.Id == id);
@@ -135,6 +127,7 @@ namespace Web.Controllers.System
         /// 说明：物理删除（硬删）
         /// </summary>
         [HttpDelete]
+        [PermissionAuthorize(Permissions.System.SysApp.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
@@ -145,4 +138,3 @@ namespace Web.Controllers.System
         #endregion
     }
 }
-
