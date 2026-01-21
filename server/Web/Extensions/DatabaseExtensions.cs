@@ -7,7 +7,6 @@ using DataAccess.Seeders.Config;
 using DataAccess.Seeders.System;
 using DataAccess.Seeders.Member;
 using DataAccess.Seeders.Content;
-using DataAccess.Seeders.Demo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -54,8 +53,6 @@ namespace Web.Extensions
             services.AddScoped<IDataSeeder, ArticleSeeder>();
             services.AddScoped<IDataSeeder, ApplySeeder>();
             
-            // 5. 演示数据 (Demo Data - 仅开发环境)
-            services.AddScoped<IDataSeeder, DemoDataSeeder>();
 
             // 注册 EF Core 上下文 (Identity 和 业务共用)
             services.AddDbContext<AppDbContext>();

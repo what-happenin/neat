@@ -5,15 +5,12 @@ using Microsoft.Extensions.Options;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
-using Domain.Entities.Testing;
 using Domain.Abstractions.Entities;
 using Domain.Entities.System;
 using Domain.Entities.Manager;
 using Domain.Entities.Notification;
 using System.Reflection;
 using DataAccess.Interceptors;
-using Domain.Entities.DataOrg;
 using DataAccess.Abstractions;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -164,38 +161,12 @@ namespace DataAccess.Database
         public DbSet<Feedbacks>? Feedbacks { get; private set; }
         public DbSet<Links>? Links { get; private set; }
 
-        #region 教学模块 (Learning)
-        public DbSet<Course>? Courses { get; private set; }
-        public DbSet<CourseCategory>? CourseCategories { get; private set; }
-        public DbSet<Chapter>? Chapters { get; private set; }
-        public DbSet<Content>? Contents { get; private set; }
-        public DbSet<Resource>? Resources { get; private set; }
-        public DbSet<CourseResourceMap>? CourseResourceMaps { get; private set; }
-        #endregion
-
-        #region 测评模块 (Testing)
-        public DbSet<QuestionBank>? QuestionBanks { get; private set; }
-        public DbSet<QuestionCategory>? QuestionCategories { get; private set; }
-        public DbSet<Question>? Questions { get; private set; }
-        public DbSet<TestPaper>? TestPapers { get; private set; }
-        public DbSet<TestPaperQuestion>? TestPaperQuestions { get; private set; }
-        public DbSet<TestPaperStrategy>? TestPaperStrategies { get; private set; }
-        public DbSet<Quiz>? Quizzes { get; private set; }
-        public DbSet<AnswerSheet>? AnswerSheets { get; private set; }
-        public DbSet<AnswerSheetItem>? AnswerSheetItems { get; private set; }
-        #endregion
-
         #region 基础模块 (System/Assets)
         // 系统通用任务与文件资产
         public DbSet<Job>? Jobs { get; private set; }
         public DbSet<JobItem>? JobItems { get; private set; }
         public DbSet<FileAsset>? FileAssets { get; private set; }
         public DbSet<SysApp>? SysApps { get; private set; }
-        #endregion
-        
-        #region 数据组织 (DataOrg)
-        public DbSet<RefineTemplateGroup>? RefineTemplateGroups { get; private set; }
-        public DbSet<RefineTemplate>? RefineTemplates { get; private set; }
         #endregion
         
         #endregion

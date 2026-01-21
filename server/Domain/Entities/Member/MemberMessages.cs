@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Domain.Entities.Learning;
 using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
 

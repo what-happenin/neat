@@ -1,5 +1,4 @@
 using Newtonsoft.Json;
-using Domain.Entities.Learning;
 
 namespace Domain.WeChat
 {

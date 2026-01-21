@@ -21,14 +21,6 @@ global using Domain.Entities.Member;
 global using Domain.Entities.Order;
 global using Domain.Entities.System;
 
-// Module: Learning
-global using Domain.Entities.Learning;
-global using Domain.Dtos.Learning;
-
-// Module: Testing
-global using Domain.Entities.Testing;
-global using Domain.Dtos.Testing;
-
 global using Domain.Dtos.Apply;
 global using Domain.Dtos.Article;
 global using Domain.Dtos.Common;

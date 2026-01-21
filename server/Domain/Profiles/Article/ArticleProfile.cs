@@ -5,7 +5,6 @@ using Core.Helpers;
 using Core.Extensions;
 using Domain.Profiles.Resolvers;
 using Domain.Entities.Article;
-using Domain.Entities.Learning;
 using Domain.Dtos.Article;
 
 namespace Domain.Profiles

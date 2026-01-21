@@ -25,9 +25,7 @@ namespace DataAccess.Seeders.System
                 list.AddRange(GetHomeMenus());
                 list.AddRange(GetContentMenus());
                 list.AddRange(GetAppMenus());
-                list.AddRange(GetLearningMenus());
-                list.AddRange(GetAssessmentMenus());
-                list.AddRange(GetDataMenus());
+                
                 list.AddRange(GetMemberMenus());
                 list.AddRange(GetSystemMenus());
                 return list;

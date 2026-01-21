@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities.Learning;
+using Domain.Entities.Apply;
 
 namespace Domain.Dtos.Apply
 {

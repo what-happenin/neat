@@ -7,7 +7,7 @@ namespace DataAccess.Seeders.System
     {
         private static List<MenuNode> GetContentMenus()
         {
-            var root = new MenuNode(200, "内容管理", "content_root", Permissions.Content.Root, "", "iconfont icon-list-txt", "home/index.vue", "", "Article", "show")
+            var root = new MenuNode(200, "内容管理", "content_root", "", "", "iconfont icon-list-txt", "home/index.vue", "", "Article", "show")
             {
                 SortId = 20, IsSystem = true
             };
