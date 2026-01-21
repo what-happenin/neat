@@ -1,0 +1,141 @@
+using Web.Filters;
+using Core.Enums;
+using Core.Extensions;
+using Contracts.{{ ModuleName }};
+using Microsoft.AspNetCore.Mvc;
+using Core.Exceptions;
+using Domain.Entities.{{ ModuleName }};
+using Domain.Dtos.{{ ModuleName }};
+using Core.Helpers;
+using Domain.Dtos;
+using Server.Core.Infrastructure.Localization.Abstractions;
+using Core.Constants;
+using Microsoft.AspNetCore.JsonPatch;
+
+namespace Web.Controllers.{{ ModuleName }}
+{
+    /// <summary>
+    /// {{ ChineseName }}管理
+    /// </summary>
+    [Route("api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s")]
+    [ApiController]
+    [ApiExplorerSettings(GroupName = "{{ ModuleName | string.downcase }}")]
+    public class {{ FeatureName }}Controller : ControllerBase
+    {
+        private readonly I{{ FeatureName }}Service _{{ CamelFeatureName }}Service;
+        private readonly ITextProvider _textProvider;
+
+        public {{ FeatureName }}Controller(I{{ FeatureName }}Service {{ CamelFeatureName }}Service, ITextProvider textProvider)
+        {
+            _{{ CamelFeatureName }}Service = {{ CamelFeatureName }}Service;
+            _textProvider = textProvider;
+        }
+
+        /// <summary>
+        /// 获取{{ ChineseName }}列表（分页 + 对象化查询参数）
+        /// </summary>
+        [HttpGet]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.View)]
+        public async Task<IActionResult> GetList([FromQuery] {{ FeatureName }}Parameter searchParam, [FromQuery] PageParameter pageParam)
+        {
+            if (searchParam.OrderBy != null
+                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<{{ FeatureName }}Dto>())
+            {
+                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
+            }
+
+            var page = await _{{ CamelFeatureName }}Service.GetPageAsync(pageParam, searchParam);
+
+            var paginationMetadata = new
+            {
+                totalCount = page.TotalCount,
+                pageSize = page.PageSize,
+                pageIndex = page.PageIndex,
+                totalPages = page.TotalPages
+            };
+            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+
+            return Ok(page.Items);
+        }
+
+        /// <summary>
+        /// 获取{{ ChineseName }}下拉选项
+        /// </summary>
+        [HttpGet("options")]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.View)]
+        public async Task<IActionResult> GetOptions([FromQuery] {{ FeatureName }}Parameter searchParam)
+        {
+            var result = await _{{ CamelFeatureName }}Service.GetOptionsAsync(searchParam);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 获取{{ ChineseName }}详情
+        /// </summary>
+        [HttpGet("{id}")]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.View)]
+        public async Task<IActionResult> Get(long id)
+        {
+            var dto = await _{{ CamelFeatureName }}Service.GetByIdAsync(id);
+            return Ok(dto);
+        }
+
+        /// <summary>
+        /// 创建{{ ChineseName }}
+        /// </summary>
+        [HttpPost]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.Add)]
+        public async Task<IActionResult> Post([FromBody] {{ FeatureName }}ReqDto reqDto)
+        {
+            var dto = await _{{ CamelFeatureName }}Service.AddAsync(reqDto);
+            return CreatedAtAction(nameof(Get), new { id = dto.Id }, dto);
+        }
+
+        /// <summary>
+        /// 更新{{ ChineseName }}
+        /// </summary>
+        [HttpPut("{id}")]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.Edit)]
+        public async Task<IActionResult> Put(long id, [FromBody] {{ FeatureName }}ReqDto reqDto)
+        {
+            await _{{ CamelFeatureName }}Service.UpdateAsync(id, reqDto);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 局部更新{{ ChineseName }}
+        /// </summary>
+        [HttpPatch("{id}")]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.Edit)]
+        public async Task<IActionResult> Patch(long id, [FromBody] JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc)
+        {
+            if (patchDoc == null) return BadRequest();
+            await _{{ CamelFeatureName }}Service.PatchAsync(id, patchDoc);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 删除{{ ChineseName }}
+        /// </summary>
+        [HttpDelete("{id}")]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.Delete)]
+        public async Task<IActionResult> Delete(long id)
+        {
+            await _{{ CamelFeatureName }}Service.DeleteAsync(x => x.Id == id);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 批量删除{{ ChineseName }}
+        /// </summary>
+        [HttpDelete]
+        [PermissionAuthorize(Permissions.{{ ModuleName }}.{{ FeatureName }}.Delete)]
+        public async Task<IActionResult> DeleteBatch([FromQuery] string ids)
+        {
+            if (string.IsNullOrEmpty(ids)) return BadRequest();
+            var idList = ids.Split(',').Select(long.Parse).ToList();
+            await _{{ CamelFeatureName }}Service.DeleteAsync(x => idList.Contains(x.Id));
+            return NoContent();
+        }
+    }
+}

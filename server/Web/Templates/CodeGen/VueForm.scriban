@@ -1,0 +1,74 @@
+<template>
+  <div class="dialog-box">
+    <el-dialog :title="dialogTitle" top="15vh" width="600px" v-model="dialogVisible" append-to-body destroy-on-close
+      @closed="handleClosed">
+      
+      <PageForm pure>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="100px" @submit.prevent>
+          <el-form-item label="名称" prop="name">
+            <el-input v-model="datas.model.name" placeholder="请输入名称" />
+          </el-form-item>
+          
+          <el-form-item label="排序" prop="sortOrder">
+            <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" style="width:100%" />
+          </el-form-item>
+          
+          <el-form-item label="备注" prop="remark">
+            <el-input type="textarea" v-model="datas.model.remark" placeholder="请输入备注" />
+          </el-form-item>
+        </el-form>
+      </PageForm>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="closeDialog">取消</el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">确定</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { reactive, ref, computed, watch } from 'vue'
+import PageForm from '@/components/layout/PageForm.vue'
+import { useFormHelpers } from '@/composables/useFormHelpers'
+import { {{ FeatureName }}Api } from '@/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase }}.js'
+
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  id: { type: [Number, String], default: 0 },
+  asDialog: { type: Boolean, default: true }
+})
+const emit = defineEmits(['update:modelValue', 'saved'])
+
+// 表单默认值
+const defaultModel = {
+  id: 0,
+  name: '',
+  sortOrder: 0,
+  remark: ''
+}
+
+// 验证规则
+const rules = {
+  name: [{ required: true, message: '请输入名称', trigger: 'blur' }]
+}
+
+// 组合式 API 帮助函数
+const {
+  editFormRef,
+  datas,
+  dialogVisible,
+  dialogTitle,
+  initForm,
+  submitForm,
+  closeDialog,
+  handleClosed
+} = useFormHelpers(props, emit, {{ FeatureName }}Api, defaultModel, rules)
+
+// 监听 ID 变化加载数据
+watch(() => props.modelValue, (val) => {
+  if (val) initForm()
+})
+</script>

@@ -1,0 +1,101 @@
+import request from '@/request/index.js'
+
+/**
+ * {{ ModuleName }}模块 - {{ ChineseName }}接口
+ */
+export const {{ FeatureName }}Api = {
+  /**
+   * 获取{{ ChineseName }}分页列表
+   * @param {Object} params 查询参数
+   */
+  getList(params) {
+    return request.request({
+      url: '/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s',
+      method: 'get',
+      data: params
+    })
+  },
+
+  /**
+   * 获取{{ ChineseName }}详情
+   * @param {Number} id ID
+   */
+  get(id) {
+    return request.request({
+      url: `/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s/${id}`,
+      method: 'get'
+    })
+  },
+
+  /**
+   * 创建{{ ChineseName }}
+   * @param {Object} data 数据对象
+   */
+  create(data) {
+    return request.request({
+      url: '/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s',
+      method: 'post',
+      data: data
+    })
+  },
+
+  /**
+   * 更新{{ ChineseName }}
+   * @param {Number} id ID
+   * @param {Object} data 数据对象
+   */
+  update(id, data) {
+    return request.request({
+      url: `/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s/${id}`,
+      method: 'put',
+      data: data
+    })
+  },
+
+  /**
+   * 局部更新{{ ChineseName }}
+   * @param {Number} id ID
+   * @param {Array} patchOps Patch操作数组
+   */
+  patch(id, patchOps) {
+    return request.request({
+      url: `/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s/${id}`,
+      method: 'patch',
+      data: patchOps
+    })
+  },
+
+  /**
+   * 删除{{ ChineseName }}
+   * @param {Number} id ID
+   */
+  delete(id) {
+    return request.request({
+      url: `/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s/${id}`,
+      method: 'delete'
+    })
+  },
+
+  /**
+   * 批量删除{{ ChineseName }}
+   * @param {Array<Number>} ids ID数组
+   */
+  deleteBatch(ids) {
+    return request.request({
+      url: `/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s?ids=${ids.join(',')}`,
+      method: 'delete'
+    })
+  },
+
+  /**
+   * 获取{{ ChineseName }}下拉选项
+   * @param {Object} params 查询参数
+   */
+  getOptions(params) {
+    return request.request({
+      url: '/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s/options',
+      method: 'get',
+      data: params
+    })
+  }
+}

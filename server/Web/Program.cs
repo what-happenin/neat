@@ -9,6 +9,7 @@ using NLog.Web;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using DataAccess.Seeders;
+using Services.Dev;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,6 +72,13 @@ builder.Services.AddCustomLocalization(builder.Environment);
 
 // 注册项目业务服务
 builder.Services.AddProjectServices();
+
+// 注册 DevTools 服务 (仅开发环境)
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddTransient<ICodeGenService, CodeGenService>();
+}
+
 builder.Services.AddRateLimiter(options =>
 {
     options.AddPolicy("OpenApiPerClient", httpContext =>

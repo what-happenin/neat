@@ -1,0 +1,45 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+using Domain.Dtos.Common;
+
+namespace Domain.Dtos.{{ ModuleName }}
+{
+    /// <summary>
+    /// {{ ChineseName }}查询参数
+    /// </summary>
+    public class {{ FeatureName }}Parameter : BaseParameter
+    {
+        /// <summary>
+        /// 选项数量上限（仅 Options 接口使用）
+        /// </summary>
+        public int Limit { get; set; } = 1000;
+        
+        // TODO: 添加自定义查询参数
+        // public bool? IsActive { get; set; }
+    }
+
+    /// <summary>
+    /// {{ ChineseName }}请求 DTO (新增/修改)
+    /// </summary>
+    public class {{ FeatureName }}ReqDto
+    {
+        // TODO: 添加字段
+        [Required]
+        [StringLength(200)]
+        public string Name { get; set; }
+        
+        public int SortOrder { get; set; }
+        public string? Remark { get; set; }
+    }
+
+    /// <summary>
+    /// {{ ChineseName }}响应 DTO
+    /// </summary>
+    public class {{ FeatureName }}Dto : AuditableDto
+    {
+        // TODO: 添加字段
+        public string Name { get; set; }
+        public int SortOrder { get; set; }
+        public string? Remark { get; set; }
+    }
+}

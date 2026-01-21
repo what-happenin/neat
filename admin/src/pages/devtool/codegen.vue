@@ -1,0 +1,235 @@
+<template>
+  <PageContainer>
+    <el-row :gutter="20" class="codegen-container">
+      <!-- Left: Configuration -->
+      <el-col :span="8">
+        <el-card header="配置生成选项" shadow="never" class="config-card">
+          <el-form :model="config" label-width="100px">
+            <el-form-item label="选择实体">
+              <el-select 
+                v-model="config.entityName" 
+                filterable 
+                placeholder="请选择实体"
+                @change="handleEntityChange"
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="item in entities"
+                  :key="item.name"
+                  :label="`${item.name} (${item.description})`"
+                  :value="item.name"
+                />
+              </el-select>
+            </el-form-item>
+
+            <el-divider>基本信息</el-divider>
+
+            <el-form-item label="模块名称">
+              <el-input v-model="config.moduleName" placeholder="e.g. System" />
+            </el-form-item>
+            <el-form-item label="功能名称">
+              <el-input v-model="config.featureName" placeholder="e.g. Order" />
+            </el-form-item>
+            <el-form-item label="中文名称">
+              <el-input v-model="config.chineseName" placeholder="e.g. 订单" />
+            </el-form-item>
+
+            <el-divider>生成内容</el-divider>
+
+            <el-form-item>
+              <div class="checkbox-group">
+                <el-checkbox v-model="config.generateService">Service Interface & Impl</el-checkbox>
+                <el-checkbox v-model="config.generateController">Controller</el-checkbox>
+                <el-checkbox v-model="config.generateVueApi">Vue API</el-checkbox>
+                <el-checkbox v-model="config.generateVuePages">Vue Pages (List/Edit)</el-checkbox>
+              </div>
+            </el-form-item>
+
+            <el-form-item>
+              <el-button type="primary" @click="handlePreview" :loading="loading">预览代码</el-button>
+              <el-button type="success" @click="handleGenerate" :loading="generating">执行生成</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </el-col>
+
+      <!-- Right: Preview -->
+      <el-col :span="16">
+        <el-card header="代码预览" shadow="never" class="preview-card">
+          <el-tabs v-if="previewResults.length > 0" v-model="activeTab">
+            <el-tab-pane
+              v-for="file in previewResults"
+              :key="file.fileName"
+              :label="file.fileName"
+              :name="file.fileName"
+            >
+              <div class="code-header">
+                <el-tag size="small">{{ file.filePath }}</el-tag>
+                <el-button 
+                  type="primary" 
+                  link 
+                  :icon="DocumentCopy" 
+                  @click="handleCopyCode(file.content)"
+                >
+                  复制
+                </el-button>
+              </div>
+              <el-input
+                v-model="file.content"
+                type="textarea"
+                :rows="25"
+                readonly
+                class="code-editor"
+              />
+            </el-tab-pane>
+          </el-tabs>
+          <el-empty v-else description="请先配置并点击预览" />
+        </el-card>
+      </el-col>
+    </el-row>
+  </PageContainer>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { CodeGenApi } from '@/api/dev/codegen'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useClipboard } from '@vueuse/core'
+import { DocumentCopy } from '@element-plus/icons-vue'
+
+const { copy, copied, isSupported } = useClipboard()
+
+const loading = ref(false)
+const generating = ref(false)
+const entities = ref([])
+const previewResults = ref([])
+const activeTab = ref('')
+
+const config = reactive({
+  entityName: '',
+  moduleName: '',
+  featureName: '',
+  chineseName: '',
+  generateService: true,
+  generateController: true,
+  generateVueApi: true,
+  generateVuePages: true
+})
+
+onMounted(() => {
+  loadEntities()
+})
+
+const loadEntities = async () => {
+  try {
+    const res = await CodeGenApi.getEntities()
+    entities.value = res.data || res
+  } catch (err) {
+    console.error(err)
+    ElMessage.error('加载实体列表失败')
+  }
+}
+
+const handleEntityChange = (val) => {
+  const entity = entities.value.find(e => e.name === val)
+  if (entity) {
+    // Auto fill chinese name from description
+    config.chineseName = entity.description || entity.name
+    
+    // Auto guess module name (Domain.Entities.System.SysUser -> System)
+    if (entity.fullName) {
+      const parts = entity.fullName.split('.')
+      // 例如 Domain.Entities.System.SysUser -> parts[0]=Domain, parts[1]=Entities, parts[2]=System
+      if (parts.length >= 4) {
+        config.moduleName = parts[parts.length - 2]
+      }
+    }
+    
+    // Auto guess feature name (SysUser -> User)
+    // 简单的去除 Sys 前缀逻辑，视项目规范而定
+    if (entity.name.startsWith('Sys')) {
+      config.featureName = entity.name.substring(3)
+    } else {
+      config.featureName = entity.name
+    }
+  }
+}
+
+const handlePreview = async () => {
+  if (!config.entityName) {
+    ElMessage.warning('请先选择实体')
+    return
+  }
+  
+  loading.value = true
+  try {
+    const res = await CodeGenApi.preview(config)
+    previewResults.value = res.data || res
+    if (previewResults.value.length > 0) {
+      activeTab.value = previewResults.value[0].fileName
+    }
+  } catch (err) {
+    console.error(err)
+    ElMessage.error('预览失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleGenerate = async () => {
+  if (!config.entityName) {
+    ElMessage.warning('请先选择实体')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm('确定要生成代码文件吗？这将覆盖同名文件，请谨慎操作！', '覆盖警告', {
+      type: 'warning',
+      confirmButtonText: '确定生成',
+      cancelButtonText: '取消'
+    })
+    
+    generating.value = true
+    await CodeGenApi.generate(config)
+    ElMessage.success('代码生成成功！请在VS Code中查看生成的代码。')
+  } catch (err) {
+    if (err !== 'cancel') {
+      console.error(err)
+      ElMessage.error('生成失败')
+    }
+  } finally {
+    generating.value = false
+  }
+}
+
+const handleCopyCode = async (content) => {
+  if (!isSupported.value) {
+    ElMessage.warning('您的浏览器不支持自动复制')
+    return
+  }
+  await copy(content)
+  ElMessage.success('代码已复制到剪贴板')
+}
+</script>
+
+<style scoped>
+.codegen-container {
+  padding: 20px;
+}
+.config-card {
+  height: 100%;
+}
+.preview-card {
+  height: 100%;
+}
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.code-editor {
+  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+}
+</style>
