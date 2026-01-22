@@ -133,61 +133,74 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagersDto> AddAsync(ManagersEditDto modelDto)
         {
-            //检查角色是否存在
-            var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                ?? throw new ResponseException("指定的角色不存在");
-            if (string.IsNullOrWhiteSpace(modelDto.Password))
+            // 使用事务确保用户和管理员信息的一致性
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                throw new ResponseException("密码不能为空");
+                //检查角色是否存在
+                var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
+                    ?? throw new ResponseException("指定的角色不存在");
+                if (string.IsNullOrWhiteSpace(modelDto.Password))
+                {
+                    throw new ResponseException("密码不能为空");
+                }
+
+                // 新增前唯一性检查（必须）
+                if (!string.IsNullOrWhiteSpace(modelDto.UserName)
+                    && await _userManager.FindByNameAsync(modelDto.UserName) != null)
+                    throw new ResponseException("用户名已存在");
+
+                if (!string.IsNullOrWhiteSpace(modelDto.Email)
+                    && await _userManager.FindByEmailAsync(modelDto.Email) != null)
+                    throw new ResponseException("邮箱已存在");
+
+                if (!string.IsNullOrWhiteSpace(modelDto.Phone)
+                    && await _userManager.Users.AnyAsync(u => u.PhoneNumber == modelDto.Phone))
+                    throw new ResponseException("手机号已存在");
+
+                //创建用户对象
+                var user = new ApplicationUser()
+                {
+                    UserName = modelDto.UserName,
+                    Email = modelDto.Email,
+                    PhoneNumber = modelDto.Phone,
+                    Status = modelDto.Status,
+                    OrgId = modelDto.OrgId,
+                    ForceChangePassword = true
+                };
+                
+                //将用户管理员信息关联
+                //始终创建管理员信息表，即使是普通用户(RoleType=0)，以确保GetInfo等接口可用
+                user.Manager = new Managers()
+                {
+                    UserId = user.Id,
+                    Avatar = modelDto.Avatar,
+                    RealName = modelDto.RealName,
+                    IsAudit = modelDto.IsAudit,
+                    AddTime = DateTime.Now,
+                    OrgId = modelDto.OrgId
+                };
+                //HASH密码，保存用户
+                var result = await _userManager.CreateAsync(user, modelDto.Password);
+                if (!result.Succeeded)
+                {
+                    throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+                }
+
+                // 在 CreateAsync 成功后添加角色
+                await _userManager.AddToRoleAsync(user, role.Name!);
+
+                // 提交事务
+                await transaction.CommitAsync();
+
+                //映射成DTO
+                return _mapper.Map<ManagersDto>(user.Manager);
             }
-
-            // 新增前唯一性检查（必须）
-            if (!string.IsNullOrWhiteSpace(modelDto.UserName)
-                && await _userManager.FindByNameAsync(modelDto.UserName) != null)
-                throw new ResponseException("用户名已存在");
-
-            if (!string.IsNullOrWhiteSpace(modelDto.Email)
-                && await _userManager.FindByEmailAsync(modelDto.Email) != null)
-                throw new ResponseException("邮箱已存在");
-
-            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
-                && await _userManager.Users.AnyAsync(u => u.PhoneNumber == modelDto.Phone))
-                throw new ResponseException("手机号已存在");
-
-            //创建用户对象
-            var user = new ApplicationUser()
+            catch
             {
-                UserName = modelDto.UserName,
-                Email = modelDto.Email,
-                PhoneNumber = modelDto.Phone,
-                Status = modelDto.Status,
-                OrgId = modelDto.OrgId,
-                ForceChangePassword = true
-            };
-            
-            //将用户管理员信息关联
-            //始终创建管理员信息表，即使是普通用户(RoleType=0)，以确保GetInfo等接口可用
-            user.Manager = new Managers()
-            {
-                UserId = user.Id,
-                Avatar = modelDto.Avatar,
-                RealName = modelDto.RealName,
-                IsAudit = modelDto.IsAudit,
-                AddTime = DateTime.Now,
-                OrgId = modelDto.OrgId
-            };
-            //HASH密码，保存用户
-            var result = await _userManager.CreateAsync(user, modelDto.Password);
-            if (!result.Succeeded)
-            {
-                throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+                await transaction.RollbackAsync();
+                throw;
             }
-
-            // 在 CreateAsync 成功后添加角色
-            await _userManager.AddToRoleAsync(user, role.Name!);
-
-            //映射成DTO
-            return _mapper.Map<ManagersDto>(user.Manager);
         }
 
         /// <summary>
@@ -423,6 +436,8 @@ namespace Services.Manager
             Dictionary<string, ApplicationRole> roleTitleMap,
             ImportResult<ManagerImportDto> result)
         {
+            // 使用事务确保单行数据一致性
+            using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
                 // 查找角色
@@ -479,13 +494,14 @@ namespace Services.Manager
                 };
 
                 // 使用当前服务的上下文保存管理员信息
-                // 注意：这里频繁创建Context对性能有影响，但在大批量导入前（Phase 3 Bulk Insert）暂维持现状以保证逻辑正确
-                // var ctx = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
                 await _context.Set<Managers>().AddAsync(manager);
                 await _context.SaveChangesAsync();
+                
+                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync();
                 result.Errors.Add(new ImportError(rowIndex, "系统错误", ex.Message));
             }
         }

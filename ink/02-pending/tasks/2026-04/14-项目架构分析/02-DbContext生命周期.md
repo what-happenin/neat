@@ -1,9 +1,9 @@
 # 架构决策报告：DbContext 生命周期重构方案
 
-> **Status**: Approved (Proposed)  
+> **Status**: Approved (Implemented)  
 > **Author**: AI Architect  
-> **Date**: 2026-04-14  
-> **Priority**: P0 (Critical)
+> **Date**: 2026-04-14 (Updated 2026-01-23)  
+> **Priority**: P0 (Critical) - **COMPLETED**
 
 ## 1. 核心结论 (Executive Summary)
 
@@ -181,7 +181,7 @@ A: 早期的 .NET Core 迁移阶段，或某些为了兼容 WinForm/WPF 等非 S
 
 基于对 `BaseService` 和 `ManagerService` 等核心代码的深度分析，除了生命周期重构外，以下优化建议能显著提升开发效率和代码质量，且不会引入过度设计：
 
-### 7.1 彻底清理 BaseService (减负)
+### 7.1 彻底清理 BaseService (减负) [已完成]
 
 目前的 `BaseService` 承担了太多“旧时代的包袱”。
 *   **移除 `WriteRoRead` 枚举**：既然决定不做代码级读写分离，这个枚举就是干扰项，直接删除。
@@ -216,7 +216,7 @@ await _context.Users
 *   **保持**：继续在“读操作”中使用 `ProjectTo` 将 Entity 直接投影为 DTO。
 *   **避免**：不要在 Service 内部手动 `new DTO { ... }`，除非逻辑非常特殊。
 
-### 7.6 警惕 MemoryCache 的反射实现 (潜在炸弹)
+### 7.6 警惕 MemoryCache 的反射实现 (潜在炸弹) [已完成]
 
 `InMemoryCacheService` 中使用了**反射** (`GetField("_entries")`) 来获取所有缓存 Key，用于支持 `RemovePatternAsync`。
 *   **风险**：这是**极度脆弱**的写法。Microsoft 每次更新 .NET 版本（如 .NET 8 -> 9），`MemoryCache` 的内部字段名都可能改变。一旦改变，反射将返回 `null`，导致 `RemovePatternAsync` **静默失败**。

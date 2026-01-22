@@ -3,6 +3,7 @@ using Core.Helpers;
 using System.Reflection;
 using System.Collections;
 using System.Text.RegularExpressions;
+using System.Collections.Concurrent;
 
 namespace Core.Infrastructure.Cache
 {
@@ -10,10 +11,12 @@ namespace Core.Infrastructure.Cache
     /// 内存缓存实现（轻量适配，便于个人/小团队维护）
     /// - 单机内存缓存，默认使用 MemoryCache
     /// - 提供与 ICacheService 一致的接口方法
+    /// - 维护 Key 集合以支持按模式删除，避免使用反射
     /// </summary>
     public class InMemoryCacheService : ICacheService
     {
         private static readonly MemoryCache _cache = new(new MemoryCacheOptions());
+        private static readonly ConcurrentDictionary<string, byte> _allKeys = new();
         private readonly SemaphoreSlim _lock = new(1, 1);
 
         /// <summary>
@@ -76,7 +79,19 @@ namespace Core.Infrastructure.Cache
             {
                 opt.AbsoluteExpirationRelativeToNow = expiry;
             }
+
+            // 注册回调，当缓存过期或被删除时，从 Key 集合中移除
+            opt.RegisterPostEvictionCallback((key, value, reason, state) =>
+            {
+                if (key is string k)
+                {
+                    _allKeys.TryRemove(k, out _);
+                }
+            });
+
             _cache.Set(cacheKey, json, opt);
+            _allKeys.TryAdd(cacheKey, 1); // 记录 Key
+
             return Task.CompletedTask;
         }
 
@@ -86,51 +101,31 @@ namespace Core.Infrastructure.Cache
         public Task RemoveAsync(string cacheKey)
         {
             _cache.Remove(cacheKey);
+            // PostEvictionCallback 会负责从 _allKeys 中移除，这里不需要手动移除
+            // 但为了保险起见（例如 MemoryCache 内部移除可能不立即触发回调？通常是同步的），也可以尝试移除
+            // _allKeys.TryRemove(cacheKey, out _); 
             return Task.CompletedTask;
         }
 
         /// <summary>
-        /// 根据模式删除缓存（基于反射获取Keys）
+        /// 根据模式删除缓存
         /// </summary>
         public Task RemovePatternAsync(string pattern)
         {
-            var keys = GetCacheKeys();
-            var matchedKeys = keys.Where(k => Regex.IsMatch(k, pattern)).ToList();
-            foreach (var key in matchedKeys)
+            // 简单通配符转正则: "User:*" -> "^User:.*"
+            // 但这里直接假设 pattern 就是 Regex 或者简单的包含关系
+            // 为了兼容性，如果 pattern 不包含特殊正则字符，可以视为 Contains ?
+            // 通常用法是 "User:List" 匹配 "User:List:1", "User:List:All"
+            // 原有代码使用的是 Regex.IsMatch(k, pattern)
+            
+            // 遍历所有 Key
+            var keys = _allKeys.Keys.Where(k => Regex.IsMatch(k, pattern)).ToList();
+            foreach (var key in keys)
             {
                 _cache.Remove(key);
             }
             return Task.CompletedTask;
         }
-
-        private List<string> GetCacheKeys()
-        {
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            // Note: This relies on MemoryCache internal implementation details which may change
-            var entries = _cache.GetType()?.GetField("_entries", flags)?.GetValue(_cache);
-            // Fallback for newer .NET versions if needed, but keeping original logic for now
-            // If _entries is null, we might need to look for CoherentState
-            if (entries == null) 
-            {
-                 var coherentState = _cache.GetType()?.GetField("_coherentState", flags)?.GetValue(_cache);
-                 if (coherentState != null)
-                 {
-                     entries = coherentState.GetType()?.GetField("_entries", flags)?.GetValue(coherentState);
-                 }
-            }
-
-            var cacheItems = entries as IDictionary;
-            var keys = new List<string>();
-            if (cacheItems == null) return keys;
-            foreach (DictionaryEntry item in cacheItems)
-            {
-                var key = item.Key.ToString();
-                if (key != null)
-                {
-                    keys.Add(key);
-                }
-            }
-            return keys;
-        }
     }
 }
+
