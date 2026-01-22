@@ -10,6 +10,7 @@ using Core.Helpers;
 using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
+using Microsoft.AspNetCore.Http;
 
 namespace Web.Controllers.System
 {
@@ -19,6 +20,7 @@ namespace Web.Controllers.System
     [Route("api/system/sys-apps")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
+    [Produces("application/json")]
     public class SysAppController(ISysAppService sysAppService, ITextProvider textProvider) : ControllerBase
     {
         private readonly ISysAppService _sysAppService = sysAppService;
@@ -44,7 +46,8 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpGet]
         [PermissionAuthorize(Permissions.System.SysApp.View)]
-        public async Task<IActionResult> GetList([FromQuery] SysAppParameter searchParam, [FromQuery] PageParameter pageParam)
+        [ProducesResponseType(typeof(IEnumerable<SysAppDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<SysAppDto>>> GetList([FromQuery] SysAppParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SysAppDto>())
@@ -71,7 +74,9 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpGet("{id:long}")]
         [PermissionAuthorize(Permissions.System.SysApp.View)]
-        public async Task<IActionResult> GetById([FromRoute] long id)
+        [ProducesResponseType(typeof(SysAppDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<SysAppDto>> GetById([FromRoute] long id)
         {
             var result = await _sysAppService.GetByIdAsync(id);
             return Ok(result);
@@ -82,10 +87,12 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpPost]
         [PermissionAuthorize(Permissions.System.SysApp.Add)]
-        public async Task<IActionResult> Add([FromBody] SysAppReqDto reqDto)
+        [ProducesResponseType(typeof(SysAppDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<SysAppDto>> Add([FromBody] SysAppReqDto reqDto)
         {
             var result = await _sysAppService.AddAsync(reqDto);
-            return Ok(result);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
         /// <summary>
@@ -93,7 +100,10 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpPut("{id:long}")]
         [PermissionAuthorize(Permissions.System.SysApp.Edit)]
-        public async Task<IActionResult> Update([FromRoute] long id, [FromBody] SysAppReqDto reqDto)
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> Update([FromRoute] long id, [FromBody] SysAppReqDto reqDto)
         {
             await _sysAppService.UpdateAsync(id, reqDto);
             return NoContent();
@@ -104,7 +114,10 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpPatch("{id:long}")]
         [PermissionAuthorize(Permissions.System.SysApp.Edit)]
-        public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<SysAppReqDto> patchDocument)
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<SysAppReqDto> patchDocument)
         {
             await _sysAppService.PatchAsync(id, patchDocument);
             return NoContent();
@@ -116,7 +129,9 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpDelete("{id:long}")]
         [PermissionAuthorize(Permissions.System.SysApp.Delete)]
-        public async Task<IActionResult> Delete([FromRoute] long id)
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> Delete([FromRoute] long id)
         {
             await _sysAppService.DeleteAsync(q => q.Id == id);
             return NoContent();
@@ -128,7 +143,9 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpDelete]
         [PermissionAuthorize(Permissions.System.SysApp.Delete)]
-        public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult> DeleteByIds([FromQuery] string ids)
         {
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             await _sysAppService.DeleteAsync(q => idList.Contains(q.Id));
