@@ -7,7 +7,8 @@
     "dev": "vite --host --mode development",
     "build": "vite build --mode production",
     "build:dev": "vite build --mode development",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:system": "openapi-generator-cli generate --generator-key system-api"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -27,7 +28,11 @@
     "vue3-json-viewer": "^2.4.1"
   },
   "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.28.0",
+    "@types/axios": "^0.9.36",
+    "@types/node": "^25.0.10",
     "@vitejs/plugin-vue": "^4.5.0",
+    "typescript": "^5.9.3",
     "vite": "^5.0.0"
   }
 }

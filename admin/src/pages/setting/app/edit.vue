@@ -129,9 +129,13 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
+import PageForm from '@/components/layout/PageForm.vue'
 import { useI18n } from 'vue-i18n'
-import { SettingAppApi } from '@/api/setting/app.js'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import { createApi } from '@/api/client-factory'
+import { SysAppApi } from '@/api/generated/system'
+
+const sysAppApi = createApi(SysAppApi)
 
 /*
   页面：应用管理 - 编辑/新增 (App Edit)
@@ -207,7 +211,7 @@ const initData = async () => {
   if (currentId.value) {
     datas.loading = true
     try {
-      const res = await SettingAppApi.getApp(currentId.value)
+      const res = await sysAppApi.apiSystemSysAppsIdGet(currentId.value)
       datas.model = res.data
     } finally {
       datas.loading = false
@@ -228,9 +232,9 @@ const submitForm = async () => {
   datas.loading = true
   try {
     if (isEdit) {
-      await SettingAppApi.updateApp(targetId, payload)
+      await sysAppApi.apiSystemSysAppsIdPut(targetId, payload)
     } else {
-      const res = await SettingAppApi.createApp(payload)
+      const res = await sysAppApi.apiSystemSysAppsPost(payload)
       datas.model = res.data // 更新为返回的新数据
     }
     proxy.$message.success(t('common.success'))

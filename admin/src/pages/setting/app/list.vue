@@ -88,11 +88,14 @@ import EditPage from './edit.vue'
 import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort, usePatchField } from '@/composables/useListHelpers'
 import { useI18n } from 'vue-i18n'
 import { useEnumStore } from '@/stores/enums'
-import { SettingAppApi } from '@/api/setting/app.js'
+import { createApi } from '@/api/client-factory'
+import { SysAppApi } from '@/api/generated/system'
+
+const sysAppApi = createApi(SysAppApi)
 
 /*
   页面：应用管理列表 (App List)
-  重构：使用新版布局组件 (PageContainer, Toolbar)
+  重构：使用新版布局组件 (PageContainer, Toolbar) 并采用自动生成的 API 契约
 */
 
 // 常量定义
@@ -126,7 +129,7 @@ const datas = reactive({
 })
 
 // 快速编辑字段 (用于列表中的 Switch 和 InputNumber 直接更新)
-const { patchField } = usePatchField(SettingAppApi.patchApp, val => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => sysAppApi.apiSystemSysAppsIdPatch(id, patch), val => { datas.loading = val })
 
 // 更新字段
 const updateField = (id, field, value) => {
@@ -168,7 +171,19 @@ const initData = async () => {
 
   // 调用通用列表获取方法
   await fetchApiList({
-    apiMethod: SettingAppApi.getApps, // API 方法
+    apiMethod: (p) => sysAppApi.apiSystemSysAppsGet(
+      p.isActive, // isActive
+      undefined,  // ownerUserId
+      undefined,  // limit
+      undefined,  // siteId
+      p.keyword,  // keyword
+      undefined,  // status
+      p.orderBy,  // orderBy
+      undefined,  // fields
+      undefined,  // format
+      p.pageIndex,// pageIndex
+      p.pageSize  // pageSize
+    ),
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }), // 分页参数
     onBefore: () => { datas.loading = true },
@@ -216,7 +231,7 @@ const handleSelectionChange = (val) => {
 // 删除单个
 const deleteItem = (id) => {
     confirmDelete({
-        apiMethod: () => SettingAppApi.deleteApp(id),
+        apiMethod: () => sysAppApi.apiSystemSysAppsIdDelete(id),
         onSuccess: () => initData()
     })
 }
@@ -229,7 +244,7 @@ const deleteCheckAll = () => {
         return
     }
     confirmDelete({
-        apiMethod: () => SettingAppApi.deleteApps(ids),
+        apiMethod: () => sysAppApi.apiSystemSysAppsDelete(ids.join(',')),
         onSuccess: () => {
              proTableRef.value?.clearSelection()
              initData()
