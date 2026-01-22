@@ -9,14 +9,9 @@ using Core.Enums;
 
 namespace DataAccess.Seeders.Content
 {
-    public class ArticleSeeder : IDataSeeder
+    public class ArticleSeeder(AppDbContext context) : IDataSeeder
     {
-        private readonly IDbContextFactory _contextFactory;
-
-        public ArticleSeeder(IDbContextFactory contextFactory)
-        {
-            _contextFactory = contextFactory;
-        }
+        private readonly AppDbContext _context = context;
 
         public int Order => 101; // 在 DemoDataSeeder (100) 之后执行
         
@@ -31,7 +26,7 @@ namespace DataAccess.Seeders.Content
 
         public async Task SeedAsync()
         {
-            using var context = _contextFactory.CreateContext(WriteRoRead.Write);
+            var context = _context;
 
             // 1. 文章标签
             if (!await context.Set<ArticleLabels>().AnyAsync())

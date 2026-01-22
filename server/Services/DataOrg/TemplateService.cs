@@ -29,8 +29,8 @@ namespace Services.DataOrg
         private readonly IFileUrlProvider _fileUrlProvider;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public TemplateService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider, IFileUrlProvider fileUrlProvider, IHttpContextAccessor httpContextAccessor)
-            : base(contextFactory, cacheService)
+        public TemplateService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider, IFileUrlProvider fileUrlProvider, IHttpContextAccessor httpContextAccessor)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -43,7 +43,6 @@ namespace Services.DataOrg
         /// </summary>
         public async Task<PaginationList<TemplateDto>> GetPageAsync(PageParameter pageParam, TemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             IQueryable<RefineTemplate> query = _context.Set<RefineTemplate>()
                 .ApplyFilters(searchParam) // 使用扩展方法封装通用筛选
                 .Include(x => x.Group)
@@ -76,7 +75,6 @@ namespace Services.DataOrg
         /// </summary>
         public async Task<List<TemplateDto>> GetListByGroupAsync(long? groupId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var param = new TemplateParameter { GroupId = groupId, IsActive = true };
             var query = _context.Set<RefineTemplate>()
                 .ApplyFilters(param)
@@ -115,7 +113,6 @@ namespace Services.DataOrg
         /// </summary>
         public async Task<bool> UpdateAsync(long id, TemplateReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<RefineTemplate>().FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null)
                 throw new ResponseException(_textProvider.Get("DataOrg.SmartRefine.Template.NotFound", id));
@@ -129,7 +126,6 @@ namespace Services.DataOrg
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<RefineTemplate, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<RefineTemplate>().Where(funcWhere).ToListAsync();
             if (!list.Any()) return false;
 

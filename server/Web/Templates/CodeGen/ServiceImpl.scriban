@@ -33,8 +33,8 @@ namespace Services.{{ ModuleName }}
         private readonly ITextProvider _textProvider;
         private const string DefaultSortOrder = "SortOrder,-Id"; // 默认排序
 
-        public {{ FeatureName }}Service(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, ITextProvider textProvider)
-            : base(contextFactory, cacheService)
+        public {{ FeatureName }}Service(AppDbContext context, ICacheService cacheService, IMapper mapper, IUserService userService, ITextProvider textProvider)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
@@ -46,8 +46,6 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<IEnumerable<{{ FeatureName }}Dto>> GetListAsync({{ FeatureName }}Parameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
 
             // 默认排序
@@ -62,7 +60,6 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
 
             // 排序
@@ -79,7 +76,6 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
 
             // 限制数量，防止全量拉取

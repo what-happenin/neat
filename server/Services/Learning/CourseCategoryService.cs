@@ -28,8 +28,8 @@ namespace Services.Learning
     /// - Level/Path 维护逻辑封装在私有方法中，保持主流程清晰
     /// - 作为"树形结构最佳实践模板"，代码职责分明、易于复制
     /// </summary>
-    public class CourseCategoryService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), ICourseCategoryService
+    public class CourseCategoryService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), ICourseCategoryService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -39,7 +39,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<IEnumerable<CourseCategoryDto>> GetTreeListAsync(CourseCategoryParameter query, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var allData = await _context.Set<CourseCategory>().ToListAsync();
 
             // 构造过滤种子集合（关键字 + 启用状态的交集）
@@ -90,8 +89,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(CourseCategoryParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             // 应用关键字过滤和数量限制
             var q = _context.Set<CourseCategory>().AsQueryable();
             q = q.WhereNotDeleted();
@@ -136,8 +133,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<CourseCategory> AddAsync(CourseCategory category)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             // 1) 读取父级并校验
             CourseCategory? parent = null;
             if (category.ParentId.HasValue)
@@ -170,8 +165,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> UpdateAsync(long id, CourseCategoryReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<CourseCategory>().FindAsync(id)
                         ?? throw new ResponseException($"分类[{id}]不存在或已删除");
 
@@ -202,8 +195,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<CourseCategory, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var targets = await _context.Set<CourseCategory>().Where(funcWhere).ToListAsync();
             if (!targets.Any()) return false;
 

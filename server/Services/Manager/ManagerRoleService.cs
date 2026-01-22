@@ -31,9 +31,9 @@ namespace Services.Manager
     /// 1. 负责角色权限管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class ManagerRoleService(IDbContextFactory contentFactory, ICacheService cacheService,
+    public class ManagerRoleService(AppDbContext context, ICacheService cacheService,
         RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider)
-        : BaseService(contentFactory, cacheService), IManagerRoleService
+        : BaseService(context, cacheService), IManagerRoleService
     {
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IMapper _mapper = mapper;
@@ -44,7 +44,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //获取角色信息
             var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere) 
@@ -60,7 +60,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<ApplicationRole>().ApplyFilters(searchParam);
             
             // 排序
@@ -82,8 +81,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-            
             var query = _context.Set<ApplicationRole>()
                 .Include(r => r.RoleClaims)
                 .ApplyFilters(searchParam);
@@ -104,7 +101,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<int> AddAsync(ManagerRolesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             //检查名称是否重复
             if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && x.Name.ToLower() == modelDto.Name.ToLower()))
@@ -130,8 +127,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ManagerRolesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             //根据ID获取记录
             var model = await _roleManager.FindByIdAsync(id.ToString()) ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
@@ -159,7 +154,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> PatchAsync(int id, JsonPatchDocument<ManagerRolesEditDto> patchDoc)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var model = await _roleManager.FindByIdAsync(id.ToString()) 
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
@@ -192,8 +186,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ApplicationRole, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var list = await _context.Set<ApplicationRole>().Where(funcWhere).ToListAsync();
             if (!list.Any())
             {
@@ -232,7 +224,6 @@ namespace Services.Manager
         /// <returns>授权DTO包含数据范围和权限列表</returns>
         public async Task<RoleAuthorizeDto> GetAuthorizeAsync(int roleId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var role = await _roleManager.FindByIdAsync(roleId.ToString())
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
@@ -259,7 +250,6 @@ namespace Services.Manager
         /// <param name="dto">授权信息DTO</param>
         public async Task SaveAuthorizeAsync(RoleAuthorizeDto dto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var role = await _roleManager.FindByIdAsync(dto.RoleId.ToString())
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 

@@ -37,8 +37,8 @@ namespace Services.System
         private readonly ITextProvider _textProvider;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public SysAppService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService,  ITextProvider textProvider)
-            : base(contextFactory, cacheService)
+        public SysAppService(AppDbContext context, ICacheService cacheService, IMapper mapper, IUserService userService,  ITextProvider textProvider)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
@@ -50,8 +50,6 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             var query = _context.Set<SysApp>().ApplyFilters(searchParam);
 
             // 默认排序
@@ -66,7 +64,6 @@ namespace Services.System
         /// </summary>
         public async Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<SysApp>().ApplyFilters(searchParam);
 
             // 排序
@@ -83,7 +80,6 @@ namespace Services.System
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = _context.Set<SysApp>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -121,7 +117,6 @@ namespace Services.System
         /// </summary>
         public async Task<SysAppDto> AddAsync(SysAppReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             if (await _context.Set<SysApp>().AnyAsync(x => x.AppKey == reqDto.AppKey))
             {
                 throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
@@ -137,8 +132,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> UpdateAsync(long id, SysAppReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             if (await _context.Set<SysApp>().AnyAsync(x => x.AppKey == reqDto.AppKey && x.Id != id))
             {
                 throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
@@ -161,7 +154,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<SysAppReqDto> patchDoc)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var model = await _context.Set<SysApp>().FirstOrDefaultAsync(q => q.Id == id)
                      ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
 
@@ -192,7 +184,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SysApp, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<SysApp>().Where(funcWhere).ToListAsync();
             if (!list.Any())
             {

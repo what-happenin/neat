@@ -6,5 +6,5 @@ using Services;
 
 namespace Services.System
 {
-    public class SitePaymentService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory,cacheService), ISitePaymentService{ }
+    public class SitePaymentService(AppDbContext context, ICacheService cacheService) : BaseService(context,cacheService), ISitePaymentService{ }
 }

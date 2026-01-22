@@ -5,14 +5,9 @@ using Core.Enums;
 
 namespace DataAccess.Seeders.Demo
 {
-    public partial class DemoDataSeeder : IDataSeeder
+    public partial class DemoDataSeeder(AppDbContext context) : IDataSeeder
     {
-        private readonly IDbContextFactory _contextFactory;
-
-        public DemoDataSeeder(IDbContextFactory contextFactory)
-        {
-            _contextFactory = contextFactory;
-        }
+        private readonly AppDbContext _context = context;
 
         public int Order => 100; // 放在较后执行
 
@@ -20,7 +15,7 @@ namespace DataAccess.Seeders.Demo
 
         public async Task SeedAsync()
         {
-            using var context = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
+            var context = _context;
             
             // 1. 课程数据
             if (!await context.Set<Course>().AnyAsync())

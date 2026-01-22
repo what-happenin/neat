@@ -35,56 +35,39 @@ using Services.DataOrg.SmartRefine.Constants;
 
 namespace Services.DataOrg.SmartRefine
 {
-    public class SmartRefineService : ISmartRefineService
+    public class SmartRefineService(
+        IJobService jobService,
+        AppDbContext context,
+        ILogger<SmartRefineService> logger,
+        LlmRefineProcessor llmProcessor,
+        RuleRefineProcessor ruleProcessor,
+        IFileAssetService fileAssetService,
+        IFileStorage fileStorage,
+        IRealtimeService realtimeService,
+        IChatClient chatClient,
+        SourceDataLoader sourceDataLoader,
+        RefineJobOrchestrator orchestrator,
+        TemplateAnalyzer templateAnalyzer) : ISmartRefineService
     {
-        private readonly IJobService _jobService;
-        private readonly IDbContextFactory _contextFactory;
-        private readonly ILogger<SmartRefineService> _logger;
-        private readonly LlmRefineProcessor _llmProcessor;
-        private readonly RuleRefineProcessor _ruleProcessor;
-        private readonly IFileAssetService _fileAssetService;
-        private readonly IFileStorage _fileStorage;
-        private readonly IRealtimeService _realtimeService;
-        private readonly IChatClient _chatClient;
-        private readonly SourceDataLoader _sourceDataLoader;
-        private readonly RefineJobOrchestrator _orchestrator;
-        private readonly TemplateAnalyzer _templateAnalyzer;
-
-        public SmartRefineService(
-            IJobService jobService,
-            IDbContextFactory contextFactory,
-            ILogger<SmartRefineService> logger,
-            LlmRefineProcessor llmProcessor,
-            RuleRefineProcessor ruleProcessor,
-            IFileAssetService fileAssetService,
-            IFileStorage fileStorage,
-            IRealtimeService realtimeService,
-            IChatClient chatClient,
-            SourceDataLoader sourceDataLoader,
-            RefineJobOrchestrator orchestrator,
-            TemplateAnalyzer templateAnalyzer)
-        {
-            _jobService = jobService;
-            _contextFactory = contextFactory;
-            _logger = logger;
-            _llmProcessor = llmProcessor;
-            _ruleProcessor = ruleProcessor;
-            _fileAssetService = fileAssetService;
-            _fileStorage = fileStorage;
-            _realtimeService = realtimeService;
-            _chatClient = chatClient;
-            _sourceDataLoader = sourceDataLoader;
-            _orchestrator = orchestrator;
-            _templateAnalyzer = templateAnalyzer;
-        }
+        private readonly IJobService _jobService = jobService;
+        private readonly AppDbContext _context = context;
+        private readonly ILogger<SmartRefineService> _logger = logger;
+        private readonly LlmRefineProcessor _llmProcessor = llmProcessor;
+        private readonly RuleRefineProcessor _ruleProcessor = ruleProcessor;
+        private readonly IFileAssetService _fileAssetService = fileAssetService;
+        private readonly IFileStorage _fileStorage = fileStorage;
+        private readonly IRealtimeService _realtimeService = realtimeService;
+        private readonly IChatClient _chatClient = chatClient;
+        private readonly SourceDataLoader _sourceDataLoader = sourceDataLoader;
+        private readonly RefineJobOrchestrator _orchestrator = orchestrator;
+        private readonly TemplateAnalyzer _templateAnalyzer = templateAnalyzer;
 
         public async Task<long> CreateRefineJobAsync(SmartRefineJobMeta meta, long userId)
         {
             // 1. 模板快照逻辑 (Template Snapshot)
             if (meta.TemplateId.HasValue)
             {
-                using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-                var template = await context.Set<RefineTemplate>().FindAsync(meta.TemplateId.Value);
+                var template = await _context.Set<RefineTemplate>().FindAsync(meta.TemplateId.Value);
                 
                 if (template != null)
                 {
@@ -250,8 +233,8 @@ namespace Services.DataOrg.SmartRefine
         /// </summary>
         public async Task<SmartRefineJobDto?> GetJobDetailsAsync(long jobId)
         {
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-            var job = await context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
+            // use scoped context directly
+            var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
             if (job == null) return null;
 
             var dto = new SmartRefineJobDto
@@ -291,11 +274,10 @@ namespace Services.DataOrg.SmartRefine
         /// </summary>
         public async Task<RefineTaskStatsDto?> GetTaskStatisticsAsync(long jobId)
         {
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-            var job = await context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
+            var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
             if (job == null) return null;
 
-            var items = await context.Set<JobItem>().Where(x => x.JobId == jobId).ToListAsync();
+            var items = await _context.Set<JobItem>().Where(x => x.JobId == jobId).ToListAsync();
 
             var stats = new RefineTaskStatsDto
             {
@@ -350,14 +332,13 @@ namespace Services.DataOrg.SmartRefine
         /// </summary>
         public async Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId, int days = 7)
         {
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
             long uid = userId;
             
             // 计算时间范围
             var startDate = DateTime.Today.AddDays(-(days - 1));
 
             // 1. 获取时间范围内的任务
-            var jobs = await context.Set<Job>()
+            var jobs = await _context.Set<Job>()
                 .Where(x => x.JobCategory == "DataOrg.SmartRefine" && x.CreateId == uid && !x.IsDeleted)
                 .Where(x => x.CreatedTime >= startDate)
                 .OrderByDescending(x => x.CreatedTime)
@@ -480,8 +461,8 @@ namespace Services.DataOrg.SmartRefine
             if (job == null) return null;
 
             // 使用 EF Core 直接查询，避免 Service 间的横向调用
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-            var q = context.Set<JobItem>()
+            // using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var q = _context.Set<JobItem>()
                            .WhereJobId(jobId)
                            .WhereStatus(query.Status);
 
@@ -555,8 +536,8 @@ namespace Services.DataOrg.SmartRefine
         public async Task<List<Dictionary<string, object>>> GetExportDataAsync(long jobId)
         {
             // 使用 EF Core 直接查询，避免 Service 间的横向调用
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-            var successItems = await context.Set<JobItem>()
+            // using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            var successItems = await _context.Set<JobItem>()
                                             .WhereJobId(jobId)
                                             .WhereSucceeded()
                                             .OrderBy(x => x.Id)

@@ -24,8 +24,8 @@ namespace Services.Learning
     /// 课程资源服务实现
     /// 说明：提供课程资源的查询/更新/删除等能力；默认采用软删除策略。
     /// </summary>
-    public class ResourceService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IResourceService
+    public class ResourceService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IResourceService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -34,7 +34,7 @@ namespace Services.Learning
         /// </summary>
         private IQueryable<Resource> BuildResourceQuery(ResourceParameter? searchParam)
         {
-            var ctx = _context ?? throw new InvalidOperationException("DbContext 尚未初始化，请先调用 CreateContext。");
+            var ctx = _context;
             var q = ctx.Set<Resource>().AsQueryable();
 
             if (searchParam == null)
@@ -76,7 +76,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildResourceQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -104,7 +103,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<PaginationList<ResourceDto>> GetPageAsync(PageParameter pageParam, ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildResourceQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -125,8 +123,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<Resource> AddAsync(ResourceReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var entity = _mapper.Map<Resource>(reqDto);
             await _context.Set<Resource>().AddAsync(entity);
             await SaveAsync();
@@ -144,8 +140,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> UpdateAsync(long id, ResourceReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<Resource>().FirstOrDefaultAsync(r => r.Id == id)
                         ?? throw new ResponseException($"资源[{id}]不存在或已删除");
 
@@ -170,7 +164,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<List<long>> GetCourseIdsAsync(long resourceId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var ids = await _context.Set<CourseResourceMap>()
                                     .Where(m => m.ResourceId == resourceId)
                                     .Select(m => m.CourseId)
@@ -183,7 +176,6 @@ namespace Services.Learning
         /// </summary>
         private async Task UpsertCourseMappingsAsync(long resourceId, List<long>? courseIds)
         {
-            _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
             var set = _context.Set<CourseResourceMap>();
 
             var existing = await set.Where(x => x.ResourceId == resourceId).ToListAsync();
@@ -217,7 +209,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Resource, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Resource>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {

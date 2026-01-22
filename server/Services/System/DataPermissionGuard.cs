@@ -14,8 +14,8 @@ namespace Services.System
     /// <remarks>
     /// 提供数据权限验证和所有权设置功能
     /// </remarks>
-    public class DataPermissionGuard(IDbContextFactory contextFactory, ICacheService cacheService) 
-        : BaseService(contextFactory, cacheService), IDataPermissionGuard
+    public class DataPermissionGuard(AppDbContext context, ICacheService cacheService) 
+        : BaseService(context, cacheService), IDataPermissionGuard
     {
         /// <summary>
         /// 在写操作前验证数据所有权

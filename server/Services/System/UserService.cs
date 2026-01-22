@@ -22,11 +22,11 @@ namespace Services.System
     /// 2. 严禁引用 L1 业务模块 ( Member, Article)
     /// 3. 禁止在 UserService 中处理业务逻辑（如发放会员卡）
     /// </remarks>
-    public class UserService(IDbContextFactory contentFactory,
+    public class UserService(AppDbContext context,
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
         IHttpContextAccessor httpContextAccessor,
-        ICacheService cacheService) : BaseService(contentFactory, cacheService), IUserService
+        ICacheService cacheService) : BaseService(context, cacheService), IUserService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;

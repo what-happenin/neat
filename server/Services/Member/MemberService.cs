@@ -20,9 +20,9 @@ namespace Services.Member
     /// <summary>
     /// 会员信息接口实现
     /// </summary>
-    public class MemberService(IDbContextFactory contentFactory, ICacheService cacheService,
+    public class MemberService(AppDbContext context, ICacheService cacheService,
         UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
-        IHttpContextAccessor httpContextAccessor) : BaseService(contentFactory, cacheService), IMemberService
+        IHttpContextAccessor httpContextAccessor) : BaseService(context, cacheService), IMemberService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
@@ -33,7 +33,7 @@ namespace Services.Member
         /// </summary>
         public async Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             return await _context.Set<Members>().Include(x => x.User).Where(funcWhere).CountAsync();
         }
 
@@ -44,7 +44,7 @@ namespace Services.Member
         {
             if (userId == 0) return 0;
 
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             var model = await _context.Set<Members>().FirstOrDefaultAsync(x => x.UserId == userId);
             if (model != null)
             {
@@ -62,7 +62,7 @@ namespace Services.Member
         public async Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere,
             WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             var result = _context.Set<Members>()
                 .Where(funcWhere)
                 .GroupBy(x => new { x.RegTime.Month, x.RegTime.Day })

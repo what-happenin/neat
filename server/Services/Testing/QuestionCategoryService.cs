@@ -26,8 +26,8 @@ namespace Services.Testing
     /// - Level/Path 维护逻辑封装在私有方法中，保持主流程清晰
     /// - 作为"树形结构最佳实践模板"，代码职责分明、易于复制
     /// </summary>
-    public class QuestionCategoryService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), IQuestionCategoryService
+    public class QuestionCategoryService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IQuestionCategoryService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -37,7 +37,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<IEnumerable<QuestionCategoryDto>> GetTreeListAsync(QuestionCategoryParameter query, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var allData = await _context.Set<QuestionCategory>().ToListAsync();
 
             // 构造过滤种子集合（关键字 + 启用状态的交集）
@@ -87,8 +86,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(QuestionCategoryParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             // 应用关键字过滤和数量限制
             var q = _context.Set<QuestionCategory>().AsQueryable();
 
@@ -142,8 +139,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<QuestionCategory> AddAsync(QuestionCategoryReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var category = _mapper.Map<QuestionCategory>(reqDto);
 
             // 1) 读取父级并校验
@@ -184,8 +179,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuestionCategoryReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<QuestionCategory>().FindAsync(id)
                         ?? throw new ResponseException($"分类[{id}]不存在或已删除");
 
@@ -212,8 +205,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<QuestionCategory, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var targets = await _context.Set<QuestionCategory>().Where(funcWhere).ToListAsync();
             if (!targets.Any()) return false;
 

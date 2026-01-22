@@ -25,8 +25,8 @@ namespace Services.System
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
     [Obsolete("请使用 Notification 模块的 INotifyService 进行统一发送")]
-    public class SmsService(IDbContextFactory contentFactory, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory, IOptions<AliyunOptions> aliyunOptions, IOptions<TencentOptions> tencentOptions)
-        : BaseService(contentFactory, cacheService), ISmsService
+    public class SmsService(AppDbContext context, IConfigService configService, ICacheService cacheService, Func<string, ISmsSender> smsSenderFactory, IOptions<AliyunOptions> aliyunOptions, IOptions<TencentOptions> tencentOptions)
+        : BaseService(context, cacheService), ISmsService
     {
         private readonly IConfigService _configService = configService;
         private readonly Func<string, ISmsSender> _smsSenderFactory = smsSenderFactory;
@@ -38,7 +38,7 @@ namespace Services.System
         /// </summary>
         public async Task<string> Send(SmsMessageDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             if (modelDto.PhoneNumbers == null)
             {

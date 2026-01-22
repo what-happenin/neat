@@ -16,8 +16,8 @@ namespace Services.System
     /// <summary>
     /// 站点接口实现
     /// </summary>
-    public class SiteService(IDbContextFactory contentFactory, ICacheService cacheService,
-        IUserService userService, IMapper mapper) : BaseService(contentFactory, cacheService), ISiteService
+    public class SiteService(AppDbContext context, ICacheService cacheService,
+        IUserService userService, IMapper mapper) : BaseService(context, cacheService), ISiteService
     {
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
@@ -27,7 +27,7 @@ namespace Services.System
         /// </summary>
         public async Task<Sites> AddAsync(SitesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             if (modelDto.Name == null)
             {
@@ -89,7 +89,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> UpdateAsync(int id, SitesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             if (modelDto.Name == null)
             {
@@ -133,7 +133,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Sites, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             var list = await _context.Set<Sites>().Include(x => x.Domains).Where(funcWhere).ToListAsync();
             if (list == null) return false;
             //检查站点下是否有频道

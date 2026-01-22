@@ -13,17 +13,17 @@ namespace Services.System
 {
     /// <summary>
     /// 构造函数
-    /// 依赖注入数据库工厂
+    /// 依赖注入数据库上下文 (Scoped)
     /// </summary>
     /// <remarks>
     /// [L0 基础基类]
     /// 1. 所有 Service 的基类
-    /// 2. 提供 DbContext 生命周期管理
+    /// 2. 提供 DbContext (Scoped)
     /// </remarks>
-    public class BaseService(IDbContextFactory contextFactory, ICacheService cacheService) : IBaseService
+    public class BaseService(AppDbContext context, ICacheService cacheService) : IBaseService
     {
-        protected DbContext? _context { get; set; } //DbContext对象
-        protected IDbContextFactory _contextFactory { get; private set; } = contextFactory; //依赖注入工厂
+        protected readonly AppDbContext _context = context; // 直接使用注入的Scoped Context
+        // protected IDbContextFactory _contextFactory { get; private set; } = contextFactory; // 已移除
         protected ICacheService _cacheService { get; private set; } = cacheService; //缓存对象
         
         // 可选依赖：用于数据权限控制（子类可通过属性注入）
@@ -32,20 +32,20 @@ namespace Services.System
 
         /// <summary>
         /// 封装一个执行器，自动处理 Context 生命周期（读操作）
+        /// [Deprecated] 在 Scoped 模式下，直接使用 _context 即可，无需此封装。保留是为了兼容旧代码。
         /// </summary>
         protected async Task<TResult> ExecuteReadAsync<TResult>(Func<DbContext, Task<TResult>> action)
         {
-            using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-            return await action(context);
+            return await action(_context);
         }
 
         /// <summary>
         /// 封装一个执行器，自动处理 Context 生命周期（写操作）
+        /// [Deprecated] 在 Scoped 模式下，直接使用 _context 即可，无需此封装。保留是为了兼容旧代码。
         /// </summary>
         protected async Task<TResult> ExecuteWriteAsync<TResult>(Func<DbContext, Task<TResult>> action)
         {
-            using var context = _contextFactory.CreateContext(WriteRoRead.Write);
-            return await action(context);
+            return await action(_context);
         }
 
         /// <summary>
@@ -53,7 +53,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             return await _context.Set<T>().AnyAsync(funcWhere);
         }
 
@@ -63,7 +62,6 @@ namespace Services.System
         public virtual async Task<int> CountAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             IQueryable<T> query = _context.Set<T>();
 
             if (include != null) query = include(query);
@@ -78,7 +76,6 @@ namespace Services.System
         public virtual async Task<T?> QueryAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             IQueryable<T> query = _context.Set<T>();
 
             if (include != null) query = include(query);
@@ -98,7 +95,6 @@ namespace Services.System
         public virtual async Task<IEnumerable<T>> QueryListAsync<T>(int top, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
             if (top > 0) query = query.Take(top);
@@ -121,7 +117,6 @@ namespace Services.System
         public virtual async Task<PaginationList<T>> QueryPageAsync<T>(int pageSize, int pageIndex, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
             if (include != null) query = include(query);
@@ -142,7 +137,6 @@ namespace Services.System
 
             return await _cacheService.GetOrSetAsync<T>(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);
                 IQueryable<T> query = _context.Set<T>();
 
                 if (include != null) query = include(query);
@@ -169,7 +163,6 @@ namespace Services.System
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);
                 IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
                 if (top > 0) query = query.Take(top);
@@ -199,7 +192,6 @@ namespace Services.System
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);
                 IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
                 if (include != null) query = include(query);
@@ -214,8 +206,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<T> AddAsync<T>(T t) where T : class
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
@@ -233,8 +223,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList) where T : class
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            
             // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
             
@@ -252,8 +240,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<bool> UpdateAsync<T>(T t) where T : class
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             // 数据权限检查：确保当前用户有权限修改此数据
             if (t is IDataScoped dataScopedEntity && _userService != null && _dataPermissionGuard != null)
             {
@@ -281,9 +267,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<bool> UpdateAsync<T>(IEnumerable<T> tList) where T : class
         {
-            //注意：如果已经连接则不需再连接数据库
-            _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
-
             // 数据权限检查：确保当前用户有权限修改此数据
             if (_userService != null && _dataPermissionGuard != null)
             {
@@ -318,7 +301,6 @@ namespace Services.System
         public virtual async Task<bool> DeleteAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             IQueryable<T> query = _context.Set<T>();
 
             if (include != null) query = include(query);
@@ -346,7 +328,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<bool> DeleteAsync<T>(T t) where T : class
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             if (t == null)
             {
                 throw new ResponseException("数据不存在或已删除");
@@ -366,7 +347,6 @@ namespace Services.System
         /// </summary>
         public virtual async Task<bool> DeleteAsync<T>(IEnumerable<T> tList) where T : class
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             foreach (var t in tList)
             {
                 _context.Set<T>().Attach(t);
@@ -404,7 +384,8 @@ namespace Services.System
 
         public virtual void Dispose()
         {
-            _context?.Dispose();
+            // Scoped Context managed by DI, no manual dispose needed
+            // _context?.Dispose();
         }
     }
 }

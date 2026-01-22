@@ -14,15 +14,13 @@ namespace Services.System
     /// <summary>
     /// 支付方式接口实现
     /// </summary>
-    public class PaymentService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IPaymentService
+    public class PaymentService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), IPaymentService
     {
         /// <summary>
         /// 批量删除(含站点支付方式删除)
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Payments, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var list = await _context.Set<Payments>().Where(funcWhere).ToListAsync()
                 ?? throw new ResponseException("数据不存在或已删除");
 

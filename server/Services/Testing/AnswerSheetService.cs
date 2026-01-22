@@ -24,8 +24,8 @@ namespace Services.Testing
     /// 说明：提供答卷的查询/新增/更新/删除等能力；默认采用软删除策略。
     /// 参考 CourseService 的设计模式。
     /// </summary>
-    public class AnswerSheetService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IAnswerSheetService
+    public class AnswerSheetService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IAnswerSheetService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -70,7 +70,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(AnswerSheetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildAnswerSheetQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -98,7 +97,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<PaginationList<AnswerSheetDto>> GetPageAsync(PageParameter pageParam, AnswerSheetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildAnswerSheetQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-Id";
@@ -116,8 +114,6 @@ namespace Services.Testing
         public async Task<AnswerSheet> AddAsync(AnswerSheetReqDto reqDto)
         {
             var entity = _mapper.Map<AnswerSheet>(reqDto);
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             await _context.Set<AnswerSheet>().AddAsync(entity);
             await SaveAsync();
 
@@ -129,8 +125,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, AnswerSheetReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<AnswerSheet>().FirstOrDefaultAsync(c => c.Id == id)
                         ?? throw new ResponseException($"答卷[{id}]不存在或已删除");
 
@@ -148,7 +142,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<AnswerSheet, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<AnswerSheet>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {

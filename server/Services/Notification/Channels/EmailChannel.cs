@@ -10,20 +10,13 @@ using Services.System;
 
 namespace Services.Notification.Channels
 {
-    public class EmailChannel : INotificationChannel
+    public class EmailChannel(IEmailSender emailSender, AppDbContext context, IConfiguration configuration) : INotificationChannel
     {
-        private readonly IEmailSender _emailSender;
-        private readonly IDbContextFactory _contextFactory;
-        private readonly IConfiguration _configuration;
+        private readonly IEmailSender _emailSender = emailSender;
+        private readonly AppDbContext _context = context;
+        private readonly IConfiguration _configuration = configuration;
 
         public string Name => "Email";
-
-        public EmailChannel(IEmailSender emailSender, IDbContextFactory contextFactory, IConfiguration configuration)
-        {
-            _emailSender = emailSender;
-            _contextFactory = contextFactory;
-            _configuration = configuration;
-        }
 
         public async Task<bool> SendAsync(UserMessageDto message)
         {
@@ -31,16 +24,13 @@ namespace Services.Notification.Channels
             {
                 // 1. 获取用户邮箱
                 string? email = null;
-                using (var context = _contextFactory.CreateContext(WriteRoRead.Read))
-                {
-                    // 仅查询需要的字段
-                    var user = await context.Set<ApplicationUser>()
-                        .Where(u => u.Id == message.UserId)
-                        .Select(u => new { u.Email })
-                        .FirstOrDefaultAsync();
-                    
-                    email = user?.Email;
-                }
+                // 仅查询需要的字段
+                var user = await _context.Set<ApplicationUser>()
+                    .Where(u => u.Id == message.UserId)
+                    .Select(u => new { u.Email })
+                    .FirstOrDefaultAsync();
+                
+                email = user?.Email;
 
                 if (string.IsNullOrWhiteSpace(email))
                 {

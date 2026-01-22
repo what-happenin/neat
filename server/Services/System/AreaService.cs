@@ -21,7 +21,7 @@ namespace Services.System
     /// 1. 负责行政区划数据
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class AreaService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IAreaService
+    public class AreaService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), IAreaService
     {
         /// <summary>
         /// 从缓存中返回所有地区目录树
@@ -33,7 +33,7 @@ namespace Services.System
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//连接数据库
+                //连接数据库
                 var listData = await _context.Set<Areas>().ToListAsync();
                 //调用递归重新生成目录树
                 return await GetChilds(listData, parentId);
@@ -45,7 +45,7 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<AreasDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             var listData = await _context.Set<Areas>().ToListAsync();
             //调用递归重新生成目录树
             List <AreasDto> result = await GetChilds(listData, parentId);
@@ -57,7 +57,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             var listData = await _context.Set<Areas>().ToListAsync();//查询所有数据
             var list = await _context.Set<Areas>().Where(funcWhere).ToListAsync();
             if (list == null)
@@ -83,7 +83,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> ImportAsync(List<AreasImportDto> listDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             await this.ImportChilds(listDto, 0);
             //删除缓存
             await this.RemoveCacheAsync<Areas>();

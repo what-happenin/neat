@@ -18,7 +18,7 @@ namespace Services.System
     /// <summary>
     /// 站点菜单接口实现
     /// </summary>
-    public class SiteMenuService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper) : BaseService(contentFactory, cacheService), ISiteMenuService
+    public class SiteMenuService(AppDbContext context, ICacheService cacheService, IMapper mapper) : BaseService(context, cacheService), ISiteMenuService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -27,7 +27,6 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<SiteMenus>().AsNoTracking().AsQueryable();
 
             // 1. 获取全量数据
@@ -78,7 +77,6 @@ namespace Services.System
         /// </summary>
         public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var query = _context.Set<SiteMenus>().AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(keyword))
@@ -120,8 +118,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SiteMenus, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            
             // 1. 查找符合条件的节点
             var targets = await _context.Set<SiteMenus>().Where(funcWhere).ToListAsync();
             if (targets.Count == 0) return false;
@@ -163,7 +159,6 @@ namespace Services.System
         /// </summary>
         public async Task<SiteMenus> AddAsync(SiteMenusEditDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = _mapper.Map<SiteMenus>(reqDto);
 
             // 1. 校验父节点
@@ -204,7 +199,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> UpdateAsync(long id, SiteMenusEditDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<SiteMenus>().FindAsync(id)
                 ?? throw new ResponseException($"菜单[{id}]不存在");
 

@@ -21,8 +21,8 @@ namespace Services.Learning
     /// 课程章节服务实现
     /// 说明：提供章节树的查询/新增/修改/删除能力；维护 Level/Path；保证课程一致性。
     /// </summary>
-    public class ChapterService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IChapterService
+    public class ChapterService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IChapterService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -32,7 +32,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<IEnumerable<ChapterDto>> GetTreeListAsync(ChapterParameter query, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = _context.Set<Chapter>().AsQueryable();
 
             // 课程范围限定
@@ -74,8 +73,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(ChapterParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             var q = _context.Set<Chapter>().AsQueryable();
 
             if (param.CourseId.HasValue)
@@ -132,8 +129,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<Chapter> AddAsync(Chapter chapter)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             Chapter? parent = null;
             if (chapter.ParentId.HasValue)
             {
@@ -165,8 +160,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> UpdateAsync(long id, ChapterReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<Chapter>().FindAsync(id)
                         ?? throw new ResponseException($"章节[{id}]不存在或已删除");
 
@@ -215,7 +208,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Chapter, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var targets = await _context.Set<Chapter>().Where(funcWhere).ToListAsync();
             if (!targets.Any()) return false;
 

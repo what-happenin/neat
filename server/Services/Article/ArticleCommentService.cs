@@ -19,8 +19,8 @@ namespace Services.Article
     /// <summary>
     /// 文章评论接口实现
     /// </summary>
-    public class ArticleCommentService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper,
-        IUserService userService, IHttpContextAccessor httpContextAccessor) : BaseService(contentFactory, cacheService), IArticleCommentService
+    public class ArticleCommentService(AppDbContext context, ICacheService cacheService, IMapper mapper,
+        IUserService userService, IHttpContextAccessor httpContextAccessor) : BaseService(context, cacheService), IArticleCommentService
     {
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
@@ -32,7 +32,7 @@ namespace Services.Article
         public async Task<IEnumerable<ArticleCommentsDto>> QueryListAsync(int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
             WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //获取第一级的分页数据
             var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
@@ -64,7 +64,7 @@ namespace Services.Article
         public async Task<PaginationList<ArticleCommentsDto>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
             string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead); //连接数据库
+            //连接数据库
 
             //获取第一级的分页数据
             var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
@@ -98,7 +98,7 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+                //连接数据库
 
                 //获取第一级的分页数据
                 var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
@@ -136,7 +136,7 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(writeAndRead); //连接数据库
+                //连接数据库
 
                 //获取第一级的分页数据
                 var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
@@ -165,7 +165,7 @@ namespace Services.Article
         /// </summary>
         public async Task<ArticleComments?> AddAsync(ArticleCommentsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             var user = await _userService.GetUserAsync() ?? throw new ResponseException("用户未登录或已超时");
             var articleModel = await _context.Set<Articles>().FirstOrDefaultAsync(x => x.Id == modelDto.ArticleId && x.Status == 0)

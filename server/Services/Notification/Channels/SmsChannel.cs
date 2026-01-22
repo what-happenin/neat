@@ -10,20 +10,13 @@ using Services.System;
 
 namespace Services.Notification.Channels
 {
-    public class SmsChannel : INotificationChannel
+    public class SmsChannel(Func<string, ISmsSender> smsSenderFactory, AppDbContext context, IConfiguration configuration) : INotificationChannel
     {
-        private readonly Func<string, ISmsSender> _smsSenderFactory;
-        private readonly IDbContextFactory _contextFactory;
-        private readonly IConfiguration _configuration;
+        private readonly Func<string, ISmsSender> _smsSenderFactory = smsSenderFactory;
+        private readonly AppDbContext _context = context;
+        private readonly IConfiguration _configuration = configuration;
 
         public string Name => "SMS";
-
-        public SmsChannel(Func<string, ISmsSender> smsSenderFactory, IDbContextFactory contextFactory, IConfiguration configuration)
-        {
-            _smsSenderFactory = smsSenderFactory;
-            _contextFactory = contextFactory;
-            _configuration = configuration;
-        }
 
         public async Task<bool> SendAsync(UserMessageDto message)
         {
@@ -31,15 +24,13 @@ namespace Services.Notification.Channels
             {
                 // 1. 获取用户手机号
                 string? phoneNumber = null;
-                using (var context = _contextFactory.CreateContext(WriteRoRead.Read))
-                {
-                    var user = await context.Set<ApplicationUser>()
-                        .Where(u => u.Id == message.UserId)
-                        .Select(u => new { u.PhoneNumber })
-                        .FirstOrDefaultAsync();
-                    
-                    phoneNumber = user?.PhoneNumber;
-                }
+                
+                var user = await _context.Set<ApplicationUser>()
+                    .Where(u => u.Id == message.UserId)
+                    .Select(u => new { u.PhoneNumber })
+                    .FirstOrDefaultAsync();
+                
+                phoneNumber = user?.PhoneNumber;
 
                 if (string.IsNullOrWhiteSpace(phoneNumber))
                 {

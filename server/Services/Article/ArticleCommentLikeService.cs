@@ -13,8 +13,8 @@ namespace Services.Article
     /// <summary>
     /// 评论点赞接口实现
     /// </summary>
-    public class ArticleCommentLikeService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService)
-        : BaseService(contentFactory, cacheService), IArticleCommentLikeService
+    public class ArticleCommentLikeService(AppDbContext context, ICacheService cacheService, IUserService userService)
+        : BaseService(context, cacheService), IArticleCommentLikeService
     {
         private readonly IUserService _userService = userService;
 
@@ -23,7 +23,7 @@ namespace Services.Article
         /// </summary>
         public async Task<int> UserUpdateLikeAsync(int commentId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             int userId = _userService.GetUserId(); //获取当前用户ID
 
             //获取评论实体

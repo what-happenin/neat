@@ -35,14 +35,14 @@ namespace Services.Testing
         private readonly ILogger<QuestionService> _logger;
 
         public QuestionService(
-            IDbContextFactory contextFactory, 
+            AppDbContext context, 
             ICacheService cacheService, 
             IMapper mapper, 
             IUserService userService,
             DataImporterFactory importerFactory,
             ITextProvider textProvider,
             ILogger<QuestionService> logger)
-            : base(contextFactory, cacheService)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
@@ -102,7 +102,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildQuestionQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -136,7 +135,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<PaginationList<QuestionDto>> GetPageAsync(PageParameter pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildQuestionQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -164,8 +162,6 @@ namespace Services.Testing
             int maxRows = 50000)
         {
             // 初始化上下文（只读）
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
-
             // 复用筛选逻辑
             var query = BuildQuestionQuery(searchParam);
 
@@ -216,7 +212,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuestionReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var model = await _context.Set<Question>().FirstOrDefaultAsync(x => x.Id == id)
                         ?? throw new ResponseException($"题目[{id}]不存在或已删除");
 
@@ -230,7 +225,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Question, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Question>().Where(funcWhere).ToListAsync();
             if (list.Count == 0) return false;
 
@@ -249,7 +243,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> ExistsAsync(long questionBankId, long categoryId, string stem, string? answer)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var normStem = (stem ?? string.Empty).Trim();
             var normAnswer = (answer ?? string.Empty).Trim();
             return await _context.Set<Question>()

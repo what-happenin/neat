@@ -11,6 +11,6 @@ namespace Services.Apply
     /// <summary>
     /// 广告内容接口实现
     /// </summary>
-    public class AdvertBannerService(IDbContextFactory contentFactory, ICacheService cacheService)
-        : BaseService(contentFactory, cacheService), IAdvertBannerService { }
+    public class AdvertBannerService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IAdvertBannerService { }
 }

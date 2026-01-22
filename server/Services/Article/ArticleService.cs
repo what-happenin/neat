@@ -17,8 +17,8 @@ namespace Services.Article
     /// <summary>
     /// 文章接口实现
     /// </summary>
-    public class ArticleService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), IArticleService
+    public class ArticleService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IArticleService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -32,7 +32,7 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read); //连接数据库
+                //连接数据库
                 var result = new List<Articles>(); //准备一个空的列表
 
                 //查找当前的文章
@@ -73,7 +73,7 @@ namespace Services.Article
         /// </summary>
         public async Task<int> UpdateClickAsync(string? cacheKey, long articleId, int clickCount)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             //创建实体
             Articles model = new()
             {
@@ -105,7 +105,7 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Articles, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             //删除文章主从表
             var list = await _context.Set<Articles>()
                 .Include(x => x.ArticleFields)

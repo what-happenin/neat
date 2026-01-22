@@ -23,13 +23,12 @@ namespace Services.System
     /// 1. 负责系统后台任务调度
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class JobService(IDbContextFactory contextFactory, ICacheService cacheService)
-        : BaseService(contextFactory, cacheService), IJobService
+    public class JobService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IJobService
     {
 
          public async Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<Job>().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchParam.Category))
@@ -61,7 +60,6 @@ namespace Services.System
 
         public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Domain.Abstractions.Dtos.PageParameter pageParam, JobItemParameter searchParam)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var q = _context.Set<JobItem>().Where(x => x.JobId == jobId);
 
             if (searchParam.Status > 0)
@@ -83,7 +81,6 @@ namespace Services.System
 
         public async Task UpdateJobItemPartialAsync(long itemId, string? resultJson, string? issuesJson)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var item = await _context.Set<JobItem>()
                                       .FirstOrDefaultAsync(x => x.Id == itemId)
                        ?? throw new ResponseException($"任务明细[{itemId}]不存在");
@@ -98,7 +95,6 @@ namespace Services.System
         /// </summary>
         public async Task<Job> CreateJobAsync(string jobCategory, int userId, int total, string? metaJson = null)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var now = DateTime.Now;
             var job = new Job
             {
@@ -123,7 +119,6 @@ namespace Services.System
         /// </summary>
         public async Task<Job?> GetAsync(long id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             return await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == id);
         }
 
@@ -132,7 +127,6 @@ namespace Services.System
         /// </summary>
         public async Task<List<JobItem>> GetItemsAsync(long jobId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             return await _context.Set<JobItem>()
                                  .Where(x => x.JobId == jobId)
                                  .OrderBy(x => x.Id)
@@ -158,7 +152,6 @@ namespace Services.System
 
         public async Task UpdateJobStatusAsync(long jobId, JobStatus status, string? message = null, DateTime? startedAt = null, DateTime? finishedAt = null)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             // 后台作业环境无 HttpContext/数据权限上下文，需绕过全局查询过滤器（租户/数据权限）
             var job = await _context.Set<Job>()
                                      .FirstOrDefaultAsync(x => x.Id == jobId)
@@ -172,7 +165,6 @@ namespace Services.System
 
         public async Task UpdateJobProgressAsync(long jobId, int succeeded, int failed, int progress)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var job = await _context.Set<Job>()
                                      .FirstOrDefaultAsync(x => x.Id == jobId) 
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
@@ -184,7 +176,6 @@ namespace Services.System
 
         public async Task<JobItem> CreateJobItemAsync(long jobId, string? payloadJson = null)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var item = new JobItem
             {
                 JobId = jobId,
@@ -199,7 +190,6 @@ namespace Services.System
 
         public async Task UpdateJobItemAsync(long itemId, JobItemStatus status, string? resultJson = null, string? issuesJson = null, DateTime? finishedTime = null)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var item = await _context.Set<JobItem>()
                                      .FirstOrDefaultAsync(x => x.Id == itemId) 
                       ?? throw new ResponseException($"任务明细[{itemId}]不存在");
@@ -212,7 +202,6 @@ namespace Services.System
 
         public async Task<List<JobItem>> CreateJobItemsAsync(long jobId, IEnumerable<string> payloads)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var now = DateTime.Now;
             var list = payloads.Select(p => new JobItem
             {
@@ -228,7 +217,6 @@ namespace Services.System
 
         public async Task SetJobTotalAsync(long jobId, int total)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var job = await _context.Set<Job>()
                                      .FirstOrDefaultAsync(x => x.Id == jobId) 
                       ?? throw new ResponseException($"任务[{jobId}]不存在");

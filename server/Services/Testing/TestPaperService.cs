@@ -23,8 +23,8 @@ namespace Services.Testing
     /// 说明：提供试卷的查询/新增/更新/删除等能力；默认采用软删除策略。
     /// 参考 CourseService 的设计模式。
     /// </summary>
-    public class TestPaperService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), ITestPaperService
+    public class TestPaperService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), ITestPaperService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -68,7 +68,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(TestPaperParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildTestPaperQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -96,7 +95,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<PaginationList<TestPaperDto>> GetPageAsync(PageParameter pageParam, TestPaperParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildTestPaperQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -119,8 +117,6 @@ namespace Services.Testing
             {
                 entity.Code = UtilHelper.GenerateRandomCode("TP", 18);
             }
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             await _context.Set<TestPaper>().AddAsync(entity);
             await SaveAsync();
 
@@ -132,8 +128,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, TestPaperReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<TestPaper>().FirstOrDefaultAsync(c => c.Id == id)
                         ?? throw new ResponseException($"试卷[{id}]不存在或已删除");
 
@@ -151,7 +145,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<TestPaper, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<TestPaper>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {

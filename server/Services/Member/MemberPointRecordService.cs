@@ -14,15 +14,15 @@ namespace Services.Member
     /// <summary>
     /// 会员积分记录接口实现
     /// </summary>
-    public class MemberPointRecordService(IDbContextFactory contentFactory, ICacheService cacheService)
-        : BaseService(contentFactory, cacheService), IMemberPointRecordService
+    public class MemberPointRecordService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IMemberPointRecordService
     {
         /// <summary>
         /// 新增一条数据，须检查是否正数，正数须同时增加会员积分及经验值，检查升级
         /// </summary>
         public async Task<MemberPointRecords> AddAsync(MemberPointRecords model)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             var memberModel = await _context.Set<Members>().Include(x => x.Group).FirstOrDefaultAsync(x => x.UserId == model.UserId);
             if (memberModel == null || memberModel.Group == null)

@@ -37,7 +37,7 @@ namespace Web.Filters
         {
             using var scope = _serviceProvider.CreateScope();
             var accessor = scope.ServiceProvider.GetRequiredService<IDataScopeContextAccessor>();
-            var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             // 1) 解析是否声明了作业级特性 [BackgroundDataScope(Bypass=...)]
             var job = filterContext.BackgroundJob.Job;
@@ -71,9 +71,17 @@ namespace Web.Filters
             {
                 using (accessor.Use(new DataScopeContext { BypassQueryFilters = true }))
                 {
-                    var db = dbFactory.CreateContext(WriteRoRead.Read);
-                    var jobEntity = db.Set<Domain.Entities.System.Job>().FirstOrDefault(x => x.Id == jobId);
-                    if (jobEntity != null) userId = jobEntity.CreateId;
+                    var originalBypass = dbContext.BypassQueryFilters;
+                    try
+                    {
+                        dbContext.BypassQueryFilters = true;
+                        var jobEntity = dbContext.Set<Domain.Entities.System.Job>().FirstOrDefault(x => x.Id == jobId);
+                        if (jobEntity != null) userId = jobEntity.CreateId;
+                    }
+                    finally
+                    {
+                        dbContext.BypassQueryFilters = originalBypass;
+                    }
                 }
             }
 
@@ -94,53 +102,61 @@ namespace Web.Filters
                     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
                     // 使用 DbContext 查询用户详细信息（包含 OrgId 和 DataScope）
-                    using var db = dbFactory.CreateContext(WriteRoRead.Read);
-                    db.BypassQueryFilters = true;
-                    var userEntity = db.Set<ApplicationUser>().AsNoTracking().FirstOrDefault(u => u.Id == userId.Value);
-
-                    if (userEntity != null)
+                    ApplicationUser? userEntity = null;
+                    var originalBypass = dbContext.BypassQueryFilters;
+                    try
                     {
-                        userName = userEntity.UserName;
-                        orgId = userEntity.OrgId;
-                        scopeMode = userEntity.DataScope;
+                        dbContext.BypassQueryFilters = true;
+                        userEntity = dbContext.Set<ApplicationUser>().AsNoTracking().FirstOrDefault(u => u.Id == userId.Value);
 
-                        // 计算允许的组织ID
-                        if (orgId.HasValue)
+                        if (userEntity != null)
                         {
-                            allowedOrgIds = new List<long>();
-                            if (scopeMode == DataScopeMode.OrgOnly)
+                            userName = userEntity.UserName;
+                            orgId = userEntity.OrgId;
+                            scopeMode = userEntity.DataScope;
+
+                            // 计算允许的组织ID
+                            if (orgId.HasValue)
                             {
-                                allowedOrgIds.Add(orgId.Value);
-                            }
-                            else if (scopeMode == DataScopeMode.OrgAndChild)
-                            {
-                                var org = db.Set<SysOrg>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
-                                if (org != null && !string.IsNullOrEmpty(org.Path))
+                                allowedOrgIds = new List<long>();
+                                if (scopeMode == DataScopeMode.OrgOnly)
                                 {
-                                    var childIds = db.Set<SysOrg>().AsNoTracking()
-                                        .Where(o => o.Path.StartsWith(org.Path))
-                                        .Select(o => o.Id)
-                                        .ToList();
-                                    allowedOrgIds.AddRange(childIds);
+                                    allowedOrgIds.Add(orgId.Value);
                                 }
-                                else
+                                else if (scopeMode == DataScopeMode.OrgAndChild)
+                                {
+                                    var org = dbContext.Set<SysOrg>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
+                                    if (org != null && !string.IsNullOrEmpty(org.Path))
+                                    {
+                                        var childIds = dbContext.Set<SysOrg>().AsNoTracking()
+                                            .Where(o => o.Path.StartsWith(org.Path))
+                                            .Select(o => o.Id)
+                                            .ToList();
+                                        allowedOrgIds.AddRange(childIds);
+                                    }
+                                    else
+                                    {
+                                        allowedOrgIds.Add(orgId.Value);
+                                    }
+                                }
+                                else if (scopeMode == DataScopeMode.Custom)
                                 {
                                     allowedOrgIds.Add(orgId.Value);
                                 }
                             }
-                            else if (scopeMode == DataScopeMode.Custom)
+
+                            // 获取角色（保留原有逻辑，或者直接从 userEntity 加载如果已包含）
+                            var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
+                            if (user != null)
                             {
-                                allowedOrgIds.Add(orgId.Value);
+                                var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
+                                roles = r?.ToList() ?? [];
                             }
                         }
-
-                        // 获取角色（保留原有逻辑，或者直接从 userEntity 加载如果已包含）
-                        var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
-                        if (user != null)
-                        {
-                             var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
-                             roles = r?.ToList() ?? [];
-                        }
+                    }
+                    finally
+                    {
+                        dbContext.BypassQueryFilters = originalBypass;
                     }
                     
                     if (userEntity == null) 

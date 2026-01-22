@@ -18,8 +18,8 @@ namespace Services.Order
     /// <summary>
     /// 订单收款接口实现
     /// </summary>
-    public class OrderPaymentService(IDbContextFactory contentFactory, ICacheService cacheService, 
-        ILogger<OrderPaymentService> logger) : BaseService(contentFactory, cacheService), IOrderPaymentService
+    public class OrderPaymentService(AppDbContext context, ICacheService cacheService, 
+        ILogger<OrderPaymentService> logger) : BaseService(context, cacheService), IOrderPaymentService
     {
         private readonly ILogger<OrderPaymentService> _logger = logger;
 
@@ -28,7 +28,7 @@ namespace Services.Order
         /// </summary>
         public async Task<bool> ConfirmAsync(string tradeNo)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             //检查收款单
             var model = await _context.Set<OrderPayments>()
                 .Include(x => x.SitePayment)
@@ -103,7 +103,7 @@ namespace Services.Order
         /// </summary>
         public async Task<bool> CancelAsync(Expression<Func<OrderPayments, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             //检查收款单
             var model = await _context.Set<OrderPayments>()
                 .Include(x => x.MemberRecharge)
@@ -144,7 +144,7 @@ namespace Services.Order
         /// </summary>
         public async Task JobCancelAsync()
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             //检查收款单
             var list = await _context.Set<OrderPayments>()
                 .Include(x => x.MemberRecharge)
@@ -189,7 +189,7 @@ namespace Services.Order
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<OrderPayments, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             var list = await _context.Set<OrderPayments>()
                 .Include(x => x.MemberRecharge)
                 .Where(funcWhere).ToListAsync();
@@ -206,7 +206,7 @@ namespace Services.Order
         /// </summary>
         public async Task<OrderPayments> PayAsync(OrderPaymentsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             //根据ID获取记录
             var model = await _context.Set<OrderPayments>()
                 .FirstOrDefaultAsync(x => x.Id == modelDto.Id

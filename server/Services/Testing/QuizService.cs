@@ -23,8 +23,8 @@ namespace Services.Testing
     /// 说明：提供测验的查询/新增/更新/删除等能力；默认采用软删除策略。
     /// 参考 CourseService 的设计模式。
     /// </summary>
-    public class QuizService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IQuizService
+    public class QuizService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IQuizService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -72,7 +72,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuizParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildQuizQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -100,7 +99,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<PaginationList<QuizDto>> GetPageAsync(PageParameter pageParam, QuizParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildQuizQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -123,8 +121,6 @@ namespace Services.Testing
             {
                 entity.Code = UtilHelper.GenerateRandomCode("QZ", 18);
             }
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             await _context.Set<Quiz>().AddAsync(entity);
             await SaveAsync();
 
@@ -136,8 +132,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> UpdateAsync(long id, QuizReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<Quiz>().FirstOrDefaultAsync(c => c.Id == id)
                         ?? throw new ResponseException($"测验[{id}]不存在或已删除");
 
@@ -155,7 +149,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Quiz, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Quiz>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {

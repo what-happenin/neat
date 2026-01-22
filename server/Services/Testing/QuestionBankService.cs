@@ -33,8 +33,8 @@ namespace Services.Testing
         private readonly ITextProvider _textProvider;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public QuestionBankService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard, ITextProvider textProvider)
-            : base(contextFactory, cacheService)
+        public QuestionBankService(AppDbContext context, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard, ITextProvider textProvider)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _userService = userService;
@@ -47,8 +47,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             // 使用扩展方法构建查询
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
@@ -64,7 +62,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序
@@ -82,7 +79,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -126,8 +122,6 @@ namespace Services.Testing
             // 原因：我们需要先查询实体进行存在性校验（以及之前的权限校验）。
             // 如果查询后调用 base.UpdateAsync，基类会重新 CreateContext(Write) 覆盖当前 _context，
             // 导致上下文切换风险（虽然 EF Core 支持 Attach，但保持同一上下文处理“查询-修改-保存”链路更稳健且高效）。
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<QuestionBank>().FirstOrDefaultAsync(q => q.Id == id)
                         ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
@@ -147,7 +141,6 @@ namespace Services.Testing
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<QuestionBankReqDto> patchDoc)
         {
             // 同样使用“查询-修改-保存”模式，避免上下文切换
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var model = await _context.Set<QuestionBank>().FirstOrDefaultAsync(q => q.Id == id)
                      ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
@@ -180,7 +173,6 @@ namespace Services.Testing
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<QuestionBank, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<QuestionBank>().Where(funcWhere).ToListAsync();
             if (!list.Any())
             {

@@ -25,8 +25,8 @@ namespace Services.Learning
     /// 课程服务实现
     /// 说明：提供课程的查询/更新/删除等能力；默认采用软删除策略。
     /// </summary>
-    public class CourseService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-        : BaseService(contextFactory, cacheService), ICourseService
+    public class CourseService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+        : BaseService(context, cacheService), ICourseService
     {
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
@@ -73,7 +73,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildCourseQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -101,7 +100,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildCourseQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -124,8 +122,6 @@ namespace Services.Learning
             {
                 entity.Code = UtilHelper.GenerateRandomCode("CRS", 18);
             }
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             await _context.Set<Course>().AddAsync(entity);
             await SaveAsync();
 
@@ -138,8 +134,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> UpdateAsync(long id, CourseReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<Course>().FirstOrDefaultAsync(c => c.Id == id)
                         ?? throw new ResponseException(_textProvider.Get("Learning.Course.NotFound", id));
 
@@ -157,7 +151,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Course, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Course>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {

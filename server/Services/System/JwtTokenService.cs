@@ -32,14 +32,14 @@ namespace Services.System
     /// 1. 负责 Token 生成与验证
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class JwtTokenService(IDbContextFactory contentFactory,
+    public class JwtTokenService(AppDbContext context,
         IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         RoleManager<ApplicationRole> roleManager,
         ICacheService cacheService,
-        IMd5HashingService md5HashingService) : BaseService(contentFactory, cacheService), ITokenService
+        IMd5HashingService md5HashingService) : BaseService(context, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
@@ -53,7 +53,7 @@ namespace Services.System
         /// </summary>
         public async Task<Tokens> LoginAsync(LoginDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //检查验证码
             var code = await _cacheService.GetAsync<string>(loginDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
@@ -94,7 +94,7 @@ namespace Services.System
         /// </summary>
         public async Task<Tokens> PhoneAsync(LoginPhoneDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //检查验证码
             var cacheObj = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
@@ -120,7 +120,7 @@ namespace Services.System
         /// </summary>
         public async Task<Tokens> OAuthAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             var user = await FindUserByIdAsync(userId);
 
@@ -135,7 +135,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> ResetAsync(PasswordResetDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //检查验证码是否正确
             var cacheObj = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty);
@@ -195,7 +195,7 @@ namespace Services.System
         /// </summary>
         public async Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //查找用户
             var user = await _context.Set<ApplicationUser>()
@@ -219,7 +219,6 @@ namespace Services.System
         /// </summary>
         public async Task RevokeRefreshTokenAsync(int userId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var user = await _context.Set<ApplicationUser>().FirstOrDefaultAsync(x => x.Id == userId);
             if (user != null)
             {
@@ -231,8 +230,6 @@ namespace Services.System
 
         public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
-
             var app = await _context.Set<SysApp>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.AppKey == clientId && x.IsActive);
             if (app == null || app.AppSecret != clientSecret)

@@ -16,7 +16,7 @@ namespace Services.Apply
     /// <summary>
     /// 广告位接口实现
     /// </summary>
-    public class AdvertService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), IAdvertService
+    public class AdvertService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), IAdvertService
     {
         /// <summary>
         /// 从缓存中查询一条记录
@@ -28,7 +28,7 @@ namespace Services.Apply
 
             return await _cacheService.GetOrSetAsync<Adverts>(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//连接数据库
+                //连接数据库
                 var result = await _context.Set<Adverts>().Include(x => x.Banners).FirstOrDefaultAsync(advertWhere);
                 if (result != null && result.Banners.Count > 0)
                 {

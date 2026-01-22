@@ -32,8 +32,8 @@ namespace Services.Notification
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
 
-        public AnnouncementService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-            : base(contextFactory, cacheService)
+        public AnnouncementService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -47,7 +47,6 @@ namespace Services.Notification
         /// <returns>公告列表DTO</returns>
         public async Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<Announcement>().ApplyFilters(searchParam);
             
             // 排序：默认按创建时间倒序
@@ -73,7 +72,6 @@ namespace Services.Notification
         /// <returns>分页结果</returns>
         public async Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<Announcement>().ApplyFilters(searchParam);
             
             // 排序
@@ -91,7 +89,6 @@ namespace Services.Notification
         /// <returns>创建后的实体</returns>
         public async Task<Announcement> AddAsync(AnnouncementReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = _mapper.Map<Announcement>(reqDto);
             await _context.Set<Announcement>().AddAsync(entity);
             await _context.SaveChangesAsync();
@@ -106,7 +103,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> UpdateAsync(long id, AnnouncementReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<Announcement>().FindAsync(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
 
@@ -122,7 +118,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<AnnouncementReqDto> patchDoc)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<Announcement>().FindAsync(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
 
@@ -140,7 +135,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> DeleteAsync(Expression<Func<Announcement, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Announcement>().Where(funcWhere).ToListAsync();
             if (list.Any())
             {
@@ -159,7 +153,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> ChangeStatusAsync(long id, AnnouncementStatus status)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<Announcement>().FindAsync(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
 
@@ -179,8 +172,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> MarkAsReadAsync(long id, int userId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-            
             // 检查公告是否存在
             var exists = await _context.Set<Announcement>().AnyAsync(x => x.Id == id);
             if (!exists) throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));

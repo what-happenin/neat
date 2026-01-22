@@ -10,6 +10,6 @@ namespace Services.Member
     /// <summary>
     /// 会员附件下载记录接口实现
     /// </summary>
-    public class MemberAttachRecordService(IDbContextFactory contentFactory, ICacheService cacheService)
-        : BaseService(contentFactory, cacheService), IMemberAttachRecordService { }
+    public class MemberAttachRecordService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IMemberAttachRecordService { }
 }

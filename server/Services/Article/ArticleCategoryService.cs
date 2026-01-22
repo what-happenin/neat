@@ -18,8 +18,8 @@ namespace Services.Article
     /// <summary>
     /// 文章类别接口实现
     /// </summary>
-    public class ArticleCategoryService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), IArticleCategoryService
+    public class ArticleCategoryService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper)
+        : BaseService(context, cacheService), IArticleCategoryService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -30,7 +30,7 @@ namespace Services.Article
         {
             // 初始化基类的可选依赖
             _userService ??= userService;
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(channelId)).ToListAsync();
             //调用递归重新生成目录树
             List<ArticleCategorysDto> result = await GetChilds(listData, parentId);
@@ -42,7 +42,7 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ArticleCategorysEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write); //连接数据库
+            //连接数据库
             //查找记录
             var model = await _context.Set<ArticleCategorys>().FirstOrDefaultAsync(x => x.Id == id)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
@@ -95,7 +95,7 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ArticleCategorys, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
             var listData = await _context.Set<ArticleCategorys>().ToListAsync();//查询所有数据
             var list = await _context.Set<ArticleCategorys>().Where(funcWhere).ToListAsync();
             if (list == null)
@@ -130,7 +130,7 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);//连接数据库
+                //连接数据库
 
                 var query = _context.Set<ArticleCategorys>()
                     .Where(x => x.ChannelId == channelId && x.ParentId == 0 && (status == -1 || x.Status == status))
@@ -195,7 +195,7 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read); //连接数据库
+                //连接数据库
                 var result = _context.Set<ArticleCategorys>().Where(x => x.ParentId == parentId && x.ChannelId == channelId).OrderByBatch("SortId,Id");
                 if (top > 0) result = result.Take(top); //等于0显示所有数据
                 return await result.ToListAsync();
@@ -212,7 +212,7 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                _context = _contextFactory.CreateContext(WriteRoRead.Read); //连接数据库
+                //连接数据库
                 var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(channelId)).ToListAsync();
                 //调用递归重新生成目录树
                 return await GetChilds(listData, parentId);

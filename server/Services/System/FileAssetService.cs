@@ -25,8 +25,8 @@ namespace Services.System
     /// 1. 负责文件元数据管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class FileAssetService(IDbContextFactory contextFactory, ICacheService cacheService)
-        : BaseService(contextFactory, cacheService), IFileAssetService
+    public class FileAssetService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IFileAssetService
     {
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
         private const string DefaultSortOrder = "-Id";
@@ -36,7 +36,6 @@ namespace Services.System
         /// </summary>
         public async Task<List<FileAsset>> GetByIdsAsync(IEnumerable<long> ids, int CreateId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var set = _context.Set<FileAsset>();
             var list = await set.Where(x => ids.Contains(x.Id) && x.CreateId == CreateId).ToListAsync();
             return list;
@@ -47,7 +46,6 @@ namespace Services.System
         /// </summary>
         public async Task<FileAsset?> GetByIdAsync(long id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             return await _context.Set<FileAsset>().FirstOrDefaultAsync(x => x.Id == id);
         }
 
@@ -56,7 +54,6 @@ namespace Services.System
         /// </summary>
         public async Task<long> AddAsync(FileAsset fileAsset)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var set = _context.Set<FileAsset>();
             await set.AddAsync(fileAsset);
             await _context.SaveChangesAsync();
@@ -75,7 +72,6 @@ namespace Services.System
             try
             {
                 // 先查：hash 优先
-                _context = _contextFactory.CreateContext(WriteRoRead.Read);
                 var setRead = _context.Set<FileAsset>();
                 FileAsset? exists = null;
                 if (!string.IsNullOrWhiteSpace(input.Sha256))
@@ -92,7 +88,6 @@ namespace Services.System
                 }
 
                 // 写：真正创建
-                _context = _contextFactory.CreateContext(WriteRoRead.Write);
                 var setWrite = _context.Set<FileAsset>();
                 await setWrite.AddAsync(input);
                 await _context.SaveChangesAsync();
@@ -109,7 +104,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(long id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var set = _context.Set<FileAsset>();
             var entity = await set.FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null) return true;
@@ -120,7 +114,6 @@ namespace Services.System
 
         public async Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<FileAsset>().AsQueryable();
 
             query = query.ApplyFilters(searchParam);

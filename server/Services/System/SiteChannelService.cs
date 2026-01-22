@@ -17,9 +17,9 @@ namespace Services.System
     /// <summary>
     /// 站点频道接口实现
     /// </summary>
-    public class SiteChannelService(IDbContextFactory contentFactory, ICacheService cacheService,
+    public class SiteChannelService(AppDbContext context, ICacheService cacheService,
         IManagerMenuService navigationService, IUserService userService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), ISiteChannelService
+        : BaseService(context, cacheService), ISiteChannelService
     {
         private readonly IManagerMenuService _navigationService = navigationService;
         private readonly IUserService _userService = userService;
@@ -30,7 +30,7 @@ namespace Services.System
         /// </summary>
         public async Task<SiteChannels> AddAsync(SiteChannelsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             if (modelDto.Name == null)
             {
@@ -96,7 +96,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> UpdateAsync(int id, SiteChannelsEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             //检查数据是否存在
             var model = await _context.Set<SiteChannels>().Include(x => x.Fields).FirstOrDefaultAsync(x => x.Id == id)
@@ -145,7 +145,7 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SiteChannels, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             var list = await _context.Set<SiteChannels>()
                 .Include(x => x.Fields).Where(funcWhere).ToListAsync();

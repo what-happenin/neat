@@ -24,9 +24,6 @@ namespace Web.Extensions
             // 注册 Ambient 数据权限上下文访问器 (用于无 HttpContext 场景)
             services.AddSingleton<IDataScopeContextAccessor, DataScopeContextAccessor>();
 
-            // 注册数据库连接服务工厂
-            services.AddTransient<IDbContextFactory, DbContextFactory>();
-
             // 注册审计拦截器
             services.AddSingleton<AuditInterceptor>();
 

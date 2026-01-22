@@ -25,15 +25,15 @@ namespace Services.Notification
     /// 1. 负责管理通知内容的模板
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class NotifyTemplateService(IDbContextFactory dbContextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider) 
-        : BaseService(dbContextFactory, cacheService), INotifyTemplateService
+    public class NotifyTemplateService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider) 
+        : BaseService(context, cacheService), INotifyTemplateService
     {
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
         public async Task<IEnumerable<NotifyTemplateDto>> GetListAsync(NotifyTemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            using var context = _contextFactory.CreateContext(writeAndRead);
+            var context = _context;
             var query = context.Set<NotifyTemplate>().AsNoTracking();
 
             if (searchParam.Type.HasValue)
@@ -69,7 +69,7 @@ namespace Services.Notification
 
         public async Task<PaginationList<NotifyTemplateDto>> GetPageAsync(PageParameter pageParam, NotifyTemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            using var context = _contextFactory.CreateContext(writeAndRead);
+            var context = _context;
             var query = context.Set<NotifyTemplate>().AsNoTracking();
 
             if (searchParam.Type.HasValue)
@@ -111,7 +111,6 @@ namespace Services.Notification
 
         public async Task<NotifyTemplate> AddAsync(NotifyTemplateReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = _mapper.Map<NotifyTemplate>(reqDto);
             
             entity.UpdateTime = DateTime.Now;
@@ -124,7 +123,6 @@ namespace Services.Notification
 
         public async Task<bool> UpdateAsync(int id, NotifyTemplateReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<NotifyTemplate>().FindAsync(id)
                  ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
 
@@ -141,7 +139,6 @@ namespace Services.Notification
 
         public async Task<bool> PatchAsync(int id, JsonPatchDocument<NotifyTemplateReqDto> patchDoc)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<NotifyTemplate>().FindAsync(id)
                  ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
 
@@ -164,7 +161,6 @@ namespace Services.Notification
 
         public async Task<bool> DeleteAsync(Expression<Func<NotifyTemplate, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entities = await _context.Set<NotifyTemplate>().Where(funcWhere).ToListAsync();
             if (!entities.Any()) return false;
 

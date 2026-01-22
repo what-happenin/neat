@@ -23,8 +23,8 @@ namespace Services.Learning
     /// 章节内容服务实现
     /// 说明：提供章节内容的查询/更新/删除等能力；默认采用软删除策略。
     /// </summary>
-    public class ContentService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contextFactory, cacheService), IContentService
+    public class ContentService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IContentService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -108,7 +108,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(ContentParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var q = BuildContentQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
@@ -136,7 +135,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<PaginationList<ContentDto>> GetPageAsync(PageParameter pageParam, ContentParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = BuildContentQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
@@ -157,8 +155,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<Content> AddAsync(ContentReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var entity = _mapper.Map<Content>(reqDto);
             // 冗余同步 CourseId（依据章节）
             var ch = await _context.Set<Chapter>().FirstOrDefaultAsync(x => x.Id == entity.ChapterId);
@@ -177,8 +173,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> UpdateAsync(long id, ContentReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
-
             var model = await _context.Set<Content>().FirstOrDefaultAsync(c => c.Id == id)
                         ?? throw new ResponseException($"内容[{id}]不存在或已删除");
 
@@ -201,7 +195,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<string?> GetChapterNameAsync(long contentId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var chapterName = await _context.Set<Content>()
                                             .Where(c => c.Id == contentId)
                                             .Include(c => c.Chapter)
@@ -215,7 +208,6 @@ namespace Services.Learning
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Content, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<Content>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {

@@ -14,15 +14,15 @@ namespace Services.Member
     /// <summary>
     /// 会员金额日志接口实现
     /// </summary>
-    public class MemberBalanceRecordService(IDbContextFactory contentFactory, ICacheService cacheService)
-        : BaseService(contentFactory, cacheService), IMemberBalanceRecordService
+    public class MemberBalanceRecordService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IMemberBalanceRecordService
     {
         /// <summary>
         /// 新增余额记录，须同时增加会员余额，检查升级
         /// </summary>
         public async Task<MemberBalanceRecords> AddAsync(MemberBalanceRecords model)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             var memberModel = await _context.Set<Members>().Include(x => x.Group).FirstOrDefaultAsync(x => x.UserId == model.UserId);
             if (memberModel == null || memberModel.Group == null)

@@ -23,24 +23,16 @@ namespace Services.DataOrg.SmartRefine.Analyzers
     /// 模板分析器
     /// 负责解析 Excel 模板，提取字段结构和批注，并利用 AI 进行语义分析
     /// </summary>
-    public class TemplateAnalyzer
+    public class TemplateAnalyzer(
+        AppDbContext context,
+        IFileStorage fileStorage,
+        IChatClient chatClient,
+        ILogger<TemplateAnalyzer> logger)
     {
-        private readonly IDbContextFactory _contextFactory;
-        private readonly IFileStorage _fileStorage;
-        private readonly IChatClient _chatClient;
-        private readonly ILogger<TemplateAnalyzer> _logger;
-
-        public TemplateAnalyzer(
-            IDbContextFactory contextFactory,
-            IFileStorage fileStorage,
-            IChatClient chatClient,
-            ILogger<TemplateAnalyzer> logger)
-        {
-            _contextFactory = contextFactory;
-            _fileStorage = fileStorage;
-            _chatClient = chatClient;
-            _logger = logger;
-        }
+        private readonly AppDbContext _context = context;
+        private readonly IFileStorage _fileStorage = fileStorage;
+        private readonly IChatClient _chatClient = chatClient;
+        private readonly ILogger<TemplateAnalyzer> _logger = logger;
 
         /// <summary>
         /// 分析模板文件
@@ -52,8 +44,7 @@ namespace Services.DataOrg.SmartRefine.Analyzers
             try
             {
                 // 1. 获取文件
-                using var context = _contextFactory.CreateContext(WriteRoRead.Read);
-                var fileAsset = await context.Set<FileAsset>().FirstOrDefaultAsync(x => x.Id == fileId);
+                var fileAsset = await _context.Set<FileAsset>().FirstOrDefaultAsync(x => x.Id == fileId);
                 if (fileAsset == null)
                 {
                     result.IsValid = false;

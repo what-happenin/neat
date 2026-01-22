@@ -10,6 +10,6 @@ namespace Services.Member
     /// <summary>
     /// 会员组接口实现
     /// </summary>
-    public class MemberGroupService(IDbContextFactory contentFactory, ICacheService cacheService)
-        : BaseService(contentFactory, cacheService), IMemberGroupService { }
+    public class MemberGroupService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IMemberGroupService { }
 }

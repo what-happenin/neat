@@ -21,8 +21,8 @@ namespace Services.DataOrg
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
 
-        public TemplateGroupService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-            : base(contextFactory, cacheService)
+        public TemplateGroupService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -30,7 +30,6 @@ namespace Services.DataOrg
 
         public async Task<IEnumerable<TemplateGroupDto>> GetListAsync(bool? isActive = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<RefineTemplateGroup>().Where(x => !x.IsDeleted).AsQueryable();
 
             if (isActive.HasValue)
@@ -48,7 +47,6 @@ namespace Services.DataOrg
 
         public async Task<PaginationList<TemplateGroupDto>> GetPageAsync(PageParameter pageParam, TemplateGroupParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<RefineTemplateGroup>().Where(x => !x.IsDeleted).AsQueryable();
 
             if (searchParam.IsActive.HasValue)
@@ -76,7 +74,6 @@ namespace Services.DataOrg
 
         public async Task<bool> UpdateAsync(long id, TemplateGroupReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<RefineTemplateGroup>().FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null)
                 throw new ResponseException(_textProvider.Get("DataOrg.SmartRefine.TemplateGroup.NotFound", id));
@@ -87,7 +84,6 @@ namespace Services.DataOrg
 
         public async Task<bool> DeleteAsync(Expression<Func<RefineTemplateGroup, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<RefineTemplateGroup>().Where(funcWhere).ToListAsync();
             if (!list.Any()) return false;
 

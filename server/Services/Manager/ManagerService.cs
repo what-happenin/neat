@@ -31,11 +31,11 @@ namespace Services.Manager
     /// 1. 负责管理员账户管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class ManagerService(IDbContextFactory contextFactory, ICacheService cacheService,
+    public class ManagerService(AppDbContext context, ICacheService cacheService,
         IMapper mapper, IUserService userService, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
         IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration)
-        : BaseService(contextFactory, cacheService), IManagerService
+        : BaseService(context, cacheService), IManagerService
     {
         private readonly IMapper _mapper = mapper;
         private readonly IUserService _userService = userService;
@@ -55,8 +55,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<PaginationList<ManagersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam)
         {
-            _context = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Read);
-            
             // 权限控制：获取当前用户是否超管
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             
@@ -91,8 +89,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<List<ManagersDto>> GetAllForExportAsync(ManagerParameter searchParam)
         {
-            _context = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Read);
-            
             //获取当前用户是否超管
             byte roleType = 1; //系统管理员
             if (await _userService.IsSuperAdminAsync())
@@ -199,8 +195,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ManagersEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
-
             //检查管理员信息是否存在
             var manager = await this.QueryAsync<Managers>(x => x.Id == id)
                 ?? throw new ResponseException("管理员不存在或已删除");
@@ -302,24 +296,17 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
         {
-            var ctx = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
-            var userIds = await ctx.Set<Managers>()
+            var userIds = await _context.Set<Managers>()
                 .Where(x => ids.Contains(x.Id))
                 .Select(x => x.UserId)
                 .ToListAsync();
 
             if (!userIds.Any()) return false;
 
-            var users = await ctx.Set<ApplicationUser>()
+            await _context.Set<ApplicationUser>()
                 .Where(x => userIds.Contains(x.Id))
-                .ToListAsync();
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.Status, (UserAccountStatus)status));
 
-            foreach (var user in users)
-            {
-                user.Status = (UserAccountStatus)status;
-            }
-
-            await ctx.SaveChangesAsync();
             return true;
         }
 
@@ -328,7 +315,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> DeleteAsync(int id)
         {
-            _context = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
             var manager = await this.QueryAsync<Managers>(x => x.Id == id);
             if (manager == null) return false;
             
@@ -363,7 +349,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UnlockAsync(int id)
         {
-            _context = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
             var manager = await this.QueryAsync<Managers>(x => x.Id == id);
             if (manager == null) return false;
             
@@ -495,9 +480,9 @@ namespace Services.Manager
 
                 // 使用当前服务的上下文保存管理员信息
                 // 注意：这里频繁创建Context对性能有影响，但在大批量导入前（Phase 3 Bulk Insert）暂维持现状以保证逻辑正确
-                var ctx = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
-                await ctx.Set<Managers>().AddAsync(manager);
-                await ctx.SaveChangesAsync();
+                // var ctx = _contextFactory.CreateContext(Core.Enums.WriteRoRead.Write);
+                await _context.Set<Managers>().AddAsync(manager);
+                await _context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -637,7 +622,7 @@ namespace Services.Manager
         /// </summary>
         private IQueryable<Managers> BuildManagerQuery(ManagerParameter? searchParam)
         {
-            var ctx = _context ?? throw new InvalidOperationException(_textProvider.Get("Common.DbContextNotInitialized"));
+            var ctx = _context;
             var q = ctx.Set<Managers>().AsQueryable();
 
             // 包含关联数据

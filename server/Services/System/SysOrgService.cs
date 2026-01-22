@@ -23,8 +23,8 @@ namespace Services.System
     /// 1. 负责部门、公司等组织结构管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class SysOrgService(IDbContextFactory contentFactory, ICacheService cacheService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), ISysOrgService
+    public class SysOrgService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), ISysOrgService
     {
         private readonly IMapper _mapper = mapper;
 
@@ -33,7 +33,6 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             if (_context is IDataPermissionContext dataContext)
             {
                 dataContext.BypassQueryFilters = true;
@@ -82,7 +81,6 @@ namespace Services.System
         /// </summary>
         public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(string? keyword = null, long? parentId = null, bool? isActive = null, int limit = 500)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             if (_context is IDataPermissionContext dataContext)
             {
                 dataContext.BypassQueryFilters = true;
@@ -132,7 +130,6 @@ namespace Services.System
         /// </summary>
         public async Task<SysOrgDto?> GetAsync(long id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             var entity = await _context.Set<SysOrg>().FindAsync(id);
             return _mapper.Map<SysOrgDto>(entity);
         }
@@ -142,7 +139,6 @@ namespace Services.System
         /// </summary>
         public async Task<SysOrg> AddAsync(SysOrgReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = _mapper.Map<SysOrg>(reqDto);
 
             // 1. 校验父节点
@@ -179,7 +175,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> UpdateAsync(long id, SysOrgReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<SysOrg>().FindAsync(id)
                 ?? throw new ResponseException($"组织[{id}]不存在");
 
@@ -231,7 +226,6 @@ namespace Services.System
         /// </summary>
         public async Task<bool> DeleteAsync(long id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<SysOrg>().FindAsync(id);
             if (entity == null) return false;
 

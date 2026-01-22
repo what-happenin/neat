@@ -6,5 +6,5 @@ using Services;
 
 namespace Services.System
 {
-    public class SiteOAuthLoginService(IDbContextFactory contentFactory, ICacheService cacheService) : BaseService(contentFactory, cacheService), ISiteOAuthLoginService { }
+    public class SiteOAuthLoginService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), ISiteOAuthLoginService { }
 }

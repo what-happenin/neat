@@ -31,9 +31,9 @@ namespace Web.Middlewares
         /// </summary>
         /// <param name="context">HTTP 上下文</param>
         /// <param name="userService">用户服务（从 DI 容器注入）</param>
-        /// <param name="dbContextFactory">数据库上下文工厂（从 DI 容器注入）</param>
+        /// <param name="dbContext">数据库上下文（从 DI 容器注入）</param>
         /// <param name="logger">日志服务</param>
-        public async Task InvokeAsync(HttpContext context, IUserService userService, IDbContextFactory dbContextFactory, ILogger<DataScopeMiddleware> logger)
+        public async Task InvokeAsync(HttpContext context, IUserService userService, AppDbContext dbContext, ILogger<DataScopeMiddleware> logger)
         {
             // 获取当前用户信息
             var userId = userService.GetUserId();
@@ -55,70 +55,80 @@ namespace Web.Middlewares
             // 扩展：加载组织信息和数据范围
             if (userId > 0)
             {
-                // 使用独立 DbContext 查询用户信息，避免污染主链路 Context
-                using var db = dbContextFactory.CreateContext(WriteRoRead.Read);
-                // 必须绕过过滤器，确保能查到用户和组织信息
-                db.BypassQueryFilters = true;
-
-                var user = await db.Set<ApplicationUser>().AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
-                if (user != null)
+                // 使用 Scoped DbContext 查询用户信息
+                var db = dbContext;
+                var originalBypass = db.BypassQueryFilters;
+                
+                try
                 {
-                    context.Items["CurrentOrgId"] = user.OrgId;
-                    context.Items["ScopeMode"] = user.DataScope;
+                    // 必须绕过过滤器，确保能查到用户和组织信息
+                    db.BypassQueryFilters = true;
 
-                    var allowedOrgIds = new List<long>();
-                    
-                    // 根据数据范围模式计算允许访问的组织ID
-                    if (user.OrgId.HasValue)
+                    var user = await db.Set<ApplicationUser>().AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+                    if (user != null)
                     {
-                        if (user.DataScope == DataScopeMode.OrgOnly)
+                        context.Items["CurrentOrgId"] = user.OrgId;
+                        context.Items["ScopeMode"] = user.DataScope;
+
+                        var allowedOrgIds = new List<long>();
+                        
+                        // 根据数据范围模式计算允许访问的组织ID
+                        if (user.OrgId.HasValue)
                         {
-                            allowedOrgIds.Add(user.OrgId.Value);
-                        }
-                        else if (user.DataScope == DataScopeMode.OrgAndChild)
-                        {
-                            // 查询当前组织及其子组织
-                            var org = await db.Set<SysOrg>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
-                            if (org != null && !string.IsNullOrEmpty(org.Path))
-                            {
-                                var childIds = await db.Set<SysOrg>().AsNoTracking()
-                                    .Where(o => o.Path.StartsWith(org.Path))
-                                    .Select(o => o.Id)
-                                    .ToListAsync();
-                                allowedOrgIds.AddRange(childIds);
-                            }
-                            else
+                            if (user.DataScope == DataScopeMode.OrgOnly)
                             {
                                 allowedOrgIds.Add(user.OrgId.Value);
                             }
+                            else if (user.DataScope == DataScopeMode.OrgAndChild)
+                            {
+                                // 查询当前组织及其子组织
+                                var org = await db.Set<SysOrg>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
+                                if (org != null && !string.IsNullOrEmpty(org.Path))
+                                {
+                                    var childIds = await db.Set<SysOrg>().AsNoTracking()
+                                        .Where(o => o.Path.StartsWith(org.Path))
+                                        .Select(o => o.Id)
+                                        .ToListAsync();
+                                    allowedOrgIds.AddRange(childIds);
+                                }
+                                else
+                                {
+                                    allowedOrgIds.Add(user.OrgId.Value);
+                                }
+                            }
+                            else if (user.DataScope == DataScopeMode.Custom)
+                            {
+                                // V3: 从 SysUserOrg 加载自定义权限
+                                // var customIds = await db.Set<SysUserOrg>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
+                                // allowedOrgIds.AddRange(customIds);
+                                
+                                // 暂时包含主组织
+                                allowedOrgIds.Add(user.OrgId.Value);
+                            }
+                            else // Self or None
+                            {
+                                // Self: 只能看自己的数据，组织ID列表为空 (或者不使用 AllowedOrgs 过滤)
+                                // 这里可以根据具体实现决定是否要放 OrgId
+                            }
                         }
-                        else if (user.DataScope == DataScopeMode.Custom)
+
+                        context.Items["AllowedOrgIds"] = allowedOrgIds;
+
+                        // 调试日志：记录数据权限上下文
+                        if (logger.IsEnabled(LogLevel.Debug))
                         {
-                            // V3: 从 SysUserOrg 加载自定义权限
-                            // var customIds = await db.Set<SysUserOrg>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
-                            // allowedOrgIds.AddRange(customIds);
-                            
-                            // 暂时包含主组织
-                            allowedOrgIds.Add(user.OrgId.Value);
-                        }
-                        else // Self or None
-                        {
-                            // Self: 只能看自己的数据，组织ID列表为空 (或者不使用 AllowedOrgs 过滤)
-                            // 这里可以根据具体实现决定是否要放 OrgId
+                            logger.LogDebug("DataScope Context: User={UserId}, IsSuper={IsSuper}, Mode={Mode}, AllowedOrgs={Orgs}", 
+                                userId, 
+                                isSuperAdmin, 
+                                user.DataScope, 
+                                string.Join(",", allowedOrgIds));
                         }
                     }
-
-                    context.Items["AllowedOrgIds"] = allowedOrgIds;
-
-                    // 调试日志：记录数据权限上下文
-                    if (logger.IsEnabled(LogLevel.Debug))
-                    {
-                        logger.LogDebug("DataScope Context: User={UserId}, IsSuper={IsSuper}, Mode={Mode}, AllowedOrgs={Orgs}", 
-                            userId, 
-                            isSuperAdmin, 
-                            user.DataScope, 
-                            string.Join(",", allowedOrgIds));
-                    }
+                }
+                finally
+                {
+                    // 恢复过滤器状态
+                    db.BypassQueryFilters = originalBypass;
                 }
             }
 

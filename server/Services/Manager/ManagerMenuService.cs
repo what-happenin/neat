@@ -25,8 +25,8 @@ namespace Services.Manager
     /// 1. 负责后台菜单管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class ManagerMenuService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper, ILogger<ManagerMenuService> logger)
-        : BaseService(contentFactory, cacheService), IManagerMenuService
+    public class ManagerMenuService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper, ILogger<ManagerMenuService> logger)
+        : BaseService(context, cacheService), IManagerMenuService
     {
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
@@ -37,7 +37,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagerMenus?> QueryBySiteIdAsync(int siteId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
 
             //兼容MYSQL的写法
             var s = await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Id == siteId);
@@ -58,7 +58,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagerMenus?> GetAsync(int id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
             return await _context.Set<ManagerMenus>().FindAsync(id);
         }
@@ -68,7 +67,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
 
             var query = _context.Set<ManagerMenus>()
@@ -146,7 +145,7 @@ namespace Services.Manager
             _logger.LogInformation($"[MenuDebug] IsSuperAdmin: {isSuperAdmin}, Claims Count: {claims.Count}");
 
             // 2. 创建数据库上下文进行查询
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
 
             var allList = await _context.Set<ManagerMenus>()
@@ -208,7 +207,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
 
             //获取角色的Claim
@@ -336,7 +335,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);//连接数据库
+            //连接数据库
             var result = await _context.Set<ManagerMenuModels>()
                 .Where(x => x.NavType == navType.ToString()).ToListAsync();
             return result;
@@ -347,7 +346,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagerMenus> AddAsync(ManagerMenus menu)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
 
             // 1. 校验父节点
@@ -387,7 +385,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateAsync(ManagerMenus menu)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
             
             // 从当前上下文重新获取现有实体以确保跟踪和原始值
@@ -505,7 +502,6 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ManagerMenus, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
 
             var listData = await _context.Set<ManagerMenus>().Where(x => !x.IsDeleted).ToListAsync();//查询所有数据

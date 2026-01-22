@@ -31,8 +31,8 @@ namespace Services.Notification
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
 
-        public UserMessageService(IDbContextFactory contextFactory, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-            : base(contextFactory, cacheService)
+        public UserMessageService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+            : base(context, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -46,7 +46,6 @@ namespace Services.Notification
         /// <returns>消息列表 DTO</returns>
         public async Task<IEnumerable<UserMessageDto>> GetListAsync(UserMessageParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<UserMessage>().ApplyFilters(searchParam);
 
             // 排序：默认按创建时间倒序
@@ -72,7 +71,6 @@ namespace Services.Notification
         /// <returns>分页结果</returns>
         public async Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
         {
-            _context = _contextFactory.CreateContext(writeAndRead);
             var query = _context.Set<UserMessage>().ApplyFilters(searchParam);
 
             // 排序：默认按创建时间倒序
@@ -90,7 +88,6 @@ namespace Services.Notification
         /// <returns>新增的实体</returns>
         public async Task<UserMessage> AddAsync(UserMessageReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = _mapper.Map<UserMessage>(reqDto);
             await _context.Set<UserMessage>().AddAsync(entity);
             await _context.SaveChangesAsync();
@@ -105,7 +102,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> UpdateAsync(long id, UserMessageReqDto reqDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<UserMessage>().FindAsync(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
 
@@ -121,7 +117,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<UserMessageReqDto> patchDoc)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<UserMessage>().FindAsync(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
 
@@ -139,7 +134,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> DeleteAsync(Expression<Func<UserMessage, bool>> funcWhere)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var list = await _context.Set<UserMessage>().Where(funcWhere).ToListAsync();
             if (list.Any())
             {
@@ -156,7 +150,6 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> MarkAsReadAsync(long id)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             var entity = await _context.Set<UserMessage>().FindAsync(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
 
@@ -178,7 +171,6 @@ namespace Services.Notification
         {
             if (ids == null || !ids.Any()) return false;
 
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);
             // 批量更新：仅更新未读的消息
             var count = await _context.Set<UserMessage>()
                 .Where(x => ids.Contains(x.Id) && !x.IsRead)
@@ -196,7 +188,6 @@ namespace Services.Notification
         /// <returns>未读数量</returns>
         public async Task<int> GetUnreadCountAsync(int userId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Read);
             return await _context.Set<UserMessage>()
                 .CountAsync(x => x.UserId == userId && !x.IsRead);
         }

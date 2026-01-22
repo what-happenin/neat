@@ -22,8 +22,8 @@ namespace Services.Manager
     /// 1. 负责审计日志查询
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class ManagerLogService(IDbContextFactory contentFactory, ICacheService cacheService)
-        : BaseService(contentFactory, cacheService), IManagerLogService
+    public class ManagerLogService(AppDbContext context, ICacheService cacheService)
+        : BaseService(context, cacheService), IManagerLogService
     {
         /// <summary>
         /// 分页查询日志

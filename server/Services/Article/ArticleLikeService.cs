@@ -13,8 +13,8 @@ namespace Services.Article
     /// <summary>
     /// 文章点赞接口实现
     /// </summary>
-    public class ArticleLikeService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService)
-        : BaseService(contentFactory, cacheService), IArticleLikeService
+    public class ArticleLikeService(AppDbContext context, ICacheService cacheService, IUserService userService)
+        : BaseService(context, cacheService), IArticleLikeService
     {
         private readonly IUserService _userService = userService;
 
@@ -23,7 +23,7 @@ namespace Services.Article
         /// </summary>
         public async Task<int> UserUpdateLikeAsync(long articleId)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             //获取当前用户ID
             int userId = _userService.GetUserId();

@@ -16,8 +16,8 @@ namespace Services.Article
     /// <summary>
     /// 文章投稿接口实现
     /// </summary>
-    public class ArticleContributeService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), IArticleContributeService
+    public class ArticleContributeService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper)
+        : BaseService(context, cacheService), IArticleContributeService
     {
         private readonly IMapper _mapper = mapper;
         private readonly IUserService _userService = userService;
@@ -27,7 +27,7 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> UpdateAsync(int id, ArticleContributesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             var siteChannel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => x.Id == modelDto.ChannelId)
                 ?? throw new ResponseException($"频道[{modelDto.ChannelId}]不存在或已删除");
@@ -128,7 +128,7 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> UserUpdateAsync(int id, ArticleContributesEditDto modelDto)
         {
-            _context = _contextFactory.CreateContext(WriteRoRead.Write);//连接数据库
+            //连接数据库
 
             var siteChannel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => x.Id == modelDto.ChannelId);
             //检查频道是否存在

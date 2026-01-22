@@ -14,8 +14,8 @@ namespace Services.Article
     /// <summary>
     /// 文章附件接口实现
     /// </summary>
-    public class ArticleAttachService(IDbContextFactory contentFactory, ICacheService cacheService, IUserService userService, IMapper mapper)
-        : BaseService(contentFactory, cacheService), IArticleAttachService
+    public class ArticleAttachService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper)
+        : BaseService(context, cacheService), IArticleAttachService
     {
         private readonly IMapper _mapper = mapper;
         private readonly IUserService _userService = userService;
@@ -25,7 +25,7 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> UpdateDownCount(long id, WriteRoRead writeAndRead = WriteRoRead.Write)
         {
-            _context = _contextFactory.CreateContext(writeAndRead); //连接数据库
+            //连接数据库
 
             var model = await _context.Set<ArticleAttachs>().FirstOrDefaultAsync(t => t.Id == id);
             if (model == null) return false;
