@@ -74,13 +74,9 @@
                   复制
                 </el-button>
               </div>
-              <el-input
-                v-model="file.content"
-                type="textarea"
-                :rows="25"
-                readonly
-                class="code-editor"
-              />
+              <div class="code-preview-wrapper">
+                <pre><code class="hljs" v-html="highlightCode(file.fileName, file.content)"></code></pre>
+              </div>
             </el-tab-pane>
           </el-tabs>
           <el-empty v-else description="请先配置并点击预览" />
@@ -96,6 +92,18 @@ import { CodeGenApi } from '@/api/dev/codegen'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useClipboard } from '@vueuse/core'
 import { DocumentCopy } from '@element-plus/icons-vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import hljs from 'highlight.js/lib/core'
+import csharp from 'highlight.js/lib/languages/csharp'
+import javascript from 'highlight.js/lib/languages/javascript'
+import xml from 'highlight.js/lib/languages/xml'
+import 'highlight.js/styles/atom-one-dark.css'
+
+// 注册需要的语言
+hljs.registerLanguage('csharp', csharp)
+hljs.registerLanguage('javascript', javascript)
+hljs.registerLanguage('xml', xml)
+hljs.registerLanguage('vue', xml) // Vue template as XML/HTML
 
 const { copy, copied, isSupported } = useClipboard()
 
@@ -210,17 +218,52 @@ const handleCopyCode = async (content) => {
   await copy(content)
   ElMessage.success('代码已复制到剪贴板')
 }
+
+// 代码高亮函数
+const highlightCode = (fileName, content) => {
+  if (!content) return ''
+  let language = 'csharp' // default
+  
+  if (fileName.endsWith('.js')) language = 'javascript'
+  else if (fileName.endsWith('.vue')) language = 'xml'
+  else if (fileName.endsWith('.cs')) language = 'csharp'
+  
+  try {
+    return hljs.highlight(content, { language }).value
+  } catch (e) {
+    console.warn('Highlight error:', e)
+    return content // fallback
+  }
+}
 </script>
 
 <style scoped>
 .codegen-container {
-  padding: 20px;
+  padding: 0; /* PageContainer has padding */
 }
 .config-card {
   height: 100%;
 }
 .preview-card {
   height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+:deep(.el-card__body) {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+:deep(.el-tabs) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+:deep(.el-tabs__content) {
+  flex: 1;
+  overflow: auto;
 }
 .code-header {
   display: flex;
@@ -228,7 +271,16 @@ const handleCopyCode = async (content) => {
   align-items: center;
   margin-bottom: 10px;
 }
-.code-editor {
+/* Code Preview Styles */
+.code-preview-wrapper {
+  background-color: #282c34;
+  border-radius: 4px;
+  padding: 12px;
+  overflow: auto;
+  height: calc(100vh - 300px); /* Adapt to screen */
+}
+.code-preview-wrapper pre {
+  margin: 0;
   font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
   font-size: 14px;
 }

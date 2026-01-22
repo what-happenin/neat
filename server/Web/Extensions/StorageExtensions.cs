@@ -7,7 +7,6 @@ using Core.Infrastructure.Storage;
 using Core.Infrastructure.Urls;
 using Microsoft.Extensions.Options;
 using Core.Options;
-using NLog;
 
 namespace Web.Extensions
 {
@@ -15,8 +14,6 @@ namespace Web.Extensions
     {
         public static IServiceCollection AddStorageModule(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
         {
-            var logger = LogManager.GetCurrentClassLogger();
-
             services.AddSingleton<IFileStorage>(sp =>
             {
                 var config = sp.GetRequiredService<IConfiguration>();
