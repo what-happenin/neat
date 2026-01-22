@@ -5,6 +5,9 @@ using System.Dynamic;
 
 namespace UnitTests.Core
 {
+    /// <summary>
+    /// 对象扩展方法单元测试
+    /// </summary>
     public class ObjectExtensionsTests
     {
         private class TestSource
@@ -17,13 +20,13 @@ namespace UnitTests.Core
         [Fact]
         public void ShapeData_ShouldReturnAllProperties_WhenFieldsIsNull()
         {
-            // Arrange
+            // Arrange (准备)
             var source = new TestSource { Id = 1, Name = "Test", Description = "Desc" };
 
-            // Act
+            // Act (执行)
             var result = source.ShapeData(null);
 
-            // Assert
+            // Assert (断言)
             var dict = (IDictionary<string, object?>)result;
             dict.Should().ContainKey("Id");
             dict.Should().ContainKey("Name");
@@ -33,14 +36,14 @@ namespace UnitTests.Core
         [Fact]
         public void ShapeData_ShouldReturnSelectedProperties_WhenFieldsIsProvided()
         {
-            // Arrange
+            // Arrange (准备)
             var source = new TestSource { Id = 1, Name = "Test", Description = "Desc" };
             var fields = "Id, Name";
 
-            // Act
+            // Act (执行)
             var result = source.ShapeData(fields);
 
-            // Assert
+            // Assert (断言)
             var dict = (IDictionary<string, object?>)result;
             dict.Should().ContainKey("Id");
             dict.Should().ContainKey("Name");

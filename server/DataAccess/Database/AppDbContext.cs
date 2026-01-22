@@ -212,6 +212,12 @@ namespace DataAccess.Database
                 optionsBuilder.AddInterceptors(_auditInterceptor);
             }
 
+            // 如果已经配置了数据库提供程序（例如在测试中使用 InMemory），则跳过默认配置
+            if (optionsBuilder.IsConfigured)
+            {
+                return;
+            }
+
             //默认只写了三种数据库，有需要自行加
             switch (_dbType)
             {
