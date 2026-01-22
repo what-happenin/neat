@@ -44,7 +44,7 @@ namespace Web.Controllers.Member
             }
             //查询数据库获取实体
             var model = await _memberBalanceRecordService.QueryAsync<MemberBalanceRecords>(x => x.Id == id,
-                null, WriteRoRead.Write)
+                null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形

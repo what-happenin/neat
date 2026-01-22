@@ -42,7 +42,7 @@ namespace Web.Controllers.Manager
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //查询数据库获取实体
-            var model = await _managerRoleService.QueryAsync(x => x.Id == id, WriteRoRead.Write);
+            var model = await _managerRoleService.QueryAsync(x => x.Id == id);
             //根据字段进行塑形
             var result = model.ShapeData(param.Fields);
             return Ok(result);
@@ -175,7 +175,7 @@ namespace Web.Controllers.Manager
         public async Task<IActionResult> GetNavigation()
         {
             //查询数据库获取实体
-            var result = await _managerMenuService.QueryListByRoleIdAsync(0, WriteRoRead.Write);
+            var result = await _managerMenuService.QueryListByRoleIdAsync(0);
             if (result == null)
             {
                 throw new ResponseException("菜单导航不存在或已删除");

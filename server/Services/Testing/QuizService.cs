@@ -70,7 +70,7 @@ namespace Services.Testing
         /// <summary>
         /// 测验下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuizParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuizParameter searchParam)
         {
             var q = BuildQuizQuery(searchParam);
 
@@ -97,7 +97,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取测验列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<QuizDto>> GetPageAsync(PageParameter pageParam, QuizParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<QuizDto>> GetPageAsync(PageParameter pageParam, QuizParameter searchParam)
         {
             var query = BuildQuizQuery(searchParam);
 

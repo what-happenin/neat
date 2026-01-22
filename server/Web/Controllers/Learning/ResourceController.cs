@@ -123,7 +123,7 @@ namespace Web.Controllers.Learning
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<ResourceReqDto> patchDocument)
         {
-            var resource = await _resourceService.QueryAsync<Resource>(r => r.Id == id, null, WriteRoRead.Write)
+            var resource = await _resourceService.QueryAsync<Resource>(r => r.Id == id, null)
                 ?? throw new ResponseException($"资源[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<ResourceReqDto>(resource);

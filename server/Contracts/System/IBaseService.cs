@@ -9,21 +9,21 @@ namespace Contracts
         /// <summary>
         /// 检查记录是否存在
         /// </summary>
-        abstract Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
+        abstract Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere) where T : class;
 
         /// <summary>
         /// 查询记录总数
         /// include用法: query => query.Include(x => x.xxx)
         /// </summary>
         abstract Task<int> CountAsync<T>(Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
+            Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class;
 
         /// <summary>
         /// 查询一条记录
         /// include用法: query => query.Include(x => x.xxx)
         /// </summary>
         abstract Task<T?> QueryAsync<T>(Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
+            Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class;
 
         /// <summary>
         /// 查询返回指定数据列表
@@ -35,7 +35,7 @@ namespace Contracts
         /// <param name="include">子集合</param>
         /// <param name="orderBy">排序</param>
         abstract Task<IEnumerable<T>> QueryListAsync<T>(int top, Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
+            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class;
 
         /// <summary>
         /// 返回分页记录，带排序
@@ -48,7 +48,7 @@ namespace Contracts
         /// <param name="include">子集合</param>
         /// <param name="orderBy">排序</param>
         abstract Task<PaginationList<T>> QueryPageAsync<T>(int pageSize, int pageIndex, Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class;
+            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class;
 
         /// <summary>
         /// 从缓存查询一条记录

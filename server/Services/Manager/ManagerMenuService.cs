@@ -35,7 +35,7 @@ namespace Services.Manager
         /// <summary>
         /// 通过站点ID查找导航菜单
         /// </summary>
-        public async Task<ManagerMenus?> QueryBySiteIdAsync(int siteId, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<ManagerMenus?> QueryBySiteIdAsync(int siteId)
         {
             //连接数据库
 
@@ -65,7 +65,7 @@ namespace Services.Manager
         /// <summary>
         /// 返回所有菜单目录树
         /// </summary>
-        public async Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param)
         {
             //连接数据库
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
@@ -135,7 +135,7 @@ namespace Services.Manager
         /// <summary>
         /// 返回当前用户所有菜单目录树
         /// </summary>
-        public async Task<IEnumerable<ManagerMenusClientDto>> QueryListAsync(WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ManagerMenusClientDto>> QueryListAsync()
         {
             // 1. 先获取用户信息，避免长时间占用 DbContext 或上下文冲突
             //检查用户是否超管
@@ -205,7 +205,7 @@ namespace Services.Manager
         /// <summary>
         /// 返回指定角色所有菜单目录树
         /// </summary>
-        public async Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId)
         {
             //连接数据库
             if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
@@ -333,7 +333,7 @@ namespace Services.Manager
         /// <summary>
         /// 根据导航类别查询模型列表
         /// </summary>
-        public async Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType)
         {
             //连接数据库
             var result = await _context.Set<ManagerMenuModels>()

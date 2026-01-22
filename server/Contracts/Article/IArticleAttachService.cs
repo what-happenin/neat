@@ -10,6 +10,6 @@ namespace Contracts
         /// <summary>
         /// 更新下载数量
         /// </summary>
-        Task<bool> UpdateDownCount(long id, WriteRoRead writeAndRead = WriteRoRead.Write);
+        Task<bool> UpdateDownCount(long id);
     }
 }

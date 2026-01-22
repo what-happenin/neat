@@ -42,7 +42,7 @@ namespace Services.Manager
         /// <summary>
         /// 查询一条记录
         /// </summary>
-        public async Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere)
         {
             //连接数据库
 
@@ -58,7 +58,7 @@ namespace Services.Manager
         /// <summary>
         /// 获取角色列表（可筛选）
         /// </summary>
-        public async Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam)
         {
             var query = _context.Set<ApplicationRole>().ApplyFilters(searchParam);
             
@@ -79,7 +79,7 @@ namespace Services.Manager
         /// <summary>
         /// 查询分页列表
         /// </summary>
-        public async Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam)
         {
             var query = _context.Set<ApplicationRole>()
                 .Include(r => r.RoleClaims)

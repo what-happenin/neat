@@ -19,12 +19,12 @@ namespace Contracts.Testing
         /// <summary>
         /// 题目下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionParameter searchParam);
 
         /// <summary>
         /// 分页获取题目列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<QuestionDto>> GetPageAsync(PageParameter pageParam, QuestionParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<QuestionDto>> GetPageAsync(PageParameter pageParam, QuestionParameter searchParam);
 
         /// <summary>
         /// 获取题目列表用于导出（不分页，带数量限制）

@@ -52,7 +52,7 @@ namespace Web.Controllers.System
                 throw new ResponseException($"您没有权限执行此操作: {permission}", ErrorCode.NoPermission);
             }
 
-            var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type == type.ToString(), null, WriteRoRead.Write)
+            var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type == type.ToString(), null)
                 ?? throw new ResponseException($"系统参数{type}无法找到");
             if (model.Type == ConfigType.SysConfig.ToString())
             {
@@ -74,7 +74,7 @@ namespace Web.Controllers.System
         [PermissionAuthorize(Permissions.System.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] SysConfigDto modelDto)
         {
-            var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write)
+            var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig)
                 ?? throw new ResponseException($"系统配置不存在或已删除。");
 
             model.JsonData = JsonHelper.GetJson(modelDto);
@@ -112,9 +112,9 @@ namespace Web.Controllers.System
             }
 
             // 2) 读取当前系统配置（从数据库主库/写库读取，确保拿到可更新的最新数据）
-            //    QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write) 会按类型加载 SysConfig 记录，
+            //    QueryByTypeAsync(ConfigType.SysConfig) 会按类型加载 SysConfig 记录，
             //    其中 model.JsonData 为数据库里存储的 JSON 字符串（完整配置）。
-            var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig, WriteRoRead.Write)
+            var model = await _configService.QueryByTypeAsync(ConfigType.SysConfig)
                 ?? throw new ResponseException("系统配置不存在或已删除。");
 
             // 3) 反序列化为 DTO 的“可变副本”
@@ -167,7 +167,7 @@ namespace Web.Controllers.System
         [PermissionAuthorize(Permissions.Member.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
         {
-            var model = await _configService.QueryByTypeAsync(ConfigType.MemberConfig, WriteRoRead.Write)
+            var model = await _configService.QueryByTypeAsync(ConfigType.MemberConfig)
                 ?? throw new ResponseException($"会员配置不存在或已删除");
 
             model.JsonData = JsonHelper.GetJson(modelDto);

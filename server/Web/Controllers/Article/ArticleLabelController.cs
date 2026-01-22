@@ -53,7 +53,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             _logger.LogInformation("成功获取文章标签数据，ID={Id}，标题={Title}", id, model.Title);
@@ -171,7 +171,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleLabelsEditDto modelDto)
         {
             //查找记录
-            var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可
@@ -197,7 +197,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Article.Label.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleLabelsEditDto> patchDocument)
         {
-            var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _articleLabelService.QueryAsync<ArticleLabels>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<ArticleLabelsEditDto>(model);

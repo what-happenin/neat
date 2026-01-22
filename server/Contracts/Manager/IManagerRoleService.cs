@@ -15,17 +15,17 @@ namespace Contracts.Manager
         /// <summary>
         /// 查询一条记录
         /// </summary>
-        Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<ManagerRolesDto> QueryAsync(Expression<Func<ApplicationRole, bool>> funcWhere);
 
         /// <summary>
         /// 获取角色列表（可筛选）
         /// </summary>
-        Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam);
 
         /// <summary>
         /// 查询分页列表
         /// </summary>
-        Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam);
 
         /// <summary>
         /// 添加一条记录

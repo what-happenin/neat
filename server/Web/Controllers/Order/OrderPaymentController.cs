@@ -44,8 +44,7 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.Id == id,
-                query => query.Include(x => x.User), 
-                WriteRoRead.Write)
+                query => query.Include(x => x.User))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -193,7 +192,7 @@ namespace Web.Controllers
             var model = await _orderPaymentService.QueryAsync<OrderPayments>(
                 x => x.UserId == userId
                 && x.TradeNo == tradeNo,
-                null, WriteRoRead.Write)
+                null)
                 ?? throw new ResponseException($"收款单[{tradeNo}]未开始或已失效");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形

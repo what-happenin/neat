@@ -9,8 +9,8 @@ namespace Contracts.DataOrg
 {
     public interface ITemplateGroupService : IBaseService
     {
-        Task<IEnumerable<TemplateGroupDto>> GetListAsync(bool? isActive = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read);
-        Task<PaginationList<TemplateGroupDto>> GetPageAsync(PageParameter pageParam, TemplateGroupParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<TemplateGroupDto>> GetListAsync(bool? isActive = null, string? keyword = null);
+        Task<PaginationList<TemplateGroupDto>> GetPageAsync(PageParameter pageParam, TemplateGroupParameter searchParam);
         Task<RefineTemplateGroup> AddAsync(TemplateGroupReqDto reqDto);
         Task<bool> UpdateAsync(long id, TemplateGroupReqDto reqDto);
         Task<bool> DeleteAsync(Expression<Func<RefineTemplateGroup, bool>> funcWhere);

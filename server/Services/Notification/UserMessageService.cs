@@ -44,7 +44,7 @@ namespace Services.Notification
         /// <param name="searchParam">查询参数</param>
         /// <param name="writeAndRead">读写分离策略</param>
         /// <returns>消息列表 DTO</returns>
-        public async Task<IEnumerable<UserMessageDto>> GetListAsync(UserMessageParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<UserMessageDto>> GetListAsync(UserMessageParameter searchParam)
         {
             var query = _context.Set<UserMessage>().ApplyFilters(searchParam);
 
@@ -69,7 +69,7 @@ namespace Services.Notification
         /// <param name="searchParam">查询参数</param>
         /// <param name="writeAndRead">读写分离策略</param>
         /// <returns>分页结果</returns>
-        public async Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam)
         {
             var query = _context.Set<UserMessage>().ApplyFilters(searchParam);
 

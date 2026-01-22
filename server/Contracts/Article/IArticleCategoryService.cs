@@ -13,7 +13,7 @@ namespace Contracts
         /// <summary>
         /// 根据父ID返回目录树
         /// </summary>
-        Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId);
 
         /// <summary>
         /// 更新一条数据(重组父子关系)

@@ -20,12 +20,12 @@ namespace Contracts.Learning
         /// <summary>
         /// 课程下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam);
 
         /// <summary>
         /// 分页获取课程列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam);
 
         /// <summary>
         /// 新增课程

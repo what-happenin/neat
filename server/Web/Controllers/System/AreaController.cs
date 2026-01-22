@@ -42,7 +42,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write);
+            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null);
             if (model == null)
             {
                 throw new ResponseException($"数据[{areaId}]不存在或已删除");
@@ -148,7 +148,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
             //查找记录
-            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write)
+            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null)
                 ?? throw new ResponseException($"地区{areaId}不存在或已删除");
             //更新操作AutoMapper替我们完成，只需要调用保存即可
             _mapper.Map(modelDto, model);
@@ -171,7 +171,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] JsonPatchDocument<AreasEditDto> patchDocument)
         {
-            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null, WriteRoRead.Write);
+            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null);
             if (model == null)
             {
                 throw new ResponseException($"数据{areaId}不存在或已删除");

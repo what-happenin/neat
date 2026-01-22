@@ -29,8 +29,7 @@ namespace Services.Article
         /// <summary>
         /// 查询前几条数据
         /// </summary>
-        public async Task<IEnumerable<ArticleCommentsDto>> QueryListAsync(int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
-            WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ArticleCommentsDto>> QueryListAsync(int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy)
         {
             //连接数据库
 
@@ -62,7 +61,7 @@ namespace Services.Article
         /// 查询分页列表
         /// </summary>
         public async Task<PaginationList<ArticleCommentsDto>> QueryPageAsync(int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
-            string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
+            string orderBy)
         {
             //连接数据库
 
@@ -90,8 +89,7 @@ namespace Services.Article
         /// <summary>
         /// 查询前几条数据(缓存)
         /// </summary>
-        public async Task<IEnumerable<ArticleCommentsDto>> QueryListByCacheAsync(string cacheKey, int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy,
-            WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ArticleCommentsDto>> QueryListByCacheAsync(string cacheKey, int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy)
         {
             string className = typeof(ArticleComments).Name; //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
@@ -129,7 +127,7 @@ namespace Services.Article
         /// 查询分页列表(缓存)
         /// </summary>
         public async Task<PaginationList<ArticleCommentsDto>> QueryPageByCacheAsync(string cacheKey, int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
-            string orderBy, WriteRoRead writeAndRead = WriteRoRead.Read)
+            string orderBy)
         {
             string className = typeof(ArticleComments).Name; //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";

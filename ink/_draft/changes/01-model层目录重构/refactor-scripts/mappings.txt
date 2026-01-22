@@ -1,4 +1,4 @@
-﻿"UploadConfigDto" = "Model.Dtos.Config";
+"UploadConfigDto" = "Model.Dtos.Config";
 "DataScopeTypes" = "Model.Entities.System";
 "ManagerMenusClientDto" = "Model.Dtos.Manager";
 "ArticleCategorysDto" = "Model.Dtos.Article";

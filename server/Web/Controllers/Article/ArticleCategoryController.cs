@@ -43,7 +43,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _categoryService.QueryAsync<ArticleCategorys>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _categoryService.QueryAsync<ArticleCategorys>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -164,7 +164,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleCategorysEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
-            var model = await _categoryService.QueryAsync<ArticleCategorys>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _categoryService.QueryAsync<ArticleCategorys>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 
             var modelToPatch = _mapper.Map<ArticleCategorysEditDto>(model);

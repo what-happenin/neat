@@ -19,7 +19,7 @@ namespace Contracts.Testing
         /// <param name="query">对象化查询参数</param>
         /// <param name="writeAndRead">读写分离标识，默认 Read</param>
         /// <returns>完整的树形 DTO 集合</returns>
-        Task<IEnumerable<QuestionCategoryDto>> GetTreeListAsync(QuestionCategoryParameter query, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<QuestionCategoryDto>> GetTreeListAsync(QuestionCategoryParameter query);
 
         /// <summary>
         /// 获取轻量级选项树（用于下拉选择器）
@@ -28,7 +28,7 @@ namespace Contracts.Testing
         /// <param name="query">对象化查询参数（包含父级、关键字、limit、includeNone 等）</param>
         /// <param name="writeAndRead">读写分离标识，默认 Read</param>
         /// <returns>轻量级树形 DTO 结果（Items + HasMore）</returns>
-        Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(QuestionCategoryParameter query, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(QuestionCategoryParameter query);
 
         /// <summary>
         /// 新增分类

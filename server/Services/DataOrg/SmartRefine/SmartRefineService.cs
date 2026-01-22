@@ -461,7 +461,7 @@ namespace Services.DataOrg.SmartRefine
             if (job == null) return null;
 
             // 使用 EF Core 直接查询，避免 Service 间的横向调用
-            // using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            // using var context = _contextFactory.CreateContext();
             var q = _context.Set<JobItem>()
                            .WhereJobId(jobId)
                            .WhereStatus(query.Status);
@@ -536,7 +536,7 @@ namespace Services.DataOrg.SmartRefine
         public async Task<List<Dictionary<string, object>>> GetExportDataAsync(long jobId)
         {
             // 使用 EF Core 直接查询，避免 Service 间的横向调用
-            // using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+            // using var context = _contextFactory.CreateContext();
             var successItems = await _context.Set<JobItem>()
                                             .WhereJobId(jobId)
                                             .WhereSucceeded()
@@ -661,7 +661,7 @@ namespace Services.DataOrg.SmartRefine
 
         // public async Task<PagedResult<SmartRefineJobDto>> GetMyJobsAsync(long userId, SmartRefineJobQuery query)
         // {
-        //     using var context = _contextFactory.CreateContext(WriteRoRead.Read);
+        //     using var context = _contextFactory.CreateContext();
         //     var dbSet = context.Set<Job>();
             
         //     var q = dbSet.AsNoTracking()

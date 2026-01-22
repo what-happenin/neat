@@ -13,18 +13,17 @@ namespace Contracts
         /// <summary>
         /// 获取会员总数量
         /// </summary>
-        Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere);
 
         /// <summary>
         /// 获取会员组ID
         /// </summary>
-        Task<int> QueryGroupIdAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<int> QueryGroupIdAsync(int userId);
 
         /// <summary>
         /// 统计会员总数量列表
         /// </summary>
-        Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere,
-            WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere);
 
         /// <summary>
         /// 添加会员

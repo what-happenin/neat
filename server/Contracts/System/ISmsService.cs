@@ -11,6 +11,6 @@ namespace Contracts
         /// <summary>
         /// 发送短信
         /// </summary>
-        Task<string> Send(SmsMessageDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<string> Send(SmsMessageDto modelDto);
     }
 }

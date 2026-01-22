@@ -18,7 +18,7 @@ namespace Contracts
         /// <summary>
         /// 返回所有地区目录树
         /// </summary>
-        Task<IEnumerable<AreasDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<AreasDto>> QueryListAsync(int parentId);
 
         /// <summary>
         /// 根据条件删除数据(迭代删除)

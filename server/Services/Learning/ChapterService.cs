@@ -30,7 +30,7 @@ namespace Services.Learning
         /// 获取树形章节列表（用于后台管理表格）
         /// 支持关键字、启用状态、业务启用状态筛选，命中子节点时自动补全祖先节点
         /// </summary>
-        public async Task<IEnumerable<ChapterDto>> GetTreeListAsync(ChapterParameter query, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ChapterDto>> GetTreeListAsync(ChapterParameter query)
         {
             var q = _context.Set<Chapter>().AsQueryable();
 
@@ -71,7 +71,7 @@ namespace Services.Learning
         /// 获取轻量级选项树（用于下拉选择器）
         /// 仅返回必要字段，支持关键字过滤和数量限制
         /// </summary>
-        public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(ChapterParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(ChapterParameter param)
         {
             var q = _context.Set<Chapter>().AsQueryable();
 

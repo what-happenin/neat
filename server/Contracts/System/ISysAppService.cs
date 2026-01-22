@@ -17,17 +17,17 @@ namespace Contracts.System
         /// <summary>
         /// 获取应用列表（可筛选）
         /// </summary>
-        Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam);
 
         /// <summary>
         /// 分页获取应用列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam);
 
         /// <summary>
         /// 应用下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam);
 
         /// <summary>
         /// 根据ID获取应用详情

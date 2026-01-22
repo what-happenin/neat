@@ -112,7 +112,7 @@ namespace Services.System
             return true;
         }
 
-        public async Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam)
         {
             var query = _context.Set<FileAsset>().AsQueryable();
 

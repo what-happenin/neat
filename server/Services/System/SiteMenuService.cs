@@ -25,7 +25,7 @@ namespace Services.System
         /// <summary>
         /// 获取菜单树列表
         /// </summary>
-        public async Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null)
         {
             var query = _context.Set<SiteMenus>().AsNoTracking().AsQueryable();
 

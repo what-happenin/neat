@@ -35,7 +35,7 @@ namespace Services.Testing
         /// 获取树形目录列表（用于后台管理表格）
         /// 支持关键字、启用状态筛选，命中子节点时自动补全祖先节点
         /// </summary>
-        public async Task<IEnumerable<QuestionCategoryDto>> GetTreeListAsync(QuestionCategoryParameter query, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<QuestionCategoryDto>> GetTreeListAsync(QuestionCategoryParameter query)
         {
             var allData = await _context.Set<QuestionCategory>().ToListAsync();
 
@@ -84,7 +84,7 @@ namespace Services.Testing
         /// 获取轻量级选项树（用于下拉选择器）
         /// 仅返回必要字段（Id、Name、ParentId、Children），性能优化
         /// </summary>
-        public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(QuestionCategoryParameter param, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(QuestionCategoryParameter param)
         {
             // 应用关键字过滤和数量限制
             var q = _context.Set<QuestionCategory>().AsQueryable();

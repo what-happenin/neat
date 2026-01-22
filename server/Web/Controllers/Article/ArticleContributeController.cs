@@ -259,7 +259,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Article.Contribute.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleContributesEditDto> patchDocument)
         {
-            var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _articleContributeService.QueryAsync<ArticleContributes>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<ArticleContributesEditDto>(model);

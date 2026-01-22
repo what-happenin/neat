@@ -31,7 +31,7 @@ namespace Services.Notification
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
-        public async Task<IEnumerable<NotifyTemplateDto>> GetListAsync(NotifyTemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<NotifyTemplateDto>> GetListAsync(NotifyTemplateParameter searchParam)
         {
             var context = _context;
             var query = context.Set<NotifyTemplate>().AsNoTracking();
@@ -67,7 +67,7 @@ namespace Services.Notification
             return _mapper.Map<IEnumerable<NotifyTemplateDto>>(list);
         }
 
-        public async Task<PaginationList<NotifyTemplateDto>> GetPageAsync(PageParameter pageParam, NotifyTemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<NotifyTemplateDto>> GetPageAsync(PageParameter pageParam, NotifyTemplateParameter searchParam)
         {
             var context = _context;
             var query = context.Set<NotifyTemplate>().AsNoTracking();

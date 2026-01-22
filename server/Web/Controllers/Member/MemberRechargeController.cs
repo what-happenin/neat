@@ -46,7 +46,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _memberRechargeService.QueryAsync<MemberRecharges>(x => x.Id == id, query=>query.Include(x=>x.OrderPayments), WriteRoRead.Write)
+            var model = await _memberRechargeService.QueryAsync<MemberRecharges>(x => x.Id == id, query=>query.Include(x=>x.OrderPayments))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //根据字段进行塑形

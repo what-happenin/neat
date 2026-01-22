@@ -45,8 +45,7 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id,
-                query => query.Include(a => a.Advert),
-                WriteRoRead.Write)
+                query => query.Include(a => a.Advert))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel
@@ -132,7 +131,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] AdvertBannersEditDto modelDto)
         {
             //查找记录
-            var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null)
                 ?? throw new ResponseException($"记录[{id}]不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可
@@ -158,7 +157,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Apply.AdvertBanner.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<AdvertBannersEditDto> patchDocument)
         {
-            var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _advertBannersService.QueryAsync<AdvertBanners>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<AdvertBannersEditDto>(model);
@@ -190,7 +189,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Apply.AdvertBanner.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if (!await _advertBannersService.ExistsAsync<AdvertBanners>(x => x.Id == id, WriteRoRead.Write))
+            if (!await _advertBannersService.ExistsAsync<AdvertBanners>(x => x.Id == id))
             {
                 throw new ResponseException($"记录[{id}]不存在或已删除");
             }

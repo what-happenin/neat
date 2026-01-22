@@ -43,7 +43,7 @@ namespace Services.System
         /// <summary>
         /// 返回所有地区目录树
         /// </summary>
-        public async Task<IEnumerable<AreasDto>> QueryListAsync(int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<AreasDto>> QueryListAsync(int parentId)
         {
             //连接数据库
             var listData = await _context.Set<Areas>().ToListAsync();

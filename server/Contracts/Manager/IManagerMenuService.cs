@@ -14,7 +14,7 @@ namespace Contracts
         /// <summary>
         /// 通过站点ID查找菜单
         /// </summary>
-        Task<ManagerMenus?> QueryBySiteIdAsync(int siteId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<ManagerMenus?> QueryBySiteIdAsync(int siteId);
 
         /// <summary>
         /// 获取菜单详情 (忽略全局过滤器)
@@ -24,22 +24,22 @@ namespace Contracts
         /// <summary>
         /// 返回所有菜单目录树
         /// </summary>
-        Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param);
 
         /// <summary>
         /// 返回当前用户所有菜单目录树
         /// </summary>
-        Task<IEnumerable<ManagerMenusClientDto>> QueryListAsync(WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerMenusClientDto>> QueryListAsync();
 
         /// <summary>
         /// 返回指定角色所有菜单目录树
         /// </summary>
-        Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId);
 
         /// <summary>
         /// 根据导航类别查询模型列表
         /// </summary>
-        Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType);
 
         /// <summary>
         /// 根据条件删除数据(迭代删除)

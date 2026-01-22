@@ -120,7 +120,7 @@ namespace Web.Controllers.Testing
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<TestPaperReqDto> patchDocument)
         {
-            var testPaper = await _testPaperService.QueryAsync<TestPaper>(c => c.Id == id, null, WriteRoRead.Write)
+            var testPaper = await _testPaperService.QueryAsync<TestPaper>(c => c.Id == id, null)
                 ?? throw new ResponseException($"试卷[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<TestPaperReqDto>(testPaper);

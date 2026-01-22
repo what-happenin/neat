@@ -37,7 +37,7 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> GetTreeList([FromQuery] CourseCategoryParameter query)
         {
             if (query == null) query = new CourseCategoryParameter();
-            var categories = await _categoryService.GetTreeListAsync(query, writeAndRead: WriteRoRead.Read);
+            var categories = await _categoryService.GetTreeListAsync(query);
             return Ok(categories);
         }
 
@@ -49,7 +49,7 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> GetOptions([FromQuery] CourseCategoryParameter query)
         {
             if (query == null) query = new CourseCategoryParameter();
-            var options = await _categoryService.GetOptionsAsync(query, writeAndRead: WriteRoRead.Read);
+            var options = await _categoryService.GetOptionsAsync(query);
             return Ok(options);
         }
 
@@ -104,7 +104,7 @@ namespace Web.Controllers.Learning
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<CourseCategoryReqDto> patchDocument)
         {
-            var category = await _categoryService.QueryAsync<CourseCategory>(c => c.Id == id, null, WriteRoRead.Write)
+            var category = await _categoryService.QueryAsync<CourseCategory>(c => c.Id == id, null)
                 ?? throw new ResponseException($"分类[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<CourseCategoryReqDto>(category);

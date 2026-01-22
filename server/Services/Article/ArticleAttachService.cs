@@ -23,7 +23,7 @@ namespace Services.Article
         /// <summary>
         /// 更新下载数量
         /// </summary>
-        public async Task<bool> UpdateDownCount(long id, WriteRoRead writeAndRead = WriteRoRead.Write)
+        public async Task<bool> UpdateDownCount(long id)
         {
             //连接数据库
 

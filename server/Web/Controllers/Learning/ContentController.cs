@@ -142,7 +142,7 @@ namespace Web.Controllers.Learning
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<ContentReqDto> patchDocument)
         {
-            var content = await _contentService.QueryAsync<Content>(c => c.Id == id, null, WriteRoRead.Write)
+            var content = await _contentService.QueryAsync<Content>(c => c.Id == id, null)
                 ?? throw new ResponseException($"内容[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<ContentReqDto>(content);

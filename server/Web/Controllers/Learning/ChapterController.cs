@@ -37,7 +37,7 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> GetTreeList([FromQuery] ChapterParameter query)
         {
             if (query == null) query = new ChapterParameter();
-            var chapters = await _chapterService.GetTreeListAsync(query, writeAndRead: WriteRoRead.Read);
+            var chapters = await _chapterService.GetTreeListAsync(query);
             return Ok(chapters);
         }
 
@@ -49,7 +49,7 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> GetOptions([FromQuery] ChapterParameter query)
         {
             if (query == null) query = new ChapterParameter();
-            var options = await _chapterService.GetOptionsAsync(query, writeAndRead: WriteRoRead.Read);
+            var options = await _chapterService.GetOptionsAsync(query);
             return Ok(options);
         }
 
@@ -103,7 +103,7 @@ namespace Web.Controllers.Learning
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<ChapterReqDto> patchDocument)
         {
-            var chapter = await _chapterService.QueryAsync<Chapter>(c => c.Id == id, null, WriteRoRead.Write)
+            var chapter = await _chapterService.QueryAsync<Chapter>(c => c.Id == id, null)
                 ?? throw new ResponseException($"章节[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<ChapterReqDto>(chapter);

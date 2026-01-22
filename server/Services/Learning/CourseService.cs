@@ -71,7 +71,7 @@ namespace Services.Learning
         /// <summary>
         /// 课程下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(CourseParameter searchParam)
         {
             var q = BuildCourseQuery(searchParam);
 
@@ -98,7 +98,7 @@ namespace Services.Learning
          /// <summary>
         /// 分页获取课程列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam)
         {
             var query = BuildCourseQuery(searchParam);
 

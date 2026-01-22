@@ -139,7 +139,7 @@ namespace Web.Controllers.Testing
         [PermissionAuthorize(Permissions.Testing.Question.Edit)]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<QuestionReqDto> patchDocument)
         {
-            var entity = await _questionService.QueryAsync<Question>(x => x.Id == id, null, WriteRoRead.Write)
+            var entity = await _questionService.QueryAsync<Question>(x => x.Id == id, null)
                 ?? throw new ResponseException($"题目[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<QuestionReqDto>(entity);

@@ -11,7 +11,7 @@ namespace Contracts
         /// <summary>
         /// 根据配置类型返回相应数据
         /// </summary>
-        Task<SysConfig?> QueryByTypeAsync(ConfigType configType, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<SysConfig?> QueryByTypeAsync(ConfigType configType);
 
         /// <summary>
         /// 根据配置类型返回相应数据(缓存)

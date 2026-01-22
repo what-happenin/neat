@@ -1,4 +1,3 @@
-using Core.Enums;
 using Domain.Dtos;
 using Domain.Dtos.OpenApi;
 
@@ -12,33 +11,33 @@ namespace Contracts
         /// <summary>
         /// 用户名密码登录
         /// </summary>
-        Task<Tokens> LoginAsync(LoginDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write);
+        Task<Tokens> LoginAsync(LoginDto loginDto);
 
         /// <summary>
         /// 手机验证码登录
         /// </summary>
-        Task<Tokens> PhoneAsync(LoginPhoneDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write);
+        Task<Tokens> PhoneAsync(LoginPhoneDto loginDto);
 
         /// <summary>
         /// 第三方授权登录
         /// </summary>
-        Task<Tokens> OAuthAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Write);
+        Task<Tokens> OAuthAsync(int userId);
 
         /// <summary>
         /// 重设密码
         /// </summary>
-        Task<bool> ResetAsync(PasswordResetDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write);
+        Task<bool> ResetAsync(PasswordResetDto modelDto);
 
         /// <summary>
         /// 刷新token
         /// </summary>
-        Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write);
+        Task<Tokens> GetRefreshTokenAsync(string? refreshToken);
 
         /// <summary>
         /// 撤销用户的RefreshToken
         /// </summary>
         Task RevokeRefreshTokenAsync(int userId);
         
-        Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret);
     }
 }

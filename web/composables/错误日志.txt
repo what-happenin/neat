@@ -5,7 +5,7 @@ browser.mjs?v=3213d1c9:44 warn [Vue warn]: Duplicate keys found during update: 0
   at <ElRow gutter=20 justify="space-between" > 
   at <ElAffix offset=0 > 
   at <PageHeader> 
-  at <Account ref=Ref< Proxy(Object) {__v_skip: true} > > 
+  at <Account ref=Ref< Proxy(Object)Â {__v_skip: true} > > 
   at <LayoutLoader key="account" layoutProps= {ref: RefImpl} name="account" > 
   at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key="account" name="account"  ... > 
   at <NuxtLayout> 

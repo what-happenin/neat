@@ -18,12 +18,12 @@ namespace Contracts.Notification
         /// <summary>
         /// 获取公告列表（可筛选）
         /// </summary>
-        Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam);
 
         /// <summary>
         /// 分页获取公告列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam);
 
         /// <summary>
         /// 新增公告

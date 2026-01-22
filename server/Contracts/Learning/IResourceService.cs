@@ -17,12 +17,12 @@ namespace Contracts.Learning
         /// <summary>
         /// 资源下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(ResourceParameter searchParam);
 
         /// <summary>
         /// 分页获取资源列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<ResourceDto>> GetPageAsync(PageParameter pageParam, ResourceParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<ResourceDto>> GetPageAsync(PageParameter pageParam, ResourceParameter searchParam);
 
         /// <summary>
         /// 更新资源（按ID）

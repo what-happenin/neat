@@ -44,7 +44,7 @@ namespace Web.Controllers.Apply
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null, WriteRoRead.Write);
+            var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null);
             if (model == null)
             {
                 throw new ResponseException($"数据{id}不存在或已删除");
@@ -125,7 +125,7 @@ namespace Web.Controllers.Apply
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] LinksEditDto modelDto)
         {
             //查找记录
-            var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null, WriteRoRead.Write);
+            var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null);
             if (model == null)
             {
                 throw new ResponseException($"记录{id}不存在或已删除");
@@ -159,7 +159,7 @@ namespace Web.Controllers.Apply
             //将ID列表转换成IEnumerable
             var arrIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
             //找出符合条件的记录
-            var list = await _linkService.QueryListAsync<Links>(1000, x => x.Status == 0 && arrIds.Contains(x.Id), null, null, WriteRoRead.Write);
+            var list = await _linkService.QueryListAsync<Links>(1000, x => x.Status == 0 && arrIds.Contains(x.Id), null, null);
             if (list == null || !list.Any())
             {
                 throw new ResponseException("暂无需要审核的记录");
@@ -190,7 +190,7 @@ namespace Web.Controllers.Apply
         [PermissionAuthorize(Permissions.Apply.Link.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<LinksEditDto> patchDocument)
         {
-            var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null, WriteRoRead.Write);
+            var model = await _linkService.QueryAsync<Links>(x => x.Id == id, null);
             if (model == null)
             {
                 throw new ResponseException($"数据[{id}]不存在或已删除");
@@ -225,7 +225,7 @@ namespace Web.Controllers.Apply
         [PermissionAuthorize(Permissions.Apply.Link.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if (!await _linkService.ExistsAsync<Links>(x => x.Id == id, WriteRoRead.Write))
+            if (!await _linkService.ExistsAsync<Links>(x => x.Id == id))
             {
                 throw new ResponseException($"记录[{id}]不存在或已删除");
             }

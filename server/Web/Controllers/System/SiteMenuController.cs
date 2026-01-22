@@ -43,7 +43,7 @@ namespace Web.Controllers.System
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write);
+            var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null);
             if (model == null)
             {
                 throw new ResponseException($"数据[{id}]不存在或已删除");
@@ -114,7 +114,7 @@ namespace Web.Controllers.System
         [PermissionAuthorize(Permissions.System.SiteMenu.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
         {
-            var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _siteMenuService.QueryAsync<SiteMenus>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<SiteMenusEditDto>(model);

@@ -1,4 +1,3 @@
-using Core.Enums;
 using Domain.Entities.Learning;
 using Domain.Dtos.Learning;
 using System.Linq.Expressions;
@@ -16,18 +15,15 @@ namespace Contracts.Learning
         /// 支持关键字、启用状态筛选，命中子节点时自动补全祖先节点
         /// </summary>
         /// <param name="query">对象化查询参数</param>
-        /// <param name="writeAndRead">读写分离标识，默认 Read</param>
-        /// <returns>完整的树形 DTO 集合</returns>
-        Task<IEnumerable<ChapterDto>> GetTreeListAsync(ChapterParameter query, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<ChapterDto>> GetTreeListAsync(ChapterParameter query);
 
         /// <summary>
         /// 获取轻量级选项树（用于下拉选择器）
         /// 仅返回必要字段（Id、Name、ParentId、Children），性能优化
         /// </summary>
         /// <param name="query">对象化查询参数（包含课程、父级、关键字、limit、includeNone 等）</param>
-        /// <param name="writeAndRead">读写分离标识，默认 Read</param>
         /// <returns>轻量级树形 DTO 结果（Items + HasMore）</returns>
-        Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(ChapterParameter query, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionTreeDto>> GetOptionsAsync(ChapterParameter query);
 
         /// <summary>
         /// 新增章节

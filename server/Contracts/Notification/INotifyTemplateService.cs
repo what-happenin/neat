@@ -15,12 +15,12 @@ namespace Contracts.Notification
         /// <summary>
         /// 获取列表
         /// </summary>
-        Task<IEnumerable<NotifyTemplateDto>> GetListAsync(NotifyTemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<NotifyTemplateDto>> GetListAsync(NotifyTemplateParameter searchParam);
 
         /// <summary>
         /// 分页查询
         /// </summary>
-        Task<PaginationList<NotifyTemplateDto>> GetPageAsync(PageParameter pageParam, NotifyTemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<NotifyTemplateDto>> GetPageAsync(PageParameter pageParam, NotifyTemplateParameter searchParam);
 
         /// <summary>
         /// 新增

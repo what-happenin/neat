@@ -31,7 +31,7 @@ namespace Services.System
         /// <summary>
         /// 获取组织树列表
         /// </summary>
-        public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null)
         {
             if (_context is IDataPermissionContext dataContext)
             {

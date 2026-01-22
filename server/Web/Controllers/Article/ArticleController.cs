@@ -235,7 +235,7 @@ namespace Web.Controllers.Article
                 .Include(x => x.ArticleAlbums)
                 .Include(x => x.ArticleAttachs)
                 .Include(x => x.CategoryRelations)
-                .Include(x => x.LabelRelations), WriteRoRead.Write)
+                .Include(x => x.LabelRelations))
                 ?? throw new ResponseException($"记录[{id}]不存在或已删除");
 
             //Dto映射到Model
@@ -257,7 +257,7 @@ namespace Web.Controllers.Article
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<ArticlesEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
-            var model = await _articleService.QueryAsync<Articles>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _articleService.QueryAsync<Articles>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<ArticlesEditDto>(model);
@@ -297,7 +297,7 @@ namespace Web.Controllers.Article
             var arrIds = Ids.ToIEnumerable<long>() ?? throw new ResponseException("传输参数不符合规范");
 
             //找出符合条件的记录
-            var list = await _articleService.QueryListAsync<Articles>(1000, x => x.Status == 1 && arrIds.Contains(x.Id), null, null, WriteRoRead.Write);
+            var list = await _articleService.QueryListAsync<Articles>(1000, x => x.Status == 1 && arrIds.Contains(x.Id), null, null);
             if (!list.Any())
             {
                 throw new ResponseException("没有找到需要审核的记录");

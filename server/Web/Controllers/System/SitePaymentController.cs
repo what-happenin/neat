@@ -45,8 +45,7 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id,
-                query => query.Include(p => p.Payment).Include(p => p.Site),
-                WriteRoRead.Write)
+                query => query.Include(p => p.Payment).Include(p => p.Site))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
             //根据字段进行塑形
             var result = _mapper.Map<SitePaymentsDto>(model).ShapeData(param.Fields);
@@ -169,7 +168,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SitePaymentsEditDto modelDto)
         {
             //查找记录
-            var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可
@@ -195,7 +194,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.System.Payment.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitePaymentsEditDto> patchDocument)
         {
-            var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _sitePaymentService.QueryAsync<SitePayments>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<SitePaymentsEditDto>(model);

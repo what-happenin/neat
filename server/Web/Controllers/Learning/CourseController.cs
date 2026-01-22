@@ -121,7 +121,7 @@ namespace Web.Controllers.Learning
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<CourseReqDto> patchDocument)
         {
-            var course = await _courseService.QueryAsync<Course>(c => c.Id == id, null, WriteRoRead.Write)
+            var course = await _courseService.QueryAsync<Course>(c => c.Id == id, null)
                 ?? throw new ResponseException($"课程[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<CourseReqDto>(course);

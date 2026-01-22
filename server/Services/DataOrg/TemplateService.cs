@@ -41,7 +41,7 @@ namespace Services.DataOrg
         /// <summary>
         /// 分页查询模板（支持分组、启用状态、关键字等筛选）
         /// </summary>
-        public async Task<PaginationList<TemplateDto>> GetPageAsync(PageParameter pageParam, TemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<TemplateDto>> GetPageAsync(PageParameter pageParam, TemplateParameter searchParam)
         {
             IQueryable<RefineTemplate> query = _context.Set<RefineTemplate>()
                 .ApplyFilters(searchParam) // 使用扩展方法封装通用筛选

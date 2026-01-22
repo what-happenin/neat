@@ -17,12 +17,12 @@ namespace Contracts.Testing
         /// <summary>
         /// 答卷明细下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(AnswerSheetItemParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(AnswerSheetItemParameter searchParam);
 
         /// <summary>
         /// 分页获取答卷明细列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<AnswerSheetItemDto>> GetPageAsync(PageParameter pageParam, AnswerSheetItemParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<AnswerSheetItemDto>> GetPageAsync(PageParameter pageParam, AnswerSheetItemParameter searchParam);
 
         /// <summary>
         /// 新增答卷明细

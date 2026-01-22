@@ -133,7 +133,7 @@ namespace Web.Controllers.Manager
         [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ManagersDto> patchDocument)
         {
-            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<ManagersDto>(model);

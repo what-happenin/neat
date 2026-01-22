@@ -66,7 +66,7 @@ namespace Services.Testing
         /// <summary>
         /// 试卷下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(TestPaperParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(TestPaperParameter searchParam)
         {
             var q = BuildTestPaperQuery(searchParam);
 
@@ -93,7 +93,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取试卷列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<TestPaperDto>> GetPageAsync(PageParameter pageParam, TestPaperParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<TestPaperDto>> GetPageAsync(PageParameter pageParam, TestPaperParameter searchParam)
         {
             var query = BuildTestPaperQuery(searchParam);
 

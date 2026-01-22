@@ -44,7 +44,7 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _siteService.QueryAsync<Sites>(x => x.Id == siteId,
-                query => query.Include(s => s.Domains), WriteRoRead.Write)
+                query => query.Include(s => s.Domains))
                 ?? throw new ResponseException($"数据[{siteId}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -179,8 +179,7 @@ namespace Web.Controllers
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
             var model = await _siteService.QueryAsync<Sites>(x => x.Id == id,
-                query => query.Include(s => s.Domains),
-                WriteRoRead.Write) ?? throw new ResponseException($"数据[{id}]不存在或已删除");
+                query => query.Include(s => s.Domains)) ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<SitesEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);

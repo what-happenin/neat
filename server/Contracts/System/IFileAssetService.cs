@@ -37,6 +37,6 @@ namespace Contracts
         /// </summary>
         Task<bool> DeleteAsync(long id);
 
-        Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam);
     }
 }

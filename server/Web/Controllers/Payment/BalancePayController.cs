@@ -32,7 +32,7 @@ namespace Web.Controllers
                 throw new ResponseException("订单交易号不允许为空");
             }
             //查询订单状态
-            var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write);
+            var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null);
             if (model == null)
             {
                 throw new ResponseException("订单交易号有误，请重试");

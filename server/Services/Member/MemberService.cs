@@ -31,7 +31,7 @@ namespace Services.Member
         /// <summary>
         /// 获取记录总数量
         /// </summary>
-        public async Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere)
         {
             //连接数据库
             return await _context.Set<Members>().Include(x => x.User).Where(funcWhere).CountAsync();
@@ -40,7 +40,7 @@ namespace Services.Member
         /// <summary>
         /// 获取会员组ID
         /// </summary>
-        public async Task<int> QueryGroupIdAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<int> QueryGroupIdAsync(int userId)
         {
             if (userId == 0) return 0;
 
@@ -59,8 +59,7 @@ namespace Services.Member
         /// <summary>
         /// 统计会员注册数量
         /// </summary>
-        public async Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere,
-            WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<MembersReportDto>> QueryCountListAsync(int top, Expression<Func<Members, bool>> funcWhere)
         {
             //连接数据库
             var result = _context.Set<Members>()
@@ -164,7 +163,7 @@ namespace Services.Member
             }
 
             //查询结果
-            return await base.QueryAsync<Members>(x => x.UserId == user.Id, query => query.Include(x => x.User).Include(x => x.Group), WriteRoRead.Write);
+            return await base.QueryAsync<Members>(x => x.UserId == user.Id, query => query.Include(x => x.User).Include(x => x.Group));
         }
 
         /// <summary>

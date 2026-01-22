@@ -51,7 +51,7 @@ namespace Services.System
         /// <summary>
         /// 用户名密码登录
         /// </summary>
-        public async Task<Tokens> LoginAsync(LoginDto loginDto, WriteRoRead writeAndRead = WriteRoRead.Write)
+        public async Task<Tokens> LoginAsync(LoginDto loginDto)
         {
             //连接数据库
 
@@ -92,7 +92,7 @@ namespace Services.System
         /// <summary>
         /// 手机验证码登录
         /// </summary>
-        public async Task<Tokens> PhoneAsync(LoginPhoneDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write)
+        public async Task<Tokens> PhoneAsync(LoginPhoneDto modelDto)
         {
             //连接数据库
 
@@ -118,7 +118,7 @@ namespace Services.System
         /// <summary>
         /// 第三方授权登录
         /// </summary>
-        public async Task<Tokens> OAuthAsync(int userId, WriteRoRead writeAndRead = WriteRoRead.Write)
+        public async Task<Tokens> OAuthAsync(int userId)
         {
             //连接数据库
 
@@ -133,7 +133,7 @@ namespace Services.System
         /// <summary>
         /// 重设密码
         /// </summary>
-        public async Task<bool> ResetAsync(PasswordResetDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Write)
+        public async Task<bool> ResetAsync(PasswordResetDto modelDto)
         {
             //连接数据库
 
@@ -193,7 +193,7 @@ namespace Services.System
         /// <summary>
         /// 刷新Token
         /// </summary>
-        public async Task<Tokens> GetRefreshTokenAsync(string? refreshToken, WriteRoRead writeAndRead = WriteRoRead.Write)
+        public async Task<Tokens> GetRefreshTokenAsync(string? refreshToken)
         {
             //连接数据库
 
@@ -228,7 +228,7 @@ namespace Services.System
             }
         }
 
-        public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret)
         {
             var app = await _context.Set<SysApp>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.AppKey == clientId && x.IsActive);

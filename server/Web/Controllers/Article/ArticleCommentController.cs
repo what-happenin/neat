@@ -107,7 +107,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCommentsEditDto modelDto)
         {
             //查找记录
-            var model = await _commentService.QueryAsync<ArticleComments>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _commentService.QueryAsync<ArticleComments>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可

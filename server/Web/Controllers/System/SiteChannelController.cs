@@ -44,7 +44,7 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _channelService.QueryAsync<SiteChannels>(x => x.Id == channelId,
-                query => query.Include(c => c.Fields), WriteRoRead.Write)
+                query => query.Include(c => c.Fields))
                 ?? throw new ResponseException($"频道[{channelId}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -167,7 +167,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteChannelsEditDto> patchDocument)
         {
             //注意：要使用写的数据库进行查询，才能正确写入数据主库
-            var model = await _channelService.QueryAsync<SiteChannels>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _channelService.QueryAsync<SiteChannels>(x => x.Id == id, null)
                 ?? throw new ResponseException($"频道{id}不存在或已删除");
             var modelToPatch = _mapper.Map<SiteChannelsEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);

@@ -17,12 +17,12 @@ namespace Contracts.Notification
         /// <summary>
         /// 获取站内信列表（可筛选）
         /// </summary>
-        Task<IEnumerable<UserMessageDto>> GetListAsync(UserMessageParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<UserMessageDto>> GetListAsync(UserMessageParameter searchParam);
 
         /// <summary>
         /// 分页获取站内信列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam);
 
         /// <summary>
         /// 新增站内信

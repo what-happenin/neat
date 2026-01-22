@@ -45,7 +45,7 @@ namespace Services.Testing
         /// <summary>
         /// 获取题库列表（可筛选）
         /// </summary>
-        public async Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam)
         {
             // 使用扩展方法构建查询
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
@@ -60,7 +60,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取题库列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam)
         {
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
@@ -77,7 +77,7 @@ namespace Services.Testing
         /// <summary>
         /// 题库下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam)
         {
             var q = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 

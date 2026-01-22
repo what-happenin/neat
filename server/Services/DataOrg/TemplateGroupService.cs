@@ -28,7 +28,7 @@ namespace Services.DataOrg
             _textProvider = textProvider;
         }
 
-        public async Task<IEnumerable<TemplateGroupDto>> GetListAsync(bool? isActive = null, string? keyword = null, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<TemplateGroupDto>> GetListAsync(bool? isActive = null, string? keyword = null)
         {
             var query = _context.Set<RefineTemplateGroup>().Where(x => !x.IsDeleted).AsQueryable();
 
@@ -45,7 +45,7 @@ namespace Services.DataOrg
             return _mapper.Map<IEnumerable<TemplateGroupDto>>(list);
         }
 
-        public async Task<PaginationList<TemplateGroupDto>> GetPageAsync(PageParameter pageParam, TemplateGroupParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<TemplateGroupDto>> GetPageAsync(PageParameter pageParam, TemplateGroupParameter searchParam)
         {
             var query = _context.Set<RefineTemplateGroup>().Where(x => !x.IsDeleted).AsQueryable();
 

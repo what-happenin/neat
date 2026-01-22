@@ -116,7 +116,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -152,7 +152,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] PaymentsEditDto modelDto)
         {
             //查找记录
-            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可
@@ -178,7 +178,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.System.Payment.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<PaymentsEditDto> patchDocument)
         {
-            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 
             var modelToPatch = _mapper.Map<PaymentsEditDto>(model);

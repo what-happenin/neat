@@ -43,7 +43,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _memberAttachRecordService.QueryAsync<MemberAttachRecords>(x => x.Id == id, query => query.Include(x => x.User), WriteRoRead.Write)
+            var model = await _memberAttachRecordService.QueryAsync<MemberAttachRecords>(x => x.Id == id, query => query.Include(x => x.User))
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形

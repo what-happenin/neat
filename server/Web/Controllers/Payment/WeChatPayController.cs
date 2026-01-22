@@ -33,7 +33,7 @@ namespace Web.Controllers
                 throw new ResponseException("无法获取订单号有误，请重试");
             }
             //查询订单状态
-            var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write)
+            var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null)
                 ?? throw new ResponseException("订单交易号有误，请重试");
             if (model.Status == 2)
             {
@@ -76,7 +76,7 @@ namespace Web.Controllers
                 throw new ResponseException("无法获取订单号有误，请重试");
             }
             //查询订单状态
-            var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null, WriteRoRead.Write)
+            var model = await _orderPaymentService.QueryAsync<OrderPayments>(x => x.TradeNo == modelDto.OutTradeNo, null)
                 ?? throw new ResponseException("订单交易号有误，请重试");
             modelDto.PaymentId = model.PaymentId.GetValueOrDefault();
 

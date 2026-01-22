@@ -15,7 +15,7 @@ namespace Contracts
         /// <summary>
         /// 获取菜单树列表
         /// </summary>
-        Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null);
 
         /// <summary>
         /// 根据条件删除数据(迭代删除)

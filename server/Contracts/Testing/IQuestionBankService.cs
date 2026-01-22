@@ -21,17 +21,17 @@ namespace Contracts.Testing
         /// <param name="searchParam">查询参数</param>
         /// <param name="writeAndRead">读写分离（默认只读）</param>
         /// <returns>题库 DTO 集合</returns>
-        Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<IEnumerable<QuestionBankDto>> GetListAsync(QuestionBankParameter searchParam);
 
         /// <summary>
         /// 分页获取题库列表（对象化查询参数）
         /// </summary>
-        Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<QuestionBankDto>> GetPageAsync(PageParameter pageParam, QuestionBankParameter searchParam);
 
         /// <summary>
         /// 题库下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(QuestionBankParameter searchParam);
 
         /// <summary>
         /// 新增题库

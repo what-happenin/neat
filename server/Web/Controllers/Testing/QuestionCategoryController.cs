@@ -40,7 +40,7 @@ namespace Web.Controllers.Testing
         public async Task<IActionResult> GetTreeList([FromQuery] QuestionCategoryParameter query)
         {
             if (query == null) query = new QuestionCategoryParameter();
-            var categories = await _categoryService.GetTreeListAsync(query, writeAndRead: WriteRoRead.Read);
+            var categories = await _categoryService.GetTreeListAsync(query);
             return Ok(categories);
         }
 
@@ -53,7 +53,7 @@ namespace Web.Controllers.Testing
         public async Task<IActionResult> GetOptions([FromQuery] QuestionCategoryParameter query)
         {
             if (query == null) query = new QuestionCategoryParameter();
-            var options = await _categoryService.GetOptionsAsync(query, writeAndRead: WriteRoRead.Read);
+            var options = await _categoryService.GetOptionsAsync(query);
             return Ok(options);
         }
 
@@ -109,7 +109,7 @@ namespace Web.Controllers.Testing
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<QuestionCategoryReqDto> patchDocument)
         {
-            var category = await _categoryService.QueryAsync<QuestionCategory>(c => c.Id == id, null, WriteRoRead.Write)
+            var category = await _categoryService.QueryAsync<QuestionCategory>(c => c.Id == id, null)
                 ?? throw new ResponseException($"分类[{id}]不存在或已删除");
 
             var dtoToPatch = _mapper.Map<QuestionCategoryReqDto>(category);

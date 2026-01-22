@@ -24,7 +24,7 @@ namespace Contracts.Learning
         /// <param name="query">查询参数</param>
         /// <param name="writeAndRead">读写模式</param>
         /// <returns>选项结果</returns>
-        Task<OptionsResult<OptionDto>> GetOptionsAsync(ContentParameter query, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<OptionsResult<OptionDto>> GetOptionsAsync(ContentParameter query);
 
         /// <summary>
         /// 分页获取内容列表（对象化查询参数）
@@ -34,7 +34,7 @@ namespace Contracts.Learning
         /// <param name="searchParam">搜索参数</param>
         /// <param name="writeAndRead">读写模式</param>
         /// <returns>分页内容列表</returns>
-        Task<PaginationList<ContentDto>> GetPageAsync(PageParameter pageParam, ContentParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<ContentDto>> GetPageAsync(PageParameter pageParam, ContentParameter searchParam);
 
         /// <summary>
         /// 新增内容（支持同时维护关联关系）

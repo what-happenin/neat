@@ -12,7 +12,7 @@ namespace Contracts.DataOrg
         /// <summary>
         /// 分页查询模板（支持分组、启用状态、关键字筛选）
         /// </summary>
-        Task<PaginationList<TemplateDto>> GetPageAsync(PageParameter pageParam, TemplateParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read);
+        Task<PaginationList<TemplateDto>> GetPageAsync(PageParameter pageParam, TemplateParameter searchParam);
         
         /// <summary>
         /// 新增模板

@@ -26,7 +26,7 @@ namespace Services.System
         /// <summary>
         /// 根据配置类型返回相应数据
         /// </summary>
-        public async Task<SysConfig?> QueryByTypeAsync(ConfigType configType, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<SysConfig?> QueryByTypeAsync(ConfigType configType)
         {
             //连接数据库
             return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type== configType.ToString());

@@ -48,7 +48,7 @@ namespace Services.System
         /// <summary>
         /// 获取应用列表（可筛选）
         /// </summary>
-        public async Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam)
         {
             var query = _context.Set<SysApp>().ApplyFilters(searchParam);
 
@@ -62,7 +62,7 @@ namespace Services.System
         /// <summary>
         /// 分页获取应用列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam)
         {
             var query = _context.Set<SysApp>().ApplyFilters(searchParam);
 
@@ -78,7 +78,7 @@ namespace Services.System
         /// <summary>
         /// 应用下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam)
         {
             var q = _context.Set<SysApp>().ApplyFilters(searchParam);
 

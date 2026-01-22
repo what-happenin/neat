@@ -17,7 +17,7 @@
 使用方法：
     方法1 - 处理 Server 目录（推荐）:
         cd edua
-        python scripts/dev/convert_encoding.py Server
+        python scripts/dev/convert_encoding.py server
     
     方法2 - 处理指定目录:
         python scripts/dev/convert_encoding.py /path/to/directory
@@ -84,7 +84,7 @@ if sys.platform == 'win32':
 FILE_EXTENSIONS = ['.cs', '.c', '.h', '.cpp', '.hpp', '.java', '.py', '.js', '.ts', '.json', '.xml', '.txt']
 
 # 配置：需要排除的目录
-EXCLUDE_DIRS = ['node_modules', '.git', '.vs', 'bin', 'obj', '__pycache__', 'venv', 'scripts']
+EXCLUDE_DIRS = ['node_modules', '.git', '.vs', 'bin', 'obj', '__pycache__', 'venv', 'scripts', '.nuxt', '.output', 'dist']
 
 
 def detect_encoding(file_path):
@@ -112,7 +112,8 @@ def convert_to_utf8_lf(file_path):
         
         # 读取文件内容
         try:
-            with open(file_path, 'r', encoding=encoding, errors='ignore') as file:
+            # 使用 newline='' 防止 Python 自动将 CRLF 转换为 LF，从而无法检测到原始换行符
+            with open(file_path, 'r', encoding=encoding, errors='ignore', newline='') as file:
                 content = file.read()
         except Exception as e:
             print(f'❌ 读取文件失败 {file_path} (编码: {encoding}): {e}')

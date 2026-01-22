@@ -55,7 +55,7 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId,
-                query => query.Include(x => x.User).Include(x => x.Group), WriteRoRead.Write)
+                query => query.Include(x => x.User).Include(x => x.Group))
                 ?? throw new ResponseException($"会员[{userId}]不存在或已删除");
 
             //根据字段进行塑形
@@ -188,7 +188,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Member.MemberInfo.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<MembersEditDto> patchDocument)
         {
-            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null, WriteRoRead.Write)
+            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null)
                 ?? throw new ResponseException($"数据[{userId}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<MembersEditDto>(model);
@@ -271,8 +271,7 @@ namespace Web.Controllers
                 x => x.User != null
                 && (x.User.Status == UserAccountStatus.PendingVerification || x.User.Status == UserAccountStatus.PendingReview)
                 && x.UserId != null && listIds.Contains(x.UserId.Value),
-                query => query.Include(x => x.User), "-RegTime,-Id",
-                WriteRoRead.Write);
+                query => query.Include(x => x.User), "-RegTime,-Id");
             //执行批量删除操作
             foreach (var modelt in list)
             {
@@ -405,7 +404,7 @@ namespace Web.Controllers
                 throw new ResponseException("用户尚未登录");
             }
             //查询数据库获取实体
-            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group), WriteRoRead.Write)
+            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group))
                 ?? throw new ResponseException($"会员{userId}不存在或已删除");
 
             //根据字段进行塑形
@@ -457,7 +456,7 @@ namespace Web.Controllers
             {
                 throw new ResponseException("用户尚未登录");
             }
-            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null, WriteRoRead.Write);
+            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, null);
             _mapper.Map(modelDto, model);
             await _memberService.SaveAsync();
             return NoContent();
@@ -494,7 +493,7 @@ namespace Web.Controllers
                 throw new ResponseException("手机号码已存在，请更换后重试");
             }
             //保存到数据库
-            var model = await _memberService.QueryAsync<ApplicationUser>(x => x.Id == userId, null, WriteRoRead.Write)
+            var model = await _memberService.QueryAsync<ApplicationUser>(x => x.Id == userId, null)
                 ?? throw new ResponseException("账户不存在或删除，请核实后重试");
             model.PhoneNumber = modelDto.Phone;
             await _memberService.SaveAsync();
@@ -536,7 +535,7 @@ namespace Web.Controllers
                 throw new ResponseException("邮箱已存在，请更换后重试");
             }
             //保存到数据库
-            var model = await _memberService.QueryAsync<ApplicationUser>(x => x.Id == userId, null, WriteRoRead.Write)
+            var model = await _memberService.QueryAsync<ApplicationUser>(x => x.Id == userId, null)
                 ?? throw new ResponseException("账户不存在或删除，请核实后重试");
             model.Email = modelDto.Email;
             await _memberService.SaveAsync();

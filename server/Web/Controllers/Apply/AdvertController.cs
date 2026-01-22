@@ -45,7 +45,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的排序参数");
             }
             //查询数据库获取实体
-            var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -159,7 +159,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] AdvertsEditDto modelDto)
         {
             //查找记录
-            var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null)
                 ?? throw new ResponseException($"记录[{id}]不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可
@@ -185,7 +185,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Apply.Advert.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<AdvertsEditDto> patchDocument)
         {
-            var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null, WriteRoRead.Write)
+            var model = await _advertService.QueryAsync<Adverts>(x => x.Id == id, null)
                 ?? throw new ResponseException($"记录[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<AdvertsEditDto>(model);
@@ -217,7 +217,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.Apply.Advert.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if (!await _advertService.ExistsAsync<Adverts>(x => x.Id == id, WriteRoRead.Write))
+            if (!await _advertService.ExistsAsync<Adverts>(x => x.Id == id))
             {
                 throw new ResponseException($"记录[{id}]不存在或已删除");
             }

@@ -23,7 +23,7 @@ namespace Web.Controllers.OpenApi
         [AllowAnonymous]
         public async Task<IActionResult> Token([FromBody] TokenRequestDto req)
         {
-            var resp = await _tokenService.CreateClientTokenAsync(req.ClientId, req.ClientSecret, Core.Enums.WriteRoRead.Read);
+            var resp = await _tokenService.CreateClientTokenAsync(req.ClientId, req.ClientSecret);
             if (resp == null)
             {
                 return Unauthorized(new { error = "invalid_client" });

@@ -36,7 +36,7 @@ namespace Services.System
         /// <summary>
         /// 发送短信
         /// </summary>
-        public async Task<string> Send(SmsMessageDto modelDto, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<string> Send(SmsMessageDto modelDto)
         {
             //连接数据库
 

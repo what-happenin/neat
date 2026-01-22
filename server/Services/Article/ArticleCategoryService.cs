@@ -26,7 +26,7 @@ namespace Services.Article
         /// <summary>
         /// 根据父ID返回目录树
         /// </summary>
-        public async Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId)
         {
             // 初始化基类的可选依赖
             _userService ??= userService;

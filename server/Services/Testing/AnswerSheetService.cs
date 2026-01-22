@@ -68,7 +68,7 @@ namespace Services.Testing
         /// <summary>
         /// 答卷下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(AnswerSheetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(AnswerSheetParameter searchParam)
         {
             var q = BuildAnswerSheetQuery(searchParam);
 
@@ -95,7 +95,7 @@ namespace Services.Testing
         /// <summary>
         /// 分页获取答卷列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<AnswerSheetDto>> GetPageAsync(PageParameter pageParam, AnswerSheetParameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<AnswerSheetDto>> GetPageAsync(PageParameter pageParam, AnswerSheetParameter searchParam)
         {
             var query = BuildAnswerSheetQuery(searchParam);
 

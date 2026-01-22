@@ -29,29 +29,10 @@ namespace Services.System
         // 可选依赖：用于数据权限控制（子类可通过属性注入）
         protected IUserService? _userService { get; set; }
         protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
-
-        /// <summary>
-        /// 封装一个执行器，自动处理 Context 生命周期（读操作）
-        /// [Deprecated] 在 Scoped 模式下，直接使用 _context 即可，无需此封装。保留是为了兼容旧代码。
-        /// </summary>
-        protected async Task<TResult> ExecuteReadAsync<TResult>(Func<DbContext, Task<TResult>> action)
-        {
-            return await action(_context);
-        }
-
-        /// <summary>
-        /// 封装一个执行器，自动处理 Context 生命周期（写操作）
-        /// [Deprecated] 在 Scoped 模式下，直接使用 _context 即可，无需此封装。保留是为了兼容旧代码。
-        /// </summary>
-        protected async Task<TResult> ExecuteWriteAsync<TResult>(Func<DbContext, Task<TResult>> action)
-        {
-            return await action(_context);
-        }
-
         /// <summary>
         /// 检查记录是否存在
         /// </summary>
-        public virtual async Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
+        public virtual async Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere) where T : class
         {
             return await _context.Set<T>().AnyAsync(funcWhere);
         }
@@ -60,7 +41,7 @@ namespace Services.System
         /// 查询记录总数
         /// </summary>
         public virtual async Task<int> CountAsync<T>(Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
+            Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
             IQueryable<T> query = _context.Set<T>();
 
@@ -74,7 +55,7 @@ namespace Services.System
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
         public virtual async Task<T?> QueryAsync<T>(Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
+            Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
             IQueryable<T> query = _context.Set<T>();
 
@@ -93,7 +74,7 @@ namespace Services.System
         /// <param name="include">子集合</param>
         /// <param name="orderBy">排序</param>
         public virtual async Task<IEnumerable<T>> QueryListAsync<T>(int top, Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
+            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
             IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
@@ -115,7 +96,7 @@ namespace Services.System
         /// <param name="include">子集合</param>
         /// <param name="orderBy">排序</param>
         public virtual async Task<PaginationList<T>> QueryPageAsync<T>(int pageSize, int pageIndex, Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null, WriteRoRead writeAndRead = WriteRoRead.Read) where T : class
+            Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
             IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
