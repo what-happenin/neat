@@ -46,7 +46,7 @@ date: 2026-04-14
 
 ## 3. 核心隐患与“坑” (Critical Issues & Pitfalls)
 
-### 🚨 1. DbContext 生命周期管理 (最大风险点)
+### 🚨 1. DbContext生命周期管理 (最大风险点)
 
 在 `Services/System/BaseService.cs` 中，我们发现如下模式：
 
