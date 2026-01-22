@@ -29,14 +29,8 @@ try
 
     var builder = WebApplication.CreateBuilder(args);
 
-    // 使用 Serilog 接管 ASP.NET Core 日志
-    builder.Host.UseSerilog((context, services, configuration) => configuration
-        .ReadFrom.Configuration(context.Configuration)
-        .ReadFrom.Services(services)
-        .Enrich.FromLogContext()
-        .WriteTo.Console()
-        .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
-        .WriteTo.Seq(context.Configuration["Seq:ServerUrl"] ?? "http://localhost:5341"));
+    // 使用扩展方法注册 Serilog
+    builder.AddSerilogLogging();
 
     // 添加本地配置
     builder.AddLocalConfiguration();
@@ -137,6 +131,18 @@ try
 
     //使用静态文件
     app.UseStaticFiles();
+
+    // 启用 Serilog 请求日志 (高效聚合日志)
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.MessageTemplate = "Handled {RequestPath}";
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+            diagnosticContext.Set("UserAgent", httpContext.Request.Headers["User-Agent"]);
+        };
+    });
+
     //使用路由
     app.UseRouting();
     //使用跨域

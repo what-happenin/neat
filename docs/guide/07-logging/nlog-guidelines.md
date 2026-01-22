@@ -1,8 +1,13 @@
 ---
-title: 日志规范开发文档
+title: [已废弃] 日志规范开发文档 (NLog)
+order: 90
+lastUpdated: true
 ---
 
-# 日志规范开发文档
+# [已废弃] 日志规范开发文档 (NLog)
+
+> **注意**: 本文档描述的 NLog 方案已被 Serilog + Seq 结构化日志方案取代。请参考 [结构化日志架构](./structured-logging-architecture.md) 和 [结构化日志开发指南](./structured-logging-guide.md)。
+
 
 ## 📋 概述
 
