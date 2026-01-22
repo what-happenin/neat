@@ -35,7 +35,7 @@ EDUA edua  教学助手  面向教师的教学,出题与测评的全流程辅助
   - 前端环境变量中的 BASE_URL、API_URL、PUBLIC_PATH 对应 edua.com/edua.top
   - 替换静态文案中的旧域名
 - 可立即改（最小变更建议）
-  - 修改 index.html 的 <title> 与 favicon
+  - 修改 index.html 的 `<title>` 与 favicon
   - 修改全局 APP_TITLE 常量（或 .env 中的 VITE_APP_TITLE/APP_TITLE）
   - 登录页/顶栏组件中的站点名/Logo 文案
   - 若存在 i18n，更新 zh-CN 的 app.name 词条

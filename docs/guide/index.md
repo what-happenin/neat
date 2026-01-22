@@ -9,21 +9,32 @@ order: 999
 
 ## 目录
 
-- [核心组件](01-core-setup/)
-- [任务调度](02-task-scheduling/)
-- [OCR 集成](03-ocr-integration/)
-- [数据导入导出](04-data-import-export/)
-- [实时事件](05-realtime-events/)
-- [HTTP 客户端](06-http-client/)
-- [日志系统](07-logging/)
-- [文件存储](08-file-storage/)
-- [国际化](09-localization/)
-- [异常处理](10-exception-handling/)
-- [安全模块](11-security/)
-- [缓存系统](12-caching/)
-- [ID 生成器](13-id-generator/)
-- [AI 集成](14-ai-integration/)
-- [配置管理](15-configuration/)
+### 基础设施 (Infrastructure)
+- [核心组件](infrastructure/core-setup/)
+- [配置管理](infrastructure/configuration/)
+- [日志系统](infrastructure/logging/)
+- [异常处理](infrastructure/exception-handling/)
+- [安全模块](infrastructure/security/)
+
+### 数据与存储 (Data)
+- [缓存系统](data/caching/)
+- [文件存储](data/file-storage/)
+- [ID 生成器](data/id-generator/)
+
+### 通用功能 (Features)
+- [任务调度](features/task-scheduling/)
+- [OCR 集成](features/ocr-integration/)
+- [数据导入导出](features/import-export/)
+- [实时事件](features/realtime-events/)
+- [AI 集成](features/ai-integration/)
+
+### 前端与交互 (Frontend)
+- [布局组件](frontend/layout/)
+- [API 契约](frontend/api-contract/)
+- [国际化](frontend/localization/)
+- [HTTP 客户端](frontend/http-client/)
+
+### 其他
 - [配置说明](configuration.md)
 - [目录结构](directory-structure.md)
 - [快速开始](getting-started.md)

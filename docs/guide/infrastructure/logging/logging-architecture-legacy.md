@@ -1,5 +1,5 @@
 ---
-title: [已废弃] 日志架构升级方案 (V2.0)
+title: "[已废弃] 日志架构升级方案 (V2.0)"
 order: 91
 lastUpdated: true
 ---

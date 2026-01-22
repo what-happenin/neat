@@ -1,5 +1,5 @@
 ---
-title: [已废弃] 全栈系统日志开发指南 (MVP)
+title: "[已废弃] 全栈系统日志开发指南 (MVP)"
 order: 92
 lastUpdated: true
 ---

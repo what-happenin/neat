@@ -27,6 +27,7 @@ title: 01-枚举使用方案设计
 
 2. 枚举接口统一输出
 
+```csharp
 public record EnumItemDto
 {
     public int Value { get; init; }
@@ -48,19 +49,22 @@ public static class EnumHelper
             }).ToList();
     }
 }
+```
 
-	•	使用方式：列表/表单/前端接口统一调用 EnumHelper.ToList<T>()
+	•	使用方式：列表/表单/前端接口统一调用 `EnumHelper.ToList<T>()`
 	•	规则：后端只维护枚举值和业务含义，展示文本由接口提供
 
 ⸻
 
 3. 后端接口示例
 
+```csharp
 [HttpGet("exam-types")]
 public IActionResult GetExamTypes()
 {
     return Ok(EnumHelper.ToList<ExamType>());
 }
+```
 
 	•	前端无需硬编码中文
 	•	可扩展支持国际化或全局控制
@@ -91,7 +95,7 @@ const enums = await fetch('/api/enums/exam-types').then(res => res.json());
 五、总结方案（直接执行）
 	1.	第一版：
 	•	枚举定义在 /Model/Enums
-	•	列表/表单共用 EnumHelper.ToList<T>() 接口输出
+	•	列表/表单共用 `EnumHelper.ToList<T>()` 接口输出
 	•	前端使用接口，不重复定义中文
 	2.	不需要：
 	•	动态字典表

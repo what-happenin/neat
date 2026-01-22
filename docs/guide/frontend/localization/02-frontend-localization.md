@@ -209,7 +209,7 @@ const handleLangChange = (lang) => {
     *   开发人员在 `zh-CN.ts` 中添加中文词条。
     *   定期 (如每周) 将新增词条同步给翻译人员或使用工具翻译到 `en-US.ts`。
 3.  **代码中使用**:
-    *   Template: `{{ $t('login.title') }}`
+    *   Template: `\{\{ $t('login.title') \}\}`
     *   Script: `const { t } = useI18n(); const msg = t('common.success');`
 
 ### 2.7 扩展性说明

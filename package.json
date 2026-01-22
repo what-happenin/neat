@@ -8,7 +8,7 @@
     "dev": "concurrently \"npm run dev:web\" \"npm run dev:admin\" --names \"web,admin\" --prefix-colors \"green,blue\"",
     "dev:web": "cd web && npm run dev",
     "dev:admin": "cd admin && npm run dev",
-    "docs:dev": "vitepress dev docs",
+    "docs:dev": "vitepress dev docs --port 5184",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },

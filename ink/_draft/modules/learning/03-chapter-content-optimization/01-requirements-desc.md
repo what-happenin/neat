@@ -101,7 +101,7 @@ title: 01-requirements描述
 
 - 现状：DtFormBox.vue 是你全局的表单+Tab 容器（el-form + el-tabs）。弹框滚动主要发生在“表单主体区域”。
 - 可行性（推荐优先改组件）：
-  1) 在 DtFormBox.vue 内用 <el-scrollbar> 包裹 el-tabs（或包裹 slot 内容），并增加以下两个可配置属性：
+  1) 在 DtFormBox.vue 内用 `<el-scrollbar>` 包裹 el-tabs（或包裹 slot 内容），并增加以下两个可配置属性：
      - useScrollbar: boolean = true（默认启用），可在极端场景关闭
      - scrollHeight: string = '72vh'（默认可用 70~75vh），也支持传固定px
   2) 样式：在全局或组件内 scoped 样式中统一注入滚动条美化（::-webkit-scrollbar / ::-webkit-scrollbar-thumb / ::-webkit-scrollbar-track），让所有使用 DtFormBox 的表单获得一致的滚动体验。
@@ -109,4 +109,4 @@ title: 01-requirements描述
      - 嵌套在非弹框页面时，也会出现内部滚动；因此建议“当容器高度受限（如在弹框中）启用滚动”，或通过传入 scrollHeight 来触发（例如对话框页传 72vh，其它页不传即不滚动）。
      - 避免与外层 el-dialog 的滚动产生双滚动条：可在外层禁用 body 滚动，内部仅使用 el-scrollbar。
 
-- 若不改组件的替代方案（次优）：在各弹框（el-dialog）内部，用 <el-scrollbar> 包裹实际表单主体区域，分别设置高度与样式。但通用性与维护性较差。
+- 若不改组件的替代方案（次优）：在各弹框（el-dialog）内部，用 `<el-scrollbar>` 包裹实际表单主体区域，分别设置高度与样式。但通用性与维护性较差。

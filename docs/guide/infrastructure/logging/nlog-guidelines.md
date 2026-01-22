@@ -1,5 +1,5 @@
 ---
-title: [已废弃] 日志规范开发文档 (NLog)
+title: "[已废弃] 日志规范开发文档 (NLog)"
 order: 90
 lastUpdated: true
 ---

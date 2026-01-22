@@ -19,7 +19,7 @@ features:
     link: /standards/01-core-principles
   - title: 组件指南 (Guide)
     details: 开箱即用的基础设施组件：日志、缓存、OSS、AI集成。
-    link: /guide/01-core-setup/01-program-refactoring
+    link: /guide/infrastructure/core-setup/01-program-refactoring
   - title: 运维手册 (Ops)
     details: Docker 容器化部署与 CI/CD 流水线支持。
     link: /ops/readme
