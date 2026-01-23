@@ -4,12 +4,15 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
 using Domain.Enums.Learning;
+using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.Learning
 {
     /// <summary>
     /// 作业 - 基于模板创建的具体作业任务
     /// </summary>
+    [Table("Work", Schema = "learning")]
+    [Comment("作业")]
     public class Work : FullAuditableEntity
     {
         /// <summary>

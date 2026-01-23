@@ -20,6 +20,7 @@ namespace Web.Controllers.{{ ModuleName }}
     [Route("api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "{{ ModuleName | string.downcase }}")]
+    [Produces("application/json")]
     public class {{ FeatureName }}Controller : ControllerBase
     {
         private readonly I{{ FeatureName }}Service _{{ CamelFeatureName }}Service;

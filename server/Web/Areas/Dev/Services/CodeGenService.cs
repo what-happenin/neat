@@ -136,11 +136,6 @@ namespace Services.Dev
                  $"server/Domain/Dtos/{moduleName}/{featureName}Dtos.cs", 
                  $"{featureName}Dtos.cs"),
                  
-                // Vue API
-                (config.GenerateVueApi, "VueApi.scriban", 
-                 $"admin/src/api/{kebabModuleName}/{kebabFeatureName}.js", 
-                 $"{kebabFeatureName}.js"),
-                 
                 // Vue List Page
                 (config.GenerateVuePages, "VueIndex.scriban", 
                  $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/list.vue", 
@@ -209,12 +204,21 @@ namespace Services.Dev
             // 向上查找 .sln 文件
             while (!string.IsNullOrEmpty(current))
             {
-                if (Directory.GetFiles(current, "*.sln").Any()) return current;
+                if (Directory.GetFiles(current, "*.sln").Any()) 
+                {
+                    // .sln 在 server 目录下，我们需要返回 repo root (server 的父目录)
+                    // 如果 .sln 就在 repo root，直接返回
+                    // 这里假设结构是 repo/server/*.sln
+                    var parent = Directory.GetParent(current);
+                    return parent?.FullName ?? current;
+                }
                 current = Directory.GetParent(current)?.FullName;
             }
             
             // 如果没找到，回退到硬编码逻辑 (假设在 server/Web/bin/Debug/net8.0)
-            return Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
+            // 回退 5 层到达 server，再回退 1 层到达 repo root
+            var serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
+            return Directory.GetParent(serverRoot)?.FullName ?? serverRoot;
         }
 
         /// <summary>

@@ -116,6 +116,7 @@ namespace Core.Constants
             public static class DevTool
             {
                 public const string View = "system:devtool:view";
+                public const string CodeGen = "system:devtool:codegen";
             }
 
             public static class Payment

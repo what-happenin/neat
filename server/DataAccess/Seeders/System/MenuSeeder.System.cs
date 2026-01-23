@@ -88,6 +88,7 @@ namespace DataAccess.Seeders.System
                     new MenuNode(871, "组件库", "devtool_components", "system:devtool:components", "/devtool/components", "", "devtool/components.vue", "/devtool/components", "DevTool", "show"),
                     new MenuNode(872, "接口文档", "devtool_swagger", "system:devtool:swagger", "/devtool/swagger", "", "devtool/swagger.vue", "/devtool/swagger", "DevTool", "show"),
                     new MenuNode(873, "任务调度", "devtool_hangfire", "system:devtool:hangfire", "/devtool/hangfire", "", "devtool/hangfire.vue", "/devtool/hangfire", "DevTool", "show"),
+                    new MenuNode(874, "代码生成", "devtool_codegen", Permissions.System.DevTool.CodeGen, "/devtool/codegen", "", "devtool/codegen.vue", "/devtool/codegen", "DevTool", "show"),
                 }
             });
 

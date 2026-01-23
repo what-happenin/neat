@@ -40,7 +40,6 @@
               <div class="checkbox-group">
                 <el-checkbox v-model="config.generateService">Service Interface & Impl</el-checkbox>
                 <el-checkbox v-model="config.generateController">Controller</el-checkbox>
-                <el-checkbox v-model="config.generateVueApi">Vue API</el-checkbox>
                 <el-checkbox v-model="config.generateVuePages">Vue Pages (List/Edit)</el-checkbox>
               </div>
             </el-form-item>
@@ -120,7 +119,6 @@ const config = reactive({
   chineseName: '',
   generateService: true,
   generateController: true,
-  generateVueApi: true,
   generateVuePages: true
 })
 

@@ -2,10 +2,11 @@ using AutoMapper;
 using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
-using Core.Infrastructure.Cache;
+using Core.Models;
 using Core.Exceptions;
 using DataAccess.Database;
 using DataAccess.Extensions;
+using DataAccess.Repositories;
 using Contracts;
 using Contracts.{{ ModuleName }};
 using Microsoft.EntityFrameworkCore;
@@ -27,24 +28,26 @@ namespace Services.{{ ModuleName }}
     /// <summary>
     /// {{ ChineseName }}服务实现
     /// </summary>
-    public class {{ FeatureName }}Service : BaseService, I{{ FeatureName }}Service
+    public class {{ FeatureName }}Service : I{{ FeatureName }}Service
     {
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
-        private const string DefaultSortOrder = "SortOrder,-Id"; // 默认排序
+        private readonly AppDbContext _context;
+        private readonly Repository _repository;
+        private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public {{ FeatureName }}Service(AppDbContext context, ICacheService cacheService, IMapper mapper, IUserService userService, ITextProvider textProvider)
-            : base(context, cacheService)
+        public {{ FeatureName }}Service(AppDbContext context, IMapper mapper, ITextProvider textProvider, Repository repository)
         {
+            _context = context;
             _mapper = mapper;
-            _userService = userService;
             _textProvider = textProvider;
+            _repository = repository;
         }
 
         /// <summary>
         /// 获取{{ ChineseName }}列表（可筛选）
         /// </summary>
-        public async Task<IEnumerable<{{ FeatureName }}Dto>> GetListAsync({{ FeatureName }}Parameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<IEnumerable<{{ FeatureName }}Dto>> GetListAsync({{ FeatureName }}Parameter searchParam)
         {
             var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
 
@@ -58,7 +61,7 @@ namespace Services.{{ ModuleName }}
         /// <summary>
         /// 分页获取{{ ChineseName }}列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam)
         {
             var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
 
@@ -74,29 +77,27 @@ namespace Services.{{ ModuleName }}
         /// <summary>
         /// {{ ChineseName }}下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam, WriteRoRead writeAndRead = WriteRoRead.Read)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam)
         {
-            var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
+            var q = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
 
-            // 限制数量，防止全量拉取
-            if (searchParam.Limit > 0)
-            {
-                query = query.Take(searchParam.Limit);
-            }
+            // 排序与数量限制（多取 1 条用于判断 HasMore）
+            q = LinqExtensions.OrderByBatch<{{ EntityName }}>(q, DefaultSortOrder);
+            var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
+            var take = finalLimit + 1;
 
-            // 默认排序
-            query = LinqExtensions.OrderByBatch<{{ EntityName }}>(query, DefaultSortOrder);
+            var rows = await q.Select(a => new OptionDto { Id = a.Id, Name = a.Name })
+                              .Take(take)
+                              .AsNoTracking()
+                              .ToListAsync();
 
-            // 投影为 OptionDto
-            var list = await query.Select(x => new OptionDto
-            {
-                Value = x.Id,
-                Label = x.Name // 假设有 Name 字段，如无请手动调整
-            }).ToListAsync();
+            var hasMore = rows.Count > finalLimit;
+            var options = rows.Take(finalLimit).ToList();
 
             return new OptionsResult<OptionDto>
             {
-                Options = list
+                Options = options,
+                HasMore = hasMore
             };
         }
 
@@ -105,8 +106,11 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<{{ FeatureName }}Dto> GetByIdAsync(long id)
         {
-            var entity = await QueryAsync<{{ EntityName }}>(q => q.Id == id)
-                     ?? throw new ResponseException(_textProvider.Get("{{ ModuleName }}.{{ FeatureName }}.NotFound", id));
+            var entity = await _repository.GetByIdAsync<{{ EntityName }}>(id);
+            if (entity == null)
+            {
+                throw new ResponseException(_textProvider.Get("Common.NotFound", id));
+            }
             return _mapper.Map<{{ FeatureName }}Dto>(entity);
         }
 
@@ -116,22 +120,32 @@ namespace Services.{{ ModuleName }}
         public async Task<{{ FeatureName }}Dto> AddAsync({{ FeatureName }}ReqDto reqDto)
         {
             var entity = _mapper.Map<{{ EntityName }}>(reqDto);
-            // 处理 CreateId/CreateTime 等 (BaseService 或 SaveChanges 拦截器处理)
             
-            await InsertAsync(entity);
+            // TODO: 处理业务逻辑
+            
+            await _repository.InsertAsync(entity);
+            await _context.SaveChangesAsync();
+            
             return _mapper.Map<{{ FeatureName }}Dto>(entity);
         }
 
         /// <summary>
-        /// 按ID更新{{ ChineseName }}
+        /// 按ID更新{{ FeatureName }}
         /// </summary>
         public async Task<bool> UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto)
         {
-            var entity = await QueryAsync<{{ EntityName }}>(q => q.Id == id)
-                     ?? throw new ResponseException(_textProvider.Get("{{ ModuleName }}.{{ FeatureName }}.NotFound", id));
+            var entity = await _repository.GetByIdAsync<{{ EntityName }}>(id);
+            if (entity == null)
+            {
+                throw new ResponseException(_textProvider.Get("Common.NotFound", id));
+            }
 
             _mapper.Map(reqDto, entity);
-            return await UpdateAsync(entity);
+            
+            // TODO: 处理业务逻辑
+
+            _repository.Update(entity);
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -139,36 +153,36 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc)
         {
-            var entity = await QueryAsync<{{ EntityName }}>(q => q.Id == id)
-                     ?? throw new ResponseException(_textProvider.Get("{{ ModuleName }}.{{ FeatureName }}.NotFound", id));
+            var entity = await _repository.GetByIdAsync<{{ EntityName }}>(id);
+            if (entity == null)
+            {
+                throw new ResponseException(_textProvider.Get("Common.NotFound", id));
+            }
 
-            var reqDto = _mapper.Map<{{ FeatureName }}ReqDto>(entity);
-            patchDoc.ApplyTo(reqDto);
+            var dto = _mapper.Map<{{ FeatureName }}ReqDto>(entity);
+            patchDoc.ApplyTo(dto);
 
-            // 验证 DTO
-            ValidateDto(reqDto);
+            // Validate
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(dto, null, null);
+            Validator.TryValidateObject(dto, context, validationResults, true);
+            if (validationResults.Count > 0)
+            {
+                throw new ResponseException(validationResults.First().ErrorMessage);
+            }
 
-            _mapper.Map(reqDto, entity);
-            return await UpdateAsync(entity);
+            _mapper.Map(dto, entity);
+            _repository.Update(entity);
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
-        /// 根据条件删除{{ ChineseName }}
+        /// 根据条件删除{{ ChineseName }}（物理删除）
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere)
         {
-            return await DeleteAsync<{{ EntityName }}>(funcWhere);
-        }
-
-        private void ValidateDto(object dto)
-        {
-            var context = new ValidationContext(dto, serviceProvider: null, items: null);
-            var results = new List<ValidationResult>();
-
-            if (!Validator.TryValidateObject(dto, context, results, true))
-            {
-                throw new ValidationException(string.Join("\n", results.Select(x => x.ErrorMessage)));
-            }
+            await _repository.DeleteAsync(funcWhere);
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }
