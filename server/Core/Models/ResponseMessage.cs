@@ -26,6 +26,11 @@ namespace Core.Helpers
         public string? Request { get; set; }
 
         /// <summary>
+        /// 链路追踪ID
+        /// </summary>
+        public string? TraceId { get; set; }
+
+        /// <summary>
         /// 构造函数
         /// </summary>
         public ResponseMessage() { }
@@ -54,6 +59,7 @@ namespace Core.Helpers
             Code = errorCode;
             Message = message;
             Request = httpContext.Request.Method + " " + httpContext.Request.Path;
+            TraceId = System.Diagnostics.Activity.Current?.Id ?? httpContext.TraceIdentifier;
         }
 
         /// <summary>

@@ -143,6 +143,9 @@ try
         };
     });
 
+    // 全局异常处理中间件
+    app.UseMiddleware<GlobalExceptionMiddleware>();
+
     //使用路由
     app.UseRouting();
     //使用跨域

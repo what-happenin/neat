@@ -52,8 +52,6 @@ namespace Web.Extensions
             // 全局异常配置
             services.AddMvc(setupAction =>
             {
-                //全局异常过滤
-                setupAction.Filters.Add(typeof(GlobalExceptionFilter));
                 //全局请求过滤
                 setupAction.Filters.Add(typeof(GlobalRequestFilter));
             });
