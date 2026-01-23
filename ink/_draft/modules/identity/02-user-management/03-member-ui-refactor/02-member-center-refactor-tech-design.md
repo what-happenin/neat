@@ -4,9 +4,9 @@ title: 会员中心重构方案 (Refactoring Plan)
 
 # 会员中心重构方案 (Refactoring Plan)
 
-> **版本**：V2.0  
-> **日期**：2026-01-05  
-> **适用场景**：独立开发者 / 小规模技术团队 (1-10人)  
+> **版本**：V2.0
+> **日期**：2026-01-05
+> **适用场景**：独立开发者 / 小规模技术团队 (1-10人)
 > **核心依据**：`01_项目核心开发原则.md` (KISS, SRP, OCP), `06-代码开发规范.md`
 
 ## 1. 现状与问题分析 (Current Status)
@@ -69,7 +69,7 @@ title: 会员中心重构方案 (Refactoring Plan)
         <template #toolbar>
              <SearchBox />
         </template>
-        
+
         <DataTable />
     </AccountPageContainer>
     ```
@@ -124,7 +124,7 @@ title: 会员中心重构方案 (Refactoring Plan)
 
 1.  **Step 1 (基建)**: 创建 `<AccountPageContainer>` 组件，支持 Slot 插槽结构。（*已完成*）
 2.  **Step 2 (组件化)**: 提取 `useAccountMenu` 配置逻辑，重构 `Navbar.vue` 循环渲染菜单。（*已完成*）
-3.  **Step 3 (页面重构)**: 
+3.  **Step 3 (页面重构)**:
     *   应用 `.table-responsive-wrapper` 到余额/投稿/积分/充值列表。（*已完成*）
     *   重构 `BindPage`, `PasswordPage`, `InfoPage` 使用 `<AccountPageContainer>`。（*已完成*）
 4.  **Step 4 (验证)**: 验证 PC 端 Footer 位置，验证移动端表单输入和菜单导航。

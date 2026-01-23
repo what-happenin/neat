@@ -56,10 +56,10 @@ public abstract class SysAppBaseDto
 {
     [Display(Name = "应用名称")]
     public string Name { get; set; } = string.Empty;
-    
+
     [Display(Name = "应用Key")]
     public string AppKey { get; set; } = string.Empty;
-    
+
     // ... 其他共有字段
 }
 

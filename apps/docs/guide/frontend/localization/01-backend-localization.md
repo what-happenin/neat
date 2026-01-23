@@ -87,10 +87,10 @@ public class HttpLanguageContext : ILanguageContext
 
             // 获取 Header 中的 Accept-Language
             var acceptLanguage = context.Request.Headers["Accept-Language"].ToString();
-            
+
             // 简单处理：取第一个语言，例如 "zh-CN,zh;q=0.9" -> "zh-CN"
             var lang = acceptLanguage.Split(',').FirstOrDefault()?.Trim();
-            
+
             // 默认回退到 zh-CN
             return string.IsNullOrEmpty(lang) ? "zh-CN" : lang;
         }
@@ -123,12 +123,12 @@ public class JsonTextProvider : ITextProvider
     {
         var lang = _languageContext.CurrentLanguage;
         var dict = GetLanguageDictionary(lang);
-        
+
         if (dict != null && dict.TryGetValue(key, out var value))
         {
             return value;
         }
-        
+
         // 如果找不到，尝试 fallback 到 zh-CN
         if (lang != "zh-CN")
         {
@@ -161,13 +161,13 @@ public class JsonTextProvider : ITextProvider
         {
             var combinedDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var langDir = Path.Combine(_resourcePath, l);
-            
+
             if (Directory.Exists(langDir))
             {
                 var files = Directory.GetFiles(langDir, "*.json", SearchOption.TopDirectoryOnly);
                 foreach (var file in files)
                 {
-                    try 
+                    try
                     {
                         var json = File.ReadAllText(file);
                         var dict = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
@@ -208,26 +208,26 @@ public static class LocalizationExtensions
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ILanguageContext, HttpLanguageContext>();
-        services.AddSingleton<ITextProvider>(sp => 
+        services.AddSingleton<ITextProvider>(sp =>
         {
             var env = sp.GetRequiredService<IWebHostEnvironment>();
             // 注意：这里需要 resolve scoped service inside singleton，通常不推荐。
             // 优化方案：TextProvider 注册为 Scoped，或者 Context 传参。
             // 为简化，建议 TextProvider 改为 Scoped。
             return new JsonTextProvider(
-                sp.GetRequiredService<ILanguageContext>(), 
+                sp.GetRequiredService<ILanguageContext>(),
                 env.ContentRootPath
             );
         });
         // 修正：ITextProvider 依赖 ILanguageContext (Scoped)，所以它也应该是 Scoped
-        services.AddScoped<ITextProvider>(sp => 
+        services.AddScoped<ITextProvider>(sp =>
         {
              // 假设资源文件在 API 项目运行目录下，或者通过配置指定
              var env = sp.GetRequiredService<IWebHostEnvironment>();
              // 注意路径可能需要根据实际部署调整，建议指向 Server/Common 下
              // 这里假设开发环境，实际部署请复制资源文件到 publish 目录
              return new JsonTextProvider(
-                 sp.GetRequiredService<ILanguageContext>(), 
+                 sp.GetRequiredService<ILanguageContext>(),
                  Path.Combine(env.ContentRootPath, "..") // 指向 Server 根目录，根据实际情况调整
              );
         });
@@ -288,8 +288,6 @@ builder.Services.AddValidatorsFromAssemblyContaining<QuestionBankReqDtoValidator
 ```
 
 ---
-
-
 
 ## 4. 开发流程规范
 

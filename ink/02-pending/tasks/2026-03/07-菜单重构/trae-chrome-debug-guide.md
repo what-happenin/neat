@@ -26,7 +26,7 @@
       "type": "chrome",
       "request": "launch",
       "name": "Debug Chrome",
-      "url": "http://localhost:5200", 
+      "url": "http://localhost:5200",
       "webRoot": "${workspaceFolder}/admin/src",
       "sourceMaps": true,
       "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile"

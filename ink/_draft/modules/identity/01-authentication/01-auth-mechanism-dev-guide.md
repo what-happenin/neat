@@ -68,14 +68,14 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 接口入口：
 
 - 路由：`POST /auth/login` 或 `POST /api/system/auth/login`
-- 控制器方法：`AuthorizeController.Login`  
+- 控制器方法：`AuthorizeController.Login`
   [AuthorizeController.cs](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs#L39-L48)
 
 调用链：
 
 1. 控制器接收 `LoginDto`（包含 UserName、Password、验证码等）。
 2. 调用 `JwtTokenService.LoginAsync(LoginDto)`：
-   - 建立 DbContext：  
+   - 建立 DbContext：
      `_context = _contextFactory.CreateContext(WriteRoRead.Write);`
    - 校验图形验证码：
      - 从 `_cacheService` 读取验证码（Key 为 `loginDto.CodeKey`）；
@@ -109,7 +109,7 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 接口入口：
 
 - 路由：`POST /auth/login/phone`
-- 控制器方法：`AuthorizeController.LoginPhone`  
+- 控制器方法：`AuthorizeController.LoginPhone`
   [AuthorizeController.LoginPhone](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs#L50-L58)
 
 调用链与逻辑（见 `JwtTokenService.PhoneAsync`）：
@@ -131,7 +131,7 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 
 ### 3.3 第三方授权登录（OAuth 预留）
 
-服务方法：`JwtTokenService.OAuthAsync(int userId)`  
+服务方法：`JwtTokenService.OAuthAsync(int userId)`
 [JwtTokenService.OAuthAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L122-L148)
 
 当前状态：
@@ -150,7 +150,7 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 
 ## 4. JWT Token 生成与内容
 
-核心生成逻辑：`JwtTokenService.CreateTokenAsync(int userId)`  
+核心生成逻辑：`JwtTokenService.CreateTokenAsync(int userId)`
 [JwtTokenService.CreateTokenAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L232-L297)
 
 步骤拆解：
@@ -198,10 +198,10 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 接口入口：
 
 - 路由：`POST /auth/retoken`
-- 控制器方法：`AuthorizeController.RefreshToken`  
+- 控制器方法：`AuthorizeController.RefreshToken`
   [AuthorizeController.RefreshToken](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs#L28-L37)
 
-后端逻辑：`JwtTokenService.GetRefreshTokenAsync(string? refreshToken)`  
+后端逻辑：`JwtTokenService.GetRefreshTokenAsync(string? refreshToken)`
 [JwtTokenService.GetRefreshTokenAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L210-L229)
 
 刷新流程：
@@ -231,7 +231,7 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 接口入口：
 
 - 路由：`POST /auth/logout`
-- 控制器方法：`AuthorizeController.Logout`  
+- 控制器方法：`AuthorizeController.Logout`
   [AuthorizeController.Logout](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs#L72-L80)
 
 实现：
@@ -273,10 +273,10 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 接口入口：
 
 - 路由：`POST /auth/reset`
-- 控制器方法：`AuthorizeController.ResetPassword`  
+- 控制器方法：`AuthorizeController.ResetPassword`
   [AuthorizeController.ResetPassword](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs#L61-L70)
 
-实现逻辑：`JwtTokenService.ResetAsync(PasswordResetDto)`  
+实现逻辑：`JwtTokenService.ResetAsync(PasswordResetDto)`
 [JwtTokenService.ResetAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L150-L208)
 
 流程：

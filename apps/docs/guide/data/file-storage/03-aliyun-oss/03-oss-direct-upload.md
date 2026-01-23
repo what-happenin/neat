@@ -28,10 +28,10 @@ sequenceDiagram
     Server->>Server: 校验权限
     Server->>Server: 生成 OSS Policy & Signature
     Server-->>User: 返回凭证 (Host, Policy, AccessKeyId, Signature, Dir, ObjectKey)
-    
+
     User->>OSS: 2. Form表单直传文件 (携带凭证)
     OSS-->>User: 200/204 OK (上传成功)
-    
+
     User->>Server: 3. 上传完成回调 (携带 ObjectKey, 文件信息)
     Server->>OSS: (可选) HeadObject 校验文件存在性
     Server->>DB: 4. 登记文件资产 (FileAsset)
@@ -57,12 +57,12 @@ sequenceDiagram
 - **Response**:
   ```json
   {
-    "accessid": "LTAI5t7...",        // OSS AccessKeyId
+    "accessid": "LTAI5t7...", // OSS AccessKeyId
     "host": "https://bucket.oss-cn-xxx.aliyuncs.com", // 上传域名
-    "policy": "eyJleH...",           // Base64 编码的 Policy
-    "signature": "QaP1...",          // 签名
-    "dir": "upload/202405/01/",      // 上传目录前缀
-    "expire": 1714567890,            // 过期时间戳
+    "policy": "eyJleH...", // Base64 编码的 Policy
+    "signature": "QaP1...", // 签名
+    "dir": "upload/202405/01/", // 上传目录前缀
+    "expire": 1714567890, // 过期时间戳
     "objectKey": "upload/202405/01/uuid.xlsx" // 预生成的完整文件路径 (Key)
   }
   ```
@@ -134,7 +134,7 @@ sequenceDiagram
 1. **并发防抖**:
    - `Complete API` 内部应调用 `IFileAssetService.AddOrGetAsync`。
    - 利用 `(OwnerUserId + Path)` 或 `(OwnerUserId + Sha256)` 进行去重。如果前端未计算 Sha256，则主要依赖 Path 去重。
-   
+
 2. **脏数据处理**:
    - 存在“前端获取签名但未上传”或“上传成功但未回调”的情况。
    - **对策**: 这些是 OSS 上的孤儿文件，不影响业务系统逻辑。可配置 OSS 生命周期规则（Lifecycle），定期清理 `temp/` 目录或未被引用的旧文件（需配合额外的标记机制，暂不建议过度设计，目前定期清理 OSS 即可）。

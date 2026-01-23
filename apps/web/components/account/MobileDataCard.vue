@@ -1,35 +1,35 @@
-<template>
-	<div class="data-item">
-		<div class="item-header" v-if="header || $slots.header || $slots['header-right']">
-			<div class="left">
-				<slot name="header">
-					<span class="no" v-if="header">{{ header }}</span>
-				</slot>
-			</div>
-			<div class="right" v-if="$slots['header-right']">
-				<slot name="header-right"></slot>
-			</div>
-		</div>
-		<div class="item-body">
-			<slot></slot>
-		</div>
-		<div class="item-footer" v-if="$slots.footer">
-			<slot name="footer"></slot>
-		</div>
-	</div>
-</template>
-
 <script setup>
-	const props = defineProps({
-		header: {
-			type: String,
-			default: ''
-		}
-	})
+const props = defineProps({
+  header: {
+    type: String,
+    default: '',
+  },
+})
 </script>
 
+<template>
+  <div class="data-item">
+    <div v-if="header || $slots.header || $slots['header-right']" class="item-header">
+      <div class="left">
+        <slot name="header">
+          <span v-if="header" class="no">{{ header }}</span>
+        </slot>
+      </div>
+      <div v-if="$slots['header-right']" class="right">
+        <slot name="header-right" />
+      </div>
+    </div>
+    <div class="item-body">
+      <slot />
+    </div>
+    <div v-if="$slots.footer" class="item-footer">
+      <slot name="footer" />
+    </div>
+  </div>
+</template>
+
 <style scoped>
-	/* 
+	/*
 	Styles are primarily handled by global .mobile-data-list in _member.scss
 	Adding basic flex layout here for safety
 	*/

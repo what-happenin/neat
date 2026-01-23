@@ -12,7 +12,7 @@ lastUpdated: true
 
 本规范旨在帮助团队（尤其是 Docker 初学者）标准化容器镜像的**构建**、**命名**、**发布**与**部署**流程。
 
-> ℹ️ **说明**: 
+> ℹ️ **说明**:
 > 本项目当前使用的是 **基础镜像仓库能力 (ACR 个人版)**，不涉及阿里云 ACR 企业版、高并发拉取、K8s 集群等高级功能。
 > 后续如项目规模扩大，再评估升级企业版的必要性。
 
@@ -128,7 +128,7 @@ services:
   neat-api:
     # 修改为具体的版本号
     image: registry.cn-hangzhou.aliyuncs.com/neat-team/neat-api:v1.0.0
-    
+
   neat-gateway:
     image: registry.cn-hangzhou.aliyuncs.com/neat-team/neat-gateway:v1.0.0
 ```
@@ -158,7 +158,7 @@ docker-compose ps
 **A**: `latest` 是一个移动的标签。如果你今天部署了 `latest`，下周重启服务器时，它可能会自动拉取新的 `latest`，导致你的生产环境代码在不知情的情况下被更新（可能包含 Bug）。**生产环境必须锁定具体版本号（如 v1.0.0）。**
 
 ### Q2: 构建速度太慢怎么办？
-**A**: 
+**A**:
 1. 确保 `.dockerignore` 文件存在，排除了 `bin`, `obj`, `node_modules` 等不需要的大文件。
 2. 我们使用了多阶段构建 (Multi-stage Build)，利用了 Docker 缓存。只要 `package.json` 或 `.csproj` 没变，依赖安装步骤会被缓存跳过。
 

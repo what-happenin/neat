@@ -4,9 +4,9 @@ title: Excel 导入导出架构设计方案
 
 # Excel 导入导出架构设计方案
 
-> **文档版本**: v1.0  
-> **创建日期**: 2025-12-22  
-> **适用场景**: EDUA 项目及未来小团队复用  
+> **文档版本**: v1.0
+> **创建日期**: 2025-12-22
+> **适用场景**: EDUA 项目及未来小团队复用
 > **设计原则**: 简单实用、易于维护、便于扩展
 
 ---
@@ -169,7 +169,7 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter param)
         columnMapping: QuestionExportConfig.Columns,
         fileName: "题目列表"
     );
-    
+
     return File(result.Stream, result.ContentType, result.FileName);
 }
 ```
@@ -208,7 +208,7 @@ public IActionResult DownloadTemplate()
     var template = _excelImportService.GenerateTemplate<QuestionDto>(
         columnMapping: QuestionImportConfig.Columns
     );
-    
+
     return File(template.Stream, template.ContentType, "题目导入模板.xlsx");
 }
 ```
@@ -234,7 +234,7 @@ public async Task<ExportResult> ExportAsync<T>(
             throw new InvalidOperationException($"导出数据量超过限制（最大 {options.MaxRows} 条）");
         }
     }
-    
+
     // ... 导出逻辑
 }
 ```
@@ -255,7 +255,7 @@ public interface IExcelExportService
 {
     // 同步导出（当前使用）
     Task<ExportResult> ExportAsync<T>(...);
-    
+
     // 异步导出（预留）
     Task<string> ExportAsyncWithTask<T>(...);  // 返回任务ID
     Task<ExportResult> GetExportResultAsync(string taskId);  // 获取结果
@@ -348,7 +348,7 @@ namespace Common.Infrastructure.IO.Excel.Abstractions
         Task<ImportResult<T>> ImportAsync<T>(
             Stream stream,
             Dictionary<string, string> columnMapping) where T : class, new();
-        
+
         /// <summary>
         /// 生成导入模板
         /// </summary>
@@ -376,7 +376,7 @@ namespace Common.Infrastructure.IO.Excel.Models
         public MemoryStream Stream { get; set; }
         public string ContentType { get; set; } = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         public string FileName { get; set; }
-        
+
         public ExportResult(MemoryStream stream, string fileName)
         {
             Stream = stream;
@@ -401,10 +401,10 @@ namespace Common.Infrastructure.IO.Excel.Models
         public List<T> SuccessData { get; set; } = new();
         public List<ImportError> Errors { get; set; } = new();
         public byte[]? ErrorFile { get; set; }
-        
+
         public bool HasErrors => Errors.Any();
     }
-    
+
     /// <summary>
     /// 导入errors
     /// </summary>
@@ -413,7 +413,7 @@ namespace Common.Infrastructure.IO.Excel.Models
         public int RowNumber { get; set; }
         public string FieldName { get; set; }
         public string ErrorMessage { get; set; }
-        
+
         public ImportError(int rowNumber, string fieldName, string errorMessage)
         {
             RowNumber = rowNumber;
@@ -460,12 +460,12 @@ namespace Common.Infrastructure.IO.Excel.Export
                 }
                 return dict;
             });
-            
+
             // 生成 Excel
             var stream = new MemoryStream();
             await stream.SaveAsAsync(exportData);
             stream.Position = 0;
-            
+
             return new ExportResult(stream, fileName);
         }
     }
@@ -495,20 +495,20 @@ namespace Common.Infrastructure.IO.Excel.Import
         {
             var result = new ImportResult<T>();
             var rows = stream.Query<Dictionary<string, object>>(useHeaderRow: true).ToList();
-            
+
             for (int i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
                 var rowNumber = i + 2; // Excel 行号（从2开始，1是表头）
-                
+
                 try
                 {
                     var entity = MapRowToEntity<T>(row, columnMapping);
-                    
+
                     // 数据验证
                     var validationResults = new List<ValidationResult>();
                     var validationContext = new ValidationContext(entity);
-                    
+
                     if (Validator.TryValidateObject(entity, validationContext, validationResults, true))
                     {
                         result.SuccessData.Add(entity);
@@ -533,10 +533,10 @@ namespace Common.Infrastructure.IO.Excel.Import
                     result.FailureCount++;
                 }
             }
-            
+
             return result;
         }
-        
+
         public async Task<ExportResult> GenerateTemplateAsync<T>(
             Dictionary<string, string> columnMapping)
         {
@@ -545,19 +545,19 @@ namespace Common.Infrastructure.IO.Excel.Import
             {
                 columnMapping.ToDictionary(x => x.Value, x => (object)string.Empty)
             };
-            
+
             var stream = new MemoryStream();
             await stream.SaveAsAsync(templateData);
             stream.Position = 0;
-            
+
             return new ExportResult(stream, "导入模板");
         }
-        
+
         private T MapRowToEntity<T>(Dictionary<string, object> row, Dictionary<string, string> columnMapping) where T : new()
         {
             var entity = new T();
             var reverseMapping = columnMapping.ToDictionary(x => x.Value, x => x.Key);
-            
+
             foreach (var (excelColumn, cellValue) in row)
             {
                 if (reverseMapping.TryGetValue(excelColumn, out var propName))
@@ -577,7 +577,7 @@ namespace Common.Infrastructure.IO.Excel.Import
                     }
                 }
             }
-            
+
             return entity;
         }
     }
@@ -642,19 +642,19 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter param)
     {
         // 1. 获取数据
         var questions = await _questionService.GetAllForExportAsync(param);
-        
+
         if (!questions.Any())
         {
             return BadRequest(new { message = "没有符合条件的数据" });
         }
-        
+
         // 2. 调用导出服务
         var result = await _excelExporter.ExportAsync(
             questions,
             QuestionExportConfig.Columns,
             $"题目列表_{DateTime.Now:yyyyMMddHHmmss}"
         );
-        
+
         // 3. 返回文件
         return File(result.Stream, result.ContentType, result.FileName);
     }
@@ -680,19 +680,19 @@ public async Task<IActionResult> Import(IFormFile file)
         {
             return BadRequest(new { message = "请选择文件" });
         }
-        
+
         // 1. 调用导入服务
         var result = await _excelImporter.ImportAsync<QuestionDto>(
             file.OpenReadStream(),
             QuestionImportConfig.Columns
         );
-        
+
         // 2. 保存成功的数据
         if (result.SuccessData.Any())
         {
             await _questionService.BatchCreateAsync(result.SuccessData);
         }
-        
+
         // 3. 返回结果
         return Ok(new
         {
@@ -720,7 +720,7 @@ public async Task<IActionResult> DownloadTemplate()
     var result = await _excelImporter.GenerateTemplateAsync<QuestionDto>(
         QuestionImportConfig.Columns
     );
-    
+
     return File(result.Stream, result.ContentType, result.FileName);
 }
 ```

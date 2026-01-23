@@ -1,89 +1,89 @@
-<template>
-	<div ref="divRef" class="banner-box">
-		<el-skeleton :loading="datas.loading" style="height:100%;" animated>
-			<template #template>
-				<el-skeleton-item variant="image" style="height:100%;" />
-			</template>
-			<template #default>
-				<el-carousel :interval="props.interval" height="100%" style="height:100%;">
-					<el-carousel-item v-for="(item,index) in datas.listData.banners" :key="index" style="height:100%;">
-						<a :href="item.linkUrl" class="list-box">
-							<img :src="common.loadFile(item.filePath)" />
-						</a>
-					</el-carousel-item>
-				</el-carousel>
-			</template>
-		</el-skeleton>
-	</div>
-</template>
-
 <script setup>
-	//获取当前站点信息
-	const siteConfig = await useSite('site')
-	//Ref声明
-	const divRef = ref(null)
-	//接收props传值
-	const props = defineProps({
-		//轮换时间
-		interval: {
-			type: Number,
-			default: () => {
-				return 3000
-			}
-		},
-		//调用标识
-		index: {
-			type: String,
-			default: () => {
-				return 'home'
-			}
-		}
-	})
-	//声明变量
-	const datas = reactive({
-		loading: true,
-		listData: {
-			banners:[]
-		}
-	})
-	
-	//客户端获取数据
-	const initData = async() => {
-		useHttp({
-			url: `/client/advert/${props.index}?siteId=${siteConfig.id}`,
-			beforeSend() {
-				datas.loading = true
-			},
-			success(res) {
-				datas.listData = res.data
-			},
-			complete() {
-				datas.loading = false
-			}
-		})
-	}
-	//进入可视区才加载数据
-	const initObserver = () => {
-		const observer = new IntersectionObserver(([entry]) => {
-			if (entry.isIntersecting) {
-				initData() //进入可视区加载数据
-				observer.unobserve(divRef.value) //加载完成后，停止观察
-			}
-		}, { threshold: 0 }) //threshold 设置为 1.0 表示目标元素完全进入可视区时触发回调
-		//开始观察是否进入可视区
-		if (divRef.value) {
-			observer.observe(divRef.value)
-		}
-	}
-	//页面完成后执行
-	onMounted(() => {
-		initObserver()
-	})
-	
-	//获取广告位信息（服务端获取方式）
-	/*const {data:advertData} = await useAsyncData('advertbanner', () => useHttp({url: `/client/advert/${props.index}?siteId=${siteConfig.id}`}))
-	datas.listData = advertData.value.data*/
+// 接收props传值
+const props = defineProps({
+  // 轮换时间
+  interval: {
+    type: Number,
+    default: () => {
+      return 3000
+    },
+  },
+  // 调用标识
+  index: {
+    type: String,
+    default: () => {
+      return 'home'
+    },
+  },
+})
+// 获取当前站点信息
+const siteConfig = await useSite('site')
+// Ref声明
+const divRef = ref(null)
+// 声明变量
+const datas = reactive({
+  loading: true,
+  listData: {
+    banners: [],
+  },
+})
+
+// 客户端获取数据
+async function initData() {
+  useHttp({
+    url: `/client/advert/${props.index}?siteId=${siteConfig.id}`,
+    beforeSend() {
+      datas.loading = true
+    },
+    success(res) {
+      datas.listData = res.data
+    },
+    complete() {
+      datas.loading = false
+    },
+  })
+}
+// 进入可视区才加载数据
+function initObserver() {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      initData() // 进入可视区加载数据
+      observer.unobserve(divRef.value) // 加载完成后，停止观察
+    }
+  }, { threshold: 0 }) // threshold 设置为 1.0 表示目标元素完全进入可视区时触发回调
+  // 开始观察是否进入可视区
+  if (divRef.value) {
+    observer.observe(divRef.value)
+  }
+}
+// 页面完成后执行
+onMounted(() => {
+  initObserver()
+})
+
+// 获取广告位信息（服务端获取方式）
+/* const {data:advertData} = await useAsyncData('advertbanner', () => useHttp({url: `/client/advert/${props.index}?siteId=${siteConfig.id}`}))
+	datas.listData = advertData.value.data */
 </script>
+
+<template>
+  <div ref="divRef" class="banner-box">
+    <el-skeleton :loading="datas.loading" style="height:100%;" animated>
+      <template #template>
+        <el-skeleton-item variant="image" style="height:100%;" />
+      </template>
+      <template #default>
+        <el-carousel :interval="props.interval" height="100%" style="height:100%;">
+          <el-carousel-item v-for="(item, index) in datas.listData.banners" :key="index" style="height:100%;">
+            <a :href="item.linkUrl" class="list-box">
+              <img :src="common.loadFile(item.filePath)">
+            </a>
+          </el-carousel-item>
+        </el-carousel>
+      </template>
+    </el-skeleton>
+  </div>
+</template>
 
 <style lang="scss">
 	.banner-box {

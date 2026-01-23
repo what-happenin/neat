@@ -52,7 +52,7 @@
 ### 3.3 核心缺陷三：上帝类风险 (Medium)
 *   **表现**: `BaseService` 注入了 `ICacheService`，并试图处理缓存、数据权限、审计等所有通用逻辑。
 *   **问题**: 随着项目发展，`BaseService` 会越来越臃肿。
-*   **建议**: 
+*   **建议**:
     *   **缓存**: 应使用 AOP (Aspect Oriented Programming) 或 Decorator 模式，而不是在基类硬编码。
     *   **权限**: 目前通过 `DataPermissionGuard` 处理是可行的，但需确保不泄露到所有读操作中。
 

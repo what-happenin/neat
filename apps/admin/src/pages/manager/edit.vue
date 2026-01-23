@@ -1,4 +1,5 @@
 <script setup>
+import { Validators } from '@app/shared'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { ManagerOrgApi } from '@/api/manager/org.js'
@@ -7,11 +8,13 @@ import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 import { useEnumStore } from '@/stores/enums'
-import { Validators } from '@/utils/validator'
 
 // 接收props传值
 const props = defineProps({
-  id: 0,
+  id: {
+    type: [Number, String],
+    default: 0,
+  },
 })
 // 获取全局属性
 const { proxy } = getCurrentInstance()

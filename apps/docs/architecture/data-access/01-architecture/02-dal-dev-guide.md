@@ -76,7 +76,7 @@ namespace DBFactory.Configurations
 protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     base.OnModelCreating(modelBuilder);
-    
+
     // 自动加载所有模块配置
     modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 }

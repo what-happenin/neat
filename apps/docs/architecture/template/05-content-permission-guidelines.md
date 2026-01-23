@@ -43,14 +43,14 @@ public static class Article
     {
         public const string View = "article:channel_1:view";
         // ...
-        
+
         // 子模块权限 (类别、标签等)
         public static class Category {
              public const string View = "article:channel_1:cat:view";
              // ...
         }
     }
-    
+
     // ... Photo (Channel 2), Video (Channel 3), Down (Channel 4)
 }
 ```
@@ -74,7 +74,7 @@ if (effectivePermission.Contains("{channelId}"))
     {
          effectivePermission = effectivePermission.Replace("{channelId}", channelIdQuery.ToString());
     }
-    else 
+    else
     {
         // 无法确定频道上下文，拒绝访问
         throw new ForbiddenException("无法确定当前操作的频道上下文(ChannelId)");

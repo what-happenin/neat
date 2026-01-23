@@ -11,8 +11,6 @@
 7.  **角色类型显示为数字**：普通用户的角色类型显示了一个数字（需要解释角色类型和角色名称的区别）。
 8.  **注销登录未调用接口**：注销登录功能只在前端清除了状态，没有调用后端的注销接口。
 
-
-
 ---
 
 ### 2. 代码猜测与分析 (基于现有代码库)
@@ -26,7 +24,7 @@
     *   **关于 400 错误 (#2)**: 当后端返回 400 状态码时（通常包含业务错误信息，如 `ResponseException` 抛出的消息），axios 会进入 `error` 回调。目前的拦截器直接 `return Promise.reject(error)`，没有提取 `error.response.data.message` 来弹窗提示。导致页面只能显示 axios 默认的 "Request failed with status code 400"。 已修复
     *   **关于网络错误 (#3)**: 当后端服务没启动时，axios 返回的 `error.response` 为空，`error.message` 通常是 "Network Error"。拦截器没有针对这种情况做判断和汉化处理（例如提示“连接服务器失败”）。 已修复
 
-#### **Bug 4: 非管理员账号获取用户信息报错** 
+#### **Bug 4: 非管理员账号获取用户信息报错**
 *   **代码位置**: `server/API/Controllers/Manager/ManagerController.cs` 的 `GetInfo` 方法
 *   **分析**:
     *   `GetInfo` 方法定义如下：

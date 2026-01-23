@@ -104,7 +104,7 @@ export default defineNuxtConfig({
 <template>
   <div class="header-logo">
     <!-- 直接引用 public 下的 SVG -->
-    <img src="/images/logo.svg" alt="Neat Logo" class="h-8" />
+    <img src="/images/logo.svg" alt="Neat Logo" class="h-8">
     <span class="ml-2 font-bold text-xl">Neat 简序</span>
   </div>
 </template>

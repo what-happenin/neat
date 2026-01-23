@@ -41,12 +41,17 @@
   ```vue
   <div class="table-box">
     <!-- 工具栏（新增、删除、导出等） -->
-    <div class="table-header">...</div>
+    <div class="table-header">...
+  </div>
+
     <!-- 表格主体 -->
     <el-table ... />
+
     <!-- 底部工具与分页 -->
     <div class="table-footer">
-      <div class="left-tools"><!-- 批量操作等 --></div>
+      <div class="left-tools"><!-- 批量操作等 -->
+  </div>
+
       <Pager class="pagination" ... />
     </div>
   </div>
@@ -125,14 +130,18 @@
     <el-card shadow="never" class="search-card">
       <el-form :inline="true" :model="query">
         <el-form-item label="关键词">
-           <el-input v-model="query.keyword" placeholder="账号/姓名" />
+          <el-input v-model="query.keyword" placeholder="账号/姓名" />
         </el-form-item>
         <el-form-item label="状态">
-           <el-select>...</el-select>
+          <el-select>...</el-select>
         </el-form-item>
         <el-form-item>
-           <el-button type="primary" icon="Search">查询</el-button>
-           <el-button icon="Refresh">重置</el-button>
+          <el-button type="primary" icon="Search">
+            查询
+          </el-button>
+          <el-button icon="Refresh">
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -142,21 +151,27 @@
       <!-- 工具栏 -->
       <div class="table-toolbar">
         <div class="left">
-          <el-button type="primary" icon="Plus">新增管理员</el-button>
-          <el-button type="danger" plain>批量删除</el-button>
+          <el-button type="primary" icon="Plus">
+            新增管理员
+          </el-button>
+          <el-button type="danger" plain>
+            批量删除
+          </el-button>
         </div>
         <div class="right">
           <el-button-group>
-            <el-button icon="Download">导出</el-button>
+            <el-button icon="Download">
+              导出
+            </el-button>
           </el-button-group>
         </div>
       </div>
-      
+
       <!-- 表格 -->
-      <el-table :data="list" v-loading="loading" border>
+      <el-table v-loading="loading" :data="list" border>
         <!-- Columns -->
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-box">
         <Pager ... />

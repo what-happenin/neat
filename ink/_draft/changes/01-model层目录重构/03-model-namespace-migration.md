@@ -80,14 +80,14 @@ server/Model/
 namespace Model.Dtos.Learning;
 
 // 1. 输出 DTO
-public class CourseDto : BaseDto 
+public class CourseDto : BaseDto
 {
     public string Name { get; set; }
     // ...
 }
 
 // 2. 输入 DTO (保持 ReqDto 命名)
-public class CourseReqDto 
+public class CourseReqDto
 {
     [Required]
     public string Name { get; set; }
@@ -95,18 +95,18 @@ public class CourseReqDto
 }
 
 // 3. 查询参数 (保持 Parameter 命名)
-public class CourseParameter : BaseParameter 
+public class CourseParameter : BaseParameter
 {
     public string Keyword { get; set; }
 }
 
 // 4. 导入导出配置 (静态类或辅助类)
-public static class CourseExportConfig 
+public static class CourseExportConfig
 {
     public static Dictionary<string, string> GetColumns() => new() { ... };
 }
 
-public static class CourseImportConfig 
+public static class CourseImportConfig
 {
     public static Dictionary<string, string> GetColumns() => new() { ... };
 }
@@ -121,7 +121,7 @@ public static class CourseImportConfig
 
 **泛型约束示例**：
 ```csharp
-public class BaseService<TEntity, TDto, TParameter, TKey> 
+public class BaseService<TEntity, TDto, TParameter, TKey>
     where TEntity : BaseEntity<TKey>
     where TDto : BaseDto<TKey>
     where TParameter : BaseParameter

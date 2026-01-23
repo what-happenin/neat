@@ -43,7 +43,7 @@ export const ManagerApi = {
     return request.request({
       url: '/admin/manager',
       method: 'get',
-      params: params
+      params
     })
   },
   // ...
@@ -58,11 +58,11 @@ export const ManagerApi = {
   getManagers(params) {
     return http.get('/admin/manager', params)
   },
-  
+
   createManager(data) {
     return http.post('/admin/manager', data)
   },
-  
+
   // 更多...
 }
 ```
@@ -76,8 +76,6 @@ export const ManagerApi = {
 1.  **激进策略（推荐）**：修改所有页面的调用处。 就用这个方案
     *   将 `res.data` 改为 `res`。
     *   将 `if (res.status === 200)` 改为直接判断数据有效性（因为出错会进 catch）。
-
-
 
 ### 第三步：特殊场景处理 (`useListHelpers`)
 

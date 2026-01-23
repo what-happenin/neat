@@ -40,7 +40,7 @@ title: 多库与异构数据库支持方案 v2.0 (外部系统集成版)
     // 1. 核心业务库 (当前读写分离降级为单库)
     "MainDB": {
       "Type": "SqlServer",
-      "WriteConnection": "Server=127.0.0.1;Database=EduaMain;...", 
+      "WriteConnection": "Server=127.0.0.1;Database=EduaMain;...",
       "ReadConnectionList": [], // 留空，代码自动降级使用 WriteConnection
       "Strategy": "Polling"
     },
@@ -49,23 +49,23 @@ title: 多库与异构数据库支持方案 v2.0 (外部系统集成版)
     "LogDB": {
       "Type": "MySql",
       "WriteConnection": "Server=192.168.1.100;Database=EduaLogs;...",
-      "ReadConnectionList": [] 
+      "ReadConnectionList": []
     },
 
     // 3. 教学系统 (复用 TeachingDbContext)
     "ExpressTrain": {
       "Type": "SqlServer",
-      "WriteConnection": "Server=Express_Server;Database=TrainDB;..." 
+      "WriteConnection": "Server=Express_Server;Database=TrainDB;..."
     },
     "AmazonTrain": {
       "Type": "SqlServer",
-      "WriteConnection": "Server=Amazon_Server;Database=TrainDB;..." 
+      "WriteConnection": "Server=Amazon_Server;Database=TrainDB;..."
     },
     "AliTrain": {
       "Type": "SqlServer",
-      "WriteConnection": "Server=Ali_Server;Database=TrainDB;..." 
+      "WriteConnection": "Server=Ali_Server;Database=TrainDB;..."
     },
-    
+
     // 4. 考试系统 (复用 ExamDbContext)
     "ExamB2B": {
       "Type": "SqlServer",
@@ -85,15 +85,15 @@ title: 多库与异构数据库支持方案 v2.0 (外部系统集成版)
 
 ```csharp
 // 1. 教学系统通用 Context
-public class TeachingDbContext : BaseExternalDbContext 
-{ 
+public class TeachingDbContext : BaseExternalDbContext
+{
     public TeachingDbContext(DBType dbType, string connectionString) : base(dbType, connectionString) { }
     // DbSet<Student> Students { get; set; } ...
 }
 
 // 2. 考试系统通用 Context
-public class ExamDbContext : BaseExternalDbContext 
-{ 
+public class ExamDbContext : BaseExternalDbContext
+{
     public ExamDbContext(DBType dbType, string connectionString) : base(dbType, connectionString) { }
     // DbSet<ExamPaper> ExamPapers { get; set; } ...
 }
@@ -134,7 +134,7 @@ var amazonContext = _dbFactory.Create<TeachingDbContext>("AmazonTrain");
 var examB2BContext = _dbFactory.Create<ExamDbContext>("ExamB2B");
 
 // 4. 连接 LogDB (使用默认命名约定，无需传 instanceName)
-var logContext = _dbFactory.Create<LogDbContext>(); 
+var logContext = _dbFactory.Create<LogDbContext>();
 // 自动寻找 "ConnectionStrings:LogDb" 或 "ConnectionStrings:Log"
 ```
 

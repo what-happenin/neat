@@ -4,9 +4,9 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 
 # JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 
-> 这篇文档不讲具体业务，只回答三个问题：  
-> 1）JWT 认证大致是怎么工作的？  
-> 2）ASP.NET Core Identity 在 Neat 里扮演什么角色？  
+> 这篇文档不讲具体业务，只回答三个问题：
+> 1）JWT 认证大致是怎么工作的？
+> 2）ASP.NET Core Identity 在 Neat 里扮演什么角色？
 > 3）在代码里应该优先用哪些 Identity API？
 
 ---
@@ -27,7 +27,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
   - 用户 Id、用户名、角色、签发时间、过期时间等；
 - Signature（签名）：服务端用 SecretKey 对前两部分做 HMAC-SHA256，防篡改。
 
-在 Neat 里，生成逻辑在：  
+在 Neat 里，生成逻辑在：
 [JwtTokenService.CreateTokenAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L232-L297)
 
 ### 1.2 后端如何验证 JWT
@@ -42,7 +42,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 3. 校验通过后，中间件会把 JWT 里的 Claims 放到 `HttpContext.User` 上；
 4. 后续控制器里的 `[Authorize]`、角色要求等，都是基于这些 Claims 来判断。
 
-这就是“无状态认证”：  
+这就是“无状态认证”：
 **每个请求都自带完整身份信息，后端不需要查会话表就能知道“你是谁，有什么角色”。**
 
 ---
@@ -63,7 +63,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
   - 使用 `_userManager.GetRolesAsync(user)` 获取角色名集合；
   - 每个角色名写一条 `ClaimTypes.Role`。
 
-**没有**直接写组织、数据权限等信息：  
+**没有**直接写组织、数据权限等信息：
 这些信息在接口执行时，再通过数据库+中间件计算（例如 DataScopeMiddleware）。
 
 ### 2.2 AccessToken vs RefreshToken
@@ -79,7 +79,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
   - 存在 `ApplicationUser.RefreshToken` 字段里；
   - 用于在 AccessToken 过期后换取新 Token。
 
-刷新逻辑在：  
+刷新逻辑在：
 [JwtTokenService.GetRefreshTokenAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L210-L229)
 
 大致流程：
@@ -129,7 +129,7 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 
 ### 4.1 用户登录：只调用 SignInManager
 
-你在 JWT 登录里已经用了：  
+你在 JWT 登录里已经用了：
 `_signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, false)`
 
 建议记住几个要点：
@@ -232,13 +232,12 @@ Identity 会：
 
 如果你觉得概念还是有点绕，可以按这个顺序再看一遍代码：
 
-1. 后端接口入口：  
+1. 后端接口入口：
    [AuthorizeController](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs)
-2. 认证服务实现：  
+2. 认证服务实现：
    [JwtTokenService](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs)
-3. 模型与 Identity 绑定方式：  
-   - ApplicationUser / ApplicationRole 的定义；  
+3. 模型与 Identity 绑定方式：
+   - ApplicationUser / ApplicationRole 的定义；
    - AppDbContext 里对 Identity 的继承。
 4. 最后回到这篇文档，对照每个步骤，脑子里画一个流程：
    - 登录请求进来 → Identity 检查账号 → JwtTokenService 发票 → 中间件验证票。
-

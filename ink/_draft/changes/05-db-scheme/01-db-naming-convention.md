@@ -4,8 +4,8 @@ title: 数据库架构与命名规范方案 (v2.0)
 
 # 数据库架构与命名规范方案 (v2.0)
 
-> **版本**: 2.0 (适配现有代码结构)  
-> **适用**: 10人左右小团队、长期维护、多模块系统  
+> **版本**: 2.0 (适配现有代码结构)
+> **适用**: 10人左右小团队、长期维护、多模块系统
 > **状态**: 待执行 (开发阶段建议直接重构)
 
 ---
@@ -32,7 +32,7 @@ title: 数据库架构与命名规范方案 (v2.0)
 | **order** | 订单支付 | `Order` | 订单、支付记录 |
 | **app** | 应用扩展 | `Application`, `Job` | 广告、反馈、友情链接、定时任务 |
 
-> **注意**: 
+> **注意**:
 > 1. `Manager` (管理员) 相关表归入 `sys` 架构，视为系统管理的一部分。
 > 2. `Identity` (ASP.NET Core Identity) 表归入 `sys` 架构。
 
@@ -137,7 +137,7 @@ public void Configure(EntityTypeBuilder<SysConfig> builder)
 {
     // 旧代码: builder.ToTable("SysConfigs");
     // 新代码:
-    builder.ToTable("Config", "sys"); 
+    builder.ToTable("Config", "sys");
 }
 ```
 

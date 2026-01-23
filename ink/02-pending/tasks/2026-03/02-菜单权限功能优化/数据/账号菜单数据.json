@@ -1,89 +1,89 @@
 [
-    {
-        "id": 3,
-        "parentId": 0,
+  {
+    "id": 3,
+    "parentId": 0,
+    "channelId": 0,
+    "name": "sys_members",
+    "text": "会员管理",
+    "icon": "iconfont icon-user-full",
+    "href": null,
+    "isExpand": false,
+    "isSelected": false,
+    "children": []
+  },
+  {
+    "id": 200,
+    "parentId": 0,
+    "channelId": 0,
+    "name": "sys_learning",
+    "text": "教学管理",
+    "icon": "iconfont icon-plugin-full",
+    "href": null,
+    "isExpand": false,
+    "isSelected": false,
+    "children": [
+      {
+        "id": 201,
+        "parentId": 200,
         "channelId": 0,
-        "name": "sys_members",
-        "text": "会员管理",
-        "icon": "iconfont icon-user-full",
-        "href": null,
-        "isExpand": false,
-        "isSelected": false,
-        "children": []
-    },
-    {
-        "id": 200,
-        "parentId": 0,
-        "channelId": 0,
-        "name": "sys_learning",
-        "text": "教学管理",
-        "icon": "iconfont icon-plugin-full",
+        "name": "learning_course_manage",
+        "text": "课程管理",
+        "icon": null,
         "href": null,
         "isExpand": false,
         "isSelected": false,
         "children": [
-            {
-                "id": 201,
-                "parentId": 200,
-                "channelId": 0,
-                "name": "learning_course_manage",
-                "text": "课程管理",
-                "icon": null,
-                "href": null,
-                "isExpand": false,
-                "isSelected": false,
-                "children": [
-                    {
-                        "id": 203,
-                        "parentId": 201,
-                        "channelId": 0,
-                        "name": "learning_category_list",
-                        "text": "课程分类",
-                        "icon": null,
-                        "href": "/learning/category/list",
-                        "isExpand": false,
-                        "isSelected": false,
-                        "children": []
-                    }
-                ]
-            },
-            {
-                "id": 210,
-                "parentId": 200,
-                "channelId": 0,
-                "name": "learning_structure_manage",
-                "text": "课程结构",
-                "icon": null,
-                "href": null,
-                "isExpand": false,
-                "isSelected": false,
-                "children": [
-                    {
-                        "id": 211,
-                        "parentId": 210,
-                        "channelId": 0,
-                        "name": "learning_chapter_list",
-                        "text": "章节列表",
-                        "icon": null,
-                        "href": "/learning/chapter/list",
-                        "isExpand": false,
-                        "isSelected": false,
-                        "children": []
-                    },
-                    {
-                        "id": 212,
-                        "parentId": 210,
-                        "channelId": 0,
-                        "name": "learning_content_list",
-                        "text": "章节内容",
-                        "icon": null,
-                        "href": "/learning/content/list",
-                        "isExpand": false,
-                        "isSelected": false,
-                        "children": []
-                    }
-                ]
-            }
+          {
+            "id": 203,
+            "parentId": 201,
+            "channelId": 0,
+            "name": "learning_category_list",
+            "text": "课程分类",
+            "icon": null,
+            "href": "/learning/category/list",
+            "isExpand": false,
+            "isSelected": false,
+            "children": []
+          }
         ]
-    }
+      },
+      {
+        "id": 210,
+        "parentId": 200,
+        "channelId": 0,
+        "name": "learning_structure_manage",
+        "text": "课程结构",
+        "icon": null,
+        "href": null,
+        "isExpand": false,
+        "isSelected": false,
+        "children": [
+          {
+            "id": 211,
+            "parentId": 210,
+            "channelId": 0,
+            "name": "learning_chapter_list",
+            "text": "章节列表",
+            "icon": null,
+            "href": "/learning/chapter/list",
+            "isExpand": false,
+            "isSelected": false,
+            "children": []
+          },
+          {
+            "id": 212,
+            "parentId": 210,
+            "channelId": 0,
+            "name": "learning_content_list",
+            "text": "章节内容",
+            "icon": null,
+            "href": "/learning/content/list",
+            "isExpand": false,
+            "isSelected": false,
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
 ]

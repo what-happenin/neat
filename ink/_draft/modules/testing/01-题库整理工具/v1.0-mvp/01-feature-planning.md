@@ -127,10 +127,6 @@ E. 通用任务域
   - 服务：IJobService/IFileAssetService + 实现
 - 前端：通用 JobList/JobDetail 组件
 
-
-
-
-
 七、与现有项目契合度说明
 
 - 上传：100% 复用 UploadController/FileService；后端以 IFileStorage 切换到 OSS
@@ -161,12 +157,10 @@ E. 通用任务域
 - Services/System/{JobService, FileAssetService}.cs
 - API/Controllers/Testing/QoController.cs（任务接口）
 
-
  待办下一步（建议按序执行）：
- 
+
   E. （可选）一键入库最小实现（若本迭代排期充足）
      - 仅导入“质量校验通过”的题目，其余保留任务结果，不做事务回滚
-
 
 MVP 开发进度与待完善清单
 
@@ -182,5 +176,3 @@ MVP 开发进度与待完善清单
 - 质量检查模块（最低合格标准校验/IssuesJson）：未完成
 
 8) 前端（复用能力）
-
-

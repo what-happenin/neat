@@ -1,15 +1,22 @@
 {
   "name": "neat-monorepo",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter=./apps/* run dev",
     "build": "pnpm -r --filter=./apps/* run build",
-    "dev:admin": "pnpm --filter @neat/admin dev",
-    "dev:web": "pnpm --filter @neat/web dev",
-    "dev:docs": "pnpm --filter @neat/docs dev"
+    "dev:admin": "pnpm --filter @app/admin dev",
+    "dev:web": "pnpm --filter @app/web dev",
+    "dev:docs": "pnpm --filter @app/docs dev",
+    "lint": "eslint .",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^7.2.0",
+    "eslint": "^9.39.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
     "pnpm": "^9.0.0"
-  },
-  "packageManager": "pnpm@9.15.0"
+  }
 }

@@ -26,7 +26,7 @@ var existing = await _context.Set<ManagerMenus>().FindAsync(menu.Id)
 4.  **冲突点**：
     菜单数据（`ManagerMenus`）通常属于系统级配置（System Org 或 Super Admin 创建）。
     校管账号属于特定学校组织，因此在默认过滤器作用下，**看不到**这些系统级菜单数据。
-    
+
     虽然校管账号拥有功能权限（Permission），但数据权限（Data Scope）将其拦截，导致 `FindAsync` 或 `FirstOrDefaultAsync` 返回 `null`。
 
 ## 3. 修复方案

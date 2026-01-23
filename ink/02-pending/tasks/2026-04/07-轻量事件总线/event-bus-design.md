@@ -55,14 +55,14 @@ public interface IIntegrationEventHandler<in TIntegrationEvent> where TIntegrati
 public interface IEventBus
 {
     void Publish<T>(T @event) where T : IntegrationEvent;
-    
+
     // 内存版总线通常通过DI自动扫描注册，此Subscribe方法主要用于显式控制或MQ场景
-    void Subscribe<T, TH>() 
-        where T : IntegrationEvent 
+    void Subscribe<T, TH>()
+        where T : IntegrationEvent
         where TH : IIntegrationEventHandler<T>;
-        
-    void Unsubscribe<T, TH>() 
-        where T : IntegrationEvent 
+
+    void Unsubscribe<T, TH>()
+        where T : IntegrationEvent
         where TH : IIntegrationEventHandler<T>;
 }
 ```
@@ -111,7 +111,7 @@ public class UserRegisteredEventHandler : IIntegrationEventHandler<UserRegistere
 ```csharp
 public class UserService(IEventBus eventBus)
 {
-    public void Register() 
+    public void Register()
     {
         // ... 业务逻辑
         _eventBus.Publish(new UserRegisteredEvent("u1", "a@b.com"));

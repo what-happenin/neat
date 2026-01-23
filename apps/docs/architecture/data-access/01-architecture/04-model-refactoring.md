@@ -49,7 +49,7 @@ Server/Model/
 
 **优化前 (Class):**
 ```csharp
-public class SiteDto 
+public class SiteDto
 {
     public int Id { get; set; }
     public string Name { get; set; }
@@ -63,7 +63,7 @@ public record SiteResponse(int Id, string Name, DateTime CreatedTime);
 
 // 请求对象
 public record CreateSiteRequest(
-    [Required] string Name, 
+    [Required] string Name,
     string? Description
 );
 ```

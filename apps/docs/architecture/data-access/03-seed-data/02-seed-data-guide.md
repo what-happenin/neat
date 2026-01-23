@@ -23,10 +23,10 @@ public interface IDataSeeder
 {
     // 种子数据的执行顺序（数值越小越先执行）
     int Order { get; }
-    
+
     // 适用的环境（Development, Production, All）
     string Environment { get; }
-    
+
     // 执行种子数据填充逻辑
     Task SeedAsync();
 }

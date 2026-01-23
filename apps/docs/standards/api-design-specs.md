@@ -74,14 +74,14 @@ API URL 应遵循 **RESTful** 风格，以**资源**为核心。
 
 ```csharp
 // 1. 兼容旧路由 (保留直到前端完全迁移)
-[Route("testing/question")] 
+[Route("testing/question")]
 // 2. 新标准路由
 [Route("api/testing/questions")]
 // 3. API 标识
 [ApiController]
 // 4. Swagger 分组 (必须指定，对应模块名)
 [ApiExplorerSettings(GroupName = "testing")]
-public class QuestionController : ControllerBase 
+public class QuestionController : ControllerBase
 {
     // ...
 }

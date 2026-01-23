@@ -26,7 +26,7 @@ title: Nuxt 服务端渲染与接口请求问题总结
   1. **服务端阶段**：组件在服务器运行，获取数据（如站点信息），生成 HTML。此时数据被保存在 `useState` 中。
   2. **序列化**：Nuxt 将 `useState` 中的数据序列化为 JSON，注入到 HTML 的 `<script>` 标签中 (`window.__NUXT__`)。
   3. **客户端阶段 (Hydration)**：浏览器下载 HTML 和 JS。JS 执行时，`useState` 会直接读取 `window.__NUXT__` 中的数据，**不再重新请求接口**。
-  
+
   如果没有 `useState`，服务端请求了一次数据渲染了 HTML，客户端 JS 执行时又会请求一次数据，导致“双重请求”甚至内容闪烁（Hydration Mismatch）。
 
 ### 2.3 `host` 概念与 DTCMS 多站点
@@ -42,9 +42,9 @@ DTCMS 是多站点系统，依赖 `Host` 请求头来判断当前访问的是哪
 
 ```javascript
 // 伪代码示例
-const baseURL = process.server 
+const baseURL = process.server
   ? 'http://localhost:5000' // 服务端必须用绝对路径，直连后端或通过 Nginx
-  : '/api'                  // 客户端用相对路径，走代理
+  : '/api' // 客户端用相对路径，走代理
 ```
 
 ### 3.2 errors降级处理

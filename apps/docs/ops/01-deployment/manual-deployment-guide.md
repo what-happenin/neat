@@ -6,7 +6,7 @@ lastUpdated: true
 
 # 手动部署与更新指南
 
-> **目标**：20分钟内完成服务器部署，10分钟内完成代码更新  
+> **目标**：20分钟内完成服务器部署，10分钟内完成代码更新
 > **策略**：流程标准化、命令模板化、快速复用
 
 ---
@@ -134,7 +134,7 @@ sudo chmod -R 770      ./deploy/data/mssql
 
 #### 2.4 镜像加速
 
-- [ 毫秒镜像加速（推荐）](https://1ms.run/user?menu=10) 
+- [ 毫秒镜像加速（推荐）](https://1ms.run/user?menu=10)
 
 - [ 国内镜像加速方案](https://gist.github.com/y0ngb1n/7e8f16af3242c7815e7ca2f0833d3ea6)
 
@@ -207,13 +207,13 @@ sudo nano /path/to/hub/nginx/conf/myapp.conf
 server {
     listen 80;
     server_name app.example.com;
-    
+
     # ACME 验证（Let's Encrypt）
     location ^~ /.well-known/acme-challenge/ {
         alias /usr/share/nginx/html/.well-known/acme-challenge/;
         try_files $uri =404;
     }
-    
+
     # 反向代理
     location / {
         proxy_pass http://127.0.0.1:18080/;
@@ -232,14 +232,14 @@ server {
 server {
     listen 443 ssl;
     server_name app.example.com;
-    
+
     ssl_certificate /etc/nginx/ssl/app.example.com.crt;
     ssl_certificate_key /etc/nginx/ssl/app.example.com.key;
-    
+
     # 动态解析（容器 IP 变化时更稳定）
     resolver 127.0.0.11 ipv6=off valid=30s;
     set $app_backend 127.0.0.1:18080;
-    
+
     location / {
         proxy_pass http://$app_backend;
         proxy_set_header Host $host;
@@ -542,6 +542,5 @@ docker network prune -f
 # 一键清理所有
 docker system prune -a -f --volumes
 ```
-
 
 ### *最后更新：2025-12-21*

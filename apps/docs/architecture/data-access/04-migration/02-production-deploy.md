@@ -56,7 +56,7 @@ dotnet ef migrations script --idempotent --output database/scripts/v1.0.0/01_ini
     # 语法: dotnet ef migrations script <FromMigration> <ToMigration>
     # From: 上一版本的 Migration ID (不包含该迁移本身)
     # To: 最新版本 (省略则默认为最新)
-    
+
     dotnet ef migrations script 20251228072838_InitialCreate --idempotent --output database/scripts/v1.1.0/01_org_update.sql -p server/DBFactory -s server/API
     ```
 

@@ -6,7 +6,7 @@ lastUpdated: true
 
 # asp.net web 项目 docker 构建指南
 
-> **目标**：30分钟内完成任意 ASP.NET Web 项目的 Docker 化部署  
+> **目标**：30分钟内完成任意 ASP.NET Web 项目的 Docker 化部署
 > **策略**：流程固定化、配置模板化、快速复用
 
 ---
@@ -192,11 +192,11 @@ services:
     volumes:
       - ./deploy/data/mssql:/var/opt/mssql
     ports:
-      - "14333:1433"  # 外部连接端口（可选）
+      - '14333:1433' # 外部连接端口（可选）
     networks:
       - app-net
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
+      test: [CMD-SHELL, "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -223,7 +223,7 @@ services:
     image: nginx:1.25
     container_name: app-nginx
     ports:
-      - "18080:80"  # 内网端口，Hub 反代到此
+      - '18080:80' # 内网端口，Hub 反代到此
     volumes:
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./deploy/nginx/conf.d:/etc/nginx/conf.d:ro
@@ -315,7 +315,7 @@ tail -f deploy/logs/nginx/access.log
 server {
     listen 80;
     server_name app.example.com;
-    
+
     location / {
         proxy_pass http://127.0.0.1:18080/;
         proxy_http_version 1.1;
@@ -330,10 +330,10 @@ server {
 server {
     listen 443 ssl;
     server_name app.example.com;
-    
+
     ssl_certificate /etc/nginx/ssl/app.example.com.crt;
     ssl_certificate_key /etc/nginx/ssl/app.example.com.key;
-    
+
     location / {
         proxy_pass http://127.0.0.1:18080/;
         proxy_set_header Host $host;
@@ -402,8 +402,8 @@ services:
     image: nginx:1.25
     container_name: hub-nginx
     ports:
-      - "80:80"
-      - "443:443"
+      - '80:80'
+      - '443:443'
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf
       - ./nginx/conf:/etc/nginx/conf.d
@@ -425,13 +425,13 @@ networks:
 server {
     listen 80;
     server_name app.example.com;
-    
+
     # ACME 验证（Let's Encrypt）
     location ^~ /.well-known/acme-challenge/ {
         alias /usr/share/nginx/html/.well-known/acme-challenge/;
         try_files $uri =404;
     }
-    
+
     # 反向代理到应用
     location / {
         proxy_pass http://127.0.0.1:18080/;
@@ -446,14 +446,14 @@ server {
 server {
     listen 443 ssl;
     server_name app.example.com;
-    
+
     ssl_certificate /etc/nginx/ssl/app.example.com.crt;
     ssl_certificate_key /etc/nginx/ssl/app.example.com.key;
-    
+
     # 动态解析（容器 IP 变化时更稳定）
     resolver 127.0.0.11 ipv6=off valid=30s;
     set $app_backend 127.0.0.1:18080;
-    
+
     location / {
         proxy_pass http://$app_backend;
         proxy_set_header Host $host;

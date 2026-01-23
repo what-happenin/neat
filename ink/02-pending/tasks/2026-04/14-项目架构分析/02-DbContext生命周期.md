@@ -1,8 +1,8 @@
 # 架构决策报告：DbContext 生命周期重构方案
 
-> **Status**: Approved (Implemented)  
-> **Author**: AI Architect  
-> **Date**: 2026-04-14 (Updated 2026-01-23)  
+> **Status**: Approved (Implemented)
+> **Author**: AI Architect
+> **Date**: 2026-04-14 (Updated 2026-01-23)
 > **Priority**: P0 (Critical) - **COMPLETED**
 
 ## 1. 核心结论 (Executive Summary)
@@ -31,7 +31,7 @@ public void CreateOrder() {
     using var ctx1 = factory.Create(); // Context实例 #1
     ctx1.Orders.Add(order);
     ctx1.SaveChanges();
-    
+
     _inventoryService.DeductStock(); // 调用 Service B
 }
 
@@ -74,7 +74,7 @@ await _userService.Update(user); // Context #2 创建
 ```csharp
 // Program.cs / DatabaseExtensions.cs
 // 保持现状，默认就是 Scoped
-services.AddDbContext<AppDbContext>(); 
+services.AddDbContext<AppDbContext>();
 ```
 
 **BaseService**：
@@ -82,13 +82,13 @@ services.AddDbContext<AppDbContext>();
 public class BaseService
 {
     // 直接注入 Scoped Context
-    protected readonly AppDbContext _context; 
+    protected readonly AppDbContext _context;
 
     public BaseService(AppDbContext context)
     {
         _context = context;
     }
-    
+
     // 废弃 ExecuteReadAsync / ExecuteWriteAsync
     // 直接暴露 Context 给子类使用
 }
@@ -98,7 +98,7 @@ public class BaseService
 ```csharp
 public class ManagerService : BaseService, IManagerService
 {
-    public ManagerService(AppDbContext context, ...) : base(context) 
+    public ManagerService(AppDbContext context, ...) : base(context)
     {
     }
 
@@ -137,7 +137,7 @@ protected async Task<TResult> ExecuteReadAsync<TResult>(Func<DbContext, Task<TRe
 protected async Task<TResult> ExecuteReadAsync<TResult>(Func<DbContext, Task<TResult>> action)
 {
     // 直接使用注入的 context，忽略 Read/Write 标记 (对于单库架构)
-    return await action(_context); 
+    return await action(_context);
 }
 ```
 
@@ -232,11 +232,8 @@ await _context.Users
 2.  **直观优先**：`_context.Orders.Add()` 比 `_repository.Add()` 更直观，更少黑盒。
 3.  **强一致性**：业务逻辑必须在同一个 Transaction Scope 内，宁可性能慢一点（数据库锁），也不要数据错乱。
 
-
 ## 8. 最终行动建议 (Call to Action)
 
 **立刻执行重构**。
 
 不要让这个隐患留到业务复杂之后。现在的痛只是“修改构造函数”，留到以后的痛是“生产环境数据不一致无法排查”。
-
-

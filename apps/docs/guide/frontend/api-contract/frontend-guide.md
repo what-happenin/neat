@@ -58,20 +58,20 @@ const sysAppApi = createApi(SysAppApi)
 // 获取列表 (GET)
 // 参数顺序：IDE 会自动提示，不需要记忆
 const res = await sysAppApi.apiSystemSysAppsGet({
-    pageIndex: 1,
-    pageSize: 10,
-    keyword: 'test'
-});
-const items = res.data; // 注意：数据在 data 属性中
+  pageIndex: 1,
+  pageSize: 10,
+  keyword: 'test'
+})
+const items = res.data // 注意：数据在 data 属性中
 
 // 创建 (POST)
-await sysAppApi.apiSystemSysAppsPost({ name: 'New App' });
+await sysAppApi.apiSystemSysAppsPost({ name: 'New App' })
 
 // 更新 (PUT)
-await sysAppApi.apiSystemSysAppsIdPut(id, { name: 'Updated App' });
+await sysAppApi.apiSystemSysAppsIdPut(id, { name: 'Updated App' })
 
 // 删除 (DELETE)
-await sysAppApi.apiSystemSysAppsIdDelete(id);
+await sysAppApi.apiSystemSysAppsIdDelete(id)
 ```
 
 ### 3.3 配合 `useListHelpers` (推荐)
@@ -81,11 +81,11 @@ await sysAppApi.apiSystemSysAppsIdDelete(id);
 ```javascript
 const { fetchApiList } = useListHelpers(proxy.$api)
 
-const initData = async () => {
+async function initData() {
   await fetchApiList({
     // 使用箭头函数显式传递参数，清晰直观
-    apiMethod: (p) => sysAppApi.apiSystemSysAppsGet(
-      datas.searchParam.isActive, 
+    apiMethod: p => sysAppApi.apiSystemSysAppsGet(
+      datas.searchParam.isActive,
       undefined, // 不需要传的参数给 undefined
       undefined,
       undefined,

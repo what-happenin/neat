@@ -92,6 +92,6 @@ public class IntegrationTestBase : IClassFixture<CustomWebApplicationFactory<Pro
 目前使用的是 `Microsoft.EntityFrameworkCore.InMemory`。
 *   **优点**: 极快，无需安装任何软件。
 *   **缺点**: 它不是关系型数据库。它**不支持**外键约束检查、复杂的 SQL 函数 (如 `DateDiff`)、事务隔离级别。
-*   **建议**: 
+*   **建议**:
     *   对于当前阶段（小团队、MVP），**InMemory 足够了**。
     *   如果未来发现“测试通过但上线报错”（通常是因为 SQL 语法差异），则需要考虑升级为 **Testcontainers** (在 Docker 中启动真实的 SQL Server/PostgreSQL 进行测试)，但这会增加运行测试的时间成本。

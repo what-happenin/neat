@@ -8,7 +8,6 @@ lastUpdated: true
 
 > **注意**: 本文档描述的 NLog 方案已被 Serilog + Seq 结构化日志方案取代。请参考 [结构化日志架构](./structured-logging-architecture.md) 和 [结构化日志开发指南](./structured-logging-guide.md)。
 
-
 ## 📋 概述
 
 本文档详细介绍了 edua 项目的日志记录规范、配置说明和最佳实践，旨在帮助开发人员正确使用日志系统，提高系统的可维护性和问题排查效率。
@@ -141,7 +140,7 @@ _logger.LogCritical("数据库连接失败，系统无法正常运行");
 
 ```csharp
 // 不要在循环中记录过多日志
-foreach(var item in items) 
+foreach(var item in items)
 {
     _logger.LogInformation("处理项目: {Item}", item); // ❌ 会产生大量日志
 }
@@ -168,9 +167,9 @@ try
 {
     logger.LogInformation("应用程序启动中...");
     var app = builder.Build();
-    
+
     // 应用配置...
-    
+
     logger.LogInformation("应用程序启动成功");
     app.Run();
 }
@@ -201,7 +200,7 @@ public class ArticleLabelController : ControllerBase
     public async Task<IActionResult> GetById(int id)
     {
         _logger.LogInformation("开始获取文章标签，ID={Id}", id);
-        
+
         try
         {
             var result = await _service.GetByIdAsync(id);
@@ -273,32 +272,32 @@ _logger.LogDebug("调试信息: {Info}", debugInfo);
 public async Task<bool> ProcessOrderAsync(Order order)
 {
     _logger.LogInformation("开始处理订单，订单号={OrderNo}", order.OrderNo);
-    
+
     try
     {
         // 1. 验证订单
         _logger.LogDebug("验证订单数据，订单号={OrderNo}", order.OrderNo);
         await ValidateOrderAsync(order);
-        
+
         // 2. 处理支付
         _logger.LogInformation("开始处理支付，订单号={OrderNo}，金额={Amount}", order.OrderNo, order.Amount);
         var paymentResult = await ProcessPaymentAsync(order);
-        
+
         if (paymentResult.Success)
         {
-            _logger.LogInformation("支付成功，订单号={OrderNo}，交易号={TransactionId}", 
+            _logger.LogInformation("支付成功，订单号={OrderNo}，交易号={TransactionId}",
                 order.OrderNo, paymentResult.TransactionId);
         }
         else
         {
-            _logger.LogWarning("支付失败，订单号={OrderNo}，原因={Reason}", 
+            _logger.LogWarning("支付失败，订单号={OrderNo}，原因={Reason}",
                 order.OrderNo, paymentResult.ErrorMessage);
             return false;
         }
-        
+
         // 3. 更新订单状态
         await UpdateOrderStatusAsync(order.Id, OrderStatus.Paid);
-        
+
         _logger.LogInformation("订单处理完成，订单号={OrderNo}", order.OrderNo);
         return true;
     }
@@ -433,6 +432,6 @@ grep "ERROR" logs/all/all-$(date +%Y-%m-%d).log | wc -l
 
 ---
 
-**版本**: v1.0  
-**更新时间**: 2025-11-15  
+**版本**: v1.0
+**更新时间**: 2025-11-15
 **维护者**: CMS8 开发团队

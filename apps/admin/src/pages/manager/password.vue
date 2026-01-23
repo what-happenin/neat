@@ -1,8 +1,8 @@
 <script setup>
+import { Validators } from '@app/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import FormBox from '../../components/layout/FormBox.vue'
 import { useUserStore } from '../../stores/user.js'
-import { Validators } from '../../utils/validator.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -10,12 +10,18 @@ const userStore = useUserStore()
 // Ref对象
 const editFormRef = ref(null)
 
+const model = reactive({
+  password: null,
+  newPassword: null,
+  confirmPassword: null,
+})
+
 // 自定义表单验证，必须放在datas之前
 function validatePass(rule, value, callback) {
-  if (value == null || value == '') {
+  if (!value) {
     callback(new Error('请输入确认密码'))
   }
-  else if (value !== datas.model.newPassword) {
+  else if (value !== model.newPassword) {
     callback(new Error('两次输入密码不一致'))
   }
   else {
@@ -25,11 +31,7 @@ function validatePass(rule, value, callback) {
 // 定义页面属性
 const datas = reactive({
   loading: false,
-  model: {
-    password: null,
-    newPassword: null,
-    confirmPassword: null,
-  },
+  model,
   rules: {
     password: [
       { required: true, message: '请输入当前登录密码', trigger: 'blur' },

@@ -36,7 +36,7 @@ public class ManagerMenusClientDto
 {
     // ... 其他字段
     public string? RouterPath { get; set; }
-    
+
     /// <summary>
     /// 链接地址 (LinkUrl mapped to Href)
     /// </summary>
@@ -61,7 +61,7 @@ const newItem = {
     // 优先使用后端返回的具体链接 (href/LinkUrl)，否则回退到动态路径
     href: menu.href || routePath,
     // 保留动态路径供路由生成使用
-    routePath: routePath, 
+    routePath: routePath,
     ...
 }
 ```
@@ -71,13 +71,13 @@ const newItem = {
 ```csharp
 // 示例
 var newsList = new MenuNode(
-    211, 
-    "内容列表", 
-    "news_list", 
-    Permissions.Article.News.View, 
+    211,
+    "内容列表",
+    "news_list",
+    Permissions.Article.News.View,
     "/article/list/1",           // LinkUrl: 具体 ID -> 映射到 Href
-    "", 
-    "article/list.vue", 
+    "",
+    "article/list.vue",
     "/article/list/:channelId",  // RouterPath: 动态参数
     ...
 );

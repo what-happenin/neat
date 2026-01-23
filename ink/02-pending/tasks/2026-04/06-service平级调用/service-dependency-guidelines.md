@@ -135,10 +135,10 @@ graph TD
     RegistrationFacade --> UserService
     RegistrationFacade --> MemberService
     RegistrationFacade --> NotifyService
-    
+
     CourseService --> FileService
     CourseService --> UserService
-    
+
     MemberService --> UserService
 
     %% 禁止红线

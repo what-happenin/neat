@@ -96,7 +96,7 @@ public class PointConfig
 public async Task<IActionResult> GetPoint() => Ok(await _configService.GetAsync<PointConfig>());
 
 [HttpPost("point")]
-public async Task<IActionResult> SavePoint([FromBody] PointConfig config) 
+public async Task<IActionResult> SavePoint([FromBody] PointConfig config)
 {
     await _configService.SaveAsync(config);
     return Ok(); // 200 OK

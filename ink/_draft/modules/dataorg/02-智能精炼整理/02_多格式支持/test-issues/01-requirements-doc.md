@@ -86,7 +86,7 @@ public interface ITextExtractor
 {
     // 判断该提取器是否支持此文件
     bool CanHandle(string fileExtension, string mimeType);
-    
+
     // 核心方法：提取纯文本或 Markdown
     Task<string> ExtractTextAsync(Stream fileStream);
 }
@@ -97,7 +97,7 @@ public interface ITextExtractor
     *   *优势*：无需安装 Office，运行速度快，免费。
 *   **PdfTextExtractor**: 使用 `PdfPig` (推荐，MIT协议) 或 `iText7` (需注意AGPL协议)。
     *   *策略*：先尝试读取 Text，若失败则抛出异常或返回特定标识供上层切换 OCR。
-*   **OcrExtractor**: 
+*   **OcrExtractor**:
     *   *推荐方案 (生产级)*：**阿里云 OCR /**。
         *   理由：识别率远超开源方案，支持复杂表格，维护成本低。小团队首选。
     *   *备选方案 (本地/免费)*：`Tesseract` (.NET Wrapper)。
@@ -115,13 +115,13 @@ public async Task ExecuteRefineJobAsync(long jobId)
     //    Word -> WordParser
     //    PDF -> PdfParser (失败则 -> OcrParser)
     //    Image -> OcrParser
-    
+
     // 3. 获取文本结果 (rawText)
-    
+
     // 4. 构建 AI Prompt (传入 rawText + 目标 Template 结构)
-    
+
     // 5. 调用 LLM (Bailian/OpenAI)
-    
+
     // 6. 保存结果到数据库
 }
 ```
@@ -129,7 +129,7 @@ public async Task ExecuteRefineJobAsync(long jobId)
 ### 4.2 前端架构 (Vue 3)
 
 *   **复用现有组件**: 继续使用 `useSmartImport.js` 中的状态管理。
-*   **增强上传组件**: 
+*   **增强上传组件**:
     *   在 `c:\Users\hongj\source\my-projects\edua\web\pages\data-org\import\index.vue` 中，扩展文件类型限制，允许 `.pdf, .doc, .docx, .jpg, .png`。
 *   **预览组件**:
     *   集成 `vue-pdf-embed` 或类似库用于 PDF 预览。

@@ -16,9 +16,11 @@ class RealtimeClient {
    */
   connect() {
     // 仅在客户端执行
-    if (process.server) return
-    
-    if (this.eventSource || this.isConnecting) return
+    if (process.server)
+      return
+
+    if (this.eventSource || this.isConnecting)
+      return
 
     // 获取 Token
     const { token } = useToken()
@@ -36,28 +38,28 @@ class RealtimeClient {
 
     this.manualClose = false
     this.isConnecting = true
-    
+
     console.log('Realtime: Attempting to connect...')
-    
+
     const config = useRuntimeConfig()
     let baseUrl = config.public.baseURL
     if (baseUrl.endsWith('/')) {
-        baseUrl = baseUrl.slice(0, -1)
+      baseUrl = baseUrl.slice(0, -1)
     }
     // 添加 /api 前缀以匹配后端中间件路径和认证规则
     // 如果 baseUrl 已经包含 /api (如 '/api')，则不需要重复添加
     let urlPath = '/realtime/connect'
     if (!baseUrl.endsWith('/api')) {
-        urlPath = '/api' + urlPath
+      urlPath = `/api${urlPath}`
     }
-    
+
     let url = `${baseUrl}${urlPath}?access_token=${accessToken || ''}`
-    
+
     // 如果是匿名用户，附加 client_id
     if (!accessToken && this.guestId) {
-        url += `&client_id=${this.guestId}`
+      url += `&client_id=${this.guestId}`
     }
-    
+
     try {
       this.eventSource = new EventSource(url)
 
@@ -67,29 +69,30 @@ class RealtimeClient {
       }
 
       this.eventSource.onerror = (err) => {
-        if (this.manualClose) return
+        if (this.manualClose)
+          return
 
         console.error('Realtime: Connection error', err)
         this.close(false)
-        
+
         // 尝试重连
         console.log(`Realtime: Will reconnect in ${this.reconnectInterval}ms`)
         setTimeout(() => {
-            this.connect()
+          this.connect()
         }, this.reconnectInterval)
       }
-      
+
       this.eventSource.onmessage = (event) => {
-           // 心跳包或其他未分类消息
-           // console.log('Realtime: Received raw message', event.data)
+        // 心跳包或其他未分类消息
+        // console.log('Realtime: Received raw message', event.data)
       }
 
       // 绑定所有已注册的事件分发器
       this.listeners.forEach((_, eventName) => {
         this.bindDispatcher(eventName)
       })
-
-    } catch (e) {
+    }
+    catch (e) {
       console.error('Realtime: Setup error', e)
       this.isConnecting = false
     }
@@ -99,16 +102,16 @@ class RealtimeClient {
    * 获取或生成匿名 Guest ID
    */
   getGuestId() {
-      // 尝试从 localStorage 获取 (客户端 only)
-      if (process.client) {
-          let gid = localStorage.getItem('edua_guest_id')
-          if (!gid) {
-              gid = 'guest_' + Math.random().toString(36).substring(2, 15)
-              localStorage.setItem('edua_guest_id', gid)
-          }
-          return gid
+    // 尝试从 localStorage 获取 (客户端 only)
+    if (process.client) {
+      let gid = localStorage.getItem('edua_guest_id')
+      if (!gid) {
+        gid = `guest_${Math.random().toString(36).substring(2, 15)}`
+        localStorage.setItem('edua_guest_id', gid)
       }
-      return null
+      return gid
+    }
+    return null
   }
 
   /**
@@ -160,12 +163,13 @@ class RealtimeClient {
         if (callbacks && callbacks.size > 0) {
           let data = e.data
           try {
-             if (typeof data === 'string') {
-                 data = JSON.parse(data)
-             }
-             // console.log(`Realtime: Received event '${eventName}'`, data)
-          } catch (err) {
-             console.warn(`Realtime: JSON parse error for ${eventName}`, err)
+            if (typeof data === 'string') {
+              data = JSON.parse(data)
+            }
+            // console.log(`Realtime: Received event '${eventName}'`, data)
+          }
+          catch (err) {
+            console.warn(`Realtime: JSON parse error for ${eventName}`, err)
           }
           callbacks.forEach(cb => cb(data))
         }
@@ -179,7 +183,8 @@ class RealtimeClient {
    * 内部方法：绑定分发器到 EventSource
    */
   bindDispatcher(eventName) {
-    if (!this.eventSource) return
+    if (!this.eventSource)
+      return
     const dispatcher = this.getDispatcher(eventName)
     this.eventSource.addEventListener(eventName, dispatcher)
   }

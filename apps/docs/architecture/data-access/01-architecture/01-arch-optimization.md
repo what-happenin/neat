@@ -45,7 +45,7 @@ public class QuestionConfiguration : IEntityTypeConfiguration<Question>
     public void Configure(EntityTypeBuilder<Question> builder)
     {
         builder.ToTable("Questions");
-        
+
         // 索引配置
         builder.HasIndex(x => x.CategoryId);
         builder.HasIndex(x => x.CourseId);
@@ -88,7 +88,7 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 public class JsonDataSeeder
 {
     private readonly AppDbContext _context;
-    
+
     public async Task SeedAsync()
     {
         // 检查是否已有数据

@@ -13,19 +13,19 @@
 ```javascript
 // c:\Users\hongj\source\my-projects\neat\admin\src\components\control\TreeMenu.vue
 
-const selectUrl = (list, href) => {
+function selectUrl(list, href) {
+  // ...
+  for (const item of list) {
     // ...
-    for (const item of list) {
-        // ...
-        // 关键判断条件：要求必须是叶子节点（无子节点）才进行 URL 匹配
-        if ((!item.children || item.children.length === 0) && currentPath === targetPath) {
-            item.isSelected = true
-            expandParents(datas.listData, item)
-            return true
-        }
-        // ...
+    // 关键判断条件：要求必须是叶子节点（无子节点）才进行 URL 匹配
+    if ((!item.children || item.children.length === 0) && currentPath === targetPath) {
+      item.isSelected = true
+      expandParents(datas.listData, item)
+      return true
     }
-    return false
+    // ...
+  }
+  return false
 }
 ```
 

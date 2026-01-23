@@ -30,7 +30,7 @@
   /* 首页 Hero 区域 */
   --vp-home-hero-name-color: transparent;
   --vp-home-hero-name-background: -webkit-linear-gradient(120deg, #000000 30%, #555555);
-  
+
   /* 按钮 - 强制黑白 */
   --vp-button-brand-bg: var(--vp-c-brand-1);
   --vp-button-brand-text: #ffffff;
@@ -43,9 +43,9 @@
   --vp-c-brand-1: #ffffff;        /* 深色模式下主色反转为白 */
   --vp-c-brand-2: #e5e5e5;
   --vp-c-brand-3: #d4d4d4;
-  
+
   --vp-home-hero-name-background: -webkit-linear-gradient(120deg, #ffffff 30%, #a0a0a0);
-  
+
   --vp-button-brand-bg: #ffffff;
   --vp-button-brand-text: #000000;
   --vp-button-brand-hover-bg: #e5e5e5;

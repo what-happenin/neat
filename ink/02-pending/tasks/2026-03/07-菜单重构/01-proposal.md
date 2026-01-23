@@ -27,7 +27,7 @@ namespace Common.Constants
         public static class System
         {
             public const string Root = "system:root";
-            
+
             public static class User
             {
                 public const string View = "system:user:view";
@@ -35,14 +35,14 @@ namespace Common.Constants
                 public const string Edit = "system:user:edit";
                 public const string Delete = "system:user:delete";
             }
-            
+
             public static class Role
             {
                 public const string View = "system:role:view";
                 // ...
             }
         }
-        
+
         public static class Content
         {
             // ...
@@ -62,40 +62,40 @@ public class ManagerMenus : CategoryEntity<int>
     // --- 基础信息 ---
     // Name (继承): 作为内部唯一标识 (如 system.user)
     // Code (继承): 映射为 RouteName (Vue路由名称, 如 SystemUser)
-    
+
     // --- 路由配置 (前端核心) ---
     [StringLength(256)]
     public string? Path { get; set; }       // 路由路径 (如 /system/user 或 :id) - 对应原本的 LinkUrl
-    
+
     [StringLength(256)]
     public string? Component { get; set; }  // 组件路径 (如 view/system/user/index.vue, Layout, ParentView)
-    
+
     [StringLength(256)]
     public string? Redirect { get; set; }   // 重定向路径
-    
+
     // --- 视觉与交互 ---
     [StringLength(128)]
     public string? Title { get; set; }      // 菜单标题 (国际化Key或直接显示)
-    
+
     [StringLength(128)]
     public string? Icon { get; set; }       // 菜单图标
-    
+
     [StringLength(50)]
     public string? ActiveMenu { get; set; } // 侧边栏高亮路径 (用于详情页高亮父级菜单)
-    
+
     [StringLength(20)]
     public string? Badge { get; set; }      // 徽标 (如 "New", "Hot", "12")
-    
+
     // --- 状态控制 ---
     public bool IsHidden { get; set; } = false;    // 是否隐藏 (不显示在菜单栏，但路由可访问)
     public bool IsKeepAlive { get; set; } = true;  // 是否缓存组件状态
     public bool IsAffix { get; set; } = false;     // 是否固定在 TagsView
     public bool IsFull { get; set; } = false;      // 是否全屏 (不显示Layout)
-    
+
     // --- 权限控制 ---
     [StringLength(100)]
     public string? Permission { get; set; } // 权限标识 (system:user:view)
-    
+
     // --- 系统保护 ---
     public bool IsSystem { get; set; } = false; // 系统内置菜单 (禁止删除，禁止修改关键结构字段)
 }
@@ -125,12 +125,12 @@ public class ManagerMenus : CategoryEntity<int>
 public class PermissionAuthorizeAttribute : Attribute, IAsyncAuthorizationFilter
 {
     public string Permission { get; }
-    
+
     public PermissionAuthorizeAttribute(string permission)
     {
         Permission = permission;
     }
-    
+
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         // 1. 获取当前用户 Claims
@@ -180,7 +180,7 @@ public class MenuNode
         Children.Add(child);
         return this;
     }
-    
+
     // 转换方法：递归生成 ManagerMenus 实体，自动计算 Path 和 Level
     public List<ManagerMenus> ToEntities(int startId = 100, int? parentId = 0, string parentPath = "/") { ... }
 }
@@ -190,7 +190,7 @@ public class MenuNode
 ```csharp
 var sysRoot = new MenuNode("系统管理", "system", Permissions.System.Root, icon: "iconfont icon-setting")
     .AddChild(new MenuNode("用户管理", "system.user", Permissions.System.User.View, "/manager/user/list")
-        .AddButtons("add", "edit", "delete", "reset_pwd")) 
+        .AddButtons("add", "edit", "delete", "reset_pwd"))
     .AddChild(new MenuNode("角色管理", "system.role", Permissions.System.Role.View, "/manager/role/list")
         .AddButtons("add", "edit", "delete", "auth"));
 ```

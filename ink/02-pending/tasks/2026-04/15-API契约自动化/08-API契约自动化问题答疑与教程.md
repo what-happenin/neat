@@ -85,10 +85,10 @@ import { SysAppApi } from '@/api/generated/system'
 ```csharp
 [HttpGet("{id}")]
 // ✅ 成功(200)时，返回 SysAppDto 对象
-[ProducesResponseType(typeof(SysAppDto), StatusCodes.Status200OK)] 
+[ProducesResponseType(typeof(SysAppDto), StatusCodes.Status200OK)]
 // ❌ 没找到(404)时，不返回数据 (void)
-[ProducesResponseType(StatusCodes.Status404NotFound)] 
-public async Task<ActionResult<SysAppDto>> GetById(long id) 
+[ProducesResponseType(StatusCodes.Status404NotFound)]
+public async Task<ActionResult<SysAppDto>> GetById(long id)
 {
     var app = await _service.GetAsync(id);
     if (app == null) return NotFound();

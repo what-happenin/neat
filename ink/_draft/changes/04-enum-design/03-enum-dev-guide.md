@@ -74,8 +74,8 @@ const enumStore = useEnumStore()
 const statusOptions = ref([])
 
 // 在 onMounted 或 setup 中加载
-const loadData = async () => {
-    statusOptions.value = await enumStore.getEnum('QuestionStatus')
+async function loadData() {
+  statusOptions.value = await enumStore.getEnum('QuestionStatus')
 }
 ```
 
@@ -101,9 +101,9 @@ await enumStore.getEnums(['QuestionType', 'QuestionDifficulty'])
 
 ```javascript
 // 辅助函数
-const getMeta = (value) => {
-    const item = statusOptions.value.find(x => x.value === value)
-    return item ? { label: item.label, tag: item.tag } : { label: '-', tag: '' }
+function getMeta(value) {
+  const item = statusOptions.value.find(x => x.value === value)
+  return item ? { label: item.label, tag: item.tag } : { label: '-', tag: '' }
 }
 ```
 
@@ -113,14 +113,14 @@ const getMeta = (value) => {
 
 ```javascript
 const customTags = {
-    1: 'warning' // 强制将 value=1 显示为 warning 样式
+  1: 'warning' // 强制将 value=1 显示为 warning 样式
 }
 
-const getMetaWithOverride = (value) => {
-    const item = statusOptions.value.find(x => x.value === value)
-    // 优先使用前端映射
-    const tag = customTags[value] || (item ? item.tag : '')
-    return { label: item ? item.label : '-', tag }
+function getMetaWithOverride(value) {
+  const item = statusOptions.value.find(x => x.value === value)
+  // 优先使用前端映射
+  const tag = customTags[value] || (item ? item.tag : '')
+  return { label: item ? item.label : '-', tag }
 }
 ```
 

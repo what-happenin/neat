@@ -91,27 +91,27 @@ await sysAppApi.apiSystemSysAppsIdDelete(id)
 ```javascript
 const { fetchApiList } = useListHelpers(proxy.$api)
 
-const initData = async () => {
+async function initData() {
   const query = datas.searchParam
-  
+
   await fetchApiList({
     // 关键：这里使用箭头函数显式传递参数
     // 优势：参数顺序一目了然，VS Code 会提示每个参数的含义
-    apiMethod: (p) => sysAppApi.apiSystemSysAppsGet(
+    apiMethod: p => sysAppApi.apiSystemSysAppsGet(
       query.isActive, // isActive
-      undefined,      // ownerUserId
-      undefined,      // limit
-      undefined,      // siteId
-      query.keyword,  // keyword
-      undefined,      // status
-      p.orderBy,      // orderBy
-      undefined,      // fields
-      undefined,      // format
-      p.pageIndex,    // pageIndex
-      p.pageSize      // pageSize
+      undefined, // ownerUserId
+      undefined, // limit
+      undefined, // siteId
+      query.keyword, // keyword
+      undefined, // status
+      p.orderBy, // orderBy
+      undefined, // fields
+      undefined, // format
+      p.pageIndex, // pageIndex
+      p.pageSize // pageSize
     ),
     params: query, // 仅用于 fetchApiList 内部合并 pageIndex/pageSize，实际请求参数由上方函数决定
-    
+
     // ... 其他回调 (onSuccess, etc.)
   })
 }
@@ -123,8 +123,8 @@ const initData = async () => {
 // 在 list.vue 中
 const { patchField } = usePatchField(
   // 适配器：将 (id, patchDoc) 转发给生成的 API
-  (id, patch) => sysAppApi.apiSystemSysAppsIdPatch(id, patch), 
-  val => { datas.loading = val }
+  (id, patch) => sysAppApi.apiSystemSysAppsIdPatch(id, patch),
+  (val) => { datas.loading = val }
 )
 ```
 
@@ -147,6 +147,6 @@ const { patchField } = usePatchField(
 当页面重构完成后，可以删除对应的旧 API 文件。
 
 ### Q4: 遇到 `400 Bad Request` 怎么排查？
-**A:** 
+**A:**
 1. 检查浏览器 Network 面板，查看发送的 JSON 数据结构。
 2. 对比生成的 `api.ts` 中的参数定义，确保没有传错位置（例如把 `keyword` 传到了 `limit` 的位置）。

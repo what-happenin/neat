@@ -148,8 +148,8 @@
     3.  前端代码变为:
         ```typescript
         // 自动生成的强类型方法，参数必填项、返回值类型一清二楚
-        const { data } = await SiteApi.getSiteMenu({ id: 1 });
-        console.log(data.title); // IDE 会自动提示 .title
+        const { data } = await SiteApi.getSiteMenu({ id: 1 })
+        console.log(data.title) // IDE 会自动提示 .title
         ```
 *   **收益**:
     *   **零 拼写错误**: 彻底告别 URL 拼写错误。

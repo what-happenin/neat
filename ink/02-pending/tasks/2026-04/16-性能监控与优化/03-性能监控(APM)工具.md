@@ -69,20 +69,20 @@ Sentry 提供了最完善的前端监控 SDK。
 2.  `admin` 项目安装: `npm install @sentry/vue --save`
 3.  `main.ts` 初始化:
     ```javascript
-    import * as Sentry from "@sentry/vue";
+    import * as Sentry from '@sentry/vue'
 
     Sentry.init({
       app,
-      dsn: "YOUR_DSN_HERE",
+      dsn: 'YOUR_DSN_HERE',
       integrations: [
         new Sentry.BrowserTracing({
           // Set 'tracePropagationTargets' to control for which URLs distributed tracing should be enabled
-          tracePropagationTargets: ["localhost", /^https:\/\/yourserver\.io\/api/],
+          tracePropagationTargets: ['localhost', /^https:\/\/yourserver\.io\/api/],
           routingInstrumentation: Sentry.vueRouterInstrumentation(router),
         }),
       ],
       tracesSampleRate: 1.0, // 生产环境建议调低，如 0.1
-    });
+    })
     ```
 
 ## 4. 实时诊断工具 (dotnet tools)

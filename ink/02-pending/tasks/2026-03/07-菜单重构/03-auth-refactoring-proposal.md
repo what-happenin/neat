@@ -41,7 +41,7 @@ private void HandlerAuthenticationFailed(AuthorizationFilterContext context, str
 {
     // 强制使用 403，与 401 (Token失效) 彻底物理隔离
     context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
-    
+
     // 返回标准 ProblemDetails 或统一 ResponseMessage
     context.Result = new JsonResult(new ResponseMessage(errorCode, errorMsg, context.HttpContext));
 }
@@ -59,29 +59,29 @@ private void HandlerAuthenticationFailed(AuthorizationFilterContext context, str
 ```javascript
 // 伪代码示例
 service.interceptors.response.use(
-    response => response.data,
-    error => {
-        const { response } = error
-        const status = response?.status
-        
-        // --- 场景 1: 401 Token 失效 (唯一入口) ---
-        if (status === 401) {
-            // 不再判断 serverCode === 407，因为后端 407 必须返回 403 状态码
-            
-            // 可选：双重检查响应头 (如果不放心后端中间件)
-            // if (response.headers['token-expired'] === 'true') { ... }
-            
-            return handleTokenRefresh(error)
-        }
-        
-        // --- 场景 2: 403 无权限 (唯一入口) ---
-        if (status === 403) {
-            ElMessage.error('您没有权限执行此操作')
-            return Promise.reject(error)
-        }
-        
-        // ... 其他错误处理
+  response => response.data,
+  (error) => {
+    const { response } = error
+    const status = response?.status
+
+    // --- 场景 1: 401 Token 失效 (唯一入口) ---
+    if (status === 401) {
+      // 不再判断 serverCode === 407，因为后端 407 必须返回 403 状态码
+
+      // 可选：双重检查响应头 (如果不放心后端中间件)
+      // if (response.headers['token-expired'] === 'true') { ... }
+
+      return handleTokenRefresh(error)
     }
+
+    // --- 场景 2: 403 无权限 (唯一入口) ---
+    if (status === 403) {
+      ElMessage.error('您没有权限执行此操作')
+      return Promise.reject(error)
+    }
+
+    // ... 其他错误处理
+  }
 )
 ```
 

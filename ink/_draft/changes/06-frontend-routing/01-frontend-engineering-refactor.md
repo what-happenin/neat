@@ -44,7 +44,7 @@ src/
 ├── components/           # 通用组件
 ├── composables/          # [新增/迁移] 组合式函数 (Hooks)，替代部分 utils
 │   ├── useListHelpers.js # 原 utils/useListHelpers.js 移到这里
-│   └── usePagination.js  
+│   └── usePagination.js
 ├── layouts/
 ├── locales/
 ├── pages/                # 页面视图 (只负责展示和简单交互)
@@ -78,16 +78,16 @@ import request from '@/utils/request' // 假设封装了 axios
 
 export const TestingApi = {
   // 题库列表
-  getBanks: (params) => request.get('/api/testing/question-banks', { params }),
-  
+  getBanks: params => request.get('/api/testing/question-banks', { params }),
+
   // 更新题库状态
   updateBankStatus: (id, status) => request.patch(`/api/testing/question-banks/${id}`, [
     { op: 'replace', path: '/status', value: status }
   ]),
-  
+
   // 删除题库
-  deleteBanks: (ids) => request.delete('/api/testing/question-banks', { 
-    params: { ids: ids.join(',') } 
+  deleteBanks: ids => request.delete('/api/testing/question-banks', {
+    params: { ids: ids.join(',') }
   })
 }
 ```
@@ -97,7 +97,7 @@ export const TestingApi = {
 import { TestingApi } from '@/api/testing'
 
 // 业务含义清晰，无需关心 HTTP 细节
-const handleStatusChange = async (id, val) => {
+async function handleStatusChange(id, val) {
   await TestingApi.updateBankStatus(id, val)
   // ...
 }

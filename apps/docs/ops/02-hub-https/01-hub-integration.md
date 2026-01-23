@@ -34,17 +34,17 @@ title: Neat 服务接入 Hub 统一网关完整指南 (Docker Compose版)
     networks:
       app-net:
         driver: bridge
-      hub_network:       # 必须有这个
-        external: true   # 必须声明为外部网络
+      hub_network: # 必须有这个
+        external: true # 必须声明为外部网络
     ```
 3.  检查 `neat-gateway` 服务的 `networks`：
     ```yaml
     services:
       neat-gateway:
-        container_name: neat-gateway  # 记下这个名字，后面要用
+        container_name: neat-gateway # 记下这个名字，后面要用
         networks:
           - app-net
-          - hub_network  # 必须加入这个网络
+          - hub_network # 必须加入这个网络
     ```
 
 ### 步骤 2: 添加 Nginx 代理配置 (在 Hub 项目中)
@@ -95,19 +95,19 @@ server {
     location / {
         proxy_pass http://$app_up:80;
         proxy_http_version 1.1;
-        
+
         # 传递真实客户端信息
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-Host $host;
-        
+
         # 超时设置
         proxy_connect_timeout 60s;
         proxy_send_timeout 60s;
         proxy_read_timeout 60s;
-        
+
         # 缓冲设置
         proxy_buffering off;
         proxy_request_buffering off;
@@ -154,17 +154,17 @@ docker compose exec nginx nginx -t
 # 如果显示 successful，则重载配置
 docker compose exec nginx nginx -s reload
 
-# *   **重启 Nginx**: 
+# *   **重启 Nginx**:
     `docker compose restart nginx`
-# *   **查看实时日志**: 
+# *   **查看实时日志**:
     `docker compose logs -f --tail=100 nginx`
-# *   **只查看最新的100条日志**: 
+# *   **只查看最新的100条日志**:
     `docker compose logs --tail=100 nginx`
 
 ### FRP 管理
-# *   **重启 FRP**: 
+# *   **重启 FRP**:
     `docker compose restart frp-client`
-# *   **查看 FRP 日志**: 
+# *   **查看 FRP 日志**:
     `docker compose logs -f --tail=100 frp-client`
 ```
 

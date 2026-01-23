@@ -1,7 +1,7 @@
 <script setup>
+import { Validators } from '@app/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Validators } from '../../utils/validator'
 
 const route = useRoute()
 const router = useRouter()
@@ -77,7 +77,8 @@ const resetRules = {
     { required: true, message: '请再次输入新密码', trigger: 'blur' },
     { validator: (rule, val, cb) => {
       if (val === resetModel.newPassword)
-        return cb(); cb(new Error('两次输入的密码不一致'))
+        return cb()
+      cb(new Error('两次输入的密码不一致'))
     }, trigger: 'blur' },
   ],
 }
@@ -117,7 +118,9 @@ onMounted(() => {
   hydrateFromQuery()
 })
 
-watch(() => route.query, () => { hydrateFromQuery() })
+watch(() => route.query, () => {
+  hydrateFromQuery()
+})
 </script>
 
 <template>
@@ -130,7 +133,7 @@ watch(() => route.query, () => { hydrateFromQuery() })
         </div>
 
         <!-- Step 1：发起重置（无 token 时显示） -->
-        <el-form v-if="!hasToken" ref="emailFormRef" :model="emailModel" :rules="emailRules" @submit.native.prevent>
+        <el-form v-if="!hasToken" ref="emailFormRef" :model="emailModel" :rules="emailRules" @submit.prevent>
           <el-form-item prop="email">
             <el-input v-model="emailModel.email" placeholder="请输入绑定邮箱" prefix-icon="Message" />
           </el-form-item>
@@ -148,7 +151,7 @@ watch(() => route.query, () => { hydrateFromQuery() })
         </el-form>
 
         <!-- Step 2：重置密码（当 URL 携带 email+token 时显示） -->
-        <el-form v-else ref="resetFormRef" :model="resetModel" :rules="resetRules" @submit.native.prevent>
+        <el-form v-else ref="resetFormRef" :model="resetModel" :rules="resetRules" @submit.prevent>
           <el-alert
             :closable="false"
             type="info"

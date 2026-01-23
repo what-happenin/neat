@@ -17,7 +17,7 @@ private void HandlerAuthenticationFailed(AuthorizationFilterContext context, str
 {
     // 问题点：强制使用了 403，即使 errorCode 是 AuthFailed (401)
     context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
-    
+
     context.Result = new JsonResult(new ResponseMessage(errorCode, errorMsg, context.HttpContext));
 }
 ```
@@ -65,7 +65,7 @@ private void HandlerAuthenticationFailed(AuthorizationFilterContext context, str
     {
         context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
     }
-    
+
     context.Result = new JsonResult(new ResponseMessage(errorCode, errorMsg, context.HttpContext));
 }
 ```

@@ -32,7 +32,7 @@ public void OnException(ExceptionContext context)
         // 记录警告日志
         // 返回自定义errors码和消息
     }
-    
+
     // 2. 处理系统异常
     // 记录详细errors日志
     // 开发环境返回详细信息，生产环境返回友好提示
@@ -90,9 +90,9 @@ public enum ErrorCode
 
 ```json
 {
-    "code": 200,                    // errors码
-    "message": "操作成功",          // errors信息
-    "request": "GET /api/users"     // 请求路径(可选)
+  "code": 200, // errors码
+  "message": "操作成功", // errors信息
+  "request": "GET /api/users" // 请求路径(可选)
 }
 ```
 
@@ -173,7 +173,7 @@ public async Task<User> CreateUserAsync(CreateUserDto dto)
     {
         throw new ResponseException("用户名已存在", ErrorCode.RepeatField, 416);
     }
-    
+
     // 业务逻辑...
     return user;
 }
@@ -189,7 +189,7 @@ public async Task<User> CreateUserAsync(CreateUserDto dto)
 
 ### 2. 系统异常日志
 
-- **级别**: Error  
+- **级别**: Error
 - **内容**: 详细的异常堆栈信息
 - **用途**: 系统errors排查
 
@@ -261,7 +261,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 public enum ExceptionCategory
 {
     Business,    // 业务异常
-    Validation,  // 验证异常  
+    Validation,  // 验证异常
     System,      // 系统异常
     External     // 外部服务异常
 }
@@ -292,7 +292,7 @@ public class ExceptionMetrics
 当前的异常处理机制已经相当完善，能够满足大多数Web API项目的requirements。它提供了：
 
 - ✅ **完整的异常捕获和处理**
-- ✅ **统一的响应格式**  
+- ✅ **统一的响应格式**
 - ✅ **完善的日志记录**
 - ✅ **良好的开发体验**
 

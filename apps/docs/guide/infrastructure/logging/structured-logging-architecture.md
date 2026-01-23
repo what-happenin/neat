@@ -23,19 +23,19 @@ lastUpdated: true
 ```mermaid
 graph TD
     A[应用代码] -->|ILogger 结构化打点| B[Serilog 核心]
-    
+
     subgraph Serilog Pipeline
     B --> C{环境路由}
     C -->|Dev| D[Console Sink]
     C -->|Prod| E[File Sink (JSON)]
     C -->|All| F[Seq Sink (HTTP)]
     end
-    
+
     subgraph 基础设施
     F --> G[Seq Server (Docker)]
     E --> H[Filebeat/Logstash]
     end
-    
+
     I[ManagerLogs] -.->|业务审计| J[SQL Database]
 ```
 

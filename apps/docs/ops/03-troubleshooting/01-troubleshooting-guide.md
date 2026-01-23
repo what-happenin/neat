@@ -198,4 +198,3 @@ sudo chmod -R 770 ./deploy/data/mssql
 deploy/data/
 deploy/logs/
 ```
-

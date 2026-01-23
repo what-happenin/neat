@@ -55,7 +55,7 @@ public class Student : IDataScoped
 ```csharp
 // ✅ 正确: 直接查，过滤器会自动生效
 public List<Student> GetStudents() {
-    return _db.Students.ToList(); 
+    return _db.Students.ToList();
 }
 
 // ❌ errors: 不要手写 Where(x => x.OrgId == ...)

@@ -33,9 +33,9 @@ lastUpdated: true
 ### 2.2 权限判定公式
 当前 `AppDbContext` 的过滤器逻辑是：
 ```csharp
-Visible = IsSuperAdmin 
-       || Scope.All 
-       || (Scope.Self && Owner == Me) 
+Visible = IsSuperAdmin
+       || Scope.All
+       || (Scope.Self && Owner == Me)
        || (Scope.Org && AllowedOrgs.Contains(Data.Org))
 ```
 **优化建议**: 保持此逻辑，但明确 `OrgId` 为空的含义。
@@ -176,7 +176,7 @@ Visible = IsSuperAdmin
 3.  **单条数据共享**: "把这条特定的文档分享给 UserC"。 -> 需要 `SysUserSharedData` (ACL) 表，无法仅靠 OrgId 覆盖。
 4.  **复杂公私域切换**: "私有线索转化公海池"。 -> 涉及 `OrgId` 的置空与重新分配逻辑。
 
-**总结**: 
+**总结**:
 数据权限 (Filter) 负责 **"能看到哪些桶里的数据"** (安全底线)。
 业务逻辑 (Where) 负责 **"从桶里挑出哪些具体数据"** (业务需求)。
 两者是**叠加关系** (`Filter && Where`)，互不冲突，共同构成完整的权限体系。

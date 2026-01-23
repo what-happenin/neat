@@ -1,13 +1,13 @@
-<template>
-	<NuxtLoadingIndicator />
-	<NuxtLayout>
-		<NuxtPage />
-	</NuxtLayout>
-</template>
-
 <script setup>
-	
+
 </script>
+
+<template>
+  <NuxtLoadingIndicator />
+  <NuxtLayout>
+    <NuxtPage />
+  </NuxtLayout>
+</template>
 
 <style>
 	@font-face {

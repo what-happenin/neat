@@ -12,7 +12,7 @@
 
 ```csharp
 // BaseService.cs 现状
-public virtual async Task<T> AddAsync<T>(T t) 
+public virtual async Task<T> AddAsync<T>(T t)
 {
     _context = _contextFactory.CreateContext(WriteRoRead.Write); // 创建新连接
     await _context.Set<T>().AddAsync(t);
@@ -40,13 +40,13 @@ public interface IUnitOfWork : IDisposable
 {
     // 获取当前作用域下的 DbContext
     DbContext Context { get; }
-    
+
     // 显式开启事务（可选，EF Core SaveChanges 默认自带事务，但在多步操作时需要显式开启）
     Task BeginTransactionAsync();
-    
+
     // 提交所有更改
     Task<int> CommitAsync();
-    
+
     // 回滚
     Task RollbackAsync();
 }
@@ -62,7 +62,7 @@ public class BaseService(IUnitOfWork unitOfWork) : IBaseService
     protected DbContext _context => _unitOfWork.Context; // 始终获取当前请求作用域内的 Context
 
     // 移除 SaveAsync 的自动调用
-    public virtual async Task<T> AddAsync<T>(T t) 
+    public virtual async Task<T> AddAsync<T>(T t)
     {
         await _context.Set<T>().AddAsync(t);
         // 注意：不再调用 SaveChangesAsync()
@@ -85,15 +85,15 @@ public class BaseService(IUnitOfWork unitOfWork) : IBaseService
 public async Task<IActionResult> CreateComplexApp(ReqDto dto)
 {
     // 开启事务（如果需要强一致性）
-    // await _unitOfWork.BeginTransactionAsync(); 
-    
+    // await _unitOfWork.BeginTransactionAsync();
+
     try {
         await _sysAppService.AddAsync(dto); // 仅 Add 到内存
         await _logService.AddLogAsync("Created app"); // 仅 Add 到内存
-        
+
         // 统一提交
-        await _unitOfWork.CommitAsync(); 
-        
+        await _unitOfWork.CommitAsync();
+
         return Ok();
     } catch {
         // await _unitOfWork.RollbackAsync();
@@ -152,14 +152,14 @@ public async Task<SysAppDto> AddAsync(SysAppReqDto reqDto)
         throw new ResponseException(...);
 
     var entity = _mapper.Map<SysApp>(reqDto);
-    
+
     // 调用基类 Add，但不立即保存
-    await _context.Set<SysApp>().AddAsync(entity); 
-    
+    await _context.Set<SysApp>().AddAsync(entity);
+
     // 返回 DTO (此时 ID 可能为 0，如果依赖数据库自增 ID，则必须在 Commit 后才能获取 ID)
     // 这是一个权衡点：如果需要返回 ID，必须先 Flush。
     // _context.SaveChanges(); // 此时 SaveChanges 仅作为 Flush，如果在事务中，不会真正提交到物理库，直到 Transaction.Commit
-    
+
     return _mapper.Map<SysAppDto>(entity);
 }
 ```
@@ -172,7 +172,7 @@ public async Task<IActionResult> Add([FromBody] SysAppReqDto reqDto)
 {
     // Service 只负责内存操作和逻辑校验
     var result = await _sysAppService.AddAsync(reqDto);
-    
+
     // [Transactional] 过滤器会在 Result 执行前调用 UnitOfWork.CommitAsync()
     return Ok(result);
 }
@@ -181,4 +181,3 @@ public async Task<IActionResult> Add([FromBody] SysAppReqDto reqDto)
 ## 5. 待确认事项
 *   [ ] 是否引入 `MediatR` 进一步解耦？(目前建议暂不引入，保持架构简单)
 *   [ ] 读写分离 (`WriteRoRead`) 策略在 UnitOfWork 中如何体现？(建议：UnitOfWork 默认管理主库/写库连接。读操作如果需要高性能副本，可单独注入 `IReadOnlyContext`)。
-

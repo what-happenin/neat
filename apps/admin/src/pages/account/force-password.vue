@@ -1,20 +1,26 @@
 <script setup>
+import { Validators } from '@app/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user.js'
-import { Validators } from '../../utils/validator.js'
 
 const { proxy } = getCurrentInstance()
 const router = useRouter()
 const userStore = useUserStore()
 const editFormRef = ref(null)
 
+const model = reactive({
+  password: null,
+  newPassword: null,
+  confirmPassword: null,
+})
+
 // 自定义表单验证，必须放在datas之前
 function validatePass(rule, value, callback) {
-  if (value == null || value == '') {
+  if (!value) {
     callback(new Error('请输入确认密码'))
   }
-  else if (value !== datas.model.newPassword) {
+  else if (value !== model.newPassword) {
     callback(new Error('两次输入密码不一致'))
   }
   else {
@@ -24,11 +30,7 @@ function validatePass(rule, value, callback) {
 
 const datas = reactive({
   loading: false,
-  model: {
-    password: null,
-    newPassword: null,
-    confirmPassword: null,
-  },
+  model,
   rules: {
     password: [
       { required: true, message: '请输入当前登录密码', trigger: 'blur' },
@@ -87,7 +89,7 @@ function submitForm() {
           class="mb10"
           title="为了您的账号安全，首次登录或被管理员重置后，必须修改初始密码。"
         />
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="password">
             <el-input v-model="datas.model.password" type="password" show-password placeholder="当前密码" prefix-icon="Lock" />
           </el-form-item>

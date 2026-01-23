@@ -33,7 +33,7 @@ title: 读写分离架构优化方案
     "WriteConnection": "Server=127.0.0.1;Database=EduaDB;User Id=sa;Password=...",
     "ReadConnectionList": [
       // 读库列表可以直接填写入库连接，或者留空
-      "Server=127.0.0.1;Database=EduaDB;User Id=sa;Password=..." 
+      "Server=127.0.0.1;Database=EduaDB;User Id=sa;Password=..."
     ],
     "Strategy": "Polling"
   }

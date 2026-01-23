@@ -33,7 +33,7 @@
 
 ```csharp
 // 场景 1: 通用业务错误 (HTTP 400, Code 40000)
-throw new ResponseException("当前班级已满员"); 
+throw new ResponseException("当前班级已满员");
 
 // 场景 2: 指定具体业务错误 (HTTP 400, Code 40002)
 throw new ResponseException("身份证号格式错误", ErrorCode.ParamError);
@@ -47,7 +47,7 @@ throw new ResponseException("您无权导出此数据", ErrorCode.NoPermission);
 
 ```csharp
 // 禁止：不要手动传 403，系统会自动根据 ErrorCode.NoPermission 推导
-throw new ResponseException("无权限", ErrorCode.NoPermission, 403); 
+throw new ResponseException("无权限", ErrorCode.NoPermission, 403);
 ```
 
 ### 2.3 自动映射机制

@@ -27,7 +27,7 @@ title: 身份认证安全增强requirements规格说明书 (v1.0)
 1.  **Token 存储策略**：
     - 继续沿用 **数据库存储 RefreshToken** 方案，不引入 Redis。
     - **单设备登录限制**：每个用户仅维护**一个**有效的 RefreshToken。新登录会覆盖旧 Token（即后登录者踢掉先登录者）。
-    
+
 2.  **Token 刷新策略 (Rotation)**：
     - 采用 **RefreshToken 旋转 (Rotation)** 机制。
     - 每次调用刷新接口，必须生成**全新**的 AccessToken 和 RefreshToken，并使旧 RefreshToken 立即失效。
@@ -152,9 +152,9 @@ title: 身份认证安全增强requirements规格说明书 (v1.0)
 - **Login 接口响应**：
   ```json
   {
-      "accessToken": "eyJ...",
-      "refreshToken": "...",
-      "mustChangePassword": true  // 新增字段
+    "accessToken": "eyJ...",
+    "refreshToken": "...",
+    "mustChangePassword": true // 新增字段
   }
   ```
 - **前端处理**：
@@ -198,14 +198,14 @@ services.Configure<IdentityOptions>(options =>
 
 ### 4.1 登录接口 (Login)
 - **URL**: `/api/auth/login`
-- **变更点**: 
+- **变更点**:
     - 增加对“锁定状态”的处理逻辑。
     - 返回体增加 `refreshTokenExpiredTime` 字段（可选，供前端判断是否快过期）。
 
 ### 4.2 刷新接口 (Retoken)
 - **URL**: `/api/auth/retoken`
 - **请求体**: `{ "refreshToken": "..." }`
-- **变更点**: 
+- **变更点**:
     - 增加数据库字段 `RefreshTokenExpiredTime` 的比对逻辑。
     - 成功响应：返回**全新**的 `accessToken` 和 `refreshToken`。
 

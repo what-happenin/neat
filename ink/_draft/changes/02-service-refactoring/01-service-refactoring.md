@@ -21,7 +21,7 @@ title: Service 层重构建议报告
 **问题场景复现**：
 ```csharp
 // 1. 调用查询 (默认使用 Read 库)
-await _service.QueryAsync(id); 
+await _service.QueryAsync(id);
 // --> _context 被赋值为 ReadContext
 
 // 2. 紧接着调用更新
@@ -88,7 +88,7 @@ _context ??= _contextFactory.CreateContext(WriteRoRead.Write);
 **修改后 (示例)**:
 ```csharp
 // 确保获取到的是写库连接
-if (_context == null || /* 检查是否是 Write 连接的逻辑，或者简单粗暴地强制重建 */ true) 
+if (_context == null || /* 检查是否是 Write 连接的逻辑，或者简单粗暴地强制重建 */ true)
 {
     _context?.Dispose();
     _context = _contextFactory.CreateContext(WriteRoRead.Write);

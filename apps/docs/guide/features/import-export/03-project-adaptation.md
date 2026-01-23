@@ -4,9 +4,9 @@ title: Excel 导入导出项目适配方案
 
 # Excel 导入导出项目适配方案
 
-> **文档版本**: v1.0  
-> **创建日期**: 2025-12-22  
-> **基于**: 02_架构设计方案.md  
+> **文档版本**: v1.0
+> **创建日期**: 2025-12-22
+> **基于**: 02_架构设计方案.md
 > **调整原因**: 适配 EDUA 项目实际架构（无仓储层）
 
 ---
@@ -28,41 +28,41 @@ private IQueryable<Question> BuildQuestionQuery(QuestionParameter? searchParam)
 {
     // 统一的筛选逻辑
     var q = _context.Set<Question>().AsQueryable();
-    
+
     if (searchParam?.QuestionBankId.HasValue == true)
         q = q.Where(x => x.QuestionBankId == searchParam.QuestionBankId.Value);
-    
+
     // ... 其他筛选条件
-    
+
     return q;
 }
 
 // ✅ 列表查询（有分页）
 public async Task<PaginationList<QuestionDto>> GetPageAsync(
-    PageParamater pageParam, 
+    PageParamater pageParam,
     QuestionParameter searchParam)
 {
     _context = _contextFactory.CreateContext(WriteRoRead.Read);
     var query = BuildQuestionQuery(searchParam);  // 复用
-    
+
     // 排序
-    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) 
-        ? searchParam.OrderBy 
+    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
+        ? searchParam.OrderBy
         : "SortOrder,-Id";
     query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
-    
+
     // 分页
     var page = await PaginationList<Question>.CreateAsync(
-        pageParam.PageIndex, 
-        pageParam.PageSize, 
+        pageParam.PageIndex,
+        pageParam.PageSize,
         query
     );
-    
+
     var dtoItems = _mapper.Map<List<QuestionDto>>(page.Items);
     return PaginationList<QuestionDto>.Create(
-        page.PageIndex, 
-        page.PageSize, 
-        page.TotalCount, 
+        page.PageIndex,
+        page.PageSize,
+        page.TotalCount,
         dtoItems
     );
 }
@@ -73,16 +73,16 @@ public async Task<List<QuestionDto>> GetAllForExportAsync(
 {
     _context = _contextFactory.CreateContext(WriteRoRead.Read);
     var query = BuildQuestionQuery(searchParam);  // 复用相同的筛选逻辑
-    
+
     // 排序
-    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) 
-        ? searchParam.OrderBy 
+    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
+        ? searchParam.OrderBy
         : "SortOrder,-Id";
     query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
-    
+
     // 不分页，直接查询全部
     var questions = await query.ToListAsync();
-    
+
     return _mapper.Map<List<QuestionDto>>(questions);
 }
 ```
@@ -115,7 +115,7 @@ public async Task<List<QuestionDto>> GetAllForExportAsync(
 {
     _context = _contextFactory.CreateContext(WriteRoRead.Read);
     var query = BuildQuestionQuery(searchParam);
-    
+
     // 先获取总数
     var totalCount = await query.CountAsync();
     if (totalCount > maxRows)
@@ -124,16 +124,16 @@ public async Task<List<QuestionDto>> GetAllForExportAsync(
             $"导出数据量过大（{totalCount} 条），超过最大限制（{maxRows} 条），请添加筛选条件"
         );
     }
-    
+
     // 排序
-    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) 
-        ? searchParam.OrderBy 
+    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
+        ? searchParam.OrderBy
         : "SortOrder,-Id";
     query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
-    
+
     // 查询全部数据
     var questions = await query.ToListAsync();
-    
+
     return _mapper.Map<List<QuestionDto>>(questions);
 }
 ```
@@ -163,7 +163,7 @@ public async Task<List<QuestionDto>> GetAllForExportAsync(
 {
     _context = _contextFactory.CreateContext(WriteRoRead.Read);
     var query = BuildQuestionQuery(searchParam);
-    
+
     // 检查数量
     var totalCount = await query.CountAsync();
     if (totalCount > maxRows)
@@ -172,13 +172,13 @@ public async Task<List<QuestionDto>> GetAllForExportAsync(
             $"导出数据量过大（{totalCount} 条），超过最大限制（{maxRows} 条），请添加筛选条件"
         );
     }
-    
+
     // 排序
-    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) 
-        ? searchParam.OrderBy 
+    var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
+        ? searchParam.OrderBy
         : "SortOrder,-Id";
     query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
-    
+
     // 查询全部
     var questions = await query.ToListAsync();
     return _mapper.Map<List<QuestionDto>>(questions);
@@ -198,19 +198,19 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter searchPara
     {
         // 复用相同的查询参数
         var questions = await _questionService.GetAllForExportAsync(searchParam);
-        
+
         if (!questions.Any())
         {
             return BadRequest(new { message = "没有符合条件的数据" });
         }
-        
+
         // 调用导出服务（下一步实现）
         var result = await _excelExporter.ExportAsync(
             questions,
             QuestionExportConfig.Columns,
             $"题目列表_{DateTime.Now:yyyyMMddHHmmss}"
         );
-        
+
         return File(result.Stream, result.ContentType, result.FileName);
     }
     catch (InvalidOperationException ex)
@@ -366,20 +366,20 @@ public class QuestionController
 {
     private readonly QuestionService _questionService;      // 业务服务
     private readonly IExcelExporter _excelExporter;         // 基础设施服务
-    
+
     [HttpGet("export")]
     public async Task<IActionResult> Export([FromQuery] QuestionParameter param)
     {
         // 1. 业务服务获取数据
         var data = await _questionService.GetAllForExportAsync(param);
-        
+
         // 2. 基础设施服务生成 Excel
         var result = await _excelExporter.ExportAsync(
-            data, 
-            QuestionExportConfig.Columns, 
+            data,
+            QuestionExportConfig.Columns,
             "题目列表"
         );
-        
+
         return File(result.Stream, result.ContentType, result.FileName);
     }
 }
@@ -388,7 +388,7 @@ public class QuestionController
 public class QuestionService
 {
     private readonly IExcelExporter _excelExporter;  // ❌ 业务服务不应该依赖导出服务
-    
+
     public async Task<FileResult> ExportAsync()
     {
         var data = await GetAllAsync();
@@ -415,14 +415,14 @@ public class QuestionService
 private IQueryable<Question> BuildQuestionQuery(QuestionParameter? searchParam)
 {
     var q = _context.Set<Question>().AsQueryable();
-    
+
     // 数据权限已在这里统一处理
     // 例如：根据用户角色过滤可见的题目
-    
+
     // 业务筛选条件
     if (searchParam?.QuestionBankId.HasValue == true)
         q = q.Where(x => x.QuestionBankId == searchParam.QuestionBankId.Value);
-    
+
     return q;
 }
 ```
@@ -440,7 +440,7 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter searchPara
     // BuildQuestionQuery 会自动应用数据权限
     // 用户只能导出自己有权限看到的数据
     var questions = await _questionService.GetAllForExportAsync(searchParam);
-    
+
     // ... 导出逻辑
 }
 ```
@@ -457,7 +457,7 @@ public class ExportOptions
     /// 最大导出行数
     /// </summary>
     public int? MaxRows { get; set; }
-    
+
     /// <summary>
     /// 是否需要管理员权限
     /// </summary>
@@ -472,9 +472,9 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter searchPara
     // 普通用户最多导出 1000 条
     // 管理员可以导出 50000 条
     var maxRows = User.IsInRole("Admin") ? 50000 : 1000;
-    
+
     var questions = await _questionService.GetAllForExportAsync(searchParam, maxRows);
-    
+
     // ... 导出逻辑
 }
 ```
@@ -571,13 +571,13 @@ public async Task<IActionResult> Export(
     [FromQuery] string language = "zh-CN")  // 可选语言参数
 {
     var questions = await _questionService.GetAllForExportAsync(searchParam);
-    
+
     var result = await _excelExporter.ExportAsync(
         questions,
         QuestionExportConfig.GetColumns(language),  // 根据语言获取列配置
         $"题目列表_{DateTime.Now:yyyyMMddHHmmss}"
     );
-    
+
     return File(result.Stream, result.ContentType, result.FileName);
 }
 ```
@@ -611,17 +611,17 @@ namespace Common.Infrastructure.IO.Abstractions
         /// 支持的格式
         /// </summary>
         string Format { get; }
-        
+
         /// <summary>
         /// 内容类型
         /// </summary>
         string ContentType { get; }
-        
+
         /// <summary>
         /// 文件扩展名
         /// </summary>
         string FileExtension { get; }
-        
+
         /// <summary>
         /// 导出数据
         /// </summary>
@@ -642,7 +642,7 @@ public class ExcelExporter : IDataExporter
     public string Format => "xlsx";
     public string ContentType => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public string FileExtension => ".xlsx";
-    
+
     public async Task<ExportResult> ExportAsync<T>(
         IEnumerable<T> data,
         Dictionary<string, string> columnMapping,
@@ -659,7 +659,7 @@ public class CsvExporter : IDataExporter
     public string Format => "csv";
     public string ContentType => "text/csv";
     public string FileExtension => ".csv";
-    
+
     public async Task<ExportResult> ExportAsync<T>(
         IEnumerable<T> data,
         Dictionary<string, string> columnMapping,
@@ -677,7 +677,7 @@ public class PdfExporter : IDataExporter
     public string Format => "pdf";
     public string ContentType => "application/pdf";
     public string FileExtension => ".pdf";
-    
+
     public async Task<ExportResult> ExportAsync<T>(
         IEnumerable<T> data,
         Dictionary<string, string> columnMapping,
@@ -701,12 +701,12 @@ namespace Common.Infrastructure.IO.Factories
     public class ExporterFactory
     {
         private readonly IServiceProvider _serviceProvider;
-        
+
         public ExporterFactory(IServiceProvider serviceProvider)
         {
             _serviceProvider = serviceProvider;
         }
-        
+
         /// <summary>
         /// 获取导出器
         /// </summary>
@@ -756,22 +756,22 @@ public async Task<IActionResult> Export(
     {
         // 1. 获取数据
         var questions = await _questionService.GetAllForExportAsync(searchParam);
-        
+
         if (!questions.Any())
         {
             return BadRequest(new { message = "没有符合条件的数据" });
         }
-        
+
         // 2. 获取对应格式的导出器
         var exporter = _exporterFactory.GetExporter(format);
-        
+
         // 3. 导出
         var result = await exporter.ExportAsync(
             questions,
             QuestionExportConfig.GetColumns(),
             $"题目列表_{DateTime.Now:yyyyMMddHHmmss}"
         );
-        
+
         return File(result.Stream, result.ContentType, result.FileName);
     }
     catch (NotSupportedException ex)
@@ -922,13 +922,13 @@ public class CsvExporter : IDataExporter
     {
         using var writer = new StringWriter();
         using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
-        
+
         // 写入数据
         await csv.WriteRecordsAsync(data);
-        
+
         var bytes = Encoding.UTF8.GetBytes(writer.ToString());
         var stream = new MemoryStream(bytes);
-        
+
         return new ExportResult(stream, fileName);
     }
 }
@@ -1055,5 +1055,5 @@ edua/Server/
 
 ---
 
-**第一阶段开发完成！** 🎉  
+**第一阶段开发完成！** 🎉
 **详细总结请查看**: [05_实施总结.md](./05_实施总结.md)

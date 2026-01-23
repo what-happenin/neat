@@ -54,10 +54,10 @@ date: 2026-04-14
 // BaseService.cs
 protected IDbContextFactory _contextFactory;
 
-public virtual async Task<T?> QueryAsync<T>(...) 
+public virtual async Task<T?> QueryAsync<T>(...)
 {
     // 每次调用都创建一个新的 Context！
-    using var context = _contextFactory.CreateContext(WriteRoRead.Read); 
+    using var context = _contextFactory.CreateContext(WriteRoRead.Read);
     // ...
 }
 ```

@@ -39,7 +39,8 @@ let items = []
 const body = res?.data
 if (Array.isArray(body)) {
   items = body
-} else if (body && Array.isArray(body.items)) {
+}
+else if (body && Array.isArray(body.items)) {
   items = body.items
 }
 ```

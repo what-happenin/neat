@@ -1,8 +1,8 @@
 # 技术方案：Neat Template 文档中心建设方案
 
-> **状态**: 待评审 (Pending)  
-> **优先级**: P1 (Should Do)  
-> **负责人**: 全栈工程师  
+> **状态**: 待评审 (Pending)
+> **优先级**: P1 (Should Do)
+> **负责人**: 全栈工程师
 > **更新日期**: 2026-01-19
 
 ## 1. 背景与现状 (Context)
@@ -68,7 +68,7 @@ neat-template/
 文档中心应包含以下核心模块：
 1.  **快速开始 (Getting Started)**: 环境准备、启动项目、Docker 部署。
 2.  **架构设计 (Architecture)**: 目录结构、分层说明、核心流程图。
-3.  **开发手册 (Developer Guide)**: 
+3.  **开发手册 (Developer Guide)**:
     *   如何新增一个 CRUD 模块？
     *   权限配置说明
     *   错误码规范

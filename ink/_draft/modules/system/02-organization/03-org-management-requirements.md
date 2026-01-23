@@ -151,7 +151,6 @@ title: 组织管理与数据权限关联requirements
     *   `Code` (编码)：用于代码硬编码引用（如 `Code == "FINANCE"`），建议保留。
     *   `Leader` (负责人)：简单场景存姓名，复杂场景可扩展关联 `SysUser`。
 
-
 2. 疑问解答 (Technical Q&A)
 Q1: 树形结构处理，前端做还是后端做？
 

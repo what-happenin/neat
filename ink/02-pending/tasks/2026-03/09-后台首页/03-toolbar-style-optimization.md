@@ -39,9 +39,9 @@
 .toolbar-box {
     /* 1. 基础容器优化 */
     // 覆盖默认的 margin，改用 padding 控制内部空间，方便做吸顶背景
-    margin: 0 !important; 
+    margin: 0 !important;
     width: 100%;
-    
+
     // 开启吸顶关键属性
     position: sticky;
     top: 0;
@@ -60,7 +60,7 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 10px; // 稍微增加间距
-            
+
             // 输入框/下拉框通用宽度限制
             .el-input, .el-select {
                 width: auto;
@@ -80,7 +80,7 @@
             justify-content: space-between; // 两端对齐：左侧提示，右侧按钮
             align-items: center;
             margin-top: 12px;
-            
+
             // 优化背景样式，使其更精致
             background: var(--el-fill-color-light); // 使用 Element 变量
             border: 1px solid var(--el-border-color-lighter);
@@ -108,18 +108,18 @@
 .toolbar-box {
     // 保持原有 relative
     // 增加 margin-top 解决贴合问题
-    margin: 15px 20px 8px 20px !important; 
+    margin: 15px 20px 8px 20px !important;
 
     .lc-toolbar {
         padding: 0;
-        
+
         .filters-row {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
         }
-        
+
         // ... 其他样式保持不变 ...
     }
 }

@@ -2,7 +2,6 @@
 title: 01-枚举使用方案设计
 ---
 
-
 一、方案目标
 	1.	枚举集中管理，避免零散、重复定义
 	2.	前后端数据源统一，表单和列表共用
@@ -103,4 +102,3 @@ const enums = await fetch('/api/enums/exam-types').then(res => res.json());
 	3.	可扩展：
 	•	国际化
 	•	全局控制/数据库字典
-

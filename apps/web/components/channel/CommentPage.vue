@@ -1,212 +1,225 @@
-<template>
-	<div class="comment-box">
-		<div class="comment-from">
-			<div class="avatar-box">
-				<el-image v-if="datas.userInfo.avatar" :src="common.loadFile(datas.userInfo.avatar)"></el-image>
-				<span v-else class="icon iconfont icon-user-full"></span>
-			</div>
-			<div class="from-box">
-				<div class="input">
-					<el-input ref="commentRef" type="textarea" v-model="datas.commentForm.content"
-						:placeholder="datas.commentForm.placeholder" maxlength="500" show-word-limit></el-input>
-				</div>
-				<div class="btn" @click="submitComment">发表</div>
-			</div>
-		</div>
-		<div class="comment-list">
-			<div v-if="datas.listData.length===0" class="nodata mart-20">暂无相关评论...</div>
-			<div v-for="(item,index) in datas.listData" :key="index" class="list-box">
-				<div class="avatar-box">
-					<el-image v-if="item.userAvatar" :src="common.loadFile(item.userAvatar)"></el-image>
-					<span v-else class="icon iconfont icon-user-full"></span>
-				</div>
-				<div class="content-box">
-					<div class="head-box">
-						<div class="meta">
-							<span class="text">{{item.userName}}</span>
-							<span class="time">{{item.dateDescription}}</span>
-						</div>
-						<div class="right">
-							<span class="icon" @click="updateCommentLike(item)">
-								<i class="iconfont icon-good"></i>
-								{{item.likeCount}}
-							</span>
-							<span class="icon" @click="addCommentReply(item.id, item.userName)">
-								<i class="iconfont icon-msg"></i>
-								回复
-							</span>
-						</div>
-					</div>
-					<div class="content">
-						{{item.content}}
-					</div>
-					<template v-if="item.children.length>0">
-						<div v-for="(citem,cindex) in item.children" :key="cindex" class="reply">
-							<span class="label">{{citem.userName}}@{{citem.atUserName}}</span>
-							<span>{{citem.content}}</span>
-							<div class="foot">
-								<div class="left">
-									<span>{{citem.dateDescription}}</span>
-								</div>
-								<div class="right">
-									<span class="icon" @click="updateCommentLike(citem)">
-										<i class="iconfont icon-good"></i>
-										{{citem.likeCount}}
-									</span>
-									<span class="icon" @click="addCommentReply(citem.id, citem.userName)">
-										<i class="iconfont icon-msg"></i>
-										回复
-									</span>
-								</div>
-							</div>
-						</div>
-					</template>
-				</div>
-				
-			</div>
-		</div>
-	</div>
-	
-	<div class="pager-box" v-if="datas.totalCount>0">
-		<el-pagination background layout="prev, pager, next"
-			:page-size="props.pageSize"
-			:current-page="datas.pageIndex"
-			:total="datas.totalCount"
-			@current-change="handleCurrentChange" />
-	</div>
-</template>
-
 <script setup>
-	//获取当前站点信息
-	const siteConfig = await useSite('site')
-	//声明Ref
-	const commentRef = ref(null)
-	//接收props传值
-	const props = defineProps({
-		//文章ID
-		articleId: {
-			type: Number,
-			default: () => {
-				return 0
-			}
-		},
-		//每页数量
-		pageSize: {
-			type: Number,
-			default: () => {
-				return 10
-			}
-		},
-	})
-	//声明变量
-	const datas = reactive({
-		loading: true,
-		totalCount: 0, //总数量
-		pageIndex: 1, //当前页码
-		listData: [], //评论列表
-		userInfo: {}, //用户信息
-		commentForm: {
-			parentId: 0,
-			placeholder: '我来说几句',
-			content: '',
-		}
-	})
-	
-	//初始化数据
-	const initData = async() => {
-		await useHttp({
-			url: "/client/member",
-			success(res) {
-				datas.userInfo = res.data
-			},
-		}).catch((error) => {
-			//为了让程序继续进行，在这里处理错误
-		})
-		//加载评论
-		loadData()
-	}
-	//加载评论列表
-	const loadData = async() => {
-		await useHttp({
-			url: `/client/article/comment/${props.articleId}?pageSize=${props.pageSize}&pageIndex=${datas.pageIndex}`,
-			success(res) {
-				datas.listData = res.data
-				datas.totalCount = res.pagination.totalCount
-				datas.pageIndex = res.pagination.pageIndex
-			},
-			error(err) {
-				datas.listData = []
-			},
-			complete() {
-				datas.loading = false
-			},
-		})
-	}
-	//跳转到第几页
-	const handleCurrentChange = (val) => {
-		if (datas.pageIndex != val) {
-			datas.pageIndex = val
-			loadData()
-		}
-	}
-	//提交评论
-	const submitComment = () => {
-		//如果没有填写内容
-		if (!datas.commentForm.content) {
-			ElMessage({ type: 'warning', message: '请填写评论内容' })
-			return false
-		}
-		//拼接参数
-		datas.commentForm.siteId = siteConfig.id
-		datas.commentForm.articleId = props.articleId
-		//正式提交
-		useHttp({
-			url: `/account/article/comment/add`,
-			method: "post",
-			data: datas.commentForm,
-			successMsg: '评论已发表成功',
-			success(res) {
-				//追加评论信息
-				if (res.data.parentId == 0) {
-					//一级评论
-					datas.listData.push(res.data)
-				} else {
-					//回复评论
-					datas.listData.forEach((item,index) => {
-						if (item.id == res.data.rootId) {
-							item.children.push(res.data)
-						}
-					})
-				}
-				//恢复初始评论表单
-				datas.commentForm.parentId = 0
-				datas.commentForm.placeholder = '我来说几句'
-				datas.commentForm.content = ''
-			}
-		})
-	}
-	//评论点赞
-	const updateCommentLike = (obj) => {
-		useHttp({
-			url: `/account/article/comment/like/${obj.id}`,
-			method: "put",
-			success(res) {
-				obj.likeCount = res.data
-			}
-		})
-	}
-	//点击回复
-	const addCommentReply = (commentId, userName) => {
-		datas.commentForm.parentId = commentId
-		datas.commentForm.placeholder = `回复 ${userName}`
-		commentRef.value.focus()
-	}
-	
-	//页面完成后执行
-	onMounted(() => {
-		initData()
-	})
+// 接收props传值
+const props = defineProps({
+  // 文章ID
+  articleId: {
+    type: Number,
+    default: () => {
+      return 0
+    },
+  },
+  // 每页数量
+  pageSize: {
+    type: Number,
+    default: () => {
+      return 10
+    },
+  },
+})
+// 获取当前站点信息
+const siteConfig = await useSite('site')
+// 声明Ref
+const commentRef = ref(null)
+// 声明变量
+const datas = reactive({
+  loading: true,
+  totalCount: 0, // 总数量
+  pageIndex: 1, // 当前页码
+  listData: [], // 评论列表
+  userInfo: {}, // 用户信息
+  commentForm: {
+    parentId: 0,
+    placeholder: '我来说几句',
+    content: '',
+  },
+})
+
+// 初始化数据
+async function initData() {
+  await useHttp({
+    url: '/client/member',
+    success(res) {
+      datas.userInfo = res.data
+    },
+  }).catch((error) => {
+    // 为了让程序继续进行，在这里处理错误
+  })
+  // 加载评论
+  loadData()
+}
+// 加载评论列表
+async function loadData() {
+  await useHttp({
+    url: `/client/article/comment/${props.articleId}?pageSize=${props.pageSize}&pageIndex=${datas.pageIndex}`,
+    success(res) {
+      datas.listData = res.data
+      datas.totalCount = res.pagination.totalCount
+      datas.pageIndex = res.pagination.pageIndex
+    },
+    error(err) {
+      datas.listData = []
+    },
+    complete() {
+      datas.loading = false
+    },
+  })
+}
+// 跳转到第几页
+function handleCurrentChange(val) {
+  if (datas.pageIndex != val) {
+    datas.pageIndex = val
+    loadData()
+  }
+}
+// 提交评论
+function submitComment() {
+  // 如果没有填写内容
+  if (!datas.commentForm.content) {
+    ElMessage({ type: 'warning', message: '请填写评论内容' })
+    return false
+  }
+  // 拼接参数
+  datas.commentForm.siteId = siteConfig.id
+  datas.commentForm.articleId = props.articleId
+  // 正式提交
+  useHttp({
+    url: `/account/article/comment/add`,
+    method: 'post',
+    data: datas.commentForm,
+    successMsg: '评论已发表成功',
+    success(res) {
+      // 追加评论信息
+      if (res.data.parentId == 0) {
+        // 一级评论
+        datas.listData.push(res.data)
+      }
+      else {
+        // 回复评论
+        datas.listData.forEach((item, index) => {
+          if (item.id == res.data.rootId) {
+            item.children.push(res.data)
+          }
+        })
+      }
+      // 恢复初始评论表单
+      datas.commentForm.parentId = 0
+      datas.commentForm.placeholder = '我来说几句'
+      datas.commentForm.content = ''
+    },
+  })
+}
+// 评论点赞
+function updateCommentLike(obj) {
+  useHttp({
+    url: `/account/article/comment/like/${obj.id}`,
+    method: 'put',
+    success(res) {
+      obj.likeCount = res.data
+    },
+  })
+}
+// 点击回复
+function addCommentReply(commentId, userName) {
+  datas.commentForm.parentId = commentId
+  datas.commentForm.placeholder = `回复 ${userName}`
+  commentRef.value.focus()
+}
+
+// 页面完成后执行
+onMounted(() => {
+  initData()
+})
 </script>
+
+<template>
+  <div class="comment-box">
+    <div class="comment-from">
+      <div class="avatar-box">
+        <el-image v-if="datas.userInfo.avatar" :src="common.loadFile(datas.userInfo.avatar)" />
+        <span v-else class="icon iconfont icon-user-full" />
+      </div>
+      <div class="from-box">
+        <div class="input">
+          <el-input
+            ref="commentRef"
+            v-model="datas.commentForm.content"
+            type="textarea"
+            :placeholder="datas.commentForm.placeholder"
+            maxlength="500"
+            show-word-limit
+          />
+        </div>
+        <div class="btn" @click="submitComment">
+          发表
+        </div>
+      </div>
+    </div>
+    <div class="comment-list">
+      <div v-if="datas.listData.length === 0" class="nodata mart-20">
+        暂无相关评论...
+      </div>
+      <div v-for="(item, index) in datas.listData" :key="index" class="list-box">
+        <div class="avatar-box">
+          <el-image v-if="item.userAvatar" :src="common.loadFile(item.userAvatar)" />
+          <span v-else class="icon iconfont icon-user-full" />
+        </div>
+        <div class="content-box">
+          <div class="head-box">
+            <div class="meta">
+              <span class="text">{{ item.userName }}</span>
+              <span class="time">{{ item.dateDescription }}</span>
+            </div>
+            <div class="right">
+              <span class="icon" @click="updateCommentLike(item)">
+                <i class="iconfont icon-good" />
+                {{ item.likeCount }}
+              </span>
+              <span class="icon" @click="addCommentReply(item.id, item.userName)">
+                <i class="iconfont icon-msg" />
+                回复
+              </span>
+            </div>
+          </div>
+          <div class="content">
+            {{ item.content }}
+          </div>
+          <template v-if="item.children.length > 0">
+            <div v-for="(citem, cindex) in item.children" :key="cindex" class="reply">
+              <span class="label">{{ citem.userName }}@{{ citem.atUserName }}</span>
+              <span>{{ citem.content }}</span>
+              <div class="foot">
+                <div class="left">
+                  <span>{{ citem.dateDescription }}</span>
+                </div>
+                <div class="right">
+                  <span class="icon" @click="updateCommentLike(citem)">
+                    <i class="iconfont icon-good" />
+                    {{ citem.likeCount }}
+                  </span>
+                  <span class="icon" @click="addCommentReply(citem.id, citem.userName)">
+                    <i class="iconfont icon-msg" />
+                    回复
+                  </span>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="datas.totalCount > 0" class="pager-box">
+    <el-pagination
+      background
+      layout="prev, pager, next"
+      :page-size="props.pageSize"
+      :current-page="datas.pageIndex"
+      :total="datas.totalCount"
+      @current-change="handleCurrentChange"
+    />
+  </div>
+</template>
 
 <style lang="scss">
 	.comment-box {

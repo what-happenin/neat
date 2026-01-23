@@ -50,7 +50,7 @@
 
 ### 3.4 `utils/_variables.scss` & `_tokens.scss`
 *   **优点**: 区分了 `Tokens` (骨架) 和 `Variables` (皮肤/Element覆盖)，这是一个很好的实践。
-*   **问题**: 
+*   **问题**:
     *   CSS 变量 (`var(--el-color-primary)`) 与 SCSS 变量 (`$brand-1`) 混用。建议全面转向 CSS 变量以支持动态主题切换。
     *   `_tokens.scss` 中的 Z-Index 管理（`--z-index-header: 1000`）需要确保项目中所有 z-index 都引用此变量，否则容易失效。
 
@@ -59,19 +59,19 @@
 ### Phase 1: 统一布局容器 (Standardization)
 1.  **废弃 `.content-box`**: 停止在任何新页面使用 `.content-box`。
 2.  **推广 `.main-body`**: 所有页面统一使用 `.main-body` 作为根容器。
-3.  **移除全局卡片侵入**: 
+3.  **移除全局卡片侵入**:
     *   从 `_content.scss` 中移除 `.main-body .el-card { border: none }` 这种全局侵入样式。
     *   创建语义化类名 `.neat-card-plain` 或 `.neat-panel` 来应用无边框样式，显式添加到需要的卡片上。
 
 ### Phase 2: 组件化 Toolbar (Componentization)
-1.  **封装 `<Toolbar>` 组件**: 
+1.  **封装 `<Toolbar>` 组件**:
     *   不再通过复制粘贴 HTML 结构和 `.filters-row` / `.actions-row` 类名来构建工具栏。
     *   创建一个 Vue 组件，接受 `search` slot 和 `actions` slot。
     *   组件内部封装 Flex 布局和响应式逻辑。
 2.  **删除 `_toolbar.scss`**: 将样式移入 `<Toolbar>` 的 `<style scoped>` 中。
 
 ### Phase 3: 样式原子化 (Tokenization)
-1.  **全面使用 CSS Variables**: 
+1.  **全面使用 CSS Variables**:
     *   将 `margin: 20px` 替换为 `margin: var(--app-padding)`.
     *   将 `background: #fff` 替换为 `background: var(--el-bg-color)`.
 2.  **引入原子类库 (Optional)**: 考虑引入 `UnoCSS` 或 `TailwindCSS` 处理简单的间距和布局（如 `mt-4`, `flex`, `items-center`），减少手写 `.mt-10`, `.w-240` 这种临时类。

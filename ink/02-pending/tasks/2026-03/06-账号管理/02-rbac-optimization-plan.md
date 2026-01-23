@@ -60,16 +60,12 @@
 - **方案**：
   - 保持现状可接受，但如果逻辑变复杂，建议将"获取角色对应菜单"的逻辑下沉到 `ManagerRoleService`，由它去协调 `ManagerMenuService` 或直接查询关联表。
 
-
-
 ## 3. 实施计划 (Action Items)
 
 ### 第一阶段：代码清理与重构
 1. [前端] 重构 `list.vue`，完全使用 `ManagerApi`。
 2. [前端] 提取 `DataScope` 枚举常量。
 3. [后端] 优化 `SaveAuthorizeAsync` 的批量数据库操作。
-
-
 
 ### 第三阶段：文档与测试
 1. 更新 API 文档。

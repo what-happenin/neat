@@ -71,21 +71,21 @@ export default {
 #### 2.3.3 初始化 i18n (src/locales/index.js)
 ```javascript
 import { createI18n } from 'vue-i18n'
-import zhCN from './zh-CN'
 import enUS from './en-US'
+import zhCN from './zh-CN'
 
 // 获取本地缓存语言，默认中文
 const savedLang = localStorage.getItem('app_lang') || 'zh-CN'
 
 const i18n = createI18n({
-    legacy: false, // 使用 Composition API 模式
-    globalInjection: true, // 全局注入 $t
-    locale: savedLang,
-    fallbackLocale: 'zh-CN',
-    messages: {
-        'zh-CN': zhCN,
-        'en-US': enUS
-    }
+  legacy: false, // 使用 Composition API 模式
+  globalInjection: true, // 全局注入 $t
+  locale: savedLang,
+  fallbackLocale: 'zh-CN',
+  messages: {
+    'zh-CN': zhCN,
+    'en-US': enUS
+  }
 })
 
 export default i18n
@@ -93,9 +93,9 @@ export default i18n
 
 #### 2.3.4 挂载到 App (src/main.ts)
 ```typescript
+import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import App from './App.vue'
-import ElementPlus from 'element-plus'
 import i18n from './locales'
 
 const app = createApp(App)
@@ -103,7 +103,7 @@ const app = createApp(App)
 // 动态使用 Element Plus 的语言包
 // 注意：需要在 App.vue 中配合 <el-config-provider :locale="locale"> 使用
 app.use(i18n)
-app.use(ElementPlus) 
+app.use(ElementPlus)
 app.mount('#app')
 ```
 
@@ -136,14 +136,14 @@ import i18n from '@/locales'
 const service = axios.create({ /* ... */ })
 
 service.interceptors.request.use(
-    config => {
-        // 从 i18n 实例获取当前语言
-        // 注意：在非组件中使用 i18n.global.locale.value
-        const currentLang = i18n.global.locale.value 
-        config.headers['Accept-Language'] = currentLang
-        return config
-    },
-    error => Promise.reject(error)
+  (config) => {
+    // 从 i18n 实例获取当前语言
+    // 注意：在非组件中使用 i18n.global.locale.value
+    const currentLang = i18n.global.locale.value
+    config.headers['Accept-Language'] = currentLang
+    return config
+  },
+  error => Promise.reject(error)
 )
 ```
 
@@ -186,7 +186,7 @@ const handleLangChange = (lang) => {
   locale.value = lang
   localStorage.setItem('app_lang', lang)
   // 清除枚举缓存，确保重新加载语言
-  enumStore.clear() 
+  enumStore.clear()
   location.reload()
 }
 </script>
@@ -262,7 +262,7 @@ import { useI18n } from 'vue-i18n'
 
 const { locale } = useI18n()
 
-const changeLanguage = (lang) => {
+function changeLanguage(lang) {
   locale.value = lang
   localStorage.setItem('app_lang', lang)
   // 建议刷新页面以确保所有状态重置

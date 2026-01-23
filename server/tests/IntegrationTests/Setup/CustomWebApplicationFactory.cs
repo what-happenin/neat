@@ -89,8 +89,8 @@ namespace IntegrationTests.Setup
                 };
             }
 
-            // 1. Neat 示范实验小学
-            var school1 = Create(100, "Neat 示范实验小学", "SCH001", null, OrgType.School);
+            // 1. 示范实验小学
+            var school1 = Create(100, "示范实验小学", "SCH001", null, OrgType.School);
             orgs.Add(school1);
             orgs.Add(Create(110, "一年级", "SCH001_G1", 100, OrgType.Department));
             orgs.Add(Create(111, "一年级1班", "SCH001_G1_C1", 110, OrgType.Class));

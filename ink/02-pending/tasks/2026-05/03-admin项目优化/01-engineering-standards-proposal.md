@@ -50,7 +50,7 @@ export default antfu({
   vue: true,
   // 启用 TypeScript 支持
   typescript: true,
-  
+
   // 覆盖规则 (根据团队习惯调整)
   rules: {
     'no-console': 'off', // 允许 console
@@ -59,7 +59,7 @@ export default antfu({
       multiline: { max: 1 }
     }],
   },
-  
+
   // 忽略文件
   ignores: [
     'public',

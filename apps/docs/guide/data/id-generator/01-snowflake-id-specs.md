@@ -76,7 +76,7 @@ public interface IBusinessSnowflakeId
 public class Course : AuditedEntity, IBusinessSnowflakeId
 {
     // 物理主键 (由基类继承)
-    // public long Id { get; set; } 
+    // public long Id { get; set; }
 
     // 业务主键 (手动添加)
     [Comment("业务唯一ID")]
@@ -101,7 +101,7 @@ public class Course : AuditedEntity, IBusinessSnowflakeId
 public class CourseDto
 {
     // 输出给前端时，建议转为 string，或确保全局配置了 long->string 转换器
-    public string SnowId { get; set; } 
+    public string SnowId { get; set; }
     public string Title { get; set; }
 }
 ```

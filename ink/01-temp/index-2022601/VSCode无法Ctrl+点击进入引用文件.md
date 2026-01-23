@@ -8,9 +8,9 @@
 一、先确认构建工具 alias（已用 Vite/Vue3 常见写法举例）
 
 ```ts:vite.config.ts
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
 import path from 'node:path'
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [vue()],
@@ -25,7 +25,8 @@ export default defineConfig({
 或 Webpack:
 
 ```js:vue.config.js
-const path = require('path')
+const path = require('node:path')
+
 module.exports = {
   configureWebpack: {
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } }
@@ -38,17 +39,17 @@ module.exports = {
 ```json:tsconfig.json
 {
   "compilerOptions": {
-    "baseUrl": ".",                  // 以项目根为基准
+    "baseUrl": ".", // 以项目根为基准
     "paths": {
-      "@/*": ["src/*"]               // 关键：映射 @ 到 src
+      "@/*": ["src/*"] // 关键：映射 @ 到 src
     },
-    "types": ["vite/client"]         // Vite 环境类型声明
+    "types": ["vite/client"] // Vite 环境类型声明
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.tsx",
-    "src/**/*.vue"                   // 关键：让语言服务扫描 .vue
+    "src/**/*.vue" // 关键：让语言服务扫描 .vue
   ],
   "exclude": ["node_modules", "dist"]
 }

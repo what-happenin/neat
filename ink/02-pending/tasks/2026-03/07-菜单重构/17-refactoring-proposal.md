@@ -20,13 +20,13 @@
 
 2.  **`src/stores/index.js` 统一导出**：
     ```javascript
-    import { useUserStore } from './user'
     import { usePermissionStore } from './permission'
-    
+    import { useUserStore } from './user'
+
     // 可以在这里统一导出，方便外部引用
     export {
-        useUserStore,
-        usePermissionStore
+      usePermissionStore,
+      useUserStore
     }
     ```
 
@@ -34,9 +34,9 @@
     ```javascript
     // Old
     import { useUserStore } from '@/stores/userStore'
-    
+
     // New
-    import { useUserStore } from '@/stores/user' 
+    import { useUserStore } from '@/stores/user'
     // 或者如果使用了 index.js 统一导出
     // import { useUserStore } from '@/stores'
     ```

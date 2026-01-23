@@ -1,11 +1,11 @@
 <script setup>
+import * as TreeUtils from '@app/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { ManagerRoleApi } from '@/api/manager/role.js'
 import FormBox from '@/components/layout/FormBox.vue'
 import { useEnumStore } from '@/stores/enums'
-import * as TreeUtils from '@/utils/tree.js'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -315,52 +315,52 @@ onMounted(() => {
 
 <style scoped>
 .tree-toolbar {
-	margin-bottom: 10px;
+  margin-bottom: 10px;
 }
 .tree-border {
-	border: 1px solid #dcdfe6;
-	border-radius: 4px;
-	padding: 10px;
-	min-height: 500px;
-	max-height: 70vh;
-	overflow-y: auto;
-	width: 100%; /* 确保占满容器宽度 */
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  padding: 10px;
+  min-height: 500px;
+  max-height: 70vh;
+  overflow-y: auto;
+  width: 100%; /* 确保占满容器宽度 */
 }
 
 /* 自定义节点布局 */
 .custom-tree-node {
-	display: flex;
-	align-items: center;
-	width: 100%; /* 占满行宽 */
-	padding-right: 10px;
+  display: flex;
+  align-items: center;
+  width: 100%; /* 占满行宽 */
+  padding-right: 10px;
 }
 
 .node-label {
-	min-width: 150px; /* 给菜单名称留出固定/最小宽度，保持对齐 */
-	margin-right: 20px;
+  min-width: 150px; /* 给菜单名称留出固定/最小宽度，保持对齐 */
+  margin-right: 20px;
 }
 
 .node-resources {
-	flex: 1; /* 占据剩余空间 */
-	display: flex;
-	flex-wrap: wrap; /* 超出换行 */
-	gap: 15px; /* 按钮间距 */
+  flex: 1; /* 占据剩余空间 */
+  display: flex;
+  flex-wrap: wrap; /* 超出换行 */
+  gap: 15px; /* 按钮间距 */
 }
 
 /* 调整 el-tree 默认样式以适应自定义内容 */
 :deep(.el-tree-node__content) {
-	height: auto; /* 允许高度自适应（当资源换行时） */
-	padding: 5px 0; /* 增加上下内边距 */
-	align-items: flex-start; /* 顶部对齐，防止多行时菜单名跑偏 */
+  height: auto; /* 允许高度自适应（当资源换行时） */
+  padding: 5px 0; /* 增加上下内边距 */
+  align-items: flex-start; /* 顶部对齐，防止多行时菜单名跑偏 */
 }
 
 /* 修复 expand icon 位置，使其在多行时依然对齐顶部 */
 :deep(.el-tree-node__expand-icon) {
-	padding: 6px 6px 0 6px; /* 微调 expand icon 位置，减少顶部padding */
-	color: #909399;
+  padding: 6px 6px 0 6px; /* 微调 expand icon 位置，减少顶部padding */
+  color: #909399;
 }
 :deep(.el-tree-node__expand-icon.is-leaf) {
-	color: transparent;
-	cursor: default;
+  color: transparent;
+  cursor: default;
 }
 </style>

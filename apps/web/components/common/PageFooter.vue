@@ -1,88 +1,97 @@
-<template>
-	<div class="footer">
-		<div class="wrapper">
-			<el-row :gutter="20" justify="space-between">
-				<el-col :xs="8" :sm="5" :md="5" class="logo">
-					<div class="logo-wrapper">
-						<div class="logo-text">简序 · Neat</div>
-					</div>
-				</el-col>
-				<el-col :xs="24" :sm="12" :md="11" class="hidden-xs-only">
-					<el-row :gutter="20" justify="space-between">
-						<el-col :span="8" class="list-box" v-for="(item,index) in datas.contentList" :key="index">
-							<h4 class="title">{{item.title}}</h4>
-							<div class="text" v-for="(citem,cindex) in item.data" :key="cindex">
-								<NuxtLink :to="`/content/show/${citem.callIndex?citem.callIndex:citem.id}`">{{citem.title}}</NuxtLink>
-							</div>
-						</el-col>
-					</el-row>
-				</el-col>
-				<el-col :xs="16" :sm="7" :md="8">
-					<div class="list-box">
-						<h4 class="title">联系我们</h4>
-						<ClientOnly>
-							<div class="text">
-								<span>邮箱：</span>
-								<span class="info">{{siteConfig.email}}</span>
-							</div>
-						</ClientOnly>
-					</div>
-				</el-col>
-			</el-row>
-			<div class="icon-wrap" style="display: none;">
-				<ClientOnly>
-					<div class="icon-box">
-						<el-popover placement="top" trigger="hover">
-							<template #reference>
-								<i class="iconfont icon-qq-full"></i>
-							</template>
-							<img src="~/assets/images/qq.jpg" width="120" height="120" />
-						</el-popover>
-						<el-popover placement="top" trigger="hover">
-							<template #reference>
-								<i class="iconfont icon-weixin-full"></i>
-							</template>
-							<img src="~/assets/images/weixin.jpg" width="120" height="120" />
-						</el-popover>
-						<el-popover placement="top" trigger="hover">
-							<template #reference>
-								<i class="iconfont icon-douyin-full"></i>
-							</template>
-							<img src="~/assets/images/douyin.jpg" width="120" height="120" />
-						</el-popover>
-					</div>
-				</ClientOnly>
-				<div class="btn-box">
-					<a target="_blank" href="http://www.dtcms.net">
-						<el-icon><ElIconDownload /></el-icon>
-						<span>下载源码</span>
-					</a>
-				</div>
-			</div>
-			<ClientOnly>
-				<div class="copyright">{{siteConfig.copyright}}
-					<a target="_blank" href="https://beian.miit.gov.cn">{{siteConfig.crod}}</a>
-				</div>
-			</ClientOnly>
-		</div>
-	</div>
-</template>
-
 <script setup>
-	//获取当前站点信息
-	const siteConfig = await useSite('site')
-	//声明变量
-	const datas = reactive({
-		contentList: []
-	})
-	//服务端获取方式
-	const { data: listRef } = await useAsyncData('footerContent', () => useHttp({
-		url: `/client/article/channel/content/view/4/8?siteId=${siteConfig.id}`
-	}))
-	if(listRef.value) {
-		datas.contentList = listRef.value?.data
-	}
+// 获取当前站点信息
+const siteConfig = await useSite('site')
+// 声明变量
+const datas = reactive({
+  contentList: [],
+})
+// 服务端获取方式
+const { data: listRef } = await useAsyncData('footerContent', () => useHttp({
+  url: `/client/article/channel/content/view/4/8?siteId=${siteConfig.id}`,
+}))
+if (listRef.value) {
+  datas.contentList = listRef.value?.data
+}
 </script>
+
+<template>
+  <div class="footer">
+    <div class="wrapper">
+      <el-row :gutter="20" justify="space-between">
+        <el-col :xs="8" :sm="5" :md="5" class="logo">
+          <div class="logo-wrapper">
+            <div class="logo-text">
+              简序 · Neat
+            </div>
+          </div>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="11" class="hidden-xs-only">
+          <el-row :gutter="20" justify="space-between">
+            <el-col v-for="(item, index) in datas.contentList" :key="index" :span="8" class="list-box">
+              <h4 class="title">
+                {{ item.title }}
+              </h4>
+              <div v-for="(citem, cindex) in item.data" :key="cindex" class="text">
+                <NuxtLink :to="`/content/show/${citem.callIndex ? citem.callIndex : citem.id}`">
+                  {{ citem.title }}
+                </NuxtLink>
+              </div>
+            </el-col>
+          </el-row>
+        </el-col>
+        <el-col :xs="16" :sm="7" :md="8">
+          <div class="list-box">
+            <h4 class="title">
+              联系我们
+            </h4>
+            <ClientOnly>
+              <div class="text">
+                <span>邮箱：</span>
+                <span class="info">{{ siteConfig.email }}</span>
+              </div>
+            </ClientOnly>
+          </div>
+        </el-col>
+      </el-row>
+      <div class="icon-wrap" style="display: none;">
+        <ClientOnly>
+          <div class="icon-box">
+            <el-popover placement="top" trigger="hover">
+              <template #reference>
+                <i class="iconfont icon-qq-full" />
+              </template>
+              <img src="~/assets/images/qq.jpg" width="120" height="120">
+            </el-popover>
+            <el-popover placement="top" trigger="hover">
+              <template #reference>
+                <i class="iconfont icon-weixin-full" />
+              </template>
+              <img src="~/assets/images/weixin.jpg" width="120" height="120">
+            </el-popover>
+            <el-popover placement="top" trigger="hover">
+              <template #reference>
+                <i class="iconfont icon-douyin-full" />
+              </template>
+              <img src="~/assets/images/douyin.jpg" width="120" height="120">
+            </el-popover>
+          </div>
+        </ClientOnly>
+        <div class="btn-box">
+          <a target="_blank" href="http://www.dtcms.net">
+            <el-icon><ElIconDownload /></el-icon>
+            <span>下载源码</span>
+          </a>
+        </div>
+      </div>
+      <ClientOnly>
+        <div class="copyright">
+          {{ siteConfig.copyright }}
+          <a target="_blank" href="https://beian.miit.gov.cn">{{ siteConfig.crod }}</a>
+        </div>
+      </ClientOnly>
+    </div>
+  </div>
+</template>
 
 <style lang="scss">
 	.footer {

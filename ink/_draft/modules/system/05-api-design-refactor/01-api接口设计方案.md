@@ -4,8 +4,8 @@ title: API 接口设计方案 (v1.0)
 
 # API 接口设计方案 (v1.0)
 
-> **版本**: 1.0  
-> **适用场景**: 10人左右研发团队、快速迭代、模块化单体架构  
+> **版本**: 1.0
+> **适用场景**: 10人左右研发团队、快速迭代、模块化单体架构
 > **核心目标**: 统一规范、降低维护成本、可扩展
 
 ## 一、 核心原则 (Core Principles)
@@ -13,7 +13,7 @@ title: API 接口设计方案 (v1.0)
 1.  **资源导向 (Resource Oriented)**: URL 只描述“资源”，不描述“身份”。
     *   ✅ `/api/learning/courses` (获取课程)
     *   ❌ `/admin/learning/courses` (管理员获取课程 - errors，身份应由 Token 决定)
-2.  **实用主义 (Pragmatism)**: 
+2.  **实用主义 (Pragmatism)**:
     *   不盲目追求完美 RESTful (必要时允许动词，如 `/publish`)。
     *   **暂不引入版本号** (内部开发直接迭代，避免维护多版本成本)。
 3.  **模块化 (Modularity)**: 接口分组与代码工程结构保持一致 (System, Learning, Testing)。

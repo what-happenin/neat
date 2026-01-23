@@ -168,5 +168,3 @@ chmod +x deploy/scripts/update_app.sh
 
 ### 6.2 HTTPS 配置
 在 `deploy/nginx/conf.d` 中修改 Nginx 配置，挂载证书文件到容器中，并开启 443 监听。
-
-

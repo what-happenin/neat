@@ -80,7 +80,7 @@ python docs/02-pending/tasks/05-项目模版化方案/prune_template.py
     # 后端
     cd server
     dotnet build
-    
+
     # 前端
     cd ../admin
     npm run build

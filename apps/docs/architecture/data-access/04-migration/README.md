@@ -4,13 +4,13 @@
 
 ## 文档索引
 
-- **[01. 开发工作流 (Development Workflow)](./01-dev-workflow.md)**  
+- **[01. 开发工作流 (Development Workflow)](./01-dev-workflow.md)**
   面向开发人员：如何创建迁移、更新本地数据库、处理冲突。
 
-- **[02. 生产部署与脚本管理 (Production Deployment)](./02-production-deploy.md)**  
+- **[02. 生产部署与脚本管理 (Production Deployment)](./02-production-deploy.md)**
   面向运维/发布：如何生成生产环境脚本、脚本目录结构、版本管理策略。
 
-- **[03. 常见问题 (Troubleshooting)](./03-troubleshooting.md)**  
+- **[03. 常见问题 (Troubleshooting)](./03-troubleshooting.md)**
   常见errors（如 Identity Insert、Schema 冲突）的解决方案。
 
 ## 核心原则

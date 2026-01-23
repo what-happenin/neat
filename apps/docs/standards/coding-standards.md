@@ -142,7 +142,7 @@ lastUpdated: true
 对于小团队项目，保持编译输出整洁（Zero Warnings）有助于快速发现真正的问题。
 
 ### 7.1 处理策略
-1.  **优先修复 (Fix)**: 
+1.  **优先修复 (Fix)**:
     *   特别是涉及空引用风险 (`CS8602`, `CS8618`)、类型安全、语法errors (`CS1570`) 的警告，必须修复。
     *   例如：`XML comment has badly formed XML` -> 转义 `&` 为 `&amp;`。
 

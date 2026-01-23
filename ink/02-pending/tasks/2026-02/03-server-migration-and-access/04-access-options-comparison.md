@@ -72,7 +72,7 @@ server {
     location / {
         # 直接通过 Docker 网络访问容器名 (端口 80)
         proxy_pass http://neat-gateway:80;
-        
+
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -93,7 +93,7 @@ server {
     location / {
         # Admin 端在 Gateway 容器的 81 端口
         proxy_pass http://neat-gateway:81;
-        
+
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -122,14 +122,14 @@ docker compose exec nginx nginx -s reload
 在 `neat` 项目的 `docker-compose.yml` 中添加 `frp-client` 服务：
 
 ```yaml
-  frp-client:
-    image: snowdreamtech/frpc:latest
-    container_name: neat-frp
-    restart: unless-stopped
-    volumes:
-      - ./deploy/frp/frpc.ini:/etc/frp/frpc.ini
-    networks:
-      - app-net
+frp-client:
+  image: snowdreamtech/frpc:latest
+  container_name: neat-frp
+  restart: unless-stopped
+  volumes:
+    - ./deploy/frp/frpc.ini:/etc/frp/frpc.ini
+  networks:
+    - app-net
 ```
 
 ### 2. 创建配置文件

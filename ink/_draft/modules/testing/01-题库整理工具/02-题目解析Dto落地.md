@@ -15,7 +15,6 @@ title: P1 题目解析响应 DTO 落地 - requirements理解与优化方案:BEGI
 - 数据库已有实体 Question、现有 API DTO 为 QuestionReqDto/QuestionDto，不希望大规模重构前端与接口。
 - AI 输出字段与库字段不完全一致（如 options、knowledgePoints、score 等）；需要一层映射。
 
-
 【推荐总体方案（分层与职责）】
 
 - 新增“AI 解析层”强类型 DTO（仅用于内部任务管道，不暴露给前端）
@@ -41,7 +40,6 @@ title: P1 题目解析响应 DTO 落地 - requirements理解与优化方案:BEGI
     - knowledgePoints 统一为 List<string>
   - QualityChecker（重载）：Check(QoRecognizedQuestionDto normalized) / IsMinimallyValid(QoRecognizedQuestionDto)
     - 由对象判定，替代在 JSON 上重复解析；现有 Check(string) 不要“兼容入口”，
-
 
 - 这个暂时不需要把。。 因为 前端 目前就是 任务详情里面 需要修正题目的时候用到 也是使用 QoRecognizedQuestionDto 这里面的字段来处理的。 映射到现有 QuestionReqDto（保持前端/接口稳定）
   - 映射层：QoRecognizedQuestionMapper

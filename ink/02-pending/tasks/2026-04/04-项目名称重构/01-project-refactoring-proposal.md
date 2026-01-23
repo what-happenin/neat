@@ -24,7 +24,7 @@
 | `API` | **Web** | `Web` | **表现层**: ASP.NET Core Controllers, Filters, Program.cs。负责请求与响应处理。 | 依赖 `Services` |
 | *(New)* | **Background** | `Background` | **作业层**: 定时任务 (Quartz/Hangfire)、Worker Services、后台宿主。 | 依赖 `Contracts`, `Services` (禁止直接依赖 `DataAccess`) |
 
-> **命名空间说明**: 
+> **命名空间说明**:
 > *   所有文件直接以层级名为根，例如 `namespace Domain.Entities;` 或 `namespace Web.Controllers;`。
 > *   `Core` 替代了原来的 `Common`，作为整个架构的最底层基石。
 
@@ -46,14 +46,14 @@ graph BT
 ```
 
 **层级流向**:
-`Core` (基石) 
-↑ 
-`Domain` (数据/模型) 
-↑ 
-`Contracts` (接口/契约) 
-↑ 
-`Services` (实现/业务) 
-↑ 
+`Core` (基石)
+↑
+`Domain` (数据/模型)
+↑
+`Contracts` (接口/契约)
+↑
+`Services` (实现/业务)
+↑
 `Web` / `Background` (入口)
 
 ---
@@ -79,7 +79,7 @@ graph BT
 
 ### 1. Core (原 Common)
 *   **定位**: 系统的通用基础设施。
-*   **规则**: 
+*   **规则**:
     *   ❌ **禁止引用任何业务语义**。
     *   ❌ **禁止出现 User / Order / Exam 等词汇**。
 *   **内容**: `Extensions`, `Helpers`, `Enums`, `Consts`.

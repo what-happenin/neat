@@ -8,7 +8,6 @@ lastUpdated: true
 
 > **注意**: 本架构设计（基于 NLog + ManagerLogs）已过时。最新架构请参考 [结构化日志架构](./structured-logging-architecture.md)。
 
-
 ## 1. 核心设计理念
 
 鉴于系统的规模与现状，我们不引入复杂的 ELK (Elasticsearch, Logstash, Kibana) 堆栈，也不建议将“请求日志”与“操作日志”强行拆分为两张表。

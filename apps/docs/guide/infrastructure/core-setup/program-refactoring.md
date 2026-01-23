@@ -92,4 +92,3 @@ title: 技术设施层（Infrastructure）构建与 Common/Helpers 分层方案
 - 原则上：涉及外部资源、供应商适配、生命周期管理或安全策略的能力，统一沉降到 `Infrastructure`，通过接口 + DI 管理；纯计算型、无依赖的工具保留在 `Helpers`。
 - 优先迁移项：`SHA256WithRSA.cs`、`MD5Helper.cs`、`AEADAES256GCM.cs`、`FileHelper.cs`（按“路径解析/IO/存储接口”拆分）、`WeChatHelper.cs`、`MemoryHelper.cs`。
 - 保留项：`HtmlHelper.cs`、`JsonHelper.cs`、`TreeHelper.cs`、`Util*`、`QRCodeHelper.cs`、`VerifyCodeHelper.cs`、`Response*`、`AppKeys.cs`。
-

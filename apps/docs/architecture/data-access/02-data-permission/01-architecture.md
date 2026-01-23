@@ -57,14 +57,14 @@ lastUpdated: true
 modelBuilder.Entity<TEntity>().HasQueryFilter(e =>
     // 1. 超管或"全部"模式 ->不过滤
     BypassQueryFilters || IsSuperAdmin || ScopeMode == DataScopeMode.All
-    
+
     // 2. "仅本人"模式 -> 只看 CreateId
     || (ScopeMode == DataScopeMode.Self && e.CreateId == CurrentUserId)
-    
+
     // 3. 组织模式 -> 检查 OrgId 是否在允许列表中
     || (
         (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
-        && e.OrgId.HasValue 
+        && e.OrgId.HasValue
         && AllowedOrgIds.Contains(e.OrgId.Value)
        )
 );
@@ -87,7 +87,7 @@ modelBuilder.Entity<TEntity>().HasQueryFilter(e =>
 只需让 Entity 继承 `AuditableEntity` (或实现 `IDataScoped`) 即可：
 
 ```csharp
-public class ExamPaper : AuditableEntity 
+public class ExamPaper : AuditableEntity
 {
     // ... 业务字段
 }

@@ -31,10 +31,10 @@ title: 组织架构树形设计与核心算法解析
 
     ```csharp
     // 原始数据
-    var list = new List<SysOrg> { 
-        new SysOrg { Id=2, ParentId=1 }, 
+    var list = new List<SysOrg> {
+        new SysOrg { Id=2, ParentId=1 },
         new SysOrg { Id=3, ParentId=1 },
-        new SysOrg { Id=4, ParentId=2 } 
+        new SysOrg { Id=4, ParentId=2 }
     };
 
     // 【传统写法】每次都要遍历整个列表找孩子（性能差，O(N^2)）
@@ -43,9 +43,9 @@ title: 组织架构树形设计与核心算法解析
     // 【ToLookup写法】一次归类，终身受用（性能好，O(N)）
     // lookup 就像一个字典：Key是ParentId，Value是这个ParentId下的所有孩子
     var lookup = list.ToLookup(x => x.ParentId);
-    
+
     // 以后找 ID=1 的孩子，直接去字典里拿，不用再遍历操场了
-    var children = lookup[1]; 
+    var children = lookup[1];
     ```
 
 ### 1.2 `Func<T, long>` 委托：把“逻辑”当参数传
@@ -61,13 +61,13 @@ title: 组织架构树形设计与核心算法解析
     ```csharp
     // TreeHelper 的定义
     public static List<T> BuildTree<T>(
-        IEnumerable<T> items, 
+        IEnumerable<T> items,
         Func<T, long?> parentIdSelector // 告诉我怎么拿 ParentId
     ) { ... }
 
     // 你的调用
     TreeHelper.BuildTree(
-        dtoList, 
+        dtoList,
         x => x.ParentId // 这就是 Func，告诉 Helper：去读 ParentId 属性
     );
     ```
@@ -124,57 +124,57 @@ title: 组织架构树形设计与核心算法解析
 
 ```csharp
 // 这段代码是 TreeHelper.BuildTree 方法的内部
-public static List<T> BuildTree<T>(...) 
+public static List<T> BuildTree<T>(...)
 {
     // 第1步：分组（吹哨子）
     // 作用：把所有节点按“爸爸是谁”分好组。
     // lookup[1] 就能直接拿到所有 ParentId=1 的孩子。
-    var lookup = items.ToLookup(parentIdSelector); 
+    var lookup = items.ToLookup(parentIdSelector);
 
     // 第2步：定义递归函数（定义造娃机器）
     // 注意：这里只是定义，还没开始执行。
     // 参数 pid：当前我们要找谁的孩子？
-    List<T> Build(long? pid) 
-    { 
+    List<T> Build(long? pid)
+    {
         // 2.1：从分组里取出这一层的所有节点
         // 比如 pid=1，这里取出的就是 B 和 C
-        var level = lookup[pid]; 
+        var level = lookup[pid];
 
         // 2.2：如果有排序要求，就排个序
-        if (orderSelector != null) 
-        { 
-            level = level.OrderBy(orderSelector); 
-        } 
+        if (orderSelector != null)
+        {
+            level = level.OrderBy(orderSelector);
+        }
 
         // 2.3：准备一个空袋子，装处理好的节点
-        var list = new List<T>(); 
+        var list = new List<T>();
 
         // 2.4：开始遍历这一层的每个节点（比如先处理 B，再处理 C）
-        foreach (var node in level) 
-        { 
+        foreach (var node in level)
+        {
             // 2.5：【最关键的一步】递归！
             // 翻译：暂停处理当前节点 node，先去把它的孩子找回来！
             // idSelector(node)：拿到当前节点的 ID（比如 B 的 ID 是 2）
             // Build(2)：去找 ParentId=2 的所有孩子
-            var children = Build(idSelector(node)); 
+            var children = Build(idSelector(node));
 
             // 2.6：装配
             // 翻译：孩子找回来了（children），把它们塞给 node.Children 属性。
             // childrenSetter 是你传进来的动作，比如 (n, c) => n.Children = c
-            childrenSetter(node, children); 
+            childrenSetter(node, children);
 
             // 2.7：把装好孩子的 node 放入袋子
-            list.Add(node); 
-        } 
+            list.Add(node);
+        }
 
         // 2.8：交货
         // 返回这一层处理好的所有节点（带着子孙）
-        return list; 
-    } 
+        return list;
+    }
 
     // 第3步：启动机器
     // 从根节点（rootParentId，通常是 null）开始跑起来
-    return Build(rootParentId); 
+    return Build(rootParentId);
 }
 ```
 
@@ -208,7 +208,7 @@ public static HashSet<long> CollectSelfAndAncestors<T>(...)
     // 把所有数据转成字典，方便用 ID 直接查到节点对象。
     // 就像查字典一样，不用遍历。
     var dict = items.ToDictionary(idSelector, x => x);
-    
+
     // 第2步：准备结果集
     // 把搜索命中的种子节点（seeds）的 ID 先放进去。
     var includeIds = new HashSet<long>(seeds.Select(idSelector));
@@ -217,26 +217,26 @@ public static HashSet<long> CollectSelfAndAncestors<T>(...)
     foreach (var seed in seeds)
     {
         var current = seed;
-        
+
         // 死循环，直到找到根节点为止
         while (true)
         {
             // 3.1：找爸爸
             var pid = parentIdSelector(current);
-            
+
             // 3.2：如果没有爸爸（pid为null），说明到头了，退出循环
-            if (!pid.HasValue) break; 
+            if (!pid.HasValue) break;
 
             // 3.3：如果字典里查不到这个爸爸（可能数据不完整），也退出
-            if (!dict.TryGetValue(pid.Value, out var parent)) break; 
+            if (!dict.TryGetValue(pid.Value, out var parent)) break;
 
             // 3.4：【关键优化】如果爸爸已经在结果集里了
             // 说明这条路以前走过（比如另一个兄弟节点已经把这个爸爸加进去了）
             // 那就不用再往上找了，省点力气。
-            if (!includeIds.Add(idSelector(parent))) break; 
+            if (!includeIds.Add(idSelector(parent))) break;
 
             // 3.5：把爸爸当成当前节点，继续往上找爷爷
-            current = parent; 
+            current = parent;
         }
     }
 
@@ -252,24 +252,24 @@ public static HashSet<long> CollectSelfAndAncestors<T>(...)
 public static List<T> GetDescendants<T>(...)
 {
     var list = new List<T>();
-    
+
     // 第1步：找直接下级（儿子们）
     // 注意：这里用了 Where 遍历，如果数据量特别大，效率不如 ToLookup。
     // 但通常删除操作频率不高，且这里是内存操作，问题不大。
     var children = items.Where(x => parentIdSelector(x) == parentId).ToList();
-    
+
     // 第2步：遍历每个儿子
     foreach (var child in children)
     {
         // 2.1：先把儿子放进结果列表
         list.Add(child);
-        
+
         // 2.2：【递归】
         // 问儿子：“你有没有儿子？有的话也交出来。”
         // 这一步会把孙子、重孙子...全都递归找出来。
         list.AddRange(GetDescendants(items, idSelector(child), ...));
     }
-    
+
     return list;
 }
 ```

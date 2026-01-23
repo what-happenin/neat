@@ -44,7 +44,7 @@ title: 枚举使用与重构方案 V2 (针对当前项目优化版)
 ```csharp
 public enum QuestionType
 {
-    [Description("单选题")] 
+    [Description("单选题")]
     [EnumMeta(TagType = "success")] // 对应 Element Plus 的 type="success"
     SingleChoice = 1,
 
@@ -111,7 +111,8 @@ export const useEnumStore = defineStore('enums', {
   }),
   actions: {
     async getEnum(enumName) {
-      if (this.dict[enumName]) return this.dict[enumName];
+      if (this.dict[enumName])
+        return this.dict[enumName]
       // 调用 API 获取
       // const res = await api.getEnums(enumName);
       // this.dict[enumName] = res;
@@ -126,21 +127,22 @@ export const useEnumStore = defineStore('enums', {
 ```vue
 <script setup>
 import { useEnumStore } from '@/stores/enums'
-const enumStore = useEnumStore();
-const questionTypes = ref([]);
+
+const enumStore = useEnumStore()
+const questionTypes = ref([])
 
 onMounted(async () => {
-  questionTypes.value = await enumStore.getEnum('QuestionType');
-});
+  questionTypes.value = await enumStore.getEnum('QuestionType')
+})
 </script>
 
 <template>
   <el-select v-model="form.type">
-    <el-option 
-      v-for="item in questionTypes" 
-      :key="item.value" 
-      :label="item.label" 
-      :value="item.value" 
+    <el-option
+      v-for="item in questionTypes"
+      :key="item.value"
+      :label="item.label"
+      :value="item.value"
     />
   </el-select>
 </template>

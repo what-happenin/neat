@@ -7,7 +7,7 @@ lastUpdated: true
 # 服务器项目迁移与重命名指南 (DataOrg -> Neat)
 
 > **适用场景**: 将服务器上旧的 `dataorg` 项目完全替换为新的 `neat` 项目。
-> **前置条件**: 
+> **前置条件**:
 > 1. 服务器已安装 Docker 和 Docker Compose。
 > 2. 确认旧项目 `dataorg` 数据可以删除（或已做好备份）。
 > 3. 拥有服务器 `sudo` 权限。
@@ -86,10 +86,10 @@ cd neat
     ```bash
     # 1) 确保日志与数据目录存在
     mkdir -p deploy/logs/nginx deploy/data/mssql
-    
+
     # 2) 赋予当前用户写权限（方便后续操作）
     chmod -R u+rwX deploy
-    
+
     # 3) 核心步骤：把 mssql 数据目录的所有权交给容器内的 mssql 用户 (UID 10001)
     # 如果不执行这一步，容器启动时会报 "Access Denied" errors
     sudo chown -R 10001:0 ./deploy/data/mssql
@@ -167,6 +167,6 @@ docker compose logs -f neat-api
 *   强制清理旧容器：`docker rm -f $(docker ps -aq)` (注意：这会删除服务器上**所有**容器，慎用！)
 
 ### Q: 数据库连接失败？
-**A**: 
+**A**:
 1.  检查 `neat-sqlserver` 容器是否状态为 `healthy`。
 2.  新项目可能修改了数据库密码或连接字符串，请检查 `server/API/appsettings.json` 和 `docker-compose.yml` 中的环境变量是否一致。

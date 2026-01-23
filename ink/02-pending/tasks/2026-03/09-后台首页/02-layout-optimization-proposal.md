@@ -42,9 +42,10 @@
     *   **现状**: 使用原生的 `window.onresize`，容易被覆盖且性能一般。
     *   **建议**: 使用 VueUse 的 `useWindowSize` 或 `useResizeObserver`，代码更简洁且性能更好。
     *   ```javascript
-        import { useWindowSize } from '@vueuse/core'
+        import { useWindowSize } from '@vueuse/c
+    ore'
         const { width } = useWindowSize()
-        watch(width, (w) => {
+        watch(widt  (w) => {
            isCollapse.value = w < 800
         })
         ```

@@ -20,7 +20,7 @@
 **Before (现状)**:
 ```csharp
 [HttpGet]
-public async Task<IActionResult> GetList() 
+public async Task<IActionResult> GetList()
 {
     return Ok(list); // Swagger 不知道 list 是什么类型
 }

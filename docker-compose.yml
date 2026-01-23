@@ -17,10 +17,10 @@ services:
     restart: unless-stopped
     # 可选：对外开放 DB 端口（仅调试期间启用；生产不建议长期暴露）
     ports:
-      - "${DB_PORT:-14333}:1433"  # Win11 连接用：<服务器IP>,${DB_PORT:-14333}  用户=sa  密码=上方设置
+      - '${DB_PORT:-14333}:1433' # Win11 连接用：<服务器IP>,${DB_PORT:-14333}  用户=sa  密码=上方设置
     # 健康检查：1433 端口连通
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
+      test: [CMD-SHELL, "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -37,7 +37,7 @@ services:
     environment:
       - ACCEPT_EULA=Y
     ports:
-      - "5341:80"
+      - '5341:80'
     volumes:
       - ./deploy/data/seq:/data
     restart: unless-stopped
@@ -83,9 +83,9 @@ services:
     ports:
       # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
       # 外部 Hub Nginx 将反代到此端口
-      - "${WEB_PORT:-18080}:80"
+      - '${WEB_PORT:-18080}:80'
       # 对外暴露管理端入口，宿主机 18081 -> 容器 81 (Admin端)
-      - "${ADMIN_PORT:-18081}:81"
+      - '${ADMIN_PORT:-18081}:81'
     volumes:
       # 挂载配置文件
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro

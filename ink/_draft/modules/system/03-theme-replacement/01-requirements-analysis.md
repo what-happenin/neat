@@ -40,7 +40,7 @@ title: 后台主题样式优化方案
 :root {
   /* 主色调（按钮、链接等） */
   --el-color-primary: #1890ff;
-  
+
   /* 主色调的衍生色（自动生成渐变） */
   --el-color-primary-light-3: #79bbff;
   --el-color-primary-light-5: #a0cfff;
@@ -48,16 +48,16 @@ title: 后台主题样式优化方案
   --el-color-primary-light-8: #d9ecff;
   --el-color-primary-light-9: #ecf5ff;
   --el-color-primary-dark-2: #337ecc;
-  
+
   /* 成功色（绿色） */
   --el-color-success: #52c41a;
-  
+
   /* 警告色（橙色） */
   --el-color-warning: #fa8c16;
-  
+
   /* 危险色（红色） */
   --el-color-danger: #ff4d4f;
-  
+
   /* 信息色（灰蓝） */
   --el-color-info: #909399;
 }

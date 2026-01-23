@@ -145,7 +145,7 @@ title: 数据精炼系统 - 移动端样式适配requirements分析方案 (V1.0)
             height: auto !important; // 覆盖 PC 端的固定高度
             min-height: 400px;
             overflow: visible; // 允许内容撑开
-            
+
             .card-scroll-area {
                 overflow: visible; // 禁用内部滚动，改为页面级滚动
             }
@@ -162,7 +162,7 @@ title: 数据精炼系统 - 移动端样式适配requirements分析方案 (V1.0)
     // 3. 上传页垂直堆叠
     .step-upload {
         flex-direction: column;
-        
+
         &__section {
             width: 100%;
             margin-bottom: 20px;
@@ -173,7 +173,7 @@ title: 数据精炼系统 - 移动端样式适配requirements分析方案 (V1.0)
     .step-base-layout__footer {
         flex-direction: column-reverse; // 主按钮在最上方
         gap: 10px;
-        
+
         .el-button {
             width: 100%;
             margin-left: 0 !important;

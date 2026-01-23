@@ -51,7 +51,7 @@ public class UnitOfWork(AppDbContext context) : IUnitOfWork
     public async Task BeginTransactionAsync()
     {
         // 仅当没有活跃事务时开启
-        if (_transaction == null) 
+        if (_transaction == null)
         {
             _transaction = await _context.Database.BeginTransactionAsync();
         }
@@ -126,17 +126,17 @@ public class UnitOfWork(AppDbContext context) : IUnitOfWork
 public virtual async Task<T> AddAsync<T>(T t, bool autoSave = true) where T : class
 {
     await _context.Set<T>().AddAsync(t);
-    
+
     // 只有在 autoSave 为 true 时才提交
     if (autoSave)
     {
         await this.SaveAsync();
     }
-    
+
     // 清除缓存逻辑需注意：如果未提交，是否应该清除缓存？
     // 最佳实践：事务提交成功后再清除缓存。这需要 UnitOfWork 提供事件或在 Service 层手动处理。
     // 简单起见，暂保持原有逻辑，或仅在 autoSave=true 时清除。
-    if (autoSave) 
+    if (autoSave)
     {
         await RemoveCacheAsync<T>();
     }
@@ -165,36 +165,36 @@ public async Task CreateAppWithUser() {
 ```csharp
 // 在 Controller 或 编排级 Service 中
 public class SysAppController(
-    ISysAppService sysAppService, 
-    IUserService userService, 
+    ISysAppService sysAppService,
+    IUserService userService,
     IUnitOfWork uow // 注入 UoW
-) : ControllerBase 
+) : ControllerBase
 {
     [HttpPost("complex-create")]
-    public async Task<IActionResult> CreateComplex(Dto dto) 
+    public async Task<IActionResult> CreateComplex(Dto dto)
     {
         // 1. 开启事务
         await uow.BeginTransactionAsync();
-        
-        try 
+
+        try
         {
             // 2. 执行业务操作，传入 autoSave: false
             // 此时只是 Add 到 DbContext 内存，未生成 SQL，未 Commit
             var app = await sysAppService.AddAsync(dto.ToApp(), autoSave: false);
-            
+
             var user = dto.ToUser();
             user.AppId = app.Id; // 依赖关系
             await userService.AddAsync(user, autoSave: false);
 
             // 3. 统一提交
             // 此时 EF Core 会计算依赖图，生成 INSERT 语句，并在同一个事务中执行
-            await uow.CommitAsync(); 
-            
+            await uow.CommitAsync();
+
             // 4. 手动处理缓存（如果需要）
-            
+
             return Ok();
         }
-        catch (Exception) 
+        catch (Exception)
         {
             // 5. 失败回滚
             await uow.RollbackAsync();

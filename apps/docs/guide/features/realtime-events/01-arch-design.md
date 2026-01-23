@@ -64,7 +64,7 @@ public class SseClient
     public List<string>? Tags { get; set; }
     public DateTimeOffset ConnectedAt { get; } = DateTimeOffset.UtcNow;
     public DateTimeOffset LastActivity { get; set; } = DateTimeOffset.UtcNow;
-    
+
     // 内部使用
     internal HttpResponse Response { get; set; } = null!;
     internal CancellationTokenSource CancellationTokenSource { get; } = new();
@@ -94,7 +94,7 @@ public class SseMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!context.WebSockets.IsWebSocketRequest && 
+        if (!context.WebSockets.IsWebSocketRequest &&
             context.Request.Headers["Accept"] == "text/event-stream")
         {
             await HandleSseRequestAsync(context);
@@ -129,7 +129,7 @@ public class SseMiddleware
             {
                 client.LastActivity = DateTimeOffset.UtcNow;
                 await Task.Delay(TimeSpan.FromSeconds(30), context.RequestAborted);
-                
+
                 // 发送心跳
                 await SendHeartbeatAsync(context.Response);
             }
@@ -162,7 +162,7 @@ public class SseMiddleware
     private List<string>? GetClientTags(HttpRequest request)
     {
         var tags = new List<string>();
-        
+
         // 从查询字符串或头信息中提取标签
         if (request.Query.TryGetValue("tags", out var tagValues))
         {
@@ -215,7 +215,7 @@ public class RealtimeController : ControllerBase
         };
 
         await _sseService.BroadcastAsync(@event, dto.Tags?.ToArray());
-        
+
         return Ok(new { eventId = @event.EventId });
     }
 }
@@ -231,7 +231,7 @@ public class ProcessQoJob
 {
     private readonly ISseEventService _sseService;
     private readonly string _userId;
-    
+
     public ProcessQoJob(
         ISseEventService sseService,
         ICurrentUser currentUser)
@@ -263,7 +263,7 @@ public class ProcessQoJob
             {
                 // 处理逻辑...
                 await Task.Delay(100); // 模拟处理时间
-                
+
                 // 发送进度事件
                 var progress = (i + 1) * 100 / total;
                 await _sseService.SendEventAsync(new SseEvent
@@ -323,7 +323,7 @@ public class ProcessQoJob
 public class ExcelExportService
 {
     private readonly ISseEventService _sseService;
-    
+
     public async Task<string> ExportQuestionsAsync(long userId, List<long> questionIds)
     {
         // 发送开始导出事件
@@ -344,7 +344,7 @@ public class ExcelExportService
         {
             // 导出逻辑...
             var filePath = await GenerateExcelFileAsync(questionIds);
-            
+
             // 发送完成事件
             await _sseService.SendEventAsync(new SseEvent
             {
@@ -407,10 +407,10 @@ export class SseClient {
     if (this.options.tags?.length) {
       params.set('tags', this.options.tags.join(','))
     }
-    
+
     const fullUrl = `${this.url}?${params.toString()}`
     this.eventSource = new EventSource(fullUrl)
-    
+
     this.eventSource.onopen = () => {
       console.log('SSE连接已建立')
       this.reconnectAttempts = 0
@@ -418,12 +418,14 @@ export class SseClient {
     }
 
     this.eventSource.onmessage = (event) => {
-      if (event.data === ': heartbeat') return
-      
+      if (event.data === ': heartbeat')
+        return
+
       try {
         const sseEvent = JSON.parse(event.data)
         this.handleEvent(sseEvent)
-      } catch (e) {
+      }
+      catch (e) {
         console.error('SSE消息解析失败:', e)
       }
     }
@@ -456,10 +458,11 @@ export class SseClient {
   private handleEvent(event: any) {
     const callbacks = this.listeners.get(event.eventType)
     if (callbacks) {
-      callbacks.forEach(callback => {
+      callbacks.forEach((callback) => {
         try {
           callback(event.data)
-        } catch (e) {
+        }
+        catch (e) {
           console.error('事件处理errors:', e)
         }
       })
@@ -473,10 +476,10 @@ export class SseClient {
     }
 
     this.reconnectAttempts++
-    const delay = Math.min(this.reconnectDelay * Math.pow(2, this.reconnectAttempts), 30000)
-    
+    const delay = Math.min(this.reconnectDelay * 2 ** this.reconnectAttempts, 30000)
+
     console.log(`尝试重新连接 (${this.reconnectAttempts}/${this.maxReconnectAttempts})...`)
-    
+
     setTimeout(() => this.connect(), delay)
   }
 
@@ -492,25 +495,8 @@ export class SseClient {
 ### 4.2 Vue组件使用示例
 
 ```vue
-<template>
-  <div class="job-progress">
-    <el-progress 
-      :percentage="progress" 
-      :status="completed ? 'success' : null"
-    />
-    <p>{{ message }}</p>
-    
-    <!-- 导出结果 -->
-    <div v-if="exportResult" class="export-result">
-      <el-button type="primary" @click="downloadFile">
-        下载导出文件
-      </el-button>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { SseClient } from '@/utils/sse-client'
 
 const props = defineProps<{
@@ -569,12 +555,29 @@ onUnmounted(() => {
   sseClient?.close()
 })
 
-const downloadFile = () => {
+function downloadFile() {
   if (exportResult.value?.downloadUrl) {
     window.open(exportResult.value.downloadUrl)
   }
 }
 </script>
+
+<template>
+  <div class="job-progress">
+    <el-progress
+      :percentage="progress"
+      :status="completed ? 'success' : null"
+    />
+    <p>{{ message }}</p>
+
+    <!-- 导出结果 -->
+    <div v-if="exportResult" class="export-result">
+      <el-button type="primary" @click="downloadFile">
+        下载导出文件
+      </el-button>
+    </div>
+  </div>
+</template>
 ```
 
 ## 5. 配置与部署
@@ -596,7 +599,7 @@ location /api/realtime/ {
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    
+
     # SSE特殊配置
     proxy_buffering off;
     proxy_cache off;
@@ -619,7 +622,7 @@ public class SseMetrics
     public async Task LogConnectionStats()
     {
         var stats = await _sseService.GetConnectionStatsAsync();
-        
+
         _logger.LogInformation(
             "SSE连接统计 - 总连接数: {Total}, 活跃连接: {Active}, 用户数: {Users}",
             stats.TotalConnections,
@@ -636,13 +639,13 @@ public class SseMetrics
 public class SsePerformanceTracker
 {
     private readonly IMetrics _metrics;
-    
+
     public void TrackEventSent(string eventType, long durationMs)
     {
         _metrics.Counter("sse.events.sent")
             .Tag("event_type", eventType)
             .Increment();
-            
+
         _metrics.Histogram("sse.events.duration")
             .Tag("event_type", eventType)
             .Observe(durationMs);
@@ -664,7 +667,7 @@ private async Task<bool> AuthenticateAsync(HttpContext context)
         await context.Response.WriteAsync("Unauthorized");
         return false;
     }
-    
+
     // 可以添加更细粒度的权限检查
     return true;
 }
@@ -677,18 +680,18 @@ public class SseConnectionLimiter
 {
     private readonly ConcurrentDictionary<string, int> _userConnections = new();
     private readonly int _maxConnectionsPerUser = 5;
-    
+
     public bool CanUserConnect(string userId)
     {
         var current = _userConnections.GetOrAdd(userId, 0);
         return current < _maxConnectionsPerUser;
     }
-    
+
     public void IncrementUserConnections(string userId)
     {
         _userConnections.AddOrUpdate(userId, 1, (_, current) => current + 1);
     }
-    
+
     public void DecrementUserConnections(string userId)
     {
         _userConnections.AddOrUpdate(userId, 0, (_, current) => Math.Max(0, current - 1));
@@ -722,7 +725,7 @@ public class RedisRealtimeChannel : IRealtimeChannel
 {
     private readonly IConnectionMultiplexer _redis;
     private readonly IDatabase _database;
-    
+
     public async Task PublishAsync(RealtimeEvent @event)
     {
         await _database.PublishAsync("realtime:events", JsonSerializer.Serialize(@event));

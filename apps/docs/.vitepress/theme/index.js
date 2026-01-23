@@ -5,5 +5,5 @@ export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
     // register global components if needed
-  }
+  },
 }

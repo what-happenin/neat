@@ -36,7 +36,7 @@ lastUpdated: true
 *   使用 `Fluent API` 配置分离：将每个实体的配置写在单独的 `IEntityTypeConfiguration<T>` 实现中，并在 `AppDbContext` 中动态加载。
     ```csharp
     // 推荐：自动加载当前程序集下所有的配置，删除 dll 后自动失效
-    modelBuilder.ApplyConfigurationsFromAssembly(typeof(LearningModule).Assembly); 
+    modelBuilder.ApplyConfigurationsFromAssembly(typeof(LearningModule).Assembly);
     ```
 *   如果必须在 DbContext 中显式声明 `DbSet`，请按模块分块注释，方便 regex 识别和删除。
 

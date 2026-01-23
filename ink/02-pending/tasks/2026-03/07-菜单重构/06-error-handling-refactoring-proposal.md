@@ -55,19 +55,19 @@ HandlerException(context, warnResponse, cmsException.GetCode());
 public enum ErrorCode
 {
     Success = 200,      // 操作成功
-    
+
     // --- 认证与授权 (对应 HTTP 401/403) ---
     AuthFailed = 401,   // 认证失败 (未登录/Token无效)
     TokenExpired = 401, // 令牌过期 (修正：原403 -> 改为 401)
     NoPermission = 403, // 无权限 (修正：原407 -> 改为 403)
-    
+
     // --- 客户端错误 (对应 HTTP 400/404) ---
     Fail = 400,         // 通用业务失败 (逻辑校验不通过)
     ParamError = 400,   // 参数错误 (原422 -> 建议统一为400或保持422但前端需兼容)
     NotFound = 404,     // 资源不存在
     RepeatField = 400,  // 字段重复 (原416 -> 改为 400)
     Inoperable = 400,   // 禁止操作 (原405 -> 改为 400)
-    
+
     // --- 服务器错误 (对应 HTTP 500) ---
     Error = 500,        // 系统内部错误
     ManyRequests = 503  // 请求过频
@@ -86,7 +86,7 @@ public enum ErrorCode
 public class ResponseException : ApplicationException
 {
     public ErrorCode ErrorCode { get; }
-    
+
     // 构造函数只接收 Message 和 ErrorCode
     // HTTP 状态码将由 Filter 根据 ErrorCode 自动决定
     public ResponseException(string message, ErrorCode errorCode = ErrorCode.Fail) : base(message)
@@ -106,15 +106,15 @@ public void OnException(ExceptionContext context)
     {
         // 自动映射逻辑
         int statusCode = (int)ex.ErrorCode; // 默认使用枚举值
-        
+
         // 特殊修正映射 (如果枚举值和标准HTTP码不一致)
         if (ex.ErrorCode == ErrorCode.TokenExpired) statusCode = 401;
         if (ex.ErrorCode == ErrorCode.NoPermission) statusCode = 403;
         if (ex.ErrorCode == ErrorCode.Fail) statusCode = 400;
-        
+
         // 构造响应
         var response = new ResponseMessage(ex.ErrorCode, ex.Message, context.HttpContext);
-        
+
         context.Result = new JsonResult(response) { StatusCode = statusCode };
         context.ExceptionHandled = true;
     }

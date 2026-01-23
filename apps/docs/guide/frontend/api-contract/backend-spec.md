@@ -41,7 +41,7 @@ public class SysAppController : ControllerBase
     /// </summary>
     [HttpGet]
     // ✨ 2. 明确成功(200)时返回 List<SysAppDto>
-    [ProducesResponseType(typeof(IEnumerable<SysAppDto>), StatusCodes.Status200OK)] 
+    [ProducesResponseType(typeof(IEnumerable<SysAppDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<SysAppDto>>> GetList([FromQuery] SysAppParameter param)
     {
         var list = await _service.GetListAsync(param);
@@ -74,7 +74,7 @@ public class SysAppController : ControllerBase
         // 符合 RESTful 标准
         return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
-    
+
     /// <summary>
     /// 删除应用
     /// </summary>
@@ -94,7 +94,7 @@ public class SysAppController : ControllerBase
 ### ❌ 错误写法
 ```csharp
 [HttpGet]
-public async Task<IActionResult> GetList() 
+public async Task<IActionResult> GetList()
 {
     return Ok(list); // Swagger 不知道 list 是什么类型
 }
@@ -105,7 +105,7 @@ public async Task<IActionResult> GetList()
 ```csharp
 [HttpGet]
 [ProducesResponseType(typeof(List<SysAppDto>), 200)]
-public async Task<ActionResult<List<SysAppDto>>> GetList() 
+public async Task<ActionResult<List<SysAppDto>>> GetList()
 {
     return Ok(list);
 }

@@ -2,7 +2,6 @@
 title: 02-optimization-suggestions
 ---
 
-
 ### 3. 菜单权限设计优化建议 (针对小团队、可复用、可拓展)
 
 针对您目前基于 `AuthorizeFilter` 和 `ActionType` 枚举的设计，以下是无需大改代码架构的优化建议：

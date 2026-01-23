@@ -55,13 +55,13 @@ deploy/
 services:
   neat-sqlserver:
     volumes:
-      - ./deploy/data/mssql:/var/opt/mssql/data  # 数据持久化
-  
+      - ./deploy/data/mssql:/var/opt/mssql/data # 数据持久化
+
   neat-gateway:
     volumes:
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf
       - ./deploy/nginx/conf.d:/etc/nginx/conf.d
-      - ./deploy/logs/nginx:/var/log/nginx  # 日志输出
+      - ./deploy/logs/nginx:/var/log/nginx # 日志输出
 ```
 
 ## 初始化

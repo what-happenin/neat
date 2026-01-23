@@ -59,15 +59,15 @@
 
 ```csharp
 // 1. 定义根节点（如果有）
-var orderRoot = new MenuNode(600, "订单管理", "order_root", "order:root:view", "", "iconfont icon-order", "home/index.vue", "", "Order", "show") 
-{ 
-    SortId = 60 
+var orderRoot = new MenuNode(600, "订单管理", "order_root", "order:root:view", "", "iconfont icon-order", "home/index.vue", "", "Order", "show")
+{
+    SortId = 60
 };
 
 // 2. 定义子节点
-var orderList = new MenuNode(610, "订单列表", "order_list", "order:list:view", "/order/list", "", "order/list.vue", "/order/list", "Order", "show,view,edit,delete") 
-{ 
-    SortId = 10 
+var orderList = new MenuNode(610, "订单列表", "order_list", "order:list:view", "/order/list", "", "order/list.vue", "/order/list", "Order", "show,view,edit,delete")
+{
+    SortId = 10
 };
 
 // 3. 挂载

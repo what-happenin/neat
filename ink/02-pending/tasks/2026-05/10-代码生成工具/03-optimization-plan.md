@@ -19,7 +19,7 @@
     ```csharp
     // 伪代码
     var slnDir = FindSlnDir();
-    return Directory.GetParent(slnDir).FullName; 
+    return Directory.GetParent(slnDir).FullName;
     ```
 
 ### 2.2 模板升级 (Template Update)

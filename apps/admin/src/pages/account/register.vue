@@ -1,6 +1,6 @@
 <script setup>
+import { Validators } from '@app/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
-import { Validators } from '../../utils/validator'
 
 const { proxy } = getCurrentInstance()
 const formRef = ref(null)
@@ -27,7 +27,10 @@ function onSubmit() {
       method: 'post',
       url: '/account/manager/register',
       data: { userName: model.userName, password: model.password },
-      success() { proxy.$message.success('注册成功，请登录'); proxy.$router.push('/account/login') },
+      success() {
+        proxy.$message.success('注册成功，请登录')
+        proxy.$router.push('/account/login')
+      },
       complete() { loading.value = false },
     })
   })
@@ -42,7 +45,7 @@ function onSubmit() {
         <div class="title">
           账号注册
         </div>
-        <el-form ref="formRef" :model="model" :rules="rules" autocomplete="off" @submit.native.prevent>
+        <el-form ref="formRef" :model="model" :rules="rules" autocomplete="off" @submit.prevent>
           <el-form-item prop="userName">
             <el-input v-model="model.userName" placeholder="请输入用户名" prefix-icon="User" autocomplete="off" />
           </el-form-item>

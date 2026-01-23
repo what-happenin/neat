@@ -23,7 +23,7 @@
 1.  **隔离策略 (Isolation)**: 新规范**完全不修改** `assets/scss` 中的旧有文件（如 `_content.scss`, `_toolbar.scss`）。所有新样式封装在组件内部 (`scoped`) 或使用全新的命名空间。
 2.  **组件优先 (Component-First)**: 废弃“写 HTML + 加 class”的开发模式。所有布局元素（容器、工具栏、表格区）必须封装为 Vue 组件。
 3.  **去前缀 (Clean Naming)**: 组件命名保持简洁，不使用项目前缀（如 `NeatToolbar` -> `Toolbar`）。
-4.  **渐进式迁移 (Progressive)**: 
+4.  **渐进式迁移 (Progressive)**:
     *   **旧页面 (Type A)**: 保持不动，仅修复 Bug。
     *   **自研页面 (Type B)**: 建议在迭代时迁移到新规范。
     *   **新页面**: 强制使用新规范。
@@ -64,12 +64,12 @@
 <template>
   <div class="neat-toolbar">
     <!-- 1. 搜索区插槽 -->
-    <div class="toolbar-search" v-if="$slots.search">
+    <div v-if="$slots.search" class="toolbar-search">
       <slot name="search" />
     </div>
-    
+
     <!-- 2. 操作区插槽 (自动推向右侧) -->
-    <div class="toolbar-actions" v-if="$slots.actions">
+    <div v-if="$slots.actions" class="toolbar-actions">
       <slot name="actions" />
     </div>
   </div>
@@ -86,7 +86,7 @@
   flex-wrap: wrap;
   gap: var(--app-margin); /* 使用 Token */
   margin-bottom: var(--app-margin);
-  
+
   .toolbar-search {
     flex: 1;
     min-width: 200px;
@@ -173,7 +173,7 @@ src/
 
 #### 1. `<PageContainer>` (New)
 *   **作用**: 统一页面的 Padding、背景色和滚动条行为。
-*   **特性**: 
+*   **特性**:
     *   移除对 `.mainbody` 全局样式的依赖。
     *   内置 `LocationBar` (可选)。
     *   使用 `flex` 布局确保 footer 沉底或表格自适应高度。
@@ -191,7 +191,7 @@ src/
 
 #### 3. `<ProTable>` (Enhance)
 *   **现状**: `setting/app` 中使用的 `ProTable` 已经包含分页和表格，是个很好的起点。
-*   **改进**: 
+*   **改进**:
     *   将 `.table-card` 的样式（如 padding, border）内收到组件中。
     *   支持“自适应高度”模式，自动计算表格高度以填充剩余屏幕空间（Sticky Header）。
 
@@ -203,7 +203,7 @@ src/
 
 ### 场景二：重构 Type B (自研旧版) 页面
 *   **成本**: **中** (约 1-2 小时/页)。
-*   **方式**: 
+*   **方式**:
     1.  替换根节点为 `<PageContainer>`。
     2.  将 `ToolbarBox` + HTML 替换为 `<Toolbar>`。
     3.  将 `el-table` + `Pager` 替换为 `<ProTable>`。

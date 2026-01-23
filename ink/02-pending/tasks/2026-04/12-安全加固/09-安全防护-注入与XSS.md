@@ -39,7 +39,7 @@ public static class XssHelper
         _sanitizer.AllowedAttributes.Add("style"); // 视情况开启
         // 禁止危险标签
         _sanitizer.RemovingTag += (s, e) => {
-            if (e.Tag.TagName == "script" || e.Tag.TagName == "iframe") 
+            if (e.Tag.TagName == "script" || e.Tag.TagName == "iframe")
                 Console.WriteLine($"Blocked tag: {e.Tag.TagName}");
         };
     }
@@ -87,7 +87,7 @@ app.Use(async (context, next) =>
     context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
     // CSP 内容安全策略 (按需配置，严格限制脚本来源)
     // context.Response.Headers.Append("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://trusted.cdn.com;");
-    
+
     await next();
 });
 ```

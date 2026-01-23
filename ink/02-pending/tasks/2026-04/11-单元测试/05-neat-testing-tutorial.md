@@ -39,7 +39,7 @@ namespace UnitTests.Core.Helpers
 
             // 3. Assert (断言): 验证结果是否符合预期
             // 翻译：result 应该是 True
-            result.Should().BeTrue(); 
+            result.Should().BeTrue();
         }
 
         // [Theory] 标记这是一个参数化测试，可以传多组数据
@@ -120,7 +120,7 @@ namespace IntegrationTests.Api
             // 2. 读取返回内容 (假设返回的是标准的 PaginationList 结构)
             // dynamic 可以偷懒，或者你可以写具体的类型
             var result = await response.Content.ReadFromJsonAsync<dynamic>();
-            
+
             // 3. 简单的验证
             ((int)result.total).Should().BeGreaterThanOrEqualTo(0);
         }
@@ -130,10 +130,10 @@ namespace IntegrationTests.Api
         {
             // Arrange
             // 只有登录才能添加，我们需要模拟 Token (进阶话题，目前先假设接口允许匿名或 Factory 已处理 Auth)
-            var newBank = new QuestionBankReqDto 
-            { 
-                Title = "单元测试专用题库", 
-                Description = "自动创建的" 
+            var newBank = new QuestionBankReqDto
+            {
+                Title = "单元测试专用题库",
+                Description = "自动创建的"
             };
 
             // Act
@@ -141,7 +141,7 @@ namespace IntegrationTests.Api
 
             // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK);
-            
+
             // 验证库里真的有了? (这是集成测试的强大之处，你可以再查一遍)
             // var checkResponse = await _client.GetAsync("/api/testing/question-bank/options");
             // ...
@@ -179,7 +179,7 @@ public class QuestionBankApiTests : IClassFixture<CustomWebApplicationFactory<Pr
     {
         // Arrange
         // 一行代码完成登录！默认使用 admin 账号
-        await _factory.AuthenticateAsync(_client); 
+        await _factory.AuthenticateAsync(_client);
 
         // Act
         // 现在可以调用需要登录的接口了
@@ -192,7 +192,6 @@ public class QuestionBankApiTests : IClassFixture<CustomWebApplicationFactory<Pr
 ```
 
 > **注意**：`AuthenticateAsync` 方法默认使用 `admin / 123456` 登录。如果你需要测试其他用户，可以传参：`await _factory.AuthenticateAsync(_client, "teacher", "123456");` (前提是数据库里得有这个用户)。
-
 
 ---
 

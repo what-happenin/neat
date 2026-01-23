@@ -1,14 +1,12 @@
-
 // 文件操作工具类
-import { ElMessage } from 'element-plus'
 
 /**
  * 导出/下载文件 (复用管理端逻辑)
- * @param {Object} options 配置项
+ * @param {object} options 配置项
  * @param {string} options.url 请求URL
- * @param {Object} options.params 请求参数
+ * @param {object} options.params 请求参数
  * @param {string} [options.fileName] 自定义文件名
- * @param {boolean} [options.loading=false] 是否显示Loading
+ * @param {boolean} [options.loading] 是否显示Loading
  * @param {Function} [options.onBefore] 请求前回调
  * @param {Function} [options.onSuccess] 成功回调
  * @param {Function} [options.onError] 失败回调
@@ -25,7 +23,7 @@ export async function exportFile(options) {
     onSuccess,
     onError,
     onFinally,
-    api // 必须传入 useHttp 或类似封装
+    api, // 必须传入 useHttp 或类似封装
   } = options
 
   if (!api) {
@@ -44,7 +42,7 @@ export async function exportFile(options) {
       .filter(([_, value]) => value !== null && value !== undefined && value !== '')
       .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
       .join('&')
-    
+
     let fullUrl = url
     if (queryParams) {
       // 如果 URL 已有参数，则用 & 连接，否则用 ? 连接
@@ -56,7 +54,7 @@ export async function exportFile(options) {
       method: 'get',
       url: fullUrl,
       responseType: 'blob', // 关键：指定返回类型为 blob
-      loading: loading, // 是否显示全局 loading
+      loading, // 是否显示全局 loading
       success: (res) => {
         // useHttp 的 success 回调返回的是 { status, contentType, pagination, data }
         // 这里的 res 实际上是 handleSuccess 返回的对象
@@ -72,11 +70,12 @@ export async function exportFile(options) {
             if (filenameStarMatch && filenameStarMatch[1]) {
               try {
                 downloadFileName = decodeURIComponent(filenameStarMatch[1])
-              } catch (e) {
+              }
+              catch (e) {
                 console.warn('解析 filename* 失败:', e)
               }
             }
-            
+
             // 如果没有 filename*，则解析普通 filename
             if (!downloadFileName) {
               const filenameMatch = contentDisposition.match(/filename[^*][^;=\n]*=((['"]).*?\2|[^;\n]*)/)
@@ -84,24 +83,26 @@ export async function exportFile(options) {
                 downloadFileName = filenameMatch[1].replace(/['"]/g, '')
                 try {
                   downloadFileName = decodeURIComponent(downloadFileName)
-                } catch (e) {
+                }
+                catch (e) {
                   // 解码失败，使用原始文件名
                 }
               }
             }
           }
         }
-        
+
         if (!downloadFileName) {
-            downloadFileName = `导出文件_${new Date().getTime()}.xlsx`
+          downloadFileName = `导出文件_${new Date().getTime()}.xlsx`
         }
 
         // 5. 下载文件
         const blob = res.data // 假设 res.data 是 Blob
         if (!blob) {
-            console.error('下载失败：响应内容为空')
-            if (onError) onError(new Error('响应内容为空'))
-            return
+          console.error('下载失败：响应内容为空')
+          if (onError)
+            onError(new Error('响应内容为空'))
+          return
         }
 
         const blobUrl = window.URL.createObjectURL(blob)
@@ -111,7 +112,7 @@ export async function exportFile(options) {
         link.style.display = 'none'
         document.body.appendChild(link)
         link.click()
-        
+
         // 延迟移除，确保下载完成
         setTimeout(() => {
           document.body.removeChild(link)
@@ -134,9 +135,10 @@ export async function exportFile(options) {
         if (onFinally) {
           onFinally()
         }
-      }
+      },
     })
-  } catch (error) {
+  }
+  catch (error) {
     console.error('导出异常:', error)
     if (onError) {
       onError(error)

@@ -39,8 +39,8 @@ services:
   neat-gateway:
     image: ...
     ports:
-      - "80:80"
-      - "443:443"
+      - '80:80'
+      - '443:443'
     volumes:
       # 挂载配置
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
@@ -116,12 +116,12 @@ acme.sh --install-cert \
 server {
     listen 80;
     server_name <web_domain>;
-    
+
     # 保持 ACME 验证路径畅通
     location ^~ /.well-known/acme-challenge/ {
         alias /usr/share/nginx/html/.well-known/acme-challenge/;
     }
-    
+
     location / {
         return 301 https://$host$request_uri;
     }
@@ -134,7 +134,7 @@ server {
 
     ssl_certificate /etc/nginx/ssl/<project>.crt;
     ssl_certificate_key /etc/nginx/ssl/<project>.key;
-    
+
     # ... SSL 优化参数 ...
 
     location / {
@@ -142,7 +142,7 @@ server {
         index index.html;
         try_files $uri $uri/ /index.html;
     }
-    
+
     location /api/ {
         proxy_pass http://neat-api:5000/;
         # ... 代理头部设置 ...
@@ -183,7 +183,7 @@ custom_domains = <web_domain>,<admin_domain>
 type = tcp
 local_ip = neat-gateway
 local_port = 443
-remote_port = 443 
+remote_port = 443
 # 注意：这要求公网服务器的 443 端口未被占用，或公网服务器也使用 Nginx 进行 4 层转发。
 ```
 

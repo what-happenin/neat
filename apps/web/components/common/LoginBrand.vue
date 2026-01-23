@@ -1,29 +1,31 @@
 <template>
-	<div class="login-brand-box">
-		<div class="brand-content">
-			<div class="logo">
-				<!-- 可以在这里放Logo图片 -->
-				<i class="iconfont icon-shujuhuitong"></i>
-			</div>
-			<h1>简序·Neat</h1>
-			<p class="slogan">让数据整理更简单</p>
-			<div class="features">
-				<div class="feature-item">
-					<i class="iconfont icon-zhitongche"></i>
-					<span>智能清洗</span>
-				</div>
-				<div class="feature-item">
-					<i class="iconfont icon-yunyingzhongxin"></i>
-					<span>格式转换</span>
-				</div>
-				<div class="feature-item">
-					<i class="iconfont icon-shujuwajue"></i>
-					<span>批量处理</span>
-				</div>
-			</div>
-		</div>
-		<div class="brand-bg"></div>
-	</div>
+  <div class="login-brand-box">
+    <div class="brand-content">
+      <div class="logo">
+        <!-- 可以在这里放Logo图片 -->
+        <i class="iconfont icon-shujuhuitong" />
+      </div>
+      <h1>简序·Neat</h1>
+      <p class="slogan">
+        让数据整理更简单
+      </p>
+      <div class="features">
+        <div class="feature-item">
+          <i class="iconfont icon-zhitongche" />
+          <span>智能清洗</span>
+        </div>
+        <div class="feature-item">
+          <i class="iconfont icon-yunyingzhongxin" />
+          <span>格式转换</span>
+        </div>
+        <div class="feature-item">
+          <i class="iconfont icon-shujuwajue" />
+          <span>批量处理</span>
+        </div>
+      </div>
+    </div>
+    <div class="brand-bg" />
+  </div>
 </template>
 
 <style lang="scss" scoped>
@@ -53,7 +55,7 @@
 		opacity: 0.65; // 降低背景图片/颜色的不透明度，让底层的渐变色和文字更突出
 		z-index: 1;
 		transition: opacity 0.5s;
-		
+
 		// 添加一个深色遮罩层，确保文字在亮色图片上也能看清
 		&::after {
 			content: '';
@@ -104,18 +106,18 @@
 			display: flex;
 			justify-content: center;
 			gap: 40px; // 增加间距
-			
+
 			.feature-item {
 				display: flex;
 				flex-direction: column;
 				align-items: center;
 				gap: 15px;
 				transition: transform 0.3s;
-				
+
 				&:hover {
 					transform: translateY(-5px);
 				}
-				
+
 				i {
 					font-size: 32px; // 放大图标
 					background: rgba(255,255,255,0.15);
@@ -124,7 +126,7 @@
 					backdrop-filter: blur(5px);
 					border: 1px solid rgba(255,255,255,0.2);
 				}
-				
+
 				span {
 					font-size: 16px;
 					font-weight: 500;

@@ -73,10 +73,10 @@ title: 文件存储层重构与优化方案
 public static void AddFileStorage(this IServiceCollection services, IConfiguration config)
 {
     var provider = config["FileServer"] ?? "Local";
-    
+
     // 注册 URL 提供者
     services.AddScoped<IFileUrlProvider, FileUrlProvider>();
-    
+
     // 注册存储实现
     if (provider == "AliyunOss")
     {
@@ -112,17 +112,17 @@ public async Task<FileDto> CropAsync(string fileUri, ...)
 {
     // 1. 解析 key
     string key = PathKeyHelper.ToObjectKey(fileUri);
-    
+
     // 2. 从存储层获取流 (兼容 Local 和 OSS)
     using var originalStream = await _storage.GetAsync(key);
     if (originalStream == null) throw new Exception("原文件不存在");
-    
+
     // 3. 转为 byte[] 进行图片处理
     byte[] originalBytes = await originalStream.ToByteArrayAsync(); // 需扩展方法
-    
+
     // 4. 处理图片 (ImageHelper)
     byte[] croppedBytes = ImageHelper.MakeThumbnail(originalBytes, ...);
-    
+
     // 5. 保存回存储层
     // ...
 }

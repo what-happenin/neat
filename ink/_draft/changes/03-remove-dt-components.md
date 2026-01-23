@@ -54,9 +54,9 @@ TARGET_EXTENSIONS = ('.vue', '.js', '.ts')
 
 # 特殊映射表：旧名称 -> 新名称 (不包含 .vue 后缀)
 SPECIAL_MAPPINGS = {
-    'DtMenu': 'TreeMenu',      
-    'DtLocation': 'LocationBar', 
-    'DtConfig': 'SiteConfig',    
+    'DtMenu': 'TreeMenu',
+    'DtLocation': 'LocationBar',
+    'DtConfig': 'SiteConfig',
 }
 
 def get_rename_map():

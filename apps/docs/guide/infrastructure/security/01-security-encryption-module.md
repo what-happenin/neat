@@ -88,10 +88,10 @@ public class AlipayNotifyService : IAlipayNotifyService
     public void VerifyCallback(Dictionary<string, string> params)
     {
         // ... 获取 content, sign, publicKey ...
-        
+
         // 使用服务验证签名
         bool isValid = _signatureService.Verify(content, sign, publicKey);
-        
+
         if (!isValid)
         {
             throw new Exception("签名验证失败");

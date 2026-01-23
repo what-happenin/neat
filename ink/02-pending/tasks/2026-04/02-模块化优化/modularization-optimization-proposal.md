@@ -46,13 +46,13 @@ author: System Architect
     public static partial class Permissions { }
 
     // Permissions.System.cs
-    public static partial class Permissions 
+    public static partial class Permissions
     {
         public static class System { ... }
     }
 
     // Permissions.Learning.cs
-    public static partial class Permissions 
+    public static partial class Permissions
     {
         public static class Learning { ... }
     }

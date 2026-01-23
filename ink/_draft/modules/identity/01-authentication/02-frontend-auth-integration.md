@@ -4,10 +4,10 @@ title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 
 # 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 
-> 这篇文档从“前端视角”整理：  
-> - 登录页面应该怎么调后端接口？  
-> - Token 保存在什么地方？  
-> - axios 请求如何自动带上 Token？  
+> 这篇文档从“前端视角”整理：
+> - 登录页面应该怎么调后端接口？
+> - Token 保存在什么地方？
+> - axios 请求如何自动带上 Token？
 > - Token 过期后前端是怎么刷新 / 重新登录的？
 
 主要参考代码：
@@ -27,9 +27,9 @@ title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 
 用一句话描述前端侧逻辑：
 
-> 登录页提交用户名/密码 + 验证码 → 拿到 AccessToken + RefreshToken → 存到 localStorage + Pinia →  
-> 之后所有 axios 请求自动在请求头带上 Authorization: Bearer xxx →  
-> 如果后端返回“Token 过期”，前端自动用 RefreshToken 换新 Token →  
+> 登录页提交用户名/密码 + 验证码 → 拿到 AccessToken + RefreshToken → 存到 localStorage + Pinia →
+> 之后所有 axios 请求自动在请求头带上 Authorization: Bearer xxx →
+> 如果后端返回“Token 过期”，前端自动用 RefreshToken 换新 Token →
 > 换新失败或没有 RefreshToken -> 执行 logout，跳回登录页。
 
 可以对照下面几个关键文件一起看。
@@ -58,17 +58,17 @@ const httpConfig = {
 - 获取 Token：
 
 ```js
-const getToken = () => {
-  let tokenObj = JSON.parse(window.localStorage.getItem(httpConfig.tokenKey))
-  return tokenObj ? tokenObj : {}
+function getToken() {
+  const tokenObj = JSON.parse(window.localStorage.getItem(httpConfig.tokenKey))
+  return tokenObj || {}
 }
 ```
 
 - 存入 Token：
 
 ```js
-const setToken = (accessToken, refreshToken) => {
-  let token = { 'accessToken' : accessToken, 'refreshToken' : refreshToken }
+function setToken(accessToken, refreshToken) {
+  const token = { accessToken, refreshToken }
   window.localStorage.setItem(httpConfig.tokenKey, JSON.stringify(token))
 }
 ```
@@ -76,12 +76,12 @@ const setToken = (accessToken, refreshToken) => {
 - 删除 Token：
 
 ```js
-const removeToken = () => {
+function removeToken() {
   window.localStorage.removeItem(httpConfig.tokenKey)
 }
 ```
 
-也就是说：  
+也就是说：
 **Token 是以 JSON 字符串的形式保存在 `localStorage["dtcms_admin_token"]` 里**，里面有两个字段：
 
 ```json
@@ -106,23 +106,24 @@ export const useUserStore = defineStore('userStore', {
   },
   actions: {
     login(token) {
-      this.token = token;
+      this.token = token
       http.setToken(token.accessToken, token.refreshToken)
-      router.push({path: '/'})
+      router.push({ path: '/' })
     },
     async logout() {
       try {
-        await http.request({ url: '/auth/logout', method: 'post' });
-      } catch (e) { console.error('Logout failed:', e); }
-      this.token = {};
+        await http.request({ url: '/auth/logout', method: 'post' })
+      }
+      catch (e) { console.error('Logout failed:', e) }
+      this.token = {}
       http.removeToken()
-      router.replace({path: '/login'})
+      router.replace({ path: '/login' })
     },
   },
 })
 ```
 
-前端登录后的“单一事实来源”是这个 `userStore.token`，  
+前端登录后的“单一事实来源”是这个 `userStore.token`，
 `isLoggedIn` 只是判断有没有 `accessToken`。
 
 ---
@@ -131,7 +132,7 @@ export const useUserStore = defineStore('userStore', {
 
 ### 3.1 登录页面如何调后端
 
-示例（账号模块登录页）：  
+示例（账号模块登录页）：
 [admin/src/pages/account/login.vue](file:///c:/Users/hongj/source/my-projects/neat/admin/src/pages/account/login.vue)
 
 核心逻辑（提交表单时）：
@@ -144,11 +145,11 @@ proxy.$api.request({
   beforeSend() { datas.btnLoading = true },
   success(res) {
     // 保存 Token，并跳转
-    let tokenObj = {
-      'accessToken': res.data.accessToken,
-      'refreshToken': res.data.refreshToken
-    };
-    userStore.login(tokenObj);
+    const tokenObj = {
+      accessToken: res.data.accessToken,
+      refreshToken: res.data.refreshToken
+    }
+    userStore.login(tokenObj)
   },
   complete() { datas.btnLoading = false }
 })
@@ -166,7 +167,7 @@ proxy.$api.request({
 如果你以后新增别的登录页面，只要：
 
 1. 调用同一个 `/auth/login` 或对应的登录接口；
-2. 在 success 回调里同样调用 `userStore.login(tokenObj)`；  
+2. 在 success 回调里同样调用 `userStore.login(tokenObj)`；
 就能复用现有的 Token 管理逻辑。
 
 ### 3.2 登录状态检查：路由守卫
@@ -189,7 +190,8 @@ router.beforeEach((to, from, next) => {
       return
     }
     next('/login')
-  } else {
+  }
+  else {
     next()
   }
 })
@@ -210,7 +212,7 @@ router.beforeEach((to, from, next) => {
 ### 4.1 请求拦截器：自动加 Bearer Token
 
 ```js
-instance.interceptors.request.use(config => {
+instance.interceptors.request.use((config) => {
   const accessToken = getToken().accessToken
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`
@@ -230,15 +232,15 @@ instance.interceptors.request.use(config => {
 ### 4.2 响应拦截器：处理 Token 过期
 
 ```js
-instance.interceptors.response.use(response => {
-  return response;
-}, error => {
-  let resp = error.response
+instance.interceptors.response.use((response) => {
+  return response
+}, (error) => {
+  const resp = error.response
   if (resp && resp.status === 401 && resp.headers['token-expired']) {
     return refreshToken(error)
   }
   return Promise.reject(error)
-});
+})
 ```
 
 约定：
@@ -253,10 +255,10 @@ instance.interceptors.response.use(response => {
 函数 `refreshToken` 定义在同一文件：
 
 ```js
-const refreshToken = (error) => {
+function refreshToken(error) {
   const store = useUserStore()
   const config = error.response.config
-  let reToken = getToken().refreshToken
+  const reToken = getToken().refreshToken
 
   if (!reToken) {
     store.logout()
@@ -266,24 +268,25 @@ const refreshToken = (error) => {
   if (!httpConfig.isRefreshing) {
     httpConfig.isRefreshing = true
     return new Promise((resolve, reject) => {
-      instance.post('/auth/retoken', { 'refreshToken': reToken }).then(res => {
+      instance.post('/auth/retoken', { refreshToken: reToken }).then((res) => {
         config.headers.Authorization = `Bearer ${res.data.accessToken}`
         setToken(res.data.accessToken, res.data.refreshToken)
 
         httpConfig.requests.forEach(cb => cb(res.data.accessToken))
         httpConfig.requests = []
         resolve(axios(config))
-      }).catch(err => {
+      }).catch((err) => {
         reject(err)
       }).finally(() => {
         httpConfig.isRefreshing = false
       })
     })
-  } else {
+  }
+  else {
     return new Promise((resolve) => {
       httpConfig.requests.push((accessToken) => {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-        resolve(axios(config));
+        config.headers.Authorization = `Bearer ${accessToken}`
+        resolve(axios(config))
       })
     })
   }
@@ -292,12 +295,12 @@ const refreshToken = (error) => {
 
 理解这个逻辑可以分 3 步：
 
-1. **没有 RefreshToken**：  
+1. **没有 RefreshToken**：
    - 调用 `store.logout()`，清空本地 Token，跳登录。
 2. **第一次触发刷新**：
    - 设置 `isRefreshing = true`；
    - 调用 `/auth/retoken`：
-     - 成功：更新本地 Token（`setToken`），重试原请求；  
+     - 成功：更新本地 Token（`setToken`），重试原请求；
        同时执行等待队列里的其他请求；
      - 失败：直接 reject，外部可以再走统一errors提示。
 3. **刷新期间有多个请求同时 401**：
@@ -347,14 +350,14 @@ async logout() {
 
 ## 6. 示例：在任意页面使用当前 Token
 
-有时候你需要显式地拿到 AccessToken（比如跳转到带 Token 的外部工具页面），  
-可以参考 Hangfire 页面：  
+有时候你需要显式地拿到 AccessToken（比如跳转到带 Token 的外部工具页面），
+可以参考 Hangfire 页面：
 [admin/src/pages/devtool/hangfire.vue](file:///c:/Users/hongj/source/my-projects/neat/admin/src/pages/devtool/hangfire.vue)
 
 ```js
 const userStore = useUserStore()
 
-const goHangfire = () => {
+function goHangfire() {
   const token = userStore?.token?.accessToken
   if (!token) {
     proxy.$message.error('尚未登录或令牌失效')
@@ -382,6 +385,5 @@ const goHangfire = () => {
    - 前端逻辑只需要在成功回调中拿到后端返回的 `{ accessToken, refreshToken }`；
    - 然后同样调用 `userStore.login(tokenObj)`，无需重复实现 Token 流程。
 
-这样，后端认证逻辑怎么升级（刷新规则、锁定策略等），  
-前端基本都可以通过现有封装自动适配。  
-
+这样，后端认证逻辑怎么升级（刷新规则、锁定策略等），
+前端基本都可以通过现有封装自动适配。

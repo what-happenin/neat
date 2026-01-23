@@ -43,7 +43,7 @@ namespace DataAccess.Seeders.System
                 CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All),
                 // systemadmin - Org 100 (No Org)
                 CreateUser(2, "admin", "Qwe!23", null, DataScopeMode.All),
-                // schooladmin - Org 100 (Neat 示范实验小学)
+                // schooladmin - Org 100 (示范实验小学)
                 CreateUser(3, "schooladmin", "Qwe!23", 100, DataScopeMode.OrgAndChild),
                 // teacher - Org 111 (一年级1班)
                 CreateUser(4, "teacher", "Qwe!23", 111, DataScopeMode.Self),

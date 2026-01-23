@@ -67,5 +67,3 @@ nav: [
 > **已完成优化**：
 > - **侧边栏排序**：已在 `config.mjs` 中实现基于 `order` 字段的排序逻辑 (Order -> Directory -> Title)。
 > - **目录索引页**：已编写 `05-generate-index-files.py` 为所有目录生成 `index.md`，解决了嵌套目录（如 `00-architecture`）在侧边栏显示英文的问题，同时提供了模块导航页。
-
-

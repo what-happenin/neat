@@ -17,7 +17,7 @@ title: theme-color-scheme文档
 :root {
   /* 主色调 - 修改这个值即可改变整体主题色 */
   --el-color-primary: #1890ff;
-  
+
   /* 主色调衍生色(自动跟随主色调) */
   --el-color-primary-light-3: #79bbff;
   --el-color-primary-light-5: #a0cfff;
@@ -33,22 +33,22 @@ title: theme-color-scheme文档
 :root {
   /* 菜单主色 - 使用主题色 */
   --menu-primary-color: var(--el-color-primary);
-  
+
   /* 菜单激活背景色 - 使用主题色 */
   --menu-active-bg: var(--el-color-primary);
-  
+
   /* 菜单激活文字色 */
   --menu-active-text: #f3f3f3;
-  
+
   /* 菜单悬停背景色 - 使用主题浅色 */
   --menu-hover-bg: var(--el-color-primary-light-9);
-  
+
   /* 菜单图标色 - 使用主题色 */
   --menu-icon-color: var(--el-color-primary);
-  
+
   /* 菜单普通文字色 */
   --menu-text-color: #606266;
-  
+
   /* 菜单次要文字色 */
   --menu-text-secondary: #c0c0c0;
 }
@@ -117,4 +117,3 @@ title: theme-color-scheme文档
 - 使用 CSS 自定义属性(CSS Variables)
 - 菜单组件 `DtMenu.vue` 中所有颜色使用变量引用
 - 实现了主题色的统一管理和自动同步
-

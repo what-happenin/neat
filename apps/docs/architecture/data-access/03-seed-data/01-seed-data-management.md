@@ -38,10 +38,10 @@ public interface IDataSeeder
 {
     // 优先级（越小越先执行，例如 基础数据=10, 业务数据=100）
     int Order { get; }
-    
+
     // 环境限制（例如 "Development", "Production" 或 "All"）
     string Environment { get; }
-    
+
     // 执行种子数据逻辑
     Task SeedAsync(AppDbContext context);
 }
@@ -55,7 +55,7 @@ public interface IDataSeeder
 public static class SeedHelper
 {
     // 模拟的系统种子用户ID
-    public const int SeedUserId = 1; 
+    public const int SeedUserId = 1;
     public const string SeedUserName = "system_seed";
 
     // 泛型创建方法，自动填充审计字段
@@ -65,7 +65,7 @@ public static class SeedHelper
         entity.CreatedBy = SeedUserName;
         entity.CreatedTime = DateTime.UtcNow;
         entity.IsDeleted = false;
-        
+
         // 如果需要 SnowId，也可以在这里生成
         if (entity is IBusinessSnowflakeId snowflakeEntity)
         {
@@ -80,7 +80,7 @@ public static class SeedHelper
 
 ```csharp
 // 示例：创建题库
-var bank = SeedHelper.Create(new QuestionBank 
+var bank = SeedHelper.Create(new QuestionBank
 {
     Name = "计算机基础题库",
     IsActive = true
@@ -111,7 +111,7 @@ public async Task SeedAsync()
     foreach (var menu in Menus)
     {
         var existingMenu = await _context.Set<ManagerMenus>().FirstOrDefaultAsync(m => m.Id == menu.Id);
-        
+
         if (existingMenu == null)
         {
             // 不存在则插入

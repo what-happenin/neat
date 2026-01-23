@@ -1,5 +1,5 @@
 {
-  "name": "@neat/admin",
+  "name": "@app/admin",
   "type": "module",
   "version": "0.0.0",
   "private": true,
@@ -14,8 +14,8 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@app/shared": "workspace:^",
     "@element-plus/icons-vue": "^2.3.1",
-    "@neat/shared": "workspace:^",
     "@vueuse/core": "^14.1.0",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
@@ -36,7 +36,6 @@
     "@openapitools/openapi-generator-cli": "^2.28.0",
     "@types/node": "^25.0.10",
     "@vitejs/plugin-vue": "^4.5.0",
-    "eslint": "^9.39.2",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "typescript": "^5.9.3",

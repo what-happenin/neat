@@ -169,13 +169,13 @@ neat/
 
 #### Phase 4: 深度代码共享与标准化 (进行中)
 
-**4.1 更多工具类迁移 (Priority: High)**
+**4.1 更多工具类迁移 (Priority: High) [Completed]**
 - **目标**: 将 `admin` 中通用的正则校验 (`validator.js`) 和树形结构处理 (`tree.js`) 下沉到 `shared` 包。
-- **原因**: 这些逻辑纯粹且复用率高，移动后可以减少 `admin` 的体积，并供 `web` 复用。
-- **执行**:
-    1.  在 `packages/shared` 中新建 `validator.ts` 和 `tree.ts`。
-    2.  迁移代码并补充 TypeScript 类型。
-    3.  修改 `apps/admin` 中的引用路径。
+- **状态**: 2026-01-24 已完成
+- **执行结果**:
+    1.  `packages/shared` 新增 `validator.ts` 和 `tree.ts`，并包含完整 TypeScript 类型定义。
+    2.  `apps/admin` 已移除本地 `utils/validator.js` 和 `utils/tree.js`，改为引用 `@neat/shared`。
+    3.  `packages/shared/index.ts` 已导出新模块。
 
 **4.2 统一 ESLint 配置 (Priority: Medium)**
 - **目标**: 在根目录建立统一的 ESLint 规范，所有子项目继承。

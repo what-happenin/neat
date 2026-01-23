@@ -55,16 +55,16 @@ public class MyService
     public async Task DoSomethingAsync()
     {
         // GET 请求
-        var resp = await _http.SendAsync(new HttpRequest 
-        { 
-            Method = HttpMethod.Get, 
-            Url = "https://api.example.com/data" 
+        var resp = await _http.SendAsync(new HttpRequest
+        {
+            Method = HttpMethod.Get,
+            Url = "https://api.example.com/data"
         });
-        
+
         // POST 请求 (自动序列化 Body 为 JSON)
-        var postResp = await _http.SendAsync(new HttpRequest 
-        { 
-            Method = HttpMethod.Post, 
+        var postResp = await _http.SendAsync(new HttpRequest
+        {
+            Method = HttpMethod.Post,
             Url = "https://api.example.com/submit",
             Body = new { Id = 1, Name = "Test" }
         });
@@ -112,10 +112,10 @@ if (resp.StatusCode == System.Net.HttpStatusCode.OK)
 如需下载大文件或处理流，设置 `ResponseMode = HttpResponseMode.Stream`：
 
 ```csharp
-var resp = await _http.SendAsync(new HttpRequest 
-{ 
+var resp = await _http.SendAsync(new HttpRequest
+{
     Url = "https://example.com/large-file.zip",
-    ResponseMode = HttpResponseMode.Stream 
+    ResponseMode = HttpResponseMode.Stream
 });
 
 // 获取流 (注意：调用方负责释放流)
@@ -156,7 +156,7 @@ services.AddHttpClient<HttpClientWrapper>()
 ```csharp
 // 在 HttpExtensions.cs 中
 services.AddHttpClient<HttpClientWrapper>()
-        .AddTransientHttpErrorPolicy(p => 
+        .AddTransientHttpErrorPolicy(p =>
             p.WaitAndRetryAsync(3, _ => TimeSpan.FromMilliseconds(600)));
 ```
 
