@@ -9,7 +9,8 @@
  * - 压缩多余空白
  */
 export function toPlain(val) {
-  if (val == null) return ''
+  if (val == null)
+    return ''
   let s = String(val)
   // 去标签
   s = s.replace(/<[^>]*>/g, ' ')
@@ -20,7 +21,7 @@ export function toPlain(val) {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&#39;/g, '\'')
   // 压缩空白
   s = s.replace(/\s+/g, ' ').trim()
   return s
@@ -29,4 +30,3 @@ export function toPlain(val) {
 // 后续可在此新增：
 // - 格式化工具（如千分位、金额/分值格式化）
 // - 文本截断/高亮/脱敏等
-

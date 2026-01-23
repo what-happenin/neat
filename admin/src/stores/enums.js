@@ -4,7 +4,7 @@ import http from '../request'
 export const useEnumStore = defineStore('enums', {
   state: () => ({
     // 缓存：{ QuestionType: [{label: '单选', value: 1}, ...] }
-    dict: {} 
+    dict: {},
   }),
   actions: {
     /**
@@ -20,22 +20,23 @@ export const useEnumStore = defineStore('enums', {
      * @returns {Promise<Array>}
      */
     async getEnum(enumName) {
-      if (this.dict[enumName]) return this.dict[enumName];
-      
+      if (this.dict[enumName])
+        return this.dict[enumName]
+
       return new Promise((resolve) => {
         http.request({
           url: `/api/common/enums/${enumName}`,
           success: (res) => {
-            const list = res.data || [];
-            this.dict[enumName] = list;
-            resolve(list);
+            const list = res.data || []
+            this.dict[enumName] = list
+            resolve(list)
           },
           error: () => {
-            console.warn(`Failed to fetch enum: ${enumName}`);
-            resolve([]);
-          }
-        });
-      });
+            console.warn(`Failed to fetch enum: ${enumName}`)
+            resolve([])
+          },
+        })
+      })
     },
 
     /**
@@ -43,43 +44,46 @@ export const useEnumStore = defineStore('enums', {
      * @param {Array<string>} names 枚举名称列表
      */
     async getEnums(names) {
-      if (!names || names.length === 0) return;
+      if (!names || names.length === 0)
+        return
       // 过滤掉已缓存的
-      const missing = names.filter(n => !this.dict[n]);
-      if (missing.length === 0) return;
+      const missing = names.filter(n => !this.dict[n])
+      if (missing.length === 0)
+        return
 
       return new Promise((resolve) => {
         http.request({
           url: `/api/common/enums/batch?names=${missing.join(',')}`,
           success: (res) => {
-            const data = res.data || {};
+            const data = res.data || {}
             // 处理后端返回可能的大小写问题 (e.g. questionType vs QuestionType)
             // 建立一个不区分大小写的 key 映射
             const lowerKeys = Object.keys(data).reduce((acc, k) => {
-              acc[k.toLowerCase()] = k;
-              return acc;
-            }, {});
+              acc[k.toLowerCase()] = k
+              return acc
+            }, {})
 
-            missing.forEach(name => {
+            missing.forEach((name) => {
               // 尝试直接匹配
               if (data[name]) {
-                this.dict[name] = data[name];
-              } else {
+                this.dict[name] = data[name]
+              }
+              else {
                 // 尝试忽略大小写匹配
-                const key = lowerKeys[name.toLowerCase()];
+                const key = lowerKeys[name.toLowerCase()]
                 if (key && data[key]) {
-                  this.dict[name] = data[key];
+                  this.dict[name] = data[key]
                 }
               }
-            });
-            resolve();
+            })
+            resolve()
           },
           error: () => {
-             console.warn(`Failed to batch fetch enums: ${missing.join(',')}`);
-             resolve();
-          }
-        });
-      });
-    }
-  }
+            console.warn(`Failed to batch fetch enums: ${missing.join(',')}`)
+            resolve()
+          },
+        })
+      })
+    },
+  },
 })

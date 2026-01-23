@@ -1,28 +1,26 @@
-<template>
-	<div class="location">
-		<el-breadcrumb separator-icon="arrow-right">
-			<el-breadcrumb-item>
-				<i class="iconfont icon-home"></i>
-				管理中心
-			</el-breadcrumb-item>
-			<el-breadcrumb-item v-for="(item,index) in props.data" :key="index" :to="item.url?item.url:null">
-				{{item.title}}
-			</el-breadcrumb-item>
-		</el-breadcrumb>
-	</div>
-</template>
-
 <script setup>
-	import { ref } from "vue"
-	
-	//接收props传值
-	const props = defineProps({
-		data: {
-			type: Array,
-			default: []
-		}
-	})
+// 接收props传值
+const props = defineProps({
+  data: {
+    type: Array,
+    default: [], 
+  },
+})
 </script>
+
+<template>
+  <div class="location">
+    <el-breadcrumb separator-icon="arrow-right">
+      <el-breadcrumb-item>
+        <i class="iconfont icon-home" />
+        管理中心
+      </el-breadcrumb-item>
+      <el-breadcrumb-item v-for="(item, index) in props.data" :key="index" :to="item.url ? item.url : null">
+        {{ item.title }}
+      </el-breadcrumb-item>
+    </el-breadcrumb>
+  </div>
+</template>
 
 <style lang="scss">
 	/*面包屑导航*/

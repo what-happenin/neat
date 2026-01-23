@@ -1,35 +1,35 @@
+<script setup>
+defineProps({
+  title: {
+    type: String,
+    default: '',
+  },
+  pure: {
+    type: Boolean,
+    default: false,
+  },
+})
+</script>
+
 <template>
   <div class="page-form-container" :class="{ 'is-pure': pure }">
     <el-card shadow="never" class="form-card">
-      <template #header v-if="title">
+      <template v-if="title" #header>
         <div class="card-header">
           <span>{{ title }}</span>
         </div>
       </template>
-      
+
       <div class="form-body">
         <slot />
       </div>
 
-      <div class="form-footer" v-if="$slots.footer">
+      <div v-if="$slots.footer" class="form-footer">
         <slot name="footer" />
       </div>
     </el-card>
   </div>
 </template>
-
-<script setup>
-defineProps({
-  title: {
-    type: String,
-    default: ''
-  },
-  pure: {
-    type: Boolean,
-    default: false
-  }
-});
-</script>
 
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;
@@ -41,7 +41,7 @@ defineProps({
   .form-card {
     border: none; /* 移除默认边框，使用扁平化设计或阴影 */
     /* 如果需要阴影，可以添加 class="is-always-shadow" */
-    
+
     :deep(.el-card__body) {
       padding: var(--app-padding);
     }
@@ -57,13 +57,13 @@ defineProps({
       :deep(.el-card__body) {
         padding: 0;
       }
-      
+
       :deep(.el-card__header) {
         padding: 0 0 16px 0;
         border-bottom: none;
       }
     }
-    
+
     .form-footer {
       border-top: none;
       padding-top: 0;

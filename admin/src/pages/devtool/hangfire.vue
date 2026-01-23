@@ -1,16 +1,51 @@
+<script setup>
+import { getCurrentInstance } from 'vue'
+import { useUserStore } from '../../stores/user.js'
+import config from '/public/config.js'
+
+const { proxy } = getCurrentInstance()
+const userStore = useUserStore()
+
+function goHangfire() {
+  const token = userStore?.token?.accessToken
+  if (!token) {
+    proxy.$message.error('尚未登录或令牌失效')
+    return
+  }
+  window.location.href = `${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`
+}
+
+function openNew() {
+  const token = userStore?.token?.accessToken
+  if (!token) {
+    proxy.$message.error('尚未登录或令牌失效')
+    return
+  }
+  window.open(`${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`, '_blank')
+}
+</script>
+
 <template>
   <div class="devtool-page">
     <div class="panel">
       <el-card shadow="hover" class="card">
         <div class="header">
-          <div class="title">定时任务（Hangfire）</div>
-          <div class="subtitle">使用当前登录令牌进入 Hangfire Dashboard</div>
+          <div class="title">
+            定时任务（Hangfire）
+          </div>
+          <div class="subtitle">
+            使用当前登录令牌进入 Hangfire Dashboard
+          </div>
         </div>
         <div class="content">
           <p>点击下方按钮将使用当前登录令牌跳转到 Hangfire Dashboard。</p>
           <div class="actions">
-            <el-button type="primary" @click="goHangfire">打开 Hangfire 面板</el-button>
-            <el-button @click="openNew">在新窗口打开</el-button>
+            <el-button type="primary" @click="goHangfire">
+              打开 Hangfire 面板
+            </el-button>
+            <el-button @click="openNew">
+              在新窗口打开
+            </el-button>
           </div>
           <el-alert class="tip" type="info" :closable="false" show-icon title="说明">
             若无法访问，请确认当前账号具备 SuperAdmin 角色，且令牌未过期。
@@ -20,33 +55,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { getCurrentInstance } from 'vue'
-import { useUserStore } from '../../stores/user.js'
-import config from '/public/config.js'
-
-const { proxy } = getCurrentInstance()
-const userStore = useUserStore()
-
-const goHangfire = () => {
-  const token = userStore?.token?.accessToken
-  if (!token) {
-    proxy.$message.error('尚未登录或令牌失效')
-    return
-  }
-  window.location.href = `${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`
-}
-
-const openNew = () => {
-  const token = userStore?.token?.accessToken
-  if (!token) {
-    proxy.$message.error('尚未登录或令牌失效')
-    return
-  }
-  window.open(`${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`, '_blank')
-}
-</script>
 
 <style lang="scss" scoped>
 .devtool-page {

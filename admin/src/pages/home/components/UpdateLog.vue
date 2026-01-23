@@ -10,26 +10,36 @@
     <template #header>
       <div class="card-header">
         <span>更新日志</span>
-        <el-tag size="small" effect="plain">v1.0.0</el-tag>
+        <el-tag size="small" effect="plain">
+          v1.0.0
+        </el-tag>
       </div>
     </template>
     <el-scrollbar>
       <el-timeline style="padding-top: 10px;">
         <el-timeline-item timestamp="2023-10-27" placement="top" type="primary" :hollow="true">
           <h4>Dashboard 重构</h4>
-          <p class="log-desc">优化首页布局，增加图表统计。</p>
+          <p class="log-desc">
+            优化首页布局，增加图表统计。
+          </p>
         </el-timeline-item>
         <el-timeline-item timestamp="2023-10-20" placement="top" color="var(--el-color-warning)">
           <h4>用户管理模块</h4>
-          <p class="log-desc">新增用户导入导出功能。</p>
+          <p class="log-desc">
+            新增用户导入导出功能。
+          </p>
         </el-timeline-item>
         <el-timeline-item timestamp="2023-10-15" placement="top" color="var(--el-color-success)">
           <h4>权限系统升级</h4>
-          <p class="log-desc">支持按钮级权限控制。</p>
+          <p class="log-desc">
+            支持按钮级权限控制。
+          </p>
         </el-timeline-item>
         <el-timeline-item timestamp="2023-10-01" placement="top">
           <h4>系统初始化</h4>
-          <p class="log-desc">项目基础架构搭建完成。</p>
+          <p class="log-desc">
+            项目基础架构搭建完成。
+          </p>
         </el-timeline-item>
       </el-timeline>
     </el-scrollbar>

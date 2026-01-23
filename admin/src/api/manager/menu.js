@@ -21,7 +21,7 @@ export const ManagerMenuApi = {
 
   /**
    * 获取菜单树
-   * @param {Object} params 查询参数 (keyword, isActive)
+   * @param {object} params 查询参数 (keyword, isActive)
    */
   getMenuTree(params) {
     return http.get('/admin/manager/menu', { params })
@@ -29,7 +29,7 @@ export const ManagerMenuApi = {
 
   /**
    * 获取菜单详情
-   * @param {Number} id 菜单ID
+   * @param {number} id 菜单ID
    */
   getMenu(id) {
     return http.get(`/admin/manager/menu/${id}`)
@@ -37,7 +37,7 @@ export const ManagerMenuApi = {
 
   /**
    * 创建菜单
-   * @param {Object} data 菜单对象
+   * @param {object} data 菜单对象
    */
   createMenu(data) {
     return http.post('/admin/manager/menu', data)
@@ -45,8 +45,8 @@ export const ManagerMenuApi = {
 
   /**
    * 更新菜单
-   * @param {Number} id 菜单ID
-   * @param {Object} data 菜单对象
+   * @param {number} id 菜单ID
+   * @param {object} data 菜单对象
    */
   updateMenu(id, data) {
     return http.put(`/admin/manager/menu/${id}`, data)
@@ -54,7 +54,7 @@ export const ManagerMenuApi = {
 
   /**
    * 局部更新菜单
-   * @param {Number} id 菜单ID
+   * @param {number} id 菜单ID
    * @param {Array} patchDoc JSON Patch Document
    */
   patchMenu(id, patchDoc) {
@@ -63,7 +63,7 @@ export const ManagerMenuApi = {
 
   /**
    * 删除菜单
-   * @param {Number} id 菜单ID
+   * @param {number} id 菜单ID
    */
   deleteMenu(id) {
     return http.delete(`/admin/manager/menu/${id}`)
@@ -71,7 +71,7 @@ export const ManagerMenuApi = {
 
   /**
    * 批量删除菜单
-   * @param {Array<Number>} ids 菜单ID数组
+   * @param {Array<number>} ids 菜单ID数组
    */
   deleteMenus(ids) {
     return http.delete(`/admin/manager/menu?ids=${ids.toString()}`)
@@ -82,5 +82,5 @@ export const ManagerMenuApi = {
    */
   getMenuOptions() {
     return http.get('/admin/manager/menu')
-  }
+  },
 }

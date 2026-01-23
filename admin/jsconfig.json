@@ -1,8 +1,8 @@
 {
-    "compilerOptions": {
-      "baseUrl": ".",
-      "paths": { "@/*": ["src/*"] },
-      "checkJs": false
-    },
-    "include": ["src/**/*"]
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["src/*"] },
+    "checkJs": false
+  },
+  "include": ["src/**/*"]
 }

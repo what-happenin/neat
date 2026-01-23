@@ -15,15 +15,15 @@ export default {
       active: 'Status',
       inputName: 'Required, max 200 chars',
       inputSort: 'Smaller number first',
-      inputDesc: 'Max 1000 chars'
+      inputDesc: 'Max 1000 chars',
     },
     tips: {
       course: 'Optional. Linked banks can be used by the course; otherwise independent.',
-      tags: 'Enter to add, multiple supported.'
+      tags: 'Enter to add, multiple supported.',
     },
     dialog: {
       add: 'Add Bank',
-      edit: 'Edit Bank'
-    }
-  }
+      edit: 'Edit Bank',
+    },
+  },
 }

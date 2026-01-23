@@ -22,7 +22,7 @@ export default {
       inputPermissions: '例如：read:user write:order，多项用空格分隔',
       inputRateLimit: '每分钟最大请求数，0 表示使用系统默认',
       inputSort: '数字越小越前',
-      inputDesc: '1000字符内'
+      inputDesc: '1000字符内',
     },
     validate: {
       nameRequired: '请输入应用名称，必填且不超过200字符',
@@ -31,18 +31,18 @@ export default {
       appKeyMax: 'AppKey 长度不能超过200字符',
       sortRequired: '请输入排序值',
       sortPattern: '排序值只允许正整数',
-      rateLimitPattern: '限流值只允许非负整数'
+      rateLimitPattern: '限流值只允许非负整数',
     },
     tips: {
       appKey: '用于三方系统标识当前应用，建议不可重复，可读性强。',
       appSecret: '只在创建或重置时展示一次，后续仅支持重置，不可明文回显。',
       permissions: '建议使用类似 OAuth2 Scope 的格式，后端可据此做策略授权。',
-      rateLimit: '建议根据应用的重要程度和调用频率进行分级配置。'
+      rateLimit: '建议根据应用的重要程度和调用频率进行分级配置。',
     },
     dialog: {
       add: '新增三方应用',
-      edit: '编辑三方应用'
-    }
+      edit: '编辑三方应用',
+    },
   },
   file: {
     title: '文件资产管理',
@@ -56,17 +56,17 @@ export default {
     createdTime: '上传时间',
     metaJson: '扩展信息',
     placeholder: {
-      name: '输入文件名搜索'
+      name: '输入文件名搜索',
     },
     dialog: {
       detail: '文件资产详情',
-      upload: '上传文件'
+      upload: '上传文件',
     },
     upload: {
       clickToUpload: '点击上传',
       start: '开始上传',
       dragTip: '将文件拖到此处，或点击上传',
-      tip: '支持任意文件格式，建议不超过 100MB'
-    }
-  }
+      tip: '支持任意文件格式，建议不超过 100MB',
+    },
+  },
 }

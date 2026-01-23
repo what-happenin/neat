@@ -1,84 +1,83 @@
-<template>
-	<div class="mainbody">
-		<location-bar :data="[{title:$t('menu.home')}]"></location-bar>
-		<div class="content-box">
-			<el-row :gutter="20">
-				<el-col :span="16" :xs="24">
-					<el-row :gutter="20">
-						<el-col :xs="24" :md="10">
-							<!--统计信息-->
-							<el-row :gutter="20" class="count-box">
-								<site-count :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/admin/site/view/count" />
-								<site-count :title="$t('dashboard.memberCount')" :unit="$t('dashboard.unit.wei')" uri="/admin/member/view/count?status=0" />
-								<site-count :title="$t('dashboard.todayRecharge')" :unit="$t('dashboard.unit.tiao')" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
-								<site-count :title="$t('dashboard.todayIncome')" :unit="$t('dashboard.unit.yuan')" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
-							</el-row>
-							<!--/统计信息-->
-						</el-col>
-						<el-col :xs="24" :md="14" class="mab-20">
-							<!--待办事件-->
-							<el-card>
-								<template #header>
-									<div class="card-header clearfix">
-										<el-icon><Timer /></el-icon>
-										<span>{{ $t('dashboard.todo') }}</span>
-									</div>
-								</template>
-								<div class="ibtn-box">
-									<el-row :gutter="20">
-										<site-need :title="$t('dashboard.pendingMember')" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
-										<site-need :title="$t('dashboard.pendingArticle')" icon="Memo" uri="/admin/article/view/count?status=1" />
-										<site-need :title="$t('dashboard.pendingContribute')" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
-										<site-need :title="$t('dashboard.pendingPay')" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
-									</el-row>
-								</div>
-							</el-card>
-							<!--/待办事件-->
-						</el-col>
-						<user-chart type="bar" />
-					</el-row>
-				</el-col>
-				<el-col :span="8" :xs="24">
-					<el-row>
-						<site-config :user="props.user" :config="props.config" />
-					</el-row>
-				</el-col>
-			</el-row>
-		</div>
-	</div>
-</template>
-
 <script setup>
-	import { reactive,onMounted,getCurrentInstance } from "vue"
-	import SiteConfig from "../../components/certer/SiteConfig.vue"
-	import SiteCount from "../../components/certer/SiteCount.vue"
-	import SiteNeed from "../../components/certer/SiteNeed.vue"
-	import UserChart from "../../components/certer/UserChart.vue"
-	
-	const { proxy } = getCurrentInstance()
-	
-	//接收props传值
-	const props = defineProps({
-		config: {
-			type: Object,
-			default: {}
-		},
-		user: {
-			type: Object,
-			default: {}
-		}
-	})
-	
-	//获取今日日期
-	const getToday = () => {
-		let day = new Date()
-		const year = day.getFullYear()
-		const month = (day.getMonth() + 1).toString().padStart(2, '0')
-		const date = day.getDate().toString().padStart(2, '0')
-		return `${year}-${month}-${date}`
-	}
-	
+import { getCurrentInstance } from 'vue'
+import SiteConfig from '../../components/certer/SiteConfig.vue'
+import SiteCount from '../../components/certer/SiteCount.vue'
+import SiteNeed from '../../components/certer/SiteNeed.vue'
+import UserChart from '../../components/certer/UserChart.vue'
+
+// 接收props传值
+const props = defineProps({
+  config: {
+    type: Object,
+    default: {},
+  },
+  user: {
+    type: Object,
+    default: {},
+  },
+})
+
+const { proxy } = getCurrentInstance()
+
+// 获取今日日期
+function getToday() {
+  const day = new Date()
+  const year = day.getFullYear()
+  const month = (day.getMonth() + 1).toString().padStart(2, '0')
+  const date = day.getDate().toString().padStart(2, '0')
+  return `${year}-${month}-${date}`
+}
 </script>
+
+<template>
+  <div class="mainbody">
+    <location-bar :data="[{ title: $t('menu.home') }]" />
+    <div class="content-box">
+      <el-row :gutter="20">
+        <el-col :span="16" :xs="24">
+          <el-row :gutter="20">
+            <el-col :xs="24" :md="10">
+              <!-- 统计信息 -->
+              <el-row :gutter="20" class="count-box">
+                <SiteCount :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/admin/site/view/count" />
+                <SiteCount :title="$t('dashboard.memberCount')" :unit="$t('dashboard.unit.wei')" uri="/admin/member/view/count?status=0" />
+                <SiteCount :title="$t('dashboard.todayRecharge')" :unit="$t('dashboard.unit.tiao')" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
+                <SiteCount :title="$t('dashboard.todayIncome')" :unit="$t('dashboard.unit.yuan')" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
+              </el-row>
+              <!-- /统计信息 -->
+            </el-col>
+            <el-col :xs="24" :md="14" class="mab-20">
+              <!-- 待办事件 -->
+              <el-card>
+                <template #header>
+                  <div class="card-header clearfix">
+                    <el-icon><Timer /></el-icon>
+                    <span>{{ $t('dashboard.todo') }}</span>
+                  </div>
+                </template>
+                <div class="ibtn-box">
+                  <el-row :gutter="20">
+                    <SiteNeed :title="$t('dashboard.pendingMember')" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
+                    <SiteNeed :title="$t('dashboard.pendingArticle')" icon="Memo" uri="/admin/article/view/count?status=1" />
+                    <SiteNeed :title="$t('dashboard.pendingContribute')" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
+                    <SiteNeed :title="$t('dashboard.pendingPay')" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
+                  </el-row>
+                </div>
+              </el-card>
+              <!-- /待办事件 -->
+            </el-col>
+            <UserChart type="bar" />
+          </el-row>
+        </el-col>
+        <el-col :span="8" :xs="24">
+          <el-row>
+            <SiteConfig :user="props.user" :config="props.config" />
+          </el-row>
+        </el-col>
+      </el-row>
+    </div>
+  </div>
+</template>
 
 <style lang="scss">
 	.count-box {
@@ -120,7 +119,7 @@
 				font-size: 12px;
 			}
 		}
-	} 
+	}
 	.ibtn-box {
 		margin-top: -20px;
 		.el-col {
@@ -142,7 +141,7 @@
 				height: 73px;
 				&:hover {
 					background: var(--el-color-primary);
-					
+
 				}
 				i {
 					color: #fff;

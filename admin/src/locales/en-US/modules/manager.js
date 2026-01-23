@@ -24,7 +24,7 @@ export default {
       custom: 'Custom Data Permissions',
       dept: 'Department Data Permissions',
       deptAndChild: 'Department & Child Data Permissions',
-      self: 'Self Data Permissions Only'
+      self: 'Self Data Permissions Only',
     },
     tips: {
       systemRoleDelete: 'System default role cannot be deleted',
@@ -34,7 +34,7 @@ export default {
       addSuccess: 'Added successfully',
       inputName: 'Please input role identifier',
       inputDisplayName: 'Please input role name',
-      selectDataScope: 'Please select data scope'
-    }
-  }
+      selectDataScope: 'Please select data scope',
+    },
+  },
 }

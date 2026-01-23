@@ -1,9 +1,55 @@
+<script setup>
+import { ref } from 'vue'
+import LogChart from './components/LogChart.vue'
+import PieChart from './components/PieChart.vue'
+import StatCard from './components/StatCard.vue'
+import SystemInfo from './components/SystemInfo.vue'
+import TrendChart from './components/TrendChart.vue'
+import UpdateLog from './components/UpdateLog.vue'
+
+// Props passed from router-view
+defineProps({
+  user: {
+    type: Object,
+    default: () => ({}),
+  },
+  config: {
+    type: Object,
+    default: () => ({}),
+  },
+})
+
+// Mock Data
+// 使用 CSS 变量传递颜色，StatCard 组件需要支持 CSS 变量
+const stats = ref([
+  { title: '在线用户', value: 128, unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
+  { title: '用户总数', value: 3450, unit: '位', icon: 'User', color: 'var(--el-color-success)' },
+  { title: '组织数量', value: 12, unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
+  { title: '近7天操作', value: 2341, unit: '次', icon: 'Timer', color: 'var(--el-color-info)' },
+])
+
+const pieData = ref([
+  { value: 1048, name: 'Chrome' },
+  { value: 735, name: 'Edge' },
+  { value: 580, name: 'Firefox' },
+  { value: 484, name: 'Safari' },
+  { value: 300, name: 'Other' },
+])
+</script>
+
 <template>
   <div class="dashboard-container">
     <!-- 顶部统计卡片 (Flex 0) -->
     <el-row :gutter="20" class="row-stats">
-      <el-col :xs="24" :sm="12" :md="6" v-for="(item, index) in stats" :key="index" class="col-stat">
-        <stat-card
+      <el-col
+        v-for="(item, index) in stats"
+        :key="index"
+        :xs="24"
+        :sm="12"
+        :md="6"
+        class="col-stat"
+      >
+        <StatCard
           :title="item.title"
           :value="item.value"
           :unit="item.unit"
@@ -16,67 +62,27 @@
     <!-- 中部图表区域 (Flex 1) -->
     <el-row :gutter="20" class="row-charts">
       <el-col :xs="24" :lg="16" class="col-chart-left">
-        <trend-chart title="访问趋势" />
+        <TrendChart title="访问趋势" />
       </el-col>
       <el-col :xs="24" :lg="8" class="col-chart-right">
-        <pie-chart title="用户分布" :data="pieData" />
+        <PieChart title="用户分布" :data="pieData" />
       </el-col>
     </el-row>
 
     <!-- 底部区域 (Flex 1) -->
     <el-row :gutter="20" class="row-bottom">
       <el-col :xs="24" :lg="8" class="col-bottom">
-        <log-chart title="系统健康度" />
+        <LogChart title="系统健康度" />
       </el-col>
       <el-col :xs="24" :lg="8" class="col-bottom">
-        <system-info :user="user" :config="config" />
+        <SystemInfo :user="user" :config="config" />
       </el-col>
       <el-col :xs="24" :lg="8" class="col-bottom">
-        <update-log />
+        <UpdateLog />
       </el-col>
     </el-row>
   </div>
 </template>
-
-<script setup>
-import { ref, computed } from 'vue'
-import StatCard from './components/StatCard.vue'
-import TrendChart from './components/TrendChart.vue'
-import PieChart from './components/PieChart.vue'
-import SystemInfo from './components/SystemInfo.vue'
-import UpdateLog from './components/UpdateLog.vue'
-import LogChart from './components/LogChart.vue'
-
-// Props passed from router-view
-defineProps({
-  user: {
-    type: Object,
-    default: () => ({})
-  },
-  config: {
-    type: Object,
-    default: () => ({})
-  }
-})
-
-// Mock Data
-// 使用 CSS 变量传递颜色，StatCard 组件需要支持 CSS 变量
-const stats = ref([
-  { title: '在线用户', value: 128, unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
-  { title: '用户总数', value: 3450, unit: '位', icon: 'User', color: 'var(--el-color-success)' },
-  { title: '组织数量', value: 12, unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
-  { title: '近7天操作', value: 2341, unit: '次', icon: 'Timer', color: 'var(--el-color-info)' }
-])
-
-const pieData = ref([
-  { value: 1048, name: 'Chrome' },
-  { value: 735, name: 'Edge' },
-  { value: 580, name: 'Firefox' },
-  { value: 484, name: 'Safari' },
-  { value: 300, name: 'Other' }
-])
-
-</script>
 
 <style scoped lang="scss">
 .dashboard-container {

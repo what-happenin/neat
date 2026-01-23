@@ -6,18 +6,18 @@ import http from '@/request/http.js'
 export const ManagerLogApi = {
   /**
    * 获取日志分页列表
-   * @param {Object} params 查询参数
+   * @param {object} params 查询参数
    */
   getLogs(params) {
     return http.get('/admin/manager/log', {
       params,
-      returnRaw: true
+      returnRaw: true,
     })
   },
 
   /**
    * 获取日志详情
-   * @param {Number} id 日志ID
+   * @param {number} id 日志ID
    */
   getLog(id) {
     return http.get(`/admin/manager/log/${id}`)
@@ -25,11 +25,11 @@ export const ManagerLogApi = {
 
   /**
    * 清理日志
-   * @param {Number} daysAgo 保留天数
+   * @param {number} daysAgo 保留天数
    */
   deleteLogs(daysAgo = 30) {
     return http.delete(`/admin/manager/log`, {
-      params: { daysAgo }
+      params: { daysAgo },
     })
-  }
+  },
 }

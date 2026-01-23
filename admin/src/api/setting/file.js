@@ -7,35 +7,35 @@ import request from '@/request/index.js'
 export const SettingFileApi = {
   /**
    * 获取文件资产分页列表
-   * @param {Object} params
+   * @param {object} params
    */
   getFileAssets(params) {
     return request.request({
       url: '/api/system/file-assets',
       method: 'get',
-      data: params
+      data: params,
     })
   },
 
   /**
    * 获取文件资产详情
-   * @param {Number} id
+   * @param {number} id
    */
   getFileAsset(id) {
     return request.request({
       url: `/api/system/file-assets/${id}`,
-      method: 'get'
+      method: 'get',
     })
   },
 
   /**
    * 删除文件资产
-   * @param {Array<Number>} ids
+   * @param {Array<number>} ids
    */
   deleteFileAssets(ids) {
     return request.request({
       url: `/api/system/file-assets?ids=${ids.join(',')}`,
-      method: 'delete'
+      method: 'delete',
     })
-  }
+  },
 }

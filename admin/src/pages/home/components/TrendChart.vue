@@ -6,28 +6,12 @@
   - ECharts 折线图渲染
   - 渐变色区域填充
 -->
-<template>
-  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 55px)' }">
-    <template #header>
-      <div class="card-header">
-        <span>{{ title }}</span>
-        <el-radio-group v-model="dateRange" size="small" @change="handleDateChange">
-          <el-radio-button label="7d">近7日</el-radio-button>
-          <el-radio-button label="30d">近30日</el-radio-button>
-          <el-radio-button label="1y">近一年</el-radio-button>
-        </el-radio-group>
-      </div>
-    </template>
-    <div ref="chartRef" style="width: 100%; height: 100%;"></div>
-  </el-card>
-</template>
-
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as echarts from 'echarts'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 const props = defineProps({
-  title: String
+  title: String,
 })
 
 const dateRange = ref('30d')
@@ -35,7 +19,7 @@ const chartRef = ref(null)
 let chartInstance = null
 
 // Mock Data Generators
-const getDays = (count) => {
+function getDays(count) {
   const days = []
   for (let i = count - 1; i >= 0; i--) {
     const d = new Date()
@@ -45,7 +29,7 @@ const getDays = (count) => {
   return days
 }
 
-const getMonths = () => {
+function getMonths() {
   const months = []
   const today = new Date()
   for (let i = 11; i >= 0; i--) {
@@ -55,48 +39,49 @@ const getMonths = () => {
   return months
 }
 
-const getData = (count) => {
+function getData(count) {
   return Array.from({ length: count }, () => Math.floor(Math.random() * 200) + 50)
 }
 
-const updateChartData = () => {
+function updateChartData() {
   let xData, yData
-  
+
   if (dateRange.value === '1y') {
     xData = getMonths()
     yData = getData(12)
-  } else {
+  }
+  else {
     const count = dateRange.value === '7d' ? 7 : 30
     xData = getDays(count)
     yData = getData(count)
   }
-  
+
   // 获取 CSS 变量颜色
   const style = getComputedStyle(document.documentElement)
   const primaryColor = style.getPropertyValue('--el-color-primary').trim() || '#409EFF'
-  
+
   const option = {
     tooltip: {
-      trigger: 'axis'
+      trigger: 'axis',
     },
     grid: {
       left: '3%',
       right: '4%',
       bottom: '3%',
       top: '10%',
-      containLabel: true
+      containLabel: true,
     },
     xAxis: {
       type: 'category',
       boundaryGap: false,
       data: xData,
-      axisLine: { lineStyle: { color: '#909399' } }
+      axisLine: { lineStyle: { color: '#909399' } },
     },
     yAxis: {
       type: 'value',
       axisLine: { show: false },
       axisTick: { show: false },
-      splitLine: { lineStyle: { color: '#E4E7ED', type: 'dashed' } }
+      splitLine: { lineStyle: { color: '#E4E7ED', type: 'dashed' } },
     },
     series: [
       {
@@ -108,29 +93,30 @@ const updateChartData = () => {
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: primaryColor }, // 使用主色
-            { offset: 1, color: 'rgba(255, 255, 255, 0)' }
+            { offset: 1, color: 'rgba(255, 255, 255, 0)' },
           ]),
-          opacity: 0.2
+          opacity: 0.2,
         },
-        data: yData
-      }
-    ]
+        data: yData,
+      },
+    ],
   }
   chartInstance.setOption(option)
 }
 
-const handleDateChange = () => {
+function handleDateChange() {
   updateChartData()
 }
 
-const initChart = () => {
-  if (!chartRef.value) return
+function initChart() {
+  if (!chartRef.value)
+    return
   chartInstance = echarts.init(chartRef.value)
   updateChartData()
   window.addEventListener('resize', resizeChart)
 }
 
-const resizeChart = () => {
+function resizeChart() {
   chartInstance?.resize()
 }
 
@@ -143,6 +129,28 @@ onUnmounted(() => {
   chartInstance?.dispose()
 })
 </script>
+
+<template>
+  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 55px)' }">
+    <template #header>
+      <div class="card-header">
+        <span>{{ title }}</span>
+        <el-radio-group v-model="dateRange" size="small" @change="handleDateChange">
+          <el-radio-button label="7d">
+            近7日
+          </el-radio-button>
+          <el-radio-button label="30d">
+            近30日
+          </el-radio-button>
+          <el-radio-button label="1y">
+            近一年
+          </el-radio-button>
+        </el-radio-group>
+      </div>
+    </template>
+    <div ref="chartRef" style="width: 100%; height: 100%;" />
+  </el-card>
+</template>
 
 <style scoped>
 .chart-card {

@@ -10,31 +10,31 @@ export const CodeGenApi = {
   getEntities() {
     return request.request({
       url: '/api/dev/codegen/entities',
-      method: 'get'
+      method: 'get',
     })
   },
 
   /**
    * 预览生成代码
-   * @param {Object} data 配置信息
+   * @param {object} data 配置信息
    */
   preview(data) {
     return request.request({
       url: '/api/dev/codegen/preview',
       method: 'post',
-      data
+      data,
     })
   },
 
   /**
    * 执行生成
-   * @param {Object} data 配置信息
+   * @param {object} data 配置信息
    */
   generate(data) {
     return request.request({
       url: '/api/dev/codegen/generate',
       method: 'post',
-      data
+      data,
     })
-  }
+  },
 }

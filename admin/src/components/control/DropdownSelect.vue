@@ -1,171 +1,185 @@
-<template>
-	<div class="dropdown">
-		<el-dropdown ref="drop" :trigger="trigger" placement="bottom-start">
-			<el-button class="select" plain>
-				<span class="label" :class="{ 'is-placeholder': !hasValue }">{{datas.title}}</span>
-				<span class="icons">
-					<el-icon v-if="props.clearable && hasValue" @click.stop="handleClear"><CircleClose /></el-icon>
-					<el-icon><ArrowDown /></el-icon>
-				</span>
-			</el-button>
-			<template #dropdown>
-				<el-dropdown-menu class="dropdown-menu">
-					<el-tree ref="tree" :data="props.data" :props="props.propsOptions" node-key="id" default-expand-all :current-node-key="props.modelValue" :highlight-current="true"
-						:expand-on-click-node="false" @node-click="handleClick">
-					</el-tree>
-				</el-dropdown-menu>
-			</template>
-		</el-dropdown>
-	</div>
-</template>
-
 <script setup>
-	import { ref,reactive,getCurrentInstance,watch,nextTick,computed } from "vue"
-	
-	//获取全局属性
-	const { proxy } = getCurrentInstance()
-	//定义ref
-	const drop = ref(null)
-	const tree = ref(null)
-	const emits = defineEmits(['update:modelValue','change'])
-	//接收props传值
-	const props = defineProps({
-		trigger: {
-			type: String,
-			default: 'click'
-		},
-		placeholder: {
-			type: String,
-			default: '请选择..'
-		},
-		modelValue: {
-			type: [Number, Object], // 允许 null（typeof null === 'object'）
-			default: 0
-		},
-		disabled: {
-			type: Boolean,
-			default: false
-		},
-		disabledId: {
-			type: Number,
-			default: 0
-		},
-		data: {
-			type: Array,
-			default: []
-		},
-		propsOptions: {
-			type: Object,
-			default: {
-				label: 'title',
-				children: 'children'
-			}
-		},
-		clearable: {
-			type: Boolean,
-			default: false
-		}
-	})
-	//定义变量
-	const datas = reactive({
-		title: props.placeholder,
-		cleared: false
-	})
+import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue'
 
-	// 是否已选择有效值（0 代表占位/未选；null 代表“无父级”也视为已选）
-	const hasValue = computed(() => datas.title !== props.placeholder)
+// 接收props传值
+const props = defineProps({
+  trigger: {
+    type: String,
+    default: 'click',
+  },
+  placeholder: {
+    type: String,
+    default: '请选择..',
+  },
+  modelValue: {
+    type: [Number, Object], // 允许 null（typeof null === 'object'）
+    default: 0,
+  },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
+  disabledId: {
+    type: Number,
+    default: 0,
+  },
+  data: {
+    type: Array,
+    default: [],
+  },
+  propsOptions: {
+    type: Object,
+    default: {
+      label: 'title',
+      children: 'children',
+    },
+  },
+  clearable: {
+    type: Boolean,
+    default: false,
+  },
+})
+const emits = defineEmits(['update:modelValue', 'change'])
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+// 定义ref
+const drop = ref(null)
+const tree = ref(null)
+// 定义变量
+const datas = reactive({
+  title: props.placeholder,
+  cleared: false,
+})
 
-	// 清空选择（恢复占位文案，并通知父组件）
-	const handleClear = () => {
-		datas.title = props.placeholder
-		try { tree.value && tree.value.setCurrentKey(null) } catch {}
-		// 清空时统一传递 null，父组件可按“未选择”处理（例如不附带查询参数）
-		emits('update:modelValue', null)
-		emits('change', null)
-	}
-	
-	//选中回调
-	const handleClick = (item, node, tList) => {
-		// 虚拟节点（无父级）的特殊处理
-		if (item.id === 0) {
-			datas.title = item[props.propsOptions.label]
-			//给父组件传值 null 表示无父级
-			emits('update:modelValue', null)
-			emits('change', null)
-			//触发组件的点击事件关闭下拉框
-			drop.value.handleClose()
-			return
-		}
+// 是否已选择有效值（0 代表占位/未选；null 代表“无父级”也视为已选）
+const hasValue = computed(() => datas.title !== props.placeholder)
 
-		if (props.disabledId == item.id) {
-			proxy.$message({ type: 'error', message: '不能将自己设为父级' })
-			tree.value.setCurrentKey(props.modelValue)
-			return false
-		}
-		datas.title = item[props.propsOptions.label]
-		//给父组件传值
-		emits('update:modelValue', item.id)
-		emits('change', item.id)
-		//触发组件的点击事件关闭下拉框
-		drop.value.handleClose()
-	}
-	//迭代遍历树，查找指定 ID 的节点
-	const initData = (obj, targetId) => {
-		for (const item of obj) {
-			if (item.id == targetId) {
-				datas.title = item[props.propsOptions.label]
-				try { tree.value && tree.value.setCurrentKey(item.id) } catch {}
-				return true
-			}
-			if (item.children && item.children.length > 0) {
-				if (initData(item.children, targetId)) {
-					return true
-				}
-			}
-		}
-		return false
-	}
+// 清空选择（恢复占位文案，并通知父组件）
+function handleClear() {
+  datas.title = props.placeholder
+  try { tree.value && tree.value.setCurrentKey(null) }
+  catch {}
+  // 清空时统一传递 null，父组件可按“未选择”处理（例如不附带查询参数）
+  emits('update:modelValue', null)
+  emits('change', null)
+}
 
-	//处理 null 值（无父级）
-	const handleNullValue = () => {
-		if (props.modelValue === null && props.data.length > 0) {
-			const noneNode = props.data.find(item => item.id === 0)
-			if (noneNode) {
-				datas.title = noneNode[props.propsOptions.label]
-				try { tree.value && tree.value.setCurrentKey(0) } catch {}
-			}
-		}
-	}
+// 选中回调
+function handleClick(item, node, tList) {
+  // 虚拟节点（无父级）的特殊处理
+  if (item.id === 0) {
+    datas.title = item[props.propsOptions.label]
+    // 给父组件传值 null 表示无父级
+    emits('update:modelValue', null)
+    emits('change', null)
+    // 触发组件的点击事件关闭下拉框
+    drop.value.handleClose()
+    return
+  }
 
-	// 统一的初始化逻辑：当 data 和 modelValue 都准备好时执行
-	const syncSelection = () => {
-		if (!tree.value || props.data.length === 0) return
+  if (props.disabledId == item.id) {
+    proxy.$message({ type: 'error', message: '不能将自己设为父级' })
+    tree.value.setCurrentKey(props.modelValue)
+    return false
+  }
+  datas.title = item[props.propsOptions.label]
+  // 给父组件传值
+  emits('update:modelValue', item.id)
+  emits('change', item.id)
+  // 触发组件的点击事件关闭下拉框
+  drop.value.handleClose()
+}
+// 迭代遍历树，查找指定 ID 的节点
+function initData(obj, targetId) {
+  for (const item of obj) {
+    if (item.id == targetId) {
+      datas.title = item[props.propsOptions.label]
+      try { tree.value && tree.value.setCurrentKey(item.id) }
+      catch {}
+      return true
+    }
+    if (item.children && item.children.length > 0) {
+      if (initData(item.children, targetId)) {
+        return true
+      }
+    }
+  }
+  return false
+}
 
-		if (props.modelValue === null) {
-			handleNullValue()
-		} else if (props.modelValue > 0) {
-			initData(props.data, props.modelValue)
-		} else if (props.modelValue === 0) {
-			datas.title = props.placeholder
-		}
-	}
-	
-	//监视 data 赋值的方法（分类树加载完成）
-	watch(() => props.data, (newVal) => {
-		if (newVal.length > 0) {
-			nextTick(() => {
-				syncSelection()
-			})
-		}
-	})
+// 处理 null 值（无父级）
+function handleNullValue() {
+  if (props.modelValue === null && props.data.length > 0) {
+    const noneNode = props.data.find(item => item.id === 0)
+    if (noneNode) {
+      datas.title = noneNode[props.propsOptions.label]
+      try { tree.value && tree.value.setCurrentKey(0) }
+      catch {}
+    }
+  }
+}
 
-	//监视 modelValue 赋值的方法（categoryId 变化）
-	watch(() => props.modelValue, (newVal) => {
-		nextTick(() => {
-			syncSelection()
-		})
-	})
+// 统一的初始化逻辑：当 data 和 modelValue 都准备好时执行
+function syncSelection() {
+  if (!tree.value || props.data.length === 0)
+    return
+
+  if (props.modelValue === null) {
+    handleNullValue()
+  }
+  else if (props.modelValue > 0) {
+    initData(props.data, props.modelValue)
+  }
+  else if (props.modelValue === 0) {
+    datas.title = props.placeholder
+  }
+}
+
+// 监视 data 赋值的方法（分类树加载完成）
+watch(() => props.data, (newVal) => {
+  if (newVal.length > 0) {
+    nextTick(() => {
+      syncSelection()
+    })
+  }
+})
+
+// 监视 modelValue 赋值的方法（categoryId 变化）
+watch(() => props.modelValue, (newVal) => {
+  nextTick(() => {
+    syncSelection()
+  })
+})
 </script>
+
+<template>
+  <div class="dropdown">
+    <el-dropdown ref="drop" :trigger="trigger" placement="bottom-start">
+      <el-button class="select" plain>
+        <span class="label" :class="{ 'is-placeholder': !hasValue }">{{ datas.title }}</span>
+        <span class="icons">
+          <el-icon v-if="props.clearable && hasValue" @click.stop="handleClear"><CircleClose /></el-icon>
+          <el-icon><ArrowDown /></el-icon>
+        </span>
+      </el-button>
+      <template #dropdown>
+        <el-dropdown-menu class="dropdown-menu">
+          <el-tree
+            ref="tree"
+            :data="props.data"
+            :props="props.propsOptions"
+            node-key="id"
+            default-expand-all
+            :current-node-key="props.modelValue"
+            :highlight-current="true"
+            :expand-on-click-node="false"
+            @node-click="handleClick"
+          />
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
+  </div>
+</template>
 
 <style scoped>
 .dropdown .select {

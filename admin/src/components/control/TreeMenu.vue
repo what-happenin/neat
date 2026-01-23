@@ -1,338 +1,364 @@
-<template>
-	<div :class="{ mini: mini }">
-		<div v-for="(item, index) in datas.listData" :key="item.id" class="list-group"
-			:class="{ selected: item.isSelected }">
-			<!-- Mini 模式图标 -->
-			<h1 :title="item.text" @click="onRootClick(item, index)">
-				<i v-if="isIconFont(item.icon)" :class="item.icon"></i>
-				<component v-else-if="item.icon" :is="item.icon" class="el-icon" />
-				<i v-else class="iconfont icon-folder"></i>
-			</h1>
-
-			<!-- 正常模式 -->
-			<div class="list-wrap">
-				<h2 @click="onRootClick(item, index)">
-					<i v-if="isIconFont(item.icon)" :class="item.icon"></i>
-					<component v-else-if="item.icon" :is="item.icon" class="el-icon" />
-					<i v-else class="iconfont icon-folder"></i>
-					<span>{{ item.text }}</span>
-					<b class="iconfont icon-arrow-down" v-if="item.children && item.children.some(c => !c.isHidden)"
-						:style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"></b>
-				</h2>
-
-				<el-collapse-transition>
-					<ul v-show="item.isExpand">
-						<template v-for="subItem in item.children" :key="subItem.id">
-							<tree-node v-if="!subItem.isHidden" :item="subItem" :root-item="item" :siblings="item.children" />
-						</template>
-					</ul>
-				</el-collapse-transition>
-			</div>
-		</div>
-	</div>
-</template>
-
 <script setup>
-import { reactive, watch, h, resolveComponent, onMounted } from 'vue'
 import { ElCollapseTransition } from 'element-plus'
-import { useRouter, useRoute } from 'vue-router'
+import { h, onMounted, reactive, resolveComponent, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
-	mini: { type: Boolean, default: false },
-	selected: { type: String, default: null },
-	data: { type: Array, default: () => [] }
+  mini: { type: Boolean, default: false },
+  selected: { type: String, default: null },
+  data: { type: Array, default: () => [] },
 })
 
 const router = useRouter()
 const route = useRoute()
 const datas = reactive({
-	isLoad: true,
-	listData: []
+  isLoad: true,
+  listData: [],
 })
 
 // 检查是否为 iconfont 类名
-const isIconFont = (icon) => {
-	return icon && icon.includes('iconfont')
+function isIconFont(icon) {
+  return icon && icon.includes('iconfont')
 }
 
 const EXPAND_STATE_KEY = 'neat_admin_menu_expanded_ids'
 
 // 辅助函数：获取展开的菜单ID列表
-const getExpandedIds = () => {
-    try {
-        const json = localStorage.getItem(EXPAND_STATE_KEY)
-        return json ? JSON.parse(json) : []
-    } catch (e) {
-        return []
-    }
+function getExpandedIds() {
+  try {
+    const json = localStorage.getItem(EXPAND_STATE_KEY)
+    return json ? JSON.parse(json) : []
+  }
+  catch (e) {
+    return []
+  }
 }
 
 // 辅助函数：保存展开状态
-const saveExpandState = (id, isExpand) => {
-    const ids = getExpandedIds()
-    const index = ids.indexOf(id)
-    
-    if (isExpand) {
-        if (index === -1) ids.push(id)
-    } else {
-        if (index > -1) ids.splice(index, 1)
-    }
-    
-    localStorage.setItem(EXPAND_STATE_KEY, JSON.stringify(ids))
+function saveExpandState(id, isExpand) {
+  const ids = getExpandedIds()
+  const index = ids.indexOf(id)
+
+  if (isExpand) {
+    if (index === -1)
+      ids.push(id)
+  }
+  else {
+    if (index > -1)
+      ids.splice(index, 1)
+  }
+
+  localStorage.setItem(EXPAND_STATE_KEY, JSON.stringify(ids))
 }
 
 // 递归树节点组件
-const TreeNode = (props) => {
-	// 处理 props (支持 rootItem 的驼峰和短横线命名)
-	const item = props.item
-	const rootItem = props.rootItem || props['root-item']
-	const siblings = props.siblings || []
-	
-	const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
-	const hasChildren = visibleChildren.length > 0
-	
-	// 图标渲染
-	const renderNodeIcon = (icon) => {
-		if (icon && icon.includes('iconfont')) {
-			return h('i', { class: icon })
-		} else if (icon) {
-			const comp = resolveComponent(icon)
-			return h(comp, { class: 'el-icon', style: { width: '1.2em', height: '1.2em', verticalAlign: 'middle', marginRight: '5px' } })
-		}
-		return h('i', { class: hasChildren ? 'iconfont icon-folder' : 'iconfont icon-file' })
-	}
+function TreeNode(props) {
+  // 处理 props (支持 rootItem 的驼峰和短横线命名)
+  const item = props.item
+  const rootItem = props.rootItem || props['root-item']
+  const siblings = props.siblings || []
 
-	return h('li', [
-		h('a', {
-			class: { selected: !hasChildren && item.isSelected },
-			onClick: (e) => {
-				e.stopPropagation()
-				if (!hasChildren) {
-					onSelect(rootItem, item)
-				} else {
-					// 切换展开
-					const willExpand = !item.isExpand
-					item.isExpand = willExpand
-                    saveExpandState(item.id, willExpand)
-					
-					// 手风琴效果：如果展开，关闭同级其他节点
-					if (willExpand && siblings.length > 0) {
-						siblings.forEach(sibling => {
-							if (sibling !== item) {
-								sibling.isExpand = false
-                                saveExpandState(sibling.id, false)
-							}
-						})
-					}
-				}
-			}
-		}, [
-			renderNodeIcon(item.icon),
-			h('span', item.text),
-			hasChildren ? h('b', { 
-				class: item.isExpand ? 'iconfont icon-open' : 'iconfont icon-close' 
-			}) : null
-		]),
-		hasChildren ? h(ElCollapseTransition, {}, {
-			default: () => h('ul', { 
-				style: { display: item.isExpand ? 'block' : 'none' } 
-			}, visibleChildren.map(child => h(TreeNode, { 
-				key: child.id, 
-				item: child, 
-				rootItem: rootItem,
-				siblings: visibleChildren
-			})))
-		}) : null
-	])
+  const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
+  const hasChildren = visibleChildren.length > 0
+
+  // 图标渲染
+  const renderNodeIcon = (icon) => {
+    if (icon && icon.includes('iconfont')) {
+      return h('i', { class: icon })
+    }
+    else if (icon) {
+      const comp = resolveComponent(icon)
+      return h(comp, { class: 'el-icon', style: { width: '1.2em', height: '1.2em', verticalAlign: 'middle', marginRight: '5px' } })
+    }
+    return h('i', { class: hasChildren ? 'iconfont icon-folder' : 'iconfont icon-file' })
+  }
+
+  return h('li', [
+    h('a', {
+      class: { selected: !hasChildren && item.isSelected },
+      onClick: (e) => {
+        e.stopPropagation()
+        if (!hasChildren) {
+          onSelect(rootItem, item)
+        }
+        else {
+          // 切换展开
+          const willExpand = !item.isExpand
+          item.isExpand = willExpand
+          saveExpandState(item.id, willExpand)
+
+          // 手风琴效果：如果展开，关闭同级其他节点
+          if (willExpand && siblings.length > 0) {
+            siblings.forEach((sibling) => {
+              if (sibling !== item) {
+                sibling.isExpand = false
+                saveExpandState(sibling.id, false)
+              }
+            })
+          }
+        }
+      },
+    }, [
+      renderNodeIcon(item.icon),
+      h('span', item.text),
+      hasChildren
+        ? h('b', {
+            class: item.isExpand ? 'iconfont icon-open' : 'iconfont icon-close',
+          })
+        : null,
+    ]),
+    hasChildren
+      ? h(ElCollapseTransition, {}, {
+          default: () => h('ul', {
+            style: { display: item.isExpand ? 'block' : 'none' },
+          }, visibleChildren.map(child => h(TreeNode, {
+            key: child.id,
+            item: child,
+            rootItem,
+            siblings: visibleChildren,
+          }))),
+        })
+      : null,
+  ])
 }
 
 // 事件处理
-const onRootClick = (item, index) => {
-	const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
-	// 如果没有可见子菜单，直接跳转
-	if (visibleChildren.length === 0) {
-		onSelect(item, item)
-		return
-	}
+function onRootClick(item, index) {
+  const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
+  // 如果没有可见子菜单，直接跳转
+  if (visibleChildren.length === 0) {
+    onSelect(item, item)
+    return
+  }
 
-	// 如果是 Mini 模式，可能需要做其他处理？目前逻辑相同。
-	// 切换展开
-	if (typeof item.isExpand === 'undefined') {
-		item.isExpand = true
-	} else {
-		item.isExpand = !item.isExpand
-	}
-    saveExpandState(item.id, item.isExpand)
-	
-	// 手风琴效果：关闭其他
-	if (item.isExpand) {
-		datas.listData.forEach((other, idx) => {
-			if (index !== idx) {
-				other.isExpand = false
-                saveExpandState(other.id, false)
-			}
-		})
-		// 保存当前激活的根节点 ID
-		localStorage.setItem('active_root_menu_id', item.id)
-	}
+  // 如果是 Mini 模式，可能需要做其他处理？目前逻辑相同。
+  // 切换展开
+  if (typeof item.isExpand === 'undefined') {
+    item.isExpand = true
+  }
+  else {
+    item.isExpand = !item.isExpand
+  }
+  saveExpandState(item.id, item.isExpand)
+
+  // 手风琴效果：关闭其他
+  if (item.isExpand) {
+    datas.listData.forEach((other, idx) => {
+      if (index !== idx) {
+        other.isExpand = false
+        saveExpandState(other.id, false)
+      }
+    })
+    // 保存当前激活的根节点 ID
+    localStorage.setItem('active_root_menu_id', item.id)
+  }
 }
 
-const onSelect = (rootItem, item) => {
-	// 清除所有选中状态
-	clearSelection(datas.listData)
-	
-	// 设置选中状态
-	item.isSelected = true
-	rootItem.isSelected = true
-	
-	// 构建 URL
-	let linkUrl = item.href
-	if (linkUrl && item.channelId > 0) {
-		// 智能替换参数或追加ID
-		if (linkUrl.includes(':channelId') || linkUrl.includes(':id')) {
-			linkUrl = linkUrl.replace(/:channelId(\(.*\))?/, item.channelId)
-							 .replace(/:id(\(.*\))?/, item.channelId)
-		} else {
-			linkUrl += `/${item.channelId}`
-		}
-	}
-	
-	// 存储并跳转
-	if (linkUrl) {
-		localStorage.setItem('neat_admin_menu_url', linkUrl)
-		router.push(linkUrl)
-	}
+function onSelect(rootItem, item) {
+  // 清除所有选中状态
+  clearSelection(datas.listData)
+
+  // 设置选中状态
+  item.isSelected = true
+  rootItem.isSelected = true
+
+  // 构建 URL
+  let linkUrl = item.href
+  if (linkUrl && item.channelId > 0) {
+    // 智能替换参数或追加ID
+    if (linkUrl.includes(':channelId') || linkUrl.includes(':id')) {
+      linkUrl = linkUrl.replace(/:channelId(\(.*\))?/, item.channelId)
+        .replace(/:id(\(.*\))?/, item.channelId)
+    }
+    else {
+      linkUrl += `/${item.channelId}`
+    }
+  }
+
+  // 存储并跳转
+  if (linkUrl) {
+    localStorage.setItem('neat_admin_menu_url', linkUrl)
+    router.push(linkUrl)
+  }
 }
 
-const clearSelection = (list) => {
-	list.forEach(item => {
-		item.isSelected = false
-		if (item.children) clearSelection(item.children)
-	})
+function clearSelection(list) {
+  list.forEach((item) => {
+    item.isSelected = false
+    if (item.children)
+      clearSelection(item.children)
+  })
 }
 
 // 根据 URL 选中逻辑
-const selectUrl = (list, href) => {
-	// 移除 query 参数，只匹配 path，统一转换为小写以忽略大小写差异
-	const targetPath = href.split('?')[0].toLowerCase()
+function selectUrl(list, href) {
+  // 移除 query 参数，只匹配 path，统一转换为小写以忽略大小写差异
+  const targetPath = href.split('?')[0].toLowerCase()
 
-	for (const item of list) {
-		let linkUrl = item.href
-		if (linkUrl && item.channelId > 0) linkUrl += `/${item.channelId}`
-		
-        const currentPath = linkUrl ? linkUrl.toLowerCase() : ''
+  for (const item of list) {
+    let linkUrl = item.href
+    if (linkUrl && item.channelId > 0)
+      linkUrl += `/${item.channelId}`
 
-		// 找到匹配 (忽略 query 参数)
-		// 只要 URL 匹配即可，不再强制要求是叶子节点（因为列表页可能包含隐藏的编辑页子节点）
-		if (currentPath === targetPath) {
-			item.isSelected = true
-			
-			// 找到父节点并展开
-			expandParents(datas.listData, item)
-			return true
-		}
-		
-		if (item.children && selectUrl(item.children, href)) { // 递归传递原始 href (内部会再次处理)
-			return true
-		}
-	}
-	return false
-}
+    const currentPath = linkUrl ? linkUrl.toLowerCase() : ''
 
-const expandParents = (list, targetItem) => {
-	// 查找路径辅助函数
-	const findPath = (nodes, target, path = []) => {
-		for (const node of nodes) {
-			if (node === target) return [...path, node]
-			if (node.children) {
-				const result = findPath(node.children, target, [...path, node])
-				if (result) return result
-			}
-		}
-		return null
-	}
-	
-	const path = findPath(list, targetItem)
-	if (path) {
-		path.forEach(node => {
-			node.isExpand = true
-            // 同步保存到 LocalStorage
-            saveExpandState(node.id, true)
-			if (node.parentId === 0) node.isSelected = true
-		})
-        // 保存当前激活的根节点 ID
-        if (path.length > 0) {
-            localStorage.setItem('active_root_menu_id', path[0].id)
-        }
-		
-		// 关闭相邻的顶级节点
-		if (path.length > 0) {
-			const root = path[0]
-			list.forEach(node => {
-				if (node !== root && node.parentId === 0) {
-                    node.isExpand = false
-                    // 同步更新 LocalStorage
-                    saveExpandState(node.id, false)
-                }
-			})
-		}
-	}
-}
+    // 找到匹配 (忽略 query 参数)
+    // 只要 URL 匹配即可，不再强制要求是叶子节点（因为列表页可能包含隐藏的编辑页子节点）
+    if (currentPath === targetPath) {
+      item.isSelected = true
 
-const initData = () => {
-    // 1. 尝试恢复展开状态 (从 LocalStorage)
-    const restoreExpand = (nodes) => {
-        const expandedIds = getExpandedIds()
-        nodes.forEach(node => {
-            // 如果ID在展开列表中，设置为展开
-            if (expandedIds.includes(node.id)) {
-                node.isExpand = true
-            }
-            if (node.children) restoreExpand(node.children)
-        })
+      // 找到父节点并展开
+      expandParents(datas.listData, item)
+      return true
     }
-    restoreExpand(datas.listData)
 
-	// 优先使用当前路由 path
-	let href = route.path
-	if (!href || href === '/') {
-		// 如果当前是根路径，尝试从 localStorage 获取（可选，或者是默认首页）
-		href = localStorage.getItem('neat_admin_menu_url')
-	}
-	
-	// 先清除选中状态
-	clearSelection(datas.listData)
-	
-	if (href) {
-		const found = selectUrl(datas.listData, href)
-		if (!found && datas.listData.length > 0) {
-			// 如果没找到 URL 的回退逻辑
-			// datas.listData[0].isExpand = true
-		}
-	} else if (datas.listData.length > 0) {
-		datas.listData[0].isExpand = true
-	}
-	datas.isLoad = false
+    if (item.children && selectUrl(item.children, href)) { // 递归传递原始 href (内部会再次处理)
+      return true
+    }
+  }
+  return false
+}
+
+function expandParents(list, targetItem) {
+  // 查找路径辅助函数
+  const findPath = (nodes, target, path = []) => {
+    for (const node of nodes) {
+      if (node === target)
+        return [...path, node]
+      if (node.children) {
+        const result = findPath(node.children, target, [...path, node])
+        if (result)
+          return result
+      }
+    }
+    return null
+  }
+
+  const path = findPath(list, targetItem)
+  if (path) {
+    path.forEach((node) => {
+      node.isExpand = true
+      // 同步保存到 LocalStorage
+      saveExpandState(node.id, true)
+      if (node.parentId === 0)
+        node.isSelected = true
+    })
+    // 保存当前激活的根节点 ID
+    if (path.length > 0) {
+      localStorage.setItem('active_root_menu_id', path[0].id)
+    }
+
+    // 关闭相邻的顶级节点
+    if (path.length > 0) {
+      const root = path[0]
+      list.forEach((node) => {
+        if (node !== root && node.parentId === 0) {
+          node.isExpand = false
+          // 同步更新 LocalStorage
+          saveExpandState(node.id, false)
+        }
+      })
+    }
+  }
+}
+
+function initData() {
+  // 1. 尝试恢复展开状态 (从 LocalStorage)
+  const restoreExpand = (nodes) => {
+    const expandedIds = getExpandedIds()
+    nodes.forEach((node) => {
+      // 如果ID在展开列表中，设置为展开
+      if (expandedIds.includes(node.id)) {
+        node.isExpand = true
+      }
+      if (node.children)
+        restoreExpand(node.children)
+    })
+  }
+  restoreExpand(datas.listData)
+
+  // 优先使用当前路由 path
+  let href = route.path
+  if (!href || href === '/') {
+    // 如果当前是根路径，尝试从 localStorage 获取（可选，或者是默认首页）
+    href = localStorage.getItem('neat_admin_menu_url')
+  }
+
+  // 先清除选中状态
+  clearSelection(datas.listData)
+
+  if (href) {
+    const found = selectUrl(datas.listData, href)
+    if (!found && datas.listData.length > 0) {
+      // 如果没找到 URL 的回退逻辑
+      // datas.listData[0].isExpand = true
+    }
+  }
+  else if (datas.listData.length > 0) {
+    datas.listData[0].isExpand = true
+  }
+  datas.isLoad = false
 }
 
 watch(() => props.data, (val) => {
-	console.log('props.data', val)
-	datas.listData = val
-	initData()
+  console.log('props.data', val)
+  datas.listData = val
+  initData()
 }, { immediate: true })
 
 // 监听路由变化，自动更新选中状态
 watch(() => route.path, (val) => {
-	initData()
+  initData()
 })
 
 onMounted(() => {
-	if (props.data && props.data.length > 0) {
-		datas.listData = props.data
-		initData()
-	}
+  if (props.data && props.data.length > 0) {
+    datas.listData = props.data
+    initData()
+  }
 })
 </script>
+
+<template>
+  <div :class="{ mini }">
+    <div
+      v-for="(item, index) in datas.listData"
+      :key="item.id"
+      class="list-group"
+      :class="{ selected: item.isSelected }"
+    >
+      <!-- Mini 模式图标 -->
+      <h1 :title="item.text" @click="onRootClick(item, index)">
+        <i v-if="isIconFont(item.icon)" :class="item.icon" />
+        <component :is="item.icon" v-else-if="item.icon" class="el-icon" />
+        <i v-else class="iconfont icon-folder" />
+      </h1>
+
+      <!-- 正常模式 -->
+      <div class="list-wrap">
+        <h2 @click="onRootClick(item, index)">
+          <i v-if="isIconFont(item.icon)" :class="item.icon" />
+          <component :is="item.icon" v-else-if="item.icon" class="el-icon" />
+          <i v-else class="iconfont icon-folder" />
+          <span>{{ item.text }}</span>
+          <b
+            v-if="item.children && item.children.some(c => !c.isHidden)"
+            class="iconfont icon-arrow-down"
+            :style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"
+          />
+        </h2>
+
+        <ElCollapseTransition>
+          <ul v-show="item.isExpand">
+            <template v-for="subItem in item.children" :key="subItem.id">
+              <TreeNode v-if="!subItem.isHidden" :item="subItem" :root-item="item" :siblings="item.children" />
+            </template>
+          </ul>
+        </ElCollapseTransition>
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped lang="scss">
 .list-group {
@@ -362,7 +388,7 @@ onMounted(() => {
     /* 列表包裹层 */
     .list-wrap {
         padding: 0;
-        
+
         /* 二级菜单标题 (实际上是一级菜单的展开头) */
         h2 {
             margin: 0;
@@ -399,7 +425,7 @@ onMounted(() => {
             &:hover {
                 background-color: var(--menu-hover-bg);
                 color: var(--menu-primary-color);
-                
+
                 i, .el-icon {
                     color: var(--menu-primary-color);
                 }
@@ -414,7 +440,7 @@ onMounted(() => {
 
             li {
                 list-style: none;
-                
+
                 a {
                     display: block;
                     padding: 0 20px 0 54px;
@@ -453,7 +479,7 @@ onMounted(() => {
                         color: var(--menu-active-text);
                         background-color: var(--menu-active-bg);
                         font-weight: 500; /* 加粗当前选中项 */
-                        
+
                         i, .el-icon {
                             color: var(--menu-active-text);
                         }
@@ -501,7 +527,7 @@ onMounted(() => {
 
             &:hover {
                 background-color: var(--menu-hover-bg);
-                
+
                 i, .el-icon {
                     color: var(--menu-primary-color);
                 }
@@ -521,7 +547,7 @@ onMounted(() => {
 
             h2 {
                 cursor: default;
-                
+
                 &:hover {
                     background: none;
                     color: var(--menu-text-color);
@@ -541,7 +567,7 @@ onMounted(() => {
 
         &.selected h1 {
             background-color: var(--menu-active-bg);
-            
+
             i, .el-icon {
                 color: var(--menu-active-text);
             }

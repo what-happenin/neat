@@ -12,6 +12,6 @@ export default {
     ge: '',
     wei: '',
     tiao: '',
-    yuan: ''
-  }
+    yuan: '',
+  },
 }

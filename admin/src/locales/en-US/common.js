@@ -15,10 +15,10 @@ export default {
   createdTime: 'Created Time',
   placeholder: {
     input: 'Please input',
-    select: 'Please select'
+    select: 'Please select',
   },
   status: {
     enable: 'Enable',
-    disable: 'Disable'
-  }
+    disable: 'Disable',
+  },
 }

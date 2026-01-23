@@ -1,21 +1,4 @@
-<template>
-  <div class="pager-box">
-    <el-pagination
-      background
-      :current-page="pageIndex"
-      :page-sizes="pageSizes"
-      :page-size="pageSize"
-      :layout="layout"
-      :total="totalCount"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
-  </div>
-</template>
-
 <script setup>
-import { computed } from 'vue'
-
 const props = defineProps({
   pageIndex: { type: Number, default: 1 },
   pageSize: { type: Number, default: 10 },
@@ -32,22 +15,36 @@ const emits = defineEmits(['update:pageIndex', 'update:pageSize', 'change'])
 
 // 触发时机：用户修改“每页数量”
 // 负责任务：同步 pageSize，并以变更后的 pageSize 携带当前 pageIndex 回调 change
-const handleSizeChange = (val) => {
+function handleSizeChange(val) {
   emits('update:pageSize', val)
   emits('change', { pageIndex: props.pageIndex, pageSize: val })
 }
 
 // 触发时机：用户切换页码
 // 负责任务：同步 pageIndex，并以变更后的 pageIndex 携带当前 pageSize 回调 change
-const handleCurrentChange = (val) => {
+function handleCurrentChange(val) {
   emits('update:pageIndex', val)
   emits('change', { pageIndex: val, pageSize: props.pageSize })
 }
 </script>
+
+<template>
+  <div class="pager-box">
+    <el-pagination
+      background
+      :current-page="pageIndex"
+      :page-sizes="pageSizes"
+      :page-size="pageSize"
+      :layout="layout"
+      :total="totalCount"
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+    />
+  </div>
+</template>
 
 <style scoped>
 .pager-box {
   margin-top: 12px;
 }
 </style>
-

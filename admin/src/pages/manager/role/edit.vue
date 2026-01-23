@@ -1,8 +1,128 @@
+<script setup>
+import { QuestionFilled } from '@element-plus/icons-vue'
+import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ManagerRoleApi } from '@/api/manager/role.js'
+import PageForm from '@/components/layout/PageForm.vue'
+
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  asDialog: { type: Boolean, default: true },
+  id: { type: Number, default: 0 },
+})
+const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+const { t } = useI18n()
+const editFormRef = ref(null)
+const activeTab = ref('info')
+
+// 工厂方法：创建默认实体模型
+function createDefaultModel(id = 0) {
+  return {
+    id,
+    name: '',
+    title: '',
+    sortOrder: 100,
+    isActive: true,
+    description: '',
+    isSystem: 0,
+  }
+}
+
+// 定义页面属性
+const datas = reactive({
+  loading: false,
+  model: createDefaultModel(props.id),
+  rules: computed(() => ({
+    name: [{ required: true, message: t('manager.role.tips.inputName'), trigger: 'blur' }],
+    title: [{ required: true, message: t('manager.role.tips.inputDisplayName'), trigger: 'blur' }],
+  })),
+})
+
+const dialogVisible = computed({
+  get: () => props.modelValue,
+  set: val => emits('update:modelValue', val),
+})
+
+const dialogTitle = computed(() => datas.model.id > 0 ? t('manager.role.editTitle') : t('manager.role.title'))
+
+// Watch for dialog open to init data
+watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
+  if (props.asDialog && vis) {
+    activeTab.value = 'info'
+    datas.model = createDefaultModel(nid || 0)
+    await initData()
+  }
+})
+
+// 初始化
+async function initData() {
+  if (datas.model.id > 0) {
+    datas.loading = true
+    try {
+      const res = await ManagerRoleApi.getRole(datas.model.id)
+      Object.assign(datas.model, res)
+    }
+    finally {
+      datas.loading = false
+    }
+  }
+}
+
+function closeDialog() {
+  dialogVisible.value = false
+  emits('closed')
+}
+
+function handleClosed() {
+  emits('closed')
+}
+
+// 提交表单
+async function submitForm() {
+  if (!editFormRef.value)
+    return
+
+  const valid = await editFormRef.value.validate().catch(() => false)
+  if (!valid)
+    return
+
+  datas.loading = true
+  try {
+    if (datas.model.id > 0) {
+      await ManagerRoleApi.updateRole(datas.model.id, datas.model)
+      proxy.$message.success(t('manager.role.tips.saveSuccess'))
+    }
+    else {
+      await ManagerRoleApi.createRole(datas.model)
+      proxy.$message.success(t('manager.role.tips.addSuccess'))
+    }
+    emits('saved')
+    nextTick(() => {
+      closeDialog()
+    })
+  }
+  catch (e) {
+    // Error handled by global interceptor
+  }
+  finally {
+    datas.loading = false
+  }
+}
+
+onMounted(async () => {
+  if (!props.asDialog) {
+    await initData()
+  }
+})
+</script>
+
 <template>
   <div class="dialog-box">
     <el-dialog
-      :title="dialogTitle"
       v-model="dialogVisible"
+      :title="dialogTitle"
       width="760px"
       top="15vh"
       append-to-body
@@ -44,13 +164,20 @@
                     </el-col>
                     <el-col :span="12">
                       <el-form-item prop="sortOrder" :label="$t('manager.role.sortOrder')">
-                        <el-input-number v-model="datas.model.sortOrder" :min="0" :max="9999" :step="1" :precision="0" style="width: 100%" />
+                        <el-input-number
+                          v-model="datas.model.sortOrder"
+                          :min="0"
+                          :max="9999"
+                          :step="1"
+                          :precision="0"
+                          style="width: 100%"
+                        />
                       </el-form-item>
                     </el-col>
                   </el-row>
 
                   <el-form-item prop="description" :label="$t('manager.role.description')">
-                    <el-input type="textarea" v-model="datas.model.description" :rows="3" :placeholder="$t('manager.role.descriptionPlaceholder')" />
+                    <el-input v-model="datas.model.description" type="textarea" :rows="3" :placeholder="$t('manager.role.descriptionPlaceholder')" />
                   </el-form-item>
                 </div>
               </div>
@@ -61,126 +188,17 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="closeDialog">{{ $t('common.cancel') }}</el-button>
-          <el-button type="primary" :loading="datas.loading" @click="submitForm">{{ $t('common.save') }}</el-button>
+          <el-button @click="closeDialog">
+            {{ $t('common.cancel') }}
+          </el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">
+            {{ $t('common.save') }}
+          </el-button>
         </div>
       </template>
     </el-dialog>
   </div>
 </template>
-
-<script setup>
-import { ref, reactive, getCurrentInstance, onMounted, computed, watch, nextTick } from "vue"
-import PageForm from '@/components/layout/PageForm.vue'
-import { ManagerRoleApi } from '@/api/manager/role.js'
-import { useI18n } from 'vue-i18n'
-import { QuestionFilled } from '@element-plus/icons-vue'
-
-// 获取全局属性
-const { proxy } = getCurrentInstance()
-const { t } = useI18n()
-const editFormRef = ref(null)
-const activeTab = ref('info')
-
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  asDialog: { type: Boolean, default: true },
-  id: { type: Number, default: 0 }
-})
-const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
-
-// 工厂方法：创建默认实体模型
-const createDefaultModel = (id = 0) => ({
-  id,
-  name: '',
-  title: '',
-  sortOrder: 100,
-  isActive: true,
-  description: '',
-  isSystem: 0
-})
-
-// 定义页面属性
-const datas = reactive({
-  loading: false,
-  model: createDefaultModel(props.id),
-  rules: computed(() => ({
-    name: [{ required: true, message: t('manager.role.tips.inputName'), trigger: 'blur' }],
-    title: [{ required: true, message: t('manager.role.tips.inputDisplayName'), trigger: 'blur' }]
-  }))
-})
-
-const dialogVisible = computed({
-  get: () => props.modelValue,
-  set: (val) => emits('update:modelValue', val)
-})
-
-const dialogTitle = computed(() => datas.model.id > 0 ? t('manager.role.editTitle') : t('manager.role.title'))
-
-// Watch for dialog open to init data
-watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
-  if (props.asDialog && vis) {
-    activeTab.value = 'info'
-    datas.model = createDefaultModel(nid || 0)
-    await initData()
-  }
-})
-
-// 初始化
-const initData = async () => {
-  if (datas.model.id > 0) {
-    datas.loading = true
-    try {
-      const res = await ManagerRoleApi.getRole(datas.model.id)
-      Object.assign(datas.model, res)
-    } finally {
-      datas.loading = false
-    }
-  }
-}
-
-const closeDialog = () => {
-  dialogVisible.value = false
-  emits('closed')
-}
-
-const handleClosed = () => {
-  emits('closed')
-}
-
-// 提交表单
-const submitForm = async () => {
-  if (!editFormRef.value) return
-  
-  const valid = await editFormRef.value.validate().catch(() => false)
-  if (!valid) return
-
-  datas.loading = true
-  try {
-    if (datas.model.id > 0) {
-      await ManagerRoleApi.updateRole(datas.model.id, datas.model)
-      proxy.$message.success(t('manager.role.tips.saveSuccess'))
-    } else {
-      await ManagerRoleApi.createRole(datas.model)
-      proxy.$message.success(t('manager.role.tips.addSuccess'))
-    }
-    emits('saved')
-    nextTick(() => {
-      closeDialog()
-    })
-  } catch (e) {
-    // Error handled by global interceptor
-  } finally {
-    datas.loading = false
-  }
-}
-
-onMounted(async () => {
-  if (!props.asDialog) {
-    await initData()
-  }
-})
-</script>
 
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;

@@ -1,3 +1,169 @@
+<script setup>
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ManagerLogApi } from '@/api/manager/log.js'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
+import ProTable from '@/components/table/ProTable.vue'
+import { buildOrderByFromSort, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import Detail from './detail.vue'
+
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+const { t } = useI18n()
+const proTableRef = ref(null)
+
+// 分页与列表助手
+const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { fetchApiList } = useListHelpers(proxy.$api)
+
+// 定义属性
+const datas = reactive({
+  loading: false,
+  searchParam: {
+    keyword: '',
+    timeRange: [], // 时间范围
+    status: '', // 状态
+    method: '', // 请求方式
+  },
+  listData: [],
+  orderBy: '-CreatedTime',
+  detailVisible: false,
+  detailId: 0,
+})
+
+// 搜索栏配置
+const searchColumns = computed(() => [
+  { prop: 'keyword', label: t('common.keyword') || '关键字', placeholder: '用户名/IP/控制器/动作' },
+  {
+    prop: 'timeRange',
+    label: '时间范围',
+    type: 'date-picker',
+    props: {
+      type: 'daterange',
+      startPlaceholder: '开始时间',
+      endPlaceholder: '结束时间',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)],
+    },
+  },
+  {
+    prop: 'status',
+    label: '状态',
+    type: 'select',
+    options: [
+      { label: '成功', value: 'Success' },
+      { label: '失败', value: 'Fail' },
+    ],
+    placeholder: '请选择',
+  },
+  {
+    prop: 'method',
+    label: '请求方式',
+    type: 'select',
+    options: [
+      { label: 'GET', value: 'GET' },
+      { label: 'POST', value: 'POST' },
+      { label: 'PUT', value: 'PUT' },
+      { label: 'DELETE', value: 'DELETE' },
+      { label: 'PATCH', value: 'PATCH' },
+    ],
+    placeholder: '请选择',
+  },
+])
+
+// 格式化时间
+function formatTime(time) {
+  return time || '-'
+}
+
+// 构建查询参数
+function buildListParams() {
+  const query = {
+    keyword: datas.searchParam.keyword,
+    logStatus: datas.searchParam.status,
+    method: datas.searchParam.method,
+    orderBy: datas.orderBy,
+  }
+  // 处理时间范围
+  if (datas.searchParam.timeRange && datas.searchParam.timeRange.length === 2) {
+    query.startTime = datas.searchParam.timeRange[0]
+    query.endTime = datas.searchParam.timeRange[1]
+  }
+  return query
+}
+
+// 初始化数据
+async function initData() {
+  await fetchApiList({
+    apiMethod: ManagerLogApi.getLogs,
+    params: buildListParams(),
+    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => {
+      datas.listData = items || []
+      setFromHeaders(headers && headers['x-pagination'])
+    },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false },
+  })
+}
+
+// 重置搜索
+function resetSearch() {
+  datas.searchParam = {
+    keyword: '',
+    timeRange: [],
+    status: '',
+    method: '',
+  }
+  initData()
+}
+
+// 表头排序
+function onSortChange({ prop, order }) {
+  const orderBy = buildOrderByFromSort(
+    { prop, order },
+    {
+      defaultOrderBy: '-CreatedTime',
+      mapField: {
+        createdTime: 'CreatedTime',
+        duration: 'Duration',
+      },
+    },
+  )
+  datas.orderBy = orderBy
+  p.pageIndex = 1
+  initData()
+}
+
+// 清理日志
+function deleteCheckAll() {
+  proxy.$confirm('确认要清理30天前的日志吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    // 调用清理接口
+    ManagerLogApi.deleteLogs(30).then(() => {
+      proxy.$message.success('清理成功')
+      initData() // 重新加载列表
+    })
+  }).catch(() => { })
+}
+
+// 打开详情
+function openDetail(id) {
+  datas.detailId = id
+  datas.detailVisible = true
+}
+
+// 初始加载
+onMounted(() => {
+  initData()
+})
+</script>
+
 <template>
   <PageContainer :breadcrumbs="[{ title: '系统用户' }, { title: '管理日志' }]">
     <!-- 搜索区域 -->
@@ -15,18 +181,20 @@
     <el-card shadow="never" class="table-card">
       <ProTable
         ref="proTableRef"
+        v-model:page="p.pageIndex"
+        v-model:page-size="p.pageSize"
         :data="datas.listData"
         :loading="datas.loading"
         :total="p.totalCount"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
-        v-model:page="p.pageIndex"
-        v-model:pageSize="p.pageSize"
         @refresh="initData"
         @sort-change="onSortChange"
       >
         <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">清理日志</el-button>
+          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+            清理日志
+          </el-button>
         </template>
 
         <!-- 列定义 -->
@@ -36,7 +204,9 @@
         <el-table-column prop="actionName" label="动作" width="160" show-overflow-tooltip />
         <el-table-column prop="method" label="请求方式" width="100">
           <template #default="scope">
-            <el-tag size="small" effect="dark">{{ scope.row.method }}</el-tag>
+            <el-tag size="small" effect="dark">
+              {{ scope.row.method }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="path" label="请求路径" min-width="160">
@@ -54,8 +224,12 @@
         </el-table-column>
         <el-table-column label="状态" width="80" align="center">
           <template #default="scope">
-            <el-tag size="small" type="success" effect="dark" v-if="scope.row.statusCode && scope.row.statusCode.toString().startsWith('2')">成功</el-tag>
-            <el-tag size="small" type="danger" effect="dark" v-else>失败</el-tag>
+            <el-tag v-if="scope.row.statusCode && scope.row.statusCode.toString().startsWith('2')" size="small" type="success" effect="dark">
+              成功
+            </el-tag>
+            <el-tag v-else size="small" type="danger" effect="dark">
+              失败
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createdTime" label="操作时间" width="160" sortable="custom">
@@ -65,182 +239,16 @@
         </el-table-column>
         <el-table-column label="操作" width="70" fixed="right" align="center">
           <template #default="scope">
-            <el-button link type="primary" icon="View" title="查看详情" @click="openDetail(scope.row.id)"></el-button>
+            <el-button link type="primary" icon="View" title="查看详情" @click="openDetail(scope.row.id)" />
           </template>
         </el-table-column>
       </ProTable>
     </el-card>
 
     <!-- 详情弹窗组件 -->
-    <Detail v-model="datas.detailVisible" :id="datas.detailId" />
+    <Detail :id="datas.detailId" v-model="datas.detailVisible" />
   </PageContainer>
 </template>
-
-<script setup>
-import { ref, reactive, getCurrentInstance, onMounted, computed } from "vue"
-import PageContainer from '@/components/layout/PageContainer.vue'
-import SearchForm from '@/components/search/SearchForm.vue'
-import ProTable from '@/components/table/ProTable.vue'
-import { usePagination, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
-import { ManagerLogApi } from '@/api/manager/log.js'
-import Detail from './detail.vue'
-import { useI18n } from 'vue-i18n'
-
-// 获取全局属性
-const { proxy } = getCurrentInstance()
-const { t } = useI18n()
-const proTableRef = ref(null)
-
-// 分页与列表助手
-const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
-const { fetchApiList } = useListHelpers(proxy.$api)
-
-// 定义属性
-const datas = reactive({
-  loading: false,
-  searchParam: {
-    keyword: '',
-    timeRange: [], // 时间范围
-    status: '',    // 状态
-    method: ''     // 请求方式
-  },
-  listData: [],
-  orderBy: '-CreatedTime',
-  detailVisible: false,
-  detailId: 0
-})
-
-// 搜索栏配置
-const searchColumns = computed(() => [
-  { prop: 'keyword', label: t('common.keyword') || '关键字', placeholder: '用户名/IP/控制器/动作' },
-  { 
-    prop: 'timeRange', 
-    label: '时间范围', 
-    type: 'date-picker', 
-    props: { 
-      type: 'daterange', 
-      startPlaceholder: '开始时间', 
-      endPlaceholder: '结束时间',
-      valueFormat: 'YYYY-MM-DD HH:mm:ss',
-      defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]
-    } 
-  },
-  { 
-    prop: 'status', 
-    label: '状态', 
-    type: 'select', 
-    options: [
-      { label: '成功', value: 'Success' },
-      { label: '失败', value: 'Fail' }
-    ],
-    placeholder: '请选择'
-  },
-  { 
-    prop: 'method', 
-    label: '请求方式', 
-    type: 'select', 
-    options: [
-      { label: 'GET', value: 'GET' },
-      { label: 'POST', value: 'POST' },
-      { label: 'PUT', value: 'PUT' },
-      { label: 'DELETE', value: 'DELETE' },
-      { label: 'PATCH', value: 'PATCH' }
-    ],
-    placeholder: '请选择'
-  }
-])
-
-// 格式化时间
-const formatTime = (time) => {
-  return time ? time : '-'
-}
-
-// 构建查询参数
-const buildListParams = () => {
-  const query = {
-    keyword: datas.searchParam.keyword,
-    logStatus: datas.searchParam.status,
-    method: datas.searchParam.method,
-    orderBy: datas.orderBy
-  }
-  // 处理时间范围
-  if (datas.searchParam.timeRange && datas.searchParam.timeRange.length === 2) {
-    query.startTime = datas.searchParam.timeRange[0]
-    query.endTime = datas.searchParam.timeRange[1]
-  }
-  return query
-}
-
-// 初始化数据
-const initData = async() => {
-  await fetchApiList({
-    apiMethod: ManagerLogApi.getLogs,
-    params: buildListParams(),
-    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
-    onBefore: () => { datas.loading = true },
-    onSuccess: ({ items, headers }) => {
-      datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination'])
-    },
-    onError: () => { datas.listData = [] },
-    onFinally: () => { datas.loading = false }
-  })
-}
-
-// 重置搜索
-const resetSearch = () => {
-  datas.searchParam = {
-    keyword: '',
-    timeRange: [],
-    status: '',
-    method: ''
-  }
-  initData()
-}
-
-// 表头排序
-const onSortChange = ({ prop, order }) => {
-  const orderBy = buildOrderByFromSort(
-    { prop, order },
-    {
-      defaultOrderBy: '-CreatedTime',
-      mapField: { 
-        createdTime: 'CreatedTime',
-        duration: 'Duration'
-      },
-    }
-  )
-  datas.orderBy = orderBy
-  p.pageIndex = 1
-  initData()
-}
-
-// 清理日志
-const deleteCheckAll = () => {
-  proxy.$confirm('确认要清理30天前的日志吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    // 调用清理接口
-    ManagerLogApi.deleteLogs(30).then(() => {
-      proxy.$message.success('清理成功')
-      initData() //重新加载列表
-    })
-  }).catch(() => { })
-}
-
-// 打开详情
-const openDetail = (id) => {
-  datas.detailId = id
-  datas.detailVisible = true
-}
-
-// 初始加载
-onMounted(() => {
-  initData()
-})
-</script>
 
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;
@@ -254,13 +262,13 @@ onMounted(() => {
 }
 
 .sub-info {
-  color: #999; 
-  font-size: 12px; 
-  display: block; 
+  color: #999;
+  font-size: 12px;
+  display: block;
 }
 .text-ellipsis {
-  overflow: hidden; 
-  text-overflow: ellipsis; 
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 </style>

@@ -1,27 +1,8 @@
-<template>
-  <div class="devtool-page">
-    <div class="panel">
-      <el-card shadow="hover" class="card">
-        <div class="header">
-          <div class="title">接口调试（Swagger）</div>
-          <div class="subtitle">进入后端 Swagger 文档进行接口调试</div>
-        </div>
-        <div class="content">
-          <p>点击下方按钮将在新窗口打开 Swagger 文档页面。</p>
-          <div class="actions">
-            <el-button type="primary" @click="goSwagger">进入 Swagger 文档</el-button>
-          </div>
-        </div>
-      </el-card>
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { onMounted } from 'vue'
 import config from '/public/config.js'
 
-const goSwagger = () => {
+function goSwagger() {
   window.open(`${config.baseApi}/swagger/index.html`, '_blank')
 }
 
@@ -30,6 +11,31 @@ onMounted(() => {
   // goSwagger()
 })
 </script>
+
+<template>
+  <div class="devtool-page">
+    <div class="panel">
+      <el-card shadow="hover" class="card">
+        <div class="header">
+          <div class="title">
+            接口调试（Swagger）
+          </div>
+          <div class="subtitle">
+            进入后端 Swagger 文档进行接口调试
+          </div>
+        </div>
+        <div class="content">
+          <p>点击下方按钮将在新窗口打开 Swagger 文档页面。</p>
+          <div class="actions">
+            <el-button type="primary" @click="goSwagger">
+              进入 Swagger 文档
+            </el-button>
+          </div>
+        </div>
+      </el-card>
+    </div>
+  </div>
+</template>
 
 <style lang="scss" scoped>
 .devtool-page {

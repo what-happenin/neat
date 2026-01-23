@@ -5,23 +5,6 @@
   - 图标展示 (支持动态颜色)
   - 标题、数值、单位展示
 -->
-<template>
-  <el-card shadow="hover" class="stat-card" :body-style="{ padding: '15px 20px' }">
-    <div class="stat-content">
-      <div class="stat-icon" :style="{ backgroundColor: color, color: '#fff' }">
-        <el-icon :size="24"><component :is="icon" /></el-icon>
-      </div>
-      <div class="stat-info">
-        <div class="stat-title">{{ title }}</div>
-        <div class="stat-value">
-          <span class="num">{{ value }}</span>
-          <span class="unit" v-if="unit">{{ unit }}</span>
-        </div>
-      </div>
-    </div>
-  </el-card>
-</template>
-
 <script setup>
 defineProps({
   title: String,
@@ -30,10 +13,31 @@ defineProps({
   icon: String,
   color: {
     type: String,
-    default: 'var(--el-color-primary)'
-  }
+    default: 'var(--el-color-primary)',
+  },
 })
 </script>
+
+<template>
+  <el-card shadow="hover" class="stat-card" :body-style="{ padding: '15px 20px' }">
+    <div class="stat-content">
+      <div class="stat-icon" :style="{ backgroundColor: color, color: '#fff' }">
+        <el-icon :size="24">
+          <component :is="icon" />
+        </el-icon>
+      </div>
+      <div class="stat-info">
+        <div class="stat-title">
+          {{ title }}
+        </div>
+        <div class="stat-value">
+          <span class="num">{{ value }}</span>
+          <span v-if="unit" class="unit">{{ unit }}</span>
+        </div>
+      </div>
+    </div>
+  </el-card>
+</template>
 
 <style scoped>
 .stat-card {

@@ -1,41 +1,125 @@
+<script setup>
+import { getCurrentInstance, reactive, ref } from 'vue'
+import ToolbarBox from '@/components/layout/ToolbarBox.vue'
+import Pager from '@/components/table/Pager.vue'
+import { useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import EditPage from './edit.vue'
+
+const { proxy } = getCurrentInstance()
+const tableRef = ref(null)
+const { confirmDelete } = useConfirmDelete(proxy)
+const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { fetchPagedList } = useListHelpers(proxy.$api)
+
+const indexMethod = index => (p.pageIndex - 1) * p.pageSize + index + 1
+
+const datas = reactive({
+  loading: false,
+  keyword: '',
+  listData: [],
+  multipleSelection: [],
+  dialogVisible: false,
+  editId: 0,
+  searchActive: null,
+})
+
+async function initData() {
+  const baseUrl = `/api/testing/test-papers`
+  const query = { keyword: datas.keyword, isActive: datas.searchActive }
+  await fetchPagedList({
+    url: baseUrl,
+    query,
+    makeBaseParams: () => attachParams([]),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => { datas.listData = items || []; setFromHeaders(headers && headers['x-pagination']) },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false },
+  })
+}
+
+// 分页事件改用通用封装
+const handleSizeChange = val => onSizeChange(val, initData)
+const handleCurrentChange = val => onCurrentChange(val, initData)
+
+function updateField(id, path, val) {
+  proxy.$api.request({ method: 'patch', url: `/api/testing/test-papers/${id}`, data: [{ op: 'replace', path, value: val }], loading: true })
+}
+
+function handleSelectionChange(val) { datas.multipleSelection = val }
+
+async function deleteByIds(ids) {
+  if (!ids?.length) { proxy.$message({ type: 'warning', message: '请选择要删除的记录' }); return }
+  await confirmDelete({ url: `/api/testing/test-papers?ids=${ids.join(',')}`, method: 'delete', successMsg: '已删除成功', onSuccess: () => { tableRef.value?.clearSelection?.(); initData() } })
+}
+const deleteItem = id => deleteByIds([id])
+function deleteCheckAll() { const ids = (datas.multipleSelection || []).map(x => x.id); deleteByIds(ids) }
+
+function openAdd() { datas.editId = 0; datas.dialogVisible = true }
+function openEdit(id) { datas.editId = id; datas.dialogVisible = true }
+function handleSaved() { initData() }
+
+initData()
+</script>
+
 <template>
   <div class="mainbody">
     <location-bar :data="[{ title: '测评管理' }, { title: '试卷管理' }]" />
 
-    <toolbar-box style="margin-bottom: 0px;">
+    <ToolbarBox style="margin-bottom: 0px;">
       <template #default>
         <div class="lc-toolbar">
           <div class="filters-row">
-            <el-input class="w-240" placeholder="名称/编码/描述" v-model="datas.keyword" @clear="initData" @keyup.enter.native="initData" clearable />
-            <el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
+            <el-input
+              v-model="datas.keyword"
+              class="w-240"
+              placeholder="名称/编码/描述"
+              clearable
+              @clear="initData"
+              @keyup.enter.native="initData"
+            />
+            <el-select v-model="datas.searchActive" class="w-160" placeholder="启用状态" clearable @change="initData">
               <el-option label="启用" :value="true" />
               <el-option label="禁用" :value="false" />
             </el-select>
-            <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
+            <el-button type="primary" icon="Search" @click="initData">
+              搜索
+            </el-button>
           </div>
           <div class="actions-row">
-            <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+            <el-button type="primary" icon="Plus" @click="openAdd">
+              新增
+            </el-button>
+            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+              删除
+            </el-button>
           </div>
         </div>
       </template>
-    </toolbar-box>
+    </ToolbarBox>
 
     <div class="content-box">
       <el-card class="table-card">
-        <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list" @selection-change="handleSelectionChange">
+        <el-table
+          ref="tableRef"
+          v-loading="datas.loading"
+          :data="datas.listData"
+          row-key="id"
+          stripe
+          class="table-list"
+          @selection-change="handleSelectionChange"
+        >
           <el-table-column type="selection" width="45" />
           <el-table-column label="序号" type="index" width="100" :index="indexMethod" />
           <el-table-column label="试卷名称" prop="name" min-width="220" />
           <el-table-column label="试卷编码" prop="code" width="200" :show-overflow-tooltip="true" />
           <el-table-column label="启用" width="80" align="center">
             <template #default="scope">
-              <el-switch :active-value="true" :inactive-value="false" v-model="scope.row.isActive" @change="updateField(scope.row.id, '/isActive', scope.row.isActive)" />
+              <el-switch v-model="scope.row.isActive" :active-value="true" :inactive-value="false" @change="updateField(scope.row.id, '/isActive', scope.row.isActive)" />
             </template>
           </el-table-column>
           <el-table-column label="排序" width="120">
             <template #default="scope">
-              <el-input-number size="small" v-model="scope.row.sortOrder" @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)" :min="0" :max="99999999" />
+              <el-input-number v-model="scope.row.sortOrder" size="small" :min="0" :max="99999999" @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)" />
             </template>
           </el-table-column>
           <el-table-column prop="createdTime" label="创建时间" width="160" />
@@ -48,74 +132,15 @@
         </el-table>
       </el-card>
 
-      <Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
-        @update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
+      <Pager
+        :page-index="p.pageIndex"
+        :page-size="p.pageSize"
+        :total-count="p.totalCount"
+        @update:page-size="val => handleSizeChange(val)"
+        @update:page-index="val => handleCurrentChange(val)"
+      />
     </div>
 
-    <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
+    <EditPage :id="datas.editId" v-model="datas.dialogVisible" :as-dialog="true" @saved="handleSaved" />
   </div>
 </template>
-
-<script setup>
-import { ref, reactive, getCurrentInstance } from 'vue'
-import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-import EditPage from './edit.vue'
-import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
-
-const { proxy } = getCurrentInstance()
-const tableRef = ref(null)
-const { confirmDelete } = useConfirmDelete(proxy)
-const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
-const { fetchPagedList } = useListHelpers(proxy.$api)
-
-const indexMethod = (index) => (p.pageIndex - 1) * p.pageSize + index + 1
-
-const datas = reactive({
-  loading: false,
-  keyword: '',
-  listData: [],
-  multipleSelection: [],
-  dialogVisible: false,
-  editId: 0,
-  searchActive: null,
-})
-
-const initData = async () => {
-  const baseUrl = `/api/testing/test-papers`
-  const query = { keyword: datas.keyword, isActive: datas.searchActive }
-  await fetchPagedList({
-    url: baseUrl,
-    query,
-    makeBaseParams: () => attachParams([]),
-    onBefore: () => { datas.loading = true },
-    onSuccess: ({ items, headers }) => { datas.listData = items || []; setFromHeaders(headers && headers['x-pagination']) },
-    onError: () => { datas.listData = [] },
-    onFinally: () => { datas.loading = false }
-  })
-}
-
-// 分页事件改用通用封装
-const handleSizeChange = (val) => onSizeChange(val, initData)
-const handleCurrentChange = (val) => onCurrentChange(val, initData)
-
-const updateField = (id, path, val) => {
-  proxy.$api.request({ method: 'patch', url: `/api/testing/test-papers/${id}`, data: [{ op: 'replace', path, value: val }], loading: true })
-}
-
-const handleSelectionChange = (val) => { datas.multipleSelection = val }
-
-const deleteByIds = async (ids) => {
-  if (!ids?.length) { proxy.$message({ type: 'warning', message: '请选择要删除的记录' }); return }
-  await confirmDelete({ url: `/api/testing/test-papers?ids=${ids.join(',')}`, method: 'delete', successMsg: '已删除成功', onSuccess: () => { tableRef.value?.clearSelection?.(); initData() } })
-}
-const deleteItem = (id) => deleteByIds([id])
-const deleteCheckAll = () => { const ids = (datas.multipleSelection || []).map(x => x.id); deleteByIds(ids) }
-
-const openAdd = () => { datas.editId = 0; datas.dialogVisible = true }
-const openEdit = (id) => { datas.editId = id; datas.dialogVisible = true }
-const handleSaved = () => { initData() }
-
-initData()
-</script>
-

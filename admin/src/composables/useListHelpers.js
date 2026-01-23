@@ -17,11 +17,14 @@ export function usePagination(initialSize = 10) {
 
   // 从 x-pagination 头同步分页信息（支持传字符串或对象访问）
   const setFromHeaders = (paginationHeader) => {
-    if (!paginationHeader) return
+    if (!paginationHeader)
+      return
     let meta = null
     if (typeof paginationHeader === 'string') {
-      try { meta = JSON.parse(paginationHeader) } catch (e) { meta = null }
-    } else if (typeof paginationHeader === 'object') {
+      try { meta = JSON.parse(paginationHeader) }
+      catch (e) { meta = null }
+    }
+    else if (typeof paginationHeader === 'object') {
       meta = paginationHeader
     }
     if (meta) {
@@ -50,7 +53,6 @@ export function usePagination(initialSize = 10) {
   return { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange }
 }
 
-
 // 通用列表请求：构造查询参数、请求分页数据、透传钩子
 // 使用方式：
 // const { fetchPagedList } = useListHelpers(proxy.$api)
@@ -69,13 +71,16 @@ export function useListHelpers(api) {
     const params = []
     Object.keys(query || {}).forEach((k) => {
       const v = query[k]
-      if (v === undefined || v === '' || v === null) return
+      if (v === undefined || v === '' || v === null)
+        return
       if (Array.isArray(v)) {
         v.forEach((item) => {
-          if (item === undefined || item === null || item === '') return
+          if (item === undefined || item === null || item === '')
+            return
           params.push(`${encodeURIComponent(k)}=${encodeURIComponent(item)}`)
         })
-      } else {
+      }
+      else {
         params.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
       }
     })
@@ -99,10 +104,12 @@ export function useListHelpers(api) {
       const finalParams = []
       if (typeof makeBaseParams === 'function') {
         const base = makeBaseParams() || []
-        if (Array.isArray(base) && base.length) finalParams.push(...base)
+        if (Array.isArray(base) && base.length)
+          finalParams.push(...base)
       }
       const extra = buildQueryParams(query)
-      if (extra.length) finalParams.push(...extra)
+      if (extra.length)
+        finalParams.push(...extra)
 
       const sendUrl = finalParams.length ? `${url}?${finalParams.join('&')}` : url
 
@@ -117,7 +124,8 @@ export function useListHelpers(api) {
         error(err) { onError && onError(err) },
         complete() { onFinally && onFinally() },
       })
-    } catch (err) {
+    }
+    catch (err) {
       onError && onError(err)
       onFinally && onFinally()
     }
@@ -133,11 +141,11 @@ export function useListHelpers(api) {
     onBefore,
     onSuccess,
     onError,
-    onFinally
+    onFinally,
   }) => {
     try {
       onBefore && onBefore()
-      
+
       // 合并基础参数
       let finalParams = { ...params }
       if (typeof makeBaseParams === 'function') {
@@ -155,15 +163,17 @@ export function useListHelpers(api) {
       let items = []
       if (Array.isArray(body)) {
         items = body
-      } else if (body && Array.isArray(body.items)) {
+      }
+      else if (body && Array.isArray(body.items)) {
         items = body.items
       }
-      
+
       onSuccess && onSuccess({ items, headers, raw: res })
-      
-    } catch (err) {
+    }
+    catch (err) {
       onError && onError(err)
-    } finally {
+    }
+    finally {
       onFinally && onFinally()
     }
   }
@@ -174,12 +184,17 @@ export function useListHelpers(api) {
 export function usePatchField(apiMethod, setLoading) {
   const patchField = async (id, path, value, onSuccess) => {
     try {
-      if (setLoading) setLoading(true)
-      await apiMethod(id, [{ op: 'replace', path, value: value }])
-      if (onSuccess && typeof onSuccess === 'function') onSuccess()
-    } catch (err) {
-    } finally {
-      if (setLoading) setLoading(false)
+      if (setLoading)
+        setLoading(true)
+      await apiMethod(id, [{ op: 'replace', path, value }])
+      if (onSuccess && typeof onSuccess === 'function')
+        onSuccess()
+    }
+    catch (err) {
+    }
+    finally {
+      if (setLoading)
+        setLoading(false)
     }
   }
   return { patchField }
@@ -193,16 +208,19 @@ export function usePatchField(apiMethod, setLoading) {
 // })
 export function buildOrderByFromSort({ prop, order }, { defaultOrderBy = '', mapField } = {}) {
   const mapProp = (p) => {
-    if (!mapField) return null
-    if (typeof mapField === 'function') return mapField(p)
-    if (typeof mapField === 'object' && mapField !== null) return mapField[p] || null
+    if (!mapField)
+      return null
+    if (typeof mapField === 'function')
+      return mapField(p)
+    if (typeof mapField === 'object' && mapField !== null)
+      return mapField[p] || null
     return null
   }
   const field = mapProp(prop)
-  if (!field || !order) return defaultOrderBy || ''
+  if (!field || !order)
+    return defaultOrderBy || ''
   return order === 'descending' ? `-${field}` : field
 }
-
 
 // 通用删除确认工具（依赖全局 $api 与 $confirm）
 // 用法：
@@ -217,12 +235,12 @@ export function useConfirmDelete(proxy) {
     title = '提示',
     message = '确认要删除该记录吗？',
     successMsg = '已删除成功',
-    onSuccess
+    onSuccess,
   } = {}) => {
     return proxy.$confirm(message, title, {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
-      type: 'warning'
+      type: 'warning',
     }).then(() => {
       if (apiMethod) {
         // If apiMethod is provided, execute it directly (assuming it returns a Promise)
@@ -231,7 +249,7 @@ export function useConfirmDelete(proxy) {
           onSuccess && onSuccess()
         })
       }
-      
+
       return proxy.$api.request({
         method,
         url,
@@ -240,7 +258,7 @@ export function useConfirmDelete(proxy) {
         successMsg,
         success() {
           onSuccess && onSuccess()
-        }
+        },
       })
     }).catch(() => {})
   }

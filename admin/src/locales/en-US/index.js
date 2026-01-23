@@ -14,5 +14,5 @@ for (const path in modulesFiles) {
 export default {
   el: en,
   common,
-  ...modules
+  ...modules,
 }

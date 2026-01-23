@@ -19,7 +19,7 @@ export const resourceTypeMeta = {
  * @param {number} v - 资源类型值
  * @returns {object} 包含 label 和 tag 的对象
  */
-export const getResourceTypeMeta = (v) => resourceTypeMeta[v] || { label: '-', tag: '' }
+export const getResourceTypeMeta = v => resourceTypeMeta[v] || { label: '-', tag: '' }
 
 /**
  * 资源类型选项列表（用于下拉框）

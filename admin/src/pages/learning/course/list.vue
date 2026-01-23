@@ -1,105 +1,10 @@
-<template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '教学管理' }, { title: '课程管理' }]"></location-bar>
-
-    <toolbar-box style="margin-bottom: 0px;">
-      <template #default>
-        <div class="lc-toolbar">
-          <div class="filters-row">
-            <el-input class="w-240" placeholder="名称/编码/描述/简介" v-model="datas.keyword" @clear="initData"
-              @keyup.enter.native="initData" clearable />
-            <el-select class="w-160" v-model="datas.searchStatus" placeholder="课程状态" clearable @change="initData">
-              <el-option label="草稿" :value="0" />
-              <el-option label="已发布" :value="1" />
-              <el-option label="已归档" :value="2" />
-              <el-option label="已暂停" :value="3" />
-            </el-select>
-            <el-select class="w-160" v-model="datas.searchActive" placeholder="启用状态" clearable @change="initData">
-              <el-option label="启用" :value="true" />
-              <el-option label="禁用" :value="false" />
-            </el-select>
-            <el-button type="primary" icon="Search" @click="initData">搜索</el-button>
-          </div>
-          <div class="actions-row">
-            <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
-          </div>
-        </div>
-      </template>
-    </toolbar-box>
-
-    <div class="content-box">
-      <el-card class="table-card">
-        <el-table ref="tableRef" v-loading="datas.loading" :data="datas.listData" row-key="id" stripe class="table-list"
-          @selection-change="handleSelectionChange" @sort-change="onSortChange">
-          <el-table-column type="selection" width="45"></el-table-column>
-          <el-table-column label="序号" type="index" width="100" :index="indexMethod" />
-          <el-table-column label="课程名称" prop="name" min-width="220">
-            <template #default="scope">
-            </template>
-          </el-table-column>
-          <el-table-column label="课程封面" min-width="220">
-            <template #default="scope">
-              <el-image class="pic" fit="contain" :src="$api.loadFile(scope.row.cover)" :preview-teleported="true"
-                :preview-src-list="[$api.loadFile(scope.row.cover)]">
-                <template #error>
-                  <div class="image-slot">
-                    <el-icon>
-                      <Picture />
-                    </el-icon>
-                  </div>
-                </template>
-              </el-image>
-            </template>
-          </el-table-column>
-          <el-table-column label="课程编码" prop="code" width="220" :show-overflow-tooltip="true"></el-table-column>
-          <el-table-column label="状态" prop="status" width="100">
-            <template #default="scope">
-              <el-tag :type="statusTagType(scope.row.status)">{{ statusText(scope.row.status) }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="启用" width="80" align="center">
-            <template #default="scope">
-              <el-switch :active-value="true" :inactive-value="false" v-model="scope.row.isActive"
-                @change="updateField(scope.row.id, '/isActive', scope.row.isActive)"></el-switch>
-            </template>
-          </el-table-column>
-          <el-table-column label="排序" width="120" prop="sortOrder" :sortable="'custom'">
-            <template #default="scope">
-              <el-input-number size="small" v-model="scope.row.sortOrder"
-                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)" :min="0"
-                :max="99999999"></el-input-number>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdTime" label="创建时间" width="160" :sortable="'custom'"></el-table-column>
-          <el-table-column fixed="right" label="操作" width="120">
-            <template #default="scope">
-              <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)"></el-button>
-              <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row.id)"></el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-
-
-      </el-card>
-
-      <!-- 替换 el-pagination 为通用 Pager 组件 -->
-      <Pager :pageIndex="p.pageIndex" :pageSize="p.pageSize" :totalCount="p.totalCount"
-        @update:pageSize="val => handleSizeChange(val)" @update:pageIndex="val => handleCurrentChange(val)" />
-    </div>
-
-    <!-- 编辑弹窗 -->
-    <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
-  </div>
-</template>
-
 <script setup>
-import { ref, reactive, getCurrentInstance } from 'vue'
+import { getCurrentInstance, reactive, ref } from 'vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-import EditPage from './edit.vue'
 // ... 其它 import 保持不变 ...
 import Pager from '@/components/table/Pager.vue'
-import { usePagination, useConfirmDelete, useListHelpers, buildOrderByFromSort } from '@/composables/useListHelpers'
+import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import EditPage from './edit.vue'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
@@ -113,7 +18,7 @@ const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePa
 const { fetchPagedList } = useListHelpers(proxy.$api)
 
 // 计算序号：与分页联动（当前页内 index 从 0 开始）
-const indexMethod = (index) => {
+function indexMethod(index) {
   return (p.pageIndex - 1) * p.pageSize + index + 1
 }
 
@@ -138,7 +43,7 @@ const datas = reactive({
 })
 
 // 初始化数据（带筛选；使用通用封装）
-const initData = async () => {
+async function initData() {
   const baseUrl = `/api/learning/courses`
   const query = {
     keyword: datas.keyword,
@@ -156,42 +61,42 @@ const initData = async () => {
       setFromHeaders(headers && headers['x-pagination'])
     },
     onError: () => { datas.listData = [] },
-    onFinally: () => { datas.loading = false }
+    onFinally: () => { datas.loading = false },
   })
 }
 
 // 表头排序（Element Plus 自定义排序）
-const onSortChange = ({ prop, order }) => {
-    const orderBy = buildOrderByFromSort(
-        { prop, order },
-        {
-            defaultOrderBy: 'SortOrder,-Id',
-            mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' },
-        }
-    )
-    datas.orderBy = orderBy || 'SortOrder,-Id'
-    p.pageIndex = 1
-    initData()
+function onSortChange({ prop, order }) {
+  const orderBy = buildOrderByFromSort(
+    { prop, order },
+    {
+      defaultOrderBy: 'SortOrder,-Id',
+      mapField: { sortOrder: 'SortOrder', createdTime: 'CreatedTime' },
+    },
+  )
+  datas.orderBy = orderBy || 'SortOrder,-Id'
+  p.pageIndex = 1
+  initData()
 }
 
 // 修改部分字段（JSON Patch）
-const updateField = (id, path, val) => {
+function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
     url: `/api/learning/courses/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
-    success () { /* 提交成功后列表已本地更新，无需刷新 */ }
+    success() { /* 提交成功后列表已本地更新，无需刷新 */ },
   })
 }
 
 // 多选
-const handleSelectionChange = (val) => {
+function handleSelectionChange(val) {
   datas.multipleSelection = val
 }
 
 // 重构：统一单个/批量删除
-const deleteByIds = async (ids) => {
+async function deleteByIds(ids) {
   if (!ids?.length) {
     proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
     return
@@ -203,38 +108,38 @@ const deleteByIds = async (ids) => {
     onSuccess: () => {
       tableRef.value?.clearSelection?.()
       initData()
-    }
+    },
   })
 }
-const deleteItem = (id) => deleteByIds([id])
-const deleteCheckAll = () => {
+const deleteItem = id => deleteByIds([id])
+function deleteCheckAll() {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   deleteByIds(ids)
 }
 
 // 分页事件改用通用封装
-const handleSizeChange = (val) => onSizeChange(val, initData)
-const handleCurrentChange = (val) => onCurrentChange(val, initData)
+const handleSizeChange = val => onSizeChange(val, initData)
+const handleCurrentChange = val => onCurrentChange(val, initData)
 
 // 打开新增弹框
-const openAdd = () => {
+function openAdd() {
   datas.editId = 0
   datas.dialogVisible = true
 }
 
 // 打开编辑弹框
-const openEdit = (id) => {
+function openEdit(id) {
   datas.editId = id
   datas.dialogVisible = true
 }
 
 // 保存后回调（刷新列表）
-const handleSaved = () => {
+function handleSaved() {
   initData()
 }
 
 // 状态显示
-const statusText = (val) => {
+function statusText(val) {
   switch (val) {
     case 0: return '草稿'
     case 1: return '已发布'
@@ -243,7 +148,7 @@ const statusText = (val) => {
     default: return '-'
   }
 }
-const statusTagType = (val) => {
+function statusTagType(val) {
   switch (val) {
     case 0: return 'info'
     case 1: return 'success'
@@ -256,6 +161,138 @@ const statusTagType = (val) => {
 // 执行初始化
 initData()
 </script>
+
+<template>
+  <div class="mainbody">
+    <location-bar :data="[{ title: '教学管理' }, { title: '课程管理' }]" />
+
+    <ToolbarBox style="margin-bottom: 0px;">
+      <template #default>
+        <div class="lc-toolbar">
+          <div class="filters-row">
+            <el-input
+              v-model="datas.keyword"
+              class="w-240"
+              placeholder="名称/编码/描述/简介"
+              clearable
+              @clear="initData"
+              @keyup.enter.native="initData"
+            />
+            <el-select v-model="datas.searchStatus" class="w-160" placeholder="课程状态" clearable @change="initData">
+              <el-option label="草稿" :value="0" />
+              <el-option label="已发布" :value="1" />
+              <el-option label="已归档" :value="2" />
+              <el-option label="已暂停" :value="3" />
+            </el-select>
+            <el-select v-model="datas.searchActive" class="w-160" placeholder="启用状态" clearable @change="initData">
+              <el-option label="启用" :value="true" />
+              <el-option label="禁用" :value="false" />
+            </el-select>
+            <el-button type="primary" icon="Search" @click="initData">
+              搜索
+            </el-button>
+          </div>
+          <div class="actions-row">
+            <el-button type="primary" icon="Plus" @click="openAdd">
+              新增
+            </el-button>
+            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+              删除
+            </el-button>
+          </div>
+        </div>
+      </template>
+    </ToolbarBox>
+
+    <div class="content-box">
+      <el-card class="table-card">
+        <el-table
+          ref="tableRef"
+          v-loading="datas.loading"
+          :data="datas.listData"
+          row-key="id"
+          stripe
+          class="table-list"
+          @selection-change="handleSelectionChange"
+          @sort-change="onSortChange"
+        >
+          <el-table-column type="selection" width="45" />
+          <el-table-column label="序号" type="index" width="100" :index="indexMethod" />
+          <el-table-column label="课程名称" prop="name" min-width="220">
+            <template #default="scope" />
+          </el-table-column>
+          <el-table-column label="课程封面" min-width="220">
+            <template #default="scope">
+              <el-image
+                class="pic"
+                fit="contain"
+                :src="$api.loadFile(scope.row.cover)"
+                :preview-teleported="true"
+                :preview-src-list="[$api.loadFile(scope.row.cover)]"
+              >
+                <template #error>
+                  <div class="image-slot">
+                    <el-icon>
+                      <Picture />
+                    </el-icon>
+                  </div>
+                </template>
+              </el-image>
+            </template>
+          </el-table-column>
+          <el-table-column label="课程编码" prop="code" width="220" :show-overflow-tooltip="true" />
+          <el-table-column label="状态" prop="status" width="100">
+            <template #default="scope">
+              <el-tag :type="statusTagType(scope.row.status)">
+                {{ statusText(scope.row.status) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="启用" width="80" align="center">
+            <template #default="scope">
+              <el-switch
+                v-model="scope.row.isActive"
+                :active-value="true"
+                :inactive-value="false"
+                @change="updateField(scope.row.id, '/isActive', scope.row.isActive)"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="排序" width="120" prop="sortOrder" sortable="custom">
+            <template #default="scope">
+              <el-input-number
+                v-model="scope.row.sortOrder"
+                size="small"
+                :min="0"
+                :max="99999999"
+                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column prop="createdTime" label="创建时间" width="160" sortable="custom" />
+          <el-table-column fixed="right" label="操作" width="120">
+            <template #default="scope">
+              <el-button size="small" icon="Edit" @click="openEdit(scope.row.id)" />
+              <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row.id)" />
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
+
+      <!-- 替换 el-pagination 为通用 Pager 组件 -->
+      <Pager
+        :page-index="p.pageIndex"
+        :page-size="p.pageSize"
+        :total-count="p.totalCount"
+        @update:page-size="val => handleSizeChange(val)"
+        @update:page-index="val => handleCurrentChange(val)"
+      />
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <EditPage :id="datas.editId" v-model="datas.dialogVisible" :as-dialog="true" @saved="handleSaved" />
+  </div>
+</template>
 
 <style scoped>
 /* 课程名称单元格容器：水平居中对齐并允许内容省略 */

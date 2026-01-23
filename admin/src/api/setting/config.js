@@ -43,5 +43,5 @@ export const ConfigApi = {
   },
   saveMember(data) {
     return request.request({ url: '/api/config/member', method: 'post', data })
-  }
+  },
 }

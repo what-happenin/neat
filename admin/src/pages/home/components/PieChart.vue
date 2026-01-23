@@ -1,4 +1,4 @@
-<!-- 
+<!--
   PieChart.vue
   功能：饼图组件，用于展示数据分布（如用户浏览器分布）。
   包含：
@@ -6,41 +6,32 @@
   - 自动适配主题颜色 (CSS Variables)
   - 响应式调整
 -->
-<template>
-  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 45px)' }">
-    <template #header>
-      <div class="card-header">
-        <span>{{ title }}</span>
-      </div>
-    </template>
-    <div ref="chartRef" style="width: 100%; height: 100%;"></div>
-  </el-card>
-</template>
-
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as echarts from 'echarts'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({
   title: String,
   data: {
     type: Array,
-    default: () => []
-  }
+    default: () => [],
+  },
 })
 
 const chartRef = ref(null)
 let chartInstance = null
 
-const initChart = () => {
-  if (!chartRef.value) return
+function initChart() {
+  if (!chartRef.value)
+    return
   chartInstance = echarts.init(chartRef.value)
   setOption()
   window.addEventListener('resize', resizeChart)
 }
 
-const setOption = () => {
-  if (!chartInstance) return
+function setOption() {
+  if (!chartInstance)
+    return
 
   // 获取 CSS 变量颜色，确保与主题一致
   const style = getComputedStyle(document.documentElement)
@@ -49,17 +40,17 @@ const setOption = () => {
     style.getPropertyValue('--el-color-success').trim() || '#67C23A',
     style.getPropertyValue('--el-color-warning').trim() || '#E6A23C',
     style.getPropertyValue('--el-color-danger').trim() || '#F56C6C',
-    style.getPropertyValue('--el-color-info').trim() || '#909399'
+    style.getPropertyValue('--el-color-info').trim() || '#909399',
   ]
 
   const option = {
     tooltip: {
-      trigger: 'item'
+      trigger: 'item',
     },
     color: colors, // 应用主题色
     legend: {
       bottom: '0%',
-      left: 'center'
+      left: 'center',
     },
     series: [
       {
@@ -71,30 +62,30 @@ const setOption = () => {
         itemStyle: {
           borderRadius: 10,
           borderColor: '#fff',
-          borderWidth: 2
+          borderWidth: 2,
         },
         label: {
           show: false,
-          position: 'center'
+          position: 'center',
         },
         emphasis: {
           label: {
             show: true,
             fontSize: 20,
-            fontWeight: 'bold'
-          }
+            fontWeight: 'bold',
+          },
         },
         labelLine: {
-          show: false
+          show: false,
         },
-        data: props.data
-      }
-    ]
+        data: props.data,
+      },
+    ],
   }
   chartInstance.setOption(option)
 }
 
-const resizeChart = () => {
+function resizeChart() {
   chartInstance?.resize()
 }
 
@@ -111,6 +102,17 @@ onUnmounted(() => {
   chartInstance?.dispose()
 })
 </script>
+
+<template>
+  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 45px)' }">
+    <template #header>
+      <div class="card-header">
+        <span>{{ title }}</span>
+      </div>
+    </template>
+    <div ref="chartRef" style="width: 100%; height: 100%;" />
+  </el-card>
+</template>
 
 <style scoped>
 .chart-card {

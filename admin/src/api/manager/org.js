@@ -6,7 +6,7 @@ import http from '@/request/http.js'
 export const ManagerOrgApi = {
   /**
    * 获取组织树 (完整结构)
-   * @param {Object} params { keyword, isActive, parentId }
+   * @param {object} params { keyword, isActive, parentId }
    */
   getOrgTree(params) {
     return http.get('/api/system/sysorg/tree', { params })
@@ -14,7 +14,7 @@ export const ManagerOrgApi = {
 
   /**
    * 获取组织选项 (轻量级，用于下拉)
-   * @param {Object} params { keyword, isActive, parentId }
+   * @param {object} params { keyword, isActive, parentId }
    */
   getOrgOptions(params) {
     return http.get('/api/system/sysorg/options', { params })
@@ -22,7 +22,7 @@ export const ManagerOrgApi = {
 
   /**
    * 获取组织详情
-   * @param {Number} id 
+   * @param {number} id
    */
   getOrg(id) {
     return http.get(`/api/system/sysorg/${id}`)
@@ -30,7 +30,7 @@ export const ManagerOrgApi = {
 
   /**
    * 创建组织
-   * @param {Object} data 
+   * @param {object} data
    */
   createOrg(data) {
     return http.post('/api/system/sysorg', data)
@@ -38,8 +38,8 @@ export const ManagerOrgApi = {
 
   /**
    * 更新组织
-   * @param {Number} id 
-   * @param {Object} data 
+   * @param {number} id
+   * @param {object} data
    */
   updateOrg(id, data) {
     return http.put(`/api/system/sysorg/${id}`, data)
@@ -47,7 +47,7 @@ export const ManagerOrgApi = {
 
   /**
    * 局部更新组织
-   * @param {Number} id 
+   * @param {number} id
    * @param {Array} patchDoc JSON Patch Document
    */
   patchOrg(id, patchDoc) {
@@ -56,7 +56,7 @@ export const ManagerOrgApi = {
 
   /**
    * 删除组织
-   * @param {Number} id 
+   * @param {number} id
    */
   deleteOrg(id) {
     return http.delete(`/api/system/sysorg/${id}`)
@@ -64,9 +64,9 @@ export const ManagerOrgApi = {
 
   /**
    * 批量删除组织 (前端并发模拟)
-   * @param {Array<Number>} ids 
+   * @param {Array<number>} ids
    */
   deleteOrgs(ids) {
     return Promise.all(ids.map(id => this.deleteOrg(id)))
-  }
+  },
 }

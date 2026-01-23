@@ -1,43 +1,26 @@
-<template>
-  <el-date-picker
-    v-model="modelValue"
-    type="datetimerange"
-    range-separator="~"
-    :start-placeholder="startPlaceholder"
-    :end-placeholder="endPlaceholder"
-    value-format="YYYY-MM-DD HH:mm:ss"
-    :shortcuts="shortcuts"
-    :default-time="defaultTime"
-    @change="handleChange"
-    class="date-range-picker"
-    v-bind="$attrs"
-  />
-</template>
-
 <script setup>
 import { computed, ref } from 'vue'
-import dayjs from 'dayjs'
 
 const props = defineProps({
   modelValue: {
     type: [Array, String],
-    default: () => []
+    default: () => [],
   },
   startPlaceholder: {
     type: String,
-    default: '开始时间'
+    default: '开始时间',
   },
   endPlaceholder: {
     type: String,
-    default: '结束时间'
-  }
+    default: '结束时间',
+  },
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const modelValue = computed({
   get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val || [])
+  set: val => emit('update:modelValue', val || []),
 })
 
 const defaultTime = ref([
@@ -97,10 +80,26 @@ const shortcuts = [
   // }
 ]
 
-const handleChange = (val) => {
+function handleChange(val) {
   emit('change', val)
 }
 </script>
+
+<template>
+  <el-date-picker
+    v-model="modelValue"
+    type="datetimerange"
+    range-separator="~"
+    :start-placeholder="startPlaceholder"
+    :end-placeholder="endPlaceholder"
+    value-format="YYYY-MM-DD HH:mm:ss"
+    :shortcuts="shortcuts"
+    :default-time="defaultTime"
+    class="date-range-picker"
+    v-bind="$attrs"
+    @change="handleChange"
+  />
+</template>
 
 <style scoped>
 .date-range-picker {

@@ -6,16 +6,18 @@ import config from '/public/config.js'
  * @returns {string} 完整的 URL
  */
 export function loadFile(url) {
-    if (!url) return ''
-    const u = String(url).trim()
-    // 1) 绝对地址/浏览器源直通
-    if (/^(https?:)?\/\//i.test(u) || /^blob:|^data:/i.test(u)) return u
-    // 2) 根路径相对地址：拼接后端 baseApi（静态与API同源时可直接返回 u）
-    if (u.startsWith('/')) {
-        return config.baseApi + u
-    }
-    // 3) 其他相对地址：保持不变
+  if (!url)
+    return ''
+  const u = String(url).trim()
+  // 1) 绝对地址/浏览器源直通
+  if (/^(https?:)?\/\//i.test(u) || /^blob:|^data:/i.test(u))
     return u
+  // 2) 根路径相对地址：拼接后端 baseApi（静态与API同源时可直接返回 u）
+  if (u.startsWith('/')) {
+    return config.baseApi + u
+  }
+  // 3) 其他相对地址：保持不变
+  return u
 }
 
 /**
@@ -24,20 +26,21 @@ export function loadFile(url) {
  * @returns {string} 处理后的 HTML
  */
 export function loadEditor(val) {
-    if (!val) return ''
-    let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-        if (!capture.toLowerCase().startsWith('http')) {
-            return match.replace(capture, config.baseApi + capture)
-        }
-        return match
-    })
-    newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-        if (!capture.toLowerCase().startsWith('http')) {
-            return match.replace(capture, config.baseApi + capture)
-        }
-        return match
-    })
-    return newVal
+  if (!val)
+    return ''
+  let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    if (!capture.toLowerCase().startsWith('http')) {
+      return match.replace(capture, config.baseApi + capture)
+    }
+    return match
+  })
+  newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    if (!capture.toLowerCase().startsWith('http')) {
+      return match.replace(capture, config.baseApi + capture)
+    }
+    return match
+  })
+  return newVal
 }
 
 /**
@@ -46,18 +49,19 @@ export function loadEditor(val) {
  * @returns {string} 处理后的 HTML
  */
 export function replaceEditor(val) {
-    if (!val) return ''
-    let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-        if (capture.indexOf(config.baseApi) != -1) {
-            return match.replace(config.baseApi, '')
-        }
-        return match
-    })
-    newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
-        if (capture.indexOf(config.baseApi) != -1) {
-            return match.replace(config.baseApi, '')
-        }
-        return match
-    })
-    return newVal
+  if (!val)
+    return ''
+  let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    if (capture.includes(config.baseApi)) {
+      return match.replace(config.baseApi, '')
+    }
+    return match
+  })
+  newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    if (capture.includes(config.baseApi)) {
+      return match.replace(config.baseApi, '')
+    }
+    return match
+  })
+  return newVal
 }

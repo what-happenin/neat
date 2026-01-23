@@ -1,10 +1,19 @@
+<script setup>
+defineProps({
+  breadcrumbs: {
+    type: Array,
+    default: () => [],
+  },
+})
+</script>
+
 <template>
   <div class="page-container">
     <!-- Breadcrumb Section -->
-    <div class="page-header" v-if="breadcrumbs.length > 0">
+    <div v-if="breadcrumbs.length > 0" class="page-header">
       <el-breadcrumb separator="/">
         <el-breadcrumb-item :to="{ path: '/' }">
-          <i class="iconfont icon-home"></i>
+          <i class="iconfont icon-home" />
           <span>首页</span>
         </el-breadcrumb-item>
         <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="index" :to="item.to">
@@ -12,7 +21,7 @@
         </el-breadcrumb-item>
       </el-breadcrumb>
     </div>
-    
+
     <!-- Main Content -->
     <div class="page-content">
       <el-scrollbar>
@@ -23,17 +32,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { HomeFilled } from '@element-plus/icons-vue'
-
-defineProps({
-  breadcrumbs: {
-    type: Array,
-    default: () => []
-  }
-});
-</script>
 
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;
@@ -52,16 +50,16 @@ defineProps({
   /* 面包屑区域 */
   padding: 12px 20px 0 20px; /* 顶部留白 */
   flex-shrink: 0;
-  
+
   /* 优化面包屑样式 */
   :deep(.el-breadcrumb) {
     font-size: 13px; /* 缩小字体 */
-    
+
     .el-breadcrumb__item {
       display: inline-flex;
       align-items: center;
     }
-    
+
     .icon-home {
       margin-right: 4px;
       vertical-align: middle; /* 调整对齐方式 */

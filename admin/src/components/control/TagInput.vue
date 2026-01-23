@@ -1,39 +1,12 @@
-<template>
-  <div class="tag-input-wrapper">
-    <div class="tag-input-container" @click="focusInput">
-      <div class="tags-display">
-        <el-tag
-          v-for="(tag, index) in tagList"
-          :key="index"
-          closable
-          @close="removeTag(index)"
-          class="tag-item"
-        >
-          {{ tag }}
-        </el-tag>
-      </div>
-      <el-input
-        ref="inputRef"
-        v-model="inputValue"
-        :placeholder="showPlaceholder ? '输入标签后按 Enter 或逗号添加（最多 10 个）' : ''"
-        @keydown.enter.prevent="addTag"
-        @keydown="handleKeydown"
-        clearable
-        class="tag-input"
-      />
-    </div>
-  </div>
-</template>
-
 <script setup>
-import { ref, computed, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
+import { computed, ref } from 'vue'
 
 const props = defineProps({
   modelValue: {
     type: String,
-    default: ''
-  }
+    default: '',
+  },
 })
 
 const emits = defineEmits(['update:modelValue'])
@@ -43,7 +16,8 @@ const inputValue = ref('')
 // 计算标签列表（从逗号分隔字符串转为数组）
 const tagList = computed({
   get: () => {
-    if (!props.modelValue) return []
+    if (!props.modelValue)
+      return []
     return props.modelValue
       .split(',')
       .map(t => t.trim())
@@ -51,7 +25,7 @@ const tagList = computed({
   },
   set: (val) => {
     emits('update:modelValue', val.join(','))
-  }
+  },
 })
 
 // 控制placeholder显示：只有在没有标签且没有输入内容时才显示
@@ -60,12 +34,13 @@ const showPlaceholder = computed(() => {
 })
 
 // 添加标签
-const addTag = () => {
+function addTag() {
   const input = inputValue.value.trim().replace(/[,，]$/, '') // 移除末尾逗号
-  if (!input) return
+  if (!input)
+    return
 
   const currentTags = tagList.value
-  
+
   // 检查重复
   if (currentTags.includes(input)) {
     ElMessage.warning('标签已存在')
@@ -90,14 +65,14 @@ const addTag = () => {
 }
 
 // 删除标签
-const removeTag = (index) => {
+function removeTag(index) {
   const currentTags = tagList.value
   currentTags.splice(index, 1)
   tagList.value = currentTags
 }
 
 // 键盘处理：逗号自动添加；Backspace 删除最后一个标签
-const handleKeydown = (e) => {
+function handleKeydown(e) {
   const key = e.key
   if (key === ',' || key === '，') {
     e.preventDefault()
@@ -114,13 +89,40 @@ const handleKeydown = (e) => {
 }
 </script>
 
+<template>
+  <div class="tag-input-wrapper">
+    <div class="tag-input-container" @click="focusInput">
+      <div class="tags-display">
+        <el-tag
+          v-for="(tag, index) in tagList"
+          :key="index"
+          closable
+          class="tag-item"
+          @close="removeTag(index)"
+        >
+          {{ tag }}
+        </el-tag>
+      </div>
+      <el-input
+        ref="inputRef"
+        v-model="inputValue"
+        :placeholder="showPlaceholder ? '输入标签后按 Enter 或逗号添加（最多 10 个）' : ''"
+        clearable
+        class="tag-input"
+        @keydown.enter.prevent="addTag"
+        @keydown="handleKeydown"
+      />
+    </div>
+  </div>
+</template>
+
 <style scoped>
 /* ========== 容器样式 ========== */
 .tag-input-wrapper {
   width: 100%;
 }
 
-/* 
+/*
   标签输入容器：使用 flex 布局实现自适应排列
   - display: flex + flex-wrap: wrap：标签和输入框自动换行
   - align-items: center：垂直居中对齐
@@ -149,7 +151,7 @@ const handleKeydown = (e) => {
   border-color: var(--el-border-color-hover);
 }
 
-/* 
+/*
   focus-within：当容器内任何元素获得焦点时触发
   - 用于实现输入框获焦时整个容器的样式变化
   - 这样用户能清晰看到输入框被激活
@@ -159,7 +161,7 @@ const handleKeydown = (e) => {
   box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
 }
 
-/* 
+/*
   标签显示区域：
   - flex: 0 1 auto 的含义：
     * flex-grow: 0 - 不占据剩余空间
@@ -174,7 +176,7 @@ const handleKeydown = (e) => {
   flex: 0 1 auto;
 }
 
-/* 
+/*
   单个标签项：
   - flex-shrink: 0 - 标签不会被压缩，保持完整显示
   - margin: 0 - 清除默认边距
@@ -184,7 +186,7 @@ const handleKeydown = (e) => {
   flex-shrink: 0;
 }
 
-/* 
+/*
   输入框样式：
   - flex: 1 - 占据容器所有剩余空间（flex-grow: 1）
   - min-width: 100px - 最小宽度，防止输入框过小（改为100px避免超出）
@@ -203,13 +205,13 @@ const handleKeydown = (e) => {
   box-sizing: border-box;
 }
 
-/* 
+/*
   :deep() 选择器：穿透 Vue 组件的样式作用域
   - 用于修改 el-input 组件内部的样式
   - 这些是 Element Plus 组件的内部结构
 */
 
-/* 
+/*
   el-input__wrapper：输入框的外层包装器
   - padding: 0 - 移除 Element Plus 默认的内边距
   - box-shadow: none - 移除默认阴影
@@ -221,7 +223,7 @@ const handleKeydown = (e) => {
   background: transparent;
 }
 
-/* 
+/*
   el-input__inner：输入框的实际输入区域
   - padding: 0 - 移除内边距
   - border: none - 移除边框
@@ -233,7 +235,7 @@ const handleKeydown = (e) => {
   background: transparent;
 }
 
-/* 
+/*
   el-input__suffix：输入框右侧的后缀区域（如清除按钮）
   - right: 0 - 确保后缀紧靠右边
 */

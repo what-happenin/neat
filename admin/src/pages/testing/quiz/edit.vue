@@ -1,7 +1,266 @@
+<script setup>
+import { QuestionFilled } from '@element-plus/icons-vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import FormBox from '@/components/layout/FormBox.vue'
+import UploadImage from '@/components/upload/UploadImage.vue'
+import {
+  practiceTypeOptions,
+  quizContentTypeOptions,
+  quizStatusOptions,
+  quizTypeOptions,
+} from './data.js'
+
+const props = defineProps({ modelValue: { type: Boolean, default: false }, asDialog: { type: Boolean, default: true }, id: { type: Number, default: 0 } })
+const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
+const { proxy } = getCurrentInstance()
+const editFormRef = ref(null)
+
+const dialogVisible = computed({ get: () => props.modelValue, set: val => emits('update:modelValue', val) })
+const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
+const currentId = computed(() => props.id || 0)
+const isPractice = computed(() => Number(datas.model.type) === 2)
+
+const durationTip = computed(() => isPractice.value
+  ? '练习模式可不设置起止时间，时长用于限制每次练习的答题时间。'
+  : '非练习模式：时长不应大于“考试时间范围”的分钟差；当最大考试次数=1时将自动按范围计算。')
+
+function createDefaultModel(id = 0) {
+  return {
+    id,
+    name: '',
+    code: '',
+    description: '',
+    type: 1, // QuizType
+    practiceType: null, // PracticeType（仅当 type=2 时有效）
+    contentType: 1, // QuizContentType
+    status: 2, // QuizStatus，默认已发布
+    isActive: true,
+    sortOrder: 100,
+
+    startTime: null,
+    endTime: null,
+    duration: 60,
+    passScore: 60,
+    maxAttempts: 1,
+
+    shuffleQuestions: false,
+    shuffleOptions: false,
+    allowViewWrongAnswers: false,
+    showScoreAfterSubmit: true,
+
+    instructions: '',
+    coverUrl: '',
+
+    // 高级
+    isFlexibleTime: false,
+    onlyVisibleOnExamDay: false,
+    monitorWindowBlur: false,
+    showHelp: false,
+    allowViewAnswer: true,
+    allowViewExplanation: true,
+    enableAutoOperationScore: false,
+    includeAllTeachers: false,
+
+    isJudgeTimeRestricted: false,
+    judgeStartTime: null,
+    judgeEndTime: null,
+
+    hasHalftime: false,
+    halftimeStartTime: null,
+    halftimeEndTime: null,
+
+    courseId: null,
+    testPaperId: null,
+  }
+}
+
+const datas = reactive({
+  loading: false,
+  paperOptions: [],
+  model: createDefaultModel(props.id),
+  // 时间范围 v-model（便于一次性选择起止）
+  examRange: [null, null],
+  judgeRange: [null, null],
+  halftimeRange: [null, null],
+  rules: {
+    name: [{ required: true, message: '请输入测验名称', trigger: 'blur' }],
+    testPaperId: [{ required: true, message: '请选择试卷', trigger: 'change' }],
+    type: [{ required: true, message: '请选择测验类型', trigger: 'change' }],
+    contentType: [{ required: true, message: '请选择内容类型', trigger: 'change' }],
+    status: [{ required: true, message: '请选择测验状态', trigger: 'change' }],
+    // 非练习：考试时间范围必填
+    examRange: [{ validator: (_r, _v, cb) => {
+      if (!isPractice.value) {
+        const [s, e] = datas.examRange || []
+        if (!s || !e)
+          return cb(new Error('请设置考试时间范围'))
+        if (new Date(s) >= new Date(e))
+          return cb(new Error('结束时间必须晚于开始时间'))
+      }
+      cb()
+    }, trigger: 'change' }],
+    // 练习：无需起止时间；通用时长校验在 duration 上
+    duration: [{ validator: (_r, v, cb) => {
+      if (!v || v <= 0)
+        return cb(new Error('请输入有效的时长(分钟)'))
+      // 非练习：时长不得超过时间范围分钟差
+      if (!isPractice.value) {
+        const [s, e] = datas.examRange || []
+        if (s && e) {
+          const diff = diffMinutes(new Date(s), new Date(e))
+          if (v > diff)
+            return cb(new Error(`时长不能超过考试时间范围（最多 ${diff} 分钟）`))
+        }
+      }
+      cb()
+    }, trigger: 'blur' }],
+    // 练习：当 type=练习 时，练习类型必选
+    practiceType: [{ validator: (_rule, value, callback) => {
+      if (isPractice.value && !value)
+        return callback(new Error('请选择练习类型'))
+      callback()
+    }, trigger: 'change' }],
+    // 及格分小数位（两位）由组件 precision=2 限制；如需正则可追加
+  },
+})
+
+function diffMinutes(s, e) {
+  const ms = Math.max(0, e.getTime() - s.getTime())
+  return Math.floor(ms / 60000)
+}
+
+// 依赖的“试卷选项”
+async function loadPaperOptions() {
+  await proxy.$api.request({
+    url: `/api/testing/test-papers/options?limit=200`,
+    success(res) {
+      const items = res.data?.items || res.data || []
+      datas.paperOptions = items.map(x => ({ id: x.id, name: x.name }))
+    },
+  })
+}
+
+// 初始化 & 回显
+async function initData() {
+  if (currentId.value) {
+    await proxy.$api.request({
+      url: `/api/testing/quizzes/${currentId.value}`,
+      loading: true,
+      success(res) {
+        const m = res.data || {}
+        datas.model = { ...createDefaultModel(m.id || 0), ...m, sortOrder: Number(m.sortOrder ?? 100), duration: Number(m.duration ?? 60), passScore: m.passScore != null ? Number(m.passScore) : 60, maxAttempts: Number(m.maxAttempts ?? 1) }
+        // 同步时间范围回显
+        datas.examRange = [m.startTime || null, m.endTime || null]
+        datas.judgeRange = [m.judgeStartTime || null, m.judgeEndTime || null]
+        datas.halftimeRange = [m.halftimeStartTime || null, m.halftimeEndTime || null]
+      },
+    })
+  }
+  await loadPaperOptions()
+}
+
+// 双向同步：考试时间范围 -> model.startTime/endTime
+watch(() => datas.examRange, (val) => {
+  const [s, e] = val || []
+  datas.model.startTime = s || null
+  datas.model.endTime = e || null
+  // 自动计算时长：仅当最大考试次数=1 & 非练习 & 均有时间
+  if (!isPractice.value && datas.model.maxAttempts === 1 && s && e) {
+    const d = diffMinutes(new Date(s), new Date(e))
+    if (d > 0)
+      datas.model.duration = d
+  }
+})
+
+// 双向同步：评卷范围
+watch(() => datas.judgeRange, (val) => {
+  const [s, e] = val || []
+  datas.model.judgeStartTime = s || null
+  datas.model.judgeEndTime = e || null
+})
+
+// 双向同步：中场休息范围
+watch(() => datas.halftimeRange, (val) => {
+  const [s, e] = val || []
+  datas.model.halftimeStartTime = s || null
+  datas.model.halftimeEndTime = e || null
+})
+
+// 最大次数变化：需要时重新计算时长
+watch(() => datas.model.maxAttempts, (nv) => {
+  if (!isPractice.value && Number(nv) === 1) {
+    const [s, e] = datas.examRange || []
+    if (s && e) {
+      const d = diffMinutes(new Date(s), new Date(e))
+      if (d > 0)
+        datas.model.duration = d
+    }
+  }
+})
+
+function submitForm() {
+  editFormRef.value.form.validate((valid) => {
+    if (!valid)
+      return
+    const payload = { ...datas.model }
+    if (Number(payload.type) !== 2)
+      payload.practiceType = null
+    // 非练习：确保起止时间有效
+    if (!isPractice.value) {
+      const [s, e] = datas.examRange || []
+      payload.startTime = s || null
+      payload.endTime = e || null
+    }
+    else {
+      payload.startTime = payload.startTime || null
+      payload.endTime = payload.endTime || null
+    }
+
+    const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
+    const targetId = currentId.value || payload.id || 0
+    const method = isEdit ? 'put' : 'post'
+    const url = isEdit ? `/api/testing/quizzes/${targetId}` : `/api/testing/quizzes`
+    const successMsg = isEdit ? '修改成功' : '新增成功'
+
+    proxy.$api.request({ method, url, data: payload, successMsg, beforeSend: () => datas.loading = true, success(res) { emits('saved', res.data); closeDialog() }, complete: () => datas.loading = false })
+  })
+}
+
+const closeDialog = () => emits('update:modelValue', false)
+const handleClosed = () => emits('closed')
+
+watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
+  if (props.asDialog && vis) {
+    datas.model = createDefaultModel(nid || 0)
+    datas.examRange = [null, null]
+    datas.judgeRange = [null, null]
+    datas.halftimeRange = [null, null]
+    await initData()
+  }
+})
+
+onMounted(async () => {
+  if (!props.asDialog) {
+    await initData()
+  }
+  else {
+    await loadPaperOptions()
+  }
+})
+</script>
+
 <template>
   <div class="dialog-box">
-    <el-dialog :title="dialogTitle" top="5vh" width="1280px" v-model="dialogVisible" append-to-body destroy-on-close @closed="handleClosed">
-      <form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" activeName="basic">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="dialogTitle"
+      top="5vh"
+      width="1280px"
+      append-to-body
+      destroy-on-close
+      @closed="handleClosed"
+    >
+      <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="basic">
         <!-- 基本信息（必填优先） -->
         <el-tab-pane label="基本信息" name="basic">
           <div class="tab-content content-form">
@@ -48,7 +307,7 @@
                     </el-select>
                   </el-form-item>
                 </el-col>
-                
+
                 <el-col :span="8">
                   <el-form-item prop="contentType">
                     <template #label>
@@ -64,7 +323,7 @@
                     </el-select>
                   </el-form-item>
                 </el-col>
-                <el-col :span="8" v-if="isPractice">
+                <el-col v-if="isPractice" :span="8">
                   <el-form-item prop="practiceType">
                     <template #label>
                       <span class="label-help">
@@ -96,7 +355,7 @@
                     <el-input-number v-model="datas.model.duration" :min="1" :max="100000" :step="1" :precision="0" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="16" v-if="!isPractice">
+                <el-col v-if="!isPractice" :span="16">
                   <el-form-item prop="examRange">
                     <template #label>
                       <span class="label-help">
@@ -137,15 +396,22 @@
                   </el-col>
                   <el-col :span="16">
                     <el-form-item prop="sortOrder" label="排序数字">
-                      <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" :step="1" :precision="0" placeholder="数字越小越前" />
+                      <el-input-number
+                        v-model="datas.model.sortOrder"
+                        :min="0"
+                        :max="99999999"
+                        :step="1"
+                        :precision="0"
+                        placeholder="数字越小越前"
+                      />
                     </el-form-item>
                   </el-col>
                 </el-row>
               </el-row>
 
-              
-
-              <el-divider content-position="left">评分与考试控制</el-divider>
+              <el-divider content-position="left">
+                评分与考试控制
+              </el-divider>
 
               <!-- 及格分/最大次数/打乱/错题 -->
               <el-row :gutter="20">
@@ -175,7 +441,6 @@
                     <el-input-number v-model="datas.model.maxAttempts" :min="1" :max="1000" :step="1" />
                   </el-form-item>
                 </el-col>
-                
               </el-row>
 
               <el-row :gutter="20">
@@ -201,16 +466,18 @@
                 </el-col>
               </el-row>
 
-              <el-divider content-position="left">展示与说明</el-divider>
+              <el-divider content-position="left">
+                展示与说明
+              </el-divider>
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item prop="coverUrl" label="封面">
-                    <upload-image v-model="datas.model.coverUrl" />
+                    <UploadImage v-model="datas.model.coverUrl" />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-form-item label="考试说明">
-                <el-input type="textarea" v-model="datas.model.instructions" placeholder="2000字符内" :rows="3" />
+                <el-input v-model="datas.model.instructions" type="textarea" placeholder="2000字符内" :rows="3" />
               </el-form-item>
             </div>
           </div>
@@ -220,7 +487,9 @@
         <el-tab-pane label="高级设置" name="advanced">
           <div class="tab-content content-form">
             <div class="form-wrapper" style="width:100%">
-              <el-divider content-position="left">可见性与行为</el-divider>
+              <el-divider content-position="left">
+                可见性与行为
+              </el-divider>
               <el-row :gutter="20">
                 <el-col :span="6">
                   <el-form-item prop="isFlexibleTime" label="随到随考">
@@ -260,17 +529,18 @@
                     <el-switch v-model="datas.model.enableAutoOperationScore" />
                   </el-form-item>
                 </el-col>
-                
               </el-row>
 
-              <el-divider content-position="left">评卷时间</el-divider>
+              <el-divider content-position="left">
+                评卷时间
+              </el-divider>
               <el-row :gutter="20">
                 <el-col :span="6">
                   <el-form-item prop="isJudgeTimeRestricted" label="限制评卷时间">
                     <el-switch v-model="datas.model.isJudgeTimeRestricted" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="18" v-if="datas.model.isJudgeTimeRestricted">
+                <el-col v-if="datas.model.isJudgeTimeRestricted" :span="18">
                   <el-form-item prop="judgeRange">
                     <template #label>
                       <span class="label-help">
@@ -285,14 +555,16 @@
                 </el-col>
               </el-row>
 
-              <el-divider content-position="left">中场休息</el-divider>
+              <el-divider content-position="left">
+                中场休息
+              </el-divider>
               <el-row :gutter="20">
                 <el-col :span="6">
                   <el-form-item prop="hasHalftime" label="允许中场休息">
                     <el-switch v-model="datas.model.hasHalftime" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="18" v-if="datas.model.hasHalftime">
+                <el-col v-if="datas.model.hasHalftime" :span="18">
                   <el-form-item prop="halftimeRange">
                     <template #label>
                       <span class="label-help">
@@ -309,258 +581,21 @@
             </div>
           </div>
         </el-tab-pane>
-      </form-box>
+      </FormBox>
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="closeDialog">取 消</el-button>
-          <el-button type="primary" :loading="datas.loading" @click="submitForm">确 认</el-button>
+          <el-button @click="closeDialog">
+            取 消
+          </el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">
+            确 认
+          </el-button>
         </div>
       </template>
     </el-dialog>
   </div>
 </template>
-
-<script setup>
-import { ref, reactive, getCurrentInstance, computed, watch, onMounted } from 'vue'
-import FormBox from '@/components/layout/FormBox.vue'
-import UploadImage from '@/components/upload/UploadImage.vue'
-import { QuestionFilled } from '@element-plus/icons-vue'
-import {
-  quizTypeOptions, practiceTypeOptions, quizContentTypeOptions, quizStatusOptions
-} from './data.js'
-
-const { proxy } = getCurrentInstance()
-const editFormRef = ref(null)
-
-const props = defineProps({ modelValue: { type: Boolean, default: false }, asDialog: { type: Boolean, default: true }, id: { type: Number, default: 0 } })
-const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
-
-const dialogVisible = computed({ get: () => props.modelValue, set: (val) => emits('update:modelValue', val) })
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
-const currentId = computed(() => props.id || 0)
-const isPractice = computed(() => Number(datas.model.type) === 2)
-
-const durationTip = computed(() => isPractice.value
-  ? '练习模式可不设置起止时间，时长用于限制每次练习的答题时间。'
-  : '非练习模式：时长不应大于“考试时间范围”的分钟差；当最大考试次数=1时将自动按范围计算。')
-
-const createDefaultModel = (id = 0) => ({
-  id,
-  name: '',
-  code: '',
-  description: '',
-  type: 1,           // QuizType
-  practiceType: null,// PracticeType（仅当 type=2 时有效）
-  contentType: 1,    // QuizContentType
-  status: 2,         // QuizStatus，默认已发布
-  isActive: true,
-  sortOrder: 100,
-
-  startTime: null,
-  endTime: null,
-  duration: 60,
-  passScore: 60,
-  maxAttempts: 1,
-
-  shuffleQuestions: false,
-  shuffleOptions: false,
-  allowViewWrongAnswers: false,
-  showScoreAfterSubmit: true,
-
-  instructions: '',
-  coverUrl: '',
-
-  // 高级
-  isFlexibleTime: false,
-  onlyVisibleOnExamDay: false,
-  monitorWindowBlur: false,
-  showHelp: false,
-  allowViewAnswer: true,
-  allowViewExplanation: true,
-  enableAutoOperationScore: false,
-  includeAllTeachers: false,
-
-  isJudgeTimeRestricted: false,
-  judgeStartTime: null,
-  judgeEndTime: null,
-
-  hasHalftime: false,
-  halftimeStartTime: null,
-  halftimeEndTime: null,
-
-  courseId: null,
-  testPaperId: null,
-})
-
-const datas = reactive({
-  loading: false,
-  paperOptions: [],
-  model: createDefaultModel(props.id),
-  // 时间范围 v-model（便于一次性选择起止）
-  examRange: [null, null],
-  judgeRange: [null, null],
-  halftimeRange: [null, null],
-  rules: {
-    name: [{ required: true, message: '请输入测验名称', trigger: 'blur' }],
-    testPaperId: [{ required: true, message: '请选择试卷', trigger: 'change' }],
-    type: [{ required: true, message: '请选择测验类型', trigger: 'change' }],
-    contentType: [{ required: true, message: '请选择内容类型', trigger: 'change' }],
-    status: [{ required: true, message: '请选择测验状态', trigger: 'change' }],
-    // 非练习：考试时间范围必填
-    examRange: [{ validator: (_r, _v, cb) => {
-      if (!isPractice.value) {
-        const [s, e] = datas.examRange || []
-        if (!s || !e) return cb(new Error('请设置考试时间范围'))
-        if (new Date(s) >= new Date(e)) return cb(new Error('结束时间必须晚于开始时间'))
-      }
-      cb()
-    }, trigger: 'change' }],
-    // 练习：无需起止时间；通用时长校验在 duration 上
-    duration: [{ validator: (_r, v, cb) => {
-      if (!v || v <= 0) return cb(new Error('请输入有效的时长(分钟)'))
-      // 非练习：时长不得超过时间范围分钟差
-      if (!isPractice.value) {
-        const [s, e] = datas.examRange || []
-        if (s && e) {
-          const diff = diffMinutes(new Date(s), new Date(e))
-          if (v > diff) return cb(new Error(`时长不能超过考试时间范围（最多 ${diff} 分钟）`))
-        }
-      }
-      cb()
-    }, trigger: 'blur' }],
-    // 练习：当 type=练习 时，练习类型必选
-    practiceType: [{ validator: (_rule, value, callback) => {
-      if (isPractice.value && !value) return callback(new Error('请选择练习类型'))
-      callback()
-    }, trigger: 'change' }],
-    // 及格分小数位（两位）由组件 precision=2 限制；如需正则可追加
-  },
-})
-
-function diffMinutes(s, e) {
-  const ms = Math.max(0, e.getTime() - s.getTime())
-  return Math.floor(ms / 60000)
-}
-
-// 依赖的“试卷选项”
-const loadPaperOptions = async () => {
-  await proxy.$api.request({
-    url: `/api/testing/test-papers/options?limit=200`,
-    success(res) {
-      const items = res.data?.items || res.data || []
-      datas.paperOptions = items.map(x => ({ id: x.id, name: x.name }))
-    }
-  })
-}
-
-// 初始化 & 回显
-const initData = async () => {
-  if (currentId.value) {
-    await proxy.$api.request({
-      url: `/api/testing/quizzes/${currentId.value}`,
-      loading: true,
-      success(res) {
-        const m = res.data || {}
-        datas.model = { ...createDefaultModel(m.id || 0), ...m,
-          sortOrder: Number(m.sortOrder ?? 100),
-          duration: Number(m.duration ?? 60),
-          passScore: m.passScore != null ? Number(m.passScore) : 60,
-          maxAttempts: Number(m.maxAttempts ?? 1),
-        }
-        // 同步时间范围回显
-        datas.examRange = [m.startTime || null, m.endTime || null]
-        datas.judgeRange = [m.judgeStartTime || null, m.judgeEndTime || null]
-        datas.halftimeRange = [m.halftimeStartTime || null, m.halftimeEndTime || null]
-      }
-    })
-  }
-  await loadPaperOptions()
-}
-
-// 双向同步：考试时间范围 -> model.startTime/endTime
-watch(() => datas.examRange, (val) => {
-  const [s, e] = val || []
-  datas.model.startTime = s || null
-  datas.model.endTime = e || null
-  // 自动计算时长：仅当最大考试次数=1 & 非练习 & 均有时间
-  if (!isPractice.value && datas.model.maxAttempts === 1 && s && e) {
-    const d = diffMinutes(new Date(s), new Date(e))
-    if (d > 0) datas.model.duration = d
-  }
-})
-
-// 双向同步：评卷范围
-watch(() => datas.judgeRange, (val) => {
-  const [s, e] = val || []
-  datas.model.judgeStartTime = s || null
-  datas.model.judgeEndTime = e || null
-})
-
-// 双向同步：中场休息范围
-watch(() => datas.halftimeRange, (val) => {
-  const [s, e] = val || []
-  datas.model.halftimeStartTime = s || null
-  datas.model.halftimeEndTime = e || null
-})
-
-// 最大次数变化：需要时重新计算时长
-watch(() => datas.model.maxAttempts, (nv) => {
-  if (!isPractice.value && Number(nv) === 1) {
-    const [s, e] = datas.examRange || []
-    if (s && e) {
-      const d = diffMinutes(new Date(s), new Date(e))
-      if (d > 0) datas.model.duration = d
-    }
-  }
-})
-
-const submitForm = () => {
-  editFormRef.value.form.validate((valid) => {
-    if (!valid) return
-    const payload = { ...datas.model }
-    if (Number(payload.type) !== 2) payload.practiceType = null
-    // 非练习：确保起止时间有效
-    if (!isPractice.value) {
-      const [s, e] = datas.examRange || []
-      payload.startTime = s || null
-      payload.endTime = e || null
-    } else {
-      payload.startTime = payload.startTime || null
-      payload.endTime = payload.endTime || null
-    }
-
-    const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
-    const targetId = currentId.value || payload.id || 0
-    const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/api/testing/quizzes/${targetId}` : `/api/testing/quizzes`
-    const successMsg = isEdit ? '修改成功' : '新增成功'
-
-    proxy.$api.request({ method, url, data: payload, successMsg, beforeSend: () => datas.loading = true, success(res) { emits('saved', res.data); closeDialog() }, complete: () => datas.loading = false })
-  })
-}
-
-const closeDialog = () => emits('update:modelValue', false)
-const handleClosed = () => emits('closed')
-
-watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
-  if (props.asDialog && vis) {
-    datas.model = createDefaultModel(nid || 0)
-    datas.examRange = [null, null]
-    datas.judgeRange = [null, null]
-    datas.halftimeRange = [null, null]
-    await initData()
-  }
-})
-
-onMounted(async () => {
-  if (!props.asDialog) {
-    await initData()
-  } else {
-    await loadPaperOptions()
-  }
-})
-</script>
 
 <style scoped>
 .label-help { display: inline-flex; align-items: center; gap: 6px; }

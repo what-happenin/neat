@@ -6,32 +6,22 @@
   - 正常/异常 比例展示
   - 自动适配主题颜色
 -->
-<template>
-  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 45px)' }">
-    <template #header>
-      <div class="card-header">
-        <span>{{ title }}</span>
-      </div>
-    </template>
-    <div ref="chartRef" style="width: 100%; height: 100%;"></div>
-  </el-card>
-</template>
-
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
 import * as echarts from 'echarts'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 const props = defineProps({
-  title: String
+  title: String,
 })
 
 const chartRef = ref(null)
 let chartInstance = null
 
-const initChart = () => {
-  if (!chartRef.value) return
+function initChart() {
+  if (!chartRef.value)
+    return
   chartInstance = echarts.init(chartRef.value)
-  
+
   // 获取 CSS 变量颜色
   const style = getComputedStyle(document.documentElement)
   const successColor = style.getPropertyValue('--el-color-success').trim() || '#67C23A'
@@ -39,11 +29,11 @@ const initChart = () => {
 
   const option = {
     tooltip: {
-      trigger: 'item'
+      trigger: 'item',
     },
     legend: {
       bottom: '0%',
-      left: 'center'
+      left: 'center',
     },
     series: [
       {
@@ -55,34 +45,34 @@ const initChart = () => {
         itemStyle: {
           borderRadius: 10,
           borderColor: '#fff',
-          borderWidth: 2
+          borderWidth: 2,
         },
         label: {
           show: false,
-          position: 'center'
+          position: 'center',
         },
         emphasis: {
           label: {
             show: true,
             fontSize: 20,
-            fontWeight: 'bold'
-          }
+            fontWeight: 'bold',
+          },
         },
         labelLine: {
-          show: false
+          show: false,
         },
         data: [
           { value: 980, name: '正常', itemStyle: { color: successColor } },
-          { value: 20, name: '异常', itemStyle: { color: dangerColor } }
-        ]
-      }
-    ]
+          { value: 20, name: '异常', itemStyle: { color: dangerColor } },
+        ],
+      },
+    ],
   }
   chartInstance.setOption(option)
   window.addEventListener('resize', resizeChart)
 }
 
-const resizeChart = () => {
+function resizeChart() {
   chartInstance?.resize()
 }
 
@@ -95,6 +85,17 @@ onUnmounted(() => {
   chartInstance?.dispose()
 })
 </script>
+
+<template>
+  <el-card shadow="hover" class="chart-card" :body-style="{ padding: '10px', height: 'calc(100% - 45px)' }">
+    <template #header>
+      <div class="card-header">
+        <span>{{ title }}</span>
+      </div>
+    </template>
+    <div ref="chartRef" style="width: 100%; height: 100%;" />
+  </el-card>
+</template>
 
 <style scoped>
 .chart-card {

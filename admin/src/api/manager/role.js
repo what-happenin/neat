@@ -6,18 +6,18 @@ import http from '@/request/http.js'
 export const ManagerRoleApi = {
   /**
    * 获取角色分页列表
-   * @param {Object} params 查询参数
+   * @param {object} params 查询参数
    */
   getRoles(params) {
     return http.get('/api/system/manager-roles', {
       params,
-      returnRaw: true
+      returnRaw: true,
     })
   },
 
   /**
    * 获取角色详情
-   * @param {Number} id 角色ID
+   * @param {number} id 角色ID
    */
   getRole(id) {
     return http.get(`/api/system/manager-roles/${id}`)
@@ -25,7 +25,7 @@ export const ManagerRoleApi = {
 
   /**
    * 创建角色
-   * @param {Object} data 角色对象
+   * @param {object} data 角色对象
    */
   createRole(data) {
     return http.post('/api/system/manager-roles', data)
@@ -33,8 +33,8 @@ export const ManagerRoleApi = {
 
   /**
    * 更新角色
-   * @param {Number} id 角色ID
-   * @param {Object} data 角色对象
+   * @param {number} id 角色ID
+   * @param {object} data 角色对象
    */
   updateRole(id, data) {
     return http.put(`/api/system/manager-roles/${id}`, data)
@@ -42,7 +42,7 @@ export const ManagerRoleApi = {
 
   /**
    * 局部更新角色
-   * @param {Number} id 角色ID
+   * @param {number} id 角色ID
    * @param {Array} patchDoc JSON Patch Document
    */
   patchRole(id, patchDoc) {
@@ -51,7 +51,7 @@ export const ManagerRoleApi = {
 
   /**
    * 删除角色
-   * @param {Array<Number>} ids ID数组
+   * @param {Array<number>} ids ID数组
    */
   deleteRoles(ids) {
     const queryString = ids.map(id => `ids=${id}`).join('&')
@@ -75,7 +75,7 @@ export const ManagerRoleApi = {
 
   /**
    * 获取角色授权信息
-   * @param {Number} id 角色ID
+   * @param {number} id 角色ID
    */
   getAuthorize(id) {
     return http.get(`/api/system/manager-roles/${id}/authorize`)
@@ -83,10 +83,10 @@ export const ManagerRoleApi = {
 
   /**
    * 保存角色授权信息
-   * @param {Number} id 角色ID
-   * @param {Object} data { roleId, dataScope, menuIds }
+   * @param {number} id 角色ID
+   * @param {object} data { roleId, dataScope, menuIds }
    */
   saveAuthorize(id, data) {
     return http.put(`/api/system/manager-roles/${id}/authorize`, data)
-  }
+  },
 }

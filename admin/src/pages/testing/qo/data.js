@@ -20,21 +20,21 @@ export const jobStatusMeta = {
  * @param {number} v - 任务状态值
  * @returns {object} 包含 label, tag, enLabel 的对象
  */
-export const getJobStatusMeta = (v) => jobStatusMeta[v] || { label: '-', tag: '', enLabel: '-' }
+export const getJobStatusMeta = v => jobStatusMeta[v] || { label: '-', tag: '', enLabel: '-' }
 
 /**
  * 获取任务状态文本（中文）
  * @param {number} v - 任务状态值
  * @returns {string} 中文标签
  */
-export const getJobStatusText = (v) => getJobStatusMeta(v).label
+export const getJobStatusText = v => getJobStatusMeta(v).label
 
 /**
  * 获取任务状态标签类型
  * @param {number} v - 任务状态值
  * @returns {string} Element Plus Tag 类型
  */
-export const getJobStatusTagType = (v) => getJobStatusMeta(v).tag
+export const getJobStatusTagType = v => getJobStatusMeta(v).tag
 
 /**
  * 任务状态选项列表（用于下拉框筛选）
@@ -63,21 +63,21 @@ export const jobItemStatusMeta = {
  * @param {number} v - 任务明细状态值
  * @returns {object} 包含 label, tag, enLabel 的对象
  */
-export const getJobItemStatusMeta = (v) => jobItemStatusMeta[v] || { label: '-', tag: '', enLabel: '-' }
+export const getJobItemStatusMeta = v => jobItemStatusMeta[v] || { label: '-', tag: '', enLabel: '-' }
 
 /**
  * 获取任务明细状态文本（中文）
  * @param {number} v - 任务明细状态值
  * @returns {string} 中文标签
  */
-export const getJobItemStatusText = (v) => getJobItemStatusMeta(v).label
+export const getJobItemStatusText = v => getJobItemStatusMeta(v).label
 
 /**
  * 获取任务明细状态标签类型
  * @param {number} v - 任务明细状态值
  * @returns {string} Element Plus Tag 类型
  */
-export const getJobItemStatusTagType = (v) => getJobItemStatusMeta(v).tag
+export const getJobItemStatusTagType = v => getJobItemStatusMeta(v).tag
 
 /**
  * 任务明细状态选项列表（用于下拉框筛选）
@@ -91,15 +91,14 @@ export const jobItemStatusOptions = Object.entries(jobItemStatusMeta).map(([valu
  * 题型与难度（表单）
  */
 export const questionTypeMeta = {
-  '单选': { label: '单选' },
-  '多选': { label: '多选' },
+  单选: { label: '单选' },
+  多选: { label: '多选' },
 }
 export const questionTypeOptions = Object.keys(questionTypeMeta).map(k => ({ value: k, label: questionTypeMeta[k].label }))
 
 export const difficultyMeta = {
-  '简单': { label: '简单' },
-  '中等': { label: '中等' },
-  '困难': { label: '困难' },
+  简单: { label: '简单' },
+  中等: { label: '中等' },
+  困难: { label: '困难' },
 }
 export const difficultyOptions = Object.keys(difficultyMeta).map(k => ({ value: k, label: difficultyMeta[k].label }))
-

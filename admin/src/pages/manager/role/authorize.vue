@@ -1,301 +1,317 @@
-<template>
-	<div class="mainbody">
-		<location-bar :data="[{title:$t('manager.moduleName')},{title:$t('manager.role.title'), url:'/manager/role/list'},{title:$t('manager.role.authorizeTitle')}]"></location-bar>
-		<div class="content-box">
-			<form-box ref="formRef" v-model="datas.model" :rules="datas.rules" activeName="permission" label-width="150px">
-				<el-tab-pane :label="$t('manager.role.menuPermission')" name="permission">
-					<div class="tab-content">
-						<el-form-item :label="$t('manager.role.displayName')">
-							<el-input v-model="datas.roleName" disabled></el-input>
-						</el-form-item>
-						
-						<el-form-item prop="dataScope" :label="$t('manager.role.dataScope')">
-							<el-select v-model="datas.model.dataScope" :placeholder="$t('manager.role.tips.selectDataScope')">
-								<el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
-							</el-select>
-						</el-form-item>
-						
-						<el-form-item :label="$t('manager.role.menuPermission')">
-							<div class="tree-toolbar">
-								<el-button-group size="small">
-									<el-button plain @click="handleSelectAll">{{ $t('common.selectAll') }}</el-button>
-									<el-button plain @click="handleUnselectAll">{{ $t('common.unselectAll') }}</el-button>
-								</el-button-group>
-								<el-button-group size="small" style="margin-left: 10px;">
-									<el-button plain @click="handleExpandAll">{{ $t('common.expandAll') }}</el-button>
-									<el-button plain @click="handleCollapseAll">{{ $t('common.collapseAll') }}</el-button>
-								</el-button-group>
-							</div>
-							<div class="tree-border">
-								<el-tree
-									ref="menuTreeRef"
-									:data="datas.menuTree"
-									node-key="id"
-									:props="defaultProps"
-									:expand-on-click-node="false"
-									:default-expand-all="false"
-									class="permission-tree"
-								>
-									<template #default="{ node, data }">
-										<div class="custom-tree-node">
-											<!-- 菜单本身的 Checkbox -->
-											<div class="node-label">
-												<el-checkbox 
-													v-model="data.isSelected" 
-													:indeterminate="data._indeterminate"
-													@change="(val) => handleMenuCheck(val, node, data)"
-													@click.stop
-												>
-													{{ node.label }}
-												</el-checkbox>
-											</div>
-											
-											<!-- 权限资源列表 (横向排列) -->
-											<div class="node-resources" v-if="data.resource && data.resource.length > 0">
-												<el-checkbox 
-													v-for="res in data.resource" 
-													:key="res.name"
-													v-model="res.isSelected"
-													:label="res.title"
-													@change="(val) => handleResourceCheck(val, node, data)"
-													@click.stop
-												/>
-											</div>
-										</div>
-									</template>
-								</el-tree>
-							</div>
-						</el-form-item>
-					</div>
-				</el-tab-pane>
-			</form-box>
-		</div>
-		
-		<div class="footer-box">
-			<div class="footer-btn">
-				<el-button type="primary" :loading="datas.loading" @click="submitForm">{{ $t('common.save') }}</el-button>
-				<el-button plain @click="$common.back()">{{ $t('common.back') }}</el-button>
-			</div>
-		</div>
-	</div>
-</template>
-
 <script setup>
-	import { ref, reactive, getCurrentInstance, onMounted, computed } from "vue"
-	import FormBox from '@/components/layout/FormBox.vue'
-	import { ManagerRoleApi } from '@/api/manager/role.js'
-	import { useRoute } from "vue-router"
-	import { useI18n } from 'vue-i18n'
-	import * as TreeUtils from '@/utils/tree.js'
-	import { useEnumStore } from '@/stores/enums'
-	
-	// 获取全局属性
-	const { proxy } = getCurrentInstance()
-	const { t } = useI18n()
-	const route = useRoute()
-	const enumStore = useEnumStore()
-	const menuTreeRef = ref(null)
-	const formRef = ref(null)
-	
-	const defaultProps = {
-		children: 'children',
-		label: 'name'
-	}
-	
-	// 定义页面属性
-	const datas = reactive({
-		loading: false,
-		id: route.params.id || 0,
-		roleName: '',
-		model: {
-			roleId: 0,
-			dataScope: 1, // Default Self
-			menuIds: []
-		},
-		menuTree: [],
-		
-		dataScopeOptions: computed(() => {
-			const enums = enumStore.dict['DataScopeMode'] || []
-			return enums.map(item => ({
-				value: item.value,
-				label: item.label || item.name
-			}))
-		}),
-		
-		rules: computed(() => ({
-			dataScope: [{ required: true, message: t('manager.role.tips.selectDataScope'), trigger: 'change' }]
-		}))
-	})
-	
-	// 初始化
-	const initData = async () => {
-		datas.loading = true
-		try {
-			// 1. Load Role Info (to get name)
-			const roleRes = await ManagerRoleApi.getRole(datas.id)
-			datas.roleName = roleRes.title
-			datas.model.dataScope = roleRes.dataScope
-			
-			// 2. Load Menu Tree
-			// 使用 ManagerRoleApi 调用
-			const menuRes = await ManagerRoleApi.getRoleMenuTree()
-			console.log('MenuTree Loaded (ManagerRoleApi):', menuRes)
-			const rawTree = menuRes || []
-			
-			// 3. Parse Authorized Permissions
-			const authRes = await ManagerRoleApi.getAuthorize(datas.id)
-			const rawMenuIds = authRes.menuIds || []
-			const authorizedPerms = new Set()
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { ManagerRoleApi } from '@/api/manager/role.js'
+import FormBox from '@/components/layout/FormBox.vue'
+import { useEnumStore } from '@/stores/enums'
+import * as TreeUtils from '@/utils/tree.js'
 
-			rawMenuIds.forEach(item => {
-				if (item) {
-					authorizedPerms.add(item)
-				}
-			})
-			
-			// 4. 初始化树状态：根据 authorizedPerms 设置 isSelected
-			// 先遍历一遍设置初始状态
-			TreeUtils.walk(rawTree, node => {
-				// 菜单本身通常没有直接对应的权限ID，主要是 Resource
-				// 但如果 Resource 包含在权限列表中，将其设为选中
-				if (node.resource && node.resource.length) {
-					node.resource.forEach(res => {
-						// Use backend provided permission string
-						const permId = res.permission || `${node.permission}:${res.name}`
-						
-						if (authorizedPerms.has(permId)) {
-							res.isSelected = true
-						} else {
-							res.isSelected = false
-						}
-					})
-				}
-				// 菜单节点自身的 isSelected 先置为 false，依靠 normalizeTree 自底向上聚合
-				node.isSelected = false 
-			})
+// 获取全局属性
+const { proxy } = getCurrentInstance()
+const { t } = useI18n()
+const route = useRoute()
+const enumStore = useEnumStore()
+const menuTreeRef = ref(null)
+const formRef = ref(null)
 
-			// 5. 归一化树：计算聚合状态 (isSelected / _indeterminate)
-			TreeUtils.normalizeTree(rawTree)
-			
-			datas.menuTree = rawTree
-			
-		} catch (e) {
-			console.error(e)
-		} finally {
-			datas.loading = false
-		}
-	}
-	
-	// 向上更新父节点状态
-	const updateParentState = (node) => {
-		let p = node.parent
-		while (p && p.level > 0) {
-			TreeUtils.recalcSelf(p.data)
-			p = p.parent
-		}
-	}
+const defaultProps = {
+  children: 'children',
+  label: 'name',
+}
 
-	// 菜单 Checkbox 变更
-	const handleMenuCheck = (val, node, data) => {
-		// 级联设置所有子孙和资源
-		TreeUtils.setNodeAndDescendants(data, val)
-		// 向上更新父级
-		updateParentState(node)
-	}
+// 定义页面属性
+const datas = reactive({
+  loading: false,
+  id: route.params.id || 0,
+  roleName: '',
+  model: {
+    roleId: 0,
+    dataScope: 1, // Default Self
+    menuIds: [],
+  },
+  menuTree: [],
 
-	// 资源 Checkbox 变更
-	const handleResourceCheck = (val, node, data) => {
-		// 当勾选任意资源时，自动勾选本菜单及父级菜单的 Show 资源，保证导航可见
-		if (val) {
-			// 当前菜单：优先勾选自身的 Show 资源
-			if (data.resource && data.resource.length) {
-				const selfShow = data.resource.find(r => r.name === 'Show')
-				if (selfShow && !selfShow.isSelected) {
-					selfShow.isSelected = true
-				}
-			}
-			// 向上勾选父级菜单的 Show 资源
-			let p = node.parent
-			while (p && p.level > 0) {
-				const parentData = p.data
-				if (parentData.resource && parentData.resource.length) {
-					const parentShow = parentData.resource.find(r => r.name === 'Show')
-					if (parentShow && !parentShow.isSelected) {
-						parentShow.isSelected = true
-					}
-					// 重新计算父级自身聚合状态
-					TreeUtils.recalcSelf(parentData)
-				}
-				p = p.parent
-			}
-		}
-		// 重新计算当前菜单节点的聚合状态
-		TreeUtils.recalcSelf(data)
-		// 向上更新父级选中/半选状态
-		updateParentState(node)
-	}
+  dataScopeOptions: computed(() => {
+    const enums = enumStore.dict.DataScopeMode || []
+    return enums.map(item => ({
+      value: item.value,
+      label: item.label || item.name,
+    }))
+  }),
 
-	// 全选/全不选
-	const handleSelectAll = () => {
-		datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, true))
-	}
-	const handleUnselectAll = () => {
-		datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, false))
-	}
+  rules: computed(() => ({
+    dataScope: [{ required: true, message: t('manager.role.tips.selectDataScope'), trigger: 'change' }],
+  })),
+})
 
-	// 展开/收起
-	const handleExpandAll = () => {
-		const nodesMap = menuTreeRef.value.store.nodesMap
-		for (let key in nodesMap) {
-			nodesMap[key].expanded = true
-		}
-	}
-	const handleCollapseAll = () => {
-		const nodesMap = menuTreeRef.value.store.nodesMap
-		for (let key in nodesMap) {
-			nodesMap[key].expanded = false
-		}
-	}
-	
-	// 提交
-	const submitForm = async () => {
-		datas.loading = true
-		try {
-			const selectedPerms = []
+// 初始化
+async function initData() {
+  datas.loading = true
+  try {
+    // 1. Load Role Info (to get name)
+    const roleRes = await ManagerRoleApi.getRole(datas.id)
+    datas.roleName = roleRes.title
+    datas.model.dataScope = roleRes.dataScope
 
-			TreeUtils.walk(datas.menuTree, node => {
-				if (node.resource && node.resource.length) {
-					node.resource.forEach(res => {
-						if (res.isSelected) {
-							// Use backend provided permission string
-							const permId = res.permission || `${node.permission}:${res.name}`
-							selectedPerms.push(permId)
-						}
-					})
-				}
-			})
-			
-			datas.model.roleId = datas.id
-			datas.model.menuIds = Array.from(new Set(selectedPerms))
-			
-			await ManagerRoleApi.saveAuthorize(datas.id, datas.model)
-			proxy.$message.success(t('common.tips.saveSuccess'))
-			//proxy.$common.back()
-		} catch (e) {
-			// Error handled by interceptor usually
-			console.error(e)
-		} finally {
-			datas.loading = false
-		}
-	}
-	
-	onMounted(() => {
-		enumStore.getEnum('DataScopeMode')
-		if (datas.id > 0) {
-			initData()
-		}
-	})
+    // 2. Load Menu Tree
+    // 使用 ManagerRoleApi 调用
+    const menuRes = await ManagerRoleApi.getRoleMenuTree()
+    console.log('MenuTree Loaded (ManagerRoleApi):', menuRes)
+    const rawTree = menuRes || []
+
+    // 3. Parse Authorized Permissions
+    const authRes = await ManagerRoleApi.getAuthorize(datas.id)
+    const rawMenuIds = authRes.menuIds || []
+    const authorizedPerms = new Set()
+
+    rawMenuIds.forEach((item) => {
+      if (item) {
+        authorizedPerms.add(item)
+      }
+    })
+
+    // 4. 初始化树状态：根据 authorizedPerms 设置 isSelected
+    // 先遍历一遍设置初始状态
+    TreeUtils.walk(rawTree, (node) => {
+      // 菜单本身通常没有直接对应的权限ID，主要是 Resource
+      // 但如果 Resource 包含在权限列表中，将其设为选中
+      if (node.resource && node.resource.length) {
+        node.resource.forEach((res) => {
+          // Use backend provided permission string
+          const permId = res.permission || `${node.permission}:${res.name}`
+
+          if (authorizedPerms.has(permId)) {
+            res.isSelected = true
+          }
+          else {
+            res.isSelected = false
+          }
+        })
+      }
+      // 菜单节点自身的 isSelected 先置为 false，依靠 normalizeTree 自底向上聚合
+      node.isSelected = false
+    })
+
+    // 5. 归一化树：计算聚合状态 (isSelected / _indeterminate)
+    TreeUtils.normalizeTree(rawTree)
+
+    datas.menuTree = rawTree
+  }
+  catch (e) {
+    console.error(e)
+  }
+  finally {
+    datas.loading = false
+  }
+}
+
+// 向上更新父节点状态
+function updateParentState(node) {
+  let p = node.parent
+  while (p && p.level > 0) {
+    TreeUtils.recalcSelf(p.data)
+    p = p.parent
+  }
+}
+
+// 菜单 Checkbox 变更
+function handleMenuCheck(val, node, data) {
+  // 级联设置所有子孙和资源
+  TreeUtils.setNodeAndDescendants(data, val)
+  // 向上更新父级
+  updateParentState(node)
+}
+
+// 资源 Checkbox 变更
+function handleResourceCheck(val, node, data) {
+  // 当勾选任意资源时，自动勾选本菜单及父级菜单的 Show 资源，保证导航可见
+  if (val) {
+    // 当前菜单：优先勾选自身的 Show 资源
+    if (data.resource && data.resource.length) {
+      const selfShow = data.resource.find(r => r.name === 'Show')
+      if (selfShow && !selfShow.isSelected) {
+        selfShow.isSelected = true
+      }
+    }
+    // 向上勾选父级菜单的 Show 资源
+    let p = node.parent
+    while (p && p.level > 0) {
+      const parentData = p.data
+      if (parentData.resource && parentData.resource.length) {
+        const parentShow = parentData.resource.find(r => r.name === 'Show')
+        if (parentShow && !parentShow.isSelected) {
+          parentShow.isSelected = true
+        }
+        // 重新计算父级自身聚合状态
+        TreeUtils.recalcSelf(parentData)
+      }
+      p = p.parent
+    }
+  }
+  // 重新计算当前菜单节点的聚合状态
+  TreeUtils.recalcSelf(data)
+  // 向上更新父级选中/半选状态
+  updateParentState(node)
+}
+
+// 全选/全不选
+function handleSelectAll() {
+  datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, true))
+}
+function handleUnselectAll() {
+  datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, false))
+}
+
+// 展开/收起
+function handleExpandAll() {
+  const nodesMap = menuTreeRef.value.store.nodesMap
+  for (const key in nodesMap) {
+    nodesMap[key].expanded = true
+  }
+}
+function handleCollapseAll() {
+  const nodesMap = menuTreeRef.value.store.nodesMap
+  for (const key in nodesMap) {
+    nodesMap[key].expanded = false
+  }
+}
+
+// 提交
+async function submitForm() {
+  datas.loading = true
+  try {
+    const selectedPerms = []
+
+    TreeUtils.walk(datas.menuTree, (node) => {
+      if (node.resource && node.resource.length) {
+        node.resource.forEach((res) => {
+          if (res.isSelected) {
+            // Use backend provided permission string
+            const permId = res.permission || `${node.permission}:${res.name}`
+            selectedPerms.push(permId)
+          }
+        })
+      }
+    })
+
+    datas.model.roleId = datas.id
+    datas.model.menuIds = Array.from(new Set(selectedPerms))
+
+    await ManagerRoleApi.saveAuthorize(datas.id, datas.model)
+    proxy.$message.success(t('common.tips.saveSuccess'))
+    // proxy.$common.back()
+  }
+  catch (e) {
+    // Error handled by interceptor usually
+    console.error(e)
+  }
+  finally {
+    datas.loading = false
+  }
+}
+
+onMounted(() => {
+  enumStore.getEnum('DataScopeMode')
+  if (datas.id > 0) {
+    initData()
+  }
+})
 </script>
+
+<template>
+  <div class="mainbody">
+    <location-bar :data="[{ title: $t('manager.moduleName') }, { title: $t('manager.role.title'), url: '/manager/role/list' }, { title: $t('manager.role.authorizeTitle') }]" />
+    <div class="content-box">
+      <FormBox ref="formRef" v-model="datas.model" :rules="datas.rules" active-name="permission" label-width="150px">
+        <el-tab-pane :label="$t('manager.role.menuPermission')" name="permission">
+          <div class="tab-content">
+            <el-form-item :label="$t('manager.role.displayName')">
+              <el-input v-model="datas.roleName" disabled />
+            </el-form-item>
+
+            <el-form-item prop="dataScope" :label="$t('manager.role.dataScope')">
+              <el-select v-model="datas.model.dataScope" :placeholder="$t('manager.role.tips.selectDataScope')">
+                <el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+
+            <el-form-item :label="$t('manager.role.menuPermission')">
+              <div class="tree-toolbar">
+                <el-button-group size="small">
+                  <el-button plain @click="handleSelectAll">
+                    {{ $t('common.selectAll') }}
+                  </el-button>
+                  <el-button plain @click="handleUnselectAll">
+                    {{ $t('common.unselectAll') }}
+                  </el-button>
+                </el-button-group>
+                <el-button-group size="small" style="margin-left: 10px;">
+                  <el-button plain @click="handleExpandAll">
+                    {{ $t('common.expandAll') }}
+                  </el-button>
+                  <el-button plain @click="handleCollapseAll">
+                    {{ $t('common.collapseAll') }}
+                  </el-button>
+                </el-button-group>
+              </div>
+              <div class="tree-border">
+                <el-tree
+                  ref="menuTreeRef"
+                  :data="datas.menuTree"
+                  node-key="id"
+                  :props="defaultProps"
+                  :expand-on-click-node="false"
+                  :default-expand-all="false"
+                  class="permission-tree"
+                >
+                  <template #default="{ node, data }">
+                    <div class="custom-tree-node">
+                      <!-- 菜单本身的 Checkbox -->
+                      <div class="node-label">
+                        <el-checkbox
+                          v-model="data.isSelected"
+                          :indeterminate="data._indeterminate"
+                          @change="(val) => handleMenuCheck(val, node, data)"
+                          @click.stop
+                        >
+                          {{ node.label }}
+                        </el-checkbox>
+                      </div>
+
+                      <!-- 权限资源列表 (横向排列) -->
+                      <div v-if="data.resource && data.resource.length > 0" class="node-resources">
+                        <el-checkbox
+                          v-for="res in data.resource"
+                          :key="res.name"
+                          v-model="res.isSelected"
+                          :label="res.title"
+                          @change="(val) => handleResourceCheck(val, node, data)"
+                          @click.stop
+                        />
+                      </div>
+                    </div>
+                  </template>
+                </el-tree>
+              </div>
+            </el-form-item>
+          </div>
+        </el-tab-pane>
+      </FormBox>
+    </div>
+
+    <div class="footer-box">
+      <div class="footer-btn">
+        <el-button type="primary" :loading="datas.loading" @click="submitForm">
+          {{ $t('common.save') }}
+        </el-button>
+        <el-button plain @click="$common.back()">
+          {{ $t('common.back') }}
+        </el-button>
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped>
 .tree-toolbar {

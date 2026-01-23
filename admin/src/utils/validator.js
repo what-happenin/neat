@@ -7,23 +7,23 @@ export const PASSWORD_COMPLEXITY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^
 
 export const Validators = {
   // 密码校验规则 (Element Plus)
-  passwordComplexity: { 
-    pattern: PASSWORD_COMPLEXITY_REGEX, 
-    message: '8位以上，包含大小写字母、数字及特殊符号', 
-    trigger: 'blur' 
+  passwordComplexity: {
+    pattern: PASSWORD_COMPLEXITY_REGEX,
+    message: '8位以上，包含大小写字母、数字及特殊符号',
+    trigger: 'blur',
   },
-  
+
   // 手机号校验
   phone: {
-    pattern: /^1[0-9]{10}$/,
+    pattern: /^1\d{10}$/,
     message: '手机号码格式不正确',
-    trigger: 'blur'
+    trigger: 'blur',
   },
-  
+
   // 邮箱校验
   email: {
     pattern: /^(\w)+(\.\w+)*@(\w)+((\.\w+)+)$/,
     message: '邮箱格式有误',
-    trigger: 'blur'
-  }
+    trigger: 'blur',
+  },
 }

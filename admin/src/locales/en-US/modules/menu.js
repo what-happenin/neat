@@ -4,5 +4,5 @@ export default {
   preview: 'Preview Site',
   center: 'Management Center',
   password: 'Change Password',
-  logout: 'Logout'
+  logout: 'Logout',
 }

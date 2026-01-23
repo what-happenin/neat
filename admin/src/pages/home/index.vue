@@ -1,209 +1,213 @@
-<template>
-	<div class="indexbody">
-		<el-container class="main-container">
-			<el-aside class="main-left" :width="datas.isCollapse?'46px':'226px'">
-				<div class="menu-container" v-loading="datas.menuLoading">
-					<el-scrollbar>
-						<transition name="el-fade-in-linear">
-							<tree-menu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav"></tree-menu>
-						</transition>
-					</el-scrollbar>
-				</div>
-			</el-aside>
-			
-			<el-container>
-				<el-header height="46px" class="main-top">
-					<div class="head-nav">
-						<div class="head-nav-left">
-							<a href="#" @click.prevent="datas.isCollapse=!datas.isCollapse">
-								<i v-if="!datas.isCollapse"><Fold /></i>
-								<i v-else><Expand /></i>
-							</a>
-						</div>
-						<div class="head-nav-center">
-							<div class="logo" v-if="!datas.isCollapse || datas.screenWidth > 800">
-								<!-- <img src="../../assets/images/logo.png" alt="Logo" /> -->
-								<span>{{ datas.config.webName || 'Neat Admin' }}</span>
-							</div>
-						</div>
-						<ul class="head-nav-right">
-							<li>
-								<lang-switch style="padding: 0 10px;" />
-							</li>
-							<li>
-								<el-switch
-									v-model="isDark"
-									inline-prompt
-									:active-icon="Moon"
-									:inactive-icon="Sunny"
-									style="margin: 8px 10px 0 0;"
-								/>
-							</li>
-							<li>
-								<div class="avatar">
-									<img :src="$api.loadFile(datas.adminInfo.avatar)" v-if="datas.adminInfo.avatar"/>
-									<i v-else><UserFilled /></i>
-								</div>
-								<h3>{{datas.adminInfo.userName}}</h3>
-							</li>
-							<li>
-								<el-dropdown>
-									<span class="el-dropdown-link">
-										<i><MoreFilled /></i>
-									</span>
-									<template #dropdown>
-										<el-dropdown-menu class="menu-dropdown">
-											<el-dropdown-item>
-												<el-link :underline="false" icon="Cloudy" :href="datas.config.webUrl" target="_blank">
-													{{ $t('menu.preview') }}
-												</el-link>
-											</el-dropdown-item>
-											<el-dropdown-item>
-												<el-link :underline="false" icon="House" @click="$common.linkUrl('/')">
-													{{ $t('menu.center') }}
-												</el-link>
-											</el-dropdown-item>
-											<el-dropdown-item>
-												<el-link :underline="false" icon="Lock" @click="$common.linkUrl('/manager/password')">
-													{{ $t('menu.password') }}
-												</el-link>
-											</el-dropdown-item>
-											<el-dropdown-item>
-												<el-link :underline="false" icon="SwitchButton" @click="handleLogout">
-													{{ $t('menu.logout') }}
-												</el-link>
-											</el-dropdown-item>
-										</el-dropdown-menu>
-									</template>
-								</el-dropdown>
-							</li>
-						</ul>
-					</div>
-				</el-header>
-				<el-main class="main-right">
-					<router-view :key="routeKey" v-on:loadMenu="loadMenu" :config="datas.config" :user="datas.adminInfo" v-cloak />
-				</el-main>
-			</el-container>
-		</el-container>
-	</div>
-</template>
-
 <script setup>
-	import { ref,reactive,computed,onMounted,getCurrentInstance,nextTick,watch } from "vue"
-	import router from "../../router"
-	import { useUserStore } from '../../stores/user.js'
-	import { usePermissionStore } from '../../stores/permission.js'
-	import TreeMenu from '../../components/control/TreeMenu.vue'
-	import LangSwitch from '@/components/common/LangSwitch.vue'
-	import { useDark, useWindowSize } from '@vueuse/core'
-	import { Moon, Sunny } from '@element-plus/icons-vue'
+import { Moon, Sunny } from '@element-plus/icons-vue'
+import { useDark, useWindowSize } from '@vueuse/core'
+import { computed, getCurrentInstance, onMounted, reactive, watch } from 'vue'
+import LangSwitch from '@/components/common/LangSwitch.vue'
+import TreeMenu from '../../components/control/TreeMenu.vue'
+import router from '../../router'
+import { usePermissionStore } from '../../stores/permission.js'
+import { useUserStore } from '../../stores/user.js'
 
-	const { proxy } = getCurrentInstance()
-	const userStore  = useUserStore()
-	const permissionStore = usePermissionStore()
-	const isDark = useDark()
-	const { width } = useWindowSize()
-	
-	const datas = reactive({
-		isCollapse: false,
-		menuLoading: false,
-		screenWidth: width.value,
-		enableAnimation: true,
-		listData: [],
-		config: {
-			webName: '',
-			webUrl: '',
-			webCompany: '',
-			webVersion: '',
-		},
-		adminInfo: {
-			lastTime: '',
-			lastIp: '',
-			addTime: '',
-		}
-	})
-	//计算属性
-	const routeKey = computed(() => {
-		return router.currentRoute.value.path
-	})
+const { proxy } = getCurrentInstance()
+const userStore = useUserStore()
+const permissionStore = usePermissionStore()
+const isDark = useDark()
+const { width } = useWindowSize()
 
-    // 监听窗口大小自动折叠菜单
-    watch(width, (val) => {
-        datas.screenWidth = val
-        if (val < 800) {
-            datas.isCollapse = true
-        } else {
-            datas.isCollapse = false
-        }
-    }, { immediate: true })
+const datas = reactive({
+  isCollapse: false,
+  menuLoading: false,
+  screenWidth: width.value,
+  enableAnimation: true,
+  listData: [],
+  config: {
+    webName: '',
+    webUrl: '',
+    webCompany: '',
+    webVersion: '',
+  },
+  adminInfo: {
+    lastTime: '',
+    lastIp: '',
+    addTime: '',
+  },
+})
+// 计算属性
+const routeKey = computed(() => {
+  return router.currentRoute.value.path
+})
 
-    // 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
-    watch(() => permissionStore.menuList, (val) => {
-        if (val && val.length > 0) {
-            datas.listData = val
-        }
-    })
-	
-	//加载目录
-	const loadMenu = async() => {
-		datas.menuLoading = true
-		try {
-			if (permissionStore.menuList && permissionStore.menuList.length > 0) {
-				datas.listData = permissionStore.menuList
-			} else {
-				await permissionStore.loadRoutes()
-				datas.listData = permissionStore.menuList
-			}
-		} catch (e) {
-			console.error(e)
-			datas.listData = []
-		} finally {
-			datas.menuLoading = false
-		}
-	}
-	//初始化数据
-	const initData = async() => {
-		//加载菜单列表
-		await loadMenu();
-		//加载系统信息
-		await proxy.$api.request({
-			url: '/admin/setting/center/config',
-			success(res) {
-				datas.config = res.data
-			}
-		});
-		//加载当前管理员信息
-		await proxy.$api.request({
-			url: '/account/manager/info',
-			success(res) {
-				datas.adminInfo = res.data
-			}
-		});
-	}
-	
-	//退出登录
-	const handleLogout = () => {
-		userStore.logout()
-	}
+// 监听窗口大小自动折叠菜单
+watch(width, (val) => {
+  datas.screenWidth = val
+  if (val < 800) {
+    datas.isCollapse = true
+  }
+  else {
+    datas.isCollapse = false
+  }
+}, { immediate: true })
 
-	// 监听 Token 变化，如果 Token 更新了（例如自动刷新后），重新加载菜单和用户信息
-	watch(() => userStore.token, (newToken, oldToken) => {
-		// 只有当新 Token 存在且与旧 Token 不同时才刷新
-		// 注意：Token 刷新场景下，accessToken 会变
-		if (newToken?.accessToken && newToken.accessToken !== oldToken?.accessToken) {
-			// console.log('Token updated, reloading menu...')
-			loadMenu()
-		}
-	}, { deep: true })
-	
-	//初始化数据
-	initData()
-	
-	//当页面加载完成事件
-	onMounted(() => {
-		// Removed manual resize listener in favor of useWindowSize
-	})
+// 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
+watch(() => permissionStore.menuList, (val) => {
+  if (val && val.length > 0) {
+    datas.listData = val
+  }
+})
+
+// 加载目录
+async function loadMenu() {
+  datas.menuLoading = true
+  try {
+    if (permissionStore.menuList && permissionStore.menuList.length > 0) {
+      datas.listData = permissionStore.menuList
+    }
+    else {
+      await permissionStore.loadRoutes()
+      datas.listData = permissionStore.menuList
+    }
+  }
+  catch (e) {
+    console.error(e)
+    datas.listData = []
+  }
+  finally {
+    datas.menuLoading = false
+  }
+}
+// 初始化数据
+async function initData() {
+  // 加载菜单列表
+  await loadMenu()
+  // 加载系统信息
+  await proxy.$api.request({
+    url: '/admin/setting/center/config',
+    success(res) {
+      datas.config = res.data
+    },
+  })
+  // 加载当前管理员信息
+  await proxy.$api.request({
+    url: '/account/manager/info',
+    success(res) {
+      datas.adminInfo = res.data
+    },
+  })
+}
+
+// 退出登录
+function handleLogout() {
+  userStore.logout()
+}
+
+// 监听 Token 变化，如果 Token 更新了（例如自动刷新后），重新加载菜单和用户信息
+watch(() => userStore.token, (newToken, oldToken) => {
+  // 只有当新 Token 存在且与旧 Token 不同时才刷新
+  // 注意：Token 刷新场景下，accessToken 会变
+  if (newToken?.accessToken && newToken.accessToken !== oldToken?.accessToken) {
+    // console.log('Token updated, reloading menu...')
+    loadMenu()
+  }
+}, { deep: true })
+
+// 初始化数据
+initData()
+
+// 当页面加载完成事件
+onMounted(() => {
+  // Removed manual resize listener in favor of useWindowSize
+})
 </script>
+
+<template>
+  <div class="indexbody">
+    <el-container class="main-container">
+      <el-aside class="main-left" :width="datas.isCollapse ? '46px' : '226px'">
+        <div v-loading="datas.menuLoading" class="menu-container">
+          <el-scrollbar>
+            <transition name="el-fade-in-linear">
+              <TreeMenu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav" />
+            </transition>
+          </el-scrollbar>
+        </div>
+      </el-aside>
+
+      <el-container>
+        <el-header height="46px" class="main-top">
+          <div class="head-nav">
+            <div class="head-nav-left">
+              <a href="#" @click.prevent="datas.isCollapse = !datas.isCollapse">
+                <i v-if="!datas.isCollapse"><Fold /></i>
+                <i v-else><Expand /></i>
+              </a>
+            </div>
+            <div class="head-nav-center">
+              <div v-if="!datas.isCollapse || datas.screenWidth > 800" class="logo">
+                <!-- <img src="../../assets/images/logo.png" alt="Logo" /> -->
+                <span>{{ datas.config.webName || 'Neat Admin' }}</span>
+              </div>
+            </div>
+            <ul class="head-nav-right">
+              <li>
+                <LangSwitch style="padding: 0 10px;" />
+              </li>
+              <li>
+                <el-switch
+                  v-model="isDark"
+                  inline-prompt
+                  :active-icon="Moon"
+                  :inactive-icon="Sunny"
+                  style="margin: 8px 10px 0 0;"
+                />
+              </li>
+              <li>
+                <div class="avatar">
+                  <img v-if="datas.adminInfo.avatar" :src="$api.loadFile(datas.adminInfo.avatar)">
+                  <i v-else><UserFilled /></i>
+                </div>
+                <h3>{{ datas.adminInfo.userName }}</h3>
+              </li>
+              <li>
+                <el-dropdown>
+                  <span class="el-dropdown-link">
+                    <i><MoreFilled /></i>
+                  </span>
+                  <template #dropdown>
+                    <el-dropdown-menu class="menu-dropdown">
+                      <el-dropdown-item>
+                        <el-link :underline="false" icon="Cloudy" :href="datas.config.webUrl" target="_blank">
+                          {{ $t('menu.preview') }}
+                        </el-link>
+                      </el-dropdown-item>
+                      <el-dropdown-item>
+                        <el-link :underline="false" icon="House" @click="$common.linkUrl('/')">
+                          {{ $t('menu.center') }}
+                        </el-link>
+                      </el-dropdown-item>
+                      <el-dropdown-item>
+                        <el-link :underline="false" icon="Lock" @click="$common.linkUrl('/manager/password')">
+                          {{ $t('menu.password') }}
+                        </el-link>
+                      </el-dropdown-item>
+                      <el-dropdown-item>
+                        <el-link :underline="false" icon="SwitchButton" @click="handleLogout">
+                          {{ $t('menu.logout') }}
+                        </el-link>
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </li>
+            </ul>
+          </div>
+        </el-header>
+        <el-main class="main-right">
+          <router-view v-cloak :key="routeKey" :config="datas.config" :user="datas.adminInfo" @load-menu="loadMenu" />
+        </el-main>
+      </el-container>
+    </el-container>
+  </div>
+</template>
 
 <style lang="scss">
 	.indexbody {

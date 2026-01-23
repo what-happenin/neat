@@ -24,7 +24,7 @@ export default {
       custom: '自定义数据权限',
       dept: '本部门数据权限',
       deptAndChild: '本部门及以下数据权限',
-      self: '仅本人数据权限'
+      self: '仅本人数据权限',
     },
     tips: {
       systemRoleDelete: '系统默认角色不可删除',
@@ -34,7 +34,7 @@ export default {
       addSuccess: '新增成功',
       inputName: '请输入角色标识',
       inputDisplayName: '请输入角色名称',
-      selectDataScope: '请选择数据范围'
-    }
-  }
+      selectDataScope: '请选择数据范围',
+    },
+  },
 }

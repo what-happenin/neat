@@ -22,7 +22,7 @@ export const contentTypeMeta = {
  * @param {number} v - 内容类型值
  * @returns {object} 包含 label 和 tag 的对象
  */
-export const getContentTypeMeta = (v) => contentTypeMeta[v] || { label: '-', tag: '' }
+export const getContentTypeMeta = v => contentTypeMeta[v] || { label: '-', tag: '' }
 
 /**
  * 内容类型选项列表（用于下拉框）
@@ -48,7 +48,7 @@ export const difficultyLevelMeta = {
  * @param {number} v - 难度级别值
  * @returns {object} 包含 label 和 tag 的对象
  */
-export const getDifficultyLevelMeta = (v) => difficultyLevelMeta[v] || { label: '-', tag: '' }
+export const getDifficultyLevelMeta = v => difficultyLevelMeta[v] || { label: '-', tag: '' }
 
 /**
  * 难度级别选项列表（用于下拉框）
@@ -73,7 +73,7 @@ export const taskTypeMeta = {
  * @param {number} v - 任务类型值
  * @returns {object} 包含 label 和 tag 的对象
  */
-export const getTaskTypeMeta = (v) => taskTypeMeta[v] || { label: '-', tag: '' }
+export const getTaskTypeMeta = v => taskTypeMeta[v] || { label: '-', tag: '' }
 
 /**
  * 任务类型选项列表（用于下拉框）
@@ -82,4 +82,3 @@ export const taskTypeOptions = Object.entries(taskTypeMeta).map(([value, meta]) 
   value: Number(value),
   label: meta.label,
 }))
-

@@ -25,17 +25,17 @@ export default {
 
   placeholder: {
     input: '请输入',
-    select: '请选择'
+    select: '请选择',
   },
   status: {
     enable: '启用',
-    disable: '禁用'
+    disable: '禁用',
   },
   tips: {
     saveSuccess: '保存成功',
-    saveError: '保存失败'
+    saveError: '保存失败',
   },
   tabs: {
-    info: '基本信息'
-  }
+    info: '基本信息',
+  },
 }

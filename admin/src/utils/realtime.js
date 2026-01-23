@@ -1,5 +1,5 @@
-import config from '/public/config.js'
 import { useUserStore } from '../stores/user.js'
+import config from '/public/config.js'
 
 class RealtimeClient {
   constructor() {
@@ -15,7 +15,8 @@ class RealtimeClient {
    * 建立连接
    */
   connect() {
-    if (this.eventSource || this.isConnecting) return
+    if (this.eventSource || this.isConnecting)
+      return
 
     const store = useUserStore()
     const token = store.token?.accessToken
@@ -27,14 +28,14 @@ class RealtimeClient {
 
     this.manualClose = false
     this.isConnecting = true
-    
+
     let baseUrl = config.baseApi
     if (baseUrl.endsWith('/')) {
-        baseUrl = baseUrl.slice(0, -1)
+      baseUrl = baseUrl.slice(0, -1)
     }
     // 添加 /api 前缀以匹配后端中间件路径和认证规则
     const url = `${baseUrl}/api/realtime/connect?access_token=${token}`
-    
+
     try {
       this.eventSource = new EventSource(url)
 
@@ -44,14 +45,15 @@ class RealtimeClient {
       }
 
       this.eventSource.onerror = (err) => {
-        if (this.manualClose) return
+        if (this.manualClose)
+          return
 
         console.error('Realtime: Connection error', err)
         this.close(false)
-        
+
         // 尝试重连
         setTimeout(() => {
-            this.connect()
+          this.connect()
         }, this.reconnectInterval)
       }
 
@@ -59,8 +61,8 @@ class RealtimeClient {
       this.listeners.forEach((_, eventName) => {
         this.bindDispatcher(eventName)
       })
-
-    } catch (e) {
+    }
+    catch (e) {
       console.error('Realtime: Setup error', e)
       this.isConnecting = false
     }
@@ -113,12 +115,13 @@ class RealtimeClient {
         if (callbacks && callbacks.size > 0) {
           let data = e.data
           try {
-             if (typeof data === 'string') {
-                 data = JSON.parse(data)
-             }
-             console.log(`Realtime: Received event '${eventName}'`, data)
-          } catch (err) {
-             console.warn(`Realtime: JSON parse error for ${eventName}`, err)
+            if (typeof data === 'string') {
+              data = JSON.parse(data)
+            }
+            console.log(`Realtime: Received event '${eventName}'`, data)
+          }
+          catch (err) {
+            console.warn(`Realtime: JSON parse error for ${eventName}`, err)
           }
           callbacks.forEach(cb => cb(data))
         }
@@ -132,7 +135,8 @@ class RealtimeClient {
    * 内部方法：绑定分发器到 EventSource
    */
   bindDispatcher(eventName) {
-    if (!this.eventSource) return
+    if (!this.eventSource)
+      return
     const dispatcher = this.getDispatcher(eventName)
     // 避免重复绑定：EventSource 允许重复添加相同的 listener 吗？
     // 规范说：If the list of event listeners ... already contains the listener ... then it is not added a second time.
