@@ -1,10 +1,11 @@
 using Contracts;
 using Contracts.Notification;
+using Contracts.Foundation;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Sms;
 using Core.Infrastructure.Realtime;
 using Microsoft.Extensions.DependencyInjection;
-using Services.System;
+using Services.Foundation;
 using System.Reflection;
 
 namespace Web.Extensions
@@ -53,6 +54,12 @@ namespace Web.Extensions
             // 3. 显式注册 DataPermissionGuard (Scoped)
             // 对应 Autofac: builder.RegisterType<DataPermissionGuard>().As<IDataPermissionGuard>().InstancePerLifetimeScope();
             services.AddScoped<IDataPermissionGuard, DataPermissionGuard>();
+
+            // 4. 显式注册 UserContext (Scoped)
+            services.AddScoped<IUserContext, UserContext>();
+
+            // 5. 显式注册 UnitOfWork (Scoped)
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
         }
     }
 }

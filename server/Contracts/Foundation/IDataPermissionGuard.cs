@@ -1,6 +1,6 @@
 using Domain.Abstractions.Entities;
 
-namespace Contracts
+namespace Contracts.Foundation
 {
     /// <summary>
     /// 数据权限守卫接口
@@ -38,4 +38,3 @@ namespace Contracts
         void SetOwnershipOnCreate<T>(T entity, int currentUserId, string? currentUserName, bool isSuperAdmin) where T : class, IDataScoped;
     }
 }
-

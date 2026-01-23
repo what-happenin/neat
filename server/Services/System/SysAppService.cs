@@ -37,11 +37,10 @@ namespace Services.System
         private readonly ITextProvider _textProvider;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public SysAppService(AppDbContext context, ICacheService cacheService, IMapper mapper, IUserService userService,  ITextProvider textProvider)
+        public SysAppService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
             : base(context, cacheService)
         {
             _mapper = mapper;
-            _userService = userService;
             _textProvider = textProvider;
         }
 

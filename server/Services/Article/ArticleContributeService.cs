@@ -5,6 +5,7 @@ using Core.Enums;
 using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
+using Contracts.Foundation;
 using Domain.Entities;
 using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
@@ -16,11 +17,11 @@ namespace Services.Article
     /// <summary>
     /// 文章投稿接口实现
     /// </summary>
-    public class ArticleContributeService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper)
+    public class ArticleContributeService(AppDbContext context, ICacheService cacheService, IUserContext userContext, IMapper mapper)
         : BaseService(context, cacheService), IArticleContributeService
     {
         private readonly IMapper _mapper = mapper;
-        private readonly IUserService _userService = userService;
+        private readonly IUserContext _userContext = userContext;
 
         /// <summary>
         /// 修改一条记录
@@ -47,7 +48,7 @@ namespace Services.Article
             var model = await _context.Set<ArticleContributes>().FirstOrDefaultAsync(x => x.Id == id)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
             //获取当前用户名
-            modelDto.UpdateBy = _userService.GetUserName();
+            modelDto.UpdateBy = _userContext.UserName;
             modelDto.UpdateTime = DateTime.Now;
             //更新操作AutoMapper替我们完成，只需要调用保存即可
             _mapper.Map(modelDto, model);
@@ -154,17 +155,16 @@ namespace Services.Article
             {
                 throw new ResponseException($"数据{id}不存在或已删除");
             }
-            var user = await _userService.GetUserAsync();
-            if(user == null)
+            if(!_userContext.IsAuthenticated)
             {
                 throw new ResponseException($"用户尚未登录或已超时");
             }
-            if (model.UserName != user.UserName)
+            if (model.UserName != _userContext.UserName)
             {
                 throw new ResponseException($"请勿修改别人的数据");
             }
             //获取当前用户名
-            modelDto.UpdateBy = user.UserName;
+            modelDto.UpdateBy = _userContext.UserName;
             modelDto.UpdateTime = DateTime.Now;
             //更新操作AutoMapper替我们完成，只需要调用保存即可
             _mapper.Map(modelDto, model);

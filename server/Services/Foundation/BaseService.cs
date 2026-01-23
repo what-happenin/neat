@@ -2,14 +2,15 @@ using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using DataAccess.Database;
-using Contracts;
+using Contracts.Foundation;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
 using System.Linq.Expressions;
+using Contracts.System; // Keep this for IUserService if it stays in System
 
-namespace Services.System
+namespace Services.Foundation
 {
     /// <summary>
     /// 构造函数
@@ -23,12 +24,13 @@ namespace Services.System
     public class BaseService(AppDbContext context, ICacheService cacheService) : IBaseService
     {
         protected readonly AppDbContext _context = context; // 直接使用注入的Scoped Context
-        // protected IDbContextFactory _contextFactory { get; private set; } = contextFactory; // 已移除
         protected ICacheService _cacheService { get; private set; } = cacheService; //缓存对象
         
         // 可选依赖：用于数据权限控制（子类可通过属性注入）
-        protected IUserService? _userService { get; set; }
-        protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
+        // [Refactoring] IDataPermissionGuard logic removed from BaseService
+        // protected IUserService? _userService { get; set; }
+        // protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
+
         /// <summary>
         /// 检查记录是否存在
         /// </summary>
@@ -185,16 +187,19 @@ namespace Services.System
         /// <summary>
         /// 新增一条数据
         /// </summary>
-        public virtual async Task<T> AddAsync<T>(T t) where T : class
+        public virtual async Task<T> AddAsync<T>(T t, bool autoSave = true) where T : class
         {
             // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
             await _context.Set<T>().AddAsync(t);
-            await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>();
+            
+            if (autoSave)
+            {
+                await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>();
+            }
 
             return t;
         }
@@ -202,16 +207,19 @@ namespace Services.System
         /// <summary>
         /// 新增多条数据(带事务)
         /// </summary>
-        public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList) where T : class
+        public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
             // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
             
             await _context.Set<T>().AddRangeAsync(tList);
-            await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>();
+            
+            if (autoSave)
+            {
+                await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>();
+            }
 
             return tList;
         }
@@ -219,26 +227,20 @@ namespace Services.System
         /// <summary>
         /// 修改一条数据
         /// </summary>
-        public virtual async Task<bool> UpdateAsync<T>(T t) where T : class
+        public virtual async Task<bool> UpdateAsync<T>(T t, bool autoSave = true) where T : class
         {
-            // 数据权限检查：确保当前用户有权限修改此数据
-            if (t is IDataScoped dataScopedEntity && _userService != null && _dataPermissionGuard != null)
-            {
-                var currentUserId = _userService.GetUserId();
-                var isSuperAdmin = await _userService.IsSuperAdminAsync();
-                
-                // 仅检查权限，不修改字段
-                _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScopedEntity, currentUserId, isSuperAdmin);
-            }
-
             // 注意：审计字段(ModifiedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
             _context.Set<T>().Update(t);
-            var result = await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>(true);
+            
+            var result = true;
+            if (autoSave)
+            {
+                result = await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>(true);
+            }
 
             return result;
         }
@@ -246,32 +248,20 @@ namespace Services.System
         /// <summary>
         /// 修改多条数据(带事务)
         /// </summary>
-        public virtual async Task<bool> UpdateAsync<T>(IEnumerable<T> tList) where T : class
+        public virtual async Task<bool> UpdateAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
-            // 数据权限检查：确保当前用户有权限修改此数据
-            if (_userService != null && _dataPermissionGuard != null)
-            {
-                var currentUserId = _userService.GetUserId();
-                var isSuperAdmin = await _userService.IsSuperAdminAsync();
-
-                foreach (var t in tList)
-                {
-                    if (t is IDataScoped dataScoped)
-                    {
-                        // 仅检查权限
-                        _dataPermissionGuard.GuardOwnershipBeforeWrite(dataScoped, currentUserId, isSuperAdmin);
-                    }
-                }
-            }
-
             // 注意：审计字段(ModifiedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
             _context.Set<T>().UpdateRange(tList);
-            var result = await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>(true);
+            
+            var result = true;
+            if (autoSave)
+            {
+                result = await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>(true);
+            }
 
             return result;
         }
@@ -280,7 +270,7 @@ namespace Services.System
         /// 根据条件删除数据
         /// </summary>
         public virtual async Task<bool> DeleteAsync<T>(Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
+            Func<IQueryable<T>, IQueryable<T>>? include = null, bool autoSave = true) where T : class
         {
             IQueryable<T> query = _context.Set<T>();
 
@@ -296,10 +286,14 @@ namespace Services.System
                 _context.Set<T>().Attach(t);
             }
             _context.Set<T>().RemoveRange(tList);
-            var result = await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>(true);
+            
+            var result = true;
+            if (autoSave)
+            {
+                result = await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>(true);
+            }
 
             return result;
         }
@@ -307,7 +301,7 @@ namespace Services.System
         /// <summary>
         /// 根据实体删除一条数据
         /// </summary>
-        public virtual async Task<bool> DeleteAsync<T>(T t) where T : class
+        public virtual async Task<bool> DeleteAsync<T>(T t, bool autoSave = true) where T : class
         {
             if (t == null)
             {
@@ -315,10 +309,14 @@ namespace Services.System
             }
             _context.Set<T>().Attach(t);
             _context.Set<T>().Remove(t);
-            var result = await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>(true);
+            
+            var result = true;
+            if (autoSave)
+            {
+                result = await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>(true);
+            }
 
             return result;
         }
@@ -326,17 +324,21 @@ namespace Services.System
         /// <summary>
         /// 删除多条数据(带事务)
         /// </summary>
-        public virtual async Task<bool> DeleteAsync<T>(IEnumerable<T> tList) where T : class
+        public virtual async Task<bool> DeleteAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
             foreach (var t in tList)
             {
                 _context.Set<T>().Attach(t);
             }
             _context.Set<T>().RemoveRange(tList);
-            var result = await this.SaveAsync();
-
-            //删除缓存(列表和详情)
-            await RemoveCacheAsync<T>(true);
+            
+            var result = true;
+            if (autoSave)
+            {
+                result = await this.SaveAsync();
+                //删除缓存(列表和详情)
+                await RemoveCacheAsync<T>(true);
+            }
 
             return result;
         }

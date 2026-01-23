@@ -22,3 +22,4 @@ global using Domain.Dtos.Member;
 global using Domain.Dtos.Order;
 global using Domain.Dtos.System;
 global using Domain.Dtos.Testing;
+global using Contracts.Foundation;

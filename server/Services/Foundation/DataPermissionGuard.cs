@@ -2,11 +2,10 @@ using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
-using Contracts;
+using Contracts.Foundation;
 using Domain.Abstractions.Entities;
-using Services;
 
-namespace Services.System
+namespace Services.Foundation
 {
     /// <summary>
     /// 数据权限守卫服务实现
@@ -64,4 +63,3 @@ namespace Services.System
         }
     }
 }
-

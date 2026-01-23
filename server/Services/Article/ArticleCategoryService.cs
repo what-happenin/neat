@@ -18,7 +18,7 @@ namespace Services.Article
     /// <summary>
     /// 文章类别接口实现
     /// </summary>
-    public class ArticleCategoryService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper)
+    public class ArticleCategoryService(AppDbContext context, ICacheService cacheService, IMapper mapper)
         : BaseService(context, cacheService), IArticleCategoryService
     {
         private readonly IMapper _mapper = mapper;
@@ -28,8 +28,6 @@ namespace Services.Article
         /// </summary>
         public async Task<IEnumerable<ArticleCategorysDto>> QueryListAsync(int channelId, int parentId)
         {
-            // 初始化基类的可选依赖
-            _userService ??= userService;
             //连接数据库
             var listData = await _context.Set<ArticleCategorys>().Where(x => x.ChannelId.Equals(channelId)).ToListAsync();
             //调用递归重新生成目录树

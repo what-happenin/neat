@@ -38,14 +38,12 @@ namespace Services.Testing
             AppDbContext context, 
             ICacheService cacheService, 
             IMapper mapper, 
-            IUserService userService,
             DataImporterFactory importerFactory,
             ITextProvider textProvider,
             ILogger<QuestionService> logger)
             : base(context, cacheService)
         {
             _mapper = mapper;
-            _userService = userService;
             _importerFactory = importerFactory;
             _textProvider = textProvider;
             _logger = logger;

@@ -33,12 +33,10 @@ namespace Services.Testing
         private readonly ITextProvider _textProvider;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public QuestionBankService(AppDbContext context, ICacheService cacheService, IMapper mapper, IUserService userService, IDataPermissionGuard dataPermissionGuard, ITextProvider textProvider)
+        public QuestionBankService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
             : base(context, cacheService)
         {
             _mapper = mapper;
-            _userService = userService;
-            _dataPermissionGuard = dataPermissionGuard;
             _textProvider = textProvider;
         }
 

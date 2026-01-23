@@ -2,7 +2,7 @@ using Core.Enums;
 using Core.Helpers;
 using System.Linq.Expressions;
 
-namespace Contracts
+namespace Contracts.Foundation
 {
     public interface IBaseService
     {
@@ -87,38 +87,38 @@ namespace Contracts
         /// <summary>
         /// 新增一条数据
         /// </summary>
-        abstract Task<T> AddAsync<T>(T t) where T : class;
+        abstract Task<T> AddAsync<T>(T t, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 新增多条数据(带事务)
         /// </summary>
-        abstract Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList) where T : class;
+        abstract Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 修改一条数据
         /// </summary>
-        abstract Task<bool> UpdateAsync<T>(T t) where T : class;
+        abstract Task<bool> UpdateAsync<T>(T t, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 修改多条数据(带事务)
         /// </summary>
-        abstract Task<bool> UpdateAsync<T>(IEnumerable<T> tList) where T : class;
+        abstract Task<bool> UpdateAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 根据条件删除数据
         /// </summary>
         abstract Task<bool> DeleteAsync<T>(Expression<Func<T, bool>> funcWhere,
-            Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class;
+            Func<IQueryable<T>, IQueryable<T>>? include = null, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 根据实体删除一条数据
         /// </summary>
-        abstract Task<bool> DeleteAsync<T>(T t) where T : class;
+        abstract Task<bool> DeleteAsync<T>(T t, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 删除多条数据(带事务)
         /// </summary>
-        abstract Task<bool> DeleteAsync<T>(IEnumerable<T> tList) where T : class;
+        abstract Task<bool> DeleteAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class;
 
         /// <summary>
         /// 清空缓存(列表和详情)
