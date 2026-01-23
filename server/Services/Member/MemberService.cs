@@ -219,23 +219,14 @@ namespace Services.Member
             }
 
             //会员信息
-            user.Member = new Members()
-            {
-                Id = model.Id,
-                UserId = model.UserId,
-                Amount = model.Amount,
-                Point = model.Point,
-                Exp = model.Exp,
-                RegIp = model.RegIp,
-                RegTime = model.RegTime,
-                ReferrerId = modelDto.ReferrerId,
-                SiteId = modelDto.SiteId,
-                GroupId = modelDto.GroupId,
-                Avatar = modelDto.Avatar,
-                RealName = modelDto.RealName,
-                Sex = modelDto.Sex,
-                Birthday = modelDto.Birthday
-            };
+            model.ReferrerId = modelDto.ReferrerId;
+            model.SiteId = modelDto.SiteId;
+            model.GroupId = modelDto.GroupId;
+            model.Avatar = modelDto.Avatar;
+            model.RealName = modelDto.RealName;
+            model.Sex = modelDto.Sex;
+            model.Birthday = modelDto.Birthday;
+
             var result = await _userManager.UpdateAsync(user);
             //异常错误提示
             if (!result.Succeeded)
