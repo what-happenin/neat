@@ -19,6 +19,8 @@ using Microsoft.Extensions.Configuration;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Services.System;
 using System.Net;
+using System.Security.Claims;
+using Core.Abstractions.Auth;
 using static Core.Constants.Permissions.Member;
 
 namespace Services.Manager
@@ -32,13 +34,13 @@ namespace Services.Manager
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
     public class ManagerService(AppDbContext context, ICacheService cacheService,
-        IMapper mapper, IUserService userService, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
+        IMapper mapper, IUserContext userContext, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
         IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration)
         : BaseService(context, cacheService), IManagerService
     {
         private readonly IMapper _mapper = mapper;
-        private readonly IUserService _userService = userService;
+        private readonly IUserContext _userContext = userContext;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly DataImporterFactory _importerFactory = importerFactory;
@@ -56,7 +58,7 @@ namespace Services.Manager
         public async Task<PaginationList<ManagersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam)
         {
             // 权限控制：获取当前用户是否超管
-            bool isSuperAdmin = await _userService.IsSuperAdminAsync();
+            bool isSuperAdmin = _userContext.GetClaims().Any(c => c.Type == ClaimTypes.Role && c.Value == "SuperAdmin");
             
             var query = BuildManagerQuery(searchParam);
             
@@ -91,7 +93,7 @@ namespace Services.Manager
         {
             //获取当前用户是否超管
             byte roleType = 1; //系统管理员
-            if (await _userService.IsSuperAdminAsync())
+            if (_userContext.GetClaims().Any(c => c.Type == ClaimTypes.Role && c.Value == "SuperAdmin"))
             {
                 roleType = 2; //超级管理员
             }

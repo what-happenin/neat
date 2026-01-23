@@ -8,7 +8,8 @@ using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
 using System.Linq.Expressions;
-using Contracts.System; // Keep this for IUserService if it stays in System
+using Contracts.System;
+using DataAccess.Repositories;
 
 namespace Services.Foundation
 {
@@ -20,340 +21,171 @@ namespace Services.Foundation
     /// [L0 基础基类]
     /// 1. 所有 Service 的基类
     /// 2. 提供 DbContext (Scoped)
+    /// 3. 代理 Repository 进行数据操作
     /// </remarks>
     public class BaseService(AppDbContext context, ICacheService cacheService) : IBaseService
     {
         protected readonly AppDbContext _context = context; // 直接使用注入的Scoped Context
         protected ICacheService _cacheService { get; private set; } = cacheService; //缓存对象
-        
-        // 可选依赖：用于数据权限控制（子类可通过属性注入）
-        // [Refactoring] IDataPermissionGuard logic removed from BaseService
-        // protected IUserService? _userService { get; set; }
-        // protected IDataPermissionGuard? _dataPermissionGuard { get; set; }
+        protected readonly Repository _repository = new(context, cacheService); // 内部仓储实例
 
+        #region 基础查询方法(已经重构推荐直接使用泛性仓储方法)
         /// <summary>
         /// 检查记录是否存在
         /// </summary>
+        [Obsolete("Use _repository.ExistsAsync instead.")]
         public virtual async Task<bool> ExistsAsync<T>(Expression<Func<T, bool>> funcWhere) where T : class
         {
-            return await _context.Set<T>().AnyAsync(funcWhere);
+            return await _repository.ExistsAsync(funcWhere);
         }
 
         /// <summary>
         /// 查询记录总数
         /// </summary>
+        [Obsolete("Use _repository.CountAsync instead.")]
         public virtual async Task<int> CountAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
-            IQueryable<T> query = _context.Set<T>();
-
-            if (include != null) query = include(query);
-
-            return await query.Where(funcWhere).CountAsync();
+            return await _repository.CountAsync(funcWhere, include);
         }
 
         /// <summary>
         /// 查询一条记录
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
+        [Obsolete("Use _repository.QueryAsync instead.")]
         public virtual async Task<T?> QueryAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
-            IQueryable<T> query = _context.Set<T>();
-
-            if (include != null) query = include(query);
-
-            return await query.FirstOrDefaultAsync(funcWhere);
+            return await _repository.QueryAsync(funcWhere, include);
         }
 
         /// <summary>
         /// 查询返回指定数据列表
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">数据类型</typeparam>
-        /// <param name="top">显示条数</param>
-        /// <param name="funcWhere">查询表达式</param>
-        /// <param name="include">子集合</param>
-        /// <param name="orderBy">排序</param>
+        [Obsolete("Use _repository.QueryListAsync instead.")]
         public virtual async Task<IEnumerable<T>> QueryListAsync<T>(int top, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
-            IQueryable<T> query = _context.Set<T>().Where(funcWhere);
-
-            if (top > 0) query = query.Take(top);
-            if (include != null) query = include(query);
-            if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
-
-            return await query.ToListAsync();
+            return await _repository.QueryListAsync(top, funcWhere, include, orderBy);
         }
 
         /// <summary>
         /// 返回分页记录，带排序
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">数据类型</typeparam>
-        /// <param name="pageSize">每页数量</param>
-        /// <param name="pageIndex">当前页码</param>
-        /// <param name="funcWhere">查询表达式</param>
-        /// <param name="include">子集合</param>
-        /// <param name="orderBy">排序</param>
+        [Obsolete("Use _repository.QueryPageAsync instead.")]
         public virtual async Task<PaginationList<T>> QueryPageAsync<T>(int pageSize, int pageIndex, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
-            IQueryable<T> query = _context.Set<T>().Where(funcWhere);
-
-            if (include != null) query = include(query);
-            if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
-
-            return await PaginationList<T>.CreateAsync(pageIndex, pageSize, query);
+            return await _repository.QueryPageAsync(pageSize, pageIndex, funcWhere, include, orderBy);
         }
 
         /// <summary>
         /// 从缓存查询一条记录
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
+        [Obsolete("Use _repository.QueryAsync with cacheKey or implement explicit caching in Service layer.")]
         public virtual async Task<T?> QueryAsync<T>(string cacheKey, Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null) where T : class
         {
-            string className = typeof(T).Name; //获取类名的字符串
-            string classKey = $"{className}:Show:{cacheKey}";
-
-            return await _cacheService.GetOrSetAsync<T>(classKey, async () =>
-            {
-                IQueryable<T> query = _context.Set<T>();
-
-                if (include != null) query = include(query);
-
-                return await query.FirstOrDefaultAsync(funcWhere);
-            });
+            return await _repository.QueryAsync(cacheKey, funcWhere, include);
         }
 
         /// <summary>
         /// 从缓存中返回指定数据列表
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">数据类型</typeparam>
-        /// <param name="cacheKey">缓存Key</param>
-        /// <param name="top">显示条数</param>
-        /// <param name="funcWhere">查询表达式</param>
-        /// <param name="include">子集合</param>
-        /// <param name="orderBy">排序</param>
+        [Obsolete("Use _repository.QueryListAsync with cacheKey or implement explicit caching in Service layer.")]
         public virtual async Task<IEnumerable<T>> QueryListAsync<T>(string cacheKey, int top,
             Expression<Func<T, bool>> funcWhere, Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
-            string className = typeof(T).Name; //获取类名的字符串
-            string classKey = $"{className}:List:{cacheKey}";
-
-            return await _cacheService.GetOrSetAsync(classKey, async () =>
-            {
-                IQueryable<T> query = _context.Set<T>().Where(funcWhere);
-
-                if (top > 0) query = query.Take(top);
-                if (include != null) query = include(query);
-                if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
-
-                return await query.ToListAsync();
-            }) ?? [];
+            return await _repository.QueryListAsync(cacheKey, top, funcWhere, include, orderBy);
         }
 
         /// <summary>
         /// 从缓存中返回分页记录，带排序
         /// include用法: query => query.Include(x => x.a).Include(x => x.b)
         /// </summary>
-        /// <typeparam name="T">数据类型</typeparam>
-        /// <param name="cacheKey">缓存Key</param>
-        /// <param name="pageSize">每页数量</param>
-        /// <param name="pageIndex">当前页码</param>
-        /// <param name="funcWhere">查询表达式</param>
-        /// <param name="include">子集合</param>
-        /// <param name="orderBy">排序</param>
+        [Obsolete("Use _repository.QueryPageAsync with cacheKey or implement explicit caching in Service layer.")]
         public virtual async Task<PaginationList<T>> QueryPageAsync<T>(string cacheKey, int pageSize, int pageIndex,
             Expression<Func<T, bool>> funcWhere, Func<IQueryable<T>, IQueryable<T>>? include = null, string? orderBy = null) where T : class
         {
-            string className = typeof(T).Name; //获取类名的字符串
-            string classKey = $"{className}:List:{cacheKey}";
-
-            return await _cacheService.GetOrSetAsync(classKey, async () =>
-            {
-                IQueryable<T> query = _context.Set<T>().Where(funcWhere);
-
-                if (include != null) query = include(query);
-                if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
-
-                return await PaginationList<T>.CreateAsync(pageIndex, pageSize, query);
-            }) ?? new PaginationList<T>(0, pageIndex, pageSize, []);
+            return await _repository.QueryPageAsync(cacheKey, pageSize, pageIndex, funcWhere, include, orderBy);
         }
 
         /// <summary>
         /// 新增一条数据
         /// </summary>
+        [Obsolete("Use _repository.AddAsync instead.")]
         public virtual async Task<T> AddAsync<T>(T t, bool autoSave = true) where T : class
         {
-            // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
-            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
-
-            await _context.Set<T>().AddAsync(t);
-            
-            if (autoSave)
-            {
-                await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>();
-            }
-
-            return t;
+            return await _repository.AddAsync(t, autoSave);
         }
 
         /// <summary>
         /// 新增多条数据(带事务)
         /// </summary>
+        [Obsolete("Use _repository.AddAsync instead.")]
         public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
-            // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
-            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
-            
-            await _context.Set<T>().AddRangeAsync(tList);
-            
-            if (autoSave)
-            {
-                await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>();
-            }
-
-            return tList;
+            return await _repository.AddAsync(tList, autoSave);
         }
 
         /// <summary>
         /// 修改一条数据
         /// </summary>
+        [Obsolete("Use _repository.UpdateAsync instead.")]
         public virtual async Task<bool> UpdateAsync<T>(T t, bool autoSave = true) where T : class
         {
-            // 注意：审计字段(ModifiedBy/Time)
-            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
-
-            _context.Set<T>().Update(t);
-            
-            var result = true;
-            if (autoSave)
-            {
-                result = await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>(true);
-            }
-
-            return result;
+            return await _repository.UpdateAsync(t, autoSave);
         }
 
         /// <summary>
         /// 修改多条数据(带事务)
         /// </summary>
+        [Obsolete("Use _repository.UpdateAsync instead.")]
         public virtual async Task<bool> UpdateAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
-            // 注意：审计字段(ModifiedBy/Time)
-            // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
-
-            _context.Set<T>().UpdateRange(tList);
-            
-            var result = true;
-            if (autoSave)
-            {
-                result = await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>(true);
-            }
-
-            return result;
+            return await _repository.UpdateAsync(tList, autoSave);
         }
 
         /// <summary>
         /// 根据条件删除数据
         /// </summary>
+        [Obsolete("Use _repository.DeleteAsync instead.")]
         public virtual async Task<bool> DeleteAsync<T>(Expression<Func<T, bool>> funcWhere,
             Func<IQueryable<T>, IQueryable<T>>? include = null, bool autoSave = true) where T : class
         {
-            IQueryable<T> query = _context.Set<T>();
-
-            if (include != null) query = include(query);
-            IEnumerable<T> tList = await query.Where(funcWhere).ToListAsync();
-
-            if (!tList.Any())
-            {
-                return false;
-            }
-            foreach (var t in tList)
-            {
-                _context.Set<T>().Attach(t);
-            }
-            _context.Set<T>().RemoveRange(tList);
-            
-            var result = true;
-            if (autoSave)
-            {
-                result = await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>(true);
-            }
-
-            return result;
+            return await _repository.DeleteAsync(funcWhere, include, autoSave);
         }
 
         /// <summary>
         /// 根据实体删除一条数据
         /// </summary>
+        [Obsolete("Use _repository.DeleteAsync instead.")]
         public virtual async Task<bool> DeleteAsync<T>(T t, bool autoSave = true) where T : class
         {
-            if (t == null)
-            {
-                throw new ResponseException("数据不存在或已删除");
-            }
-            _context.Set<T>().Attach(t);
-            _context.Set<T>().Remove(t);
-            
-            var result = true;
-            if (autoSave)
-            {
-                result = await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>(true);
-            }
-
-            return result;
+            return await _repository.DeleteAsync(t, autoSave);
         }
 
         /// <summary>
         /// 删除多条数据(带事务)
         /// </summary>
+        [Obsolete("Use _repository.DeleteAsync instead.")]
         public virtual async Task<bool> DeleteAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
-            foreach (var t in tList)
-            {
-                _context.Set<T>().Attach(t);
-            }
-            _context.Set<T>().RemoveRange(tList);
-            
-            var result = true;
-            if (autoSave)
-            {
-                result = await this.SaveAsync();
-                //删除缓存(列表和详情)
-                await RemoveCacheAsync<T>(true);
-            }
-
-            return result;
+            return await _repository.DeleteAsync(tList, autoSave);
         }
 
         /// <summary>
         /// 清空缓存(列表和详情)
         /// </summary>
+        [Obsolete("Use _repository.RemoveCacheAsync instead.")]
         public async Task RemoveCacheAsync<T>(bool isShow = false) where T : class
         {
-            string className = typeof(T).Name; //获取类名的字符串
-            await _cacheService.RemovePatternAsync($"{className}:List"); //删除缓存
-            if (isShow)
-            {
-                await _cacheService.RemovePatternAsync($"{className}:Show"); //删除缓存
-            }
+            await _repository.RemoveCacheAsync<T>(isShow);
         }
 
         /// <summary>
@@ -361,8 +193,7 @@ namespace Services.Foundation
         /// </summary>
         public async Task<bool> SaveAsync()
         {
-            if (_context == null) return false;
-            return (await _context.SaveChangesAsync() >= 0);
+            return await _repository.SaveAsync();
         }
 
         public virtual void Dispose()
@@ -370,5 +201,6 @@ namespace Services.Foundation
             // Scoped Context managed by DI, no manual dispose needed
             // _context?.Dispose();
         }
+        #endregion 基础查询方法
     }
 }

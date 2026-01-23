@@ -21,6 +21,8 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
+using DataAccess.Repositories;
+
 namespace Services.System
 {
     /// <summary>
@@ -31,17 +33,20 @@ namespace Services.System
     /// 1. 负责第三方应用接入管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class SysAppService : BaseService, ISysAppService
+    public class SysAppService : ISysAppService
     {
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
+        private readonly AppDbContext _context;
+        private readonly Repository _repository;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public SysAppService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-            : base(context, cacheService)
+        public SysAppService(AppDbContext context, IMapper mapper, ITextProvider textProvider, Repository repository)
         {
+            _context = context;
             _mapper = mapper;
             _textProvider = textProvider;
+            _repository = repository;
         }
 
         /// <summary>
@@ -106,7 +111,7 @@ namespace Services.System
         /// </summary>
         public async Task<SysAppDto> GetByIdAsync(long id)
         {
-            var app = await QueryAsync<SysApp>(q => q.Id == id)
+            var app = await _repository.QueryAsync<SysApp>(q => q.Id == id)
                      ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
             return _mapper.Map<SysAppDto>(app);
         }
@@ -122,7 +127,7 @@ namespace Services.System
             }
 
             var entity = _mapper.Map<SysApp>(reqDto);
-            await base.AddAsync(entity);
+            await _repository.AddAsync(entity);
             return _mapper.Map<SysAppDto>(entity);
         }
 
@@ -140,10 +145,10 @@ namespace Services.System
                         ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
 
             _mapper.Map(reqDto, model);
-            var result = await SaveAsync();
+            var result = await _repository.SaveAsync();
             if (result)
             {
-                await RemoveCacheAsync<SysApp>(true);
+                await _repository.RemoveCacheAsync<SysApp>(true);
             }
             return result;
         }
@@ -169,10 +174,10 @@ namespace Services.System
 
             _mapper.Map(dtoToPatch, model);
 
-            var result = await SaveAsync();
+            var result = await _repository.SaveAsync();
             if (result)
             {
-                await RemoveCacheAsync<SysApp>(true);
+                await _repository.RemoveCacheAsync<SysApp>(true);
             }
             return result;
         }
@@ -190,10 +195,10 @@ namespace Services.System
             }
 
             _context.Set<SysApp>().RemoveRange(list);
-            var result = await SaveAsync();
+            var result = await _repository.SaveAsync();
             if (result)
             {
-                await RemoveCacheAsync<SysApp>(true);
+                await _repository.RemoveCacheAsync<SysApp>(true);
             }
             return result;
         }

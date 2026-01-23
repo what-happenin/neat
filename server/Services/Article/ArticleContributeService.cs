@@ -5,7 +5,7 @@ using Core.Enums;
 using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
-using Contracts.Foundation;
+using Core.Abstractions.Auth;
 using Domain.Entities;
 using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;

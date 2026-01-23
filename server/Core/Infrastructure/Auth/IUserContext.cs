@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace Contracts.Foundation
+namespace Core.Abstractions.Auth
 {
     /// <summary>
     /// 当前用户上下文接口

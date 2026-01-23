@@ -17,7 +17,8 @@ namespace Core.Infrastructure.Cache
     {
         private static readonly MemoryCache _cache = new(new MemoryCacheOptions());
         private static readonly ConcurrentDictionary<string, byte> _allKeys = new();
-        private readonly SemaphoreSlim _lock = new(1, 1);
+        // 使用 ConcurrentDictionary 管理 Key 级别的锁，减少锁竞争
+        private static readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
 
         /// <summary>
         /// 获取缓存
@@ -45,12 +46,16 @@ namespace Core.Infrastructure.Cache
         /// </summary>
         public async Task<T?> GetOrSetAsync<T>(string cacheKey, Func<Task<T?>> retrieveFunc, TimeSpan? expiry = null)
         {
+            // 1. 快速读取（无锁）
             var val = await GetAsync<T>(cacheKey);
             if (val != null) return val;
 
-            await _lock.WaitAsync();
+            // 2. 获取 Key 级别的锁
+            var myLock = _locks.GetOrAdd(cacheKey, _ => new SemaphoreSlim(1, 1));
+            await myLock.WaitAsync();
             try
             {
+                // Double-Check
                 val = await GetAsync<T>(cacheKey);
                 if (val != null) return val;
 
@@ -62,7 +67,11 @@ namespace Core.Infrastructure.Cache
             }
             finally
             {
-                _lock.Release();
+                myLock.Release();
+                // 注意：这里不移除锁，为了避免并发下的 Race Condition（A线程移除锁时，B线程刚获取到同一个锁对象）
+                // 长期运行可能导致 _locks 膨胀，但在有限 Key 数量（如配置、字典）的系统中可接受。
+                // 若 Key 数量巨大，建议引入过期清理机制或使用更复杂的 Striped Lock。
+                // 考虑到 InMemoryCache 通常用于配置/字典等少量热点数据，此处暂不做复杂清理。
             }
         }
 

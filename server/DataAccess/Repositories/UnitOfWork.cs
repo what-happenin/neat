@@ -1,8 +1,7 @@
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore.Storage;
-using Contracts.Foundation;
 
-namespace Services.Foundation
+namespace DataAccess.Repositories
 {
     public class UnitOfWork(AppDbContext context) : IUnitOfWork
     {

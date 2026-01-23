@@ -1,6 +1,6 @@
 using DataAccess.Database;
 
-namespace Contracts.Foundation
+namespace DataAccess.Repositories
 {
     public interface IUnitOfWork : IDisposable
     {

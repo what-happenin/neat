@@ -1,11 +1,14 @@
 using Contracts;
 using Contracts.Notification;
 using Contracts.Foundation;
+using Core.Abstractions.Auth;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Sms;
 using Core.Infrastructure.Realtime;
+using Core.Infrastructure.Auth;
 using Microsoft.Extensions.DependencyInjection;
 using Services.Foundation;
+using DataAccess.Repositories;
 using System.Reflection;
 
 namespace Web.Extensions
@@ -51,15 +54,14 @@ namespace Web.Extensions
                 services.AddTransient(typeof(INotificationChannel), type);
             }
 
-            // 3. 显式注册 DataPermissionGuard (Scoped)
-            // 对应 Autofac: builder.RegisterType<DataPermissionGuard>().As<IDataPermissionGuard>().InstancePerLifetimeScope();
-            services.AddScoped<IDataPermissionGuard, DataPermissionGuard>();
-
-            // 4. 显式注册 UserContext (Scoped)
+            // 3. 显式注册 UserContext (Scoped)
             services.AddScoped<IUserContext, UserContext>();
 
             // 5. 显式注册 UnitOfWork (Scoped)
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            // 6. 显式注册 Generic Repository (Scoped)
+            services.AddScoped<Repository>();
         }
     }
 }

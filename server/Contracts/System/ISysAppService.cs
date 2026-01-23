@@ -12,7 +12,7 @@ namespace Contracts.System
     /// <summary>
     /// 三方应用服务接口
     /// </summary>
-    public interface ISysAppService : IBaseService
+    public interface ISysAppService
     {
         /// <summary>
         /// 获取应用列表（可筛选）

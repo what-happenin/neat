@@ -1,8 +1,8 @@
-using Contracts.Foundation;
+using Core.Abstractions.Auth;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 
-namespace Services.Foundation
+namespace Core.Infrastructure.Auth
 {
     /// <summary>
     /// 当前用户上下文实现
