@@ -1,6 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
-using Domain.Dtos.Common;
+using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.{{ ModuleName }}
 {
@@ -35,7 +35,7 @@ namespace Domain.Dtos.{{ ModuleName }}
     /// <summary>
     /// {{ ChineseName }}响应 DTO
     /// </summary>
-    public class {{ FeatureName }}Dto : AuditableDto
+    public class {{ FeatureName }}Dto : BaseAuditableDto
     {
         // TODO: 添加字段
         public string Name { get; set; }

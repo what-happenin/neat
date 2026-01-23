@@ -96,7 +96,7 @@ namespace Services.{{ ModuleName }}
 
             return new OptionsResult<OptionDto>
             {
-                Options = options,
+                Items = options,
                 HasMore = hasMore
             };
         }
@@ -106,7 +106,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<{{ FeatureName }}Dto> GetByIdAsync(long id)
         {
-            var entity = await _repository.GetByIdAsync<{{ EntityName }}>(id);
+            var entity = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id);
             if (entity == null)
             {
                 throw new ResponseException(_textProvider.Get("Common.NotFound", id));
@@ -123,8 +123,7 @@ namespace Services.{{ ModuleName }}
             
             // TODO: 处理业务逻辑
             
-            await _repository.InsertAsync(entity);
-            await _context.SaveChangesAsync();
+            await _repository.AddAsync(entity);
             
             return _mapper.Map<{{ FeatureName }}Dto>(entity);
         }
@@ -134,7 +133,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<bool> UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto)
         {
-            var entity = await _repository.GetByIdAsync<{{ EntityName }}>(id);
+            var entity = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id);
             if (entity == null)
             {
                 throw new ResponseException(_textProvider.Get("Common.NotFound", id));
@@ -144,8 +143,7 @@ namespace Services.{{ ModuleName }}
             
             // TODO: 处理业务逻辑
 
-            _repository.Update(entity);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.UpdateAsync(entity);
         }
 
         /// <summary>
@@ -153,7 +151,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc)
         {
-            var entity = await _repository.GetByIdAsync<{{ EntityName }}>(id);
+            var entity = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id);
             if (entity == null)
             {
                 throw new ResponseException(_textProvider.Get("Common.NotFound", id));
@@ -172,8 +170,7 @@ namespace Services.{{ ModuleName }}
             }
 
             _mapper.Map(dto, entity);
-            _repository.Update(entity);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.UpdateAsync(entity);
         }
 
         /// <summary>
@@ -181,8 +178,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere)
         {
-            await _repository.DeleteAsync(funcWhere);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.DeleteAsync<{{ EntityName }}>(funcWhere);
         }
     }
 }
