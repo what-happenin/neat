@@ -16,13 +16,7 @@ const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 
 const dialogVisible = computed({ get: () => props.modelValue, set: val => emits('update:modelValue', val) })
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
 const currentId = computed(() => props.id || 0)
-const isPractice = computed(() => Number(datas.model.type) === 2)
-
-const durationTip = computed(() => isPractice.value
-  ? '练习模式可不设置起止时间，时长用于限制每次练习的答题时间。'
-  : '非练习模式：时长不应大于“考试时间范围”的分钟差；当最大考试次数=1时将自动按范围计算。')
 
 function createDefaultModel(id = 0) {
   return {
@@ -74,6 +68,11 @@ function createDefaultModel(id = 0) {
   }
 }
 
+function diffMinutes(s, e) {
+  const ms = Math.max(0, e.getTime() - s.getTime())
+  return Math.floor(ms / 60000)
+}
+
 const datas = reactive({
   loading: false,
   paperOptions: [],
@@ -82,52 +81,60 @@ const datas = reactive({
   examRange: [null, null],
   judgeRange: [null, null],
   halftimeRange: [null, null],
-  rules: {
-    name: [{ required: true, message: '请输入测验名称', trigger: 'blur' }],
-    testPaperId: [{ required: true, message: '请选择试卷', trigger: 'change' }],
-    type: [{ required: true, message: '请选择测验类型', trigger: 'change' }],
-    contentType: [{ required: true, message: '请选择内容类型', trigger: 'change' }],
-    status: [{ required: true, message: '请选择测验状态', trigger: 'change' }],
-    // 非练习：考试时间范围必填
-    examRange: [{ validator: (_r, _v, cb) => {
-      if (!isPractice.value) {
-        const [s, e] = datas.examRange || []
-        if (!s || !e)
-          return cb(new Error('请设置考试时间范围'))
-        if (new Date(s) >= new Date(e))
-          return cb(new Error('结束时间必须晚于开始时间'))
-      }
-      cb()
-    }, trigger: 'change' }],
-    // 练习：无需起止时间；通用时长校验在 duration 上
-    duration: [{ validator: (_r, v, cb) => {
-      if (!v || v <= 0)
-        return cb(new Error('请输入有效的时长(分钟)'))
-      // 非练习：时长不得超过时间范围分钟差
-      if (!isPractice.value) {
-        const [s, e] = datas.examRange || []
-        if (s && e) {
-          const diff = diffMinutes(new Date(s), new Date(e))
-          if (v > diff)
-            return cb(new Error(`时长不能超过考试时间范围（最多 ${diff} 分钟）`))
-        }
-      }
-      cb()
-    }, trigger: 'blur' }],
-    // 练习：当 type=练习 时，练习类型必选
-    practiceType: [{ validator: (_rule, value, callback) => {
-      if (isPractice.value && !value)
-        return callback(new Error('请选择练习类型'))
-      callback()
-    }, trigger: 'change' }],
-    // 及格分小数位（两位）由组件 precision=2 限制；如需正则可追加
-  },
+  rules: {},
 })
 
-function diffMinutes(s, e) {
-  const ms = Math.max(0, e.getTime() - s.getTime())
-  return Math.floor(ms / 60000)
+const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
+const isPractice = computed(() => Number(datas.model.type) === 2)
+
+const durationTip = computed(() => isPractice.value
+  ? '练习模式可不设置起止时间，时长用于限制每次练习的答题时间。'
+  : '非练习模式：时长不应大于“考试时间范围”的分钟差；当最大考试次数=1时将自动按范围计算。')
+
+// Define rules after isPractice is available
+datas.rules = {
+  name: [{ required: true, message: '请输入测验名称', trigger: 'blur' }],
+  testPaperId: [{ required: true, message: '请选择试卷', trigger: 'change' }],
+  type: [{ required: true, message: '请选择测验类型', trigger: 'change' }],
+  contentType: [{ required: true, message: '请选择内容类型', trigger: 'change' }],
+  status: [{ required: true, message: '请选择测验状态', trigger: 'change' }],
+  // 非练习：考试时间范围必填
+  examRange: [{ validator: (_r, _v, cb) => {
+    if (!isPractice.value) {
+      const [s, e] = datas.examRange || []
+      if (!s || !e)
+        return cb(new Error('请设置考试时间范围'))
+      if (new Date(s) >= new Date(e))
+        return cb(new Error('结束时间必须晚于开始时间'))
+    }
+    cb()
+  }, trigger: 'change' }],
+  // 练习：无需起止时间；通用时长校验在 duration 上
+  duration: [{ validator: (_r, v, cb) => {
+    if (!v || v <= 0)
+      return cb(new Error('请输入有效的时长(分钟)'))
+    // 非练习：时长不得超过时间范围分钟差
+    if (!isPractice.value) {
+      const [s, e] = datas.examRange || []
+      if (s && e) {
+        const diff = diffMinutes(new Date(s), new Date(e))
+        if (v > diff)
+          return cb(new Error(`时长不能超过考试时间范围（最多 ${diff} 分钟）`))
+      }
+    }
+    cb()
+  }, trigger: 'blur' }],
+  // 练习：当 type=练习 时，练习类型必选
+  practiceType: [{ validator: (_rule, value, callback) => {
+    if (isPractice.value && !value)
+      return callback(new Error('请选择练习类型'))
+    callback()
+  }, trigger: 'change' }],
+  // 及格分小数位（两位）由组件 precision=2 限制；如需正则可追加
 }
+
+const closeDialog = () => emits('update:modelValue', false)
+const handleClosed = () => emits('closed')
 
 // 依赖的“试卷选项”
 async function loadPaperOptions() {
@@ -222,12 +229,20 @@ function submitForm() {
     const url = isEdit ? `/api/testing/quizzes/${targetId}` : `/api/testing/quizzes`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
-    proxy.$api.request({ method, url, data: payload, successMsg, beforeSend: () => datas.loading = true, success(res) { emits('saved', res.data); closeDialog() }, complete: () => datas.loading = false })
+    proxy.$api.request({
+      method,
+      url,
+      data: payload,
+      successMsg,
+      beforeSend: () => datas.loading = true,
+      success(res) {
+        emits('saved', res.data)
+        closeDialog()
+      },
+      complete: () => datas.loading = false,
+    })
   })
 }
-
-const closeDialog = () => emits('update:modelValue', false)
-const handleClosed = () => emits('closed')
 
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {

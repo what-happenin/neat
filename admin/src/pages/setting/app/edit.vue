@@ -35,11 +35,6 @@ const dialogVisible = computed({
   set: val => emits('update:modelValue', val),
 })
 
-// 弹窗标题 (根据 ID 判断新增还是编辑)
-const dialogTitle = computed(() =>
-  datas.model.id > 0 ? t('setting.app.dialog.edit') : t('setting.app.dialog.add'),
-)
-
 // 创建默认数据模型 (工厂方法)
 function createDefaultModel(id = 0) {
   return {
@@ -77,6 +72,11 @@ const datas = reactive({
     ],
   },
 })
+
+// 弹窗标题 (根据 ID 判断新增还是编辑)
+const dialogTitle = computed(() =>
+  datas.model.id > 0 ? t('setting.app.dialog.edit') : t('setting.app.dialog.add'),
+)
 
 const currentId = computed(() => props.id || 0)
 
@@ -119,7 +119,7 @@ async function submitForm() {
     emits('saved', payload) // 触发保存成功事件
     closeDialog()
   }
-  catch (e) {
+  catch {
     // 错误处理由全局拦截器负责，此处仅需 catch 避免 crash
   }
   finally {

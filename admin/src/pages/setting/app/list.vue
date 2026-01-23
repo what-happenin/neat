@@ -27,7 +27,7 @@ const proTableRef = ref(null) // 表格组件引用
 
 // 组合式 API (Composables)
 const { confirmDelete } = useConfirmDelete(proxy) // 删除确认逻辑
-const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10) // 分页逻辑
+const { p, setFromHeaders } = usePagination(10) // 分页逻辑
 const { fetchApiList } = useListHelpers(proxy.$api) // 列表获取逻辑
 
 const enumStore = useEnumStore() // 枚举仓库
@@ -48,7 +48,10 @@ const datas = reactive({
 })
 
 // 快速编辑字段 (用于列表中的 Switch 和 InputNumber 直接更新)
-const { patchField } = usePatchField((id, patch) => sysAppApi.apiSystemSysAppsIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField(
+  (id, patch) => sysAppApi.apiSystemSysAppsIdPatch(id, patch),
+  (val) => { datas.loading = val },
+)
 
 // 更新字段
 function updateField(id, field, value) {
