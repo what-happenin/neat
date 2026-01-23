@@ -1,10 +1,10 @@
 {
-  "name": "dtcms-admin",
+  "name": "@neat/admin",
   "type": "module",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "vite --host --mode development",
+    "dev": "vite --host --mode development --open",
     "build": "vite build --mode production",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
+    "@neat/shared": "workspace:^",
     "@vueuse/core": "^14.1.0",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",

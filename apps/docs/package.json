@@ -1,10 +1,10 @@
 {
-  "name": "neat-docs",
+  "name": "@neat/docs",
   "version": "1.0.0",
   "description": "Neat Project Documentation",
   "private": true,
   "scripts": {
-    "dev": "vitepress dev . --port 5184",
+    "dev": "vitepress dev . --port 5184 --open",
     "build": "vitepress build .",
     "preview": "vitepress preview ."
   },

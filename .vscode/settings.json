@@ -1,0 +1,64 @@
+{
+  // --- 核心行为控制 ---
+  "editor.formatOnSave": false, // 关闭 VS Code 自带的“保存格式化”，防止与 ESLint 冲突
+
+  // 保存时自动执行 ESLint 修复
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "never"
+  },
+
+  // --- 格式化程序配置 (解决“没有配置默认格式化程序”的问题) ---
+  // 允许 ESLint 充当格式化工具
+  "eslint.format.enable": true,
+  // 显式启用 Flat Config (适配 eslint.config.js)
+  "eslint.useFlatConfig": true,
+
+  // 针对不同语言，指定 ESLint 为默认格式化工具
+  "[javascript]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+
+  // --- 验证文件类型 ---
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "vue",
+    "html",
+    "markdown",
+    "json",
+    "jsonc",
+    "yaml"
+  ],
+
+  // --- 禁用冲突插件 ---
+  "prettier.enable": false,
+
+  // --- Monorepo 配置 ---
+  "eslint.workingDirectories": [
+    { "mode": "auto" }
+  ]
+}

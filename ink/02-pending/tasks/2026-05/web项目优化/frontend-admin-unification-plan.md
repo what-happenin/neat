@@ -110,14 +110,24 @@ neat/
 
 ---
 
-## 4. 对 Server 目录的建议
+## 4. 对 Server 目录及 Docs 目录的建议
 
+### 4.1 Server 目录
 `server` 目录是 .NET 项目，与前端 Node.js 生态不同，**不建议** 强行并入前端的 Monorepo 构建流程。
 
 *   **保持独立**: 留在根目录 `neat/server` 是完全正确的。
 *   **关联方式**:
     *   **接口契约**: 通过 Swagger (OpenAPI) 与前端连接。前端的 `gen:api` 脚本直接读取后端运行时的 `swagger.json`。
     *   **静态资源**: 如果涉及上传文件，确保开发环境的静态资源路径配置正确（在前端 `.env` 中配置 `VITE_API_BASE_URL`）。
+
+### 4.2 Docs 目录 (推荐移动)
+您提到的 `docs` (VitePress) 也是基于 Vue/Vite 的前端项目。
+
+*   **建议**: 移动到 `apps/docs`。
+*   **收益**:
+    *   **依赖共享**: VitePress 依赖的 Vue/Vite 版本可以与 admin/web 复用，减少磁盘占用。
+    *   **一键启动**: 可以通过 `pnpm dev` 同时启动文档和应用，方便开发时查阅。
+    *   **统一规范**: 纳入 Monorepo 管理后，可以共享代码风格配置 (ESLint/Prettier)。
 
 ## 5. 总结
 
@@ -129,3 +139,30 @@ neat/
 3.  **代码共享**: 新建 `packages/shared` 存放公共 Utils 和 Types。
 
 这将为您节省 30% 以上的重复编码时间，并让项目结构看起来专业且易于维护。
+
+## 6. 实施进度更新 (Implementation Status)
+
+### 2026-05-xx 实施完成
+1.  **目录重构完成**:
+    - `web`, `admin`, `docs` 已移动到 `apps/` 目录下。
+    - `server` 保持在根目录。
+    - 根目录已清理，只保留 Monorepo 配置文件和 `server`。
+
+2.  **Workspace 配置完成**:
+    - `package.json` 和 `pnpm-workspace.yaml` 已配置。
+    - `pnpm install` 运行成功，所有依赖已安装。
+
+3.  **VS Code 统一配置**:
+    - `.vscode/settings.json` 已更新，支持 Monorepo 模式下的 ESLint。
+    - `.vscode/launch.json` 已更新，支持调试 `apps/web` 和 `apps/admin`。
+    - `.vscode/extensions.json` 已创建，推荐必装插件。
+
+4.  **项目启动验证**:
+    - 运行 `pnpm dev` 可同时启动三个项目：
+        - Admin: `http://localhost:5173`
+        - Web: `http://localhost:3000`
+        - Docs: `http://localhost:5184`
+
+### 下一步建议
+- **抽取公共代码**: 目前 `packages/shared` 已创建但内容为空，建议逐步将 `apps/web/utils` 和 `apps/admin/src/utils` 中的通用代码迁移过去。
+- **统一 ESLint 配置**: 建议后续在根目录创建统一的 ESLint 配置，供所有子项目继承。

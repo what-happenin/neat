@@ -2,7 +2,8 @@
 export default defineNuxtConfig({
 	runtimeConfig: {
 		// 服务端请求 API 的地址 (Docker 内部网络或 localhost)
-		apiBase: 'http://localhost:5200',
+		// 使用 127.0.0.1 避免 Node.js 解析 localhost 为 IPv6 (::1) 导致连接超时
+		apiBase: 'http://127.0.0.1:5200',
 		isServer: true,
 		// 客户端配置的API地址
 		// 生产环境通过 Nginx 代理 /api 转发到后端

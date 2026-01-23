@@ -1,3 +1,5 @@
+import { formatString, appendParams, stripHtml, convertDateTime } from '@neat/shared'
+
 //公共方法
 export default {
 	//转换成绝对地址
@@ -44,42 +46,13 @@ export default {
 		return newVal
 	},
 	//格式化字符串
-	formatString: (template, ...args) => {
-		return template.replace(/{(\d+)}/g, (match, index) => {
-			return typeof args[index] !== 'undefined' ? args[index] : match
-		})
-	},
+	formatString,
 	//将字符串转换成日期时间
-	convertDateTime: (dateString) => {
-		return new Date(dateString).getTime()
-	},
+	convertDateTime,
 	//检查拼接GET参数
-	appendParams: (baseUrl, param) => {
-		if (!baseUrl) return baseUrl
-		if (typeof param !== 'string' || param.trim() === '') return baseUrl
-		if (baseUrl.indexOf('?') === -1) {
-			return baseUrl + '?' + param
-		} else {
-			return baseUrl + '&' + param
-		}
-	},
+	appendParams,
 	//删除HTML并返回指定长度
-	clearHtml: (str, length) => {
-		if(!str) return
-		str = str.replace(/(\n)/g, "");
-		str = str.replace(/(\t)/g, "");
-		str = str.replace(/(\r)/g, "");
-		str = str.replace(/<\/?[^>]*>/g, "");
-		str = str.replace(/\s*/g, "");
-	
-		// 如果超出指定长度，则截取并使用省略号
-		if(str.length >= length){
-			var text = str.substr(0, length) + '...'
-			return text
-		} else {
-			return str
-		}
-	},
+	clearHtml: stripHtml,
 	//跳转链接
 	linkUrl: (...args) => {
 		const router = useRouter()
