@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.JsonPatch;
 using System.ComponentModel.DataAnnotations;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Text.RegularExpressions;
+using Core.Models;
 
 namespace Services.Manager
 {

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Core.Helpers
+namespace Core.Models
 {
     /// <summary>
     /// 分页帮助类

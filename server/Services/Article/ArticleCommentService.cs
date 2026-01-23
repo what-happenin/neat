@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Http;
 using Core.Infrastructure.Cache;
 
 using Services.System;
+using Core.Models;
 
 namespace Services.Article
 {

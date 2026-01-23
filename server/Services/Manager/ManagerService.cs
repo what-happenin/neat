@@ -22,6 +22,7 @@ using System.Net;
 using System.Security.Claims;
 using Core.Abstractions.Auth;
 using static Core.Constants.Permissions.Member;
+using Core.Models;
 
 namespace Services.Manager
 {

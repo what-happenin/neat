@@ -5,6 +5,7 @@ using Core.Exceptions;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using Core.Models;
 
 namespace DataAccess.Repositories
 {

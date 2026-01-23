@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Core.Models;
 
 namespace Core.Infrastructure.AI.Bailian
 {
@@ -529,4 +530,3 @@ namespace Core.Infrastructure.AI.Bailian
         #endregion
     }
 }
-

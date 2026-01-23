@@ -12,6 +12,7 @@ using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Domain.Abstractions.Dtos;
 using Contracts.DataOrg;
+using Core.Models;
 
 namespace Web.Controllers.DataOrg.SmartRefine
 {

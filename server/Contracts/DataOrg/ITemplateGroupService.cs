@@ -4,6 +4,7 @@ using Domain.Dtos.Common;
 using Domain.Dtos.DataOrg.SmartRefine;
 using Domain.Entities.DataOrg;
 using System.Linq.Expressions;
+using Core.Models;
 
 namespace Contracts.DataOrg
 {

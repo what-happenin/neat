@@ -5,6 +5,7 @@ using Domain.Dtos.Testing;
 using System.Linq.Expressions;
 using Core.Helpers;
 using Domain.Dtos;
+using Core.Models;
 
 namespace Contracts.Testing
 {
@@ -40,5 +41,4 @@ namespace Contracts.Testing
         Task<bool> DeleteAsync(Expression<Func<Quiz, bool>> funcWhere);
     }
 }
-
 

@@ -18,6 +18,7 @@ using Services.System;
 using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
 using System.ComponentModel.DataAnnotations;
+using Core.Models;
 
 namespace Services.Testing
 {

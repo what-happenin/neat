@@ -7,6 +7,7 @@ using Domain.Dtos.Common;
 using System.Linq.Expressions;
 
 using Microsoft.AspNetCore.JsonPatch;
+using Core.Models;
 
 namespace Contracts.Testing
 {
@@ -54,4 +55,3 @@ namespace Contracts.Testing
         Task<bool> DeleteAsync(Expression<Func<QuestionBank, bool>> funcWhere);
     }
 }
-

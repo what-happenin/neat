@@ -4,6 +4,7 @@ using Domain.Entities;
 using Domain.Dtos;
 using Domain.Dtos.Manager;
 using System.Linq.Expressions;
+using Core.Models;
 
 namespace Contracts.Manager
 {

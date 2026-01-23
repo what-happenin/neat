@@ -6,6 +6,7 @@ using Domain.Dtos.System;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Helpers;
+using Core.Models;
 
 namespace Contracts.System
 {

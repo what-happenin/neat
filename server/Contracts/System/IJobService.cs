@@ -3,6 +3,7 @@ using Domain.Enums.System;
 using Domain.Dtos.System;
 using Core.Helpers;
 using Domain.Dtos;
+using Core.Models;
 
 namespace Contracts
 {
@@ -77,5 +78,4 @@ namespace Contracts
         Task SetJobTotalAsync(long jobId, int total);
     }
 }
-
 

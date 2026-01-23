@@ -16,6 +16,7 @@ using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
 using Services.System;
 using Domain.Enums.Notification;
+using Core.Models;
 
 namespace Services.Notification
 {

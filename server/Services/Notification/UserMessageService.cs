@@ -15,6 +15,7 @@ using Server.Core.Infrastructure.Localization.Abstractions;
 using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
 using Services.System;
+using Core.Models;
 
 namespace Services.Notification
 {

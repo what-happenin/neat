@@ -4,6 +4,7 @@ using Core.Helpers;
 using Core.Enums;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
+using Core.Models;
 
 namespace Contracts.Notification
 {

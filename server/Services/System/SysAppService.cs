@@ -22,6 +22,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
 using DataAccess.Repositories;
+using Core.Models;
 
 namespace Services.System
 {

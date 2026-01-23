@@ -16,6 +16,7 @@ using Core.Helpers;
 using Services.DataOrg.SmartRefine;
 using Domain.Entities.Member;
 using Domain.Enums.System;
+using Core.Models;
 
 namespace Web.Controllers.DataOrg
 {

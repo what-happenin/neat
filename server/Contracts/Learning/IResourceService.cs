@@ -6,6 +6,7 @@ using Domain.Dtos.Learning;
 using Domain.Dtos.Common;
 using System;
 using System.Linq.Expressions;
+using Core.Models;
 
 namespace Contracts.Learning
 {
@@ -50,4 +51,3 @@ namespace Contracts.Learning
         Task<bool> DeleteAsync(Expression<Func<Resource, bool>> funcWhere);
     }
 }
-

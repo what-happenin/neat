@@ -32,6 +32,7 @@ using Services.DataOrg.SmartRefine.Loaders;
 using Services.DataOrg.SmartRefine.Orchestrators;
 using Services.DataOrg.SmartRefine.Analyzers;
 using Services.DataOrg.SmartRefine.Constants;
+using Core.Models;
 
 namespace Services.DataOrg.SmartRefine
 {

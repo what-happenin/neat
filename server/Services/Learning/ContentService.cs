@@ -16,6 +16,7 @@ using Domain.Dtos.Common;
 using System.Linq;
 
 using Services.System;
+using Core.Models;
 
 namespace Services.Learning
 {
@@ -224,4 +225,3 @@ namespace Services.Learning
         }
     }
 }
-

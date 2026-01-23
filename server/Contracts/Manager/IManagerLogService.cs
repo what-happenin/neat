@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Dtos;
 using Domain.Dtos.Common;
 using Core.Helpers;
+using Core.Models;
 
 namespace Contracts
 {
@@ -33,4 +34,3 @@ namespace Contracts
         Task<int> CleanupLogsAsync(int daysAgo = 30);
     }
 }
-

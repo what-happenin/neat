@@ -10,6 +10,7 @@ using Domain.Entities.Learning;
 using Domain.Dtos;
 using Domain.Dtos.Learning;
 using Domain.Dtos.Common;
+using Core.Models;
 
 namespace Contracts.Learning
 {
@@ -66,4 +67,3 @@ namespace Contracts.Learning
         Task<bool> DeleteAsync(Expression<Func<Content, bool>> funcWhere);
     }
 }
-

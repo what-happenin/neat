@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace Core.Helpers
+namespace Core.Models
 {
     /// <summary>
     /// 请求响应统一消息

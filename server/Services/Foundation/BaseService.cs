@@ -10,6 +10,7 @@ using Domain.Abstractions.Entities;
 using System.Linq.Expressions;
 using Contracts.System;
 using DataAccess.Repositories;
+using Core.Models;
 
 namespace Services.Foundation
 {

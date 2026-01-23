@@ -13,6 +13,7 @@ using Server.Core.Infrastructure.Localization.Abstractions;
 using Domain.Abstractions.Dtos;
 using Microsoft.EntityFrameworkCore;
 using Contracts.DataOrg;
+using Core.Models;
 
 namespace Web.Controllers.DataOrg
 {

@@ -1,6 +1,7 @@
 using Core.Enums;
 using Core.Helpers;
 using System.Linq.Expressions;
+using Core.Models;
 
 namespace Contracts.Foundation
 {

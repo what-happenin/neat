@@ -1,6 +1,7 @@
 using Core.Infrastructure.Cache;
 using Core.Helpers;
 using Core.Enums;
+using Core.Models;
 
 namespace Web.Middlewares
 {

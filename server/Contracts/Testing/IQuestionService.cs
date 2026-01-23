@@ -8,6 +8,7 @@ using Domain.Dtos.Common;
 using Domain.Dtos.Testing;
 using System;
 using System.Linq.Expressions;
+using Core.Models;
 
 namespace Contracts.Testing
 {
@@ -72,4 +73,3 @@ namespace Contracts.Testing
         Task<bool> ExistsAsync(long questionBankId, long categoryId, string stem, string? answer);
     }
 }
-

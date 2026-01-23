@@ -3,6 +3,7 @@ using Core.Enums;
 using Core.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Serialization;
+using Core.Models;
 
 namespace Web.Extensions
 {

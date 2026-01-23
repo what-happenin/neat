@@ -3,6 +3,7 @@ using Core.Helpers;
 using Domain.Entities.System;
 using Domain.Abstractions.Dtos;
 using Domain.Dtos.System;
+using Core.Models;
 
 namespace Contracts
 {

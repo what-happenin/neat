@@ -5,6 +5,7 @@ using Core.Enums;
 using Core.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Core.Models;
 
 namespace Web.Filters
 {

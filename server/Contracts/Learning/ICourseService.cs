@@ -8,6 +8,7 @@ using Domain.Enums.Learning;
 using System.Linq.Expressions;
 
 using System;
+using Core.Models;
 
 namespace Contracts.Learning
 {
@@ -50,5 +51,4 @@ namespace Contracts.Learning
         Task<bool> DeleteAsync(Expression<Func<Course, bool>> funcWhere);
     }
 }
-
 

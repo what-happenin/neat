@@ -6,6 +6,7 @@ using Domain.Dtos.Notification;
 using Domain.Dtos.Common;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
+using Core.Models;
 
 namespace Contracts.Notification
 {
