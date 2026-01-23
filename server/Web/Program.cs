@@ -88,29 +88,16 @@ try
         builder.Services.AddTransient<ICodeGenService, CodeGenService>();
     }
 
-    builder.Services.AddRateLimiter(options =>
-    {
-        options.AddPolicy("OpenApiPerClient", httpContext =>
-        {
-            // 启用 RateLimiter，中间件 + 策略 + 每个 AppKey 固定额度
-            var clientId = httpContext.User.FindFirst("client_id")?.Value;
-            var partitionKey = string.IsNullOrWhiteSpace(clientId)
-                ? $"anon:{httpContext.Connection.RemoteIpAddress}"
-                : $"client:{clientId}";
+    // 配置反向代理头
+    builder.Services.AddForwardedHeadersConfiguration();
 
-            return RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey,
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 1000,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                    QueueLimit = 0
-                });
-        });
-    });
+    // 配置限流策略
+    builder.Services.AddCustomRateLimiter();
 
     var app = builder.Build();
+
+    // 启用 ForwardedHeaders 中间件 - 必须在最前面，确保后续中间件获取到真实 IP
+    app.UseForwardedHeaders();
 
     // RequestId 链路追踪中间件 - 必须尽早添加
     app.Use(async (context, next) =>
@@ -150,6 +137,10 @@ try
     app.UseRouting();
     //使用跨域
     app.UseCors("cors");
+
+    // IP 黑名单拦截
+    app.UseMiddleware<IpBlockMiddleware>();
+
     //接口限流
     app.UseRateLimiter();
     //启用认证

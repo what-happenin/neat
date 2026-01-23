@@ -114,6 +114,11 @@ namespace Web.Middlewares
 
                         context.Items["AllowedOrgIds"] = allowedOrgIds;
 
+                        // 赋值给 AppDbContext
+                        dbContext.CurrentOrgId = user.OrgId;
+                        dbContext.ScopeMode = user.DataScope;
+                        dbContext.AllowedOrgIds = allowedOrgIds;
+
                         // 调试日志：记录数据权限上下文
                         if (logger.IsEnabled(LogLevel.Debug))
                         {

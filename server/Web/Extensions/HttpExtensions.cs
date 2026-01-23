@@ -1,4 +1,6 @@
 using Core.Infrastructure.Http;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
@@ -20,6 +22,22 @@ namespace Web.Extensions
             // e.g. .AddTransientHttpErrorPolicy(...)
             services.AddHttpClient<HttpClientWrapper>();
             
+            return services;
+        }
+
+        /// <summary>
+        /// 配置反向代理头传递
+        /// </summary>
+        public static IServiceCollection AddForwardedHeadersConfiguration(this IServiceCollection services)
+        {
+            services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                // 清空默认限制，信任所有代理（根据实际部署环境调整）
+                // 在 Docker/K8s 环境中通常需要这样配置
+                options.KnownNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
             return services;
         }
     }
