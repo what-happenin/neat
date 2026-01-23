@@ -163,6 +163,24 @@ neat/
         - Web: `http://localhost:3000`
         - Docs: `http://localhost:5184`
 
-### 下一步建议
-- **抽取公共代码**: 目前 `packages/shared` 已创建但内容为空，建议逐步将 `apps/web/utils` 和 `apps/admin/src/utils` 中的通用代码迁移过去。
-- **统一 ESLint 配置**: 建议后续在根目录创建统一的 ESLint 配置，供所有子项目继承。
+### 下一步建议 (Next Steps)
+
+为了避免一次性变动过大导致系统不稳定，建议分两步走：
+
+#### Phase 4: 深度代码共享与标准化 (进行中)
+
+**4.1 更多工具类迁移 (Priority: High)**
+- **目标**: 将 `admin` 中通用的正则校验 (`validator.js`) 和树形结构处理 (`tree.js`) 下沉到 `shared` 包。
+- **原因**: 这些逻辑纯粹且复用率高，移动后可以减少 `admin` 的体积，并供 `web` 复用。
+- **执行**:
+    1.  在 `packages/shared` 中新建 `validator.ts` 和 `tree.ts`。
+    2.  迁移代码并补充 TypeScript 类型。
+    3.  修改 `apps/admin` 中的引用路径。
+
+**4.2 统一 ESLint 配置 (Priority: Medium)**
+- **目标**: 在根目录建立统一的 ESLint 规范，所有子项目继承。
+- **原因**: 目前 `admin` 用 Antfu 配置，`web` 用 Nuxt 默认，风格不统一。
+- **执行**:
+    1.  在根目录安装 `@antfu/eslint-config`。
+    2.  创建根目录 `eslint.config.js`。
+    3.  清理子项目的 eslint 依赖。
