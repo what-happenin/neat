@@ -36,33 +36,31 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  await useHttp({
-    url: '/client/member',
-    success(res) {
-      datas.userInfo = res.data
-    },
-  }).catch((_error) => {
-    // 为了让程序继续进行，在这里处理错误
-  })
+  try {
+    const res = await fetchApi('/client/member')
+    datas.userInfo = res
+  }
+  catch (error) {
+    // 忽略错误
+  }
   // 加载评论
   loadData()
 }
 // 加载评论列表
 async function loadData() {
-  await useHttp({
-    url: `/client/article/comment/${props.articleId}?pageSize=${props.pageSize}&pageIndex=${datas.pageIndex}`,
-    success(res) {
-      datas.listData = res.data
-      datas.totalCount = res.pagination.totalCount
-      datas.pageIndex = res.pagination.pageIndex
-    },
-    error(_err) {
-      datas.listData = []
-    },
-    complete() {
-      datas.loading = false
-    },
-  })
+  datas.loading = true
+  const url = `/client/article/comment/${props.articleId}?pageSize=${props.pageSize}&pageIndex=${datas.pageIndex}`
+  const { data: res } = await useApiList(url, { server: false })
+  
+  if (res.value) {
+    datas.listData = res.value.data
+    datas.totalCount = res.value.pagination?.totalCount || 0
+    datas.pageIndex = res.value.pagination?.pageIndex || 1
+  }
+ else {
+    datas.listData = []
+  }
+  datas.loading = false
 }
 // 跳转到第几页
 function handleCurrentChange(val) {
@@ -72,7 +70,7 @@ function handleCurrentChange(val) {
   }
 }
 // 提交评论
-function submitComment() {
+async function submitComment() {
   // 如果没有填写内容
   if (!datas.commentForm.content) {
     ElMessage({ type: 'warning', message: '请填写评论内容' })
@@ -81,42 +79,49 @@ function submitComment() {
   // 拼接参数
   datas.commentForm.siteId = siteConfig.id
   datas.commentForm.articleId = props.articleId
-  // 正式提交
-  useHttp({
-    url: `/account/article/comment/add`,
-    method: 'post',
-    data: datas.commentForm,
-    successMsg: '评论已发表成功',
-    success(res) {
-      // 追加评论信息
-      if (res.data.parentId == 0) {
-        // 一级评论
-        datas.listData.push(res.data)
-      }
-      else {
-        // 回复评论
-        datas.listData.forEach((item, index) => {
-          if (item.id == res.data.rootId) {
-            item.children.push(res.data)
-          }
-        })
-      }
-      // 恢复初始评论表单
-      datas.commentForm.parentId = 0
-      datas.commentForm.placeholder = '我来说几句'
-      datas.commentForm.content = ''
-    },
-  })
+  
+  try {
+    // 正式提交
+    const res = await fetchApi(`/account/article/comment/add`, {
+      method: 'post',
+      body: datas.commentForm
+    })
+    
+    ElMessage.success('评论已发表成功')
+    
+    // 追加评论信息
+    if (res.parentId == 0) {
+      // 一级评论
+      datas.listData.push(res)
+    }
+    else {
+      // 回复评论
+      datas.listData.forEach((item, index) => {
+        if (item.id == res.rootId) {
+          item.children.push(res)
+        }
+      })
+    }
+    // 恢复初始评论表单
+    datas.commentForm.parentId = 0
+    datas.commentForm.placeholder = '我来说几句'
+    datas.commentForm.content = ''
+  }
+ catch (error) {
+    // 错误由 fetchApi 自动处理或全局捕获
+  }
 }
 // 评论点赞
-function updateCommentLike(obj) {
-  useHttp({
-    url: `/account/article/comment/like/${obj.id}`,
-    method: 'put',
-    success(res) {
-      obj.likeCount = res.data
-    },
-  })
+async function updateCommentLike(obj) {
+  try {
+    const res = await fetchApi(`/account/article/comment/like/${obj.id}`, {
+      method: 'put'
+    })
+    obj.likeCount = res
+  }
+ catch (error) {
+    // 忽略错误
+  }
 }
 // 点击回复
 function addCommentReply(commentId, userName) {

@@ -24,43 +24,46 @@ const datas = reactive({
   multipleSelection: [],
 })
 
-// 初始化数据
-async function initData() {
+// 构建URL
+const urlRef = computed(() => {
   let sendUrl = `/account/member/balance?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
-  // 获取分页列表
-  useHttp({
-    url: sendUrl,
-    beforeSend() {
-      datas.loading = true
-    },
-    success(res) {
-      datas.listData = res.data
-      datas.totalCount = res.pagination.totalCount
-      datas.pageIndex = res.pagination.pageIndex
-      datas.pageSize = res.pagination.pageSize
-    },
-    error(_err) {
-      datas.listData = []
-    },
-    complete() {
-      datas.loading = false
-    },
-  })
-}
+  return sendUrl
+})
+
+// 使用 useApiList 获取数据 (CSR模式)
+const { data: res, pending } = await useApiList(urlRef.value, {
+  server: false, // 个人中心通常客户端渲染
+  watch: [urlRef]
+})
+
+// 监听数据变化同步到datas (保持模板兼容)
+watchEffect(() => {
+  datas.loading = pending.value
+  if (res.value) {
+    datas.listData = res.value.data || []
+    datas.totalCount = res.value.pagination?.totalCount || 0
+    datas.pageIndex = res.value.pagination?.pageIndex || 1
+    datas.pageSize = res.value.pagination?.pageSize || 10
+  }
+})
+
 // 跳转到第几页
 function handleCurrentChange(val) {
   if (datas.pageIndex != val) {
     datas.pageIndex = val
-    initData()
+    // 滚动到顶部
+    if (tableRef.value) {
+      tableRef.value.$el.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 }
 
 // 页面完成后执行
 onMounted(() => {
-  initData()
+  // 自动触发
 })
 </script>
 

@@ -73,25 +73,20 @@ const datas = reactive({
   listData: props.listData || [],
 })
 
-// 构建请求URL
-function buildUrl() {
-  let url = `/client/article/channel/${props.channel}/view/${props.top}?siteId=${siteConfig?.id || 1}`
-  if (props.categoryId > 0) 
-url += `&categoryId=${props.categoryId}`
-  if (props.labelId > 0) 
-url += `&labelId=${props.labelId}`
-  if (props.orderBy) 
-url += `&orderby=${props.orderBy}`
-  return url
+// 服务端获取方式
+let sendUrl = `/client/article/channel/${props.channel}/view/${props.top}?siteId=${siteConfig.id}`
+if (props.categoryId > 0) {
+  sendUrl += `&categoryId=${props.categoryId}`
 }
-
-// 服务端获取数据 (SSR)
-if (!props.listData) {
-  const url = buildUrl()
-  const { data: listRes } = await useAsyncData(url, () => useHttp({ url }))
-  datas.listData = listRes.value?.data || []
-  datas.loading = false
+if (props.labelId > 0) {
+  sendUrl += `&labelId=${props.labelId}`
 }
+if (props.orderBy) {
+  sendUrl += `&orderby=${props.orderBy}`
+}
+const { data: listRes } = await useApi(sendUrl)
+datas.listData = listRes.value || []
+datas.loading = false
 </script>
 
 <template>

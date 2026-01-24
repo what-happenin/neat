@@ -151,7 +151,7 @@ url += `&keyword=${props.keyword}`
 // 服务端获取数据 (SSR)
 const urlRef = computed(() => buildUrl())
 
-const { data: res, pending } = await useAsyncData(urlRef.value, () => useHttp({ url: urlRef.value }), {
+const { data: res, pending } = await useApiList(urlRef.value, {
   watch: [urlRef],
 })
 

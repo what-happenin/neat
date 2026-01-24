@@ -28,8 +28,8 @@ const datas = reactive({
 
 // 服务端获取
 const sendUrl = `/client/article/category/channel/${props.channel}?siteId=${siteConfig.id}`
-const { data: listRef } = await useAsyncData(sendUrl, () => useHttp({ url: sendUrl }))
-datas.listData = listRef.value?.data
+const { data: listRef } = await useApi(sendUrl)
+datas.listData = listRef.value || []
 
 // 选择回调
 function handleSelected(val) {

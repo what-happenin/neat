@@ -59,20 +59,28 @@ if (route.params.id) {
   datas.articleId = Number.parseInt(route.params.id)
 }
 
-// 服务端获取方式
-let sendUrl = `/client/article/view/${datas.articleId}/${props.top}?siteId=${siteConfig.id}`
-if (props.categoryId > 0) {
-  sendUrl += `&categoryId=${props.categoryId}`
+// 构建URL
+const buildUrl = () => {
+  let url = `/client/article/view/${datas.articleId}/${props.top}?siteId=${siteConfig.id}`
+  if (props.categoryId > 0) {
+    url += `&categoryId=${props.categoryId}`
+  }
+  if (props.labelId > 0) {
+    url += `&labelId=${props.labelId}`
+  }
+  if (props.orderBy) {
+    url += `&orderby=${props.orderBy}`
+  }
+  return url
 }
-if (props.labelId > 0) {
-  sendUrl += `&labelId=${props.labelId}`
+
+// 服务端获取数据 (SSR)
+if (!props.listData) {
+  const url = buildUrl()
+  const { data: listRes } = await useApi(url)
+  datas.listData = listRes.value || []
+  datas.loading = false
 }
-if (props.orderBy) {
-  sendUrl += `&orderby=${props.orderBy}`
-}
-const { data: listRes } = await useAsyncData(sendUrl, () => useHttp({ url: sendUrl }))
-datas.listData = listRes.value?.data || []
-datas.loading = false
 </script>
 
 <template>

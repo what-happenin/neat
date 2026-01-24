@@ -28,29 +28,30 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  datas.model = await useUser('info')
+  const res = await useApi('/account/member/info')
+  datas.model = res.data.value || {}
 }
 // 提交表单
 function submitForm() {
   // 调用组件验证表单
-  editFormRef.value.form.validate((valid) => {
+  editFormRef.value.form.validate(async (valid) => {
     if (valid) {
-      useHttp({
-        method: 'put',
-        url: `/account/member/info`,
-        data: datas.model,
-        successMsg: '修改资料已成功',
-        beforeSend() {
-          datas.btnLoading = true
-        },
-        success(res) {
-          // 清空用户的state
-          useUser('clear')
-        },
-        complete() {
-          datas.btnLoading = false
-        },
-      })
+      datas.btnLoading = true
+      try {
+        await fetchApi('/account/member/info', {
+          method: 'put',
+          body: datas.model,
+        })
+        ElMessage.success('修改资料已成功')
+        // 清空用户的state
+        useUser('clear')
+      }
+      catch (error) {
+        // 错误由拦截器自动处理，这里只需处理按钮状态
+      }
+      finally {
+        datas.btnLoading = false
+      }
     }
   })
 }
