@@ -1,4 +1,8 @@
-@use "base/reset";
+// New Architecture Base Imports
 @use "base/root";
+@use "base/reset";
 @use "base/typography";
 @use "base/utilities";
+
+@use "mobile-optimize";
+@use "legacy-styles";

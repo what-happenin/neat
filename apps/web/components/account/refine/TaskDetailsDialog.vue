@@ -192,12 +192,12 @@ function getStatusText(status) {
 .stat-item {
     font-weight: bold;
 }
-.stat-item.success { color: #67c23a; }
-.stat-item.failed { color: #f56c6c; }
-.stat-item.total { color: #409eff; }
+.stat-item.success { color: var(--el-color-success); }
+.stat-item.failed { color: var(--el-color-error); }
+.stat-item.total { color: var(--el-color-primary); }
 .result-msg {
     white-space: pre-wrap;
-    color: #606266;
+    color: var(--el-text-color-regular);
     max-height: 100px;
     overflow-y: auto;
 }

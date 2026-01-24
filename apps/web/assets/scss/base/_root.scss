@@ -21,8 +21,13 @@
 	--footer-color: #fff;
 
   // === Element Plus Overrides (与 Admin 保持一致的命名语义) ===
+  --error-color: #e93323;
+  --warn-color: #ff5473;
+  
   // 建议逐步将 --primary-color 迁移到 --el-color-primary
   --el-color-primary: var(--primary-color);
+  --el-color-danger: var(--error-color);
+  --el-color-warning: var(--warn-color);
   // 其他 Element 变量可根据需要补充
 }
 

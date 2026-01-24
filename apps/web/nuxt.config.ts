@@ -58,7 +58,7 @@ export default defineNuxtConfig({
     'animate.css/animate.min.css',
     '@wangeditor/editor/dist/css/style.css',
     '~/assets/fonts/iconfont.css',
-    '~/assets/scss/style.scss',
+    '~/assets/scss/main.scss',
   ],
 })
 // Trigger restart for file structure changes

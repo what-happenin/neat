@@ -109,7 +109,7 @@ function exit() {
 
 <style lang="scss" scoped>
 $member-primary-color: var(--primary-color, #409EFF);
-$member-active-color: #ff5473;
+$member-active-color: var(--warn-color);
 $member-bg-hover: rgba(0, 0, 0, 0.03);
 $member-muted-3-color: var(--muted-3-color, #b1b1b1);
 

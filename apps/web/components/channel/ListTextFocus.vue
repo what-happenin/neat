@@ -256,7 +256,7 @@ onMounted(() => {
 						color: #fff;
 						font-size: 0.75rem;
 						line-height: 1em;
-						background: #e93323;
+						background: var(--error-color);
 						border-radius: 3px;
 					}
 				}

@@ -348,7 +348,7 @@ onMounted(() => {
 						position: absolute;
 						right: 1px;
 						bottom: 6px;
-						color: #e93323;
+						color: var(--error-color);
 						font-size: 2rem;
 					}
 				}
@@ -395,7 +395,7 @@ onMounted(() => {
 					margin-left: 1rem;
 					font-size: 1rem;
 					.el-statistic__content {
-						color: #e93323;
+						color: var(--error-color);
 						font-size: 1rem;
 					}
 				}
@@ -409,7 +409,7 @@ onMounted(() => {
 					margin-right: 1rem;
 					font-size: 1rem;
 					b {
-						color: #e93323;
+						color: var(--error-color);
 						font-size: 1rem;
 					}
 				}
