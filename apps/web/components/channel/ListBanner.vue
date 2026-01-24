@@ -57,6 +57,11 @@ const props = defineProps({
       return null
     },
   },
+  // 外部数据 (SSR支持)
+  listData: {
+    type: Array,
+    default: null,
+  },
 })
 // Ref声明
 const divRef = ref(null)
@@ -64,67 +69,32 @@ const divRef = ref(null)
 const siteConfig = await useSite('site')
 // 声明变量
 const datas = reactive({
-  loading: true,
-  listData: [],
+  loading: !props.listData,
+  listData: props.listData || [],
 })
 
-// 客户端获取数据
-async function initData() {
-  let sendUrl = `/client/article/channel/${props.channel}/view/${props.top}?siteId=${siteConfig.id}`
-  if (props.categoryId > 0) {
-    sendUrl += `&categoryId=${props.categoryId}`
-  }
-  if (props.labelId > 0) {
-    sendUrl += `&labelId=${props.labelId}`
-  }
-  if (props.orderBy) {
-    sendUrl += `&orderby=${props.orderBy}`
-  }
-  useHttp({
-    url: sendUrl,
-    beforeSend() {
-      datas.loading = true
-    },
-    success(res) {
-      datas.listData = res.data
-    },
-    complete() {
-      datas.loading = false
-    },
-  })
+// 构建请求URL
+function buildUrl() {
+  let url = `/client/article/channel/${props.channel}/view/${props.top}?siteId=${siteConfig.id}`
+  if (props.categoryId > 0) 
+url += `&categoryId=${props.categoryId}`
+  if (props.labelId > 0) 
+url += `&labelId=${props.labelId}`
+  if (props.orderBy) 
+url += `&orderby=${props.orderBy}`
+  return url
 }
-// 进入可视区才加载数据
-function initObserver() {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) {
-      initData() // 进入可视区加载数据
-      observer.unobserve(divRef.value) // 加载完成后，停止观察
-    }
-  }, { threshold: 0 }) // threshold 设置为 1.0 表示目标元素完全进入可视区时触发回调
-  // 开始观察是否进入可视区
-  if (divRef.value) {
-    observer.observe(divRef.value)
-  }
-}
-// 页面完成后执行
-onMounted(() => {
-  initObserver()
-})
 
-// 服务端获取方式
-/* let sendUrl = `/client/article/channel/${props.channel}/view/${props.top}?siteId=${siteConfig.id}`
-	if(props.categoryId > 0) {
-		sendUrl += `&categoryId=${props.categoryId}`
-	}
-	if(props.labelId > 0) {
-		sendUrl += `&labelId=${props.labelId}`
-	}
-	if(props.orderBy) {
-		sendUrl += `&orderby=${props.orderBy}`
-	}
-	const { data: listRef } = await useAsyncData(sendUrl, () => useHttp({url: sendUrl}))
-	datas.listData = listRef.value?.data
-	datas.loading = false */
+// 服务端获取数据 (SSR)
+if (!props.listData) {
+  const url = buildUrl()
+  const { data: res } = await useApi(url)
+  
+  if (res.value?.code === 200) {
+    datas.listData = res.value.data
+  }
+  datas.loading = false
+}
 </script>
 
 <template>

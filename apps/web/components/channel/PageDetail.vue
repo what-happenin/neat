@@ -37,15 +37,15 @@ const route = useRoute()
 if (route.params.id) {
   datas.articleKey = route.params.id
   // 服务端获取当前信息
-  const { data: detailRes, error } = await useAsyncData('detail', () => useHttp({ url: `/client/article/show/${datas.articleKey}` }))
+  const { data: detailRes, error } = await useApi(`/client/article/show/${datas.articleKey}`)
   datas.model = detailRes.value?.data
 }
 
 // 如果有错误则抛出异常
 if (!datas.model.id) {
   throw createError({
-    statusCode: error.value.statusCode,
-    message: error.value.message,
+    statusCode: error.value?.statusCode || 404,
+    message: error.value?.message || '文章不存在',
     fatal: true,
   })
 }
@@ -70,39 +70,34 @@ function replaceFilePath(list, propName) {
   return values
 }
 // 下载附件
-function downFile(id, fileName) {
-  useHttp({
-    method: 'get',
-    url: `/client/article/download/${id}`,
-    beforeSend() {
-      datas.btnLoading = true
-    },
-    success(res) {
-      if (res.contentType && res.contentType.includes('application/octet-stream')) {
-        const blob = new Blob([res.data], { type: res.contentType }) // 生成blob文件
-        const url = URL.createObjectURL(blob) // 生成URL
-        const a = document.createElement('a')
-        a.href = url
-        a.download = fileName
-        a.click()
-        a.remove()
-        URL.revokeObjectURL(a.href)
-      }
-    },
-    complete() {
-      datas.btnLoading = false
-    },
-  })
+async function downFile(id, fileName) {
+  try {
+    datas.btnLoading = true
+    const blob = await fetchApi(`/client/article/download/${id}`, { responseType: 'blob' })
+    if (blob) {
+      const url = URL.createObjectURL(blob) // 生成URL
+      const a = document.createElement('a')
+      a.href = url
+      a.download = fileName
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    }
+  }
+  catch (err) {
+    ElMessage.error('下载失败')
+  }
+  finally {
+    datas.btnLoading = false
+  }
 }
 // 文章点赞
-function updateLike() {
-  useHttp({
-    url: `/account/article/like/${datas.model.id}`,
-    method: 'put',
-    success(res) {
-      datas.model.likeCount = res.data
-    },
-  })
+async function updateLike() {
+  const res = await fetchApi(`/account/article/like/${datas.model.id}`, { method: 'POST' })
+  if (res.code === 200) {
+    datas.model.isLike = res.data.isLike
+    datas.model.likeCount = res.data.likeCount
+  }
 }
 // 初始化播放器
 function initPlayer() {

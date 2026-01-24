@@ -120,66 +120,65 @@ const props = defineProps({
     },
   },
 })
-// 使用ref暴露方法给父组件
-defineExpose({
-  initData,
-})
+// Ref声明
+const divRef = ref(null)
+const route = useRoute()
+
 // 获取当前站点信息
 const siteConfig = await useSite('site')
 // 声明变量
 const datas = reactive({
   loading: true,
   totalCount: 0, // 总数量
-  pageIndex: 1, // 当前页码
+  pageIndex: Number.parseInt(route.query.page) || 1, // 当前页码
   listData: [],
 })
 
-// 初始化数据
-async function initData() {
-  await nextTick() // 等待父组件传值，否则出错
-  let sendUrl = `/client/article/channel/${props.channel}?siteId=${siteConfig.id}&pageSize=${props.pageSize}&pageIndex=${datas.pageIndex}`
-  if (props.categoryId > 0) {
-    sendUrl += `&categoryId=${props.categoryId}`
-  }
-  if (props.labelId > 0) {
-    sendUrl += `&labelId=${props.labelId}`
-  }
-  if (props.orderBy) {
-    sendUrl += `&orderby=${props.orderBy}`
-  }
-  if (props.keyword) {
-    sendUrl += `&keyword=${props.keyword}`
-  }
-  // 发送请求
-  await useHttp({
-    url: sendUrl,
-    beforeSend() {
-      datas.loading = true
-    },
-    success(res) {
-      datas.listData = res.data
-      datas.totalCount = res.pagination.totalCount
-      datas.pageIndex = res.pagination.pageIndex
-    },
-    error(_err) {
-      datas.listData = []
-    },
-    complete() {
-      datas.loading = false
-    },
-  })
+// 构建请求URL
+function buildUrl() {
+  let url = `/client/article/channel/${props.channel}?siteId=${siteConfig.id}&pageSize=${props.pageSize}&pageIndex=${datas.pageIndex}`
+  if (props.categoryId > 0) 
+url += `&categoryId=${props.categoryId}`
+  if (props.labelId > 0) 
+url += `&labelId=${props.labelId}`
+  if (props.orderBy) 
+url += `&orderby=${props.orderBy}`
+  if (props.keyword) 
+url += `&keyword=${props.keyword}`
+  return url
 }
+
+// 服务端获取数据 (SSR)
+const urlRef = computed(() => buildUrl())
+
+const { data: res, pending } = await useApi(urlRef, {
+  watch: [urlRef],
+})
+
+// 监听数据变化
+watchEffect(() => {
+  if (res.value?.code === 200) {
+    datas.listData = res.value.data
+    datas.totalCount = res.value.pagination.totalCount
+    datas.pageIndex = res.value.pagination.pageIndex
+  }
+  datas.loading = pending.value
+})
+
 // 跳转到第几页
 function handleCurrentChange(val) {
   if (datas.pageIndex != val) {
     datas.pageIndex = val
-    initData()
+    // 滚动到顶部
+    if (divRef.value) {
+      divRef.value.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 }
 </script>
 
 <template>
-  <div class="text-list" :style="`margin-top:-${props.gutter}px;`">
+  <div ref="divRef" class="text-list" :style="`margin-top:-${props.gutter}px;`">
     <el-skeleton :loading="datas.loading" :style="`padding-top:${props.gutter}px;`" animated>
       <template #template>
         <el-row :gutter="props.gutter">

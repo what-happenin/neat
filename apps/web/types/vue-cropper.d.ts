@@ -1,6 +1,7 @@
 declare module 'vue-cropper' {
-  import { DefineComponent } from 'vue'
-  const VueCropper: DefineComponent<{}, {}, any>
-  export const VueCropperImpl: DefineComponent<{}, {}, any>
+  import type { DefineComponent } from 'vue'
+
+  const VueCropper: DefineComponent<object, object, any>
+  export const VueCropperImpl: DefineComponent<object, object, any>
   export default VueCropper
 }

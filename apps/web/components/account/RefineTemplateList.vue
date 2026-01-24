@@ -16,7 +16,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
  */
 import { onMounted, ref } from 'vue'
 import { deleteTemplate, getTemplatePage } from '@/api'
-import TemplateModal from '@/components/account/refine/TemplateModal.vue'
 import ListSearchPanel from '@/components/common/ListSearchPanel.vue'
 import PageTable from '@/components/common/PageTable.vue'
 

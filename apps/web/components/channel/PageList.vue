@@ -22,10 +22,29 @@ if (route.query.keyword) {
 }
 
 // 服务端获取当前分类
-if (datas.categoryId > 0) {
-  const { data: infoRes } = await useAsyncData('categoryInfo', () => useHttp({ url: `/client/article/category/${datas.categoryId}` }))
-  datas.model = infoRes.value?.data
-}
+const url = computed(() => datas.categoryId > 0 ? `/client/article/category/${datas.categoryId}` : null)
+const { data: infoRes } = await useApi(url, { watch: [url] })
+
+watchEffect(() => {
+  if (infoRes.value?.data) {
+    datas.model = infoRes.value.data
+  }
+})
+
+// 监听路由变化更新数据
+watch(() => route.params, (newParams) => {
+  if (newParams.id) {
+    datas.categoryId = Number.parseInt(newParams.id)
+  }
+})
+watch(() => route.query, (newQuery) => {
+  if (newQuery.labelId) {
+    datas.labelId = Number.parseInt(newQuery.labelId)
+  }
+  if (newQuery.keyword) {
+    datas.keyword = newQuery.keyword
+  }
+})
 
 // 页面SEO设置
 const seoTitle = datas.model?.seoTitle ? datas.model?.seoTitle : `${siteConfig.seoTitle}`

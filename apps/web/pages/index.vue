@@ -3,6 +3,18 @@
 definePageMeta({ layout: 'home' })
 // 获取当前站点信息
 const siteConfig = await useSite('site')
+
+// SSR 数据预取 (SEO优化)
+const [videoRes, photoRes, downRes] = await Promise.all([
+  useApi(`/client/article/channel/video/view/8?siteId=${siteConfig.id}`),
+  useApi(`/client/article/channel/photo/view/8?siteId=${siteConfig.id}`),
+  useApi(`/client/article/channel/down/view/8?siteId=${siteConfig.id}`),
+])
+
+const videoList = computed(() => videoRes.data.value || [])
+const photoList = computed(() => photoRes.data.value || [])
+const downList = computed(() => downRes.data.value || [])
+
 // 页面SEO设置
 useSeoMeta({
   title: siteConfig.seoTitle,
@@ -43,6 +55,7 @@ useSeoMeta({
       </div>
       <channel-list-img-top
         channel="video"
+        :list-data="videoList"
         :top="8"
         mode="16/9"
         to="/video/show/{0}"
@@ -62,6 +75,7 @@ useSeoMeta({
       </div>
       <channel-list-img-top
         channel="photo"
+        :list-data="photoList"
         :top="8"
         mode="4/3"
         to="/photo/show/{0}"
@@ -81,6 +95,7 @@ useSeoMeta({
       </div>
       <channel-list-img-top
         channel="down"
+        :list-data="downList"
         :top="8"
         mode="4/3"
         to="/down/show/{0}"

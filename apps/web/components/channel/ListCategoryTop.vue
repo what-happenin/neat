@@ -22,20 +22,26 @@ const props = defineProps({
       return 10
     },
   },
-
+  // 外部数据 (SSR支持)
+  listData: {
+    type: Array,
+    default: null,
+  },
 })
 // 获取当前站点信息
 const siteConfig = await useSite('site')
 // 声明变量
 const datas = reactive({
-  listData: [],
+  listData: props.listData || [],
 })
 
 // 加载分类
-const { data: categoryRes } = await useAsyncData('categoryList', () => useHttp({
-  url: `/client/article/category/channel/${props.channel}/view/${props.parentId}/${props.top}?siteId=${siteConfig.id}`,
-}))
-datas.listData = categoryRes.value?.data
+if (!props.listData) {
+  const { data: categoryRes } = await useApi(`/client/article/category/channel/${props.channel}/view/${props.parentId}/${props.top}?siteId=${siteConfig.id}`)
+  if (categoryRes.value?.code === 200) {
+    datas.listData = categoryRes.value.data
+  }
+}
 </script>
 
 <template>

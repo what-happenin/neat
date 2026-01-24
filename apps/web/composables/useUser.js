@@ -4,7 +4,7 @@ export async function useUser(type) {
   const infoState = async () => {
     const state = useState('dtcms_web_user_info')
     if (!state.value) {
-      const { data: res } = await useAsyncData('userInfo', () => useHttp({ url: '/account/member/info' }))
+      const { data: res } = await useApi('/account/member/info')
       state.value = res.value?.data
     }
     return state.value
