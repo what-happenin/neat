@@ -4,5 +4,14 @@
 @use "base/typography";
 @use "base/utilities";
 
+@use "layout/container";
+@use "layout/section";
+
+@use "components/breadcrumb";
+@use "components/section-header";
+@use "components/table";
+@use "components/list";
+@use "components/tabs";
+@use "components/state";
+
 @use "mobile-optimize";
-@use "legacy-styles";

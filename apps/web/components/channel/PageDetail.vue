@@ -194,3 +194,154 @@ onMounted(() => {
 
   <slot :article-id="datas.model.id" :is-comment="datas.model.isComment > 0" />
 </template>
+
+<style scoped lang="scss">
+/*频道详情*/
+.detail-box {
+  padding: 1.875rem;
+  .h3 {
+    color: var(--main-color);
+    font-size: 1.5rem;
+    line-height: 1.5em;
+  }
+  .meta {
+    margin-top: 1rem;
+    line-height: 1em;
+    color: var(--muted-3-color);
+    font-size: 1rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    .text {
+      margin-right: 1rem;
+      &.click {
+        cursor: pointer;
+      }
+      i {
+        margin-right: 3px;
+      }
+    }
+  }
+  .content {
+    position: relative;
+    margin-top: 1.25rem;
+    color: var(--main-color);
+    font-size: 1rem;
+    line-height: 1.8em;
+    overflow: hidden;
+    p {
+      margin: 1rem 0;
+    }
+    img {
+      text-indent: unset;
+      max-width: 100%;
+    }
+  }
+  .album-list {
+    display: flex;
+    justify-content: flex-start;
+    flex-flow: row wrap;
+    margin-left: -1.25rem;
+    position: relative;
+    overflow: hidden;
+    .list-box {
+      position: relative;
+      margin: 1.25rem 0 0 1.25rem;
+      width: calc(25% - 1.25rem);
+      aspect-ratio: 1/1;
+      box-shadow: 0 0 10px var(--main-shadow);
+      border-radius: var(--main-radius);
+      overflow: hidden;
+      .img-box {
+        width: 100%;
+        height: 100%;
+        > img,
+        > .el-image {
+          min-width: 100%;
+          min-height: 100%;
+          object-fit: cover;
+          background: rgba(0, 0, 0, 0.03);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+      }
+      .txt-box {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0.5rem 1rem;
+        width: 100%;
+        height: 2.25rem;
+        background: rgba(0, 0, 0, 0.1);
+        color: #fff;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+    }
+  }
+  .attach-list {
+    .list-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      background: var(--main-bg-color);
+      box-shadow: 0 0 10px var(--main-shadow);
+      border-radius: var(--main-radius);
+      .left-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-right: 1.25rem;
+        overflow: hidden;
+        .icon {
+          flex-shrink: 0;
+          margin-right: 1.25rem;
+          color: var(--muted-2-color);
+          font-size: 2.5rem;
+        }
+        .txt-box {
+          overflow: hidden;
+          .title {
+            display: block;
+            color: var(--main-color);
+            font-size: 0.93rem;
+            font-weight: 600;
+            line-height: 1.5em;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+          }
+          .info {
+            display: block;
+            margin-top: 0.5rem;
+            color: var(--muted-3-color);
+            font-size: 0.875rem;
+            line-height: 1em;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+          }
+        }
+      }
+      .btn-box {
+        flex-shrink: 0;
+      }
+    }
+  }
+}
+.payer-box {
+  margin-top: 1.25rem;
+  aspect-ratio: 16/9;
+  background: var(--body-bg-color);
+  border-radius: var(--main-radius);
+  overflow: hidden;
+}
+</style>

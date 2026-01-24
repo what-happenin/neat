@@ -90,3 +90,31 @@ useSeoMeta({
     </div>
   </section>
 </template>
+
+<style scoped lang="scss">
+/*首页广告*/
+.index-slide {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+/*焦点资讯*/
+.index-news {
+  margin: 0;
+  padding: 0;
+  height: calc(26.875rem - 10vw);
+  .news-focus {
+    position: absolute;
+    top: calc(-10vw);
+    left: 20px;
+    right: 20px;
+  }
+}
+.news-focus {
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #f3f3f3;
+  border-radius: 24px;
+  box-shadow: 0 4px 10px var(--main-shadow);
+}
+</style>
