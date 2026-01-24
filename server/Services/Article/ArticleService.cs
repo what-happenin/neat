@@ -74,16 +74,27 @@ namespace Services.Article
         public async Task<int> UpdateClickAsync(string? cacheKey, long articleId, int clickCount)
         {
             //连接数据库
-            //创建实体
-            Articles model = new()
+            //检查本地是否已追踪该实体
+            var local = _context.Set<Articles>().Local.FirstOrDefault(x => x.Id == articleId);
+            if (local != null)
             {
-                Id = articleId,
-                Click = clickCount
-            };
-            var entry = _context.Entry<Articles>(model);
-            //设置修改状态
-            entry.State = EntityState.Unchanged;
-            entry.Property(p => p.Click).IsModified = true;
+                //如果已追踪，直接修改属性
+                local.Click = clickCount;
+            }
+            else
+            {
+                //未追踪，Attach新实体
+                Articles model = new()
+                {
+                    Id = articleId,
+                    Click = clickCount
+                };
+                var entry = _context.Entry<Articles>(model);
+                //设置修改状态
+                entry.State = EntityState.Unchanged;
+                entry.Property(p => p.Click).IsModified = true;
+            }
+
             //提交保存
             var result = await this.SaveAsync();
 
@@ -95,7 +106,7 @@ namespace Services.Article
                     await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{cacheKey}"); //删除缓存
                 }
                 await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{articleId.ToString()}"); //删除缓存
-                return model.Click;
+                return clickCount;
             }
             return 0;
         }

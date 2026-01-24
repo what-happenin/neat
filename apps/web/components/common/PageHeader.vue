@@ -39,23 +39,23 @@ onUnmounted(() => {
               <el-menu mode="horizontal" router class="navbar">
                 <template v-for="(item, index) in datas.menuList" :key="item.id || `menu-${index}`">
                   <el-menu-item v-if="item.children.length == 0" :index="item.linkUrl">
-                    {{ item.title }}
+                    {{ item.name }}
                   </el-menu-item>
                   <el-sub-menu v-else :index="item.linkUrl">
                     <template #title>
-                      {{ item.title }}
+                      {{ item.name }}
                     </template>
                     <template v-for="(sitem, sindex) in item.children" :key="sitem.id || `sub-${sindex}`">
                       <el-menu-item v-if="sitem.children.length == 0" :index="sitem.linkUrl">
-                        {{ sitem.title }}
+                        {{ sitem.name }}
                       </el-menu-item>
                       <el-sub-menu v-else :index="sitem.linkUrl">
                         <template #title>
-                          {{ sitem.title }}
+                          {{ sitem.name }}
                         </template>
                         <template v-for="(citem, cindex) in sitem.children" :key="citem.id || `child-${cindex}`">
                           <el-menu-item :index="citem.linkUrl">
-                            {{ citem.title }}
+                            {{ citem.name }}
                           </el-menu-item>
                         </template>
                       </el-sub-menu>
@@ -87,23 +87,23 @@ onUnmounted(() => {
       <el-menu router class="navbar" @select="datas.menuDrawer = false">
         <template v-for="(item, index) in datas.menuList" :key="item.id || `drawer-${index}`">
           <el-menu-item v-if="item.children.length == 0" :index="item.linkUrl">
-            {{ item.title }}
+            {{ item.name }}
           </el-menu-item>
           <el-sub-menu v-else :index="item.linkUrl">
             <template #title>
-              {{ item.title }}
+              {{ item.name }}
             </template>
             <template v-for="(sitem, sindex) in item.children" :key="sitem.id || `drawer-sub-${sindex}`">
               <el-menu-item v-if="sitem.children.length == 0" :index="sitem.linkUrl">
-                {{ sitem.title }}
+                {{ sitem.name }}
               </el-menu-item>
               <el-sub-menu v-else :index="sitem.linkUrl">
                 <template #title>
-                  {{ sitem.title }}
+                  {{ sitem.name }}
                 </template>
                 <template v-for="(citem, cindex) in sitem.children" :key="citem.id || `drawer-child-${cindex}`">
                   <el-menu-item :index="citem.linkUrl">
-                    {{ citem.title }}
+                    {{ citem.name }}
                   </el-menu-item>
                 </template>
               </el-sub-menu>
