@@ -13,5 +13,5 @@ breadcrumbs.value = [
 </script>
 
 <template>
-  <account-refine-list-page />
+  <account-refine-list />
 </template>

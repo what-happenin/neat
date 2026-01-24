@@ -15,7 +15,7 @@
 
 import { ArrowRight } from '@element-plus/icons-vue'
 import { onMounted, ref } from 'vue'
-import { getRefineGlobalStatistics } from '../../../api/smart-refine'
+import { getRefineGlobalStatistics } from '@/api'
 
 // --- 状态定义 (State) ---
 

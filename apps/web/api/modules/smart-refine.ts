@@ -2,7 +2,7 @@
 import { useHttp } from '@/composables/useHttp'
 
 // 获取任务详情
-export function getRefineTaskDetails(id) {
+export function getRefineTaskDetails(id: string) {
   return useHttp({
     method: 'get',
     url: `/api/data-org/refine/tasks/${id}`,
@@ -10,7 +10,7 @@ export function getRefineTaskDetails(id) {
 }
 
 // 创建精炼任务
-export function createRefineTask(meta) {
+export function createRefineTask(meta: any) {
   return useHttp({
     method: 'post',
     url: '/api/data-org/refine/tasks',
@@ -19,7 +19,7 @@ export function createRefineTask(meta) {
 }
 
 // 获取精炼任务列表
-export function getRefineTaskList(params) {
+export function getRefineTaskList(params: any) {
   return useHttp({
     method: 'get',
     url: '/api/data-org/refine/tasks',
@@ -28,7 +28,7 @@ export function getRefineTaskList(params) {
 }
 
 // 删除精炼任务
-export function deleteRefineTask(id) {
+export function deleteRefineTask(id: string) {
   return useHttp({
     method: 'delete',
     url: `/api/data-org/refine/tasks/${id}`,
@@ -36,14 +36,14 @@ export function deleteRefineTask(id) {
 }
 
 // 启动精炼任务
-export function startRefineTask(id) {
+export function startRefineTask(id: string) {
   return useHttp({
     method: 'post',
     url: `/api/data-org/refine/tasks/${id}/start`,
   })
 }
 
-export function getRefineTaskResult(id, params) {
+export function getRefineTaskResult(id: string, params: any) {
   return useHttp({
     method: 'get',
     url: `/api/data-org/refine/tasks/${id}/result`,
@@ -51,7 +51,7 @@ export function getRefineTaskResult(id, params) {
   })
 }
 
-export function downloadRefineTaskResult(id) {
+export function downloadRefineTaskResult(id: string) {
   return useHttp({
     method: 'get',
     url: `/api/data-org/refine/tasks/${id}/download`,
@@ -60,7 +60,7 @@ export function downloadRefineTaskResult(id) {
 }
 
 // 分析模板
-export function analyzeTemplate(fileId) {
+export function analyzeTemplate(fileId: string) {
   return useHttp({
     method: 'post',
     url: `/api/data-org/refine/template/analyze?fileId=${fileId}`,
@@ -68,7 +68,7 @@ export function analyzeTemplate(fileId) {
 }
 
 // 获取任务统计数据
-export function getRefineTaskStatistics(id) {
+export function getRefineTaskStatistics(id: string) {
   return useHttp({
     method: 'get',
     url: `/api/data-org/refine/tasks/${id}/statistics`,
@@ -76,7 +76,7 @@ export function getRefineTaskStatistics(id) {
 }
 
 // 获取全局统计数据
-export function getRefineGlobalStatistics(params) {
+export function getRefineGlobalStatistics(params: any) {
   return useHttp({
     method: 'get',
     url: '/api/data-org/refine/stats/summary',

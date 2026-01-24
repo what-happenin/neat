@@ -14,6 +14,6 @@ breadcrumbs.value = [
 
 <template>
   <div class="radius-box full pad-20">
-    <account-refine-create-page />
+    <account-refine-create />
   </div>
 </template>

@@ -1,6 +1,4 @@
 <script setup>
-import RefineDashboard from '@/components/account/refine/DashboardPage.vue'
-
 definePageMeta({
   layout: 'account',
   auth: true,
@@ -15,5 +13,5 @@ breadcrumbs.value = [
 </script>
 
 <template>
-  <RefineDashboard />
+  <account-refine-dashboard />
 </template>

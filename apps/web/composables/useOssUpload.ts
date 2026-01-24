@@ -3,7 +3,7 @@
  */
 export function useOssUpload() {
   // 获取直传 Policy
-  const getPolicy = async (fileName, dirType = 'smart-refine') => {
+  const getPolicy = async (fileName: string, dirType: string = 'smart-refine') => {
     return await useHttp({
       method: 'get',
       url: '/api/system/uploads/oss/policy',
@@ -12,7 +12,7 @@ export function useOssUpload() {
   }
 
   // 执行直传
-  const doUpload = (host, formData) => {
+  const doUpload = (host: string, formData: FormData) => {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest()
       xhr.open('POST', host, true)
@@ -49,8 +49,12 @@ export function useOssUpload() {
       // 调试日志：打印 FormData 内容
       console.log('--- OSS Upload Debug Info ---')
       console.log('Host:', host)
-      for (const pair of formData.entries()) {
-        console.log(`${pair[0]}: ${pair[0] === 'file' ? `File(${pair[1].name}, ${pair[1].size})` : pair[1]}`)
+      // Note: formData.entries() iteration might need 'downlevelIteration' or newer lib target, 
+      // but standard browser environment supports it.
+      // Casting to any to avoid potential TS iterator issues if strict config.
+      for (const pair of (formData as any).entries()) {
+        const val = pair[1]
+        console.log(`${pair[0]}: ${pair[0] === 'file' && val instanceof File ? `File(${val.name}, ${val.size})` : val}`)
       }
       console.log('-----------------------------')
 
@@ -59,7 +63,7 @@ export function useOssUpload() {
   }
 
   // 上传完成回调
-  const callback = async (params) => {
+  const callback = async (params: any) => {
     return await useHttp({
       method: 'post',
       url: '/api/system/uploads/oss/callback',
@@ -72,10 +76,10 @@ export function useOssUpload() {
    * @param {File} file - 原始文件对象
    * @param {string} dirType - 目录类型
    */
-  const uploadToOss = async (file, dirType = 'smart-refine') => {
+  const uploadToOss = async (file: File, dirType: string = 'smart-refine') => {
     try {
       // 1. 获取签名
-      const policyRes = await getPolicy(file.name, dirType)
+      const policyRes: any = await getPolicy(file.name, dirType)
       console.log('GetPolicy Response:', policyRes) // Debug Log
       const { accessid, host, policy, signature, dir, objectKey, success_action_status } = policyRes.data || policyRes
 
@@ -94,7 +98,7 @@ export function useOssUpload() {
       await doUpload(host, formData)
 
       // 4. 回调后端登记
-      const callbackRes = await callback({
+      const callbackRes: any = await callback({
         objectKey,
         originalName: file.name,
         fileSize: file.size,

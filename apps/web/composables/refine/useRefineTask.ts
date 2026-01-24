@@ -1,7 +1,7 @@
 import { ElMessage } from 'element-plus'
 import { ref, watch } from 'vue'
-import { analyzeTemplate, createRefineTask, getRefineTaskResult, startRefineTask } from '../../api/smart-refine'
-import { exportFile } from '../../utils/fileUtils'
+import { analyzeTemplate, createRefineTask, getRefineTaskResult, startRefineTask } from '@/api'
+import { exportFile } from '../../utils/download'
 import realtime from '../../utils/realtime'
 import { useOssUpload } from '../useOssUpload'
 import { useRefineTaskMonitor } from './useRefineTaskMonitor'
@@ -25,21 +25,29 @@ export function useSmartRefine() {
 
   // 状态
   const currentStep = ref('intro') // intro, upload, check, confirm, processing, result
-  const taskId = ref(null)
-  const checkResult = ref(null) // 存储校验结果
-  const previewData = ref(null)
+  const taskId = ref<string | null>(null)
+  const checkResult = ref<any>(null) // 存储校验结果
+  const previewData = ref<any>(null)
   const errorMsg = ref('')
   const isLoading = ref(false) // 通用 Loading 状态
   const loadingText = ref('')
 
   // 上传文件列表 (跨步骤维护)
-  const fileList = ref([])
+  interface FileItem {
+    name: string
+    size: number
+    status: string
+    type: string
+    raw: File
+    assetId?: string
+  }
+  const fileList = ref<FileItem[]>([])
   // 目标模板文件
-  const templateFile = ref(null)
+  const templateFile = ref<File | null>(null)
 
   // 存储上传后的 Asset ID
-  const templateAssetId = ref(null)
-  const sourceAssetIds = ref([]) // Array of IDs
+  const templateAssetId = ref<string | null>(null)
+  const sourceAssetIds = ref<string[]>([]) // Array of IDs
 
   // 监听监控错误
   watch(monitorErrorMsg, (val) => {
@@ -74,27 +82,27 @@ export function useSmartRefine() {
   }
 
   // 设置模板文件
-  const setTemplateFile = (file) => {
+  const setTemplateFile = (file: File) => {
     console.log('setTemplateFile', file)
     templateFile.value = file
     templateAssetId.value = null // Clear cached asset ID
   }
 
   // 设置源文件列表
-  const setSourceFiles = (files) => {
+  const setSourceFiles = (files: File[]) => {
     console.log('setSourceFiles', files)
     // 简单处理，保留基本信息
     fileList.value = files.map(f => ({
       name: f.name,
       size: f.size,
       status: 'ready',
-      type: f.name.split('.').pop(),
+      type: f.name.split('.').pop() || '',
       raw: f,
     }))
   }
 
   // 上传单个文件 (改为 OSS 直传)
-  const uploadSingleFile = async (file) => {
+  const uploadSingleFile = async (file: File) => {
     // 使用 OSS 直传 Hook
     // 注意：uploadToOss 返回的是单个 FileDto 对象，而不是数组
     const res = await uploadToOss(file, 'smart-refine')
@@ -139,6 +147,9 @@ export function useSmartRefine() {
 
       // 1.5 分析模板文件 (新增)
       console.log('正在分析模板...', templateAssetId.value)
+      if (!templateAssetId.value) {
+        throw new Error('模板上传失败: 未获取到 Asset ID')
+      }
       const analysisRes = await analyzeTemplate(templateAssetId.value)
       const analysisData = analysisRes.data || analysisRes
 
@@ -171,7 +182,7 @@ export function useSmartRefine() {
 
       currentStep.value = 'check'
     }
-    catch (e) {
+    catch (e: any) {
       console.error(e)
       ElMessage.error(`上传或校验失败: ${e.message || '未知错误'}`)
     }
@@ -186,7 +197,7 @@ export function useSmartRefine() {
   }
 
   // 第一步: 上传文件 (Legacy / Internal use - 这里的逻辑已经合并到 validateAndProceedToCheck)
-  const uploadFiles = async (files) => {
+  const uploadFiles = async (files: any) => {
     // Deprecated in favor of setSourceFiles + validateAndProceedToCheck
   }
 
@@ -196,18 +207,19 @@ export function useSmartRefine() {
   }
 
   // 第五步: 获取结果
-  const fetchResult = async (jid, pageIndex = 1, pageSize = 20, status = -1) => {
+  const fetchResult = async (jid: string, pageIndex = 1, pageSize = 20, status = -1) => {
     try {
       // 注意: 后端 PageParameter 使用 PageIndex
       const res = await getRefineTaskResult(jid, { pageIndex, pageSize, status })
+      const data = res.data || res
 
       previewData.value = {
-        total: res.data.total,
-        success: res.data.success,
-        failed: res.data.failed,
-        pagedTotal: res.data.pagedTotal,
-        columns: res.data.columns,
-        rows: res.data.rows,
+        total: data.total,
+        success: data.success,
+        failed: data.failed,
+        pagedTotal: data.pagedTotal,
+        columns: data.columns,
+        rows: data.rows,
         pageIndex,
         pageSize,
         status,
@@ -268,48 +280,31 @@ export function useSmartRefine() {
 
       // 注意：startRefineTask 只是触发启动，后续状态由监控 Hook 维护
     }
-    catch (e) {
+    catch (e: any) {
       console.error(e)
       processingStatus.value = 'failed'
       ElMessage.error(`启动任务失败: ${e.message || '未知错误'}`)
     }
   }
 
-  // 下载结果文件
-  const downloadResultFile = async (jid) => {
+  // 3. 下载结果
+  const downloadResultFile = async (jid: string) => {
+    if (!jid)
+      return
+    const url = `/api/business/refine/tasks/${jid}/result`
     await exportFile({
-      url: `/api/data-org/refine/tasks/${jid}/download`,
-      params: {},
-      fileName: `task_result_${jid}.xlsx`,
+      url,
+      api: useHttp, // 需要传入 api 方法
       loading: true,
-      api: useHttp,
-      onSuccess: (fileName) => {
-        ElMessage.success(`下载成功：${fileName}`)
-      },
-      onError: (err) => {
-        console.error(err)
-        ElMessage.error('下载失败')
-      },
+      fileName: `精炼结果_${jid}.xlsx`,
     })
   }
 
-  // 恢复任务 (刷新后重新连接)
-  const recoverTask = (jid) => {
-    if (!jid)
-      return
-
-    console.log('正在恢复任务状态...', jid)
+  // 恢复任务 (从外部调用)
+  const recoverTask = (jid: string) => {
     taskId.value = jid
     currentStep.value = 'processing'
-    processingStatus.value = 'queueing' // 暂时设为 queueing，等待 SignalR 推送或 Polling 更新
-
-    // 重新启动监控
-    startMonitoring(jid, () => {
-      // 完成时的回调
-      setTimeout(() => {
-        fetchResult(jid)
-      }, 1000)
-    })
+    startMonitoring(jid)
   }
 
   return {

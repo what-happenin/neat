@@ -1,7 +1,7 @@
 <script setup>
 import { ElMessage } from 'element-plus'
 import { ref, watch } from 'vue'
-import { downloadRefineTaskResult, getRefineTaskDetails } from '@/api/smart-refine.js'
+import { downloadRefineTaskResult, getRefineTaskDetails } from '@/api'
 
 const props = defineProps({
   taskId: {

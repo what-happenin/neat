@@ -17,11 +17,11 @@ import { DataAnalysis, Delete, Download, Plus, Refresh, Search, View } from '@el
 import { ElMessage, ElMessageBox } from 'element-plus'
 // Imports
 import { onMounted, ref } from 'vue'
-import { deleteRefineTask, downloadRefineTaskResult, getRefineTaskList, getRefineTaskStatistics } from '@/api/smart-refine.js'
+import { deleteRefineTask, downloadRefineTaskResult, getRefineTaskList, getRefineTaskStatistics } from '@/api'
 import ListSearchPanel from '@/components/common/ListSearchPanel.vue'
 import PageTable from '@/components/common/PageTable.vue'
-import TaskDetailsDialog from './TaskDetailsDialog.vue'
-import TaskStatsPanel from './TaskStatsPanel.vue'
+import RefineTaskDetails from './RefineTaskDetails.vue'
+import RefineTaskStats from './RefineTaskStats.vue'
 
 // --- 状态定义 (State) ---
 
@@ -388,13 +388,19 @@ onMounted(() => {
     </div>
   </div>
 
-  <!-- 统计抽屉 -->
-  <el-drawer v-model="showStatsDrawer" title="任务统计分析" size="500px">
-    <TaskStatsPanel v-if="currentStats" :data="currentStats" />
-  </el-drawer>
-
   <!-- 详情弹窗 -->
-  <TaskDetailsDialog v-model="showDetailsDialog" :task-id="currentTaskId" />
+  <RefineTaskDetails
+    v-if="showDetailsDialog"
+    v-model="showDetailsDialog"
+    :task-id="currentTaskId"
+  />
+
+  <!-- 统计抽屉 -->
+  <RefineTaskStats
+    v-if="showStatsDrawer"
+    v-model="showStatsDrawer"
+    :stats="currentStats"
+  />
 </template>
 
 <style scoped>

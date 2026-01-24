@@ -13,5 +13,5 @@ breadcrumbs.value = [
 </script>
 
 <template>
-  <account-contribute-list-page />
+  <account-contribute-list />
 </template>

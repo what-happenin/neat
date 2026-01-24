@@ -2,7 +2,7 @@
 import { Upload } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { createTemplate, updateTemplate } from '@/api/refine-template'
+import { createTemplate, updateTemplate } from '@/api'
 import { useOssUpload } from '@/composables/useOssUpload'
 
 const props = defineProps({

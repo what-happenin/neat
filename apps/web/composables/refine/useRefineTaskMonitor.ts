@@ -1,5 +1,5 @@
 import { onUnmounted, ref } from 'vue'
-import { getRefineTaskResult } from '../../api/smart-refine'
+import { getRefineTaskResult } from '@/api'
 import realtime from '../../utils/realtime'
 
 /**
@@ -7,14 +7,14 @@ import realtime from '../../utils/realtime'
  * 负责处理 Realtime (SignalR) 和 轮询 (Polling) 逻辑
  */
 export function useRefineTaskMonitor() {
-  const processingStatus = ref('') // 'queueing', 'processing', 'completed', 'failed'
-  const uploadProgress = ref(0)
-  const processingLogs = ref([])
-  const monitorErrorMsg = ref('')
+  const processingStatus = ref<string>('') // 'queueing', 'processing', 'completed', 'failed'
+  const uploadProgress = ref<number>(0)
+  const processingLogs = ref<Array<{ time: string, msg: string }>>([])
+  const monitorErrorMsg = ref<string>('')
 
-  let cleanupListeners = null
-  let pollTimer = null
-  let currentJid = null
+  let cleanupListeners: (() => void) | null = null
+  let pollTimer: any = null
+  let currentJid: string | null = null
 
   const stopMonitoring = () => {
     if (cleanupListeners) {
@@ -29,7 +29,7 @@ export function useRefineTaskMonitor() {
     currentJid = null
   }
 
-  const handleCompletion = (status, onCompleted) => {
+  const handleCompletion = (status: string, onCompleted?: () => void) => {
     if (status === 'Succeeded' || status === 'PartiallySucceeded') {
       processingStatus.value = 'completed'
       uploadProgress.value = 100
@@ -44,7 +44,7 @@ export function useRefineTaskMonitor() {
     }
   }
 
-  const pollProgress = async (jid, onCompleted) => {
+  const pollProgress = async (jid: string, onCompleted?: () => void) => {
     if (currentJid !== jid)
       return
 
@@ -76,7 +76,7 @@ export function useRefineTaskMonitor() {
     }
   }
 
-  const startMonitoring = (jid, onCompleted) => {
+  const startMonitoring = (jid: string, onCompleted?: () => void) => {
     stopMonitoring()
     currentJid = jid
     monitorErrorMsg.value = ''
@@ -84,7 +84,7 @@ export function useRefineTaskMonitor() {
     // 1. Realtime setup
     realtime.connect()
 
-    const onLog = (data) => {
+    const onLog = (data: any) => {
       if (data.jobId == jid) {
         processingLogs.value.push({
           time: data.time,
@@ -93,13 +93,13 @@ export function useRefineTaskMonitor() {
       }
     }
 
-    const onProgress = (data) => {
+    const onProgress = (data: any) => {
       if (data.jobId == jid) {
         uploadProgress.value = data.progress
       }
     }
 
-    const onRealtimeCompleted = (data) => {
+    const onRealtimeCompleted = (data: any) => {
       if (data.jobId == jid) {
         handleCompletion(data.status, onCompleted)
       }

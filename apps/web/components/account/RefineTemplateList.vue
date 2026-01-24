@@ -15,7 +15,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
  * - 列表数据支持客户端模拟分页和搜索。
  */
 import { onMounted, ref } from 'vue'
-import { deleteTemplate, getTemplatePage } from '@/api/refine-template'
+import { deleteTemplate, getTemplatePage } from '@/api'
 import TemplateModal from '@/components/account/refine/TemplateModal.vue'
 import ListSearchPanel from '@/components/common/ListSearchPanel.vue'
 import PageTable from '@/components/common/PageTable.vue'
@@ -265,7 +265,7 @@ onMounted(() => {
     </div>
 
     <!-- 新建/编辑弹窗 -->
-    <TemplateModal
+    <RefineTemplateModal
       v-model:visible="dialogVisible"
       :mode="dialogType"
       :initial-data="currentTemplate"

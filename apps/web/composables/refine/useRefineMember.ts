@@ -1,8 +1,8 @@
 import { ElMessage } from 'element-plus'
 import { ref } from 'vue'
-import { analyzeTemplate, createRefineTask, startRefineTask } from '../../api/smart-refine'
+import { analyzeTemplate, createRefineTask, startRefineTask } from '@/api'
 import { useOssUpload } from '../useOssUpload'
-import { useSmartRefine } from './useSmartRefine'
+import { useSmartRefine } from './useRefineTask'
 
 /**
  * 会员版智能精炼逻辑 (继承自 useSmartRefine)
@@ -28,8 +28,8 @@ export function useRefineMember() {
   } = base
 
   // 新增状态
-  const selectedTemplateId = ref(null) // 选中的模板ID
-  const selectedTemplateData = ref(null) // 选中的模板详情
+  const selectedTemplateId = ref<string | null>(null) // 选中的模板ID
+  const selectedTemplateData = ref<any>(null) // 选中的模板详情
 
   // 引入 OSS 直传 Hook
   const { uploadToOss } = useOssUpload()
@@ -62,6 +62,9 @@ export function useRefineMember() {
           templateAssetId.value = tmplRes.assetId
         }
         // 分析模板
+        if (!templateAssetId.value) {
+          throw new Error('模板上传失败: 未获取到 Asset ID')
+        }
         const analysisRes = await analyzeTemplate(templateAssetId.value)
         analysisData = analysisRes.data || analysisRes
       }
@@ -117,7 +120,7 @@ export function useRefineMember() {
 
       currentStep.value = 'check'
     }
-    catch (e) {
+    catch (e: any) {
       console.error(e)
       ElMessage.error(`校验失败: ${e.message}`)
     }
@@ -167,9 +170,9 @@ export function useRefineMember() {
 
       currentStep.value = 'processing'
     }
-    catch (e) {
+    catch (e: any) {
       console.error(e)
-      ElMessage.error(`任务启动失败: ${e.message}`)
+      ElMessage.error(`启动任务失败: ${e.message || '未知错误'}`)
     }
     finally {
       isLoading.value = false

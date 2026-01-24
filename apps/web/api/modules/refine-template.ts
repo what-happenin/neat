@@ -1,7 +1,8 @@
 // 智能精炼 - 模板管理 API
+import { useHttp } from '@/composables/useHttp'
 
 // 获取模板分页列表
-export function getTemplatePage(params) {
+export function getTemplatePage(params: any) {
   return useHttp({
     method: 'get',
     url: '/api/data-org/refine/templates',
@@ -10,7 +11,7 @@ export function getTemplatePage(params) {
 }
 
 // 获取模板详情
-export function getTemplate(id) {
+export function getTemplate(id: string) {
   return useHttp({
     method: 'get',
     url: `/api/data-org/refine/templates/${id}`,
@@ -18,7 +19,7 @@ export function getTemplate(id) {
 }
 
 // 新建模板
-export function createTemplate(data) {
+export function createTemplate(data: any) {
   return useHttp({
     method: 'post',
     url: '/api/data-org/refine/templates',
@@ -27,7 +28,7 @@ export function createTemplate(data) {
 }
 
 // 更新模板
-export function updateTemplate(id, data) {
+export function updateTemplate(id: string, data: any) {
   return useHttp({
     method: 'put',
     url: `/api/data-org/refine/templates/${id}`,
@@ -36,7 +37,7 @@ export function updateTemplate(id, data) {
 }
 
 // 删除模板
-export function deleteTemplate(id) {
+export function deleteTemplate(id: string) {
   return useHttp({
     method: 'delete',
     url: `/api/data-org/refine/templates/${id}`,
@@ -44,7 +45,7 @@ export function deleteTemplate(id) {
 }
 
 // 根据分组获取模板列表
-export function getTemplatesByGroup(groupId) {
+export function getTemplatesByGroup(groupId: string) {
   return useHttp({
     method: 'get',
     url: '/api/data-org/refine/templates/by-group',

@@ -16,7 +16,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 // 使用相对路径导入，确保能够正确找到文件
-import { useSmartRefine } from '../../../composables/smart-refine/useSmartRefine'
+import { useSmartRefine } from '../../../composables/refine/useRefineTask'
 
 const router = useRouter()
 const route = useRoute()

@@ -17,7 +17,11 @@
 import { ArrowRight, Check, CircleCheck, Finished, FolderAdd, List, SetUp, Upload, VideoPlay } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { computed, ref } from 'vue'
-import { useRefineMember } from '@/composables/smart-refine/useRefineMember'
+import { useRefineMember } from '~/composables/refine/useRefineMember'
+import SmartRefineStepCheck from '@/components/account/refine/wizard/StepCheck.vue'
+import SmartRefineStepConfirm from '@/components/account/refine/wizard/StepConfirm.vue'
+import SmartRefineStepProgress from '@/components/account/refine/wizard/StepProgress.vue'
+import SmartRefineStepResult from '@/components/account/refine/wizard/StepResult.vue'
 
 // 获取用户信息 (Nuxt useState)
 const userInfo = useState('dtcms_web_user_info')

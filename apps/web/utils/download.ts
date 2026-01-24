@@ -2,18 +2,20 @@
 
 /**
  * 导出/下载文件 (复用管理端逻辑)
- * @param {object} options 配置项
- * @param {string} options.url 请求URL
- * @param {object} options.params 请求参数
- * @param {string} [options.fileName] 自定义文件名
- * @param {boolean} [options.loading] 是否显示Loading
- * @param {Function} [options.onBefore] 请求前回调
- * @param {Function} [options.onSuccess] 成功回调
- * @param {Function} [options.onError] 失败回调
- * @param {Function} [options.onFinally] 完成回调
- * @param {Function} [options.api] API请求方法 (useHttp)
  */
-export async function exportFile(options) {
+interface ExportFileOptions {
+  url: string
+  params?: Record<string, any>
+  fileName?: string
+  loading?: boolean
+  onBefore?: () => void
+  onSuccess?: (fileName: string) => void
+  onError?: (error: any) => void
+  onFinally?: () => void
+  api: (config: any) => Promise<any>
+}
+
+export async function exportFile(options: ExportFileOptions) {
   const {
     url,
     params = {},
@@ -55,7 +57,7 @@ export async function exportFile(options) {
       url: fullUrl,
       responseType: 'blob', // 关键：指定返回类型为 blob
       loading, // 是否显示全局 loading
-      success: (res) => {
+      success: (res: any) => {
         // useHttp 的 success 回调返回的是 { status, contentType, pagination, data }
         // 这里的 res 实际上是 handleSuccess 返回的对象
         // 而 Blob 数据在 res.data 中
@@ -82,7 +84,7 @@ export async function exportFile(options) {
               if (filenameMatch && filenameMatch[1]) {
                 downloadFileName = filenameMatch[1].replace(/['"]/g, '')
                 try {
-                  downloadFileName = decodeURIComponent(downloadFileName)
+                  downloadFileName = decodeURIComponent(downloadFileName!)
                 }
                 catch (e) {
                   // 解码失败，使用原始文件名
@@ -124,7 +126,7 @@ export async function exportFile(options) {
           onSuccess(downloadFileName)
         }
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('导出失败:', error)
         if (onError) {
           onError(error)

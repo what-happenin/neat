@@ -2,6 +2,14 @@
 // 移植自 Admin 项目，适配 Web 端 Nuxt 环境
 
 class RealtimeClient {
+  eventSource: EventSource | null
+  listeners: Map<string, Set<(data: any) => void>>
+  dispatchers: Map<string, EventListener>
+  reconnectInterval: number
+  isConnecting: boolean
+  manualClose: boolean
+  guestId: string | null = null
+
   constructor() {
     this.eventSource = null
     this.listeners = new Map() // Map<eventName, Set<callback>>
@@ -28,7 +36,7 @@ class RealtimeClient {
     // 但根据 useToken.js 的实现，它返回的是 tokenObj.value (snapshot)
     // 所以这里的 token 是 value，不能用 .value
     // 为了兼容可能的修改，我们尝试安全获取
-    const accessToken = (token && typeof token === 'object' && 'value' in token) ? token.value?.accessToken : token?.accessToken
+    const accessToken = (token && typeof token === 'object' && 'value' in token) ? (token as any).value?.accessToken : (token as any)?.accessToken
 
     if (!accessToken) {
       console.warn('Realtime: No token available, using Anonymous mode')
@@ -133,7 +141,7 @@ class RealtimeClient {
   /**
    * 注册事件监听
    */
-  on(eventName, callback) {
+  on(eventName: string, callback: (data: any) => void) {
     if (!this.listeners.has(eventName)) {
       this.listeners.set(eventName, new Set())
       // 如果是新的事件名，且当前已连接，则需要绑定分发器
@@ -141,27 +149,28 @@ class RealtimeClient {
         this.bindDispatcher(eventName)
       }
     }
-    this.listeners.get(eventName).add(callback)
+    this.listeners.get(eventName)!.add(callback)
   }
 
   /**
    * 移除事件监听
    */
-  off(eventName, callback) {
+  off(eventName: string, callback: (data: any) => void) {
     if (this.listeners.has(eventName)) {
-      this.listeners.get(eventName).delete(callback)
+      this.listeners.get(eventName)!.delete(callback)
     }
   }
 
   /**
    * 内部方法：获取或创建分发器
    */
-  getDispatcher(eventName) {
+  getDispatcher(eventName: string): EventListener {
     if (!this.dispatchers.has(eventName)) {
-      const dispatcher = (e) => {
+      const dispatcher = ((e: Event) => {
+        const msgEvent = e as MessageEvent
         const callbacks = this.listeners.get(eventName)
         if (callbacks && callbacks.size > 0) {
-          let data = e.data
+          let data = msgEvent.data
           try {
             if (typeof data === 'string') {
               data = JSON.parse(data)
@@ -173,16 +182,16 @@ class RealtimeClient {
           }
           callbacks.forEach(cb => cb(data))
         }
-      }
+      }) as EventListener
       this.dispatchers.set(eventName, dispatcher)
     }
-    return this.dispatchers.get(eventName)
+    return this.dispatchers.get(eventName)!
   }
 
   /**
    * 内部方法：绑定分发器到 EventSource
    */
-  bindDispatcher(eventName) {
+  bindDispatcher(eventName: string) {
     if (!this.eventSource)
       return
     const dispatcher = this.getDispatcher(eventName)
