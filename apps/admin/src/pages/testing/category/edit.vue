@@ -19,8 +19,6 @@ const dialogVisible = computed({
   set: val => emits('update:modelValue', val),
 })
 
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
-
 function createDefaultModel(id = 0, parentId = null) {
   return {
     id,
@@ -55,6 +53,8 @@ const datas = reactive({
     ],
   },
 })
+
+const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
 
 const currentId = computed(() => props.id || 0)
 

@@ -24,8 +24,6 @@ const { confirmDelete } = useConfirmDelete(proxy)
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
 // 通用列表请求工具
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(TestingApi.patchBank, (val) => { datas.loading = val })
-
 // 枚举 (Store)
 const enumStore = useEnumStore()
 const activeStatusOptions = ref([])
@@ -51,6 +49,8 @@ const datas = reactive({
   // 排序
   orderBy: '-CreatedTime', // 默认按创建时间倒序
 })
+
+const { patchField } = usePatchField(TestingApi.patchBank, (val) => { datas.loading = val })
 
 async function loadEnums() {
   await enumStore.getEnums([ENUM_ACTIVE_STATUS])
@@ -187,7 +187,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
               :placeholder="$t('testing.bank.placeholder.name')"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
             <el-select
               v-model="datas.searchCourseId"

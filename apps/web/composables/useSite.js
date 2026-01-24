@@ -166,13 +166,10 @@ export async function useSite(type) {
   switch (type) {
     case 'site':
       return await siteState()
-      break
     case 'upload':
       return await uploadState()
-      break
     case 'member':
       return await memberState()
-      break
     default:
       return await configState()
   }

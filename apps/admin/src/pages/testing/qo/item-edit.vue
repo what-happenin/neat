@@ -268,7 +268,7 @@ defineExpose({ validate, getData })
           >
             {{ iss }}
           </el-tag>
-          <el-input v-model="issueInput" class="w-240 mr-6" placeholder="输入后回车新增" @keyup.enter.native="addIssue" />
+          <el-input v-model="issueInput" class="w-240 mr-6" placeholder="输入后回车新增" @keyup.enter="addIssue" />
           <el-button @click="addIssue">
             添加
           </el-button>

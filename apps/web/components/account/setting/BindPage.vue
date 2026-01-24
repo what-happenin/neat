@@ -150,7 +150,7 @@ function submitForm() {
           :rules="datas.rules"
           label-position="right"
           label-width="120px"
-          @submit.native.prevent
+          @submit.prevent
         >
           <el-row :gutter="40">
             <el-col :xs="24" :sm="24" :md="24">
@@ -203,7 +203,7 @@ function submitForm() {
           :rules="datas.rules"
           label-position="right"
           label-width="120px"
-          @submit.native.prevent
+          @submit.prevent
         >
           <el-row :gutter="40">
             <el-col :xs="24" :sm="24" :md="24">

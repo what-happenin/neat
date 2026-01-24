@@ -14,9 +14,9 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['page-change'])
+const emit = defineEmits(['pageChange'])
 function onPageChange(page) {
-  emit('page-change', page)
+  emit('pageChange', page)
 }
 </script>
 

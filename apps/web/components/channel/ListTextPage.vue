@@ -120,6 +120,12 @@ const props = defineProps({
     },
   },
 })
+// 使用ref暴露方法给父组件
+defineExpose({
+  initData,
+})
+// 获取当前站点信息
+const siteConfig = await useSite('site')
 // 声明变量
 const datas = reactive({
   loading: true,
@@ -155,7 +161,7 @@ async function initData() {
       datas.totalCount = res.pagination.totalCount
       datas.pageIndex = res.pagination.pageIndex
     },
-    error(err) {
+    error(_err) {
       datas.listData = []
     },
     complete() {
@@ -170,13 +176,6 @@ function handleCurrentChange(val) {
     initData()
   }
 }
-
-// 使用ref暴露方法给父组件
-defineExpose({
-  initData,
-})
-// 获取当前站点信息(必须在defineExpose后面，否则无法暴露)
-const siteConfig = await useSite('site')
 </script>
 
 <template>
@@ -185,15 +184,15 @@ const siteConfig = await useSite('site')
       <template #template>
         <el-row :gutter="props.gutter">
           <el-col
-            v-for="index in props.skeRow"
-            :key="index"
+            v-for="idx in props.skeRow"
+            :key="idx"
             :xs="props.lays.xs"
             :sm="props.lays.sm"
             :md="props.lays.md"
             :lg="props.lays.lg"
             :style="`margin-top:${props.gutter}px;`"
           >
-            <div v-for="index in props.skeRow" class="list-box radius-box marb-30 pad-20">
+            <div v-for="innerIdx in props.skeRow" :key="innerIdx" class="list-box radius-box marb-30 pad-20">
               <div class="txt-box">
                 <el-skeleton-item variant="h3" style="margin-top:1rem;width:60%;" />
                 <el-skeleton-item variant="h3" style="margin:1rem 0;width:100%;" />
@@ -207,7 +206,7 @@ const siteConfig = await useSite('site')
         <el-row :gutter="props.gutter">
           <el-col
             v-for="(item, index) in datas.listData"
-            :key="index"
+            :key="item.id || index"
             :xs="props.lays.xs"
             :sm="props.lays.sm"
             :md="props.lays.md"
@@ -235,7 +234,7 @@ const siteConfig = await useSite('site')
                 </div>
                 <div>
                   <div v-if="props.show.tag" class="tags">
-                    <el-tag v-for="text in item.labelTitle.split(',')">
+                    <el-tag v-for="(text, idx) in item.labelTitle.split(',')" :key="idx">
                       {{ text }}
                     </el-tag>
                   </div>

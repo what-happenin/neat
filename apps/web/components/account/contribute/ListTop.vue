@@ -124,7 +124,7 @@ onMounted(() => {
                 <div class="right">
                   <span v-if="item.status == 0" class="icon">待审</span>
                   <span v-else-if="item.status == 1" class="icon">通过</span>
-                  <span v-else="item.status == 2" class="icon">驳回</span>
+                  <span v-else-if="item.status == 2" class="icon">驳回</span>
                 </div>
               </div>
             </div>

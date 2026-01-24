@@ -42,7 +42,7 @@ async function initData() {
       datas.pageIndex = res.pagination.pageIndex
       datas.pageSize = res.pagination.pageSize
     },
-    error(err) {
+    error(_err) {
       datas.listData = []
     },
     complete() {
@@ -187,7 +187,7 @@ onMounted(() => {
               <el-tag v-else-if="scope.row.status == 1" effect="dark" type="success">
                 通过
               </el-tag>
-              <el-tag v-else="scope.row.status == 2" effect="dark" type="danger">
+              <el-tag v-else-if="scope.row.status == 2" effect="dark" type="danger">
                 驳回
               </el-tag>
             </template>
@@ -214,7 +214,7 @@ onMounted(() => {
             <el-tag v-else-if="item.status == 1" effect="dark" type="success" size="small">
               通过
             </el-tag>
-            <el-tag v-else="item.status == 2" effect="dark" type="danger" size="small">
+            <el-tag v-else-if="item.status == 2" effect="dark" type="danger" size="small">
               驳回
             </el-tag>
           </template>

@@ -75,7 +75,7 @@ initData()
               placeholder="名称/编码/描述"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
             <el-select v-model="datas.searchActive" class="w-160" placeholder="启用状态" clearable @change="initData">
               <el-option label="启用" :value="true" />

@@ -89,7 +89,7 @@ async function initData() {
         }
       })
     },
-  }).catch((err) => {})
+  }).catch((_err) => {})
   // 修改时赋值
   if (route.params.id) {
     await useHttp({
@@ -115,7 +115,7 @@ async function initData() {
           })
         }
       },
-    }).catch((err) => {})
+    }).catch((_err) => {})
     // 频道选项赋值
     handleChannelChange(datas.model.channelId)
   }
@@ -137,7 +137,7 @@ async function handleChannelChange(val) {
       // 获得频道扩展字段
       initFields()
     },
-  }).catch((err) => {})
+  }).catch((_err) => {})
 }
 // 初始化扩展字段
 function initFields() {
@@ -213,7 +213,7 @@ function initFields() {
       // 检查正则是否为null
       if (!(!obj.validPattern && typeof (obj.validPattern) != 'undefined' && obj.validPattern != 0)) {
         // 不为空，将字符串转成正则表达式
-        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'blur' }
+        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'blur' } // eslint-disable-line no-eval
         item.push(eleRule)
       }
     }
@@ -228,7 +228,7 @@ function initFields() {
       // 检查正则是否为null
       if (!(!obj.validPattern && typeof (obj.validPattern) != 'undefined' && obj.validPattern != 0)) {
         // 不为空，将字符串转成正则表达式
-        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'change' }
+        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'change' } // eslint-disable-line no-eval
         item.push(eleRule)
       }
     }
@@ -429,7 +429,7 @@ onMounted(() => {
         <!-- 多项单选 -->
         <template v-else-if="field.controlType == 'radio'">
           <el-radio-group v-model="field.fieldValue">
-            <el-radio v-for="(item, index) in field.options" :key="item[1]" :label="item[1]">
+            <el-radio v-for="item in field.options" :key="item[1]" :label="item[1]">
               {{ item[0] }}
             </el-radio>
           </el-radio-group>
@@ -437,7 +437,7 @@ onMounted(() => {
         <!-- 多项多选 -->
         <template v-else-if="field.controlType == 'checkbox'">
           <el-checkbox-group v-model="field.fieldValue">
-            <el-checkbox v-for="(item, index) in field.options" :key="item[1]" :label="item[1]">
+            <el-checkbox v-for="item in field.options" :key="item[1]" :label="item[1]">
               {{ item[0] }}
             </el-checkbox>
           </el-checkbox-group>

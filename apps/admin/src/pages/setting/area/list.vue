@@ -148,7 +148,7 @@ initData()
           </div>
           <div class="r-list">
             <div class="search-box">
-              <el-input v-model="datas.keyword" placeholder="输入关健字" clearable @clear="initData" @keyup.enter.native="initData">
+              <el-input v-model="datas.keyword" placeholder="输入关健字" clearable @clear="initData" @keyup.enter="initData">
                 <template #append>
                   <el-button icon="Search" @click="initData" />
                 </template>

@@ -9,6 +9,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "gen:system": "openapi-generator-cli generate -i http://localhost:5200/swagger/system/swagger.json -g typescript-axios -o ./api/generated/system --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=model,supportsES6=true"
   },
   "dependencies": {

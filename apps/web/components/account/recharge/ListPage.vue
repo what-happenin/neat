@@ -41,7 +41,7 @@ async function initData() {
       datas.pageIndex = res.pagination.pageIndex
       datas.pageSize = res.pagination.pageSize
     },
-    error(err) {
+    error(_err) {
       datas.listData = []
     },
     complete() {

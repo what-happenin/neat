@@ -74,7 +74,7 @@ onMounted(() => {
       </template>
       <template #default>
         <el-carousel :interval="props.interval" height="100%" style="height:100%;">
-          <el-carousel-item v-for="(item, index) in datas.listData.banners" :key="index" style="height:100%;">
+          <el-carousel-item v-for="(item, idx) in datas.listData.banners" :key="idx" style="height:100%;">
             <a :href="item.linkUrl" class="list-box">
               <img :src="common.loadFile(item.filePath)">
             </a>

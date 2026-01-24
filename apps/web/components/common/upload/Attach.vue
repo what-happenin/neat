@@ -11,7 +11,7 @@
 const props = defineProps({
   modelValue: {
     type: Array,
-    default: [],
+    default: () => [],
   },
   action: {
     type: String,

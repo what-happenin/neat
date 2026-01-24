@@ -41,7 +41,7 @@ async function initData() {
     success(res) {
       datas.userInfo = res.data
     },
-  }).catch((error) => {
+  }).catch((_error) => {
     // 为了让程序继续进行，在这里处理错误
   })
   // 加载评论
@@ -56,7 +56,7 @@ async function loadData() {
       datas.totalCount = res.pagination.totalCount
       datas.pageIndex = res.pagination.pageIndex
     },
-    error(err) {
+    error(_err) {
       datas.listData = []
     },
     complete() {

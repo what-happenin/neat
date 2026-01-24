@@ -13,7 +13,6 @@ const tableRef = ref(null)
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(ManagerOrgApi.patchOrg, (val) => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -29,6 +28,8 @@ const datas = reactive({
   editId: 0,
   parentId: null,
 })
+
+const { patchField } = usePatchField(ManagerOrgApi.patchOrg, (val) => { datas.loading = val })
 
 // 加载筛选用的组织树
 async function loadParentList() {
@@ -142,7 +143,7 @@ function handleSaved() {
               placeholder="组织名称/编码"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
 
             <!-- 父级组织筛选 -->

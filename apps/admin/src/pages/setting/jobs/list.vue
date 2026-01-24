@@ -141,9 +141,9 @@ onUnmounted(() => {
               :placeholder="$t('jobs.keywords')"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
-            <el-input v-model="datas.category" class="w-160" :placeholder="$t('jobs.categoryPlaceholder')" clearable @keyup.enter.native="initData" />
+            <el-input v-model="datas.category" class="w-160" :placeholder="$t('jobs.categoryPlaceholder')" clearable @keyup.enter="initData" />
             <el-select v-model="datas.searchStatus" class="w-160" :placeholder="$t('jobs.statusPlaceholder')" clearable @change="initData">
               <el-option v-for="opt in jobStatusOptions" :key="opt.value" :label="$t(opt.label)" :value="opt.value" />
             </el-select>
@@ -198,37 +198,34 @@ onUnmounted(() => {
           <el-table-column :label="$t('jobs.total')" prop="total" width="100" sortable="custom" />
           <el-table-column :label="$t('jobs.succeeded')" prop="succeeded" width="100" sortable="custom" />
           <el-table-column :label="$t('jobs.failed')" prop="failed" width="100" sortable="custom" />
-          <el-table-column :label="$t('jobs.progress')" prop="progress" width="180" sortable="custom">
+          <el-table-column :label="$t('jobs.progress')" prop="progress" width="100" sortable="custom">
             <template #default="scope">
-              <el-progress :percentage="scope.row.progress" :status="scope.row.status === 3 ? 'exception' : (scope.row.progress === 100 ? 'success' : '')" />
+              <el-progress :percentage="scope.row.progress || 0" />
             </template>
           </el-table-column>
-          <el-table-column :label="$t('jobs.startedAt')" prop="startedAt" width="170" sortable="custom" />
-          <el-table-column :label="$t('jobs.finishedAt')" prop="finishedAt" width="170" sortable="custom" />
-          <el-table-column :label="$t('jobs.createdTime')" prop="createdTime" width="170" sortable="custom" />
-          <el-table-column fixed="right" :label="$t('jobs.operation')" width="120">
+          <el-table-column :label="$t('jobs.startedAt')" prop="startedAt" width="180" sortable="custom" />
+          <el-table-column :label="$t('jobs.finishedAt')" prop="finishedAt" width="180" sortable="custom" />
+          <el-table-column :label="$t('jobs.createdTime')" prop="createdTime" width="180" sortable="custom" />
+          <el-table-column :label="$t('jobs.operation')" width="100" fixed="right">
             <template #default="scope">
-              <el-button size="small" icon="View" @click="openDetail(scope.row.id)">
-                {{ $t('jobs.viewDetail') }}
+              <el-button link type="primary" @click="openDetail(scope.row.id)">
+                {{ $t('jobs.detail') }}
               </el-button>
             </template>
           </el-table-column>
         </el-table>
+        <div class="pagination">
+          <el-pagination
+            v-model:current-page="p.pageIndex"
+            v-model:page-size="p.pageSize"
+            :total="p.totalCount"
+            :page-sizes="p.pageSizes"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </el-card>
-
-      <Pager
-        :page-index="p.pageIndex"
-        :page-size="p.pageSize"
-        :total-count="p.totalCount"
-        @update:page-size="val => handleSizeChange(val)"
-        @update:page-index="val => handleCurrentChange(val)"
-      />
     </div>
   </div>
 </template>
-
-  <style scoped>
-  .w-320 { width: 320px; }
-  .w-240 { width: 240px; }
-  .w-160 { width: 160px; }
-  </style>

@@ -195,6 +195,32 @@ export function useSmartRefine() {
     currentStep.value = 'confirm'
   }
 
+  // 第五步: 获取结果
+  const fetchResult = async (jid, pageIndex = 1, pageSize = 20, status = -1) => {
+    try {
+      // 注意: 后端 PageParameter 使用 PageIndex
+      const res = await getRefineTaskResult(jid, { pageIndex, pageSize, status })
+
+      previewData.value = {
+        total: res.data.total,
+        success: res.data.success,
+        failed: res.data.failed,
+        pagedTotal: res.data.pagedTotal,
+        columns: res.data.columns,
+        rows: res.data.rows,
+        pageIndex,
+        pageSize,
+        status,
+      }
+      currentStep.value = 'result'
+    }
+    catch (e) {
+      console.error(e)
+      ElMessage.error('获取结果失败')
+      processingStatus.value = 'failed'
+    }
+  }
+
   // 第三步 -> 第四步: 开始处理
   const startProcessing = async () => {
     // 防止重复点击
@@ -246,32 +272,6 @@ export function useSmartRefine() {
       console.error(e)
       processingStatus.value = 'failed'
       ElMessage.error(`启动任务失败: ${e.message || '未知错误'}`)
-    }
-  }
-
-  // 第五步: 获取结果
-  const fetchResult = async (jid, pageIndex = 1, pageSize = 20, status = -1) => {
-    try {
-      // 注意: 后端 PageParameter 使用 PageIndex
-      const res = await getRefineTaskResult(jid, { pageIndex, pageSize, status })
-
-      previewData.value = {
-        total: res.data.total,
-        success: res.data.success,
-        failed: res.data.failed,
-        pagedTotal: res.data.pagedTotal,
-        columns: res.data.columns,
-        rows: res.data.rows,
-        pageIndex,
-        pageSize,
-        status,
-      }
-      currentStep.value = 'result'
-    }
-    catch (e) {
-      console.error(e)
-      ElMessage.error('获取结果失败')
-      processingStatus.value = 'failed'
     }
   }
 

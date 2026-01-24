@@ -87,7 +87,7 @@ function getDataTypeTag(type) {
               </el-table-column>
 
               <el-table-column label="校验结果" width="100" align="center">
-                <template #default="scope">
+                <template #default>
                   <el-tag type="success" size="small" effect="plain">
                     <el-icon><ElIconCheck /></el-icon> 校验通过
                   </el-tag>

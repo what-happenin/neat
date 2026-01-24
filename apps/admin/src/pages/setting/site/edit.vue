@@ -5,7 +5,7 @@ import UploadImage from '../../../components/upload/UploadImage.vue'
 
 // 接收props传值
 const props = defineProps({
-  id: 0,
+  id: { type: Number, default: 0 },
 })
 // 通知父组件响应
 const emit = defineEmits(['loadMenu'])

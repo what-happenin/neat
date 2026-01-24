@@ -22,8 +22,6 @@ const dialogVisible = computed({
   get: () => props.modelValue,
   set: val => emits('update:modelValue', val),
 })
-// 计算属性：动态标题
-const dialogTitle = computed(() => (datas.model.id > 0 ? t('testing.bank.dialog.edit') : t('testing.bank.dialog.add')))
 
 // 工厂方法：创建默认实体模型
 function createDefaultModel(id = 0) {
@@ -55,6 +53,9 @@ const datas = reactive({
     ],
   },
 })
+
+// 计算属性：动态标题
+const dialogTitle = computed(() => (datas.model.id > 0 ? t('testing.bank.dialog.edit') : t('testing.bank.dialog.add')))
 
 const currentId = computed(() => props.id || 0)
 

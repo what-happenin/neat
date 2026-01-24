@@ -10,8 +10,6 @@ const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(TestingApi.patchCategory, (val) => { datas.loading = val })
-
 const datas = reactive({
   loading: false,
   keyword: '',
@@ -26,6 +24,8 @@ const datas = reactive({
   bankOptions: [],
   parentList: [],
 })
+
+const { patchField } = usePatchField(TestingApi.patchCategory, (val) => { datas.loading = val })
 
 async function loadBankOptions() {
   const res = await TestingApi.getBankOptions({ limit: 500 })
@@ -136,7 +136,7 @@ initData()
               placeholder="输入关键字"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
             <!-- 题库筛选 -->
             <el-select

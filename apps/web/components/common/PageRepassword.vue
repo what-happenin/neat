@@ -11,22 +11,6 @@ const phoneFormRef = ref(null)
 const emailFormRef = ref(null)
 // 获取当前站点信息
 const siteConfig = await useSite('site')
-// 自定义表单验证，必须放在datas之前
-function validatePass(rule, value, callback) {
-  let newPassword = datas.phoneForm.newPassword
-  if (datas.activeName == 'email') {
-    newPassword = datas.emailForm.newPassword
-  }
-  if (value == null || value == '') {
-    callback(new Error('请输入确认密码'))
-  }
-  else if (value !== newPassword) {
-    callback(new Error('两次输入密码不一致'))
-  }
-  else {
-    callback()
-  }
-}
 // 声明变量
 const datas = reactive({
   activeName: 'phone',
@@ -46,30 +30,49 @@ const datas = reactive({
     codeKey: null,
     codeValue: null,
   },
-  rules: {
-    email: [
-      { required: true, message: '请输入邮箱账户', trigger: 'blur' },
-      { pattern: /^(\w)+(\.\w+)*@(\w)+((\.\w+)+)$/, message: '邮箱格式有误', trigger: 'blur' },
-    ],
-    phone: [
-      { required: true, message: '请输入手机号码', trigger: 'blur' },
-      { pattern: /^1\d{10}$/, message: '手机号码格式不正确', trigger: 'blur' },
-    ],
-    codeValue: [
-      { required: true, message: '请输入验证码', trigger: 'blur' },
-      { lmin: 4, max: 8, message: '请输入 4 到 8 位的验证码', trigger: 'blur' },
-    ],
-    newPassword: [
-      { required: true, message: '请输入新密码', trigger: 'blur' },
-      { min: 6, max: 128, message: '密码长度在至少6位', trigger: 'blur' },
-      { pattern: /^(?!\d+$)(?![a-z]+$)[0-9A-Z]{6,20}$/i, message: '必须英文字母数字组合', trigger: 'blur' },
-    ],
-    confirmPassword: [
-      { required: true, message: '请输入确认密码', trigger: 'blur' },
-      { required: true, validator: validatePass, trigger: 'blur' },
-    ],
-  },
+  rules: {},
 })
+
+// 自定义表单验证，必须放在datas之前
+function validatePass(rule, value, callback) {
+  let newPassword = datas.phoneForm.newPassword
+  if (datas.activeName == 'email') {
+    newPassword = datas.emailForm.newPassword
+  }
+  if (value == null || value == '') {
+    callback(new Error('请输入确认密码'))
+  }
+  else if (value !== newPassword) {
+    callback(new Error('两次输入密码不一致'))
+  }
+  else {
+    callback()
+  }
+}
+
+datas.rules = {
+  email: [
+    { required: true, message: '请输入邮箱账户', trigger: 'blur' },
+    { pattern: /^(\w)+(\.\w+)*@(\w)+((\.\w+)+)$/, message: '邮箱格式有误', trigger: 'blur' },
+  ],
+  phone: [
+    { required: true, message: '请输入手机号码', trigger: 'blur' },
+    { pattern: /^1\d{10}$/, message: '手机号码格式不正确', trigger: 'blur' },
+  ],
+  codeValue: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { lmin: 4, max: 8, message: '请输入 4 到 8 位的验证码', trigger: 'blur' },
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, max: 128, message: '密码长度在至少6位', trigger: 'blur' },
+    { pattern: /^(?!\d+$)(?![a-z]+$)[0-9A-Z]{6,20}$/i, message: '必须英文字母数字组合', trigger: 'blur' },
+  ],
+  confirmPassword: [
+    { required: true, message: '请输入确认密码', trigger: 'blur' },
+    { required: true, validator: validatePass, trigger: 'blur' },
+  ],
+}
 
 // 提交表单
 function submitForm() {
@@ -185,7 +188,7 @@ function countDown() {
     </div>
     <el-tabs v-model="datas.activeName" @tab-change="handleTabChange">
       <el-tab-pane label="手机取回" name="phone">
-        <el-form ref="phoneFormRef" :model="datas.phoneForm" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="phoneFormRef" :model="datas.phoneForm" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="phone" class="input-box">
             <el-input v-model="datas.phoneForm.phone" type="text" placeholder="请输入手机号码" :prefix-icon="ElIconUser" autocomplete="off" />
           </el-form-item>
@@ -216,7 +219,7 @@ function countDown() {
       </el-tab-pane>
 
       <el-tab-pane label="邮箱取回" name="email">
-        <el-form ref="emailFormRef" :model="datas.emailForm" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="emailFormRef" :model="datas.emailForm" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="email" class="input-box">
             <el-input v-model="datas.emailForm.email" type="text" placeholder="请输入邮箱账户" :prefix-icon="ElIconUser" autocomplete="off" />
           </el-form-item>

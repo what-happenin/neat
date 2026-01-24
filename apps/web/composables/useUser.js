@@ -19,7 +19,6 @@ export async function useUser(type) {
   switch (type) {
     case 'clear':
       return await clearState()
-      break
     default:
       return await infoState()
   }

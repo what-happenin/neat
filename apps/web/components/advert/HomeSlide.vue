@@ -68,7 +68,7 @@ onMounted(() => {
 <template>
   <div ref="divRef">
     <el-carousel class="slide-box" :interval="props.interval">
-      <el-carousel-item v-for="(item, index) in datas.listData.banners" class="item-box">
+      <el-carousel-item v-for="item in datas.listData.banners" :key="item.id" class="item-box">
         <div class="img-box">
           <img :src="common.loadFile(item.filePath)">
         </div>

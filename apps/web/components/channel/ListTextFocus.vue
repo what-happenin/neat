@@ -168,7 +168,7 @@ onMounted(() => {
               <span class="meta">{{ item.zhaiyao }}</span>
               <span class="info">
                 <div class="tags">
-                  <el-tag v-for="title in item.categoryTitle.split(',')">{{ title }}</el-tag>
+                  <el-tag v-for="(title, idx) in item.categoryTitle.split(',')" :key="idx">{{ title }}</el-tag>
                 </div>
                 <div class="time">{{ item.addTime }}</div>
               </span>

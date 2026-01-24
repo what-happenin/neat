@@ -101,6 +101,13 @@ const props = defineProps({
 })
 // Ref声明
 const divRef = ref(null)
+// 使用ref暴露方法给父组件
+defineExpose({
+  initData,
+})
+
+// 获取当前站点信息
+const siteConfig = await useSite('site')
 // 声明变量
 const datas = reactive({
   loading: true,
@@ -136,7 +143,7 @@ async function initData() {
       datas.totalCount = res.pagination.totalCount
       datas.pageIndex = res.pagination.pageIndex
     },
-    error(err) {
+    error(_err) {
       datas.listData = []
     },
     complete() {
@@ -151,13 +158,6 @@ function handleCurrentChange(val) {
     initData()
   }
 }
-
-// 使用ref暴露方法给父组件
-defineExpose({
-  initData,
-})
-// 获取当前站点信息(必须在defineExpose后面，否则无法暴露)
-const siteConfig = await useSite('site')
 </script>
 
 <template>
@@ -165,7 +165,14 @@ const siteConfig = await useSite('site')
     <el-skeleton :loading="datas.loading" animated>
       <template #template>
         <el-row :gutter="props.gutter" class="marb-30">
-          <el-col v-for="index in props.skeRow" :xs="props.lays.xs" :sm="props.lays.sm" :md="props.lays.md" :lg="props.lays.lg">
+          <el-col
+            v-for="index in props.skeRow"
+            :key="index"
+            :xs="props.lays.xs"
+            :sm="props.lays.sm"
+            :md="props.lays.md"
+            :lg="props.lays.lg"
+          >
             <div class="list-box">
               <div class="img-box" :style="`aspect-ratio:${props.mode}`">
                 <el-skeleton-item variant="image" style="width:100%;height: 100%;" />
@@ -215,7 +222,7 @@ const siteConfig = await useSite('site')
                 </div>
                 <div v-if="props.show.tag || props.show.like || props.show.msg" class="foot">
                   <div v-if="props.show.tag" class="tags">
-                    <el-tag v-for="text in item.categoryTitle.split(',')">
+                    <el-tag v-for="(text, idx) in item.categoryTitle.split(',')" :key="idx">
                       {{ text }}
                     </el-tag>
                   </div>

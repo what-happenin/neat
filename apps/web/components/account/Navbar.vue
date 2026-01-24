@@ -102,6 +102,9 @@ function exit() {
       </client-only>
     </div>
   </div>
+  <div v-else class="navbar-skeleton">
+    <el-skeleton :rows="5" animated />
+  </div>
 </template>
 
 <style lang="scss" scoped>
@@ -212,8 +215,3 @@ $member-muted-3-color: var(--muted-3-color, #b1b1b1);
   }
 }
 </style>
-
-  <div v-else class="navbar-skeleton">
-    <el-skeleton :rows="5" animated />
-  </div>
-</template>

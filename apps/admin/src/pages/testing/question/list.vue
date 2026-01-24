@@ -260,7 +260,7 @@ function handleImportSuccess(result) {
               placeholder="题目内容/标签"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
 
             <!-- 题库筛选（轻量 options） -->

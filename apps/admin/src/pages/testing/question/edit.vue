@@ -23,7 +23,6 @@ const dialogVisible = computed({
   get: () => props.modelValue,
   set: val => emits('update:modelValue', val),
 })
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑题目' : '新增题目'))
 
 // 默认模型工厂
 function createDefaultModel(id = 0) {
@@ -61,6 +60,8 @@ const datas = reactive({
     tags: [{ max: 500, message: '标签不可超过500字符', trigger: 'blur' }],
   },
 })
+
+const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑题目' : '新增题目'))
 
 const currentId = computed(() => props.id || 0)
 

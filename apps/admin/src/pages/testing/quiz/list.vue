@@ -92,7 +92,7 @@ initData()
               placeholder="名称/编码/描述"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
             <el-select v-model="datas.searchStatus" class="w-160" placeholder="测验状态" clearable @change="initData">
               <el-option v-for="opt in quizStatusOptions" :key="opt.value" :label="opt.label" :value="opt.value" />

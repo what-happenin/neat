@@ -63,7 +63,7 @@ function replaceFilePath(list, propName) {
     return
   const values = []
   for (let i = 0; i < list.length; i++) {
-    if (list[i].hasOwnProperty(propName)) {
+    if (Object.prototype.hasOwnProperty.call(list[i], propName)) {
       values.push(common.loadFile(list[i][propName]))
     }
   }

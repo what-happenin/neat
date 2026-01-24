@@ -55,7 +55,7 @@ async function initData() {
     complete() {
       datas.loading = false
     },
-  }).catch((err) => {})
+  }).catch((_err) => {})
 
   // 加载支付方式列表
   let sendUrl = `/client/payment/view/10?siteId=${siteConfig.id}`
@@ -73,7 +73,7 @@ async function initData() {
     success(res) {
       datas.paymentList = res.data
     },
-  }).catch((err) => {})
+  }).catch((_err) => {})
 
   // 选中订单支付方式
   const obj = datas.paymentList.find(item => item.id === datas.model.paymentId)
@@ -418,8 +418,8 @@ onMounted(() => {
 	}
 	.native-box {
 		display: flex;
-	    flex-direction: column;
-	    align-items: center;
+		flex-direction: column;
+		align-items: center;
 		.img-box {
 			position: relative;
 			width: 298px;

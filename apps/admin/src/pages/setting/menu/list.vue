@@ -13,8 +13,6 @@ const tableRef = ref(null)
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(SiteMenuApi.patch, (val) => { datas.loading = val })
-
 const datas = reactive({
   loading: false,
   keyword: '',
@@ -29,6 +27,8 @@ const datas = reactive({
   editId: 0,
   parentId: null,
 })
+
+const { patchField } = usePatchField(SiteMenuApi.patch, (val) => { datas.loading = val })
 
 // 加载筛选用的菜单树
 async function loadParentList() {
@@ -147,7 +147,7 @@ function handleSaved() {
               placeholder="菜单名称"
               clearable
               @clear="initData"
-              @keyup.enter.native="initData"
+              @keyup.enter="initData"
             />
 
             <!-- 父级菜单筛选 -->

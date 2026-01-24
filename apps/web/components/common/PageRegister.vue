@@ -227,7 +227,7 @@ initData()
     </div>
     <el-tabs v-model="datas.activeName" @tab-change="handleTabChange">
       <el-tab-pane label="用户名注册" name="name">
-        <el-form ref="userFormRef" :model="datas.userForm" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="userFormRef" :model="datas.userForm" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="userName" class="input-box">
             <el-input v-model="datas.userForm.userName" type="text" placeholder="请输入账户名" :prefix-icon="ElIconUser" autocomplete="off" />
           </el-form-item>
@@ -254,7 +254,7 @@ initData()
       </el-tab-pane>
 
       <el-tab-pane label="手机注册" name="mobile">
-        <el-form ref="phoneFormRef" :model="datas.phoneForm" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="phoneFormRef" :model="datas.phoneForm" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="phone" class="input-box">
             <el-input v-model="datas.phoneForm.phone" type="text" placeholder="请输入手机号码" :prefix-icon="ElIconUser" />
           </el-form-item>
@@ -283,7 +283,7 @@ initData()
       </el-tab-pane>
 
       <el-tab-pane label="邮箱注册" name="email">
-        <el-form ref="emailFormRef" :model="datas.emailForm" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="emailFormRef" :model="datas.emailForm" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="email" class="input-box">
             <el-input v-model="datas.emailForm.email" type="text" placeholder="请输入邮箱账户" :prefix-icon="ElIconUser" />
           </el-form-item>

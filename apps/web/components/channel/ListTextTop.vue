@@ -224,7 +224,7 @@ onMounted(() => {
                 </div>
                 <div>
                   <div v-if="props.show.tag" class="tags">
-                    <el-tag v-for="text in item.labelTitle.split(',')">
+                    <el-tag v-for="(text, idx) in item.labelTitle.split(',')" :key="idx">
                       {{ text }}
                     </el-tag>
                   </div>

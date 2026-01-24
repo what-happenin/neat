@@ -39,7 +39,7 @@ datas.listData = categoryRes.value?.data
 </script>
 
 <template>
-  <div v-for="(item, index) in datas.listData">
+  <div v-for="item in datas.listData" :key="item.id">
     <slot :item="item" />
   </div>
 </template>

@@ -6,7 +6,7 @@ import FormBox from '../../../components/layout/FormBox.vue'
 
 // 接收props传值
 const props = defineProps({
-  id: 0,
+  id: { type: Number, default: 0 },
 })
 // 获取全局属性
 const { proxy } = getCurrentInstance()

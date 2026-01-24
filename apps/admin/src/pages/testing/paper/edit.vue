@@ -8,8 +8,6 @@ const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 
 const dialogVisible = computed({ get: () => props.modelValue, set: val => emits('update:modelValue', val) })
-const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
-
 function createDefaultModel(id = 0) {
   return {
     id,
@@ -36,6 +34,8 @@ const datas = reactive({
     passScore: [{ required: true, message: '请输入及格分数', trigger: 'blur' }],
   },
 })
+
+const dialogTitle = computed(() => (datas.model.id > 0 ? '编辑' : '新增'))
 
 const currentId = computed(() => props.id || 0)
 

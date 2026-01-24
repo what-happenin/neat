@@ -166,7 +166,14 @@ onMounted(() => {
     <el-skeleton :loading="datas.loading" animated>
       <template #template>
         <el-row :gutter="props.gutter">
-          <el-col v-for="index in props.skeRow" :xs="props.lays.xs" :sm="props.lays.sm" :md="props.lays.md" :lg="props.lays.lg">
+          <el-col
+            v-for="index in props.skeRow"
+            :key="index"
+            :xs="props.lays.xs"
+            :sm="props.lays.sm"
+            :md="props.lays.md"
+            :lg="props.lays.lg"
+          >
             <div class="list-box">
               <div class="img-box" :style="`aspect-ratio:${props.mode}`">
                 <el-skeleton-item variant="image" style="width:100%;height: 100%;" />
@@ -216,7 +223,7 @@ onMounted(() => {
                 </div>
                 <div v-if="props.show.tag || props.show.like || props.show.msg" class="foot">
                   <div v-if="props.show.tag" class="tags">
-                    <el-tag v-for="text in item.categoryTitle.split(',')">
+                    <el-tag v-for="(text, idx) in item.categoryTitle.split(',')" :key="idx">
                       {{ text }}
                     </el-tag>
                   </div>

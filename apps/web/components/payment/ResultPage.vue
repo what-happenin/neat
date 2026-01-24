@@ -44,7 +44,7 @@ async function initData() {
     complete() {
       datas.loading = false
     },
-  }).catch((err) => {})
+  }).catch((_err) => {})
 }
 
 // 页面完成后执行
