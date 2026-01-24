@@ -16,13 +16,13 @@ export default {
     if (!val)
       return
     const runConfig = useRuntimeConfig()
-    let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    let newVal = val.replace(/<img\s+[^>]*?src=['"]([^'"]+)[^>]*?>/gi, (match, capture) => {
       if (!capture.toLowerCase().startsWith('http')) {
         return match.replace(capture, runConfig.public.baseURL + capture)
       }
       return match
     })
-    newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    newVal = newVal.replace(/<source\s+[^>]*?src=['"]([^'"]+)[^>]*?>/gi, (match, capture) => {
       if (!capture.toLowerCase().startsWith('http')) {
         return match.replace(capture, runConfig.public.baseURL + capture)
       }
@@ -35,13 +35,13 @@ export default {
     if (!val)
       return
     const runConfig = useRuntimeConfig()
-    let newVal = val.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    let newVal = val.replace(/<img\s+[^>]*?src=['"]([^'"]+)[^>]*?>/gi, (match, capture) => {
       if (capture.includes(runConfig.public.baseURL)) {
         return match.replace(runConfig.public.baseURL, '')
       }
       return match
     })
-    newVal = newVal.replace(/<source [^>]*src=['"]([^'"]+)[^>]*>/gi, (match, capture) => {
+    newVal = newVal.replace(/<source\s+[^>]*?src=['"]([^'"]+)[^>]*?>/gi, (match, capture) => {
       if (capture.includes(runConfig.public.baseURL)) {
         return match.replace(runConfig.public.baseURL, '')
       }
@@ -60,7 +60,7 @@ export default {
   // 跳转链接
   linkUrl: (...args) => {
     const router = useRouter()
-    if (args.length == 2) {
+    if (args.length === 2) {
       router.push({ path: args[0], query: args[1] })
     }
     else {

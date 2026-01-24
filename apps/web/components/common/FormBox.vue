@@ -74,3 +74,48 @@ onMounted(() => {
     </el-skeleton>
   </div>
 </template>
+
+<style scoped lang="scss">
+.form-tabs {
+  :deep(.el-tabs__nav-wrap:after) {
+    height: 1px;
+    background: var(--main-border-color);
+  }
+}
+
+.form-box {
+  :deep(.el-form-item__label) {
+    color: var(--muted-3-color);
+    font-size: 0.875rem;
+  }
+  :deep(.el-tree-node__content) {
+    font-size: 0.875rem;
+    height: 2rem;
+  }
+
+  @include respond-to('tablet') {
+    :deep(.el-form-item) {
+      display: block;
+      margin-bottom: 15px;
+
+      .el-form-item__label {
+        float: none;
+        display: block;
+        text-align: left;
+        width: 100% !important;
+        padding-bottom: 5px;
+      }
+
+      .el-form-item__content {
+        margin-left: 0 !important;
+        width: 100%;
+
+        .el-input,
+        .el-select {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+</style>

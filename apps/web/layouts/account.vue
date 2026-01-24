@@ -83,13 +83,18 @@ watch(() => route.path, () => {
 
 <style lang="scss" scoped>
 .account-box {
-	// Min-Height Strategy from Refactoring Plan 4.1
-    // Modified: PC uses Flexbox in default layout now, but we keep this for structure stability
-	min-height: calc(100vh - 380px);
+  // Min-Height Strategy from Refactoring Plan 4.1
+  min-height: calc(100vh - 380px);
 
-	@media (max-width: 768px) {
-		min-height: auto;
-	}
+  @media (max-width: 768px) {
+    min-height: auto;
+  }
+}
+
+.container {
+  padding-bottom: 1.25rem;
+  position: relative;
+  height: 100%;
 }
 
 // 移动端间距辅助

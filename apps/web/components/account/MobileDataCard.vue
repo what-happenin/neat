@@ -29,13 +29,13 @@ const props = defineProps({
 </template>
 
 <style scoped>
-	/*
-	Styles are primarily handled by global .mobile-data-list in _member.scss
-	Adding basic flex layout here for safety
-	*/
-	.item-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
+/*
+  Styles are primarily handled by global .mobile-data-list in _member.scss
+  Adding basic flex layout here for safety
+*/
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 </style>

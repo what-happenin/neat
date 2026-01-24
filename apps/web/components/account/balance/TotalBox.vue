@@ -53,3 +53,43 @@ onMounted(async () => {
     </el-skeleton>
   </div>
 </template>
+
+<style lang="scss" scoped>
+$member-link-color: #5c7cff;
+$member-muted-color: var(--muted-color, #777);
+$member-price-color: #ff6f06;
+
+.count-box {
+  &.even {
+    .text {
+      color: $member-link-color;
+    }
+  }
+  .title {
+    display: block;
+    color: $member-muted-color;
+    font-size: 0.93rem;
+    i {
+      margin-left: 5px;
+      font-size: 0.75rem;
+    }
+  }
+  .text {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 1rem;
+    color: $member-price-color;
+    .num {
+      font-size: 0.6rem;
+      b {
+        margin-right: 3px;
+        font-size: 2rem;
+      }
+    }
+    .icon {
+      font-size: 1.25rem;
+    }
+  }
+}
+</style>

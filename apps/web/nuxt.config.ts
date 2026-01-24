@@ -15,6 +15,13 @@ export default defineNuxtConfig({
   },
   vite: {
     build: { chunkSizeWarningLimit: 1600 },
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: '@use "~/assets/scss/abstracts/_variables.scss" as *; @use "~/assets/scss/abstracts/_mixins.scss" as *;'
+        }
+      }
+    }
   },
   devtools: { enabled: true },
   app: {

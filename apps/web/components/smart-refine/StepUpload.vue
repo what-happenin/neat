@@ -194,3 +194,130 @@ function handleNext() {
     </template>
   </StepBaseLayout>
 </template>
+
+<style scoped lang="scss">
+.step-upload {
+  display: flex;
+  gap: 40px;
+  height: 100%;
+  min-height: 400px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  &__section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #EBEEF5;
+    border-radius: 8px;
+    padding: 20px;
+    transition: all 0.3s;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border-color: #dcdfe6;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    
+    .icon { font-size: 1.2rem; color: var(--el-color-primary); }
+    .title { font-weight: bold; font-size: 1.1rem; color: var(--el-text-color-primary); }
+  }
+
+  &__desc {
+    font-size: 0.9rem;
+    color: var(--el-text-color-secondary);
+    margin-bottom: 20px;
+    min-height: 40px; /* 对齐 */
+  }
+
+  &__box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    // Element Plus 样式覆盖
+    :deep(.el-upload) {
+      width: 100%;
+      .el-upload-dragger {
+        width: 100%;
+        height: 100%;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: #fbfdff;
+      }
+    }
+    
+    :deep(.el-upload-list) {
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+  }
+
+  &__actions {
+    margin-top: 10px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    .info-icon {
+      color: var(--el-text-color-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      transition: color 0.3s;
+      
+      &:hover {
+        color: var(--el-color-primary);
+      }
+    }
+  }
+
+  &__tips {
+    margin-top: 15px;
+    background: #f4f4f5;
+    padding: 10px 15px;
+    border-radius: 4px;
+    
+    .tips-list {
+      padding-left: 20px;
+      margin: 0;
+      li {
+        color: var(--el-text-color-regular);
+        font-size: 0.8rem;
+        line-height: 1.5;
+        list-style-type: disc;
+      }
+    }
+  }
+}
+
+// Mobile Adaptation
+@media only screen and (max-width: 768px) {
+  .step-upload {
+    flex-direction: column;
+    gap: 20px;
+    
+    &__section {
+      width: 100%;
+    }
+    
+    &__box {
+      :deep(.el-upload-dragger) {
+        min-height: 150px;
+      }
+    }
+  }
+}
+</style>

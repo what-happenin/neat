@@ -16,7 +16,7 @@ class RealtimeClient {
    */
   connect() {
     // 仅在客户端执行
-    if (process.server)
+    if (import.meta.server)
       return
 
     if (this.eventSource || this.isConnecting)
@@ -103,7 +103,7 @@ class RealtimeClient {
    */
   getGuestId() {
     // 尝试从 localStorage 获取 (客户端 only)
-    if (process.client) {
+    if (import.meta.client) {
       let gid = localStorage.getItem('edua_guest_id')
       if (!gid) {
         gid = `guest_${Math.random().toString(36).substring(2, 15)}`

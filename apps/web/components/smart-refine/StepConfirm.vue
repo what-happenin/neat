@@ -75,5 +75,42 @@ defineEmits(['start', 'back'])
 </template>
 
 <style scoped lang="scss">
-// 样式已迁移至 assets/scss/_smart-refine.scss
+.step-confirm {
+  max-width: 600px;
+  margin: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  &__summary {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed #e0e0e0;
+
+      &:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .label { color: var(--el-text-color-regular); }
+      .value { font-weight: 500; color: var(--el-text-color-primary); }
+
+      &.highlight .value {
+        color: var(--el-color-primary);
+        font-weight: bold;
+      }
+    }
+  }
+}
 </style>

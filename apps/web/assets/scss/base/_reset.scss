@@ -1,0 +1,41 @@
+// 浏览器重置与全局基础样式
+
+* {
+	box-sizing: border-box;
+	font-family: "Microsoft Yahei","WenQuanYi Micro Hei", sans-serif;
+}
+
+h1,h2,h3,h4,h5 {
+	margin: 0;
+	padding: 0;
+}
+
+a {
+	color: var(--main-color);
+	text-decoration: none;
+	outline: 0;
+	background-color: transparent;
+    cursor: pointer;
+    transition: color .2s,background .3s,opacity .3s,box-shadow .3s,transform .3s;
+
+    &:hover, &:active {
+        color: var(--main-color);
+        text-decoration: none;
+        outline: 0;
+        background-color: transparent;
+    }
+}
+
+ol, ul {
+	list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+	padding: 0;
+	margin: 0;
+	color: var(--main-color);
+	background: var(--body-bg-color);
+	line-height: 1.5em;
+}

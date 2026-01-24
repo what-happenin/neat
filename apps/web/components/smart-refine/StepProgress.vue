@@ -126,5 +126,116 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-// 样式已迁移至 assets/scss/_smart-refine.scss
+.step-progress {
+  overflow: hidden; // 禁用外部滚动
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+  height: 100%;
+
+  &__module {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+
+  &__circle {
+    transform: scale(1.1);
+
+    .percentage-value {
+      display: block;
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--el-text-color-primary);
+      line-height: 1.2;
+    }
+
+    .percentage-label {
+      font-size: 14px;
+      color: var(--el-text-color-secondary);
+    }
+  }
+
+  &__logs {
+    width: 100%;
+    background: #2b2b2b;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    height: 250px;
+
+    .log-header {
+      background: #1f1f1f;
+      color: #ccc;
+      padding: 8px 15px;
+      font-size: 12px;
+      border-bottom: 1px solid #333;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .log-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      font-family: 'Consolas', 'Monaco', monospace;
+
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: #444;
+        border-radius: 3px;
+      }
+
+      .log-item {
+        margin-bottom: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+
+        .time {
+          color: #666;
+          margin-right: 10px;
+        }
+
+        .msg {
+          color: #4caf50;
+        }
+
+        &.placeholder {
+          color: #555;
+          font-style: italic;
+          text-align: center;
+          margin-top: 20px;
+        }
+      }
+    }
+  }
+}
+
+// Mobile Adaptation
+@media only screen and (max-width: 768px) {
+  .step-progress {
+    padding: 10px 0; // 减少组件自身内边距
+
+    &__module {
+      width: 100%;
+    }
+
+    &__circle {
+      transform: scale(0.9); // 稍微缩小进度环
+      margin-bottom: 20px;
+    }
+
+    &__logs {
+      height: 300px; // 增加日志区域可视高度
+    }
+  }
+}
 </style>

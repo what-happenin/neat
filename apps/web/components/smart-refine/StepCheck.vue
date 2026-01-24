@@ -166,5 +166,134 @@ function getDataTypeTag(type) {
 </template>
 
 <style scoped lang="scss">
-// 样式已迁移至 assets/scss/_smart-refine.scss
+// 通用原子类 (局部)
+.smart-section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  margin-bottom: 20px;
+  padding-left: 10px;
+  border-left: 4px solid var(--el-color-primary);
+  line-height: 1.2;
+}
+
+.step-check {
+  // 目标字段定义卡片
+  &__analysis {
+    background: #fff;
+    border: 1px solid #EBEEF5;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 12px 0 rgba(0,0,0,0.05);
+
+    .analysis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f2f5;
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        .title { font-weight: bold; font-size: 1.1rem; color: var(--el-text-color-primary); }
+        .count { color: var(--el-text-color-secondary); font-size: 0.9rem; }
+      }
+    }
+
+    .fields-container {
+      transition: all 0.3s;
+
+      .field-name { font-weight: 500; color: var(--el-text-color-primary); }
+      .field-desc {
+        color: var(--el-text-color-regular); font-size: 0.9rem;
+        .empty-desc { color: var(--el-text-color-placeholder); font-style: italic; font-size: 0.85rem; }
+      }
+    }
+
+    .fields-footer-tip {
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--el-text-color-secondary);
+      font-size: 0.85rem;
+      background: #f4f4f5;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+  }
+
+  // 系统检测结果列表
+  &__file-list {
+    margin-bottom: 20px;
+
+    .check-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: #f9fafe;
+      border: 1px solid #eef0f6;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transition: all 0.3s;
+
+      &.is-error {
+        background: #fef0f0;
+        border-color: #fde2e2;
+      }
+
+      .file-info-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+
+        .file-icon {
+          font-size: 24px;
+          color: var(--el-color-primary);
+          &.error-icon { color: var(--el-color-danger); }
+        }
+
+        .file-details {
+          display: flex;
+          flex-direction: column;
+          .file-name { font-weight: 500; color: var(--el-text-color-primary); }
+          .file-meta { font-size: 0.85rem; color: var(--el-text-color-secondary); margin-top: 4px; }
+        }
+      }
+    }
+  }
+}
+
+// Mobile Adaptation
+@media only screen and (max-width: 768px) {
+  .step-check {
+    &__analysis {
+      padding: 15px;
+
+      .analysis-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+
+    &__file-list {
+      .check-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+
+        .check-status-right {
+          width: 100%;
+          text-align: right;
+        }
+      }
+    }
+  }
+}
 </style>

@@ -40,6 +40,14 @@ export function useHttp(params) {
 
     // 场景 1: Token 过期 (401)
     if (resp?.status === 401) {
+      // 如果没有 refresh token，直接跳转登录
+      if (!tokens || !tokens.refreshToken) {
+        process.client && ElMessage.error('认证已失效，请重新登录')
+        useToken().remove()
+        await router.push('/account/login')
+        return Promise.reject(error)
+      }
+
       // 如果正在刷新，进入队列
       if (!httpConfig.isRefreshing) {
         const refreshConfig = error.config

@@ -295,41 +295,276 @@ function downloadResult() {
 </template>
 
 <style scoped lang="scss">
-// 通用样式已抽离至 assets/scss/_smart-refine.scss
+// 页面级容器
+.smart-refine-page-container {
+  padding: 40px 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
 
-.page-steps-nav {
+  // Intro Screen 样式
+  .intro-screen {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+
+    .intro-content {
+      text-align: center;
+      max-width: 800px;
+
+      .intro-hero-text {
+        margin-bottom: 60px;
+
+        .main-title {
+          font-size: 3.5rem;
+          font-weight: 800;
+          margin-bottom: 55px;
+          color: var(--el-color-primary);
+          letter-spacing: 2px;
+        }
+
+        .sub-title {
+          font-size: 2rem;
+          color: var(--el-text-color-primary);
+          margin-bottom: 35px;
+          font-weight: 600;
+        }
+
+        .desc {
+          font-size: 1.1rem;
+          color: var(--el-text-color-regular);
+          line-height: 1.8;
+        }
+      }
+
+      .intro-action {
+        margin-bottom: 80px;
+
+        .start-btn {
+          padding: 25px 60px;
+          font-size: 1.3rem;
+          border-radius: 50px;
+          box-shadow: 0 10px 30px rgba(64, 158, 255, 0.3);
+          transition: all 0.3s;
+
+          &:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(64, 158, 255, 0.4);
+          }
+        }
+      }
+
+      .intro-features {
+        display: flex;
+        justify-content: center;
+        gap: 80px;
+        min-height: 120px;
+
+        .feature-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 15px;
+          color: var(--el-text-color-secondary);
+          min-width: 100px;
+
+          .el-icon {
+            font-size: 4rem;
+            color: var(--el-color-primary);
+            background: rgba(64, 158, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+          }
+
+          span {
+            font-size: 0.9rem;
+          }
+        }
+      }
+    }
+  }
+
+  // 步骤条区域
+  .page-steps-nav {
+    max-width: 1200px;
+    margin: 0 auto 20px;
+    width: 100%;
+
+    :deep(.custom-steps) {
+      margin-bottom: 0;
+      .el-step__title {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .el-step__icon {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+    }
+
     .step-guide-card {
-        background: #f0f7ff;
-        border: 1px solid #d9ecff;
-        border-radius: 8px;
-        padding: 20px 30px;
+      background: #f0f7ff;
+      border: 1px solid #d9ecff;
+      border-radius: 8px;
+      padding: 20px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .guide-content {
         display: flex;
         align-items: center;
-        justify-content: center;
+        gap: 20px;
 
-        .guide-content {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-
-            .guide-icon {
-                color: #409EFF;
-                background: #fff;
-                border-radius: 50%;
-                padding: 12px;
-                width: 48px;
-                height: 48px;
-                box-sizing: border-box;
-                box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
-            }
-
-            .guide-text {
-                display: flex;
-                flex-direction: column;
-                strong { font-size: 1.25rem; color: #303133; margin-bottom: 6px; }
-                span { font-size: 1rem; color: #606266; }
-            }
+        .guide-icon {
+          color: var(--el-color-primary);
+          background: #fff;
+          border-radius: 50%;
+          padding: 12px;
+          width: 48px;
+          height: 48px;
+          box-sizing: border-box;
+          box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
         }
+
+        .guide-text {
+          display: flex;
+          flex-direction: column;
+          strong { font-size: 1.25rem; color: var(--el-text-color-primary); margin-bottom: 6px; }
+          span { font-size: 1rem; color: var(--el-text-color-regular); }
+        }
+      }
     }
+  }
+
+  // 主内容卡片容器
+  .page-main-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 75vh;
+    min-height: 600px;
+    max-height: 1200px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .card-scroll-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+
+      .step-wrapper {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        // Centered Wrapper for sparse content steps
+        &.centered-wrapper {
+          // 如果有需要垂直居中的场景，可以在这里添加样式
+          // 但通常 StepBaseLayout 内部处理了
+        }
+      }
+    }
+  }
+}
+
+// 通用动画
+.fade-in {
+  animation: fadeIn 0.4s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   Mobile Adaptation (Phase 1: Global Layout)
+   ========================================= */
+@media only screen and (max-width: 768px) {
+  .smart-refine-page-container {
+    padding: 10px; // Reduce padding
+    min-height: auto; // Disable fixed min-height
+    height: auto; // Allow content to dictate height
+    display: block; // Switch from flex column if needed
+
+    .intro-screen {
+      padding: 40px 20px; // 增加内边距，避免内容贴边
+      min-height: 60vh !important; // 恢复适度的最小高度
+      display: flex !important; // 确保 Flex 布局生效
+      flex-direction: column;
+      justify-content: center;
+
+      .intro-content {
+        width: 100%;
+        max-width: 100%; // 防止溢出
+
+        .intro-hero-text {
+          margin-bottom: 30px; // 恢复适度间距
+          text-align: center; // 确保文字居中
+
+          .main-title {
+            font-size: 1.8rem !important;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+          }
+
+          .sub-title {
+            font-size: 1.1rem !important;
+            margin-bottom: 1rem;
+            color: var(--el-text-color-regular);
+          }
+
+          .desc {
+            font-size: 0.95rem !important;
+            padding: 0 10px;
+            line-height: 1.6;
+          }
+        }
+
+        .intro-features {
+          flex-direction: column;
+          gap: 30px;
+
+          .feature-item {
+            flex-direction: row;
+            justify-content: center;
+
+            .el-icon {
+              font-size: 2.5rem;
+              padding: 10px;
+            }
+          }
+        }
+      }
+    }
+
+    .page-main-card {
+      // Reset fixed heights from PC version
+      height: auto !important;
+      min-height: auto !important;
+      max-height: none !important;
+
+      // Enable native scrolling
+      overflow: visible !important;
+
+      margin-bottom: 20px;
+      border-radius: 8px;
+      width: 100%;
+    }
+  }
 }
 </style>

@@ -102,6 +102,117 @@ function exit() {
       </client-only>
     </div>
   </div>
+</template>
+
+<style lang="scss" scoped>
+$member-primary-color: var(--primary-color, #409EFF);
+$member-active-color: #ff5473;
+$member-bg-hover: rgba(0, 0, 0, 0.03);
+$member-muted-3-color: var(--muted-3-color, #b1b1b1);
+
+.navbar {
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--main-bg-color);
+  box-shadow: 0 0 10px var(--main-shadow);
+  border-radius: var(--main-radius);
+  min-height: 820px;
+
+  .head-box {
+    display: flex;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+
+    .img-box {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 1rem;
+      width: 3.375rem;
+      height: 3.375rem;
+      border-radius: 0.38rem;
+      background: $member-bg-hover;
+      overflow: hidden;
+
+      i {
+        color: $member-muted-3-color;
+        font-size: 1.25rem;
+      }
+      .el-image, img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .txt-box {
+      flex-grow: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+
+      .item {
+        display: flex;
+        font-size: 0.93rem;
+        line-height: 1.8em;
+        .text {
+          margin-right: 0.5rem;
+          color: $member-muted-3-color;
+        }
+        .title {
+          color: var(--main-color);
+        }
+      }
+    }
+  }
+
+  .nav-box {
+    // 覆盖 Element Plus 菜单缩进变量
+    --el-menu-level-padding: 40px;
+
+    :deep(.el-menu) {
+      border: none;
+    }
+    :deep(.el-menu-item),
+    :deep(.el-sub-menu__title) {
+      color: var(--main-color);
+      font-size: 0.94rem;
+      height: 3.12rem;
+      line-height: 3.12rem;
+
+      &.is-active,
+      &:hover {
+        color: $member-active-color;
+        border-radius: 0.38rem;
+        background: $member-bg-hover;
+      }
+    }
+
+    :deep(.el-sub-menu) {
+      .el-menu-item {
+        height: 2.8rem;
+        line-height: 2.8rem;
+        opacity: 0.9;
+
+        position: relative;
+        &.is-active::before {
+          content: '';
+          position: absolute;
+          left: 1.5rem;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background-color: $member-active-color;
+        }
+      }
+    }
+  }
+}
+</style>
+
   <div v-else class="navbar-skeleton">
     <el-skeleton :rows="5" animated />
   </div>

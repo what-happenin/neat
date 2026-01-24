@@ -155,20 +155,150 @@ function triggerRefresh() {
   </el-config-provider>
 </template>
 
-<style scoped lang="scss">
-// 样式已迁移至 assets/scss/_smart-refine.scss
-.preview-table-container {
-    .table-header-toolbar {
-        margin-bottom: 15px;
-    }
-    .pagination-bar {
-        margin-top: 15px;
-        display: flex;
-        justify-content: flex-end;
-    }
+<style lang="scss">
+// Global override for dialog (Non-scoped)
+.preview-dialog {
+  border-radius: 8px;
+  overflow: hidden;
+
+  .el-dialog__header {
+    margin-right: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid #ebeef5;
+  }
+
+  .el-dialog__body {
+    padding: 0 !important;
+    background: #fcfcfc;
+  }
 }
 </style>
 
 <style scoped lang="scss">
-// 样式已迁移至 assets/scss/_smart-refine.scss
+.step-result {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 40px;
+  min-height: 500px;
+  width: 100%;
+
+  &__module {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+  }
+
+  &__success-icon {
+    margin-bottom: 50px;
+    .icon-success {
+      font-size: 72px;
+      color: var(--el-color-success);
+      margin-bottom: 24px;
+    }
+    .result-title {
+      font-size: 26px;
+      color: var(--el-text-color-primary);
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
+    .result-desc {
+      font-size: 15px;
+      color: var(--el-text-color-regular);
+      margin: 0;
+    }
+  }
+
+  &__stats {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #fff;
+    border-radius: 8px;
+    padding: 30px;
+    width: 100%;
+    margin-bottom: 50px;
+    border: 1px solid #ebeef5;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+
+    .stat-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      .value {
+        font-size: 36px;
+        font-weight: bold;
+        line-height: 1;
+        font-family: var(--font-family-base);
+      }
+      .label {
+        font-size: 14px;
+        color: var(--el-text-color-secondary);
+      }
+
+      &.success .value { color: var(--el-color-success); }
+      &.error .value { color: var(--el-color-danger); }
+      &.total .value { color: var(--el-text-color-primary); }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+
+    .download-btn {
+      width: 280px;
+      height: 52px;
+      font-size: 18px;
+      border-radius: 6px;
+    }
+  }
+}
+
+// 预览表格容器
+.preview-table-container {
+    .table-header-toolbar {
+        padding: 15px 0;
+        display: flex;
+        justify-content: flex-end;
+        border-bottom: 1px solid #ebeef5;
+        margin-bottom: 15px;
+        padding-right: 20px;
+    }
+    .pagination-bar {
+        padding: 20px;
+        display: flex;
+        justify-content: flex-end;
+        background: #fff;
+    }
+}
+
+// Mobile Adaptation
+@media only screen and (max-width: 768px) {
+  .step-result {
+    padding: 20px;
+    min-height: auto;
+
+    &__stats {
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+
+      .stat-item {
+        width: 100%;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        &:last-child { border-bottom: none; }
+      }
+    }
+  }
+}
 </style>
