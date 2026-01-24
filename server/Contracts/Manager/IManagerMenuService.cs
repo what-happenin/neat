@@ -37,11 +37,6 @@ namespace Contracts
         Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId);
 
         /// <summary>
-        /// 根据导航类别查询模型列表
-        /// </summary>
-        Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType);
-
-        /// <summary>
         /// 根据条件删除数据(迭代删除)
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<ManagerMenus, bool>> funcWhere);

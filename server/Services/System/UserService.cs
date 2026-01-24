@@ -139,6 +139,7 @@ namespace Services.System
         /// <summary>
         /// 获取指定角色所有Claims
         /// </summary>
+        [Obsolete("这里要重构不要使用UserService里面的用户信息")]
         public async Task<List<Claim>> GetRoleClaimsAsync(int roleId)
         {
             List<Claim> claimList = [];

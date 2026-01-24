@@ -52,12 +52,10 @@ namespace Services.System
             //联合查询站点菜单
             var navModel = await _navigationService.QueryBySiteIdAsync(modelDto.SiteId)
                 ?? throw new ResponseException("站点菜单不存在或已删除");
-            //查找菜单模型列表
-            var modelList = await _navigationService.QueryModelAsync(NavType.Channel);
-            if (modelList == null)
-            {
-                throw new ResponseException("频道菜单模型数据不存在");
-            }
+
+            // 定义频道菜单模板 (原 ManagerMenuModels 数据)
+            var modelList = GetChannelMenuTemplates();
+
             //映射成实体
             var model = _mapper.Map<SiteChannels>(modelDto);
             model.AddBy = _userService.GetUserName();
@@ -183,12 +181,7 @@ namespace Services.System
         /// <summary>
         /// 迭代添加导航菜单(私有方法)
         /// </summary>
-        /// <param name="modelData">菜单模型列表</param>
-        /// <param name="channelModel">当前频道</param>
-        /// <param name="navParentName">导航菜单父名称</param>
-        /// <param name="navParentId">导航菜单父ID</param>
-        /// <param name="modelParentId">菜单模型父ID</param>
-        private async Task AddNavigation(IEnumerable<ManagerMenuModels> modelData, SiteChannels channelModel,
+        private async Task AddNavigation(IEnumerable<ChannelMenuTemplate> modelData, SiteChannels channelModel,
             string navParentName, int navParentId, int modelParentId)
         {
             if (_context == null)
@@ -197,7 +190,7 @@ namespace Services.System
             }
             ManagerMenus navModel;//创建导航菜单
             //查找并排序
-            IEnumerable<ManagerMenuModels> models = modelData.Where(x => x.ParentId == modelParentId).OrderByBatch("SortId,Id");
+            var models = modelData.Where(x => x.ParentId == modelParentId).OrderBy(x => x.SortId);
             foreach (var modelt in models)
             {
                 //实例化菜单
@@ -212,7 +205,7 @@ namespace Services.System
                     LinkUrl = modelt.LinkUrl,
                     SortOrder = modelt.SortId,
                     IsSystem = true,
-                    Permission = $"{modelt.Controller}@{channelModel.Id}.{modelt.Resource}", // Replaced Controller/Resource
+                    Permission = $"{modelt.Controller}@{channelModel.Id}.{modelt.Resource}", 
                     CreatedBy = channelModel.AddBy
                 };
                 //保存导航菜单
@@ -221,6 +214,33 @@ namespace Services.System
                 //迭代循环查找并添加，直到结束
                 await AddNavigation(modelData, channelModel, navParentName, navModel.Id, modelt.Id);
             }
+        }
+
+        private static List<ChannelMenuTemplate> GetChannelMenuTemplates()
+        {
+            return new List<ChannelMenuTemplate>
+            {
+                new() { Id = 1, ParentId = 0, Name = "manage", Controller = "Article", Resource = "Show", SortId = 99 },
+                new() { Id = 2, ParentId = 1, Name = "article", Title = "内容管理", LinkUrl = "/article/list", Controller = "Article", Resource = "Show,View,Add,Edit,Audit,Delete", SortId = 99 },
+                new() { Id = 3, ParentId = 1, Name = "category", Title = "栏目类别", LinkUrl = "/article/category/list", Controller = "ArticleCategory", Resource = "Show,View,Add,Edit,Delete", SortId = 101 },
+                new() { Id = 5, ParentId = 1, Name = "label", Title = "标签管理", LinkUrl = "/article/label/list", Controller = "ArticleLabel", Resource = "Show,View,Add,Edit,Delete", SortId = 105 },
+                new() { Id = 6, ParentId = 1, Name = "comment", Title = "评论管理", LinkUrl = "/article/comment/list", Controller = "ArticleComment", Resource = "Show,View,Add,Edit,Delete", SortId = 107 },
+                new() { Id = 7, ParentId = 1, Name = "contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", Controller = "ArticleContribute", Resource = "Show,View,Add,Edit,Delete", SortId = 109 }
+            };
+        }
+
+        private class ChannelMenuTemplate
+        {
+            public int Id { get; set; }
+            public int ParentId { get; set; }
+            public string Name { get; set; } = string.Empty;
+            public string? Title { get; set; }
+            public string? SubTitle { get; set; }
+            public string? IconUrl { get; set; }
+            public string? LinkUrl { get; set; }
+            public string? Controller { get; set; }
+            public string? Resource { get; set; }
+            public int SortId { get; set; }
         }
     }
 }

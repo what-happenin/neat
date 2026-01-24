@@ -15,8 +15,16 @@ namespace DataAccess.Database
             */
             
             // Build configuration
+            var basePath = Directory.GetCurrentDirectory();
+            // 如果当前目录没有 appsettings.json，尝试查找 server/Web 目录（适应从根目录运行迁移的情况）
+            if (!File.Exists(Path.Combine(basePath, "appsettings.json")) &&
+                Directory.Exists(Path.Combine(basePath, "server", "Web")))
+            {
+                basePath = Path.Combine(basePath, "server", "Web");
+            }
+
             IConfigurationRoot configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
+                .SetBasePath(basePath)
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddJsonFile("appsettings.Development.json", optional: true)
                 .Build();

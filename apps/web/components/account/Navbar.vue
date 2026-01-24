@@ -1,9 +1,39 @@
 <script setup>
-import { SwitchButton } from '@element-plus/icons-vue'
+import { Document, House, MagicStick, Postcard, Setting, SwitchButton } from '@element-plus/icons-vue'
 import { useAccountMenu } from '@/composables/account/useAccountMenu'
+import common from '@/utils/common'
 
-// 获取当前用户信息
-const userInfo = await useUser('info')
+// 图标映射
+const iconMap = {
+  ElIconHouse: House,
+  ElIconPostcard: Postcard,
+  ElIconDocument: Document,
+  ElIconSetting: Setting,
+  ElIconMagicStick: MagicStick,
+}
+
+// 解析图标
+function resolveIcon(iconName) {
+  return iconMap[iconName] || iconName
+}
+
+// 获取当前用户信息 (改为非阻塞模式，避免页面卡顿)
+const userInfo = useState('dtcms_web_user_info')
+
+onMounted(async () => {
+  console.log('Navbar mounted, checking user info...')
+  if (!userInfo.value) {
+    console.log('User info missing, fetching...')
+    try {
+      await useUser('info')
+      console.log('User info fetched:', userInfo.value)
+    }
+    catch (e) {
+      console.error('Failed to fetch user info:', e)
+    }
+  }
+})
+
 // 获取菜单配置
 const { menuItems } = useAccountMenu()
 const route = useRoute()
@@ -19,7 +49,7 @@ function exit() {
 </script>
 
 <template>
-  <div class="navbar">
+  <div v-if="userInfo" class="navbar">
     <div class="head-box">
       <div class="img-box">
         <img v-if="userInfo.avatar" :src="common.loadFile(userInfo.avatar)">
@@ -71,5 +101,8 @@ function exit() {
         </el-menu>
       </client-only>
     </div>
+  </div>
+  <div v-else class="navbar-skeleton">
+    <el-skeleton :rows="5" animated />
   </div>
 </template>

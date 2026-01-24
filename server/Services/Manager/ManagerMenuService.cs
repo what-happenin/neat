@@ -330,16 +330,6 @@ namespace Services.Manager
             return TreeHelper.BuildTree(dtoList, 0, x => (long?)x.ParentId, x => (long)x.Id, (p, c) => p.Children = c);
         }
 
-        /// <summary>
-        /// 根据导航类别查询模型列表
-        /// </summary>
-        public async Task<IEnumerable<ManagerMenuModels>> QueryModelAsync(NavType navType)
-        {
-            //连接数据库
-            var result = await _context.Set<ManagerMenuModels>()
-                .Where(x => x.NavType == navType.ToString()).ToListAsync();
-            return result;
-        }
 
         /// <summary>
         /// 新增菜单 (自动计算Path/Level)

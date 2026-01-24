@@ -129,7 +129,7 @@ namespace DataAccess.Database
         public DbSet<Managers>? Managers { get; private set; }
         public DbSet<ManagerLogs>? ManagerLogs { get; private set; }
         public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
-        public DbSet<ManagerMenuModels>? ManagerMenuModels { get; private set; }
+    
         
         //文章
         public DbSet<Articles>? Articles { get; private set; }

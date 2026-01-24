@@ -17,8 +17,7 @@ namespace DataAccess.Configurations
                                                IEntityTypeConfiguration<ApplicationUserToken>,
                                                IEntityTypeConfiguration<ManagerMenus>,
                                                IEntityTypeConfiguration<ManagerLogs>,
-                                               IEntityTypeConfiguration<Managers>,
-                                               IEntityTypeConfiguration<ManagerMenuModels>
+                                               IEntityTypeConfiguration<Managers>
     {
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
@@ -96,11 +95,6 @@ namespace DataAccess.Configurations
             #endregion
         }
 
-        public void Configure(EntityTypeBuilder<ManagerMenuModels> builder)
-        {
-            #region ManagerMenuModels 配置
-            builder.ToTable("ManagerMenuModel");
-            #endregion
-        }
+
     }
 }

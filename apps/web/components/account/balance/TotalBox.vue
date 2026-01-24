@@ -13,14 +13,22 @@ const props = defineProps({
   },
 })
 // 获取当前用户信息
-const userInfo = await useUser('info')
+const userInfo = useState('dtcms_web_user_info')
 // 声明变量
 const datas = reactive({
   loading: true,
 })
 
 // 页面完成后执行
-onMounted(() => {
+onMounted(async () => {
+  if (!userInfo.value) {
+    try {
+      await useUser('info')
+    }
+    catch (e) {
+      console.error(e)
+    }
+  }
   datas.loading = false
 })
 </script>
@@ -38,7 +46,7 @@ onMounted(() => {
       </NuxtLink>
       <div class="text">
         <div class="num">
-          <b>{{ userInfo.amount }}</b>元
+          <b>{{ userInfo?.amount || 0 }}</b>元
         </div>
         <i class="icon iconfont icon-balance" />
       </div>

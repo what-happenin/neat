@@ -43,7 +43,7 @@ namespace DataAccess.Configurations
         public void Configure(EntityTypeBuilder<SiteMenus> builder)
         {
             #region SiteMenus 配置
-            builder.ToTable("Menu");
+            builder.ToTable("SiteMenus");
             #endregion
         }
 

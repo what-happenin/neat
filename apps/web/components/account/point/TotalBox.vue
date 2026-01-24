@@ -38,7 +38,7 @@ onMounted(() => {
       </NuxtLink>
       <div class="text">
         <div class="num">
-          <b>{{ userInfo.point }}</b>分
+          <b>{{ userInfo?.point || 0 }}</b>分
         </div>
         <i class="icon iconfont icon-point" />
       </div>

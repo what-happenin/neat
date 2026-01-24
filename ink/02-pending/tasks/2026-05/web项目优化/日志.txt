@@ -1,0 +1,243 @@
+ssr [useSite] useAsyncData completed. res.value: null error.value: null 
+  at siteState (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+  at process.processTicksAndRejections (node:internal/process/task_queues)
+  at async useSite (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+
+browser.mjs?v=0f4bfff2:48 ssr [useSite] useAsyncData completed. res.value: null error.value: null 
+  at siteState (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+  at process.processTicksAndRejections (node:internal/process/task_queues)
+  at async useSite (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+
+browser.mjs?v=0f4bfff2:48 ssr [useSite] useAsyncData completed. res.value: null error.value: null 
+  at siteState (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+  at process.processTicksAndRejections (node:internal/process/task_queues)
+  at async useSite (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+
+browser.mjs?v=0f4bfff2:48 ssr:warn [useSite] 服务端获取站点信息失败，使用临时默认配置以保障SSR渲染 (Client will retry) 
+  at siteState (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+  at process.processTicksAndRejections (node:internal/process/task_queues)
+  at async useSite (C:\Users\hongj\source\my-projects\neat\apps\web\composables\useSite.js)
+
+log @ browser.mjs?v=0f4bfff2:48
+_log @ core.mjs?v=0f4bfff2:483
+resolveLog @ core.mjs?v=0f4bfff2:451
+_logFn @ core.mjs?v=0f4bfff2:479
+(anonymous) @ core.mjs?v=0f4bfff2:408
+(anonymous) @ dev-server-logs.js?v=0f4bfff2:28
+(anonymous) @ index.mjs?v=0f4bfff2:48
+(anonymous) @ index.mjs?v=0f4bfff2:48
+dev:ssr-logs
+serialTaskCaller @ index.mjs?v=0f4bfff2:46
+callHookWith @ index.mjs?v=0f4bfff2:198
+callHook @ index.mjs?v=0f4bfff2:187
+(anonymous) @ dev-server-logs.js?v=0f4bfff2:36
+executeAsync @ index.mjs?v=0f4bfff2:110
+(anonymous) @ dev-server-logs.js?v=0f4bfff2:36
+(anonymous) @ nuxt.js?v=0f4bfff2:139
+fn @ nuxt.js?v=0f4bfff2:221
+runWithContext @ runtime-core.esm-bundler.js?v=0f4bfff2:4254
+callWithNuxt @ nuxt.js?v=0f4bfff2:227
+(anonymous) @ nuxt.js?v=0f4bfff2:38
+run @ reactivity.esm-bundler.js?v=0f4bfff2:67
+runWithContext @ nuxt.js?v=0f4bfff2:38
+applyPlugin @ nuxt.js?v=0f4bfff2:139
+executePlugin @ nuxt.js?v=0f4bfff2:158
+applyPlugins @ nuxt.js?v=0f4bfff2:194
+await in applyPlugins
+initApp @ entry.js:59
+(anonymous) @ entry.js:74Understand this warning
+runtime-core.esm-bundler.js?v=0f4bfff2:7156 <Suspense> is an experimental feature and its API will likely change.
+devtools.client.js?v=0f4bfff2:52 ✨ Nuxt DevTools  Press Shift + Alt + D to open DevTools 
+useSite.js:32 [useSite] useAsyncData completed. res.value: null error.value: null
+useSite.js:37 [useSite] useAsyncData returned null without error, trying direct fetch...
+siteState @ useSite.js:37
+await in siteState
+useSite @ useSite.js:168
+(anonymous) @ ListTop.vue:46
+withAsyncContext @ runtime-core.esm-bundler.js?v=0f4bfff2:3632
+setup @ ListTop.vue:46
+callWithErrorHandling @ runtime-core.esm-bundler.js?v=0f4bfff2:197
+setupStatefulComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:8056
+setupComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:8018
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5958
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateFragment @ runtime-core.esm-bundler.js?v=0f4bfff2:2260
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1976
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSuspense @ runtime-core.esm-bundler.js?v=0f4bfff2:7415
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2046
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateFragment @ runtime-core.esm-bundler.js?v=0f4bfff2:2260
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1976
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateElement @ runtime-core.esm-bundler.js?v=0f4bfff2:2092
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1991
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateElement @ runtime-core.esm-bundler.js?v=0f4bfff2:2092
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1991
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+performHydrate @ runtime-core.esm-bundler.js?v=0f4bfff2:2687
+__asyncHydrate @ runtime-core.esm-bundler.js?v=0f4bfff2:2699
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6047
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+(anonymous) @ runtime-core.esm-bundler.js?v=0f4bfff2:7351
+Promise.then
+registerDep @ runtime-core.esm-bundler.js?v=0f4bfff2:7337
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5965
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSuspense @ runtime-core.esm-bundler.js?v=0f4bfff2:7415
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2046
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateFragment @ runtime-core.esm-bundler.js?v=0f4bfff2:2260
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1976
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSuspense @ runtime-core.esm-bundler.js?v=0f4bfff2:7415
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2046
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrate @ runtime-core.esm-bundler.js?v=0f4bfff2:1884
+mount @ runtime-core.esm-bundler.js?v=0f4bfff2:4191
+app.mount @ runtime-dom.esm-bundler.js?v=0f4bfff2:1820
+initApp @ entry.js:66
+await in initApp
+(anonymous) @ entry.js:74Understand this warning
+useSite.js:32 [useSite] useAsyncData completed. res.value: null error.value: null
+useSite.js:37 [useSite] useAsyncData returned null without error, trying direct fetch...
+siteState @ useSite.js:37
+await in siteState
+useSite @ useSite.js:168
+(anonymous) @ PageFooter.vue:3
+withAsyncContext @ runtime-core.esm-bundler.js?v=0f4bfff2:3632
+setup @ PageFooter.vue:3
+callWithErrorHandling @ runtime-core.esm-bundler.js?v=0f4bfff2:197
+setupStatefulComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:8056
+setupComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:8018
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5958
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateElement @ runtime-core.esm-bundler.js?v=0f4bfff2:2092
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1991
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+performHydrate @ runtime-core.esm-bundler.js?v=0f4bfff2:2687
+__asyncHydrate @ runtime-core.esm-bundler.js?v=0f4bfff2:2699
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6047
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+(anonymous) @ runtime-core.esm-bundler.js?v=0f4bfff2:7351
+Promise.then
+registerDep @ runtime-core.esm-bundler.js?v=0f4bfff2:7337
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5965
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSuspense @ runtime-core.esm-bundler.js?v=0f4bfff2:7415
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2046
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateChildren @ runtime-core.esm-bundler.js?v=0f4bfff2:2213
+hydrateFragment @ runtime-core.esm-bundler.js?v=0f4bfff2:2260
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:1976
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrateSuspense @ runtime-core.esm-bundler.js?v=0f4bfff2:7415
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2046
+hydrateSubTree @ runtime-core.esm-bundler.js?v=0f4bfff2:6035
+componentUpdateFn @ runtime-core.esm-bundler.js?v=0f4bfff2:6053
+run @ reactivity.esm-bundler.js?v=0f4bfff2:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=0f4bfff2:6198
+mountComponent @ runtime-core.esm-bundler.js?v=0f4bfff2:5972
+hydrateNode @ runtime-core.esm-bundler.js?v=0f4bfff2:2010
+hydrate @ runtime-core.esm-bundler.js?v=0f4bfff2:1884
+mount @ runtime-core.esm-bundler.js?v=0f4bfff2:4191
+app.mount @ runtime-dom.esm-bundler.js?v=0f4bfff2:1820
+initApp @ entry.js:66
+await in initApp
+(anonymous) @ entry.js:74Understand this warning
+useSite.js:40 [useSite] Direct fetch success: {status: 200, contentType: 'application/json; charset=utf-8', pagination: {…}, data: {…}}
+useSite.js:19 [useSite] Executing useHttp request...
+useSite.js:40 [useSite] Direct fetch success: {status: 200, contentType: 'application/json; charset=utf-8', pagination: {…}, data: {…}}
+useSite.js:19 [useSite] Executing useHttp request...
+useSite.js:21 [useSite] useHttp request success, result: {status: 200, contentType: 'application/json; charset=utf-8', pagination: {…}, data: {…}}
+useSite.js:21 [useSite] useHttp request success, result: {status: 200, contentType: 'application/json; charset=utf-8', pagination: {…}, data: {…}}

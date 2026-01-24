@@ -404,8 +404,35 @@ namespace Web.Controllers
                 throw new ResponseException("用户尚未登录");
             }
             //查询数据库获取实体
-            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group))
-                ?? throw new ResponseException($"会员{userId}不存在或已删除");
+            var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group));
+            
+            // 如果会员信息不存在（手动添加的用户），则自动创建
+            if (model == null)
+            {
+                var user = await _userService.GetUserAsync();
+                if (user == null) throw new ResponseException("用户账户异常", ErrorCode.NotFound, 404);
+
+                // 获取默认会员组
+                var defaultGroup = await _memberService.QueryAsync<MemberGroups>(x => x.IsDefault == 1) 
+                    ?? await _memberService.QueryAsync<MemberGroups>(x => true);
+                
+                model = new Members
+                {
+                    UserId = userId,
+                    SiteId = 1, // 默认站点
+                    GroupId = defaultGroup?.Id ?? 1,
+                    RegTime = DateTime.Now,
+                    IsReseller = 0,
+                    OrderAmount = 0,
+                    CommAmount = 0
+                };
+                await _memberService.AddAsync(model);
+
+                // 重新加载带关联数据的实体
+                model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group));
+            }
+
+            if (model == null) throw new ResponseException($"会员{userId}信息创建失败", ErrorCode.NotFound, 404);
 
             //根据字段进行塑形
             var result = _mapper.Map<MembersDto>(model).ShapeData(param.Fields);
