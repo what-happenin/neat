@@ -141,12 +141,9 @@ url += `&orderby=${props.orderBy}`
 
 // 服务端获取数据 (SSR)
 if (!props.listData) {
-  const url = buildUrl()
-  const { data: res } = await useApi(url)
-  
-  if (res.value?.code === 200) {
-    datas.listData = res.value.data
-  }
+  const sendUrl = buildUrl()
+  const { data: listRes } = await useAsyncData(sendUrl, () => useHttp({ url: sendUrl }))
+  datas.listData = listRes.value?.data || []
   datas.loading = false
 }
 </script>

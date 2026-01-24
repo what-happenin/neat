@@ -71,7 +71,7 @@ if (props.orderBy) {
   sendUrl += `&orderby=${props.orderBy}`
 }
 const { data: listRes } = await useAsyncData(sendUrl, () => useHttp({ url: sendUrl }))
-datas.listData = listRes.value?.data
+datas.listData = listRes.value?.data || []
 datas.loading = false
 </script>
 

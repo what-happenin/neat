@@ -55,7 +55,7 @@ const datas = reactive({
 // 初始化数据
 function initData() {
   useHttp({
-    url: `/account/article/contribute/view/${props.top}?status=${props.status}&siteId=${siteConfig.id}`,
+    url: `/account/article/contribute/view/${props.top}?status=${props.status}&siteId=${siteConfig?.id || 1}`,
     beforeSend() {
       datas.loading = true
     },

@@ -151,17 +151,15 @@ url += `&keyword=${props.keyword}`
 // 服务端获取数据 (SSR)
 const urlRef = computed(() => buildUrl())
 
-const { data: res, pending } = await useApi(urlRef, {
+const { data: res, pending } = await useAsyncData(urlRef.value, () => useHttp({ url: urlRef.value }), {
   watch: [urlRef],
 })
 
 // 监听数据变化
 watchEffect(() => {
-  if (res.value?.code === 200) {
-    datas.listData = res.value.data
-    datas.totalCount = res.value.pagination.totalCount
-    datas.pageIndex = res.value.pagination.pageIndex
-  }
+  datas.listData = res.value?.data || []
+  datas.totalCount = res.value?.pagination?.totalCount || 0
+  datas.pageIndex = res.value?.pagination?.pageIndex || 1
   datas.loading = pending.value
 })
 

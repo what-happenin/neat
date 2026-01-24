@@ -125,9 +125,7 @@ if (!props.listData) {
   // 直接使用 useApi (基于 useFetch)
   const { data: res } = await useApi(url)
   
-  if (res.value?.code === 200) {
-    datas.listData = res.value.data
-  }
+  datas.listData = res.value || []
   datas.loading = false
 }
 </script>

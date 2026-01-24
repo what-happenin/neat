@@ -90,9 +90,7 @@ if (!props.listData) {
   const url = buildUrl()
   const { data: res } = await useApi(url)
   
-  if (res.value?.code === 200) {
-    datas.listData = res.value.data
-  }
+  datas.listData = res.value
   datas.loading = false
 }
 </script>

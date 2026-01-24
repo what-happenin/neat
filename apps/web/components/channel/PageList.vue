@@ -26,8 +26,8 @@ const url = computed(() => datas.categoryId > 0 ? `/client/article/category/${da
 const { data: infoRes } = await useApi(url, { watch: [url] })
 
 watchEffect(() => {
-  if (infoRes.value?.data) {
-    datas.model = infoRes.value.data
+  if (infoRes.value) {
+    datas.model = infoRes.value
   }
 })
 

@@ -3,10 +3,10 @@
 const siteConfig = await useSite('site')
 // 页面SEO设置
 useSeoMeta({
-  title: `资源下载 - ${siteConfig.seoTitle}`,
-  ogTitle: siteConfig.seoKeyword,
-  description: siteConfig.seoDescription,
-  ogDescription: siteConfig.seoDescription,
+  title: `资源下载 - ${siteConfig?.seoTitle || 'DataOrg'}`,
+  ogTitle: siteConfig?.seoKeyword || 'DataOrg',
+  description: siteConfig?.seoDescription || '',
+  ogDescription: siteConfig?.seoDescription || '',
 })
 </script>
 

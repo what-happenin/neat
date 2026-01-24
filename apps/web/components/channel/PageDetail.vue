@@ -38,11 +38,11 @@ if (route.params.id) {
   datas.articleKey = route.params.id
   // 服务端获取当前信息
   const { data: detailRes, error } = await useApi(`/client/article/show/${datas.articleKey}`)
-  datas.model = detailRes.value?.data
+  datas.model = detailRes.value
 }
 
 // 如果有错误则抛出异常
-if (!datas.model.id) {
+if (!datas.model?.id) {
   throw createError({
     statusCode: error.value?.statusCode || 404,
     message: error.value?.message || '文章不存在',
@@ -94,9 +94,9 @@ async function downFile(id, fileName) {
 // 文章点赞
 async function updateLike() {
   const res = await fetchApi(`/account/article/like/${datas.model.id}`, { method: 'POST' })
-  if (res.code === 200) {
-    datas.model.isLike = res.data.isLike
-    datas.model.likeCount = res.data.likeCount
+  if (res) {
+    datas.model.isLike = res.isLike
+    datas.model.likeCount = res.likeCount
   }
 }
 // 初始化播放器

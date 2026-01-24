@@ -75,20 +75,21 @@ const datas = reactive({
 
 // 构建请求URL
 function buildUrl() {
-  let url = `/client/article/channel/${props.channel}/focus/${props.top}?siteId=${siteConfig.id}`
+  let url = `/client/article/channel/${props.channel}/view/${props.top}?siteId=${siteConfig?.id || 1}`
   if (props.categoryId > 0) 
 url += `&categoryId=${props.categoryId}`
+  if (props.labelId > 0) 
+url += `&labelId=${props.labelId}`
+  if (props.orderBy) 
+url += `&orderby=${props.orderBy}`
   return url
 }
 
 // 服务端获取数据 (SSR)
 if (!props.listData) {
   const url = buildUrl()
-  const { data: res } = await useApi(url)
-  
-  if (res.value?.code === 200) {
-    datas.listData = res.value.data
-  }
+  const { data: listRes } = await useAsyncData(url, () => useHttp({ url }))
+  datas.listData = listRes.value?.data || []
   datas.loading = false
 }
 </script>

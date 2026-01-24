@@ -38,8 +38,8 @@ const datas = reactive({
 // 加载分类
 if (!props.listData) {
   const { data: categoryRes } = await useApi(`/client/article/category/channel/${props.channel}/view/${props.parentId}/${props.top}?siteId=${siteConfig.id}`)
-  if (categoryRes.value?.code === 200) {
-    datas.listData = categoryRes.value.data
+  if (categoryRes.value) {
+    datas.listData = categoryRes.value
   }
 }
 </script>
