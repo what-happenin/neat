@@ -34,11 +34,12 @@ export function useHttp(params) {
   params.method = params.method ? params.method.toLowerCase() : 'get'
 
   // axios响应拦截器
-  instance.interceptors.response.use(response => response,	async (error) => {
+  instance.interceptors.response.use(response => response, async (error) => {
     const resp = error.response
     const originalRequest = error.config
 
-    if (resp?.status === 401 && resp?.headers['token-expired']) {
+    // 场景 1: Token 过期 (401)
+    if (resp?.status === 401) {
       // 如果正在刷新，进入队列
       if (!httpConfig.isRefreshing) {
         const refreshConfig = error.config
@@ -52,12 +53,20 @@ export function useHttp(params) {
             data: { refreshToken: tokens.refreshToken },
           })
             .then(async (res) => {
-              useToken().set(res.data.accessToken, res.data.refreshToken) // 存储Token
-              const newToken = res.data.accessToken
-              refreshConfig.headers.Authorization = `Bearer ${newToken}`
+              // 兼容处理：获取 data (适配后端可能返回 { data: ... } 或直接返回 ...)
+              const data = res.data.data || res.data
+              const { accessToken, refreshToken } = data
+
+              if (!accessToken) {
+                throw new Error('Refresh failed: No access token received')
+              }
+
+              useToken().set(accessToken, refreshToken) // 存储Token
+              
+              refreshConfig.headers.Authorization = `Bearer ${accessToken}`
 
               // 重新发送队列中的请求
-              httpConfig.requests.forEach(cb => cb(newToken))
+              httpConfig.requests.forEach(cb => cb(accessToken))
               httpConfig.requests = []
 
               resolve(axios(refreshConfig)) // 直接用axios实例
@@ -68,6 +77,7 @@ export function useHttp(params) {
               httpConfig.requests = []
               // 刷新token失败，跳转到登录页面
               process.client && ElMessage.error('认证失败，请重新登录')
+              useToken().remove()
               await router.push('/account/login')
               reject(err)
             })
@@ -90,11 +100,10 @@ export function useHttp(params) {
         })
       }
     }
-    // 401没有权限或403刷新token失败
-    else if (resp?.status === 401 || resp?.status === 403) {
-      // process.client && ElMessage.warning('登录失效，请重新登录')
-      useToken().remove()
-      await router.push('/account/login')
+    // 403: 无权限
+    else if (resp?.status === 403) {
+      const msg = (resp && resp.data && resp.data.message) ? resp.data.message : '您没有权限执行此操作'
+      process.client && ElMessage.error(msg)
     }
 
     return Promise.reject(error)
@@ -123,30 +132,47 @@ export function useHttp(params) {
   // 错误回调
   const handleError = (error) => {
     const resp = error.response
+    let messageContent = error.message || '请求失败'
+    
+    // 提取错误消息 (适配 Problem Details)
+    if (resp && resp.data) {
+      if (resp.data.errors && typeof resp.data.errors === 'object') {
+        const errorArr = []
+        for (const key in resp.data.errors) {
+          if (Array.isArray(resp.data.errors[key])) {
+            errorArr.push(resp.data.errors[key].join('; '))
+          }
+        }
+        if (errorArr.length > 0)
+          messageContent = errorArr.join('; ')
+      }
+      else if (resp.data.title) {
+        messageContent = resp.data.title
+      }
+      else if (resp.data.message) {
+        messageContent = resp.data.message
+      }
+      else if (typeof resp.data === 'string') {
+        messageContent = resp.data
+      }
+    }
+
     const message = {
       status: resp?.status,
-      message: resp?.data?.message ? resp?.data?.message : error.message,
+      message: messageContent,
       data: null,
     }
+    
     // 网络错误(服务端禁用)
     if (!resp) {
-      process.client && ElMessage.error(`语法错误：${error}`)
+      process.client && ElMessage.error(`网络错误：${error.message}`)
     }
-    // 400:响应错误(服务端禁用)
-    else if (resp.status === 400) {
-      process.client && ElMessage.warning(message.message)
-    }
-    // 415:请求方式有误(服务端禁用)
-    else if (resp.status === 415) {
-      process.client && ElMessage.warning('请求类型有误，请检查重试')
-    }
-    // 422:数据验证未通过(服务端禁用)
-    else if (resp.status === 422) {
-      process.client && ElMessage.warning('数据验证未通过，请检查重试')
-    }
-    // 500:响应错误(服务端禁用)
-    else if (resp.status === 500) {
-      process.client && ElMessage.error('服务器通讯异常，请稍候再试')
+    // 状态码处理
+    else if (resp.status >= 400) {
+      // 401/403 已在拦截器处理，这里主要处理显示
+      if (resp.status !== 401 && resp.status !== 403) {
+         process.client && ElMessage.error(message.message)
+      }
     }
 
     // 错误回调
