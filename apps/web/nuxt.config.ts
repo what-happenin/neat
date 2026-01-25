@@ -44,6 +44,7 @@ export default defineNuxtConfig({
     '/': { redirect: '/data-org/import' },
     // 开发环境代理：将 /api/** 转发到后端接口，模拟 Nginx 行为
     '/api/**': { proxy: 'http://localhost:5200/**' },
+    '/account/**': { ssr: false },
   },
   nitro: {
     prerender: {

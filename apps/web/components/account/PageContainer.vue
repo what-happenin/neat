@@ -2,23 +2,23 @@
 /**
  * AccountPageContainer
  *
- * Standard container for Member Center pages.
- * Handles Breadcrumbs (via useState), Padding, and standardized slots.
+ * 会员中心页面标准容器。
+ * 处理面包屑（通过 useState）、内边距和标准化插槽。
  *
- * NOTE: The parent page MUST define `definePageMeta({ layout: 'account' })`
+ * 注意：父页面必须定义 `definePageMeta({ layout: 'member' })`
  *
- * Slots:
- * - default: Main content
- * - toolbar: Top toolbar (search, buttons)
- * - footer: Bottom actions
+ * 插槽：
+ * - default: 主要内容
+ * - toolbar: 顶部工具栏（搜索、按钮）
+ * - footer: 底部操作栏
  */
 const props = defineProps({
-  // Array of breadcrumb items (e.g. ['会员中心', '设置'])
+  // 面包屑项数组 (例如 ['会员中心', '设置'])
   breadcrumbs: {
     type: Array,
     default: () => [],
   },
-  // Optional page title (if different from last breadcrumb)
+  // 可选页面标题 (如果与最后一个面包屑不同)
   title: {
     type: String,
     default: '',

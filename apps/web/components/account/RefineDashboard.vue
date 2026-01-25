@@ -128,10 +128,10 @@ function getErrorColor(index) {
       <h2>数据精炼概览</h2>
       <div class="filters">
         <el-radio-group v-model="timeRange" size="small" @change="handleTimeRangeChange">
-          <el-radio-button :label="7">
+          <el-radio-button :value="7">
             近7天
           </el-radio-button>
-          <el-radio-button :label="30">
+          <el-radio-button :value="30">
             近30天
           </el-radio-button>
         </el-radio-group>

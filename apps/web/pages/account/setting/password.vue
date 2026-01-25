@@ -1,7 +1,7 @@
 <script setup>
 // 路由守卫标识
-const metas = definePageMeta({
-  layout: 'account',
+definePageMeta({
+  layout: 'member',
   auth: true,
 })
 </script>

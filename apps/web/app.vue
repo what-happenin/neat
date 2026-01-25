@@ -1,5 +1,8 @@
 <script setup>
-
+console.log('=== App.vue Setup ===')
+onMounted(() => {
+  console.log('=== App.vue Mounted ===')
+})
 </script>
 
 <template>

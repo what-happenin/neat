@@ -59,6 +59,8 @@ export function useAccountMenu() {
     },
   ]
 
+  console.log('useAccountMenu initialized, items:', menuItems)
+
   return {
     menuItems,
   }

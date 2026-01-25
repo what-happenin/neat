@@ -1,7 +1,7 @@
 <script setup>
 // 路由守卫标识
-const metas = definePageMeta({
-  layout: 'account',
+definePageMeta({
+  layout: 'member',
   auth: true,
 })
 
@@ -15,6 +15,6 @@ breadcrumbs.value = [
 
 <template>
   <div class="radius-box full pad-20">
-    <account-contribute-edit-page />
+    <account-contribute-form />
   </div>
 </template>

@@ -1,4 +1,7 @@
 <script setup>
+import AccountNavbar from '@/components/account/Navbar.vue'
+
+console.log('=== Account Layout Setup Start ===')
 const drawer = ref(false)
 const route = useRoute()
 
@@ -9,6 +12,7 @@ const breadcrumbs = useState('account-breadcrumbs', () => [])
 watch(() => route.path, () => {
   drawer.value = false
 })
+console.log('=== Account Layout Setup End ===')
 </script>
 
 <template>

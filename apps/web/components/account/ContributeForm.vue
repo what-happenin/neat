@@ -429,7 +429,7 @@ onMounted(() => {
         <!-- 多项单选 -->
         <template v-else-if="field.controlType == 'radio'">
           <el-radio-group v-model="field.fieldValue">
-            <el-radio v-for="item in field.options" :key="item[1]" :label="item[1]">
+            <el-radio v-for="item in field.options" :key="item[1]" :value="item[1]">
               {{ item[0] }}
             </el-radio>
           </el-radio-group>

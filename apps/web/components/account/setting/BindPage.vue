@@ -141,114 +141,112 @@ function submitForm() {
 </script>
 
 <template>
-  <page-container :breadcrumbs="['会员中心', '账号绑定']">
-    <el-tabs v-model="datas.activeName" class="form-tabs" @tab-change="handleTabChange">
-      <el-tab-pane label="绑定手机" name="phone" class="form-box">
-        <el-form
-          ref="phoneFormRef"
-          :model="datas.phoneModel"
-          :rules="datas.rules"
-          label-position="right"
-          label-width="120px"
-          @submit.prevent
-        >
-          <el-row :gutter="40">
-            <el-col :xs="24" :sm="24" :md="24">
-              <el-form-item label="当前手机号">
-                <span v-if="userInfo.phone">{{ userInfo.phone }}</span>
-                <span v-else>您尚未绑定手机号码</span>
-              </el-form-item>
-            </el-col>
+  <el-tabs v-model="datas.activeName" class="form-tabs" @tab-change="handleTabChange">
+    <el-tab-pane label="绑定手机" name="phone" class="form-box">
+      <el-form
+        ref="phoneFormRef"
+        :model="datas.phoneModel"
+        :rules="datas.rules"
+        label-position="right"
+        label-width="120px"
+        @submit.prevent
+      >
+        <el-row :gutter="40">
+          <el-col :xs="24" :sm="24" :md="24">
+            <el-form-item label="当前手机号">
+              <span v-if="userInfo.phone">{{ userInfo.phone }}</span>
+              <span v-else>您尚未绑定手机号码</span>
+            </el-form-item>
+          </el-col>
 
-            <el-col :xs="24" :sm="24" :md="12">
-              <el-form-item prop="phone" label="新手机号码">
-                <el-input v-model="datas.phoneModel.phone" type="text" placeholder="请输入手机号码" />
-              </el-form-item>
-            </el-col>
+          <el-col :xs="24" :sm="24" :md="12">
+            <el-form-item prop="phone" label="新手机号码">
+              <el-input v-model="datas.phoneModel.phone" type="text" placeholder="请输入手机号码" />
+            </el-form-item>
+          </el-col>
 
-            <el-col :xs="24" :sm="24" :md="12">
-              <el-form-item prop="codeValue" label="验证码">
-                <el-input v-model="datas.phoneModel.codeValue" type="text" placeholder="请输入手机验证码">
-                  <template #append>
-                    <el-button v-if="datas.timer > 0">
-                      重新获取({{ datas.timer }}s)
-                    </el-button>
-                    <el-button v-else @click="sendPhoneCode">
-                      获取验证码
-                    </el-button>
-                  </template>
-                </el-input>
-              </el-form-item>
-            </el-col>
-
-            <el-col :span="24">
-              <el-form-item label-width="0">
-                <div style="display: flex; justify-content: center; width: 100%; margin-top: 20px;">
-                  <el-button type="primary" :loading="datas.btnLoading" native-type="submit" @click="submitForm">
-                    确认提交
+          <el-col :xs="24" :sm="24" :md="12">
+            <el-form-item prop="codeValue" label="验证码">
+              <el-input v-model="datas.phoneModel.codeValue" type="text" placeholder="请输入手机验证码">
+                <template #append>
+                  <el-button v-if="datas.timer > 0">
+                    重新获取({{ datas.timer }}s)
                   </el-button>
-                  <el-button @click="common.back(-1)">
-                    返回上一页
+                  <el-button v-else @click="sendPhoneCode">
+                    获取验证码
                   </el-button>
-                </div>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-      </el-tab-pane>
-      <el-tab-pane label="绑定邮箱" name="email" class="form-box">
-        <el-form
-          ref="emailFormRef"
-          :model="datas.emailModel"
-          :rules="datas.rules"
-          label-position="right"
-          label-width="120px"
-          @submit.prevent
-        >
-          <el-row :gutter="40">
-            <el-col :xs="24" :sm="24" :md="24">
-              <el-form-item label="当前邮箱">
-                <span v-if="userInfo.email">{{ userInfo.email }}</span>
-                <span v-else>您尚未绑定邮箱</span>
-              </el-form-item>
-            </el-col>
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
 
-            <el-col :xs="24" :sm="24" :md="12">
-              <el-form-item prop="email" label="新邮箱账号">
-                <el-input v-model="datas.emailModel.email" type="text" placeholder="请输入新邮箱账号" />
-              </el-form-item>
-            </el-col>
+          <el-col :span="24">
+            <el-form-item label-width="0">
+              <div style="display: flex; justify-content: center; width: 100%; margin-top: 20px;">
+                <el-button type="primary" :loading="datas.btnLoading" native-type="submit" @click="submitForm">
+                  确认提交
+                </el-button>
+                <el-button @click="common.back(-1)">
+                  返回上一页
+                </el-button>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </el-tab-pane>
+    <el-tab-pane label="绑定邮箱" name="email" class="form-box">
+      <el-form
+        ref="emailFormRef"
+        :model="datas.emailModel"
+        :rules="datas.rules"
+        label-position="right"
+        label-width="120px"
+        @submit.prevent
+      >
+        <el-row :gutter="40">
+          <el-col :xs="24" :sm="24" :md="24">
+            <el-form-item label="当前邮箱">
+              <span v-if="userInfo.email">{{ userInfo.email }}</span>
+              <span v-else>您尚未绑定邮箱</span>
+            </el-form-item>
+          </el-col>
 
-            <el-col :xs="24" :sm="24" :md="12">
-              <el-form-item prop="codeValue" label="验证码">
-                <el-input v-model="datas.emailModel.codeValue" type="text" placeholder="请输入邮箱验证码">
-                  <template #append>
-                    <el-button v-if="datas.timer > 0">
-                      重新获取({{ datas.timer }}s)
-                    </el-button>
-                    <el-button v-else @click="sendEmailCode">
-                      获取验证码
-                    </el-button>
-                  </template>
-                </el-input>
-              </el-form-item>
-            </el-col>
+          <el-col :xs="24" :sm="24" :md="12">
+            <el-form-item prop="email" label="新邮箱账号">
+              <el-input v-model="datas.emailModel.email" type="text" placeholder="请输入新邮箱账号" />
+            </el-form-item>
+          </el-col>
 
-            <el-col :span="24">
-              <el-form-item label-width="0">
-                <div style="display: flex; justify-content: center; width: 100%; margin-top: 20px;">
-                  <el-button type="primary" :loading="datas.btnLoading" native-type="submit" @click="submitForm">
-                    确认提交
+          <el-col :xs="24" :sm="24" :md="12">
+            <el-form-item prop="codeValue" label="验证码">
+              <el-input v-model="datas.emailModel.codeValue" type="text" placeholder="请输入邮箱验证码">
+                <template #append>
+                  <el-button v-if="datas.timer > 0">
+                    重新获取({{ datas.timer }}s)
                   </el-button>
-                  <el-button @click="common.back(-1)">
-                    返回上一页
+                  <el-button v-else @click="sendEmailCode">
+                    获取验证码
                   </el-button>
-                </div>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-      </el-tab-pane>
-    </el-tabs>
-  </page-container>
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="24">
+            <el-form-item label-width="0">
+              <div style="display: flex; justify-content: center; width: 100%; margin-top: 20px;">
+                <el-button type="primary" :loading="datas.btnLoading" native-type="submit" @click="submitForm">
+                  确认提交
+                </el-button>
+                <el-button @click="common.back(-1)">
+                  返回上一页
+                </el-button>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </el-tab-pane>
+  </el-tabs>
 </template>

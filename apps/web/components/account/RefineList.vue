@@ -377,7 +377,7 @@ onMounted(() => {
     <!-- 移动端分页 -->
     <div v-if="listData.length > 0" class="pager-box mart-20">
       <el-pagination
-        small
+        size="small"
         background
         layout="prev, pager, next"
         :total="total"

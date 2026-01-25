@@ -105,17 +105,34 @@ function submitForm() {
           datas.btnLoading = true
         },
         success(res) {
-          // 保存Token，以及跳转
-          tokenObj.set(res.data.accessToken, res.data.refreshToken)
+          console.log('=== Login Debug Info ===')
+          console.log('1. Full Response:', res)
+          console.log('2. res.data:', res.data)
+          const tokenData = res.data?.data || res.data || {}
+          console.log('3. Resolved TokenData:', tokenData)
+          
+          const accessToken = tokenData.accessToken || tokenData.AccessToken
+          const refreshToken = tokenData.refreshToken || tokenData.RefreshToken
+          console.log('4. Extracted AccessToken:', accessToken)
+          console.log('5. Extracted RefreshToken:', refreshToken)
+          
+          tokenObj.set(accessToken, refreshToken)
+          console.log('6. Token set to cookie')
+
           if (props.redirect) {
+            console.log('7. Preparing to redirect...')
             // 使用 nextTick 确保 Cookie 写入完成后再跳转
             nextTick(async () => {
+              console.log('8. Inside nextTick')
               if (route.query.url) {
+                console.log('9. Redirecting to query url:', route.query.url)
                 await navigateTo(decodeURIComponent(route.query.url))
               }
               else {
+                console.log('9. Redirecting to /account')
                 await navigateTo('/account')
               }
+              console.log('10. Navigation called')
             })
           }
           else {
@@ -199,8 +216,10 @@ function submitOAuth(provider, code) {
       redirectUri: uri,
     },
     success(res) {
-      // 保存Token，以及跳转
-      tokenObj.set(res.data.accessToken, res.data.refreshToken)
+      const tokenData = res.data?.data || res.data || {}
+      const accessToken = tokenData.accessToken || tokenData.AccessToken
+      const refreshToken = tokenData.refreshToken || tokenData.RefreshToken
+      tokenObj.set(accessToken, refreshToken)
       if (props.redirect) {
         if (route.query.url) {
           navigateTo(route.query.url)

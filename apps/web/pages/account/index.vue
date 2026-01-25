@@ -1,15 +1,17 @@
 <script setup>
+console.log('=== Account Index Page Setup Start ===')
+
 // 路由守卫标识
-const metas = definePageMeta({
-  layout: 'account',
+definePageMeta({
+  layout: 'member',
   auth: true,
 })
 
-// 设置动态面包屑
-const breadcrumbs = useState('account-breadcrumbs')
-breadcrumbs.value = [
-  { text: '管理首页' },
-]
+onMounted(() => {
+  console.log('=== Account Index Page Mounted ===')
+})
+
+console.log('=== Account Index Page Setup End ===')
 </script>
 
 <template>

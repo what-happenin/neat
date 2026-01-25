@@ -1,7 +1,7 @@
 <script setup>
 // 路由守卫标识
-const metas = definePageMeta({
-  layout: 'account',
+definePageMeta({
+  layout: 'member',
   auth: true,
 })
 
@@ -13,5 +13,5 @@ breadcrumbs.value = [
 </script>
 
 <template>
-  <account-balance-list-page />
+  <account-balance-list />
 </template>

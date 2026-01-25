@@ -74,42 +74,40 @@ function submitForm() {
 </script>
 
 <template>
-  <page-container :breadcrumbs="['会员中心', '修改密码']">
-    <common-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
-      <el-tab-pane label="修改密码" name="info">
-        <el-row :gutter="40">
-          <el-col :xs="24" :sm="24" :md="24">
-            <el-form-item prop="password" label="当前密码">
-              <el-input v-model="datas.model.password" show-password placeholder="必填，最少6位英文字母" />
-            </el-form-item>
-          </el-col>
+  <common-form-box ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
+    <el-tab-pane label="修改密码" name="info">
+      <el-row :gutter="40">
+        <el-col :xs="24" :sm="24" :md="24">
+          <el-form-item prop="password" label="当前密码">
+            <el-input v-model="datas.model.password" show-password placeholder="必填，最少6位英文字母" />
+          </el-form-item>
+        </el-col>
 
-          <el-col :xs="24" :sm="24" :md="24">
-            <el-form-item prop="newPassword" label="新 密 码">
-              <el-input v-model="datas.model.newPassword" show-password placeholder="必填，最少6位英文字母" />
-            </el-form-item>
-          </el-col>
+        <el-col :xs="24" :sm="24" :md="24">
+          <el-form-item prop="newPassword" label="新 密 码">
+            <el-input v-model="datas.model.newPassword" show-password placeholder="必填，最少6位英文字母" />
+          </el-form-item>
+        </el-col>
 
-          <el-col :xs="24" :sm="24" :md="24">
-            <el-form-item prop="confirmPassword" label="确认密码">
-              <el-input v-model="datas.model.confirmPassword" show-password placeholder="必填，最少6位英文字母" />
-            </el-form-item>
-          </el-col>
+        <el-col :xs="24" :sm="24" :md="24">
+          <el-form-item prop="confirmPassword" label="确认密码">
+            <el-input v-model="datas.model.confirmPassword" show-password placeholder="必填，最少6位英文字母" />
+          </el-form-item>
+        </el-col>
 
-          <el-col :span="24">
-            <el-form-item label-width="0">
-              <div style="display: flex; justify-content: center; width: 100%; margin-top: 20px;">
-                <el-button type="primary" :loading="datas.btnLoading" @click="submitForm">
-                  确认修改
-                </el-button>
-                <el-button @click="common.back(-1)">
-                  返回上一页
-                </el-button>
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-tab-pane>
-    </common-form-box>
-  </page-container>
+        <el-col :span="24">
+          <el-form-item label-width="0">
+            <div style="display: flex; justify-content: center; width: 100%; margin-top: 20px;">
+              <el-button type="primary" :loading="datas.btnLoading" @click="submitForm">
+                确认修改
+              </el-button>
+              <el-button @click="common.back(-1)">
+                返回上一页
+              </el-button>
+            </div>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-tab-pane>
+  </common-form-box>
 </template>

@@ -291,3 +291,4 @@ apps/*/coverage
 # Secrets
 neat-secrets.md
 /server/Web/appsettings.Local.json
+/apps/web/0.0.0.0/.nuxt

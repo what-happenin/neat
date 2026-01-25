@@ -252,7 +252,7 @@ onMounted(() => {
       <!-- 移动端分页 -->
       <div class="pager-box mart-20">
         <el-pagination
-          small
+          size="small"
           background
           layout="prev, pager, next"
           :total="total"
@@ -264,7 +264,7 @@ onMounted(() => {
     </div>
 
     <!-- 新建/编辑弹窗 -->
-    <RefineTemplateModal
+    <AccountRefineTemplateModal
       v-model:visible="dialogVisible"
       :mode="dialogType"
       :initial-data="currentTemplate"

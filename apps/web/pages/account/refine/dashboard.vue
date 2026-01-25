@@ -1,6 +1,6 @@
 <script setup>
 definePageMeta({
-  layout: 'account',
+  layout: 'member',
   auth: true,
 })
 

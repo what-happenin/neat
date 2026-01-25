@@ -62,6 +62,10 @@ function initData() {
     success(res) {
       datas.listData = res.data
     },
+    error(err) {
+      console.error('ListTop fetch failed:', err)
+      datas.listData = []
+    },
     complete() {
       datas.loading = false
     },

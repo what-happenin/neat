@@ -1,0 +1,267 @@
+useAccountMenu initialized, items: (5) [{…}, {…}, {…}, {…}, {…}]
+Navbar.vue:48 6. Menu items loaded: (5) [{…}, {…}, {…}, {…}, {…}]
+Navbar.vue:51 7. Current route path: /account/refine/templates
+Navbar.vue:56 8. Default active menu: /account/refine/templates
+Navbar.vue:57 === Navbar Debug End ===
+error.mjs?v=29170bfe:14 ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.
+For more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html
+
+    at debugWarn (error.mjs?v=29170bfe:13:37)
+    at watch.immediate (index.mjs?v=29170bfe:9:9)
+    at callWithErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:197:19)
+    at callWithAsyncErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:204:17)
+    at baseWatchOptions.call (runtime-core.esm-bundler.js?v=29170bfe:883:47)
+    at job (reactivity.esm-bundler.js?v=29170bfe:1818:18)
+    at watch (reactivity.esm-bundler.js?v=29170bfe:1853:7)
+    at doWatch (runtime-core.esm-bundler.js?v=29170bfe:911:23)
+    at watch (runtime-core.esm-bundler.js?v=29170bfe:844:10)
+    at useDeprecated (index.mjs?v=29170bfe:5:3)
+debugWarn @ error.mjs?v=29170bfe:14
+watch.immediate @ index.mjs?v=29170bfe:9
+callWithErrorHandling @ runtime-core.esm-bundler.js?v=29170bfe:197
+callWithAsyncErrorHandling @ runtime-core.esm-bundler.js?v=29170bfe:204
+baseWatchOptions.call @ runtime-core.esm-bundler.js?v=29170bfe:883
+job @ reactivity.esm-bundler.js?v=29170bfe:1818
+watch @ reactivity.esm-bundler.js?v=29170bfe:1853
+doWatch @ runtime-core.esm-bundler.js?v=29170bfe:911
+watch @ runtime-core.esm-bundler.js?v=29170bfe:844
+useDeprecated @ index.mjs?v=29170bfe:5
+setup @ pagination.mjs?v=29170bfe:103
+callWithErrorHandling @ runtime-core.esm-bundler.js?v=29170bfe:197
+setupStatefulComponent @ runtime-core.esm-bundler.js?v=29170bfe:8056
+setupComponent @ runtime-core.esm-bundler.js?v=29170bfe:8018
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5958
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountSuspense @ runtime-core.esm-bundler.js?v=29170bfe:6963
+process @ runtime-core.esm-bundler.js?v=29170bfe:6904
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5445
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+processFragment @ runtime-core.esm-bundler.js?v=29170bfe:5854
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5394
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+processFragment @ runtime-core.esm-bundler.js?v=29170bfe:5854
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5394
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+processFragment @ runtime-core.esm-bundler.js?v=29170bfe:5854
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5394
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+mountElement @ runtime-core.esm-bundler.js?v=29170bfe:5595
+processElement @ runtime-core.esm-bundler.js?v=29170bfe:5550
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5408
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+(anonymous) @ runtime-core.esm-bundler.js?v=29170bfe:7351
+Promise.then
+registerDep @ runtime-core.esm-bundler.js?v=29170bfe:7337
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5965
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountSuspense @ runtime-core.esm-bundler.js?v=29170bfe:6963
+process @ runtime-core.esm-bundler.js?v=29170bfe:6904
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5445
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountChildren @ runtime-core.esm-bundler.js?v=29170bfe:5672
+processFragment @ runtime-core.esm-bundler.js?v=29170bfe:5854
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5394
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+mountSuspense @ runtime-core.esm-bundler.js?v=29170bfe:6963
+process @ runtime-core.esm-bundler.js?v=29170bfe:6904
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5445
+componentUpdateFn @ runtime-core.esm-bundler.js?v=29170bfe:6070
+run @ reactivity.esm-bundler.js?v=29170bfe:207
+setupRenderEffect @ runtime-core.esm-bundler.js?v=29170bfe:6198
+mountComponent @ runtime-core.esm-bundler.js?v=29170bfe:5972
+processComponent @ runtime-core.esm-bundler.js?v=29170bfe:5924
+patch @ runtime-core.esm-bundler.js?v=29170bfe:5420
+render @ runtime-core.esm-bundler.js?v=29170bfe:6737
+mount @ runtime-core.esm-bundler.js?v=29170bfe:4193
+app.mount @ runtime-dom.esm-bundler.js?v=29170bfe:1801
+initApp @ entry.js:66
+await in initApp
+(anonymous) @ entry.js:74Understand this warning
+app.vue:4 === App.vue Mounted ===
+Navbar.vue:28 === Navbar Mounted ===
+
+
+[AuthMiddleware][Client] Checking route: /account/contribute/edit
+route.global.js:14 [AuthMiddleware][Client] Token Cookie present? true
+route.global.js:16 [AuthMiddleware][Client] AccessToken valid? true
+debug-router.client.js:5 --- Router BeforeEach ---
+debug-router.client.js:6 From: /account/point
+debug-router.client.js:7 To: /account/contribute/edit
+debug-router.client.js:12 --- Router AfterEach ---
+debug-router.client.js:13 Navigated to: /account/contribute/edit
+@wangeditor_editor-for-vue.js?v=29170bfe:11328 编辑区域高度 < 300px 这可能会导致 modal hoverbar 定位异常
+Textarea height < 300px . This may be cause modal and hoverbar position error r2 [div.w-e-scroll, __proto__: (...)]
+
+
+From: /account/contribute
+debug-router.client.js:7 To: /account/setting/info
+debug-router.client.js:12 --- Router AfterEach ---
+debug-router.client.js:13 Navigated to: /account/setting/info
+useApi.ts:180 [nuxt] [useFetch] Component is already mounted, please use $fetch instead. See https://nuxt.com/docs/getting-started/data-fetching
+
+
+From: /account/setting/password
+debug-router.client.js:7 To: /account/refine/dashboard
+debug-router.client.js:12 --- Router AfterEach ---
+debug-router.client.js:13 Navigated to: /account/refine/dashboard
+2error.mjs?v=29170bfe:14 ElementPlusError: [el-radio] [API] label act as value is about to be deprecated in version 3.0.0, please use value instead.
+For more detail, please visit: https://element-plus.org/en-US/component/radio.html
+
+    at debugWarn (error.mjs?v=29170bfe:13:37)
+    at watch.immediate (index.mjs?v=29170bfe:9:9)
+    at callWithErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:197:19)
+    at callWithAsyncErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:204:17)
+    at baseWatchOptions.call (runtime-core.esm-bundler.js?v=29170bfe:883:47)
+    at job (reactivity.esm-bundler.js?v=29170bfe:1818:18)
+    at watch (reactivity.esm-bundler.js?v=29170bfe:1853:7)
+    at doWatch (runtime-core.esm-bundler.js?v=29170bfe:911:23)
+    at watch (runtime-core.esm-bundler.js?v=29170bfe:844:10)
+    at useDeprecated (index.mjs?v=29170bfe:5:3)
+
+
+    From: /account/refine/create
+debug-router.client.js:7 To: /account/refine/list
+debug-router.client.js:12 --- Router AfterEach ---
+debug-router.client.js:13 Navigated to: /account/refine/list
+RefineList.vue?t=1769321475664:178 ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.
+For more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html
+
+    at debugWarn (error.mjs?v=29170bfe:13:37)
+    at watch.immediate (index.mjs?v=29170bfe:9:9)
+    at callWithErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:197:19)
+    at callWithAsyncErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:204:17)
+    at baseWatchOptions.call (runtime-core.esm-bundler.js?v=29170bfe:883:47)
+    at job (reactivity.esm-bundler.js?v=29170bfe:1818:18)
+    at watch (reactivity.esm-bundler.js?v=29170bfe:1853:7)
+    at doWatch (runtime-core.esm-bundler.js?v=29170bfe:911:23)
+    at watch (runtime-core.esm-bundler.js?v=29170bfe:844:10)
+    at useDeprecated (index.mjs?v=29170bfe:5:3)
+
+
+    [AuthMiddleware][Client] Checking route: /account/refine/templates
+route.global.js:14 [AuthMiddleware][Client] Token Cookie present? true
+route.global.js:16 [AuthMiddleware][Client] AccessToken valid? true
+debug-router.client.js:5 --- Router BeforeEach ---
+debug-router.client.js:6 From: /account/refine/list
+debug-router.client.js:7 To: /account/refine/templates
+debug-router.client.js:12 --- Router AfterEach ---
+debug-router.client.js:13 Navigated to: /account/refine/templates
+error.mjs?v=29170bfe:14 ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.
+For more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html
+
+    at debugWarn (error.mjs?v=29170bfe:13:37)
+    at watch.immediate (index.mjs?v=29170bfe:9:9)
+    at callWithErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:197:19)
+    at callWithAsyncErrorHandling (runtime-core.esm-bundler.js?v=29170bfe:204:17)
+    at baseWatchOptions.call (runtime-core.esm-bundler.js?v=29170bfe:883:47)
+    at job (reactivity.esm-bundler.js?v=29170bfe:1818:18)
+    at watch (reactivity.esm-bundler.js?v=29170bfe:1853:7)
+    at doWatch (runtime-core.esm-bundler.js?v=29170bfe:911:23)
+    at watch (runtime-core.esm-bundler.js?v=29170bfe:844:10)
+    at useDeprecated (index.mjs?v=29170bfe:5:3)
