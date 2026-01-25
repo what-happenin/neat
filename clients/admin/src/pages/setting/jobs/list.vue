@@ -2,7 +2,6 @@
 import { getCurrentInstance, onMounted, onUnmounted, reactive, ref } from 'vue'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-import Pager from '@/components/table/Pager.vue'
 import { buildOrderByFromSort, useListHelpers, usePagination } from '@/composables/useListHelpers.js'
 import realtime from '@/utils/realtime.js'
 import { getJobCategoryText, getJobStatusTagType, getJobStatusText, jobStatusOptions } from './data.js'

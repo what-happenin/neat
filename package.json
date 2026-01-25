@@ -1,11 +1,11 @@
 {
   "name": "neat-monorepo",
-  "private": true,
   "type": "module",
+  "private": true,
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "dev": "pnpm -r --parallel --filter=./apps/* run dev",
-    "build": "pnpm -r --filter=./apps/* run build",
+    "dev": "pnpm -r --parallel --filter=./clients/* run dev",
+    "build": "pnpm -r --filter=./clients/* run build",
     "dev:admin": "pnpm --filter @app/admin dev",
     "dev:web": "pnpm --filter @app/web dev",
     "dev:docs": "pnpm --filter @app/docs dev",

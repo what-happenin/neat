@@ -18,10 +18,10 @@ RUN npm run build
 # ==========================================
 FROM node:18-alpine as web-build
 WORKDIR /app
-COPY web/package*.json ./
+COPY clients/web/package*.json ./
 RUN npm ci --registry=https://registry.npmmirror.com
 
-COPY web/ .
+COPY clients/web/ .
 # 生成静态站点 (输出到 .output/public)
 RUN npm run generate
 

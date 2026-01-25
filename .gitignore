@@ -292,3 +292,8 @@ apps/*/coverage
 neat-secrets.md
 /server/Web/appsettings.Local.json
 /apps/web/0.0.0.0/.nuxt
+/clients/admin/dist
+/clients/docs/.vitepress/cache/deps
+/clients/docs/.vitepress/dist
+/clients/web/.nuxt
+/clients/web/0.0.0.0/.nuxt
