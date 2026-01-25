@@ -1,6 +1,7 @@
 ---
 title: 数据访问
 order: 999
+lastUpdated: true
 ---
 
 # 数据访问
@@ -9,9 +10,9 @@ order: 999
 
 ## 目录
 
-- [架构设计](01-architecture/)
-- [02 Data Permission](02-data-permission/)
-- [种子数据](03-seed-data/)
-- [04 Migration](04-migration/)
-- [06 Read Write Splitting](06-read-write-splitting/)
-- [07 Multi Database](07-multi-database/)
+- [架构设计](architecture/arch-optimization.md)
+- [数据权限](data-permission/data-permission-overview.md)
+- [种子数据](seed-data/seed-data-overview.md)
+- [数据库迁移](migration/)
+- [读写分离](read-write-splitting/)
+- [多库支持](multi-database/)

@@ -1,5 +1,5 @@
 ---
-title: API 契约自动化概述
+title: API契约
 order: 10
 lastUpdated: true
 ---

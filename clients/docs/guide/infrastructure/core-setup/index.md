@@ -1,6 +1,7 @@
 ---
-title: 核心组件
+title: 核心启动
 order: 999
+lastUpdated: true
 ---
 
 # 核心组件
@@ -9,5 +10,5 @@ order: 999
 
 ## 目录
 
-- [01-program-refactoring](01-program-refactoring.md)
-- [02-warning-fixes](02-warning-fixes.md)
+- [program-refactoring](01-program-refactoring.md)
+- [warning-fixes](warning-fixes.md)

@@ -13,7 +13,6 @@ function getFileMeta(filePath, fileName) {
     title: fileName.replace(/\.md$/, ''),
     order: 999,
   }
-
   try {
     const content = fs.readFileSync(filePath, 'utf-8')
 
@@ -136,13 +135,16 @@ export default defineConfig({
       provider: 'local',
     },
 
+
     nav: [
       { text: '开发规范', link: '/standards/core-principles' },
-      { text: '组件指南', link: '/guide/infrastructure/core-setup/program-refactoring' }, // 暂时链到第一个文件，后续调整
-      { text: '架构设计', link: '/architecture/data-access/01-architecture/01-arch-optimization' },
+      { text: '开发指南', link: '/guide/infrastructure/core-setup/program-refactoring' }, // 暂时链到第一个文件，后续调整
+      { text: '架构设计', link: '/architecture/data-access/architecture/arch-optimization' },
       { text: '业务模块', link: '/modules/dataorg/readme' },
       { text: '运维手册', link: '/ops/readme' },
     ],
+
+    
 
     sidebar: {
       '/guide/': [

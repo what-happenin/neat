@@ -1,6 +1,7 @@
 ---
-title: 组件指南
+title: 开发指南
 order: 999
+lastUpdated: true
 ---
 
 # 组件指南

@@ -1,6 +1,7 @@
 ---
 title: 运维手册
 order: 999
+lastUpdated: true
 ---
 
 # 运维手册

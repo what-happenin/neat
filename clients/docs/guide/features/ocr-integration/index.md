@@ -1,6 +1,7 @@
 ---
-title: OCR 集成
+title: OCR集成
 order: 999
+lastUpdated: true
 ---
 
 # OCR 集成

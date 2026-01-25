@@ -1,5 +1,7 @@
 ---
 title: 快速开始 (Getting Started)
+order: 999
+lastUpdated: true
 ---
 
 # 快速开始 (Getting Started)

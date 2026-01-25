@@ -1,6 +1,7 @@
 ---
 title: 架构设计
 order: 999
+lastUpdated: true
 ---
 
 # 架构设计
@@ -10,4 +11,4 @@ order: 999
 ## 目录
 
 - [数据访问](data-access/)
-- [Template](template/)
+- [项目模板](template/)

@@ -107,8 +107,9 @@ public void Method() { }
 
 ### 3. 图片资源
 
-*   图片文件应存放在 `docs/public/assets/images/{模块名}/` 或当前目录的 `assets/` 下。
-*   引用路径使用相对路径。
+*   推荐将图片存放在当前文档同级的 `assets` 目录下。
+*   引用路径使用相对路径，例如 `![Alt text](./assets/image.png)`。
+*   也可存放在 `docs/public` 目录下，使用绝对路径引用 `/image.png`，但相对路径更利于组件化迁移。
 
 ---
 
@@ -118,12 +119,13 @@ public void Method() { }
 
 | 目录 | 说明 | 示例 |
 | :--- | :--- | :--- |
-| `standards` | **规范标准** | 代码规范、API 设计规范、Git 工作流 |
+| `standards` | **开发规范** | 代码规范、API 设计规范、Git 工作流 |
 | `architecture` | **架构设计** | 数据库设计、系统架构图、技术选型 |
 | `guide` | **开发指南** | 环境搭建、中间件使用手册、部署文档 |
 | `modules` | **业务模块** | 各业务领域的详细设计 (System, Learning, Testing) |
-| `changes` | **变更记录** | 重构记录、版本迁移指南 |
 | `ops` | **运维手册** | 监控、备份、故障排查 |
+
+> **注意**: 侧边栏导航由 `config.mjs` 脚本根据目录结构和 `index.md` 的 Front Matter 自动生成，无需手动配置 `sidebar`。确保每个目录下都有 `index.md` 并配置了正确的 `title` 和 `order`。
 
 ---
 

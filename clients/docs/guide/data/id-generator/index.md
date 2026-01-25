@@ -1,6 +1,7 @@
 ---
-title: ID 生成器
+title: ID生成器
 order: 999
+lastUpdated: true
 ---
 
 # ID 生成器

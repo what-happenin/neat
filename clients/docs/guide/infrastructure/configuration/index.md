@@ -1,6 +1,7 @@
 ---
 title: 配置管理
 order: 15
+lastUpdated: true
 ---
 
 # 配置管理

@@ -1,6 +1,7 @@
 ---
-title: AI 集成
+title: AI集成
 order: 999
+lastUpdated: true
 ---
 
 # AI 集成

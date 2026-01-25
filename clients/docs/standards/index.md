@@ -1,6 +1,7 @@
 ---
 title: 开发规范
 order: 999
+lastUpdated: true
 ---
 
 # 开发规范

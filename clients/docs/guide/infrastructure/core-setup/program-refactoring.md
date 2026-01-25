@@ -1,8 +1,10 @@
 ---
-title: 技术设施层（Infrastructure）构建与 Common/Helpers 分层方案
+title: 技术设施层构建与分层方案
+order: 999
+lastUpdated: true
 ---
 
-# 技术设施层（Infrastructure）构建与 Common/Helpers 分层方案
+# 技术设施层构建与分层方案
 
 ## 背景与目标
 - 现有 `Common/Helpers` 下包含大量通用工具与部分带外部依赖、具状态的“设施型”能力（如文件存储、加密、第三方集成）。

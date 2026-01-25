@@ -1,6 +1,7 @@
 ---
-title: Template
+title: 项目模板
 order: 999
+lastUpdated: true
 ---
 
 # Template
@@ -9,6 +10,6 @@ order: 999
 
 ## 目录
 
-- [02-project-template-sop](02-project-template-sop.md)
-- [03-manual-cleanup-checklist](03-manual-cleanup-checklist.md)
-- [05-content-permission-guidelines](05-content-permission-guidelines.md)
+- [项目模板化实施手册](project-template-sop.md)
+- [手动清理经验总结](manual-cleanup-checklist.md)
+- [内容权限指南](content-permission-guidelines.md)

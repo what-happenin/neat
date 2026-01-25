@@ -1,6 +1,7 @@
 ---
-title: 实时事件
+title: 实时消息
 order: 999
+lastUpdated: true
 ---
 
 # 实时事件

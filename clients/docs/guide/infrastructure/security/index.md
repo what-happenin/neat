@@ -1,6 +1,7 @@
 ---
-title: 安全模块
+title: 安全机制
 order: 999
+lastUpdated: true
 ---
 
 # 安全模块

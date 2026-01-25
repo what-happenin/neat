@@ -1,6 +1,7 @@
 ---
 title: 国际化
 order: 999
+lastUpdated: true
 ---
 
 # 国际化

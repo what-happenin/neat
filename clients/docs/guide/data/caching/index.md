@@ -1,6 +1,7 @@
 ---
-title: 缓存系统
+title: 缓存管理
 order: 999
+lastUpdated: true
 ---
 
 # 缓存系统

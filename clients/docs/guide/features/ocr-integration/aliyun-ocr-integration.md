@@ -1,5 +1,7 @@
 ---
 title: 阿里云 OCR 接口对接说明
+order: 999
+lastUpdated: true
 ---
 
 # 阿里云 OCR 接口对接说明

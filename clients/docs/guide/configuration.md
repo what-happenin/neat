@@ -1,5 +1,7 @@
 ---
 title: 配置说明
+order: 999
+lastUpdated: true
 ---
 
 # 配置说明
