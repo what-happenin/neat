@@ -433,3 +433,6 @@ docs/00-plans/private/
 docs/.vitepress/cache
 docs/.vitepress/dist
 node_modules/
+/clients/docs/.vitepress/dist
+/clients/admin/dist
+/clients/docs/.vitepress/cache/deps
