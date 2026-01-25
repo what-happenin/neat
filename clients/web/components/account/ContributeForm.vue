@@ -213,7 +213,7 @@ function initFields() {
       // 检查正则是否为null
       if (!(!obj.validPattern && typeof (obj.validPattern) != 'undefined' && obj.validPattern != 0)) {
         // 不为空，将字符串转成正则表达式
-        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'blur' } // eslint-disable-line no-eval
+        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'blur' }  
         item.push(eleRule)
       }
     }
@@ -228,7 +228,7 @@ function initFields() {
       // 检查正则是否为null
       if (!(!obj.validPattern && typeof (obj.validPattern) != 'undefined' && obj.validPattern != 0)) {
         // 不为空，将字符串转成正则表达式
-        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'change' } // eslint-disable-line no-eval
+        const eleRule = { pattern: eval(obj.validPattern), message: obj.validErrorMsg, trigger: 'change' }  
         item.push(eleRule)
       }
     }

@@ -15,7 +15,7 @@ function validatePass(rule, value, callback) {
   if (value == null || value == '') {
     callback(new Error('请输入确认密码'))
   }
-  // eslint-disable-next-line ts/no-use-before-define
+   
   else if (value !== datas.model.newPassword) {
     callback(new Error('两次输入密码不一致'))
   }
