@@ -42,6 +42,7 @@ function getFetchOptions(options: any = {}) {
       }
     },
     async onResponseError({ response, options }: FetchContext) {
+      // 1. 处理 401 未认证 (Token 过期刷新)
       if (response?.status === 401) {
         const token = tokenStore.token as unknown as TokenInfo | null
         // 如果没有 Refresh Token，直接退出
@@ -94,6 +95,58 @@ function getFetchOptions(options: any = {}) {
             resolve($fetch(response.url, options as any))
           })
         })
+      }
+
+      // 2. 全局异常消息处理 (仅客户端)
+      if (process.client) {
+        const status = response?.status
+        const data = response?._data
+        let message = '请求失败'
+
+        // 提取错误消息 (兼容 ASP.NET Core Problem Details 和 自定义 ResponseMessage)
+        if (data) {
+          // 优先处理 Validation Errors (ProblemDetails)
+          if (data.errors && typeof data.errors === 'object' && !Array.isArray(data.errors)) {
+            const errorMsgList: string[] = []
+            Object.values(data.errors).forEach((val: any) => {
+              if (Array.isArray(val)) 
+                errorMsgList.push(val.join('; '))
+              else errorMsgList.push(String(val))
+            })
+            if (errorMsgList.length > 0) 
+              message = errorMsgList.join('; ')
+          }
+          // 其次处理 Title/Message 字段
+          else if (data.title) {
+            message = data.title
+          }
+          else if (data.message) {
+            message = data.message
+          }
+          // 最后尝试直接读取字符串
+          else if (typeof data === 'string') {
+            message = data
+          }
+        }
+
+        // 根据状态码微调消息
+        switch (status) {
+          case 403:
+            // 如果后端未返回具体消息，则使用默认提示
+            if (message === '请求失败') 
+            message = '您没有权限执行此操作'
+            break
+          case 404:
+            message = '请求的资源未找到'
+            break
+          case 500:
+            message = '服务器内部错误，请联系管理员'
+            break
+          // 400, 423 等直接使用提取到的 message
+        }
+
+        // 避免重复弹窗 (可选：增加防抖逻辑，此处简化直接弹出)
+        ElMessage.error(message)
       }
     },
   }

@@ -113,14 +113,17 @@ $member-active-color: var(--warn-color);
 $member-bg-hover: rgba(0, 0, 0, 0.03);
 $member-muted-3-color: var(--muted-3-color, #b1b1b1);
 
-.navbar {
+.navbar,
+.navbar-skeleton {
   padding: 1.25rem;
   margin-bottom: 1.25rem;
   background: var(--main-bg-color);
   box-shadow: 0 0 10px var(--main-shadow);
   border-radius: var(--main-radius);
   min-height: 820px;
+}
 
+.navbar {
   .head-box {
     display: flex;
     margin-bottom: 1.25rem;

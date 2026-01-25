@@ -56,22 +56,38 @@ Web 端项目统一使用 `apps/web/composables/useApi.ts` 提供的三个核心
 
 ## 2. 异常处理机制
 
-当前 `useApi.ts` 的异常处理策略如下：
+当前 `useApi.ts` 已实现完善的全局异常处理策略（参考了 Admin 端与后端中间件逻辑）：
 
 1.  **认证错误 (401)**：
-    - **全局拦截**：在 `onResponseError` 中统一处理。
     - **自动刷新**：尝试使用 Refresh Token 获取新 Access Token。
     - **失败跳转**：如果刷新失败，自动清理 Token 并跳转至登录页。
 
-2.  **业务错误 (400/403/500)**：
-    - **默认不全局弹窗**：为了保持灵活性，`useApi` 目前**没有**全局弹出 `ElMessage.error`。
-    - **原因**：某些 API 报错可能需要静默处理（如“未读消息数”获取失败），或者需要自定义错误提示。
-    - **处理建议**：
-        - 对于 `fetchApi` (交互类)，建议在组件层 `try-catch` 并弹出错误。
-        - 对于 `useApi` (数据类)，可检查 `error.value` 状态。
+2.  **全局错误提示 (Global Error Handling)**：
+    - **适用范围**：仅在客户端 (`process.client`) 触发，服务端请求不会弹出 UI 提示。
+    - **消息提取逻辑**：
+        1.  优先解析 ASP.NET Core `ProblemDetails` 中的 `errors` (模型验证错误)。
+        2.  其次读取 `title` 或 `message` 字段 (业务错误)。
+        3.  最后尝试读取原始字符串响应。
+    - **状态码特殊处理**：
+        - **403 (Forbidden)**：提示 "您没有权限执行此操作" (若后端未返回具体消息)。
+        - **404 (Not Found)**：提示 "请求的资源未找到"。
+        - **500 (Internal Error)**：提示 "服务器内部错误，请联系管理员"。
+        - **400/423等**：直接显示提取到的具体错误消息。
 
-3.  **未来优化建议**：
-    - 如果希望对 500 等服务器错误进行全局提示，可以在 `onResponseError` 中增加判断逻辑。
+3.  **开发者注意事项**：
+    - 由于 `useApi` 已经全局弹出了 `ElMessage.error`，在组件内部捕获异常时，**通常不需要再次弹出错误提示**，除非你需要覆盖默认行为。
+    - 示例：
+      ```typescript
+      try {
+        await fetchApi('/api/action')
+      } catch (err) {
+        // ❌ 不推荐：会导致弹出两次错误
+        // ElMessage.error('失败了')
+        
+        // ✅ 推荐：仅处理业务逻辑，如停止 loading
+        loading.value = false
+      }
+      ```
 
 ---
 
