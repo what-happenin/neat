@@ -60,7 +60,7 @@ if (route.params.id) {
 }
 
 // 构建URL
-const buildUrl = () => {
+function buildUrl() {
   let url = `/client/article/view/${datas.articleId}/${props.top}?siteId=${siteConfig.id}`
   if (props.categoryId > 0) {
     url += `&categoryId=${props.categoryId}`

@@ -5,11 +5,12 @@
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
 
     <!-- 忽略常见警告 -->
-    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CS0618</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CS0618;CA1031</NoWarn>
     <!-- CS1591: 缺少 XML 文档注释 -->
     <!-- CS0108: 成员隐藏继承成员（主构造函数参数与基类字段同名） -->
     <!-- CS9113: 主构造函数参数未读（用于依赖注入传递） -->
     <!-- CS0618: 使用已过时成员（迁移期间允许） -->
+    <!-- CA1031: 不捕获常规异常类型 (应用层通常需要捕获 Exception 以记录日志) -->
 
     <!-- 可空引用类型相关警告（根据项目需要调整）-->
     <!-- <Nullable>enable</Nullable> -->

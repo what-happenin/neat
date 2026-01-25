@@ -15,12 +15,12 @@ import { ElMessage } from 'element-plus'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-// 导入组件
-import SmartRefineStepUpload from '@/components/account/refine/wizard/StepUpload.vue'
 import SmartRefineStepCheck from '@/components/account/refine/wizard/StepCheck.vue'
 import SmartRefineStepConfirm from '@/components/account/refine/wizard/StepConfirm.vue'
 import SmartRefineStepProgress from '@/components/account/refine/wizard/StepProgress.vue'
 import SmartRefineStepResult from '@/components/account/refine/wizard/StepResult.vue'
+// 导入组件
+import SmartRefineStepUpload from '@/components/account/refine/wizard/StepUpload.vue'
 
 // 使用相对路径导入，确保能够正确找到文件
 import { useSmartRefine } from '../../../composables/refine/useRefineTask'

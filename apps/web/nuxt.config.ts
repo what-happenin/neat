@@ -41,7 +41,6 @@ export default defineNuxtConfig({
   ],
   routeRules: {
     // 默认首页重定向到数据精炼页面
-    '/': { redirect: '/data-org/import' },
     // 开发环境代理：将 /api/** 转发到后端接口，模拟 Nginx 行为
     '/api/**': { proxy: 'http://localhost:5200/**' },
     '/account/**': { ssr: false },
