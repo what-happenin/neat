@@ -1,0 +1,338 @@
+[
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-module-arch\\02-project-naming.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-module-arch\\project-naming.md",
+    "oldName": "02-project-naming.md",
+    "newName": "project-naming.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-mvp-features\\requirements\\00-env-setup.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-mvp-features\\requirements\\env-setup.md",
+    "oldName": "00-env-setup.md",
+    "newName": "env-setup.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-mvp-features\\requirements\\01-analysis.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-mvp-features\\requirements\\analysis.md",
+    "oldName": "01-analysis.md",
+    "newName": "analysis.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\02-multi-format-support\\02-ocr-fix.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\02-multi-format-support\\ocr-fix.md",
+    "oldName": "02-ocr-fix.md",
+    "newName": "ocr-fix.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\02-multi-format-support\\03-test-doc.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\02-multi-format-support\\test-doc.md",
+    "oldName": "03-test-doc.md",
+    "newName": "test-doc.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\07-code-refactor\\01-backend-refactor.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\07-code-refactor\\backend-refactor.md",
+    "oldName": "01-backend-refactor.md",
+    "newName": "backend-refactor.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\07-code-refactor\\02-frontend-refactor.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\07-code-refactor\\frontend-refactor.md",
+    "oldName": "02-frontend-refactor.md",
+    "newName": "frontend-refactor.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\08-mobile-adaptation\\01-requirements-analysis.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\08-mobile-adaptation\\requirements-analysis.md",
+    "oldName": "01-requirements-analysis.md",
+    "newName": "requirements-analysis.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\09-extensions\\02-detailed-specs.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\09-extensions\\detailed-specs.md",
+    "oldName": "02-detailed-specs.md",
+    "newName": "detailed-specs.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\02-backend-arch-guide.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\backend-arch-guide.md",
+    "oldName": "02-backend-arch-guide.md",
+    "newName": "backend-arch-guide.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\03-frontend-arch-guide.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\frontend-arch-guide.md",
+    "oldName": "03-frontend-arch-guide.md",
+    "newName": "frontend-arch-guide.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\01-module-arch",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\module-arch",
+    "oldName": "01-module-arch",
+    "newName": "module-arch",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\02-multi-format-support",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\multi-format-support",
+    "oldName": "02-multi-format-support",
+    "newName": "multi-format-support",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\07-code-refactor",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\code-refactor",
+    "oldName": "07-code-refactor",
+    "newName": "code-refactor",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\08-mobile-adaptation",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\mobile-adaptation",
+    "oldName": "08-mobile-adaptation",
+    "newName": "mobile-adaptation",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\09-extensions",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\data-org\\02-smart-refinement\\extensions",
+    "oldName": "09-extensions",
+    "newName": "extensions",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\00-architecture\\01-jwt-identity-principles.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\00-architecture\\jwt-identity-principles.md",
+    "oldName": "01-jwt-identity-principles.md",
+    "newName": "jwt-identity-principles.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication\\01-auth-mechanism-dev-guide.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication\\auth-mechanism-dev-guide.md",
+    "oldName": "01-auth-mechanism-dev-guide.md",
+    "newName": "auth-mechanism-dev-guide.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication\\02-frontend-auth-integration.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication\\frontend-auth-integration.md",
+    "oldName": "02-frontend-auth-integration.md",
+    "newName": "frontend-auth-integration.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication\\06-auth-security-enhancement-requirements.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication\\auth-security-enhancement-requirements.md",
+    "oldName": "06-auth-security-enhancement-requirements.md",
+    "newName": "auth-security-enhancement-requirements.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\01-admin-management\\01-admin-management-design.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\01-admin-management\\admin-management-design.md",
+    "oldName": "01-admin-management-design.md",
+    "newName": "admin-management-design.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\01-admin-management\\02-security-policies-design.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\01-admin-management\\security-policies-design.md",
+    "oldName": "02-security-policies-design.md",
+    "newName": "security-policies-design.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\02-account-module\\01-account-module-design.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\02-account-module\\account-module-design.md",
+    "oldName": "01-account-module-design.md",
+    "newName": "account-module-design.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\02-account-module\\02-role-type-refactor-adr.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\02-account-module\\role-type-refactor-adr.md",
+    "oldName": "02-role-type-refactor-adr.md",
+    "newName": "role-type-refactor-adr.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\03-member-ui-refactor\\01-member-login-ui-design.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\03-member-ui-refactor\\member-login-ui-design.md",
+    "oldName": "01-member-login-ui-design.md",
+    "newName": "member-login-ui-design.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\03-member-ui-refactor\\02-member-center-refactor-tech-design.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\03-member-ui-refactor\\member-center-refactor-tech-design.md",
+    "oldName": "02-member-center-refactor-tech-design.md",
+    "newName": "member-center-refactor-tech-design.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\01-admin-management",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\admin-management",
+    "oldName": "01-admin-management",
+    "newName": "admin-management",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\02-account-module",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\account-module",
+    "oldName": "02-account-module",
+    "newName": "account-module",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\03-member-ui-refactor",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\02-user-management\\member-ui-refactor",
+    "oldName": "03-member-ui-refactor",
+    "newName": "member-ui-refactor",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\00-architecture",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\architecture",
+    "oldName": "00-architecture",
+    "newName": "architecture",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\01-authentication",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\authentication",
+    "oldName": "01-authentication",
+    "newName": "authentication",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\03-authorization",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\identity\\authorization",
+    "oldName": "03-authorization",
+    "newName": "authorization",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\01-menu-permission\\01-development-guide.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\01-menu-permission\\development-guide.md",
+    "oldName": "01-development-guide.md",
+    "newName": "development-guide.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\01-menu-permission\\02-optimization-suggestions.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\01-menu-permission\\optimization-suggestions.md",
+    "oldName": "02-optimization-suggestions.md",
+    "newName": "optimization-suggestions.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-organization\\01-org-tree-design-deep-dive.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-organization\\org-tree-design-deep-dive.md",
+    "oldName": "01-org-tree-design-deep-dive.md",
+    "newName": "org-tree-design-deep-dive.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-organization\\03-org-management-requirements.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-organization\\org-management-requirements.md",
+    "oldName": "03-org-management-requirements.md",
+    "newName": "org-management-requirements.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-request-logging\\01-optimization-suggestions.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-request-logging\\optimization-suggestions.md",
+    "oldName": "01-optimization-suggestions.md",
+    "newName": "optimization-suggestions.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\03-theme-replacement\\01-requirements-analysis.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\03-theme-replacement\\requirements-analysis.md",
+    "oldName": "01-requirements-analysis.md",
+    "newName": "requirements-analysis.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\04-task-center\\01-requirements-and-dev-guide.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\04-task-center\\requirements-and-dev-guide.md",
+    "oldName": "01-requirements-and-dev-guide.md",
+    "newName": "requirements-and-dev-guide.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\05-api-design-refactor\\01-api-design-scheme.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\05-api-design-refactor\\api-design-scheme.md",
+    "oldName": "01-api-design-scheme.md",
+    "newName": "api-design-scheme.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\06-logo-design\\02-logo-design-scheme.md",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\06-logo-design\\logo-design-scheme.md",
+    "oldName": "02-logo-design-scheme.md",
+    "newName": "logo-design-scheme.md",
+    "type": "file"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\01-menu-permission",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\menu-permission",
+    "oldName": "01-menu-permission",
+    "newName": "menu-permission",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-organization",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\organization",
+    "oldName": "02-organization",
+    "newName": "organization",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\02-request-logging",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\request-logging",
+    "oldName": "02-request-logging",
+    "newName": "request-logging",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\03-theme-replacement",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\theme-replacement",
+    "oldName": "03-theme-replacement",
+    "newName": "theme-replacement",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\04-task-center",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\task-center",
+    "oldName": "04-task-center",
+    "newName": "task-center",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\05-api-design-refactor",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\api-design-refactor",
+    "oldName": "05-api-design-refactor",
+    "newName": "api-design-refactor",
+    "type": "dir"
+  },
+  {
+    "oldPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\06-logo-design",
+    "newPath": "C:\\Users\\hongj\\source\\my-projects\\neat\\clients\\docs\\modules\\system\\logo-design",
+    "oldName": "06-logo-design",
+    "newName": "logo-design",
+    "type": "dir"
+  }
+]

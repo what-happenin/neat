@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 const docsDir = resolve(__dirname, '..')
 
+
 // Helper: 解析 Markdown 元数据 (Title & Order)
 function getFileMeta(filePath, fileName) {
   const meta = {
@@ -138,12 +139,11 @@ export default defineConfig({
 
     nav: [
       { text: '开发规范', link: '/standards/core-principles' },
-      { text: '开发指南', link: '/guide/infrastructure/core-setup/program-refactoring' }, // 暂时链到第一个文件，后续调整
+      { text: '开发指南', link: '/guide/getting-started' },
       { text: '架构设计', link: '/architecture/data-access/architecture/arch-optimization' },
-      { text: '业务模块', link: '/modules/dataorg/readme' },
+      { text: '业务模块', link: '/modules/index' },
       { text: '运维手册', link: '/ops/readme' },
     ],
-
     
 
     sidebar: {

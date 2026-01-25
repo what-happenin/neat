@@ -24,7 +24,7 @@ importers:
         specifier: ^9.0.0
         version: 9.15.9
 
-  apps/admin:
+  clients/admin:
     dependencies:
       '@app/shared':
         specifier: workspace:^
@@ -100,7 +100,7 @@ importers:
         specifier: ^5.0.0
         version: 5.4.21(@types/node@25.0.10)(sass@1.97.3)(terser@5.46.0)
 
-  apps/docs:
+  clients/docs:
     devDependencies:
       vitepress:
         specifier: ^1.6.4
@@ -109,7 +109,7 @@ importers:
         specifier: ^3.5.27
         version: 3.5.27(typescript@5.9.3)
 
-  apps/web:
+  clients/web:
     dependencies:
       '@app/shared':
         specifier: workspace:^

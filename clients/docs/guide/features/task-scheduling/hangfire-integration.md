@@ -104,7 +104,7 @@ namespace Common.Infrastructure.BackgroundJobs
 }
 ```
 
-```csharp:Server/Common/Infrastructure/BackgroundJobs/JobIds.cs
+```csharp
 namespace Common.Infrastructure.BackgroundJobs
 {
     public static class JobIds
@@ -119,7 +119,7 @@ namespace Common.Infrastructure.BackgroundJobs
 
 ### 3.2 Services/BackgroundJobs/Jobs（作业实现）
 
-```csharp:Server/Services/BackgroundJobs/Jobs/System/CleanupLogsJob.cs
+```csharp
 using Common.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
@@ -138,7 +138,7 @@ namespace Services.BackgroundJobs.Jobs.System
 }
 ```
 
-```csharp:Server/Services/BackgroundJobs/Jobs/Member/ClearExpiredVerificationsJob.cs
+```csharp
 using Common.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
@@ -157,7 +157,7 @@ namespace Services.BackgroundJobs.Jobs.Member
 }
 ```
 
-```csharp:Server/Services/BackgroundJobs/Jobs/Content/DailyStatsAggregationJob.cs
+```csharp
 using Common.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
@@ -178,7 +178,7 @@ namespace Services.BackgroundJobs.Jobs.Content
 
 ### 3.3 Services/BackgroundJobs/Scheduling（统一注册）
 
-```csharp:Server/Services/BackgroundJobs/Scheduling/HangfireJobRegistrar.cs
+```csharp
 using Common.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Services.BackgroundJobs.Jobs.Content;
@@ -214,7 +214,7 @@ namespace Services.BackgroundJobs.Scheduling
 
 - Program.cs（或 Startup.cs）注册（使用 DefaultConnection，不单独新库）：
 
-```csharp:Server/API/Program.cs
+```csharp
 using Hangfire;
 using Hangfire.SqlServer;
 using Services.BackgroundJobs.Scheduling;
@@ -261,7 +261,7 @@ app.Run();
 
 - Dashboard 授权过滤器：
 
-```csharp:Server/API/Filters/HangfireDashboardAuthorizationFilter.cs
+```csharp
 using Hangfire.Dashboard;
 
 namespace API.Filters
