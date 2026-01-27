@@ -1,7 +1,5 @@
 using System.Threading.Tasks;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Core.Infrastructure.BackgroundJobs;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 
 namespace Services.BackgroundJobs.Jobs.Member
@@ -20,13 +18,12 @@ namespace Services.BackgroundJobs.Jobs.Member
         /// <summary>
         /// 任务执行入口
         /// </summary>
+        [JobDisplayName("清理过期验证码")]
         public async Task ExecuteAsync()
-            => await SafeJobRunner.RunAsync(async () =>
-            {
-                // TODO: 调用验证码/令牌存储清理逻辑，例如缓存键扫描与过期清除
-                await Task.CompletedTask;
-                _logger.LogInformation("ClearExpiredVerificationsJob completed");
-            }, _logger, nameof(ClearExpiredVerificationsJob));
+        {
+            // TODO: 调用验证码/令牌存储清理逻辑，例如缓存键扫描与过期清除
+            await Task.CompletedTask;
+            _logger.LogInformation("ClearExpiredVerificationsJob completed");
+        }
     }
 }
-

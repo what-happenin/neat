@@ -1,27 +1,22 @@
 using System.Threading.Tasks;
-using Core.Infrastructure.BackgroundJobs;
-using Microsoft.Extensions.Logging;
+using Hangfire;
 using Services.DataOrg.SmartRefine;
 
 namespace Services.BackgroundJobs.Jobs.DataOrg
 {
     public class SmartRefineJob
     {
-        private readonly ILogger<SmartRefineJob> _logger;
         private readonly ISmartRefineService _service;
 
-        public SmartRefineJob(ILogger<SmartRefineJob> logger, ISmartRefineService service)
+        public SmartRefineJob(ISmartRefineService service)
         {
-            _logger = logger;
             _service = service;
         }
 
+        [JobDisplayName("智能整理任务: {0}")]
         public async Task ExecuteAsync(long jobId)
         {
-            await SafeJobRunner.RunAsync(async () =>
-            {
-                await _service.ExecuteRefineJobAsync(jobId);
-            }, _logger, $"SmartRefineJob-{jobId}");
+            await _service.ExecuteRefineJobAsync(jobId);
         }
     }
 }

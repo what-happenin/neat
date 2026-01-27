@@ -1,7 +1,5 @@
 using System.Threading.Tasks;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Core.Infrastructure.BackgroundJobs;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 
 namespace Services.BackgroundJobs.Jobs.System
@@ -20,14 +18,13 @@ namespace Services.BackgroundJobs.Jobs.System
         /// <summary>
         /// 任务执行入口
         /// </summary>
+        [JobDisplayName("清理系统日志")]
         public async Task ExecuteAsync()
-            => await SafeJobRunner.RunAsync(async () =>
-            {
-                // TODO: 调用日志仓储/服务，删除30天前的日志
-                // await _logRepo.DeleteOlderThanAsync(DateTime.UtcNow.AddDays(-30));
-                await Task.CompletedTask;
-                _logger.LogInformation("CleanupLogsJob completed");
-            }, _logger, nameof(CleanupLogsJob));
+        {
+            // TODO: 调用日志仓储/服务，删除30天前的日志
+            // await _logRepo.DeleteOlderThanAsync(DateTime.UtcNow.AddDays(-30));
+            await Task.CompletedTask;
+            _logger.LogInformation("CleanupLogsJob completed");
+        }
     }
 }
-

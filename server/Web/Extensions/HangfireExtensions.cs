@@ -48,6 +48,9 @@ namespace Web.Extensions
             // 注册 Hangfire 全局过滤器：后台作业统一注入数据权限作用域（Bypass 行级过滤）
             GlobalJobFilters.Filters.Add(new BackgroundDataScopeFilter(app.ApplicationServices));
 
+            // 注册全局异常日志过滤器 (替代 SafeJobRunner)
+            GlobalJobFilters.Filters.Add(new LogFailureFilter(app.ApplicationServices.GetRequiredService<ILogger<LogFailureFilter>>()));
+
             // 应用启动时注册周期性任务
             using (var scope = app.ApplicationServices.CreateScope())
             {

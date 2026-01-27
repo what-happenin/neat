@@ -6,7 +6,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using Core.Infrastructure.AI.Abstractions.Chat;
-using Core.Infrastructure.BackgroundJobs;
 using Core.Infrastructure.Parsing;
 using Core.Infrastructure.Storage;
 using Contracts;
@@ -21,6 +20,7 @@ using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Constants;
 using Domain.Entities.Testing;
 using Services.Testing.Qo;
+using Hangfire;
 
 namespace Services.BackgroundJobs.Jobs.Testing
 {
@@ -59,68 +59,66 @@ namespace Services.BackgroundJobs.Jobs.Testing
         /// <summary>
         /// 执行任务处理（Hangfire 调用入口）
         /// </summary>
+        [JobDisplayName("QO题目整理任务: {0}")]
+        [AutomaticRetry(Attempts = 0)] // 业务逻辑复杂，不自动重试，失败需人工排查
         public async Task ExecuteAsync(long jobId, List<long> fileAssetIds)
         {
-            await SafeJobRunner.RunAsync(async () =>
+            _logger.LogInformation("开始处理 QO 任务 {JobId}，文件数量：{Count}", jobId, fileAssetIds.Count);
+
+            var jobInfo = await _jobService.GetAsync(jobId);
+            var userId = jobInfo?.CreateId.ToString() ?? "";
+
+            // 发送开始通知
+            if (!string.IsNullOrEmpty(userId))
             {
-                _logger.LogInformation("开始处理 QO 任务 {JobId}，文件数量：{Count}", jobId, fileAssetIds.Count);
+                await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobStarted, new { jobId, status = "Running" });
+            }
 
-                var jobInfo = await _jobService.GetAsync(jobId);
-                var userId = jobInfo?.CreateId.ToString() ?? "";
+            await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Running, startedAt: DateTime.Now);
 
-                // 发送开始通知
-                if (!string.IsNullOrEmpty(userId))
+            // 1. 读取并解析所有文件
+            var allSegments = await ParseAllFilesAsync(fileAssetIds);
+            
+            var total = allSegments.Count;
+            if (total == 0)
+            {
+                await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Failed, finishedAt: DateTime.Now);
+                _logger.LogWarning("任务 {JobId} 无有效段落，标记为失败", jobId);
+                return;
+            }
+
+            await _jobService.SetJobTotalAsync(jobId, total);
+            await _jobService.UpdateJobProgressAsync(jobId, 0, 0, 0);
+
+            // 2. 批量创建 JobItem
+            var items = await CreateJobItemsAsync(jobId, allSegments);
+
+            // 3. 逐个处理段落
+            var (succeeded, failed) = await ProcessItemsAsync(jobId, userId, items, allSegments);
+
+            // 4. 更新最终状态
+            var finalStatus = failed == 0 ? JobStatus.Succeeded :
+                                succeeded > 0 ? JobStatus.PartiallySucceeded :
+                                JobStatus.Failed;
+
+            await _jobService.UpdateJobStatusAsync(jobId, finalStatus, finishedAt: DateTime.Now);
+            await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, 100);
+
+            // 发送完成通知
+            if (!string.IsNullOrEmpty(userId))
+            {
+                await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobCompleted, new
                 {
-                    await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobStarted, new { jobId, status = "Running" });
-                }
+                    jobId,
+                    status = finalStatus.ToString(),
+                    succeeded,
+                    failed,
+                    total
+                });
+            }
 
-                await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Running, startedAt: DateTime.Now);
-
-                // 1. 读取并解析所有文件
-                var allSegments = await ParseAllFilesAsync(fileAssetIds);
-                
-                var total = allSegments.Count;
-                if (total == 0)
-                {
-                    await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Failed, finishedAt: DateTime.Now);
-                    _logger.LogWarning("任务 {JobId} 无有效段落，标记为失败", jobId);
-                    return;
-                }
-
-                await _jobService.SetJobTotalAsync(jobId, total);
-                await _jobService.UpdateJobProgressAsync(jobId, 0, 0, 0);
-
-                // 2. 批量创建 JobItem
-                var items = await CreateJobItemsAsync(jobId, allSegments);
-
-                // 3. 逐个处理段落
-                var (succeeded, failed) = await ProcessItemsAsync(jobId, userId, items, allSegments);
-
-                // 4. 更新最终状态
-                var finalStatus = failed == 0 ? JobStatus.Succeeded :
-                                 succeeded > 0 ? JobStatus.PartiallySucceeded :
-                                 JobStatus.Failed;
-
-                await _jobService.UpdateJobStatusAsync(jobId, finalStatus, finishedAt: DateTime.Now);
-                await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, 100);
-
-                // 发送完成通知
-                if (!string.IsNullOrEmpty(userId))
-                {
-                    await _realtimeService.SendToUserAsync(userId, RealtimeConstants.EventJobCompleted, new
-                    {
-                        jobId,
-                        status = finalStatus.ToString(),
-                        succeeded,
-                        failed,
-                        total
-                    });
-                }
-
-                // 5. 清理资源
-                await CleanupAssetsAsync(jobId, fileAssetIds);
-
-            }, _logger, jobId.ToString());
+            // 5. 清理资源
+            await CleanupAssetsAsync(jobId, fileAssetIds);
         }
 
         private async Task<List<(long FileAssetId, string Segment)>> ParseAllFilesAsync(List<long> fileAssetIds)

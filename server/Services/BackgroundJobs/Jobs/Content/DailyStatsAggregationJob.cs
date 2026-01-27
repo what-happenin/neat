@@ -1,7 +1,5 @@
 using System.Threading.Tasks;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Core.Infrastructure.BackgroundJobs;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 
 namespace Services.BackgroundJobs.Jobs.Content
@@ -20,16 +18,15 @@ namespace Services.BackgroundJobs.Jobs.Content
         /// <summary>
         /// 任务执行入口
         /// </summary>
+        [JobDisplayName("每日统计汇总")]
         public async Task ExecuteAsync()
-            => await SafeJobRunner.RunAsync(async () =>
-            {
-                // TODO: 执行统计汇总逻辑，例如：
-                // - 读取当日新增课程/文章/用户等
-                // - 计算访问和互动指标
-                // - 写入统计表/缓存
-                await Task.CompletedTask;
-                _logger.LogInformation("DailyStatsAggregationJob completed");
-            }, _logger, nameof(DailyStatsAggregationJob));
+        {
+            // TODO: 执行统计汇总逻辑，例如：
+            // - 读取当日新增课程/文章/用户等
+            // - 计算访问和互动指标
+            // - 写入统计表/缓存
+            await Task.CompletedTask;
+            _logger.LogInformation("DailyStatsAggregationJob completed");
+        }
     }
 }
-
