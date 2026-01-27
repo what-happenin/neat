@@ -1,5 +1,5 @@
 <Suspense> is an experimental feature and its API will likely change.
-devtools.client.js?v=698871c6:52 ✨ Nuxt DevTools  Press Shift + Alt + D to open DevTools 
+devtools.client.js?v=698871c6:52 âœ¨ Nuxt DevTools  Press Shift + Alt + D to open DevTools 
 useApi.ts:230  GET http://localhost:3000/api/account/member/info 401 (Unauthorized)
 (anonymous) @ index.mjs?v=698871c6:21
 $fetchRaw2 @ ofetch.CWycOUEr.mjs?v=698871c6:274

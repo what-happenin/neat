@@ -5,22 +5,22 @@ import re
 from pathlib import Path
 
 # ==============================================================================
-# 配置
+# é…ç½®
 # ==============================================================================
 OUTPUT_DIR = Path(__file__).parent / f"backup_data_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
 
-# 过滤规则：名称中包含以下关键词的通常归类为 "组件/驱动/系统工具"，不作为主要用户软件展示
-# 使用正则表达式进行匹配
+# è¿‡æ»¤è§„åˆ™ï¼šåç§°ä¸­åŒ…å«ä»¥ä¸‹å…³é”®è¯çš„é€šå¸¸å½’ç±»ä¸º "ç»„ä»¶/é©±åŠ¨/ç³»ç»Ÿå·¥å…·"ï¼Œä¸ä½œä¸ºä¸»è¦ç”¨æˆ·è½¯ä»¶å±•ç¤º
+# ä½¿ç”¨æ­£åˆ™è¡¨è¾¾å¼è¿›è¡ŒåŒ¹é…
 IGNORE_PATTERNS = [
     r"^Security Update for",
     r"^Update for",
     r"^Hotfix for",
     r"^Service Pack",
-    r"^Microsoft .NET",  # .NET 系列单独处理
-    r"^Microsoft Visual C\+\+", # VC++ 系列单独处理
+    r"^Microsoft .NET",  # .NET ç³»åˆ—å•ç‹¬å¤„ç†
+    r"^Microsoft Visual C\+\+", # VC++ ç³»åˆ—å•ç‹¬å¤„ç†
     r"^Microsoft Windows Desktop Runtime",
     r"^Microsoft ASP\.NET",
-    r"^Microsoft Edge", # Edge 及其组件
+    r"^Microsoft Edge", # Edge åŠå…¶ç»„ä»¶
     r"^Microsoft OneDrive",
     r"^Intel\(R\)",
     r"^NVIDIA",
@@ -28,33 +28,33 @@ IGNORE_PATTERNS = [
     r"^AMD",
     r"Driver",
     r"Redistributable",
-    r"SDK", # SDK 通常归类为开发工具，视情况而定，这里先作为组件，或者单独列出
+    r"SDK", # SDK é€šå¸¸å½’ç±»ä¸ºå¼€å‘å·¥å…·ï¼Œè§†æƒ…å†µè€Œå®šï¼Œè¿™é‡Œå…ˆä½œä¸ºç»„ä»¶ï¼Œæˆ–è€…å•ç‹¬åˆ—å‡º
     r"Targeting Pack",
     r"AppHost Pack",
     r"Shared Framework",
     r"Windows PC Health Check",
 ]
 
-# 需要单独分组聚合的特定软件（如 .NET, VC++）
-# 格式: (Regex, CategoryName)
+# éœ€è¦å•ç‹¬åˆ†ç»„èšåˆçš„ç‰¹å®šè½¯ä»¶ï¼ˆå¦‚ .NET, VC++ï¼‰
+# æ ¼å¼: (Regex, CategoryName)
 GROUP_RULES = [
     (r"Microsoft .NET", "Microsoft .NET Runtimes & SDKs"),
     (r"Microsoft Visual C\+\+", "Microsoft Visual C++ Redistributables"),
     (r"Microsoft.*SDK", "Microsoft Development SDKs"),
     (r"Microsoft.*Targeting Pack", "Microsoft Development SDKs"),
     (r"Microsoft.*AppHost Pack", "Microsoft Development SDKs"),
-    (r"Python", "Python Interpreters"), # 聚合 Python 版本
+    (r"Python", "Python Interpreters"), # èšåˆ Python ç‰ˆæœ¬
     (r"Java|JDK|JRE", "Java Runtimes"),
 ]
 
 def get_registry_software():
-    """遍历注册表获取安装软件信息"""
-    software_list = {} # 使用 Dict 去重: {DisplayName: {version, date, publisher}}
+    """éå†æ³¨å†Œè¡¨è·å–å®‰è£…è½¯ä»¶ä¿¡æ¯"""
+    software_list = {} # ä½¿ç”¨ Dict å»é‡: {DisplayName: {version, date, publisher}}
 
-    # 定义要遍历的注册表路径
+    # å®šä¹‰è¦éå†çš„æ³¨å†Œè¡¨è·¯å¾„
     sub_key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
     
-    # 定义遍历的根键和视图
+    # å®šä¹‰éå†çš„æ ¹é”®å’Œè§†å›¾
     # HKEY_LOCAL_MACHINE (64-bit & 32-bit), HKEY_CURRENT_USER
     scan_targets = [
         (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_64KEY),
@@ -64,8 +64,8 @@ def get_registry_software():
 
     for hkey_root, key_flag in scan_targets:
         try:
-            # 尝试打开 Uninstall 键
-            # 注意: 某些权限下可能需要 try-except
+            # å°è¯•æ‰“å¼€ Uninstall é”®
+            # æ³¨æ„: æŸäº›æƒé™ä¸‹å¯èƒ½éœ€è¦ try-except
             with winreg.OpenKey(hkey_root, sub_key, 0, winreg.KEY_READ | key_flag) as key:
                 num_subkeys = winreg.QueryInfoKey(key)[0]
                 
@@ -78,7 +78,7 @@ def get_registry_software():
                                 if not display_name:
                                     continue
                                 
-                                # 获取其他信息
+                                # è·å–å…¶ä»–ä¿¡æ¯
                                 try:
                                     display_version = winreg.QueryValueEx(sub, "DisplayVersion")[0]
                                 except FileNotFoundError:
@@ -91,13 +91,13 @@ def get_registry_software():
                                     
                                 try:
                                     install_date = winreg.QueryValueEx(sub, "InstallDate")[0]
-                                    # 格式化日期 YYYYMMDD -> YYYY-MM-DD
+                                    # æ ¼å¼åŒ–æ—¥æœŸ YYYYMMDD -> YYYY-MM-DD
                                     if len(install_date) == 8:
                                         install_date = f"{install_date[:4]}-{install_date[4:6]}-{install_date[6:]}"
                                 except FileNotFoundError:
                                     install_date = ""
 
-                                # 排除系统组件标志 (SystemComponent = 1)
+                                # æ’é™¤ç³»ç»Ÿç»„ä»¶æ ‡å¿— (SystemComponent = 1)
                                 try:
                                     system_component = winreg.QueryValueEx(sub, "SystemComponent")[0]
                                     if system_component == 1:
@@ -105,18 +105,18 @@ def get_registry_software():
                                 except FileNotFoundError:
                                     pass
                                 
-                                # 排除父键卸载 (ParentKeyName 存在通常意味着它是补丁或子组件)
+                                # æ’é™¤çˆ¶é”®å¸è½½ (ParentKeyName å­˜åœ¨é€šå¸¸æ„å‘³ç€å®ƒæ˜¯è¡¥ä¸æˆ–å­ç»„ä»¶)
                                 try:
                                     winreg.QueryValueEx(sub, "ParentKeyName")[0]
-                                    # 暂时不过滤 ParentKeyName，有时它是有效的子模块
+                                    # æš‚æ—¶ä¸è¿‡æ»¤ ParentKeyNameï¼Œæœ‰æ—¶å®ƒæ˜¯æœ‰æ•ˆçš„å­æ¨¡å—
                                 except FileNotFoundError:
                                     pass
 
-                                # 存入字典，后来的覆盖先前的（通常同名软件我们会认为是一个，或者保留版本号不同的）
-                                # 为了保留多版本，我们可以用 (Name, Version) 做 Key，或者只用 Name 做 Key 但把 Version 存列表
-                                # 用户需求是 "保留一个主要版本"，所以我们尽量聚合
+                                # å­˜å…¥å­—å…¸ï¼Œåæ¥çš„è¦†ç›–å…ˆå‰çš„ï¼ˆé€šå¸¸åŒåè½¯ä»¶æˆ‘ä»¬ä¼šè®¤ä¸ºæ˜¯ä¸€ä¸ªï¼Œæˆ–è€…ä¿ç•™ç‰ˆæœ¬å·ä¸åŒçš„ï¼‰
+                                # ä¸ºäº†ä¿ç•™å¤šç‰ˆæœ¬ï¼Œæˆ‘ä»¬å¯ä»¥ç”¨ (Name, Version) åš Keyï¼Œæˆ–è€…åªç”¨ Name åš Key ä½†æŠŠ Version å­˜åˆ—è¡¨
+                                # ç”¨æˆ·éœ€æ±‚æ˜¯ "ä¿ç•™ä¸€ä¸ªä¸»è¦ç‰ˆæœ¬"ï¼Œæ‰€ä»¥æˆ‘ä»¬å°½é‡èšåˆ
                                 
-                                # 策略：完全相同的名称，保留信息最全的那个
+                                # ç­–ç•¥ï¼šå®Œå…¨ç›¸åŒçš„åç§°ï¼Œä¿ç•™ä¿¡æ¯æœ€å…¨çš„é‚£ä¸ª
                                 if display_name in software_list:
                                     old_ver = software_list[display_name]['version']
                                     if not old_ver and display_version:
@@ -141,39 +141,39 @@ def get_registry_software():
     return list(software_list.values())
 
 def categorize_software(apps):
-    """对软件进行分类和清洗"""
+    """å¯¹è½¯ä»¶è¿›è¡Œåˆ†ç±»å’Œæ¸…æ´—"""
     
     cleaned_data = {
         "Main": [],
-        "DevTools": [], # 开发工具
-        "Runtimes": [], # 运行库/组件
-        "Drivers": [],  # 驱动
-        "Others": []    # 其他
+        "DevTools": [], # å¼€å‘å·¥å…·
+        "Runtimes": [], # è¿è¡Œåº“/ç»„ä»¶
+        "Drivers": [],  # é©±åŠ¨
+        "Others": []    # å…¶ä»–
     }
     
-    # 聚合计数器
+    # èšåˆè®¡æ•°å™¨
     group_summary = {}
 
-    # 2. 定义运行库/组件聚合规则 (正则匹配 -> 归类名)
-    # 注意：使用负向先行断言 (?!...) 排除主要应用，避免误杀
+    # 2. å®šä¹‰è¿è¡Œåº“/ç»„ä»¶èšåˆè§„åˆ™ (æ­£åˆ™åŒ¹é… -> å½’ç±»å)
+    # æ³¨æ„ï¼šä½¿ç”¨è´Ÿå‘å…ˆè¡Œæ–­è¨€ (?!...) æ’é™¤ä¸»è¦åº”ç”¨ï¼Œé¿å…è¯¯æ€
     group_patterns = [
         (r'Microsoft Visual C\+\+', 'Microsoft Visual C++ Redistributables'),
         (r'Microsoft .NET', 'Microsoft .NET Runtimes & SDKs'),
         (r'Java(TM)? SE Development Kit', 'Java SE Development Kit'),
         (r'Java(TM)? \d+', 'Java Runtimes'),
         (r'Python \d+\.', 'Python Interpreters'),
-        (r'Microsoft SQL Server (?!Management Studio).*', 'Microsoft SQL Server Components'), # 排除 SSMS
+        (r'Microsoft SQL Server (?!Management Studio).*', 'Microsoft SQL Server Components'), # æ’é™¤ SSMS
         (r'^Microsoft System CLR Types.*', 'Microsoft SQL Server Components'),
         (r'^Microsoft VSS Writer.*', 'Microsoft SQL Server Components'),
-        (r'^Microsoft Azure (?!Data Studio).*', 'Microsoft Azure SDKs & Tools'), # 排除 Azure Data Studio
-        (r'^Microsoft Visual Studio (?!Code|Community|Enterprise|Professional).*', 'Microsoft Visual Studio Components'), # 排除 VS IDE 和 VS Code
+        (r'^Microsoft Azure (?!Data Studio).*', 'Microsoft Azure SDKs & Tools'), # æ’é™¤ Azure Data Studio
+        (r'^Microsoft Visual Studio (?!Code|Community|Enterprise|Professional).*', 'Microsoft Visual Studio Components'), # æ’é™¤ VS IDE å’Œ VS Code
         (r'^Microsoft Help Viewer.*', 'Microsoft Help Viewer'),
         (r'^Windows Software Development Kit.*', 'Windows SDKs'),
         (r'^IIS.*', 'IIS Components'),
     ]
 
-    # 3. 定义过滤规则 (正则匹配 -> 丢弃)
-    # 排除系统组件、驱动、更新补丁、卸载程序等
+    # 3. å®šä¹‰è¿‡æ»¤è§„åˆ™ (æ­£åˆ™åŒ¹é… -> ä¸¢å¼ƒ)
+    # æ’é™¤ç³»ç»Ÿç»„ä»¶ã€é©±åŠ¨ã€æ›´æ–°è¡¥ä¸ã€å¸è½½ç¨‹åºç­‰
     exclude_patterns = [
         r'^Microsoft Visual C\+\+ \d+ Minimum Runtime',
         r'^Microsoft Visual C\+\+ \d+ Additional Runtime',
@@ -191,8 +191,8 @@ def categorize_software(apps):
         r'NVIDIA.*',
         r'Intel\(R\).*',
         r'AMD .*',
-        r'^InfoService.*', # 银行插件
-        r'^ylplatform', # 游戏平台组件
+        r'^InfoService.*', # é“¶è¡Œæ’ä»¶
+        r'^ylplatform', # æ¸¸æˆå¹³å°ç»„ä»¶
         r'.*Updater$',
         r'.*Helper$',
     ]
@@ -201,20 +201,20 @@ def categorize_software(apps):
         name = app['name']
         info = app
         
-        # 1. 过滤掉不需要的条目
+        # 1. è¿‡æ»¤æ‰ä¸éœ€è¦çš„æ¡ç›®
         if any(re.search(p, name, re.IGNORECASE) for p in exclude_patterns):
-            # 特殊保留：如果用户指定要保留驱动，可以放宽，但这里默认过滤
-            # 放入 Drivers/Others 仅作统计或折叠显示？
-            # 根据需求，"系统自带的就不要了"，所以直接过滤或放入 Drivers
-            # 之前的逻辑是放入 Drivers，这里继续保持，但增加更多过滤
+            # ç‰¹æ®Šä¿ç•™ï¼šå¦‚æœç”¨æˆ·æŒ‡å®šè¦ä¿ç•™é©±åŠ¨ï¼Œå¯ä»¥æ”¾å®½ï¼Œä½†è¿™é‡Œé»˜è®¤è¿‡æ»¤
+            # æ”¾å…¥ Drivers/Others ä»…ä½œç»Ÿè®¡æˆ–æŠ˜å æ˜¾ç¤ºï¼Ÿ
+            # æ ¹æ®éœ€æ±‚ï¼Œ"ç³»ç»Ÿè‡ªå¸¦çš„å°±ä¸è¦äº†"ï¼Œæ‰€ä»¥ç›´æ¥è¿‡æ»¤æˆ–æ”¾å…¥ Drivers
+            # ä¹‹å‰çš„é€»è¾‘æ˜¯æ”¾å…¥ Driversï¼Œè¿™é‡Œç»§ç»­ä¿æŒï¼Œä½†å¢åŠ æ›´å¤šè¿‡æ»¤
             if "Driver" in name or "Realtek" in name or "AMD" in name or "NVIDIA" in name:
                 cleaned_data["Drivers"].append(info)
             else:
-                # 纯垃圾/系统组件，直接丢弃或放入 Others (这里选择放入 Others 以防误删)
+                # çº¯åƒåœ¾/ç³»ç»Ÿç»„ä»¶ï¼Œç›´æ¥ä¸¢å¼ƒæˆ–æ”¾å…¥ Others (è¿™é‡Œé€‰æ‹©æ”¾å…¥ Others ä»¥é˜²è¯¯åˆ )
                  cleaned_data["Others"].append(info)
             continue
 
-        # 2. 尝试聚合
+        # 2. å°è¯•èšåˆ
         matched_group = False
         for pattern, group_name in group_patterns:
             if re.search(pattern, name, re.IGNORECASE):
@@ -225,20 +225,20 @@ def categorize_software(apps):
                 break
         
         if matched_group:
-            # 记录到 Runtimes 统计中 (虽然有些是 Tools，但为了文档简洁放在一起)
-            # 或者我们可以把 Runtimes 改名为 "Components & Runtimes"
+            # è®°å½•åˆ° Runtimes ç»Ÿè®¡ä¸­ (è™½ç„¶æœ‰äº›æ˜¯ Toolsï¼Œä½†ä¸ºäº†æ–‡æ¡£ç®€æ´æ”¾åœ¨ä¸€èµ·)
+            # æˆ–è€…æˆ‘ä»¬å¯ä»¥æŠŠ Runtimes æ”¹åä¸º "Components & Runtimes"
             continue
 
-        # 3. 剩下的作为主要应用
+        # 3. å‰©ä¸‹çš„ä½œä¸ºä¸»è¦åº”ç”¨
         cleaned_data["Main"].append(info)
 
-    # 将聚合结果转换为 Runtimes 条目
+    # å°†èšåˆç»“æœè½¬æ¢ä¸º Runtimes æ¡ç›®
     for group, items in group_summary.items():
-        # 提取版本号示例 (简单的)
+        # æå–ç‰ˆæœ¬å·ç¤ºä¾‹ (ç®€å•çš„)
         versions = []
         for item in items:
-            # 尝试从名称中提取版本，或者直接列出名称
-            # 这里简单列出前几个名称作为详情
+            # å°è¯•ä»åç§°ä¸­æå–ç‰ˆæœ¬ï¼Œæˆ–è€…ç›´æ¥åˆ—å‡ºåç§°
+            # è¿™é‡Œç®€å•åˆ—å‡ºå‰å‡ ä¸ªåç§°ä½œä¸ºè¯¦æƒ…
             versions.append(item if item else "Core")
         
         cleaned_data["Runtimes"].append({
@@ -251,18 +251,18 @@ def categorize_software(apps):
     return cleaned_data
 
 def generate_markdown(data, output_file):
-    """生成 Markdown 文档"""
+    """ç”Ÿæˆ Markdown æ–‡æ¡£"""
     with open(output_file, "w", encoding="utf-8") as f:
-        f.write("# 🖥️ 已安装软件清单 (精简版)\n\n")
-        f.write(f"**生成时间**: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n")
-        f.write("> ℹ️ 说明：本列表已过滤常见的系统组件、驱动程序和冗余的更新补丁，并对 .NET/VC++ 等运行库进行了聚合展示。\n\n")
+        f.write("# ğŸ–¥ï¸ å·²å®‰è£…è½¯ä»¶æ¸…å• (ç²¾ç®€ç‰ˆ)\n\n")
+        f.write(f"**ç”Ÿæˆæ—¶é—´**: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n")
+        f.write("> â„¹ï¸ è¯´æ˜ï¼šæœ¬åˆ—è¡¨å·²è¿‡æ»¤å¸¸è§çš„ç³»ç»Ÿç»„ä»¶ã€é©±åŠ¨ç¨‹åºå’Œå†—ä½™çš„æ›´æ–°è¡¥ä¸ï¼Œå¹¶å¯¹ .NET/VC++ ç­‰è¿è¡Œåº“è¿›è¡Œäº†èšåˆå±•ç¤ºã€‚\n\n")
 
-        # 1. 主要应用 (Main)
-        f.write("## 📦 用户应用 (User Applications)\n\n")
-        f.write("| 软件名称 | 版本 | 厂商 | 安装日期 |\n")
+        # 1. ä¸»è¦åº”ç”¨ (Main)
+        f.write("## ğŸ“¦ ç”¨æˆ·åº”ç”¨ (User Applications)\n\n")
+        f.write("| è½¯ä»¶åç§° | ç‰ˆæœ¬ | å‚å•† | å®‰è£…æ—¥æœŸ |\n")
         f.write("| :--- | :--- | :--- | :--- |\n")
         
-        # 按名称排序
+        # æŒ‰åç§°æ’åº
         sorted_main = sorted(data["Main"], key=lambda x: x["name"].lower())
         for app in sorted_main:
             name = app['name'].replace("|", "\|")
@@ -272,25 +272,25 @@ def generate_markdown(data, output_file):
             f.write(f"| **{name}** | {ver} | {pub} | {date} |\n")
         f.write("\n")
 
-        # 2. 运行库与组件 (Runtimes)
-        f.write("## 🛠️ 运行库与开发组件 (Runtimes & SDKs)\n\n")
-        f.write("| 组件系列 | 包含版本/详情 | 说明 |\n")
+        # 2. è¿è¡Œåº“ä¸ç»„ä»¶ (Runtimes)
+        f.write("## ğŸ› ï¸ è¿è¡Œåº“ä¸å¼€å‘ç»„ä»¶ (Runtimes & SDKs)\n\n")
+        f.write("| ç»„ä»¶ç³»åˆ— | åŒ…å«ç‰ˆæœ¬/è¯¦æƒ… | è¯´æ˜ |\n")
         f.write("| :--- | :--- | :--- |\n")
         
         sorted_runtimes = sorted(data["Runtimes"], key=lambda x: x["name"])
         for app in sorted_runtimes:
             name = app['name']
             ver = app['version']
-            desc = "系统运行必需组件"
-            if "SDK" in name: desc = "开发工具包"
-            if "Python" in name: desc = "Python 解释器"
+            desc = "ç³»ç»Ÿè¿è¡Œå¿…éœ€ç»„ä»¶"
+            if "SDK" in name: desc = "å¼€å‘å·¥å…·åŒ…"
+            if "Python" in name: desc = "Python è§£é‡Šå™¨"
             f.write(f"| {name} | {ver} | {desc} |\n")
         f.write("\n")
         
-        # 3. 驱动与其他 (Drivers - 可选展示，或者折叠)
-        f.write("## 🔌 驱动与硬件支持 (Drivers) [已折叠]\n\n")
-        f.write("<details>\n<summary>点击查看详情</summary>\n\n")
-        f.write("| 名称 | 版本 | 厂商 |\n")
+        # 3. é©±åŠ¨ä¸å…¶ä»– (Drivers - å¯é€‰å±•ç¤ºï¼Œæˆ–è€…æŠ˜å )
+        f.write("## ğŸ”Œ é©±åŠ¨ä¸ç¡¬ä»¶æ”¯æŒ (Drivers) [å·²æŠ˜å ]\n\n")
+        f.write("<details>\n<summary>ç‚¹å‡»æŸ¥çœ‹è¯¦æƒ…</summary>\n\n")
+        f.write("| åç§° | ç‰ˆæœ¬ | å‚å•† |\n")
         f.write("| :--- | :--- | :--- |\n")
         sorted_drivers = sorted(data["Drivers"], key=lambda x: x["name"].lower())
         for app in sorted_drivers:
@@ -298,36 +298,36 @@ def generate_markdown(data, output_file):
         f.write("\n</details>\n")
 
 def main():
-    print("🚀 开始扫描已安装软件...")
+    print("ğŸš€ å¼€å§‹æ‰«æå·²å®‰è£…è½¯ä»¶...")
     
-    # 1. 扫描
+    # 1. æ‰«æ
     raw_apps = get_registry_software()
-    print(f"✅ 扫描完成，原始条目数: {len(raw_apps)}")
+    print(f"âœ… æ‰«æå®Œæˆï¼ŒåŸå§‹æ¡ç›®æ•°: {len(raw_apps)}")
     
-    # 2. 清洗分类
+    # 2. æ¸…æ´—åˆ†ç±»
     cleaned_data = categorize_software(raw_apps)
-    print(f"✅ 数据清洗完成")
-    print(f"   - 主要应用: {len(cleaned_data['Main'])}")
-    print(f"   - 运行库组: {len(cleaned_data['Runtimes'])}")
-    print(f"   - 驱动/杂项: {len(cleaned_data['Drivers'])}")
+    print(f"âœ… æ•°æ®æ¸…æ´—å®Œæˆ")
+    print(f"   - ä¸»è¦åº”ç”¨: {len(cleaned_data['Main'])}")
+    print(f"   - è¿è¡Œåº“ç»„: {len(cleaned_data['Runtimes'])}")
+    print(f"   - é©±åŠ¨/æ‚é¡¹: {len(cleaned_data['Drivers'])}")
     
-    # 3. 输出
+    # 3. è¾“å‡º
     if not OUTPUT_DIR.exists():
         OUTPUT_DIR.mkdir(parents=True)
         
     md_file = OUTPUT_DIR / "Software_List_Cleaned.md"
     json_file = OUTPUT_DIR / "software_raw.json"
     
-    # 保存 Raw JSON 备查
+    # ä¿å­˜ Raw JSON å¤‡æŸ¥
     with open(json_file, "w", encoding="utf-8") as f:
         json.dump(raw_apps, f, ensure_ascii=False, indent=2)
         
-    # 生成 Markdown
+    # ç”Ÿæˆ Markdown
     generate_markdown(cleaned_data, md_file)
     
-    print(f"\n✨ 文档生成完毕！")
-    print(f"📄 清单文件: {md_file}")
-    print(f"📄 原始数据: {json_file}")
+    print(f"\nâœ¨ æ–‡æ¡£ç”Ÿæˆå®Œæ¯•ï¼")
+    print(f"ğŸ“„ æ¸…å•æ–‡ä»¶: {md_file}")
+    print(f"ğŸ“„ åŸå§‹æ•°æ®: {json_file}")
 
 if __name__ == "__main__":
     main()

@@ -1,92 +1,92 @@
 ---
-title: 🎨 简序 (Neat) · 极速 Logo & Favicon 落地指南
+title: ğŸ¨ ç®€åº (Neat) Â· æé€Ÿ Logo & Favicon è½åœ°æŒ‡å—
 ---
 
-# 🎨 简序 (Neat) · 极速 Logo & Favicon 落地指南
+# ğŸ¨ ç®€åº (Neat) Â· æé€Ÿ Logo & Favicon è½åœ°æŒ‡å—
 
-> **适用人群**：后端程序员 / 独立开发者（无设计经验）
-> **目标**：1 小时内产出专业级 SVG Logo 和全套 Favicon
-> **核心工具**：Recraft.ai (AI生成) + RealFaviconGenerator (自动切图)
-
----
-
-## 1. 准备工作 (5分钟)
-
-我们只需要两个在线工具，无需安装任何软件：
-
-1.  **AI 作图 (生成矢量源文件)**
-    *   网址：[Recraft.ai](https://www.recraft.ai/) (推荐，可直接生成 SVG 矢量图)
-    *   备选：[LogoFast](https://logofast.com/) (如果想要纯文字+简单图标，这个最快)
-
-2.  **Favicon 自动化生成器**
-    *   网址：[RealFaviconGenerator](https://realfavicongenerator.net/)
-    *   作用：上传一张图，自动生成 `favicon.ico`, `apple-touch-icon.png` 等所有尺寸代码。
+> **é€‚ç”¨äººç¾¤**ï¼šåç«¯ç¨‹åºå‘˜ / ç‹¬ç«‹å¼€å‘è€…ï¼ˆæ— è®¾è®¡ç»éªŒï¼‰
+> **ç›®æ ‡**ï¼š1 å°æ—¶å†…äº§å‡ºä¸“ä¸šçº§ SVG Logo å’Œå…¨å¥— Favicon
+> **æ ¸å¿ƒå·¥å…·**ï¼šRecraft.ai (AIç”Ÿæˆ) + RealFaviconGenerator (è‡ªåŠ¨åˆ‡å›¾)
 
 ---
 
-## 2. 核心 Logo 生成 (20分钟)
+## 1. å‡†å¤‡å·¥ä½œ (5åˆ†é’Ÿ)
 
-### 方案 A：使用 Recraft.ai (推荐，效果最专业)
+æˆ‘ä»¬åªéœ€è¦ä¸¤ä¸ªåœ¨çº¿å·¥å…·ï¼Œæ— éœ€å®‰è£…ä»»ä½•è½¯ä»¶ï¼š
 
-1.  **注册/登录** Recraft.ai。
-2.  **选择模式**：在左侧选择 **"Vector Art"** (矢量图) -> **"Icon"** 或 **"Logo"**。
-3.  **输入提示词 (Prompt)**：
-    *   *复制以下内容（根据喜好微调）：*
+1.  **AI ä½œå›¾ (ç”ŸæˆçŸ¢é‡æºæ–‡ä»¶)**
+    *   ç½‘å€ï¼š[Recraft.ai](https://www.recraft.ai/) (æ¨èï¼Œå¯ç›´æ¥ç”Ÿæˆ SVG çŸ¢é‡å›¾)
+    *   å¤‡é€‰ï¼š[LogoFast](https://logofast.com/) (å¦‚æœæƒ³è¦çº¯æ–‡å­—+ç®€å•å›¾æ ‡ï¼Œè¿™ä¸ªæœ€å¿«)
+
+2.  **Favicon è‡ªåŠ¨åŒ–ç”Ÿæˆå™¨**
+    *   ç½‘å€ï¼š[RealFaviconGenerator](https://realfavicongenerator.net/)
+    *   ä½œç”¨ï¼šä¸Šä¼ ä¸€å¼ å›¾ï¼Œè‡ªåŠ¨ç”Ÿæˆ `favicon.ico`, `apple-touch-icon.png` ç­‰æ‰€æœ‰å°ºå¯¸ä»£ç ã€‚
+
+---
+
+## 2. æ ¸å¿ƒ Logo ç”Ÿæˆ (20åˆ†é’Ÿ)
+
+### æ–¹æ¡ˆ Aï¼šä½¿ç”¨ Recraft.ai (æ¨èï¼Œæ•ˆæœæœ€ä¸“ä¸š)
+
+1.  **æ³¨å†Œ/ç™»å½•** Recraft.aiã€‚
+2.  **é€‰æ‹©æ¨¡å¼**ï¼šåœ¨å·¦ä¾§é€‰æ‹© **"Vector Art"** (çŸ¢é‡å›¾) -> **"Icon"** æˆ– **"Logo"**ã€‚
+3.  **è¾“å…¥æç¤ºè¯ (Prompt)**ï¼š
+    *   *å¤åˆ¶ä»¥ä¸‹å†…å®¹ï¼ˆæ ¹æ®å–œå¥½å¾®è°ƒï¼‰ï¼š*
     > Minimalist logo for a software project named "Neat", abstract geometric shape combining letter N, tech startup style, clean lines, flat vector, blue and dark grey color palette, white background.
-4.  **生成与微调**：
-    *   点击 Generate。
-    *   选中喜欢的图，点击顶部 **"Export"** -> 选择 **SVG** 格式下载。
-    *   **文件重命名为**：`logo-neat.svg`
+4.  **ç”Ÿæˆä¸å¾®è°ƒ**ï¼š
+    *   ç‚¹å‡» Generateã€‚
+    *   é€‰ä¸­å–œæ¬¢çš„å›¾ï¼Œç‚¹å‡»é¡¶éƒ¨ **"Export"** -> é€‰æ‹© **SVG** æ ¼å¼ä¸‹è½½ã€‚
+    *   **æ–‡ä»¶é‡å‘½åä¸º**ï¼š`logo-neat.svg`
 
-### 方案 B：使用 LogoFast (极简，无需 Prompt)
+### æ–¹æ¡ˆ Bï¼šä½¿ç”¨ LogoFast (æç®€ï¼Œæ— éœ€ Prompt)
 
-1.  打开 [LogoFast](https://logofast.com/)。
-2.  输入文字 "Neat"。
-3.  点击 "Icon" 图标库，搜 "Code", "Cube", "Abstract" 选一个图标。
-4.  点击右上角 "Download" -> **SVG**。
-
----
-
-## 3. Favicon 图标生成 (10分钟)
-
-不要自己用画图工具去缩放！用工具自动生成。
-
-1.  打开 [RealFaviconGenerator.net](https://realfavicongenerator.net/)。
-2.  点击 **"Select your Favicon image"**，上传刚才下载的 Logo 图片（SVG 或 PNG 均可）。
-3.  **配置页面**：
-    *   它会预览在 Google 搜索、iOS 桌面、Android 里的样子。
-    *   保持默认即可，或者调整背景色。
-4.  拉到底部，点击 **"Generate your Favicons and HTML code"**。
-5.  下载 **"Favicon package"** (ZIP包)。
+1.  æ‰“å¼€ [LogoFast](https://logofast.com/)ã€‚
+2.  è¾“å…¥æ–‡å­— "Neat"ã€‚
+3.  ç‚¹å‡» "Icon" å›¾æ ‡åº“ï¼Œæœ "Code", "Cube", "Abstract" é€‰ä¸€ä¸ªå›¾æ ‡ã€‚
+4.  ç‚¹å‡»å³ä¸Šè§’ "Download" -> **SVG**ã€‚
 
 ---
 
-## 4. 工程落地 (15分钟)
+## 3. Favicon å›¾æ ‡ç”Ÿæˆ (10åˆ†é’Ÿ)
 
-现在你有一个 SVG Logo 和一个 ZIP 包，按以下标准放入项目。
+ä¸è¦è‡ªå·±ç”¨ç”»å›¾å·¥å…·å»ç¼©æ”¾ï¼ç”¨å·¥å…·è‡ªåŠ¨ç”Ÿæˆã€‚
 
-### 4.1 文件归档
+1.  æ‰“å¼€ [RealFaviconGenerator.net](https://realfavicongenerator.net/)ã€‚
+2.  ç‚¹å‡» **"Select your Favicon image"**ï¼Œä¸Šä¼ åˆšæ‰ä¸‹è½½çš„ Logo å›¾ç‰‡ï¼ˆSVG æˆ– PNG å‡å¯ï¼‰ã€‚
+3.  **é…ç½®é¡µé¢**ï¼š
+    *   å®ƒä¼šé¢„è§ˆåœ¨ Google æœç´¢ã€iOS æ¡Œé¢ã€Android é‡Œçš„æ ·å­ã€‚
+    *   ä¿æŒé»˜è®¤å³å¯ï¼Œæˆ–è€…è°ƒæ•´èƒŒæ™¯è‰²ã€‚
+4.  æ‹‰åˆ°åº•éƒ¨ï¼Œç‚¹å‡» **"Generate your Favicons and HTML code"**ã€‚
+5.  ä¸‹è½½ **"Favicon package"** (ZIPåŒ…)ã€‚
 
-解压 ZIP 包，你只需要以下核心文件：
+---
 
-| 文件名 | 说明 | 存放位置 (建议) |
+## 4. å·¥ç¨‹è½åœ° (15åˆ†é’Ÿ)
+
+ç°åœ¨ä½ æœ‰ä¸€ä¸ª SVG Logo å’Œä¸€ä¸ª ZIP åŒ…ï¼ŒæŒ‰ä»¥ä¸‹æ ‡å‡†æ”¾å…¥é¡¹ç›®ã€‚
+
+### 4.1 æ–‡ä»¶å½’æ¡£
+
+è§£å‹ ZIP åŒ…ï¼Œä½ åªéœ€è¦ä»¥ä¸‹æ ¸å¿ƒæ–‡ä»¶ï¼š
+
+| æ–‡ä»¶å | è¯´æ˜ | å­˜æ”¾ä½ç½® (å»ºè®®) |
 | :--- | :--- | :--- |
-| `logo-neat.svg` | **主 Logo** (矢量高清) | `web/public/images/logo.svg` |
-| `favicon.ico` | **浏览器图标** (32x32) | `web/public/favicon.ico` |
-| `apple-touch-icon.png` | **iOS/手机桌面图标** (180x180) | `web/public/apple-touch-icon.png` |
-| `android-chrome-192x192.png`| **安卓/PWA图标** | `web/public/android-chrome-192x192.png` |
+| `logo-neat.svg` | **ä¸» Logo** (çŸ¢é‡é«˜æ¸…) | `web/public/images/logo.svg` |
+| `favicon.ico` | **æµè§ˆå™¨å›¾æ ‡** (32x32) | `web/public/favicon.ico` |
+| `apple-touch-icon.png` | **iOS/æ‰‹æœºæ¡Œé¢å›¾æ ‡** (180x180) | `web/public/apple-touch-icon.png` |
+| `android-chrome-192x192.png`| **å®‰å“/PWAå›¾æ ‡** | `web/public/android-chrome-192x192.png` |
 
-*(注：Nuxt 3 项目通常放在 `public` 根目录下)*
+*(æ³¨ï¼šNuxt 3 é¡¹ç›®é€šå¸¸æ”¾åœ¨ `public` æ ¹ç›®å½•ä¸‹)*
 
-### 4.2 代码引用 (Nuxt 3)
+### 4.2 ä»£ç å¼•ç”¨ (Nuxt 3)
 
-修改 `nuxt.config.ts` 配置 Head 信息：
+ä¿®æ”¹ `nuxt.config.ts` é…ç½® Head ä¿¡æ¯ï¼š
 
 ```typescript
 export default defineNuxtConfig({
   app: {
     head: {
-      title: '简序 · Neat',
+      title: 'ç®€åº Â· Neat',
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }
@@ -96,25 +96,25 @@ export default defineNuxtConfig({
 })
 ```
 
-### 4.3 页面使用 Logo
+### 4.3 é¡µé¢ä½¿ç”¨ Logo
 
-在 Vue 组件中直接使用 SVG：
+åœ¨ Vue ç»„ä»¶ä¸­ç›´æ¥ä½¿ç”¨ SVGï¼š
 
 ```vue
 <template>
   <div class="header-logo">
-    <!-- 直接引用 public 下的 SVG -->
+    <!-- ç›´æ¥å¼•ç”¨ public ä¸‹çš„ SVG -->
     <img src="/images/logo.svg" alt="Neat Logo" class="h-8">
-    <span class="ml-2 font-bold text-xl">Neat 简序</span>
+    <span class="ml-2 font-bold text-xl">Neat ç®€åº</span>
   </div>
 </template>
 ```
 
 ---
 
-## 5. 总结
+## 5. æ€»ç»“
 
-1.  去 **Recraft.ai** 用 Prompt 生成 SVG。
-2.  去 **RealFaviconGenerator** 上传 SVG，下载 ZIP 包。
-3.  解压扔进 `web/public` 文件夹。
-4.  收工！☕️
+1.  å» **Recraft.ai** ç”¨ Prompt ç”Ÿæˆ SVGã€‚
+2.  å» **RealFaviconGenerator** ä¸Šä¼  SVGï¼Œä¸‹è½½ ZIP åŒ…ã€‚
+3.  è§£å‹æ‰”è¿› `web/public` æ–‡ä»¶å¤¹ã€‚
+4.  æ”¶å·¥ï¼â˜•ï¸
