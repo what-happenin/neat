@@ -81,7 +81,7 @@ if sys.platform == 'win32':
         pass
 
 # 配置：需要处理的文件扩展名
-FILE_EXTENSIONS = ['.cs', '.c', '.h', '.cpp', '.hpp', '.java', '.py', '.js', '.ts', '.json', '.xml', '.txt']
+FILE_EXTENSIONS = ['.cs', '.c', '.h', '.cpp', '.hpp', '.java', '.py', '.js', '.ts', '.json', '.xml', '.txt', '.md', '.markdown']
 
 # 配置：需要排除的目录
 EXCLUDE_DIRS = ['node_modules', '.git', '.vs', 'bin', 'obj', '__pycache__', 'venv', 'scripts', '.nuxt', '.output', 'dist']
