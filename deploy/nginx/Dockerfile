@@ -1,11 +1,11 @@
 # ==========================================
 # Stage 1: Build Environment
 # ==========================================
-FROM node:18-slim as builder
+FROM node:20-slim as builder
 WORKDIR /app
 
-# Install pnpm
-RUN npm install -g pnpm
+# Install pnpm via corepack (recommended for Node 16+)
+RUN corepack enable && corepack prepare pnpm@latest --activate
 RUN pnpm config set registry https://registry.npmmirror.com
 
 # Copy workspace configs
