@@ -23,6 +23,7 @@ COPY server/Domain/Domain.csproj server/Domain/
 COPY server/DataAccess/DataAccess.csproj server/DataAccess/
 COPY server/Contracts/Contracts.csproj server/Contracts/
 COPY server/Core/Core.csproj server/Core/
+COPY server/Services/Services.csproj server/Services/
 
 # 2. 还原依赖 (此时只有 csproj 变动才会触发重新下载)
 RUN dotnet restore server/Web/Web.csproj
