@@ -15,7 +15,8 @@ namespace Core.Helpers
         public static MemoryStream Create(string captchaCode, int width = 0, int height = 30)
         {
             SKColor[] colors = { SKColors.Black, SKColors.Red, SKColors.DarkBlue, SKColors.Green, SKColors.Orange, SKColors.Brown, SKColors.DarkCyan, SKColors.Purple };
-            string[] fonts = { "Verdana", "Microsoft Sans Serif", "Comic Sans MS", "Arial" };
+            // Add "DejaVu Sans" for Linux support
+            string[] fonts = { "Verdana", "Microsoft Sans Serif", "Comic Sans MS", "Arial", "DejaVu Sans" };
 
             if (width == 0) width = captchaCode.Length * 20;
 

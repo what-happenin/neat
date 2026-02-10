@@ -34,7 +34,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0
 RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.aliyun.com|g' \
        /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
-    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core fontconfig \
     && rm -rf /var/lib/apt/lists/*
 
 # （已改用 NoDependencies 版 Skia，无需再装 libSkiaSharp 依赖）
