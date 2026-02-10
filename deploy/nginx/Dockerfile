@@ -1,7 +1,7 @@
 # ==========================================
 # Stage 1: Build Environment
 # ==========================================
-FROM node:18-alpine as builder
+FROM node:18-slim as builder
 WORKDIR /app
 
 # Install pnpm
