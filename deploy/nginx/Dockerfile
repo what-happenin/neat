@@ -1,45 +1,53 @@
 # ==========================================
-# Stage 1: 构建管理端 (Admin - Vue3)
+# Stage 1: Build Environment
 # ==========================================
-FROM node:18-alpine as admin-build
+FROM node:18-alpine as builder
 WORKDIR /app
-# 复制 package.json 和 package-lock.json (如果有)
-COPY clients/admin/package*.json ./
-# 使用国内源安装依赖
-RUN npm ci --registry=https://registry.npmmirror.com
 
-# 复制源代码
-COPY clients/admin/ .
-# 执行构建 (输出到 dist)
-RUN npm run build
+# Install pnpm
+RUN npm install -g pnpm
+
+# Copy workspace configs
+COPY pnpm-workspace.yaml package.json ./
+
+# Copy packages/shared (dependency)
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/shared/ ./packages/shared/
+
+# Copy clients (Admin & Web)
+COPY clients/admin/package.json ./clients/admin/
+COPY clients/admin/ ./clients/admin/
+
+COPY clients/web/package.json ./clients/web/
+COPY clients/web/ ./clients/web/
+
+# Install dependencies (recursively for workspace)
+# Note: No lockfile enforced since pnpm-lock.yaml might be missing
+RUN pnpm install
+
+# Build Admin (Vue3)
+WORKDIR /app/clients/admin
+RUN pnpm run build
+
+# Build Web (Nuxt3)
+WORKDIR /app/clients/web
+RUN pnpm run generate
 
 # ==========================================
-# Stage 2: 构建用户端 (Web - Nuxt3)
-# ==========================================
-FROM node:18-alpine as web-build
-WORKDIR /app
-COPY clients/web/package*.json ./
-RUN npm ci --registry=https://registry.npmmirror.com
-
-COPY clients/web/ .
-# 生成静态站点 (输出到 .output/public)
-RUN npm run generate
-
-# ==========================================
-# Stage 3: 最终 Nginx 运行时
+# Stage 2: Nginx Runtime
 # ==========================================
 FROM nginx:1.25-alpine
 
-# 设置时区为上海
+# Set Timezone
 RUN apk add --no-cache tzdata && \
     cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
     echo "Asia/Shanghai" > /etc/timezone
 
-# 复制构建产物
-# 1. 管理端 -> /html/admin
-COPY --from=admin-build /app/dist /usr/share/nginx/html/admin
-# 2. 用户端 -> /html/web
-COPY --from=web-build /app/.output/public /usr/share/nginx/html/web
+# Copy artifacts from builder
+# Admin -> /html/admin (Vue dist)
+COPY --from=builder /app/clients/admin/dist /usr/share/nginx/html/admin
+# Web -> /html/web (Nuxt output)
+COPY --from=builder /app/clients/web/.output/public /usr/share/nginx/html/web
 
-# 暴露端口
+# Expose ports
 EXPOSE 80
