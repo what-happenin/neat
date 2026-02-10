@@ -1,57 +1,63 @@
 # ==========================================
-# Stage 1: Build Environment
+# 阶段 1: 构建环境
 # ==========================================
 FROM node:20 as builder
 WORKDIR /app
 
-# Install pnpm via corepack (recommended for Node 16+)
+# 通过 corepack 安装 pnpm (推荐用于 Node 16+)
 RUN corepack enable && corepack prepare pnpm@latest --activate
 RUN pnpm config set registry https://registry.npmmirror.com
 
-# Copy workspace configs
+# 复制工作区配置
 COPY .npmrc pnpm-workspace.yaml package.json ./
 
-# Copy packages/shared (dependency)
+# 复制 packages/shared (依赖)
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/shared/ ./packages/shared/
 
-# Copy clients (Admin & Web)
+# 复制客户端 (Admin & Web)
 COPY clients/admin/package.json ./clients/admin/
 COPY clients/admin/ ./clients/admin/
 
 COPY clients/web/package.json ./clients/web/
 COPY clients/web/ ./clients/web/
 
-# Remove package-lock.json to avoid registry.npmjs.org lock
+# 删除 package-lock.json 以避免 registry.npmjs.org 锁定问题
 RUN find . -name "package-lock.json" -delete
 
-# Install dependencies (recursively for workspace)
-# Note: No lockfile enforced since pnpm-lock.yaml might be missing
+# 安装依赖 (递归安装工作区依赖)
+# 注意: 不强制使用 lockfile，因为 pnpm-lock.yaml 可能缺失
 RUN pnpm install
 
-# Build Admin (Vue3)
+# 构建 Admin (Vue3)
 WORKDIR /app/clients/admin
 RUN pnpm run build
 
-# Build Web (Nuxt3)
+# 构建 Web (Nuxt3)
 WORKDIR /app/clients/web
 RUN pnpm run generate
 
 # ==========================================
-# Stage 2: Nginx Runtime
+# 阶段 2: Nginx 运行时
 # ==========================================
 FROM nginx:1.25-alpine
 
-# Set Timezone
+# 设置时区
 RUN apk add --no-cache tzdata && \
     cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
     echo "Asia/Shanghai" > /etc/timezone
 
-# Copy artifacts from builder
+# 从构建阶段复制产物
 # Admin -> /html/admin (Vue dist)
 COPY --from=builder /app/clients/admin/dist /usr/share/nginx/html/admin
 # Web -> /html/web (Nuxt output)
 COPY --from=builder /app/clients/web/.output/public /usr/share/nginx/html/web
 
-# Expose ports
-EXPOSE 80
+# 复制 Nginx 配置
+COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY deploy/nginx/conf.d/ /etc/nginx/conf.d/
+
+# 暴露端口 (80: Web, 81: Admin)
+EXPOSE 80 81
+
+CMD ["nginx", "-g", "daemon off;"]
