@@ -6,6 +6,7 @@ WORKDIR /app
 
 # Install pnpm
 RUN npm install -g pnpm
+RUN pnpm config set registry https://registry.npmmirror.com
 
 # Copy workspace configs
 COPY pnpm-workspace.yaml package.json ./
