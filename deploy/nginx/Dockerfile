@@ -9,7 +9,7 @@ RUN npm install -g pnpm
 RUN pnpm config set registry https://registry.npmmirror.com
 
 # Copy workspace configs
-COPY pnpm-workspace.yaml package.json ./
+COPY .npmrc pnpm-workspace.yaml package.json ./
 
 # Copy packages/shared (dependency)
 COPY packages/shared/package.json ./packages/shared/
@@ -21,6 +21,9 @@ COPY clients/admin/ ./clients/admin/
 
 COPY clients/web/package.json ./clients/web/
 COPY clients/web/ ./clients/web/
+
+# Remove package-lock.json to avoid registry.npmjs.org lock
+RUN find . -name "package-lock.json" -delete
 
 # Install dependencies (recursively for workspace)
 # Note: No lockfile enforced since pnpm-lock.yaml might be missing
