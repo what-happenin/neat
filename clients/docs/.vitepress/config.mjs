@@ -120,6 +120,7 @@ function getSidebarItems(relativePath) {
 }
 
 export default defineConfig({
+  base: '/docs/',
   title: '简序 · Neat',
   description: '企业级全栈开发模版文档中心',
   lang: 'zh-CN',

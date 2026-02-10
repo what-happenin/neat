@@ -22,6 +22,10 @@ COPY clients/admin/ ./clients/admin/
 COPY clients/web/package.json ./clients/web/
 COPY clients/web/ ./clients/web/
 
+# 复制客户端 (Docs)
+COPY clients/docs/package.json ./clients/docs/
+COPY clients/docs/ ./clients/docs/
+
 # 删除 package-lock.json 以避免 registry.npmjs.org 锁定问题
 RUN find . -name "package-lock.json" -delete
 
@@ -36,6 +40,10 @@ RUN pnpm run build
 # 构建 Web (Nuxt3)
 WORKDIR /app/clients/web
 RUN pnpm run generate
+
+# 构建 Docs (VitePress)
+WORKDIR /app/clients/docs
+RUN pnpm run build
 
 # ==========================================
 # 阶段 2: Nginx 运行时
@@ -52,6 +60,8 @@ RUN apk add --no-cache tzdata && \
 COPY --from=builder /app/clients/admin/dist /usr/share/nginx/html/admin
 # Web -> /html/web (Nuxt output)
 COPY --from=builder /app/clients/web/.output/public /usr/share/nginx/html/web
+# Docs -> /html/docs (VitePress dist)
+COPY --from=builder /app/clients/docs/.vitepress/dist /usr/share/nginx/html/docs
 
 # 复制 Nginx 配置
 COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf

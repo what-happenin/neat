@@ -111,6 +111,36 @@ namespace DataAccess.Seeders.Content
             };
             articles.Add(welcomeArticle);
 
+            // 2. 生成一些占位文章 (每个分类1篇，确保页面有内容)
+            var sampleTitles = new Dictionary<string, string>
+            {
+                { "industry-news", "2025年企业数字化转型趋势分析" },
+                { "products", "Neat CMS 核心版 v1.0 功能概览" },
+                { "solutions", "中小企业官网建设一站式解决方案" },
+                { "faq", "如何快速部署和配置系统？" },
+                { "guide", "初次使用指南：从登录到发布文章" },
+                { "software", "Neat 客户端工具 v1.0" },
+                { "documents", "用户操作手册.pdf" }
+            };
+
+            foreach (var kvp in sampleTitles)
+            {
+                var cat = categories.FirstOrDefault(c => c.CallIndex == kvp.Key);
+                if (cat != null)
+                {
+                    articles.Add(new Articles
+                    {
+                        SiteId = 1, ChannelId = cat.ChannelId, CallIndex = $"{kvp.Key}-sample",
+                        Title = kvp.Value, Source = "简序", Author = "Admin", ImgUrl = "",
+                        SeoTitle = kvp.Value, SeoKeyword = "测试,样例", SeoDescription = "这是一个系统自动生成的演示数据。",
+                        Zhaiyao = "这是一篇示例内容，用于展示分类下的列表效果...",
+                        Content = $"<p><strong>{kvp.Value}</strong></p><p>这是属于【{cat.Title}】分类的示例内容。</p><p>您可以在后台编辑或删除此文章。</p>",
+                        SortId = 0, Click = 0, Status = 0, IsComment = 0,
+                        AddBy = "seed", AddTime = DateTime.Now, UpdateBy = "seed", UpdateTime = DateTime.Now
+                    });
+                }
+            }
+
             await context.Set<Articles>().AddRangeAsync(articles);
             await context.SaveChangesAsync();
 
@@ -120,6 +150,19 @@ namespace DataAccess.Seeders.Content
             {
                 relations.Add(new ArticleCategoryRelations { ArticleId = welcomeArticle.Id, CategoryId = newsCat.Id });
             }
+            
+            // 关联其他文章的分类
+            foreach (var art in articles.Skip(1)) // 跳过欢迎文章
+            {
+                 // 根据 CallIndex 反推分类 (比较 hacky，但有效)
+                 var catKey = art.CallIndex.Replace("-sample", "");
+                 var cat = categories.FirstOrDefault(c => c.CallIndex == catKey);
+                 if (cat != null)
+                 {
+                     relations.Add(new ArticleCategoryRelations { ArticleId = art.Id, CategoryId = cat.Id });
+                 }
+            }
+
             // 关联标签
             if (topLabel != null)
             {
