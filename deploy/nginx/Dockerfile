@@ -1,7 +1,7 @@
 # ==========================================
 # 阶段 1: 构建环境
 # ==========================================
-FROM node:20 as builder
+FROM node:20-slim as builder
 WORKDIR /app
 
 # 通过 corepack 安装 pnpm (推荐用于 Node 16+)
