@@ -1,7 +1,7 @@
 # ==========================================
 # Stage 1: Build Environment
 # ==========================================
-FROM node:20-slim as builder
+FROM node:20 as builder
 WORKDIR /app
 
 # Install pnpm via corepack (recommended for Node 16+)
