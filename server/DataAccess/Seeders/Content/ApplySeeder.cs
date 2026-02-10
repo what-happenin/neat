@@ -22,7 +22,7 @@ namespace DataAccess.Seeders.Content
         /// Production: 生产环境
         /// Demo: 演示环境
         /// </summary>
-        public string Environment => "Development";
+        public string Environment => "All";
 
         public async Task SeedAsync()
         {
@@ -73,26 +73,22 @@ namespace DataAccess.Seeders.Content
             if (homeSlide == null) return;
 
             var banners = new List<AdvertBanners>();
-            var baseImgUrl = "https://picsum.photos/1920/600?random=";
 
-            // 生成 8 条幻灯片数据
-            for (int i = 1; i <= 8; i++)
+            // 生成 1 条幻灯片数据
+            banners.Add(new AdvertBanners
             {
-                banners.Add(new AdvertBanners
-                {
-                    AdvertId = homeSlide.Id,
-                    Title = $"首页精彩轮播图 - 第{i}期",
-                    Content = $"这里是第 {i} 张轮播图的描述信息，展示了我们最新的产品动态。",
-                    FilePath = $"{baseImgUrl}slide{i}",
-                    LinkUrl = "#",
-                    StartTime = DateTime.Now.AddDays(-1),
-                    EndTime = DateTime.Now.AddYears(1),
-                    SortId = i,
-                    Status = 1, // 开启
-                    AddBy = "seed",
-                    AddTime = DateTime.Now
-                });
-            }
+                AdvertId = homeSlide.Id,
+                Title = "欢迎访问简序内容管理系统",
+                Content = "高效、灵活、安全的企业级内容管理平台",
+                FilePath = "", // 留空，由前端处理默认图或后续上传
+                LinkUrl = "#",
+                StartTime = DateTime.Now.AddDays(-1),
+                EndTime = DateTime.Now.AddYears(10),
+                SortId = 1,
+                Status = 1, // 开启
+                AddBy = "seed",
+                AddTime = DateTime.Now
+            });
 
             await context.Set<AdvertBanners>().AddRangeAsync(banners);
             await context.SaveChangesAsync();
@@ -115,45 +111,8 @@ namespace DataAccess.Seeders.Content
 
         private async Task SeedFeedbacksAsync(AppDbContext context)
         {
-            var feedbacks = new List<Feedbacks>
-            {
-                new() 
-                { 
-                    SiteId = 1, 
-                    Content = "系统界面非常简洁美观，使用体验很好！希望能增加更多自定义主题功能。", 
-                    AddBy = "UserA", 
-                    AddTime = DateTime.Now.AddDays(-5), 
-                    ReplyContent = "感谢您的反馈，自定义主题功能已列入开发计划，敬请期待！", 
-                    ReplyBy = "Admin", 
-                    ReplyTime = DateTime.Now.AddDays(-4), 
-                    Status = 1 
-                },
-                new() 
-                { 
-                    SiteId = 1, 
-                    Content = "在移动端浏览文章时，偶尔会出现排版错乱的问题，请检查一下兼容性。", 
-                    AddBy = "UserB", 
-                    AddTime = DateTime.Now.AddDays(-3), 
-                    ReplyContent = "收到，我们会尽快安排测试人员复现并修复该问题。", 
-                    ReplyBy = "Admin", 
-                    ReplyTime = DateTime.Now.AddDays(-2), 
-                    Status = 1 
-                },
-                new() 
-                { 
-                    SiteId = 1, 
-                    Content = "请问如何申请成为内容创作者？找不到入口。", 
-                    AddBy = "UserC", 
-                    AddTime = DateTime.Now.AddDays(-1), 
-                    ReplyContent = "", 
-                    ReplyBy = "", 
-                    ReplyTime = null, 
-                    Status = 0 // 未审核/未回复
-                }
-            };
-
-            await context.Set<Feedbacks>().AddRangeAsync(feedbacks);
-            await context.SaveChangesAsync();
+            // 生产环境不生成模拟留言
+            await Task.CompletedTask;
         }
     }
 }
