@@ -51,7 +51,7 @@ services:
     container_name: neat-api
     build:
       context: .
-      dockerfile: server/API/Dockerfile
+      dockerfile: server/Web/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - TZ=Asia/Shanghai
