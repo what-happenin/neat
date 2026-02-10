@@ -21,9 +21,8 @@ WORKDIR /src
 COPY server/Web/Web.csproj server/Web/
 COPY server/Domain/Domain.csproj server/Domain/
 COPY server/DataAccess/DataAccess.csproj server/DataAccess/
-COPY server/Application/Application.csproj server/Application/
-COPY server/Infrastructure/Infrastructure.csproj server/Infrastructure/
-COPY server/Shared/Shared.csproj server/Shared/
+COPY server/Contracts/Contracts.csproj server/Contracts/
+COPY server/Core/Core.csproj server/Core/
 
 # 2. 还原依赖 (此时只有 csproj 变动才会触发重新下载)
 RUN dotnet restore server/Web/Web.csproj
