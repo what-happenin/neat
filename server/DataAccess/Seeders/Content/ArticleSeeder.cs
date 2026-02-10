@@ -40,15 +40,13 @@ namespace DataAccess.Seeders.Content
                 await SeedCategoriesAsync(context);
             }
 
-            // 3. 文章数据
-            if (!await context.Set<Articles>().AnyAsync())
-            {
-                await SeedArticlesAsync(context);
-            }
+            // 3. 文章数据 (改为增量检查)
+            await SeedArticlesAsync(context);
         }
 
         private async Task SeedLabelsAsync(AppDbContext context)
         {
+            if (await context.Set<ArticleLabels>().AnyAsync()) return;
             var labels = new List<ArticleLabels>
             {
                 new() { Title = "热门", SortId = 99, Status = 0, AddBy = "seed", AddTime = DateTime.Now },
@@ -63,6 +61,7 @@ namespace DataAccess.Seeders.Content
 
         private async Task SeedCategoriesAsync(AppDbContext context)
         {
+            if (await context.Set<ArticleCategorys>().AnyAsync()) return;
             var categories = new List<ArticleCategorys>
             {
                 // 新闻资讯 (ChannelId=1)
@@ -88,7 +87,6 @@ namespace DataAccess.Seeders.Content
 
         private async Task SeedArticlesAsync(AppDbContext context)
         {
-            var articles = new List<Articles>();
             var relations = new List<ArticleCategoryRelations>();
             var labelRelations = new List<ArticleLabelRelations>();
             
@@ -97,29 +95,46 @@ namespace DataAccess.Seeders.Content
             var topLabel = await context.Set<ArticleLabels>().FirstOrDefaultAsync(l => l.Title == "置顶");
 
             // 1. 欢迎文章 (封面图使用 placehold.co 生成)
-            var welcomeArticle = new Articles
+            if (!await context.Set<Articles>().AnyAsync(a => a.CallIndex == "welcome-to-neat"))
             {
-                SiteId = 1, ChannelId = 1, CallIndex = "welcome-to-neat",
-                Title = "欢迎使用简序内容管理系统",
-                Source = "官方", Author = "Admin",
-                // 绿色主题封面 (800x400)
-                ImgUrl = "https://placehold.co/800x400/2E8B57/FFFFFF.png?text=Hello+Neat",
-                SeoTitle = "欢迎使用简序", SeoKeyword = "简序,CMS", SeoDescription = "简序内容管理系统正式上线。",
-                Zhaiyao = "简序内容管理系统是一款高效、灵活的内容管理平台，致力于让数据回归有序。",
-                Content = @"
-                    <p>欢迎使用简序（Neat）内容管理系统！这是一个专为企业打造的高效内容管理平台。</p>
-                    <h3>核心特性</h3>
-                    <ul>
-                        <li><strong>智能整理 (Smart Refine)</strong>: 快速将非结构化文件清洗为标准数据。</li>
-                        <li><strong>结构化管理</strong>: 灵活的分类与元数据管理。</li>
-                        <li><strong>多端协同</strong>: 完美适配 PC 与移动端操作。</li>
-                    </ul>
-                    <p><img src='https://placehold.co/800x400/2E8B57/FFFFFF.png?text=Neat+Dashboard' alt='Dashboard' /></p>
-                    <p>您可以在后台轻松管理文章、产品、图片和视频等内容。</p>",
-                SortId = 99, Click = 100, Status = 0, IsComment = 0,
-                AddBy = "seed", AddTime = DateTime.Now, UpdateBy = "seed", UpdateTime = DateTime.Now
-            };
-            articles.Add(welcomeArticle);
+                var welcomeArticle = new Articles
+                {
+                    SiteId = 1, ChannelId = 1, CallIndex = "welcome-to-neat",
+                    Title = "欢迎使用简序内容管理系统",
+                    Source = "官方", Author = "Admin",
+                    // 绿色主题封面 (800x400)
+                    ImgUrl = "https://placehold.co/800x400/2E8B57/FFFFFF.png?text=Hello+Neat",
+                    SeoTitle = "欢迎使用简序", SeoKeyword = "简序,CMS", SeoDescription = "简序内容管理系统正式上线。",
+                    Zhaiyao = "简序内容管理系统是一款高效、灵活的内容管理平台，致力于让数据回归有序。",
+                    Content = @"
+                        <p>欢迎使用简序（Neat）内容管理系统！这是一个专为企业打造的高效内容管理平台。</p>
+                        <h3>核心特性</h3>
+                        <ul>
+                            <li><strong>智能整理 (Smart Refine)</strong>: 快速将非结构化文件清洗为标准数据。</li>
+                            <li><strong>结构化管理</strong>: 灵活的分类与元数据管理。</li>
+                            <li><strong>多端协同</strong>: 完美适配 PC 与移动端操作。</li>
+                        </ul>
+                        <p><img src='https://placehold.co/800x400/2E8B57/FFFFFF.png?text=Neat+Dashboard' alt='Dashboard' /></p>
+                        <p>您可以在后台轻松管理文章、产品、图片和视频等内容。</p>",
+                    SortId = 99, Click = 100, Status = 0, IsComment = 0,
+                    AddBy = "seed", AddTime = DateTime.Now, UpdateBy = "seed", UpdateTime = DateTime.Now
+                };
+                
+                await context.Set<Articles>().AddAsync(welcomeArticle);
+                await context.SaveChangesAsync(); // 保存以获取 ID
+
+                // 关联分类 (公司新闻)
+                var newsCat = categories.FirstOrDefault(c => c.CallIndex == "company-news");
+                if (newsCat != null)
+                {
+                    relations.Add(new ArticleCategoryRelations { ArticleId = welcomeArticle.Id, CategoryId = newsCat.Id });
+                }
+                // 关联标签
+                if (topLabel != null)
+                {
+                    labelRelations.Add(new ArticleLabelRelations { ArticleId = welcomeArticle.Id, LabelId = topLabel.Id });
+                }
+            }
 
             // 2. 生成一些占位文章 (每个分类1篇，确保页面有内容)
             var sampleTitles = new Dictionary<string, (string Title, string Text)>
@@ -135,12 +150,15 @@ namespace DataAccess.Seeders.Content
 
             foreach (var kvp in sampleTitles)
             {
+                var callIndex = $"{kvp.Key}-sample";
+                if (await context.Set<Articles>().AnyAsync(a => a.CallIndex == callIndex)) continue;
+
                 var cat = categories.FirstOrDefault(c => c.CallIndex == kvp.Key);
                 if (cat != null)
                 {
-                    articles.Add(new Articles
+                    var art = new Articles
                     {
-                        SiteId = 1, ChannelId = cat.ChannelId, CallIndex = $"{kvp.Key}-sample",
+                        SiteId = 1, ChannelId = cat.ChannelId, CallIndex = callIndex,
                         Title = kvp.Value.Title, Source = "简序", Author = "Admin", 
                         // 根据标题生成对应的占位图
                         ImgUrl = $"https://placehold.co/600x400/2E8B57/FFFFFF.png?text={kvp.Value.Text}",
@@ -153,41 +171,21 @@ namespace DataAccess.Seeders.Content
                             <p>您可以在后台编辑或删除此文章。</p>",
                         SortId = 0, Click = 0, Status = 0, IsComment = 0,
                         AddBy = "seed", AddTime = DateTime.Now, UpdateBy = "seed", UpdateTime = DateTime.Now
-                    });
+                    };
+                    
+                    await context.Set<Articles>().AddAsync(art);
+                    await context.SaveChangesAsync();
+
+                    relations.Add(new ArticleCategoryRelations { ArticleId = art.Id, CategoryId = cat.Id });
                 }
             }
 
-            await context.Set<Articles>().AddRangeAsync(articles);
-            await context.SaveChangesAsync();
-
-            // 关联分类 (公司新闻)
-            var newsCat = categories.FirstOrDefault(c => c.CallIndex == "company-news");
-            if (newsCat != null)
+            if (relations.Any() || labelRelations.Any())
             {
-                relations.Add(new ArticleCategoryRelations { ArticleId = welcomeArticle.Id, CategoryId = newsCat.Id });
+                if (relations.Any()) await context.Set<ArticleCategoryRelations>().AddRangeAsync(relations);
+                if (labelRelations.Any()) await context.Set<ArticleLabelRelations>().AddRangeAsync(labelRelations);
+                await context.SaveChangesAsync();
             }
-            
-            // 关联其他文章的分类
-            foreach (var art in articles.Skip(1)) // 跳过欢迎文章
-            {
-                 // 根据 CallIndex 反推分类 (比较 hacky，但有效)
-                 var catKey = art.CallIndex.Replace("-sample", "");
-                 var cat = categories.FirstOrDefault(c => c.CallIndex == catKey);
-                 if (cat != null)
-                 {
-                     relations.Add(new ArticleCategoryRelations { ArticleId = art.Id, CategoryId = cat.Id });
-                 }
-            }
-
-            // 关联标签
-            if (topLabel != null)
-            {
-                labelRelations.Add(new ArticleLabelRelations { ArticleId = welcomeArticle.Id, LabelId = topLabel.Id });
-            }
-
-            await context.Set<ArticleCategoryRelations>().AddRangeAsync(relations);
-            await context.Set<ArticleLabelRelations>().AddRangeAsync(labelRelations);
-            await context.SaveChangesAsync();
         }
 
     }

@@ -15,13 +15,27 @@ WORKDIR /src
 
 # `COPY . .` 直接把**仓库根**的所有源码复制进镜像；
 # 如果仓库比较大可结合 .dockerignore 排除 node_modules、dist、.git 等冗余目录。
+
+# --- 优化开始：分层缓存 NuGet 还原 ---
+# 1. 先复制 csproj (及相关配置文件)，保持目录结构
+COPY server/Web/Web.csproj server/Web/
+COPY server/Domain/Domain.csproj server/Domain/
+COPY server/DataAccess/DataAccess.csproj server/DataAccess/
+COPY server/Application/Application.csproj server/Application/
+COPY server/Infrastructure/Infrastructure.csproj server/Infrastructure/
+COPY server/Shared/Shared.csproj server/Shared/
+
+# 2. 还原依赖 (此时只有 csproj 变动才会触发重新下载)
+RUN dotnet restore server/Web/Web.csproj
+
+# 3. 复制剩余源码
 COPY . .
+# --- 优化结束 ---
 
 # dotnet restore：还原 NuGet 依赖
 # dotnet publish：编译并发布 Release 版本到 /app/publish
 #   --no-restore 代表跳过再次 restore，提高速度
-RUN dotnet restore server/Web/Web.csproj \
- && dotnet publish server/Web/Web.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish server/Web/Web.csproj -c Release -o /app/publish --no-restore
 
 ############################
 # 2️⃣  运行阶段（精简运行时）

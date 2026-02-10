@@ -34,11 +34,8 @@ namespace DataAccess.Seeders.Content
                 await SeedAdvertsAsync(context);
             }
 
-            // 2. 广告内容 (幻灯片)
-            if (!await context.Set<AdvertBanners>().AnyAsync())
-            {
-                await SeedAdvertBannersAsync(context);
-            }
+            // 2. 广告内容 (幻灯片) - 增量检查
+            await SeedAdvertBannersAsync(context);
 
             // 3. 友情链接
             if (!await context.Set<Links>().AnyAsync())
@@ -72,6 +69,9 @@ namespace DataAccess.Seeders.Content
             var homeSlide = await context.Set<Adverts>().FirstOrDefaultAsync(a => a.CallIndex == "home");
             if (homeSlide == null) return;
 
+            // 检查是否已存在欢迎 Banner
+            if (await context.Set<AdvertBanners>().AnyAsync(b => b.AdvertId == homeSlide.Id && b.Title == "欢迎访问简序内容管理系统")) return;
+
             var banners = new List<AdvertBanners>();
 
             // 生成 1 条幻灯片数据
@@ -80,7 +80,7 @@ namespace DataAccess.Seeders.Content
                 AdvertId = homeSlide.Id,
                 Title = "欢迎访问简序内容管理系统",
                 Content = "高效、灵活、安全的企业级内容管理平台",
-                FilePath = "", // 留空，由前端处理默认图或后续上传
+                FilePath = "https://placehold.co/1920x600/2E8B57/FFFFFF.png?text=Neat+CMS+Banner", // 使用演示占位图
                 LinkUrl = "#",
                 StartTime = DateTime.Now.AddDays(-1),
                 EndTime = DateTime.Now.AddYears(10),

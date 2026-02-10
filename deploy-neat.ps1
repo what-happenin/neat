@@ -13,7 +13,8 @@ git push
 Write-Host "`n2. Deploying to Server ($User@$ServerIP)..."
 
 # SSH Command to pull and rebuild
-$sshCmd = "cd $RemotePath && git pull && docker compose up -d --build neat-gateway neat-api"
+# Enable BuildKit for faster builds
+$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git pull && docker compose up -d --build neat-gateway neat-api"
 
 # Execute SSH
 ssh $User@$ServerIP $sshCmd
