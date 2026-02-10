@@ -22,7 +22,7 @@ namespace DataAccess.Seeders.Content
         /// Production: 生产环境 (通常不建议在生产环境自动播种演示数据)
         /// Demo: 演示环境
         /// </summary>
-        public string Environment => "Development"; 
+        public string Environment => "All"; 
 
         public async Task SeedAsync()
         {
