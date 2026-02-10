@@ -4,12 +4,12 @@
 FROM node:18-alpine as admin-build
 WORKDIR /app
 # 复制 package.json 和 package-lock.json (如果有)
-COPY admin/package*.json ./
+COPY clients/admin/package*.json ./
 # 使用国内源安装依赖
 RUN npm ci --registry=https://registry.npmmirror.com
 
 # 复制源代码
-COPY admin/ .
+COPY clients/admin/ .
 # 执行构建 (输出到 dist)
 RUN npm run build
 
