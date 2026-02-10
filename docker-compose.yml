@@ -80,12 +80,11 @@ services:
       context: .
       # 使用新的多阶段构建 Dockerfile，同时包含 Vue 和 Nuxt
       dockerfile: deploy/nginx/Dockerfile
-    ports:
-      # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
-      # 外部 Hub Nginx 将反代到此端口
-      - '${WEB_PORT:-18080}:80'
-      # 对外暴露管理端入口，宿主机 18081 -> 容器 81 (Admin端)
-      - '${ADMIN_PORT:-18081}:81'
+    # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
+    # 外部 Hub Nginx 将反代到此端口
+    # ports:
+    #   - '${WEB_PORT:-18080}:80'
+    #   - '${ADMIN_PORT:-18081}:81'
     volumes:
       # 挂载配置文件
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
