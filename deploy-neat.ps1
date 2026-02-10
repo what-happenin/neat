@@ -1,7 +1,7 @@
 # Deploy Neat Project
 # Usage: ./deploy-neat.ps1
 
-$ServerIP = "192.169.1.200"
+$ServerIP = "192.168.1.200"
 $User = "hongjy"
 $RemotePath = "/srv/app/neat"
 
