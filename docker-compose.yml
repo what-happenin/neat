@@ -96,7 +96,7 @@ services:
     restart: unless-stopped
     networks:
       - app-net
-      - hub_network
+      - service_mesh
 
 # ==========================================
 # 网络配置
@@ -104,5 +104,5 @@ services:
 networks:
   app-net:
     driver: bridge
-  hub_network:
+  service_mesh:
     external: true
