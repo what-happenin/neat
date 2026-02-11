@@ -7,7 +7,7 @@ Usage: Run this script in SSMS or Azure Data Studio.
 ==============================================================================
 */
 
-USE [DataOrg]; -- Ensure you are using the correct database
+USE [neat_prod]; -- Ensure you are using the correct database
 GO
 
 PRINT 'Starting Cleanup Process...';
@@ -21,20 +21,32 @@ GO
 PRINT 'Cleaning Content Data...';
 
 -- Delete data from child tables first (good practice even with NOCHECK)
-DELETE FROM [ArticleComments];
-DELETE FROM [ArticleContributes];
-DELETE FROM [ArticleDownloads];
-DELETE FROM [ArticleLabels];
+-- Based on schema 'article'
+DELETE FROM [article].[CommentLike];
+DELETE FROM [article].[Comment];
+DELETE FROM [article].[Contribute];
+DELETE FROM [article].[Attach];
+DELETE FROM [article].[LabelRelation];
+DELETE FROM [article].[Label];
+DELETE FROM [article].[CategoryRelation];
+DELETE FROM [article].[FieldValue];
+DELETE FROM [article].[Group];
+DELETE FROM [article].[Like];
+DELETE FROM [article].[Album];
 
 -- Delete main content tables
-DELETE FROM [Articles];
-DELETE FROM [ArticleCategories];
+DELETE FROM [article].[Article];
+DELETE FROM [article].[Category];
 
 -- 3. Reset Identity Seeds (Optional)
 -- This ensures new IDs start from 1 again
 PRINT 'Resetting Identity Seeds...';
-DBCC CHECKIDENT ('[Articles]', RESEED, 0);
-DBCC CHECKIDENT ('[ArticleCategories]', RESEED, 0);
+-- Check if tables exist before reseeding to avoid errors if they are empty/truncated
+IF EXISTS (SELECT * FROM sys.tables WHERE name = 'Article' AND schema_id = SCHEMA_ID('article'))
+    DBCC CHECKIDENT ('[article].[Article]', RESEED, 0);
+
+IF EXISTS (SELECT * FROM sys.tables WHERE name = 'Category' AND schema_id = SCHEMA_ID('article'))
+    DBCC CHECKIDENT ('[article].[Category]', RESEED, 0);
 GO
 
 -- 4. Re-enable foreign key constraints
