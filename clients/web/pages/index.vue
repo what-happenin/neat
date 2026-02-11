@@ -1,6 +1,10 @@
 <script setup>
 // 使用首页布局
 definePageMeta({ layout: 'home' })
+
+// 首页重定向到数据精炼
+navigateTo('/data-org/import')
+
 // 获取当前站点信息
 const siteConfig = await useSite('site')
 

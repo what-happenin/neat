@@ -23,17 +23,17 @@
 # --- 可配置参数 ---
 
 # 数据库容器的名称 (来自 docker-compose.yml)
-CONTAINER_NAME="edua-sqlserver"
+CONTAINER_NAME="neat-sqlserver"
 
 # 需要备份的数据库名称
-DB_NAME="EDUA" # !!! 请务必修改为您的实际数据库名 !!!
+DB_NAME="NEAT" # !!! 请务必修改为您的实际数据库名 !!!
 
 # 备份文件在宿主机上的存储目录
 # 建议与 docker-compose.yml 中的数据卷目录放在一起，方便管理
 BACKUP_DIR="./deploy/data/mssql_backups"
 
 # SQL Server 的 sa 用户密码 (来自 docker-compose.yml)
-SA_PASSWORD="Edua!234"
+SA_PASSWORD="Neat!234"
 
 # 备份文件保留天数 (例如，3 表示保留今天、昨天、前天的备份)
 RETENTION_DAYS=3

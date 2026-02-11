@@ -84,7 +84,7 @@ initData()
     <div class="login-box">
       <el-card>
         <div class="title">
-          EDUA 教学助手
+          管理员登录
         </div>
         <!-- <div class="logo"></div> -->
         <el-form ref="loginForm" :model="datas.model" :rules="datas.rules" @submit.native.prevent>

@@ -15,13 +15,27 @@ WORKDIR /src
 
 # `COPY . .` 直接把**仓库根**的所有源码复制进镜像；
 # 如果仓库比较大可结合 .dockerignore 排除 node_modules、dist、.git 等冗余目录。
+
+# --- 优化开始：分层缓存 NuGet 还原 ---
+# 1. 先复制 csproj (及相关配置文件)，保持目录结构
+COPY server/Web/Web.csproj server/Web/
+COPY server/Domain/Domain.csproj server/Domain/
+COPY server/DataAccess/DataAccess.csproj server/DataAccess/
+COPY server/Contracts/Contracts.csproj server/Contracts/
+COPY server/Core/Core.csproj server/Core/
+COPY server/Services/Services.csproj server/Services/
+
+# 2. 还原依赖 (此时只有 csproj 变动才会触发重新下载)
+RUN dotnet restore server/Web/Web.csproj
+
+# 3. 复制剩余源码
 COPY . .
+# --- 优化结束 ---
 
 # dotnet restore：还原 NuGet 依赖
 # dotnet publish：编译并发布 Release 版本到 /app/publish
 #   --no-restore 代表跳过再次 restore，提高速度
-RUN dotnet restore server/API/API.csproj \
- && dotnet publish server/API/API.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish server/Web/Web.csproj -c Release -o /app/publish --no-restore
 
 ############################
 # 2️⃣  运行阶段（精简运行时）
@@ -34,7 +48,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0
 RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.aliyun.com|g' \
        /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
-    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core fontconfig \
     && rm -rf /var/lib/apt/lists/*
 
 # （已改用 NoDependencies 版 Skia，无需再装 libSkiaSharp 依赖）
@@ -58,4 +72,4 @@ EXPOSE 5000
 
 # 容器启动时执行：dotnet API.dll
 # (注意名称需与项目输出 DLL 一致，如 API.csproj -> API.dll)
-ENTRYPOINT ["dotnet", "API.dll"]
+ENTRYPOINT ["dotnet", "Web.dll"]

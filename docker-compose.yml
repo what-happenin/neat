@@ -32,7 +32,7 @@ services:
   # 1.5 日志服务 (Seq)
   # ==========================================
   seq:
-    image: datalust/seq:latest
+    image: docker.1panel.live/datalust/seq:2024.2
     container_name: neat-seq
     environment:
       - ACCEPT_EULA=Y
@@ -51,7 +51,7 @@ services:
     container_name: neat-api
     build:
       context: .
-      dockerfile: server/API/Dockerfile
+      dockerfile: server/Web/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - TZ=Asia/Shanghai
@@ -80,12 +80,11 @@ services:
       context: .
       # 使用新的多阶段构建 Dockerfile，同时包含 Vue 和 Nuxt
       dockerfile: deploy/nginx/Dockerfile
-    ports:
-      # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
-      # 外部 Hub Nginx 将反代到此端口
-      - '${WEB_PORT:-18080}:80'
-      # 对外暴露管理端入口，宿主机 18081 -> 容器 81 (Admin端)
-      - '${ADMIN_PORT:-18081}:81'
+    # 对外暴露统一入口，宿主机 18080 -> 容器 80 (Web端)
+    # 外部 Hub Nginx 将反代到此端口
+    # ports:
+    #   - '${WEB_PORT:-18080}:80'
+    #   - '${ADMIN_PORT:-18081}:81'
     volumes:
       # 挂载配置文件
       - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
@@ -97,7 +96,7 @@ services:
     restart: unless-stopped
     networks:
       - app-net
-      - hub_network
+      - service_mesh
 
 # ==========================================
 # 网络配置
@@ -105,5 +104,5 @@ services:
 networks:
   app-net:
     driver: bridge
-  hub_network:
+  service_mesh:
     external: true

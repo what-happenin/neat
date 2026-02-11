@@ -69,7 +69,7 @@ initData()
         </div>
 
         <div class="title">
-          教学助手
+          管理员登录
         </div>
         <el-form ref="loginForm" :model="datas.model" :rules="datas.rules" @submit.native.prevent>
           <el-form-item prop="username">

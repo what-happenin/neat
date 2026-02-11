@@ -7,7 +7,7 @@
       </div>
       <h1>简序·Neat</h1>
       <p class="slogan">
-        让数据整理更简单
+        让数据精炼更简单
       </p>
       <div class="features">
         <div class="feature-item">
