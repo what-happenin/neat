@@ -1,31 +1,68 @@
+param (
+    [Parameter(Position=0)]
+    [ValidateSet("All", "Frontend", "Backend")]
+    [string]$Module = "All",
+    
+    [switch]$SkipGit = $false
+)
+
 # Deploy Neat Project
-# Usage: ./deploy-neat.ps1
+# Usage: 
+#   ./deploy-neat.ps1              # Deploy All
+#   ./deploy-neat.ps1 Frontend     # Deploy Frontend only
+#   ./deploy-neat.ps1 Backend      # Deploy Backend only
+
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $ScriptDir
 
 $ServerIP = "192.168.1.200"
 $User = "hongjy"
 $RemotePath = "/srv/app/neat"
 
-Write-Host "1. Committing changes (Optional)..."
-# git add .
-# git commit -m "feat: auto deploy update"
-# git push
-Write-Host "Skipping git commit/push (Manual step required if changes need to be saved)."
+# 1. Git Operations
+if (-not $SkipGit) {
+    Write-Host "1. Git: Adding and Pushing changes..."
+    git add .
+    # Check if there are changes to commit
+    if ($(git status --porcelain)) {
+        git commit -m "feat: auto deploy update $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+        git push
+    } else {
+        Write-Host "   No local changes to commit. Pushing anyway..."
+        git push
+    }
+} else {
+    Write-Host "1. Git: Skipping commit/push (Manual mode)..."
+}
 
-Write-Host "`n2. Deploying to Server ($User@$ServerIP)..."
+# 2. Remote Deployment
+Write-Host "`n2. Remote: Deploying to $ServerIP (Module: $Module)..."
 
-# SSH Command to pull and rebuild
-# Enable BuildKit for faster builds
-# Use --no-cache for neat-gateway to ensure docs are rebuilt correctly
-$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git pull && docker compose build --no-cache neat-gateway && docker compose up -d --build neat-gateway neat-api"
+# Construct Docker commands based on module
+# Note: Removed --no-cache to enable Docker Layer Caching for faster builds
+$targetServices = ""
+switch ($Module) {
+    "Frontend" { $targetServices = "neat-gateway" }
+    "Backend"  { $targetServices = "neat-api" }
+    "All"      { $targetServices = "neat-gateway neat-api" }
+}
 
-# Execute SSH
+# Command chain:
+# 1. Enable BuildKit
+# 2. Go to dir
+# 3. Git pull
+# 4. Docker Compose Up (Build & Detach)
+$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git pull && docker compose up -d --build $targetServices"
+
+Write-Host "   Executing: $sshCmd"
 ssh $User@$ServerIP $sshCmd
 
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "`nDone! Visit:"
+    Write-Host "`n[SUCCESS] Deployment finished!"
     Write-Host "  - Web: https://neat.hongjy.cn"
     Write-Host "  - Docs: https://neat.hongjy.cn/docs/"
     Write-Host "  - Admin: https://neat-admin.hongjy.cn"
 } else {
-    Write-Host "`nDeployment failed."
+    Write-Host "`n[ERROR] Deployment failed."
+    exit 1
 }

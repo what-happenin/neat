@@ -85,7 +85,7 @@ if (listRef.value) {
       </div>
       <ClientOnly>
         <div class="copyright">
-          {{ siteConfig.copyright }}
+          <span v-html="siteConfig.copyright" />
           <a target="_blank" href="https://beian.miit.gov.cn">{{ siteConfig.crod }}</a>
         </div>
       </ClientOnly>

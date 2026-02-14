@@ -4,6 +4,8 @@ order: 90
 lastUpdated: true
 ---
 
+> **DEPRECATED**: 已迁移至 `c:\Users\hongj\OneDrive\system\00-rules\standards\documentation.md`，请勿维护。
+
 # 文档编写规范
 
 > **适用范围**: 所有参与项目文档编写的开发人员、产品经理及运维人员。
