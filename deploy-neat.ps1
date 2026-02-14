@@ -50,9 +50,9 @@ switch ($Module) {
 # Command chain:
 # 1. Enable BuildKit
 # 2. Go to dir
-# 3. Git pull
+# 3. Force sync with origin/main (Ensure code is up-to-date)
 # 4. Docker Compose Up (Build & Detach)
-$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git pull && docker compose up -d --build $targetServices"
+$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git fetch --all && git reset --hard origin/main && docker compose up -d --build $targetServices"
 
 Write-Host "   Executing: $sshCmd"
 ssh $User@$ServerIP $sshCmd
