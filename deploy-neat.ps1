@@ -51,8 +51,9 @@ switch ($Module) {
 # 1. Enable BuildKit
 # 2. Go to dir
 # 3. Force sync with origin/main (Ensure code is up-to-date)
-# 4. Docker Compose Up (Build & Detach)
-$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git fetch --all && git reset --hard origin/main && docker compose up -d --build $targetServices"
+# 4. Touch file to force cache invalidation (Docker caching issue workaround)
+# 5. Docker Compose Up (Build & Detach)
+$sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git fetch --all && git reset --hard origin/main && touch clients/web/components/common/PageFooter.vue && docker compose up -d --build $targetServices"
 
 Write-Host "   Executing: $sshCmd"
 ssh $User@$ServerIP $sshCmd
