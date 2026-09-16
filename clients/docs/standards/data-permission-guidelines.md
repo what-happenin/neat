@@ -12,16 +12,16 @@ lastUpdated: true
 
 ## 一、 核心模型设计
 
-1.  **组织表 (`SysOrg`)**: 采用 **单表结构**，通过 `Type` 字段区分“学校”、“部门”或“班级”。
-    *   **优势**: 统一过滤逻辑，避免 `SchoolId`, `ClassId` 多字段维护。
-    *   **树形结构**: 利用 `Path` (如 `/1/5/12/`) 实现高效的“本部门及以下”查询。
-2.  **多对多关联 (`SysUserOrg`)**: 用于处理 **跨部门/跨班级** 场景（如：老师A既教1班也教2班）。
-3.  **权限模式 (`DataScopeMode`)**:
-    *   `Self`: 仅自己 (个人数据)
-    *   `OrgOnly`: 本部门 (班主任看本班)
-    *   `OrgAndChild`: 本部门及子部门 (校长看全校)
-    *   `Custom`: 自定义 (跨班级教学，需配合 `SysUserOrg`)
-    *   `All`: 全部数据 (超管)
+1. **组织表 (`SysOrg`)**: 采用 **单表结构**，通过 `Type` 字段区分“学校”、“部门”或“班级”。
+    * **优势**: 统一过滤逻辑，避免 `SchoolId`, `ClassId` 多字段维护。
+    * **树形结构**: 利用 `Path` (如 `/1/5/12/`) 实现高效的“本部门及以下”查询。
+2. **多对多关联 (`SysUserOrg`)**: 用于处理 **跨部门/跨班级** 场景（如：老师A既教1班也教2班）。
+3. **权限模式 (`DataScopeMode`)**:
+    * `Self`: 仅自己 (个人数据)
+    * `OrgOnly`: 本部门 (班主任看本班)
+    * `OrgAndChild`: 本部门及子部门 (校长看全校)
+    * `Custom`: 自定义 (跨班级教学，需配合 `SysUserOrg`)
+    * `All`: 全部数据 (超管)
 
 ## 二、 实战场景举例
 
@@ -39,6 +39,7 @@ lastUpdated: true
 业务开发人员 **无需编写任何过滤代码**，只需遵循以下步骤：
 
 ### 1. 实体继承接口
+
 业务实体 (如 `Student`, `ExamPaper`) 必须继承 `IDataScoped` 或 `IDataScoped<long>`。
 
 ```csharp
@@ -62,6 +63,7 @@ public List<Student> GetStudents() {
 ```
 
 ### 3. 特殊场景绕过
+
 如需后台统计或特权操作，使用 `BypassQueryFilters`。
 
 ```csharp

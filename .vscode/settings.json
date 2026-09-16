@@ -37,7 +37,7 @@
     "editor.defaultFormatter": "dbaeumer.vscode-eslint"
   },
   "[markdown]": {
-    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
   },
 
   // --- 验证文件类型 ---

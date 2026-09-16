@@ -24,11 +24,11 @@ API URL 应遵循 **RESTful** 风格，以**资源**为核心。
 /api/{module}/{resource}[/{id}]/[{action}]
 ```
 
-*   **前缀 (Prefix)**: 统一使用 `/api`。
-*   **模块 (Module)**: 对应业务模块名称，全小写。
-*   **资源 (Resource)**: 对应业务实体名称，**使用复数**，全小写，多单词使用中划线连接 (kebab-case)。
-*   **ID**: 资源的唯一标识。
-*   **动作 (Action)**: 可选。当标准 HTTP 动词无法满足时使用，如 `publish`, `approve` 等。
+* **前缀 (Prefix)**: 统一使用 `/api`。
+* **模块 (Module)**: 对应业务模块名称，全小写。
+* **资源 (Resource)**: 对应业务实体名称，**使用复数**，全小写，多单词使用中划线连接 (kebab-case)。
+* **ID**: 资源的唯一标识。
+* **动作 (Action)**: 可选。当标准 HTTP 动词无法满足时使用，如 `publish`, `approve` 等。
 
 ### 2. 模块定义 (Modules)
 
@@ -52,9 +52,9 @@ API URL 应遵循 **RESTful** 风格，以**资源**为核心。
 
 为了保证前端现有功能不受影响，在重构期间需采用**双路由 (Dual Route)** 策略。
 
-*   保留旧的 `admin` 或 `client` 路由。
-*   新增符合规范的 `/api` 路由。
-*   旧路由建议标记为将来废弃（注释说明）。
+* 保留旧的 `admin` 或 `client` 路由。
+* 新增符合规范的 `/api` 路由。
+* 旧路由建议标记为将来废弃（注释说明）。
 
 ---
 
@@ -64,9 +64,9 @@ API URL 应遵循 **RESTful** 风格，以**资源**为核心。
 
 控制器类名应遵循 `{Module}{Resource}Controller` 格式，避免跨模块同名冲突。
 
-*   ✅ `MemberController` (会员模块)
-*   ✅ `QuestionController` (测评模块)
-*   ✅ `SystemSiteController` (若 System 模块下有 Site，避免与 Client 端的 Site 冲突时可加前缀，但在本规范中推荐统一为一个 Controller)
+* ✅ `MemberController` (会员模块)
+* ✅ `QuestionController` (测评模块)
+* ✅ `SystemSiteController` (若 System 模块下有 Site，避免与 Client 端的 Site 冲突时可加前缀，但在本规范中推荐统一为一个 Controller)
 
 ### 2. 必需特性 (Attributes)
 
@@ -89,10 +89,10 @@ public class QuestionController : ControllerBase
 
 ### 3. 方法实现
 
-*   **依赖注入**: 使用 Primary Constructor (C# 12) 或构造函数注入 Service。
-*   **逻辑分离**: 不再物理拆分 Admin/Client Controller。
-    *   若逻辑一致，通过 `[Authorize]` 控制权限。
-    *   若逻辑差异大，通过不同 Action 方法区分 (e.g., `GetPublicInfo`).
+* **依赖注入**: 使用 Primary Constructor (C# 12) 或构造函数注入 Service。
+* **逻辑分离**: 不再物理拆分 Admin/Client Controller。
+  * 若逻辑一致，通过 `[Authorize]` 控制权限。
+  * 若逻辑差异大，通过不同 Action 方法区分 (e.g., `GetPublicInfo`).
 
 ---
 
@@ -102,24 +102,24 @@ public class QuestionController : ControllerBase
 
 严格使用 HTTP 动词表达语义：
 
-*   `GET`: 获取资源 (查询)
-*   `POST`: 创建资源
-*   `PUT`: 更新资源 (通常为全量)
-*   `PATCH`: 更新资源 (部分更新)
-*   `DELETE`: 删除资源
+* `GET`: 获取资源 (查询)
+* `POST`: 创建资源
+* `PUT`: 更新资源 (通常为全量)
+* `PATCH`: 更新资源 (部分更新)
+* `DELETE`: 删除资源
 
 ### 2. 参数绑定
 
-*   **URL 路径参数**: 使用 `[FromRoute]`。例如 ID。
-*   **查询字符串**: 使用 `[FromQuery]`。例如分页参数、筛选条件。
-*   **请求体**: 使用 `[FromBody]`。例如创建或更新的 DTO。
+* **URL 路径参数**: 使用 `[FromRoute]`。例如 ID。
+* **查询字符串**: 使用 `[FromQuery]`。例如分页参数、筛选条件。
+* **请求体**: 使用 `[FromBody]`。例如创建或更新的 DTO。
 
 ### 3. 响应格式
 
-*   **成功**: 使用 `Ok(data)` 返回 200 状态码。
-*   **业务errors**: 抛出 `ResponseException("errors信息")`，由全局异常过滤器捕获并返回统一errors格式。
-*   **未授权**: 返回 401 Unauthorized。
-*   **禁止访问**: 返回 403 Forbidden。
+* **成功**: 使用 `Ok(data)` 返回 200 状态码。
+* **业务errors**: 抛出 `ResponseException("errors信息")`，由全局异常过滤器捕获并返回统一errors格式。
+* **未授权**: 返回 401 Unauthorized。
+* **禁止访问**: 返回 403 Forbidden。
 
 ---
 
@@ -151,11 +151,11 @@ public async Task<IActionResult> Get([FromRoute] int id) { ... }
 
 默认所有接口均需鉴权，除非明确允许匿名。
 
-*   **需要登录**: 使用 `[Authorize]`。
-*   **需要特定权限**: 使用 `[AuthorizeFilter("Module", ActionType.View)]` 或自定义 Policy。
-*   **允许匿名**: 显式使用 `[AllowAnonymous]` (仅限登录、公开配置等接口)。
+* **需要登录**: 使用 `[Authorize]`。
+* **需要特定权限**: 使用 `[AuthorizeFilter("Module", ActionType.View)]` 或自定义 Policy。
+* **允许匿名**: 显式使用 `[AllowAnonymous]` (仅限登录、公开配置等接口)。
 
 ### 2. 数据安全
 
-*   敏感数据（如密码）绝对不能明文返回。
-*   列表查询必须支持分页，防止全量拉取导致内存溢出。
+* 敏感数据（如密码）绝对不能明文返回。
+* 列表查询必须支持分页，防止全量拉取导致内存溢出。

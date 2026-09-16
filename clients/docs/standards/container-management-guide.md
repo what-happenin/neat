@@ -17,20 +17,22 @@ lastUpdated: true
 > 后续如项目规模扩大，再评估升级企业版的必要性。
 
 ### 核心概念速记
-*   **镜像 (Image)**: 相当于“安装包”。（例如：`neat-api:v1.0.0`）
-*   **容器 (Container)**: 镜像运行起来就是容器，相当于“运行中的程序”。
-*   **仓库 (Registry)**: 存放镜像的地方，类似于“应用商店”或 GitHub。（本项目使用阿里云 ACR）
-*   **标签 (Tag)**: 镜像的版本号。（例如：`v1.0.0`, `latest`）
+
+* **镜像 (Image)**: 相当于“安装包”。（例如：`neat-api:v1.0.0`）
+* **容器 (Container)**: 镜像运行起来就是容器，相当于“运行中的程序”。
+* **仓库 (Registry)**: 存放镜像的地方，类似于“应用商店”或 GitHub。（本项目使用阿里云 ACR）
+* **标签 (Tag)**: 镜像的版本号。（例如：`v1.0.0`, `latest`）
 
 ---
 
 ## 2. 命名规范 (Naming Conventions)
 
 ### 2.1 镜像仓库地址
+>
 > ⚠️ **注意**: 以下为示例地址，实际使用请替换为项目真实的阿里云仓库地址。
 
-*   **Registry 域名**: `registry.cn-hangzhou.aliyuncs.com`
-*   **Namespace (命名空间)**: `neat-team`
+* **Registry 域名**: `registry.cn-hangzhou.aliyuncs.com`
+* **Namespace (命名空间)**: `neat-team`
 
 ### 2.2 镜像名称 (Repository Name)
 
@@ -54,7 +56,9 @@ lastUpdated: true
 ## 3. 常用命令速查 (Cheat Sheet)
 
 ### 3.1 登录仓库
+
 在进行推送/拉取之前，必须先登录。
+
 ```bash
 # 示例：docker login registry.cn-hangzhou.aliyuncs.com
 docker login <Registry域名>
@@ -62,7 +66,9 @@ docker login <Registry域名>
 ```
 
 ### 3.2 简易构建命令 (推荐)
+
 如果你在项目根目录，可以直接使用 `docker-compose` 进行本地构建测试：
+
 ```bash
 # 构建所有服务
 docker-compose build
@@ -88,6 +94,7 @@ docker build -f server/API/Dockerfile -t neat-api .
 # 2. 构建前端网关镜像
 docker build -f deploy/nginx/Dockerfile -t neat-gateway .
 ```
+
 > **注意**: 最后的 `.` 代表上下文路径，千万别漏了！
 
 ### 第二步：打标签 (Tag)
@@ -121,6 +128,7 @@ docker push registry.cn-hangzhou.aliyuncs.com/neat-team/neat-gateway:v1.0.0
 在服务器上，我们主要操作 `docker-compose.yml` 文件。
 
 ### 5.1 修改版本号
+
 打开服务器上的 `docker-compose.yml`，修改对应的 `image` 字段：
 
 ```yaml
@@ -134,6 +142,7 @@ services:
 ```
 
 ### 5.2 更新并重启
+
 在 `docker-compose.yml` 所在目录执行：
 
 ```bash
@@ -145,9 +154,11 @@ docker-compose up -d
 ```
 
 ### 5.3 验证状态
+
 ```bash
 docker-compose ps
 ```
+
 如果状态都是 `Up`，说明部署成功！
 
 ---
@@ -155,12 +166,16 @@ docker-compose ps
 ## 6. 常见问题 (FAQ)
 
 ### Q1: 为什么生产环境不能用 latest？
+
 **A**: `latest` 是一个移动的标签。如果你今天部署了 `latest`，下周重启服务器时，它可能会自动拉取新的 `latest`，导致你的生产环境代码在不知情的情况下被更新（可能包含 Bug）。**生产环境必须锁定具体版本号（如 v1.0.0）。**
 
 ### Q2: 构建速度太慢怎么办？
+
 **A**:
+
 1. 确保 `.dockerignore` 文件存在，排除了 `bin`, `obj`, `node_modules` 等不需要的大文件。
 2. 我们使用了多阶段构建 (Multi-stage Build)，利用了 Docker 缓存。只要 `package.json` 或 `.csproj` 没变，依赖安装步骤会被缓存跳过。
 
 ### Q3: 只有后端代码改了，需要重新发布前端吗？
+
 **A**: 不需要。Docker 镜像是独立的。你只需要构建、推送、更新 `neat-api` 的版本，然后执行 `docker-compose up -d`，Docker 只会重启 API 容器，前端容器会保持运行。
