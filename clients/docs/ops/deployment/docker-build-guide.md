@@ -382,7 +382,7 @@ docker exec -it app-sqlserver /opt/mssql-tools/bin/sqlcmd \
 ## 7. 快速排障
 
 | 问题 | 排查步骤 | 解决方案 |
-|------|---------|---------|
+| ------ | --------- | --------- |
 | 502/404 | 检查 Hub 反代配置 | 确认端口、服务名正确 |
 | 前端空白 | 检查 dist 挂载 | 确认路径、try_files 配置 |
 | API 连接失败 | 检查网络、端口 | docker compose ps 查看状态 |

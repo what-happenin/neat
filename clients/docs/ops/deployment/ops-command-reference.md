@@ -16,6 +16,7 @@ lastUpdated: true
 拿到一台全新的服务器，首先执行以下命令初始化环境。
 
 ### 1.1 更新系统与安装必备工具
+
 ```bash
 # 1. 更新软件包列表并升级系统
 sudo apt update && sudo apt upgrade -y
@@ -31,6 +32,7 @@ sudo apt install -y curl wget git vim htop unzip ufw
 ```
 
 ### 1.2 设置时区 (防止日志时间errors)
+
 ```bash
 # 设置为中国上海时间
 sudo timedatectl set-timezone Asia/Shanghai
@@ -41,6 +43,7 @@ date
 ```
 
 ### 1.3 🛡️ 防火墙安全设置 (UFW)
+
 ⚠️ **注意**：操作防火墙前，**务必先开放 SSH 端口 (22)**，否则会把自己锁在外面！
 
 ```bash
@@ -69,23 +72,26 @@ sudo ufw status
 Linux 服务器上修改配置文件 (如 `appsettings.json`, `nginx.conf`) 必须掌握 Vim。
 
 ### 基础操作流程
-1.  **打开文件**：`vim filename.txt`
-2.  **进入编辑模式**：按键盘上的 `i` 键 (左下角显示 `-- INSERT --`)。
-3.  **修改内容**：像记事本一样打字。
-4.  **保存退出**：
-    *   按 `Esc` 键退出编辑模式。
-    *   输入 `:wq` (Write & Quit)，然后按回车。
+
+1. **打开文件**：`vim filename.txt`
+2. **进入编辑模式**：按键盘上的 `i` 键 (左下角显示 `-- INSERT --`)。
+3. **修改内容**：像记事本一样打字。
+4. **保存退出**：
+    * 按 `Esc` 键退出编辑模式。
+    * 输入 `:wq` (Write & Quit)，然后按回车。
 
 ### 救命命令
-*   **强制退出不保存** (改乱了想重来)：按 `Esc` -> 输入 `:q!` -> 回车。
-*   **搜索关键字**：按 `Esc` -> 输入 `/keyword` -> 回车 (按 `n` 查找下一个)。
-*   **撤销修改**：按 `Esc` -> 按 `u`。
+
+* **强制退出不保存** (改乱了想重来)：按 `Esc` -> 输入 `:q!` -> 回车。
+* **搜索关键字**：按 `Esc` -> 输入 `/keyword` -> 回车 (按 `n` 查找下一个)。
+* **撤销修改**：按 `Esc` -> 按 `u`。
 
 ---
 
 ## 3. 🐳 Docker & Docker Compose 常用命令
 
 ### 3.1 安装 Docker (阿里云镜像源)
+
 ```bash
 # 一键安装脚本 (使用阿里云镜像加速，速度快)
 curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
@@ -96,6 +102,7 @@ sudo systemctl enable docker
 ```
 
 ### 3.2 项目服务管理 (在 docker-compose.yml 所在目录执行)
+
 ```bash
 # 🚀 启动/更新所有服务 (后台运行)
 docker compose up -d
@@ -111,6 +118,7 @@ docker compose down
 ```
 
 ### 3.3 🔍 日志与排查 (核心)
+
 ```bash
 # 👀 查看实时日志 (最后 100 行，持续刷新)
 # 对应服务名参考 docker-compose.yml 中的 service name
@@ -126,6 +134,7 @@ docker exec -it neat-api /bin/bash
 ```
 
 ### 3.4 🧹 清理磁盘空间
+
 ```bash
 # 删除所有未使用的镜像 (释放空间)
 docker image prune -f
@@ -146,6 +155,7 @@ git push
 ```
 
 ### 忽略文件配置 (.gitignore)
+
 ```bash
 # .gitignore
 bin/
@@ -158,12 +168,14 @@ obj/
 ## 5. 🔒 SSL 证书管理 (acme.sh)
 
 ### 5.1 安装 acme.sh
+
 ```bash
 curl https://get.acme.sh | sh -s email=your@email.com
 source ~/.bashrc
 ```
 
 ### 5.2 申请证书 (以阿里云 DNS 为例)
+
 ```bash
 # 设置阿里云 Key (需先获取)
 export Ali_Key="你的Key"
@@ -174,6 +186,7 @@ acme.sh --issue --dns dns_ali -d hongjy.cn -d *.hongjy.cn
 ```
 
 ### 5.3 安装证书到 Nginx
+
 ```bash
 # 将证书安装到项目映射目录
 acme.sh --install-cert -d hongjy.cn \
@@ -187,6 +200,7 @@ acme.sh --install-cert -d hongjy.cn \
 ## 6. ⏰ 定时任务 (Crontab)
 
 ### 常用命令
+
 ```bash
 # 编辑定时任务
 crontab -e
@@ -197,6 +211,7 @@ crontab -l
 ```
 
 ### 示例：每天凌晨 3 点备份数据库
+
 ```cron
 # m h  dom mon dow   command
 0 3 * * * /bin/bash /home/neat/deploy/sh/backup_db.sh >> /home/neat/deploy/logs/backup.log 2>&1
@@ -208,11 +223,13 @@ crontab -l
 
 为了少打字，可以将常用长命令设置为别名。
 编辑 `~/.bashrc`：
+
 ```bash
 vim ~/.bashrc
 ```
 
 在文件末尾添加：
+
 ```bash
 # Docker 简写
 alias dps='docker compose ps'
@@ -222,10 +239,12 @@ alias dup='docker compose up -d'
 ```
 
 生效配置：
+
 ```bash
 source ~/.bashrc
 ```
 
 **使用效果**：
-*   查日志只需输入：`dlogs neat-api`
-*   看状态只需输入：`dps`
+
+* 查日志只需输入：`dlogs neat-api`
+* 看状态只需输入：`dps`
