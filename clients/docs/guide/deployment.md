@@ -13,23 +13,26 @@ tags: [neat, dotnet, vue3, sql-server, deployment]
 
 ## 1. 项目架构
 
-*   **Frontend**: Vue 3 + Nuxt 3 (Admin / Web)
-*   **Backend**: .NET 8 Web API
-*   **Database**: SQL Server 2022 (Docker)
-*   **Cache**: Redis
+* **Frontend**: Vue 3 + Nuxt 3 (Admin / Web)
+* **Backend**: .NET 8 Web API
+* **Database**: SQL Server 2022 (Docker)
+* **Cache**: Redis
 
 ## 2. 部署准备
 
 ### 2.1 目录准备
+
 ```bash
 mkdir -p /srv/app/neat
 cd /srv/app/neat
 ```
 
 ### 2.2 获取代码/配置
+
 通常我们只部署编译后的制品 (Artifacts) 或 Docker 镜像，但在开发/测试阶段，可能会映射源码。这里假设使用 **Docker 镜像** 或 **本地构建映射** 方式。
 
 假设结构：
+
 ```text
 /srv/app/neat/
 ├── docker-compose.yml
@@ -102,11 +105,14 @@ networks:
 
 首次部署需要初始化数据库。
 
-1.  **进入容器**:
+1. **进入容器**:
+
     ```bash
     docker exec -it neat-mssql /bin/bash
     ```
-2.  **执行 SQL**:
+
+2. **执行 SQL**:
+
     ```bash
     /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $SA_PASSWORD -i /init/seed.sql
     ```

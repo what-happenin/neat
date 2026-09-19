@@ -7,11 +7,13 @@ lastUpdated: true
 # 技术设施层构建与分层方案
 
 ## 背景与目标
+
 - 现有 `Common/Helpers` 下包含大量通用工具与部分带外部依赖、具状态的“设施型”能力（如文件存储、加密、第三方集成）。
 - 已将邮件与短信能力沉降到 `Common/Infrastructure/Email` 与 `Common/Infrastructure/Sms`，形成面向接口、可替换的供应商实现。
 - 目标是明确“纯工具类”与“设施服务”边界，提出迁移与组织建议，便于 5–10 人团队在多个项目中复用、替换与测试。
 
 ## 分层原则
+
 - 工具类（Helpers）：
   - 纯函数、无外部资源依赖、无生命周期管理、可直接调用。
   - 面向开发便利，不强制通过 DI，调用成本低。
@@ -20,6 +22,7 @@ lastUpdated: true
   - 面向系统能力抽象，必须通过接口 + DI 管理，支持替换与扩展。
 
 ## 迁移建议（Helpers → Infrastructure）
+
 - 安全加密相关（面向系统安全策略，统一封装）
   - `Server/Common/Helpers/SHA256WithRSA.cs`：
     - 当前提供字符串签名与验签（`Sign`/`Verify`），以及基于现有 `RSA` 对象的重载（`Sign`/`Verify`）。参考 `Server/Common/Helpers/SHA256WithRSA.cs:14-31`、`Server/Common/Helpers/SHA256WithRSA.cs:36-58`、`Server/Common/Helpers/SHA256WithRSA.cs:63-76`、`Server/Common/Helpers/SHA256WithRSA.cs:81-99`。
@@ -51,6 +54,7 @@ lastUpdated: true
     - 建议背后统一对接 `Common/Infrastructure/Cache/ICacheService`，并通过 `IDistributedCache`（或 MemoryCache）实现，支持替换与集中治理 TTL/命名空间；现有直接调用场景可通过轻量适配层过渡。
 
 ## 保留为工具类（继续在 Helpers 使用）
+
 - 纯字符串/数据处理：
   - `HtmlHelper.cs`、`JsonHelper.cs`、`UtilConvert.cs`、`UtilHelper.cs`、`TreeHelper.cs`、`PaginationList.cs`
 - 轻量图像/验证码生成（不依赖外部资源）：
@@ -62,6 +66,7 @@ lastUpdated: true
   - `AppKeys.cs` 保持在 Common 层，或迁至 `Common/Constants`。
 
 ## 安全建议与调整
+
 - 统一安全入口：
   - 在 `Common/Infrastructure/Security` 下建立 `Crypto`（签名/散列/对称加密）、`Encrypt`（接口定义已存在）两个维度，面向接口暴露。
 - 算法治理：
@@ -71,6 +76,7 @@ lastUpdated: true
   - 对外部服务errors统一包装上下文但避免泄露敏感信息（参考 Email/SMS 的异常包装）。
 
 ## 采用路径与兼容策略
+
 - 分阶段迁移：
   - 第一步：为 `FileHelper`、`MemoryHelper` 增加“适配委派”到基础设施接口的实现，不破坏旧代码。
   - 第二步：在新功能中强制通过接口使用（`IFileStorage`、`ICacheService`、`ISignatureService` 等）。
@@ -79,6 +85,7 @@ lastUpdated: true
   - 为基础设施服务提供独立单元测试与集成测试；在 `Program.cs` 通过扩展方法集中注册，遵循 `EmailServiceExtensions`/`SmsServiceExtensions` 的模式。
 
 ## 目录与命名建议
+
 - `Common/Infrastructure/Security/Crypto`
   - `ISignatureService`、`IHashService`、`ISymmetricCryptoService`
   - `RsaSignatureService`、`AesGcmCryptoService`、`Md5HashService`（标注仅校验）
@@ -91,6 +98,7 @@ lastUpdated: true
   - 已有：`ICacheService`；实现 Memory/Distributed 两种
 
 ## 结论
+
 - 原则上：涉及外部资源、供应商适配、生命周期管理或安全策略的能力，统一沉降到 `Infrastructure`，通过接口 + DI 管理；纯计算型、无依赖的工具保留在 `Helpers`。
 - 优先迁移项：`SHA256WithRSA.cs`、`MD5Helper.cs`、`AEADAES256GCM.cs`、`FileHelper.cs`（按“路径解析/IO/存储接口”拆分）、`WeChatHelper.cs`、`MemoryHelper.cs`。
 - 保留项：`HtmlHelper.cs`、`JsonHelper.cs`、`TreeHelper.cs`、`Util*`、`QRCodeHelper.cs`、`VerifyCodeHelper.cs`、`Response*`、`AppKeys.cs`。

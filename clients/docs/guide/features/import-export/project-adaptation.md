@@ -4,6 +4,10 @@ order: 3
 lastUpdated: true
 ---
 
+> [!TIP]
+> 通用架构原则已沉淀至方舟知识库：[.NET 导入导出实践](../../../../../ark/knowledge/backend/data-access/import-export/DotNet导入导出实践.md)。
+> 本文档重点描述 Neat 项目中“无仓储层”架构下的具体适配实现。
+
 # Excel 导入导出项目适配方案
 
 > **文档版本**: v1.0
@@ -187,7 +191,7 @@ public async Task<List<QuestionDto>> GetAllForExportAsync(
 }
 ```
 
-2. **QuestionController.cs** - 新增导出接口：
+1. **QuestionController.cs** - 新增导出接口：
 
 ```csharp
 /// <summary>
@@ -231,7 +235,7 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter searchPara
 ### 优势
 
 | 方面 | 说明 |
-|------|------|
+| ------ | ------ |
 | **代码复用** | `BuildQuestionQuery` 被列表和导出共享 |
 | **职责分离** | 分页逻辑只在 `GetPageAsync` 中 |
 | **安全性** | 导出前检查数量，防止数据过大 |
@@ -488,7 +492,7 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter searchPara
 ### 架构适配要点
 
 | 方面 | 原方案 | 适配方案 |
-|------|--------|---------|
+| ------ | -------- | --------- |
 | **数据查询** | Repository | Service 直接用 DbContext |
 | **Excel 位置** | 独立模块 | Common/Infrastructure/Excel |
 | **调用关系** | Controller → Service → Exporter | Controller → Service + Exporter |
@@ -902,7 +906,7 @@ public async Task<IActionResult> Export(string format)
 ### 扩展性设计要点
 
 | 方面 | 当前实现 | 扩展方式 |
-|------|---------|---------|
+| ------ | --------- | --------- |
 | **多语言** | 中文列标题 | 配置类 + 语言参数 |
 | **多格式** | Excel (xlsx) | 接口抽象 + 工厂模式 |
 | **配置** | 硬编码 | 参数化、外部配置 |
@@ -973,7 +977,7 @@ var columns = QuestionExportConfig.GetColumns(_localizer);
 ### 完整方案概览
 
 | 问题 | 解决方案 | 状态 |
-|------|---------|------|
+| ------ | --------- | ------ |
 | **查询复用** | `BuildQuestionQuery` 共享筛选逻辑 | ✅ 已设计 |
 | **分页限制** | `GetAllForExportAsync` 不分页 + 数量检查 | ✅ 已设计 |
 | **架构适配** | Controller + Service + ExcelExporter | ✅ 已调整 |

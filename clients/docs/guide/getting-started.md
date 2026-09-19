@@ -12,11 +12,11 @@ lastUpdated: true
 
 在开始之前，请确保你的环境满足以下要求：
 
-*   **OS**: Windows 10+ / macOS / Linux
-*   **Node.js**: v18.0.0+
-*   **Go**: v1.20+ (如果使用 Go 模块)
-*   **.NET SDK**: 8.0+
-*   **Database**: SQL Server 2019+ / PostgreSQL 15+
+* **OS**: Windows 10+ / macOS / Linux
+* **Node.js**: v18.0.0+
+* **Go**: v1.20+ (如果使用 Go 模块)
+* **.NET SDK**: 8.0+
+* **Database**: SQL Server 2019+ / PostgreSQL 15+
 
 ## 启动项目
 
@@ -49,8 +49,9 @@ npm run dev
 ```
 
 此时你可以访问：
-*   Admin 面板: `http://localhost:5173`
-*   API 文档: `http://localhost:5000/swagger`
+
+* Admin 面板: `http://localhost:5173`
+* API 文档: `http://localhost:5000/swagger`
 
 ## 目录结构
 

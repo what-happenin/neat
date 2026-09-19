@@ -6,7 +6,10 @@ lastUpdated: true
 
 # 配置管理
 
-本模块包含配置系统的架构设计与使用指南。
+> [!TIP]
+> 通用配置架构与安全规范已沉淀至方舟知识库：[.NET 配置系统架构实践](../../../../../../ark/knowledge/backend/infrastructure/configuration/DotNet配置系统架构实践.md)。
+
+本模块记录 Neat 项目的“文件 + 数据库”混合配置实现细节。
 
 ## 目录
 
