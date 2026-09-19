@@ -18,34 +18,34 @@ lastUpdated: true
 
 用于生成 MD5 哈希值（如密码加密、缓存 Key 生成等）。
 
-*   **接口定义**: `Common.Infrastructure.Security.Hash.IMd5HashingService`
-*   **常用方法**:
-    *   `string Hash32(string input)`: 生成 32 位 MD5 哈希字符串。
+* **接口定义**: `Common.Infrastructure.Security.Hash.IMd5HashingService`
+* **常用方法**:
+  * `string Hash32(string input)`: 生成 32 位 MD5 哈希字符串。
 
 ### 2.2 加密服务 (`IEncryptionService`)
 
 用于数据的对称/非对称加密和解密（如微信支付证书解密）。
 
-*   **接口定义**: `Common.Infrastructure.Security.Crypto.IEncryptionService`
-*   **常用方法**:
-    *   `string Decrypt(string nonce, string ciphertext, string associatedData, string key)`: AEAD_AES_256_GCM 解密（常用于微信支付）。
+* **接口定义**: `Common.Infrastructure.Security.Crypto.IEncryptionService`
+* **常用方法**:
+  * `string Decrypt(string nonce, string ciphertext, string associatedData, string key)`: AEAD_AES_256_GCM 解密（常用于微信支付）。
 
 ### 2.3 签名服务 (`ISignatureService`)
 
 用于生成和验证数字签名（如支付宝支付签名验证）。
 
-*   **接口定义**: `Common.Infrastructure.Security.Crypto.ISignatureService`
-*   **常用方法**:
-    *   `string Sign(string data, string privateKey)`: 使用私钥生成签名。
-    *   `bool Verify(string data, string sign, string publicKey)`: 使用公钥验证签名。
+* **接口定义**: `Common.Infrastructure.Security.Crypto.ISignatureService`
+* **常用方法**:
+  * `string Sign(string data, string privateKey)`: 使用私钥生成签名。
+  * `bool Verify(string data, string sign, string publicKey)`: 使用公钥验证签名。
 
 ## 3. 使用指南
 
 ### 3.1 基本原则
 
-1.  **禁止使用静态帮助类**: 不要再创建或使用 `MD5Helper` 等静态类。
-2.  **使用依赖注入**: 在 Service 或 Controller 的构造函数中注入所需的接口。
-3.  **接口优先**: 始终面向接口编程，不要直接依赖具体的实现类（如 `Sha256WithRsaSignatureService`）。
+1. **禁止使用静态帮助类**: 不要再创建或使用 `MD5Helper` 等静态类。
+2. **使用依赖注入**: 在 Service 或 Controller 的构造函数中注入所需的接口。
+3. **接口优先**: 始终面向接口编程，不要直接依赖具体的实现类（如 `Sha256WithRsaSignatureService`）。
 
 ### 3.2 代码示例
 
@@ -115,5 +115,5 @@ A: 请在 `Common.Infrastructure.Security` 下扩展相应的接口实现，并�
 
 ## 5. 维护与贡献
 
-*   所有安全相关的实现代码位于 `server/Common/Infrastructure/Security/` 目录下。
-*   修改安全逻辑时，请务必运行相关单元测试，确保不破坏现有功能。
+* 所有安全相关的实现代码位于 `server/Common/Infrastructure/Security/` 目录下。
+* 修改安全逻辑时，请务必运行相关单元测试，确保不破坏现有功能。

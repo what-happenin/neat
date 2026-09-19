@@ -14,9 +14,9 @@ lastUpdated: true
 
 ### 1.1 为什么选择 Serilog + Seq？
 
-*   **结构化能力**: 日志不再是死板的文本行，而是可查询的 JSON 对象。例如，你可以直接筛选 `UserId == 10086 && Elapsed > 500`。
-*   **轻量级聚合**: 相比于 ELK (Elasticsearch) 的沉重（4GB+ 内存），Seq 专为 .NET 生态打造，单容器部署仅需几百 MB 内存，对中小型团队极度友好。
-*   **配置驱动**: 所有日志行为（级别、输出目标、脱敏策略）完全由 `appsettings.json` 控制，支持热更新和环境隔离。
+* **结构化能力**: 日志不再是死板的文本行，而是可查询的 JSON 对象。例如，你可以直接筛选 `UserId == 10086 && Elapsed > 500`。
+* **轻量级聚合**: 相比于 ELK (Elasticsearch) 的沉重（4GB+ 内存），Seq 专为 .NET 生态打造，单容器部署仅需几百 MB 内存，对中小型团队极度友好。
+* **配置驱动**: 所有日志行为（级别、输出目标、脱敏策略）完全由 `appsettings.json` 控制，支持热更新和环境隔离。
 
 ### 1.2 架构图
 
@@ -49,28 +49,28 @@ graph TD
 
 **目标**: 调试友好，信息详尽，但要抑制框架噪音。
 
-*   **配置文件**: `appsettings.Development.json`
-*   **输出目标**:
-    *   `Console`: 美化控制台，方便实时查看。
-    *   `Seq`: `http://localhost:5341`，提供强大的检索能力。
-    *   `File`: `logs/log-.txt` (常规) + `logs/error-.txt` (异常)。
-*   **降噪策略**:
-    *   `Microsoft`: `Warning` (屏蔽常规请求日志)。
-    *   `Microsoft.EntityFrameworkCore`: `Warning` (屏蔽海量 SQL 语句，除非报错)。
-    *   `System`: `Warning`。
+* **配置文件**: `appsettings.Development.json`
+* **输出目标**:
+  * `Console`: 美化控制台，方便实时查看。
+  * `Seq`: `http://localhost:5341`，提供强大的检索能力。
+  * `File`: `logs/log-.txt` (常规) + `logs/error-.txt` (异常)。
+* **降噪策略**:
+  * `Microsoft`: `Warning` (屏蔽常规请求日志)。
+  * `Microsoft.EntityFrameworkCore`: `Warning` (屏蔽海量 SQL 语句，除非报错)。
+  * `System`: `Warning`。
 
 ### 2.2 生产环境 (Production)
 
 **目标**: 性能优先，机器可读，关注异常与关键流。
 
-*   **配置文件**: `appsettings.Production.json`
-*   **输出目标**:
-    *   `Seq`: 远程服务器，需配置 `apiKey`。
-    *   `File`: `logs/log.json` (Compact JSON 格式)，方便被 Filebeat 等工具采集。
-    *   **禁用 Console**: 避免高并发下的同步锁性能瓶颈。
-*   **级别策略**:
-    *   `MinimumLevel`: `Information`。
-    *   `Microsoft.AspNetCore.Hosting.Diagnostics`: `Error` (由 Serilog RequestLogging 接管请求日志)。
+* **配置文件**: `appsettings.Production.json`
+* **输出目标**:
+  * `Seq`: 远程服务器，需配置 `apiKey`。
+  * `File`: `logs/log.json` (Compact JSON 格式)，方便被 Filebeat 等工具采集。
+  * **禁用 Console**: 避免高并发下的同步锁性能瓶颈。
+* **级别策略**:
+  * `MinimumLevel`: `Information`。
+  * `Microsoft.AspNetCore.Hosting.Diagnostics`: `Error` (由 Serilog RequestLogging 接管请求日志)。
 
 ### 2.3 配置参考
 
@@ -133,9 +133,9 @@ app.UseSerilogRequestLogging(options =>
 
 ## 4. 常见问题 (FAQ)
 
-*   **Q: 日志文件会无限增长吗？**
-    *   A: 不会。配置了 `rollingInterval: Day` 和 `retainedFileCountLimit: 7`，系统会自动按天滚动并清理 7 天前的旧日志。
-*   **Q: 异常日志需要单独存吗？**
-    *   A: 强烈推荐。我们配置了单独的 `error-.txt` Sink (`restrictedToMinimumLevel: Error`)，让你在生产环境出问题时能瞬间定位错误堆栈，而不用在海量 Info 日志中大海捞针。
-*   **Q: ManagerLogs 表还需要吗？**
-    *   A: 需要。`ManagerLogs` 用于**业务审计**（如“张三修改了密码”），这是给管理员看的业务功能。Serilog 用于**技术排查**（如“数据库连接超时”），这是给开发/运维看的。两者职责分离。
+* **Q: 日志文件会无限增长吗？**
+  * A: 不会。配置了 `rollingInterval: Day` 和 `retainedFileCountLimit: 7`，系统会自动按天滚动并清理 7 天前的旧日志。
+* **Q: 异常日志需要单独存吗？**
+  * A: 强烈推荐。我们配置了单独的 `error-.txt` Sink (`restrictedToMinimumLevel: Error`)，让你在生产环境出问题时能瞬间定位错误堆栈，而不用在海量 Info 日志中大海捞针。
+* **Q: ManagerLogs 表还需要吗？**
+  * A: 需要。`ManagerLogs` 用于**业务审计**（如“张三修改了密码”），这是给管理员看的业务功能。Serilog 用于**技术排查**（如“数据库连接超时”），这是给开发/运维看的。两者职责分离。
