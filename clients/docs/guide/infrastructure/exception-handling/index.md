@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [02-exception-handling-mechanism](02-exception-handling-mechanism.md)
+- [exception-handling-mechanism](./exception-handling-mechanism.md)

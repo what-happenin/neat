@@ -47,6 +47,7 @@ services.AddScoped<IDataSeeder, DemoDataSeeder>(); // 演示数据
 ## 3. DemoDataSeeder 详解
 
 `DemoDataSeeder` 是专门用于生成演示环境测试数据的种子类，主要包含：
+
 - 课程 (Course)
 - 题库 (QuestionBank)
 - 题目分类 (QuestionCategory)
@@ -60,16 +61,19 @@ services.AddScoped<IDataSeeder, DemoDataSeeder>(); // 演示数据
 SQL Server 的自增列（Identity Column）默认不允许插入显式值。为了解决这个问题，`DemoDataSeeder` 在插入数据时会自动处理 `IDENTITY_INSERT` 设置。
 
 **开发规范**：
+
 1. **必须指定 ID**：在 `DemoDataSeeder.Data.cs` 中添加新数据时，必须手动分配唯一的 `Id` 值。
 2. **避免冲突**：请使用 4000+ 或更高的 ID 段，避免与用户生成的正常数据冲突。
 
 **errors示例**：
+
 ```csharp
 // errors：未指定 Id，会导致 "IDENTITY_INSERT is set to ON" errors
 new() { Title = "新题目", ... }
 ```
 
 **正确示例**：
+
 ```csharp
 // 正确：显式指定 Id
 new() { Id = 4050, Title = "新题目", ... }
@@ -92,7 +96,9 @@ new() { Id = 4050, Title = "新题目", ... }
 ## 5. 常见问题
 
 ### Q: 报错 "When IDENTITY_INSERT is set to ON..."
+
 **A:** 这通常是因为您在 `DemoDataSeeder.Data.cs` 中添加了新数据，但忘记给它赋值 `Id` 属性。请检查并补充 `Id`。
 
 ### Q: 生产环境会执行 DemoDataSeeder 吗？
+
 **A:** 默认配置下，`DemoDataSeeder` 的 `Environment` 属性通常设置为 `Development`，因此不会在生产环境执行。请检查 `DemoDataSeeder.cs` 中的配置。

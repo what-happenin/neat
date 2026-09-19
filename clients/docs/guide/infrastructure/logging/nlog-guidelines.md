@@ -61,7 +61,7 @@ graph TD
 #### 📁 文件目标
 
 | 目标名称 | 文件路径 | 用途 | 保留期 |
-|---------|----------|------|--------|
+| --------- | ---------- | ------ | -------- |
 | allfile | `logs/all/all-{date}.log` | 所有级别日志 | 30天 |
 | info | `logs/info/info-{date}.log` | Info和Warning | 30天 |
 | error | `logs/error/error-{date}.log` | Error和Fatal | 90天 |
@@ -104,7 +104,7 @@ ${longdate}|${event-properties:item=EventId_Id}|${uppercase:${level}}|${logger}|
 ### 级别定义
 
 | 级别 | 数值 | 用途 | 示例场景 |
-|------|------|------|----------|
+| ------ | ------ | ------ | ---------- |
 | **Trace** | 0 | 最详细的调试信息 | 方法进入/退出 |
 | **Debug** | 1 | 调试信息 | 参数验证、数据转换 |
 | **Info** | 2 | 一般信息 | 业务操作记录 |

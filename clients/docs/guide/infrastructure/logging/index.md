@@ -10,10 +10,10 @@ lastUpdated: true
 
 ## 📚 文档列表
 
-*   **[结构化日志架构](./structured-logging-architecture.md)**
-    *   介绍 Serilog + Seq 的架构设计、核心优势及环境配置策略 (Dev vs Prod)。
-*   **[结构化日志开发指南](./structured-logging-guide.md)**
-    *   面向开发者的实操手册：如何正确打日志、最佳实践及 Seq 查询语法。
+* **[结构化日志架构](./structured-logging-architecture.md)**
+  * 介绍 Serilog + Seq 的架构设计、核心优势及环境配置策略 (Dev vs Prod)。
+* **[结构化日志开发指南](./structured-logging-guide.md)**
+  * 面向开发者的实操手册：如何正确打日志、最佳实践及 Seq 查询语法。
 
 ---
 
@@ -21,6 +21,6 @@ lastUpdated: true
 
 以下文档描述的旧版日志方案 (NLog) 已被取代，仅作历史参考：
 
-*   [[已废弃] 日志规范开发文档 (NLog)](./nlog-guidelines.md)
-*   [[已废弃] 日志架构升级方案 (V2.0)](./logging-architecture-legacy.md)
-*   [[已废弃] 全栈系统日志开发指南 (MVP)](./system-logging-legacy.md)
+* [[已废弃] 日志规范开发文档 (NLog)](./nlog-guidelines.md)
+* [[已废弃] 日志架构升级方案 (V2.0)](./logging-architecture-legacy.md)
+* [[已废弃] 全栈系统日志开发指南 (MVP)](./system-logging-legacy.md)

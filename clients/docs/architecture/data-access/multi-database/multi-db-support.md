@@ -10,13 +10,13 @@ lastUpdated: true
 
 当前项目的核心requirements从“内部模块拆分”转向了“外部多系统集成”。具体场景如下：
 
-1.  **核心业务库 (MainDB)**：当前应用的主数据库，需保留读写分离的架构设计，但在当前阶段配置为**单库运行**（读写共用同一连接）。
-2.  **外部老系统集成 (Legacy Systems)**：
-    *   **教学系统 (3个)**：`ExpressTrain`, `AmazonTrain`, `AliTrain`。这三个系统数据库表结构一致。
-    *   **考试系统 (2个)**：`ExamB2B`, `ExamB2C`。这两个系统数据库表结构一致。
-    *   特点：这些库仅需连接能力，**不需要读写分离**。
-3.  **日志/非结构化数据 (LogDB)**：
-    *   引入 MySQL 存储高频日志、埋点数据（异构数据库支持）。
+1. **核心业务库 (MainDB)**：当前应用的主数据库，需保留读写分离的架构设计，但在当前阶段配置为**单库运行**（读写共用同一连接）。
+2. **外部老系统集成 (Legacy Systems)**：
+    * **教学系统 (3个)**：`ExpressTrain`, `AmazonTrain`, `AliTrain`。这三个系统数据库表结构一致。
+    * **考试系统 (2个)**：`ExamB2B`, `ExamB2C`。这两个系统数据库表结构一致。
+    * 特点：这些库仅需连接能力，**不需要读写分离**。
+3. **日志/非结构化数据 (LogDB)**：
+    * 引入 MySQL 存储高频日志、埋点数据（异构数据库支持）。
 
 ## 2. 总体架构设计
 
@@ -24,11 +24,11 @@ lastUpdated: true
 
 ### 2.1 核心设计原则
 
-1.  **物理统一，逻辑预留**：核心业务库在代码层面保留 `Write/Read` 区分，但在配置层面指向同一物理库。
-2.  **专用上下文与实例复用**：
-    *   为教学系统定义 `TeachingDbContext`，通过传入不同**实例名称**连接到 Express/Amazon/Ali。
-    *   为考试系统定义 `ExamDbContext`，通过传入不同**实例名称**连接到 B2B/B2C。
-3.  **异构支持**：工厂根据配置的 `DBType` (SqlServer/MySQL/Oracle) 动态选择驱动。
+1. **物理统一，逻辑预留**：核心业务库在代码层面保留 `Write/Read` 区分，但在配置层面指向同一物理库。
+2. **专用上下文与实例复用**：
+    * 为教学系统定义 `TeachingDbContext`，通过传入不同**实例名称**连接到 Express/Amazon/Ali。
+    * 为考试系统定义 `ExamDbContext`，通过传入不同**实例名称**连接到 B2B/B2C。
+3. **异构支持**：工厂根据配置的 `DBType` (SqlServer/MySQL/Oracle) 动态选择驱动。
 
 ## 3. 详细设计方案
 
@@ -112,6 +112,7 @@ public abstract class BaseExternalDbContext : DbContext
 工厂实现了泛型 `Create<TContext>` 方法，支持传入实例名称。
 
 **接口定义**：
+
 ```csharp
 public interface IDbContextFactory
 {
@@ -144,22 +145,22 @@ var logContext = _dbFactory.Create<LogDbContext>();
 
 在 `DbContextFactory` 中实现了智能降级：
 
-1.  检查 `ReadConnectionList` 配置。
-2.  如果配置为空 (`null` 或 `Count == 0`)：
-    *   **自动降级**：直接使用 `WriteConnection` 创建连接。
-    *   **效果**：无需修改代码中的 `WriteRoRead.Read` 调用，仅通过配置即可切换单库/读写分离模式。
+1. 检查 `ReadConnectionList` 配置。
+2. 如果配置为空 (`null` 或 `Count == 0`)：
+    * **自动降级**：直接使用 `WriteConnection` 创建连接。
+    * **效果**：无需修改代码中的 `WriteRoRead.Read` 调用，仅通过配置即可切换单库/读写分离模式。
 
 ## 4. 实施总结
 
-1.  **代码实现**：
-    *   已修改 `DbContextFactory.cs` 和 `IDbContextFactory.cs`。
-    *   已创建 `BaseExternalDbContext` 及 `TeachingDbContext`, `ExamDbContext`。
-    *   代码路径：`server/DBFactory/External/`。
+1. **代码实现**：
+    * 已修改 `DbContextFactory.cs` 和 `IDbContextFactory.cs`。
+    * 已创建 `BaseExternalDbContext` 及 `TeachingDbContext`, `ExamDbContext`。
+    * 代码路径：`server/DBFactory/External/`。
 
-2.  **兼容性**：
-    *   完全兼容 v1.0 方案（v1.0 提倡的 LogDbContext 拆分在本方案中同样支持）。
-    *   `AppDbContext` 的现有调用方式不受任何影响。
+2. **兼容性**：
+    * 完全兼容 v1.0 方案（v1.0 提倡的 LogDbContext 拆分在本方案中同样支持）。
+    * `AppDbContext` 的现有调用方式不受任何影响。
 
-3.  **后续工作**：
-    *   在 `appsettings.json` 中配置实际的连接字符串。
-    *   使用 Entity Framework Core Tools 生成 `TeachingDbContext` 和 `ExamDbContext` 的具体实体模型。
+3. **后续工作**：
+    * 在 `appsettings.json` 中配置实际的连接字符串。
+    * 使用 Entity Framework Core Tools 生成 `TeachingDbContext` 和 `ExamDbContext` 的具体实体模型。
