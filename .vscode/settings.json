@@ -60,5 +60,12 @@
   // --- Monorepo 配置 ---
   "eslint.workingDirectories": [
     { "mode": "auto" }
+  ],
+  // --- C# 现代开发性能与跳转优化 (.NET 8) ---
+  "dotnet.server.useOmnisharp": true, // 强制启用现代 C# Dev Kit 服务
+  "csharp.maxProjectResults": 1000,
+  "dotnet.projects.searchExclusions": [
+    "**/node_modules/**",
+    "**/dist/**"
   ]
 }

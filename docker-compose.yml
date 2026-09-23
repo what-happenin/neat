@@ -72,7 +72,7 @@ services:
       - app-net
 
   # ==========================================
-  # 3. 前端网关 (Nginx + Static Files)
+  # 3. 前端网关 (Nginx + 静态文件)
   # ==========================================
   neat-gateway:
     container_name: neat-gateway
