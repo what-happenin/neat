@@ -12,21 +12,25 @@ lastUpdated: true
 
 独立部署时，通常由 Neat 自带的 Nginx 容器直接监听宿主机的 80/443 端口（或通过 FRP 映射）。
 
-*   **工具**：`acme.sh` (运行在宿主机)
-*   **Web 服务器**：Neat 项目中的 `neat-gateway` 容器
-*   **证书挂载**：宿主机目录 -> 容器 `/etc/nginx/ssl`
+* **工具**：`acme.sh` (运行在宿主机)
+* **Web 服务器**：Neat 项目中的 `neat-gateway` 容器
+* **证书挂载**：宿主机目录 -> 容器 `/etc/nginx/ssl`
 
 ## 2. 环境准备
 
 ### 2.1 安装 acme.sh (宿主机)
+
 如果服务器未安装 `acme.sh`：
+
 ```bash
 curl https://get.acme.sh | sh -s email=my@example.com
 source ~/.bashrc
 ```
 
 ### 2.2 准备证书目录
+
 在 Neat 项目部署目录下创建 SSL 存放目录：
+
 ```bash
 cd ~/<your-project>/deploy/nginx
 mkdir -p ssl
@@ -34,6 +38,7 @@ chmod 755 ssl
 ```
 
 ### 2.3 修改 docker-compose.yml
+
 确保 `neat-gateway` 服务挂载了 SSL 目录，并对外暴露 80 和 443 端口。
 
 ```yaml
@@ -52,6 +57,7 @@ services:
       # 挂载 ACME 验证目录 (关键，用于验证所有权)
       - ./deploy/nginx/acme:/usr/share/nginx/html/.well-known/acme-challenge
 ```
+
 *注：需要在 `deploy/nginx` 下新建 `acme` 文件夹用于验证。*
 
 ## 3. Nginx 配置 (第一阶段：仅 HTTP)
@@ -79,6 +85,7 @@ server {
 ```
 
 启动 Nginx：
+
 ```bash
 docker compose up -d neat-gateway
 ```
@@ -86,6 +93,7 @@ docker compose up -d neat-gateway
 ## 4. 申请并安装证书
 
 ### 4.1 申请证书
+
 在宿主机执行（假设项目在 `~/<your-project>`）：
 
 ```bash
@@ -95,9 +103,11 @@ acme.sh --issue \
   --webroot ~/<your-project>/deploy/nginx/acme \
   --server letsencrypt
 ```
-*   `--webroot` 指向宿主机上挂载给 Nginx 的 `acme` 目录。
+
+* `--webroot` 指向宿主机上挂载给 Nginx 的 `acme` 目录。
 
 ### 4.2 安装证书
+
 ```bash
 acme.sh --install-cert \
   -d <web_domain> \
@@ -191,5 +201,5 @@ remote_port = 443
 
 ## 8. 验证与维护
 
-*   **验证**：访问 `https://...` 检查证书有效性。
-*   **续期**：`acme.sh` 会自动维护，只要宿主机的 Cron 服务正常，且 Nginx 的 80 端口验证路径保持畅通即可。
+* **验证**：访问 `https://...` 检查证书有效性。
+* **续期**：`acme.sh` 会自动维护，只要宿主机的 Cron 服务正常，且 Nginx 的 80 端口验证路径保持畅通即可。

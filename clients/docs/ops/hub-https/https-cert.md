@@ -10,16 +10,17 @@ lastUpdated: true
 
 ## 1. 前置条件
 
-*   **Hub 服务正常运行**：Hub 的 Nginx 和 FRP 服务已启动。
-*   **Neat 已接入 Hub (HTTP)**：已完成《Neat 服务接入 Hub 统一网关集成指南》中的 Hub 接入步骤，可以通过 `http://<web_domain>` 正常访问。
-*   **DNS 解析正确**：`<web_domain>` 和 `<admin_domain>` 均已解析到 Hub 服务器的公网 IP。
-*   **acme.sh 已安装**：Hub 服务器上已安装 `acme.sh` 工具（Hub 项目标配）。
+* **Hub 服务正常运行**：Hub 的 Nginx 和 FRP 服务已启动。
+* **Neat 已接入 Hub (HTTP)**：已完成《Neat 服务接入 Hub 统一网关集成指南》中的 Hub 接入步骤，可以通过 `http://<web_domain>` 正常访问。
+* **DNS 解析正确**：`<web_domain>` 和 `<admin_domain>` 均已解析到 Hub 服务器的公网 IP。
+* **acme.sh 已安装**：Hub 服务器上已安装 `acme.sh` 工具（Hub 项目标配）。
 
 ## 2. 确认 ACME 验证环境
 
 在申请证书前，必须确保 Hub Nginx 能正确响应 Let's Encrypt 的验证请求。
 
 ### 2.1 检查 Nginx 配置
+
 确保 `hub/nginx/conf/<project>.conf` 的 80 端口配置中包含以下验证块（如果没有请添加）：
 
 ```nginx
@@ -37,10 +38,13 @@ server {
     # ... 其他原有配置 ...
 }
 ```
+
 *注：Hub 的 Nginx 容器通常将宿主机的 `./nginx/static/` 挂载为容器内的 `/usr/share/nginx/html/`。*
 
 ### 2.2 重载 Nginx
+
 如果修改了配置，执行以下命令重载：
+
 ```bash
 cd ~/hub
 docker compose exec nginx nginx -s reload
@@ -51,6 +55,7 @@ docker compose exec nginx nginx -s reload
 我们将为两个域名申请同一个证书（SAN 多域名证书）。
 
 ### 3.1 执行申请命令
+
 在 Hub 项目根目录（通常是 `~/hub`）执行：
 
 ```bash
@@ -72,8 +77,8 @@ acme.sh --issue \
   --debug
 ```
 
-*   **成功标志**：看到 "Cert success" 提示，且显示证书文件路径。
-*   **失败排查**：如果报错，请检查 DNS 解析是否生效，以及 `http://<web_domain>/.well-known/acme-challenge/test` 是否能访问（可手动创建文件测试）。
+* **成功标志**：看到 "Cert success" 提示，且显示证书文件路径。
+* **失败排查**：如果报错，请检查 DNS 解析是否生效，以及 `http://<web_domain>/.well-known/acme-challenge/test` 是否能访问（可手动创建文件测试）。
 
 ## 4. 安装证书
 
@@ -100,7 +105,7 @@ acme.sh --install-cert \
   --reloadcmd     "docker exec hub-nginx nginx -s reload"
 ```
 
-*   `./nginx/ssl/` 是宿主机目录，对应容器内的 `/etc/nginx/ssl/`。
+* `./nginx/ssl/` 是宿主机目录，对应容器内的 `/etc/nginx/ssl/`。
 
 ## 5. 配置 Nginx 启用 HTTPS
 
@@ -192,16 +197,17 @@ server {
 ```
 
 ### 5.2 重载生效
+
 ```bash
 docker compose exec nginx nginx -s reload
 ```
 
 ## 6. 验证
 
-1.  访问 `https://<web_domain>`。
-2.  访问 `https://<admin_domain>`。
-3.  检查浏览器地址栏锁图标，确认证书由 Let's Encrypt 签发。
-4.  `acme.sh` 会自动配置 Cron 任务，每 60 天自动检测并续期证书。
+1. 访问 `https://<web_domain>`。
+2. 访问 `https://<admin_domain>`。
+3. 检查浏览器地址栏锁图标，确认证书由 Let's Encrypt 签发。
+4. `acme.sh` 会自动配置 Cron 任务，每 60 天自动检测并续期证书。
 
 ## 6.1 证书续期命令
 
@@ -241,6 +247,7 @@ tail -n 50 ~/.acme.sh/acme.sh.log
 # 4. 看证书真实有效期
 openssl x509 -in ~/<your-project>/deploy/nginx/ssl/<project>.crt -noout -dates
 ```
+
 ---
 
 ## 7. 常见问题 (FAQ)
@@ -250,10 +257,12 @@ A: **不需要额外配置。** 只要 Hub 的 FRP 已经配置了通用的 HTTP
 
 **Q: 证书续期失败怎么办？**
 A: 手动强制续期测试：
+
 ```bash
 acme.sh --renew -d <web_domain> --force
 ```
-查看日志排查问题。
+
+查看日志排查问题
 ---
 
 ## 7. 常见问题 (FAQ)
@@ -263,7 +272,9 @@ A: **不需要额外配置。** 只要 Hub 的 FRP 已经配置了通用的 HTTP
 
 **Q: 证书续期失败怎么办？**
 A: 手动强制续期测试：
+
 ```bash
 acme.sh --renew -d <web_domain> --force
 ```
+
 查看日志排查问题。
