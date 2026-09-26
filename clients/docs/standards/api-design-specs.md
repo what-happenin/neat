@@ -91,8 +91,8 @@ public class QuestionController : ControllerBase
 
 * **依赖注入**: 使用 Primary Constructor (C# 12) 或构造函数注入 Service。
 * **逻辑分离**: 不再物理拆分 Admin/Client Controller。
-  * 若逻辑一致，通过 `[Authorize]` 控制权限。
-  * 若逻辑差异大，通过不同 Action 方法区分 (e.g., `GetPublicInfo`).
+    * 若逻辑一致，通过 `[Authorize]` 控制权限。
+    * 若逻辑差异大，通过不同 Action 方法区分 (e.g., `GetPublicInfo`).
 
 ---
 
