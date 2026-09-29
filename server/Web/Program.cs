@@ -35,27 +35,30 @@ try
     // 添加本地配置
     builder.AddLocalConfiguration();
 
-    //上传文件配置
+    // 请求体大小限制：防止无上限请求耗尽内存(DoS/OOM)。
+    // 上限通过配置 RequestLimits:MaxRequestBodySizeBytes 调整，默认 100MB（与 Nginx client_max_body_size 对齐）。
+    // 大文件走 OSS 客户端直传，不经过本服务；单个上传端点如需更大可用 [RequestSizeLimit] 精细放宽。
+    var maxRequestBodySize = builder.Configuration.GetValue<long>("RequestLimits:MaxRequestBodySizeBytes", 100L * 1024 * 1024);
+
     builder.WebHost.ConfigureKestrel(options =>
     {
-        //HTTP 请求行的最大允许大小。 默认为 8kb
-        options.Limits.MaxRequestLineSize = int.MaxValue;
-        //请求缓冲区的最大大小。 默认为 1M
-        options.Limits.MaxRequestBufferSize = int.MaxValue;
-        //任何请求正文的最大允许大小（以字节为单位）,默认 30,000,000 字节，大约为 28.6MB
-        options.Limits.MaxRequestBodySize = int.MaxValue;//限制请求长度
-
+        // HTTP 请求行最大大小，默认 8KB；适度放宽到 16KB，避免超长 URL 被拒，无需 int.MaxValue
+        options.Limits.MaxRequestLineSize = 16 * 1024;
+        // 请求缓冲区大小（缓冲阈值，非硬上限），使用默认 1MB 即可
+        options.Limits.MaxRequestBufferSize = 1 * 1024 * 1024;
+        // 请求正文最大字节数（硬上限）
+        options.Limits.MaxRequestBodySize = maxRequestBodySize;
     });
-    //设置接收文件长度的最大值。
+    // 表单(multipart)上传限制：正文上限与请求体对齐；单字段值与 multipart 头恢复合理默认值
     builder.Services.Configure<FormOptions>(opt =>
     {
-        opt.ValueLengthLimit = int.MaxValue;
-        opt.MultipartBodyLengthLimit = int.MaxValue;
-        opt.MultipartHeadersLengthLimit = int.MaxValue;
+        opt.MultipartBodyLengthLimit = maxRequestBodySize; // multipart 请求体上限
+        opt.ValueLengthLimit = 4 * 1024 * 1024;            // 单个表单字段值上限 4MB（默认值）
+        opt.MultipartHeadersLengthLimit = 16 * 1024;       // multipart 头上限 16KB（默认值）
     });
     builder.Services.Configure<IISServerOptions>(opt =>
     {
-        opt.MaxRequestBodySize = int.MaxValue;
+        opt.MaxRequestBodySize = maxRequestBodySize;
     });
 
     // DI 模块注册

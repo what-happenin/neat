@@ -55,6 +55,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - TZ=Asia/Shanghai
+      # JWT 签名密钥：通过 .env / 环境变量注入，禁止写入代码库（缺失或过短启动会快速失败）
+      - IdentitySettings__Jwt__SecretKey=${JWT_SECRET_KEY:-}
       - ConnectionStrings__WriteConnection=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
       - ConnectionStrings__ReadConnectionList__0=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
       - FileServer=${FILE_SERVER:-aliyun-oss}

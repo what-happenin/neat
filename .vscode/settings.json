@@ -2,6 +2,12 @@
   // --- 核心行为控制 ---
   "editor.formatOnSave": false, // 关闭 VS Code 自带的“保存格式化”，防止与 ESLint 冲突
 
+  // --- 文件类型关联 ---
+  // ASP.NET Core 的 appsettings*.json 运行时允许 // 注释，按 jsonc(JSON with Comments) 处理，避免编辑器报“JSON 中不允许有注释”
+  "files.associations": {
+    "appsettings*.json": "jsonc"
+  },
+
   // 保存时自动执行 ESLint 修复
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit",
