@@ -27,9 +27,6 @@ namespace IntegrationTests.Setup
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            // 宿主构建前确保测试库已迁移：种子在启动时依赖已存在的 schema。
-            TestDatabase.EnsureMigrated();
-
             builder.UseSetting(AuthKeys.AuthenticationSecretKey, TestJwtSecretKey);
             builder.UseSetting("RequestLimits:MaxRequestBodySizeBytes", "104857600");
 
@@ -81,6 +78,11 @@ namespace IntegrationTests.Setup
             {
                 if (_startupConnection == null)
                 {
+                    // 迁移延迟到首次创建启动连接（即种子阶段解析 AppDbContext）时执行。
+                    // 不能在 ConfigureWebHost 里提前跑：那会过早加载 Microsoft.Data.SqlClient，
+                    // 被 AddAutoMapper 的全程序集扫描触发 ReflectionTypeLoadException(SqlGuidCaster)。
+                    // 此时宿主已完成服务注册（AddAutoMapper 已执行），加载 SqlClient 安全。
+                    TestDatabase.EnsureMigrated();
                     var connection = new SqlConnection(TestDatabase.ConnectionString);
                     connection.Open();
                     _startupConnection = connection;
