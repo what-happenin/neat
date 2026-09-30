@@ -25,9 +25,17 @@
 #      5. Windows GBK 控制台打印下方 emoji 会抛 UnicodeEncodeError，
 #         需先 sys.stdout.reconfigure(encoding='utf-8')
 #
-# ✅ 无需重新设计的部分：PATHS_TO_DELETE 的裁剪范围与 SOP §2.1 策略一致
-#    （删 DataOrg / Learning / Testing，留 Apply / Article / Order / Payment /
-#     System / Manager / Member / OAuth），重映射路径即可，范围不用重议。
+# ✅ 可沿用的部分：PATHS_TO_DELETE 对 DataOrg / Learning / Testing 三域的划分与
+#    SOP §2.1 一致，这三域的重映射只是改前缀。
+#
+# ⚠️ 但裁剪范围本身需要重议：SOP §2.1 写于 v0.0.5 时期，只覆盖了 11 个业务域，
+#    而现行 server/Web/Controllers 下已有 13 个：
+#       SOP 保留（8）：System, Manager, OAuth, Member, Payment, Article, Order, Apply
+#       SOP 删除（3）：DataOrg, Learning, Testing
+#       ❗ SOP 未表态（2）：Notification, OpenApi
+#    Notification 是 v0.0.6 的事件总线/通知中心新增域，晚于 v0.0.5-template 快照，
+#    所以 SOP 里根本没提到它。启用本脚本前必须先定这两个域归底座还是归壳，
+#    否则裁剪结果会不确定（Notification 与权限/消息链路有耦合，误删会连带影响底座）。
 #
 # 📖 配套文档（注意：这两份里的路径同样是旧布局，启用时一并修正）
 #    clients/docs/architecture/template/project-template-sop.md      快照裁剪法 SOP
