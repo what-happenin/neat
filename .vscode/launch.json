@@ -6,7 +6,7 @@
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/apps/admin/src",
+      "webRoot": "${workspaceFolder}/clients/admin/src",
       "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile",
       "runtimeArgs": [
         "--remote-debugging-port=9222"
@@ -17,7 +17,7 @@
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:3000",
-      "webRoot": "${workspaceFolder}/apps/web",
+      "webRoot": "${workspaceFolder}/clients/web",
       "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile"
     }
   ]

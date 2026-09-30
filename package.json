@@ -18,5 +18,10 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "pnpm": "^9.0.0"
+  },
+  "lint-staged": {
+    "*.{js,ts,vue,json,md}": [
+      "eslint --fix"
+    ]
   }
 }

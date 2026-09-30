@@ -8,7 +8,8 @@ build/
 
 # Dependencies
 node_modules/
-packages/
+# 注意：不要排除 packages/——那是 monorepo 共享包 @app/shared 的源码，
+# 被 admin 与 web 多处 import（Validators / TreeUtils / 格式化工具），排除后 AI 看不到定义只能猜签名。
 
 # IDE files
 .idea/

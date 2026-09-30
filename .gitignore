@@ -275,13 +275,16 @@ pnpm-debug.log
 package-lock.json
 yarn.lock
 
-# Monorepo / Apps
-apps/*/dist
-apps/*/.output
-apps/*/.nuxt
-apps/*/.vitepress/dist
-apps/*/.vitepress/cache
-apps/*/coverage
+# Monorepo / Clients——前端三端的构建产物
+# 注意：旧布局曾叫 apps/，已改名 clients/，不要再写 apps/* 规则
+clients/*/dist
+clients/*/.output
+clients/*/.nuxt
+clients/*/.vitepress/dist
+clients/*/.vitepress/cache
+clients/*/coverage
+# nuxt dev --host 参数误用时会生成名为 0.0.0.0 的字面量目录
+clients/*/0.0.0.0/
 
 # Mac
 .DS_Store
@@ -292,24 +295,13 @@ apps/*/coverage
 /deploy/logs/*
 !/deploy/logs/.gitkeep
 
-# Secrets
+# Secrets——只放密钥，不要在此堆放构建产物
 neat-secrets.md
 /server/Web/appsettings.Local.json
-/apps/web/0.0.0.0/.nuxt
-/clients/admin/dist
-/clients/docs/.vitepress/cache/deps
-/clients/docs/.vitepress/dist
-/clients/web/.nuxt
-/clients/web/0.0.0.0/.nuxt
 
-# Personal Plan (Private)
-docs/00-plans/private/
-
-# VitePress
-docs/.vitepress/cache
-docs/.vitepress/dist
-node_modules/
-/clients/docs/.vitepress/dist
-/clients/admin/dist
-/clients/docs/.vitepress/cache/deps
-/clients/docs/.vitepress/cache
+# 运行时产物：用户上传物与数据库备份，一律不入库
+# 上传物应通过 docker volume 挂载（.dockerignore 已声明它不该进镜像）。
+# 注意：不要改成忽略整个 wwwroot/——watermark.png 与 swagger-custom.js 是必须入库的静态资源。
+server/Web/wwwroot/upload/
+database/backups/
+*.bak
