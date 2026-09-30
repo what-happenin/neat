@@ -42,12 +42,9 @@ dotnet_diagnostic.ASP0015.severity = none
 dotnet_diagnostic.ASP0018.severity = none
 
 # 严重警告（建议修复）
-dotnet_diagnostic.CA2007.severity = warning
 dotnet_diagnostic.CA1031.severity = warning
-dotnet_diagnostic.CA1062.severity = warning
-dotnet_diagnostic.CA1303.severity = warning
 
-# 设计规范
+# 设计规范：暂降为 suggestion，避免海量告警刷屏；后续按「先暴露再分批修复」单独上调为 warning
+dotnet_diagnostic.CA2007.severity = suggestion
 dotnet_diagnostic.CA1062.severity = suggestion
 dotnet_diagnostic.CA1303.severity = suggestion
-dotnet_diagnostic.CA2007.severity = suggestion
