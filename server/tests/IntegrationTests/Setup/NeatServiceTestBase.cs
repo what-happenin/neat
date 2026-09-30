@@ -1,0 +1,60 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
+using System.Data.Common;
+
+namespace IntegrationTests.Setup
+{
+    /// <summary>
+    /// 服务级核心功能测试基类（对应 train-center-java 的 TransactionalApplicationTests）：
+    /// 不启 HTTP，直接在 DI 作用域内解析 Service 测试；同样每测试事务回滚。
+    /// 适用于难以从 HTTP 观测的纯逻辑（JWT 签发校验、组织树 Path 维护、密码哈希兼容等）。
+    /// </summary>
+    public abstract class NeatServiceTestBase : IClassFixture<NeatTestFactory>, IAsyncLifetime
+    {
+        private SqlConnection? _connection;
+        private DbTransaction? _transaction;
+
+        protected NeatServiceTestBase(NeatTestFactory factory)
+        {
+            Factory = factory;
+        }
+
+        /// <summary>测试宿主工厂（类级共享）。</summary>
+        protected NeatTestFactory Factory { get; }
+
+        public async Task InitializeAsync()
+        {
+            Factory.WarmUp();
+            _connection = new SqlConnection(TestDatabase.ConnectionString);
+            await _connection.OpenAsync();
+            _transaction = _connection.BeginTransaction();
+            TestDbScope.Set(_connection, _transaction);
+        }
+
+        public async Task DisposeAsync()
+        {
+            TestDbScope.Clear();
+            if (_transaction != null)
+            {
+                await _transaction.RollbackAsync();
+                await _transaction.DisposeAsync();
+            }
+
+            _connection?.Dispose();
+        }
+
+        /// <summary>在 DI 作用域内执行（无返回值）。</summary>
+        protected async Task WithScope(Func<IServiceProvider, Task> act)
+        {
+            using var scope = Factory.Services.CreateScope();
+            await act(scope.ServiceProvider);
+        }
+
+        /// <summary>在 DI 作用域内执行并返回结果。</summary>
+        protected async Task<T> WithScope<T>(Func<IServiceProvider, Task<T>> act)
+        {
+            using var scope = Factory.Services.CreateScope();
+            return await act(scope.ServiceProvider);
+        }
+    }
+}
