@@ -423,7 +423,7 @@ namespace Services.DataOrg.SmartRefine
 
             if (failedJobIds.Any())
             {
-                var issues = await context.Set<JobItem>()
+                var issues = await _context.Set<JobItem>()
                     .Where(x => failedJobIds.Contains(x.JobId) && x.Status == JobItemStatus.Failed && x.IssuesJson != null)
                     .Select(x => x.IssuesJson)
                     .ToListAsync();
