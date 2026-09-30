@@ -286,6 +286,12 @@ clients/*/coverage
 # nuxt dev --host 参数误用时会生成名为 0.0.0.0 的字面量目录
 clients/*/0.0.0.0/
 
+# Python——scripts/ 下的运维与模板工具脚本
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
 # Mac
 .DS_Store
 
