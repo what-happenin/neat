@@ -32,7 +32,6 @@ namespace Services.Article
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
-                //连接数据库
                 var result = new List<Articles>(); //准备一个空的列表
 
                 //查找当前的文章
@@ -73,7 +72,6 @@ namespace Services.Article
         /// </summary>
         public async Task<int> UpdateClickAsync(string? cacheKey, long articleId, int clickCount)
         {
-            //连接数据库
             //检查本地是否已追踪该实体
             var local = _context.Set<Articles>().Local.FirstOrDefault(x => x.Id == articleId);
             if (local != null)
@@ -90,7 +88,8 @@ namespace Services.Article
                     Click = clickCount
                 };
                 var entry = _context.Entry<Articles>(model);
-                //设置修改状态
+                // 只更新 Click 列：先把实体整体标记为 Unchanged，再单独把 Click 置为 IsModified，
+                // 这样生成的 UPDATE 只含 Click 字段——既避免为改一个浏览量而加载整行，也不会覆盖其他列。
                 entry.State = EntityState.Unchanged;
                 entry.Property(p => p.Click).IsModified = true;
             }
@@ -116,7 +115,6 @@ namespace Services.Article
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Articles, bool>> funcWhere)
         {
-            //连接数据库
             //删除文章主从表
             var list = await _context.Set<Articles>()
                 .Include(x => x.ArticleFields)
