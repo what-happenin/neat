@@ -4,6 +4,7 @@ using Core.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Serialization;
 using Core.Models;
+using System.Reflection;
 
 namespace Web.Extensions
 {
@@ -47,8 +48,13 @@ namespace Web.Extensions
                 };
             });
 
-            // 扫描Profile文件
-            services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+            // 扫描 Profile 文件：仅扫描可安全反射的程序集。
+            // 某些程序集（如 Microsoft.Data.SqlClient 的 SqlGuidCaster）调用 GetTypes() 会抛
+            // ReflectionTypeLoadException，直接把 AppDomain 全部程序集传给 AddAutoMapper 会导致启动崩溃。
+            var profileAssemblies = AppDomain.CurrentDomain.GetAssemblies()
+                .Where(CanScanForProfiles)
+                .ToArray();
+            services.AddAutoMapper(profileAssemblies);
 
             // 全局异常配置
             services.AddMvc(setupAction =>
@@ -58,6 +64,28 @@ namespace Web.Extensions
             });
 
             return services;
+        }
+
+        /// <summary>
+        /// 判断程序集是否可安全用于 AutoMapper 扫描：排除动态程序集，以及 GetTypes() 会抛
+        /// ReflectionTypeLoadException 的程序集（如 Microsoft.Data.SqlClient）。此类程序集不含 Profile，排除无副作用。
+        /// </summary>
+        private static bool CanScanForProfiles(Assembly assembly)
+        {
+            if (assembly.IsDynamic)
+            {
+                return false;
+            }
+
+            try
+            {
+                assembly.GetTypes();
+                return true;
+            }
+            catch (ReflectionTypeLoadException)
+            {
+                return false;
+            }
         }
     }
 }
