@@ -11,7 +11,8 @@ using QuestPDF.Infrastructure;
 namespace Core.Infrastructure.IO.Services
 {
     /// <summary>
-    /// PDF 导出服务 (基于 QuestPDF) - 占位实现
+    /// PDF 导出服务 (基于 QuestPDF)。
+    /// 通用「数据表格」导出尚未实现（ExportAsync 会显式抛出）；自定义版式报告见 GenerateCustomPdfReportAsync。
     /// </summary>
     public class PdfExportService : IDataExporter
     {
@@ -20,45 +21,11 @@ namespace Core.Infrastructure.IO.Services
 
         public Task<byte[]> ExportAsync<T>(IEnumerable<T> data, ExportOptions options)
         {
-            // TODO: 使用 QuestPDF 实现通用的数据导出为 PDF
-            // 下面是一个非常基础的示例
-
-            var document = Document.Create(container =>
-            {
-                container.Page(page =>
-                {
-                    page.Size(PageSizes.A4);
-                    page.Margin(2, Unit.Centimetre);
-                    page.PageColor(Colors.White);
-                    page.DefaultTextStyle(x => x.FontSize(12));
-
-                    page.Header()
-                        .Text(options.Title ?? "数据导出")
-                        .SemiBold().FontSize(20).FontColor(Colors.Blue.Medium);
-
-                    page.Content()
-                        .PaddingVertical(1, Unit.Centimetre)
-                        .Column(x =>
-                        {
-                            x.Spacing(20);
-
-                            // 在这里构建表格来展示数据
-                            // 由于通用性，这部分实现会比较复杂，需要反射和动态构建
-                            x.Item().Text("通用 PDF 导出功能待实现...");
-                        });
-
-                    page.Footer()
-                        .AlignCenter()
-                        .Text(x =>
-                        {
-                            x.Span("Page ");
-                            x.CurrentPageNumber();
-                        });
-                });
-            });
-
-            var pdfBytes = document.GeneratePdf();
-            return Task.FromResult(pdfBytes);
+            // 通用「数据表格式」PDF 导出尚未实现（需反射动态构建表格）。
+            // 旧实现返回一份仅含占位文本的 PDF，会让调用方误以为导出成功；改为显式抛出，
+            // 由 DataExporterFactory 的格式白名单（当前未注册 "pdf"）在上游拦截。
+            // 如需自定义版式报告，请使用下方 GenerateCustomPdfReportAsync。
+            throw new NotSupportedException("通用 PDF 数据导出尚未实现，请改用 Excel/CSV 导出，或调用 GenerateCustomPdfReportAsync 生成自定义版式报告。");
         }
 
         /// <summary>
