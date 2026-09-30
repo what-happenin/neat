@@ -13,6 +13,7 @@ title: theme-color-scheme文档
 ## 主题变量说明
 
 ### Element Plus 主题色
+
 ```css
 :root {
   /* 主色调 - 修改这个值即可改变整体主题色 */
@@ -29,6 +30,7 @@ title: theme-color-scheme文档
 ```
 
 ### 菜单配色变量(自动跟随主题色)
+
 ```css
 :root {
   /* 菜单主色 - 使用主题色 */
@@ -79,41 +81,49 @@ title: theme-color-scheme文档
 ## 常见主题色方案
 
 ### 蓝色系(当前)
+
 ```css
 --el-color-primary: #1890ff;
 ```
 
 ### 绿色系
+
 ```css
 --el-color-primary: #52c41a;
 ```
 
 ### 紫色系
+
 ```css
 --el-color-primary: #722ed1;
 ```
 
 ### 橙色系
+
 ```css
 --el-color-primary: #fa8c16;
 ```
 
 ### 红色系
+
 ```css
 --el-color-primary: #f5222d;
 ```
 
 ## 注意事项
+
 1. 修改主题色后,需要重新编译项目才能生效
 2. 建议使用色彩对比度检查工具,确保文字可读性
 3. 如果需要更复杂的主题切换,建议使用 CSS 变量动态切换
 
 ## 影响范围
+
 - ✅ Element Plus 所有组件(按钮、链接、表单等)
 - ✅ 侧边栏菜单(图标、激活状态、悬停效果)
 - ✅ 页面中所有使用主题色的元素
 
 ## 技术实现
+
 - 使用 CSS 自定义属性(CSS Variables)
 - 菜单组件 `DtMenu.vue` 中所有颜色使用变量引用
 - 实现了主题色的统一管理和自动同步

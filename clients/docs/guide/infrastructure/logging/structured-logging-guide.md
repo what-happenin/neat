@@ -132,11 +132,11 @@ using (LogContext.PushProperty("BatchId", batchId))
 ## 6. 常见错误排查
 
 * **日志没出来？**
-  * 检查 `appsettings.Development.json` 中的 `MinimumLevel`。
-  * 检查是否在 `Log.CloseAndFlush()` 之前程序就崩了。
+    * 检查 `appsettings.Development.json` 中的 `MinimumLevel`。
+    * 检查是否在 `Log.CloseAndFlush()` 之前程序就崩了。
 * **Seq 连不上？**
-  * 检查 Docker 容器状态: `docker ps`。
-  * 检查端口 5341 是否被占用。
+    * 检查 Docker 容器状态: `docker ps`。
+    * 检查端口 5341 是否被占用。
 
 ---
 **记住：日志是写给机器看的，也是写给未来的自己看的。请善待日志。**

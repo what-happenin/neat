@@ -20,7 +20,7 @@ lastUpdated: true
 
 * **接口定义**: `Common.Infrastructure.Security.Hash.IMd5HashingService`
 * **常用方法**:
-  * `string Hash32(string input)`: 生成 32 位 MD5 哈希字符串。
+    * `string Hash32(string input)`: 生成 32 位 MD5 哈希字符串。
 
 ### 2.2 加密服务 (`IEncryptionService`)
 
@@ -28,7 +28,7 @@ lastUpdated: true
 
 * **接口定义**: `Common.Infrastructure.Security.Crypto.IEncryptionService`
 * **常用方法**:
-  * `string Decrypt(string nonce, string ciphertext, string associatedData, string key)`: AEAD_AES_256_GCM 解密（常用于微信支付）。
+    * `string Decrypt(string nonce, string ciphertext, string associatedData, string key)`: AEAD_AES_256_GCM 解密（常用于微信支付）。
 
 ### 2.3 签名服务 (`ISignatureService`)
 
@@ -36,8 +36,8 @@ lastUpdated: true
 
 * **接口定义**: `Common.Infrastructure.Security.Crypto.ISignatureService`
 * **常用方法**:
-  * `string Sign(string data, string privateKey)`: 使用私钥生成签名。
-  * `bool Verify(string data, string sign, string publicKey)`: 使用公钥验证签名。
+    * `string Sign(string data, string privateKey)`: 使用私钥生成签名。
+    * `bool Verify(string data, string sign, string publicKey)`: 使用公钥验证签名。
 
 ## 3. 使用指南
 
