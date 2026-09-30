@@ -1,98 +1,210 @@
 # 简序 · Neat
 
-> **让数据，回到它该有的顺序。**
+> **一套 .NET 8 + Vue 3 的企业级全栈开发底座，以及基于它构建的「简序」SaaS 参考实现。**
 
-**简序（Neat）** 是一个将杂乱数据与非结构化内容，轻松整理为清晰、有序、可复用结构的轻量整理系统。
+Neat 采用**双层结构**：
+
+- **内核（底座）** —— 可复用的企业级全栈开发底座：Clean Architecture 分层、EF Core 数据访问基座（仓储 + 工作单元 + 审计拦截器）、JWT + 基于资源的权限体系、多站点多租户、OpenAPI 契约生成、Docker 编排。这一层会以**精简快照**的形式发布到模板仓库，供快速启动新项目。
+- **外壳（简序 SaaS）** —— 底座能力的参考实现：内容、学习、考试测评三大业务域，配会员、订单与微信/支付宝支付，构成完整商业闭环。
+
+**核心理念**：Neat 是唯一的"活体"项目，Template 只是它在特定阶段的"精简快照"——单向流动，Bug 一律回主干修，再择机重新发布快照。
 
 ---
 
 ## 核心特性 (Features)
 
-- 🧩 **智能整理 (Smart Refine)**
-  基于预设模板，快速将非结构化文件（文档、表格等）清洗为标准数据结构。
+- 🏗️ **完整的企业级底座**
+  标准 Clean Architecture 六层分层，依赖方向清晰（Web → Services → DataAccess → Domain，Contracts/Core 横切）。
 
-- 📂 **结构化管理**
-  提供灵活的分类、标签与元数据管理，建立清晰的数据资产目录。
+- 🛡️ **成熟的鉴权与数据权限**
+  ASP.NET Core Identity + JWT Bearer，基于资源的权限码（`Resource.Method`）覆盖 279 处，另有行级数据权限（DataScope）；JWT 密钥缺失或过短时**启动即快速失败**。
+
+- 🧩 **智能整理 (Smart Refine)**
+  基于预设模板，将非结构化文件（文档、表格、图片 OCR）清洗为标准数据结构，接入阿里云百炼大模型。
 
 - 📱 **多端协同**
-    - **PC 端**: 强大的数据管理与配置看板。
-    - **移动端**: 随时随地查看与录入，完美适配手机操作。
+  管理后台（Vue 3 + Vite）、用户端（Nuxt 3 SSR）、文档中心（VitePress），三端通过 OpenAPI 生成的客户端调用后端。
 
-- 🛡️ **企业级架构**
-  基于 .NET 8 + Vue 3/Nuxt 3 构建，提供完善的权限控制、日志审计与高性能服务。
+- 📦 **前后端契约自动生成**
+  后端 Swagger 分组输出 → `openapi-generator-cli` 生成 TypeScript 客户端（admin 用 axios，web 用 fetch）。**生成物不手改**，契约变更改后端后重新生成。
 
 ---
 
 ## 项目结构 (Structure)
 
 ```text
-.
-├─ admin/                 # 管理后台 (Vue 3 + Element Plus)
-├─ server/                # 后端服务 (.NET 8.0 API)
-│  ├─ API/                # 核心 Web API 接口
-│  ├─ Model/              # 数据实体与 DTO 定义
-│  ├─ Services/           # 业务逻辑实现
-│  └─ Neat.sln         # 后端解决方案文件
-└─ web/                   # 用户端/应用端 (Nuxt 3 SSR)
+neat/
+├─ clients/                 # 前端三端（pnpm workspace）
+│  ├─ admin/                # 管理后台：Vue 3 + Vite + Element Plus + Pinia
+│  ├─ web/                  # 用户端：Nuxt 3 SSR
+│  └─ docs/                 # 文档中心：VitePress
+├─ server/                  # 后端：.NET 8 Clean Architecture
+│  ├─ Web/                  # 启动项目与 API（Controller / Filters / Extensions）
+│  ├─ Services/             # 业务服务实现
+│  ├─ Domain/               # 领域实体与 DTO
+│  ├─ DataAccess/           # AppDbContext + 仓储/UoW + Migrations + Seeders + 外部库桥
+│  ├─ Contracts/            # 接口契约
+│  ├─ Core/                 # 常量 / 助手 / 权限码 / 基础设施
+│  ├─ tests/                # UnitTests + IntegrationTests
+│  └─ Neat.sln
+├─ packages/shared/         # 前端共享工具（tree / validator）
+├─ database/                # SQL 脚本：scripts/{release,ops,版本} + seeds + backups
+├─ deploy/                  # Nginx 配置、example.env、部署脚本
+├─ docker-compose.yml       # sqlserver + seq + api + gateway 编排
+└─ pnpm-workspace.yaml
 ```
 
 ---
 
 ## 技术栈 (Tech Stack)
 
-| 领域 | 技术 | 说明 |
-| :--- | :--- | :--- |
-| **后端** | .NET 8.0 | ASP.NET Core Web API, EF Core |
-| **管理端** | Vue 3 | Vite, Pinia, Element Plus |
-| **用户端** | Nuxt 3 | SSR, TailwindCSS/Element Plus |
-| **数据库** | SQL Server / MySQL | 支持多数据库切换 |
-| **缓存** | Redis | 分布式缓存与消息队列 |
+| 领域 | 技术 |
+| :--- | :--- |
+| **后端** | .NET 8 / ASP.NET Core Web API、EF Core、Autofac、Hangfire、Serilog + Seq、AspNetCoreRateLimit |
+| **管理端** | Vue 3、Vite、Pinia、Element Plus、vue-i18n |
+| **用户端** | Nuxt 3（SSR）、Element Plus |
+| **文档站** | VitePress |
+| **数据库** | SQL Server 2019（Docker），读写分离（WriteConnection + ReadConnectionList） |
+| **存储与 AI** | 阿里云 OSS、阿里云百炼大模型、阿里云 OCR |
+| **工程化** | pnpm 9 workspace、ESLint（@antfu/eslint-config）、husky + lint-staged |
 
 ---
 
 ## 快速开始 (Quick Start)
 
-### 1. 后端启动 (Server)
+> 完整步骤（含数据库初始化与常见坑）见 **[快速开始文档](clients/docs/guide/getting-started.md)**。以下为最短路径。
 
-1. 打开 `server/DataOrg.sln` (推荐使用 Visual Studio 2022)。
-2. 配置 `server/API/appsettings.json` 中的数据库连接字符串。
-3. 在**程序包管理器控制台**执行迁移：
+### 环境要求
 
-    ```powershell
-    Update-Database
-    ```
+- **.NET SDK** 8.0+
+- **Node.js** 18+ 与 **pnpm** 9+
+- **Docker Desktop**（用于 SQL Server 与 Seq）
 
-4. 启动 `API` 项目 (默认端口: 5000/5001)。
-
-### 2. 管理后台启动 (Admin)
+### 1. 安装依赖
 
 ```bash
-cd admin
-npm install
-npm run dev
+# 在仓库根目录执行一次，即可装完 clients/* 与 packages/* 的全部依赖
+pnpm install
 ```
 
-### 3. 用户端启动 (Web)
+### 2. 启动数据库
 
 ```bash
-cd web
-npm install
-npm run dev
+# service_mesh 是 compose 声明的 external 网络，首次需手动创建
+docker network create service_mesh
+
+# 本地开发只需数据库与日志服务
+docker compose up -d neat-sqlserver seq
 ```
+
+数据库连接信息通过根目录 `.env` 提供（参考 `deploy/example.env`），默认宿主机端口 `14333`。
+
+### 3. 初始化数据库结构
+
+应用启动**不会自动执行 EF 迁移**，首次运行需手动执行：
+
+```bash
+dotnet tool install --global dotnet-ef   # 仅首次
+
+# -c 必填：项目中存在多个 DbContext
+dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
+```
+
+### 4. 启动后端
+
+```bash
+dotnet run --project server/Web
+```
+
+后端默认监听 <http://localhost:5200>，Swagger 分组文档在 <http://localhost:5200/swagger>。
+
+> **注意**：JWT 密钥缺失或短于 32 字节时，应用会**启动即失败**（这是刻意的快速失败设计）。请在 `server/Web/appsettings.Development.json` 或环境变量 `IdentitySettings__Jwt__SecretKey` 中配置。
+
+### 5. 启动前端
+
+```bash
+pnpm dev          # 并行启动 admin + web + docs 三端
+# 或按需单独启动
+pnpm dev:admin    # 管理后台 → http://localhost:5173
+pnpm dev:web      # 用户端   → http://localhost:3000
+pnpm dev:docs     # 文档中心 → http://localhost:5184
+```
+
+### 本地服务地址一览
+
+| 服务 | 地址 |
+| :--- | :--- |
+| 后端 API / Swagger | <http://localhost:5200/swagger> |
+| 管理后台 admin | <http://localhost:5173> |
+| 用户端 web | <http://localhost:3000> |
+| 文档中心 docs | <http://localhost:5184> |
+| Seq 日志 | <http://localhost:5341> |
 
 ---
 
-## 部署指南 (Deployment)
+## 常用命令 (Commands)
 
-项目支持 Docker 容器化部署，详细配置请参考 `deploy/` 目录。
+```bash
+pnpm lint         # ESLint 检查全仓库
+pnpm build        # 构建 clients/* 全部前端
+```
 
-- **Nginx 配置**: `deploy/nginx/conf.d`
-- **构建脚本**: `deploy/scripts`
+后端契约变更后重新生成前端客户端（需后端已在 5200 运行）：
+
+```bash
+pnpm --filter @app/admin gen:system    # admin：typescript-axios
+pnpm --filter @app/web   gen:system    # web：typescript-fetch
+```
+
+后端测试：
+
+```bash
+dotnet build server/Neat.sln
+dotnet test  server/Neat.sln           # IntegrationTests 需连通 SQL Server
+```
+
+集成测试连接串取环境变量 `NEAT_TEST_DB`，未设置时回落到本地 `Neat_Test` 库，且必须含 `MultipleActiveResultSets=True`。
+
+---
+
+## 部署 (Deployment)
+
+生产环境通过 `docker-compose.yml` 编排四个服务：`neat-sqlserver`、`seq`、`neat-api`、`neat-gateway`（Nginx 托管 Vue/Nuxt 静态产物）。
+
+- **环境变量**：参考 `deploy/example.env`，在仓库根创建 `.env`（含数据库密码、阿里云 AccessKey、百炼 ApiKey、JWT 密钥）。
+- **Nginx 配置**：`deploy/nginx/`（`nginx.conf` + `conf.d/{web,admin,api}.conf`）。
+- **详细流程**：见文档中心「运维手册」，含 Docker 构建、阿里云 ACR、Ubuntu 自动部署与 HTTPS 证书。
+
+> ⚠️ `.env` 与任何密钥文件**严禁提交**到仓库。`docker-compose.yml` 中连接串存在 `Qwer!234` 兜底密码，生产环境必须通过 `.env` 覆盖。
+
+---
+
+## 文档中心 (Documentation)
+
+文档站（`clients/docs`）分为五个部分：
+
+- **开发规范 (Standards)** —— 代码风格、API 设计、配置、Git 工作流、模块化准则
+- **开发指南 (Guide)** —— 快速开始、基础设施组件（日志/缓存/OSS/AI/异常处理）、前端契约与布局
+- **架构设计 (Architecture)** —— 数据访问、数据权限、读写分离、多数据库、种子数据、**项目模板化 SOP**
+- **业务模块 (Modules)** —— Identity、System、DataOrg 等模块设计
+- **运维手册 (Ops)** —— 部署、HTTPS、故障排查
+
+本地阅读：`pnpm dev:docs` → <http://localhost:5184>。
+
+---
+
+## 模板快照 (Template)
+
+底座会以精简快照发布到独立模板仓库，用于快速启动新项目：
+
+- **模板仓库**：<https://gitee.com/allenhong/neat-template>
+- **裁剪策略**：保留 `System`/`Manager`/`OAuth`/`Member`/`Payment`/`Article`/`Order`/`Apply`；删除垂直业务 `DataOrg`/`Learning`/`Testing`
+- **操作流程**：见 `clients/docs/architecture/template/project-template-sop.md`
+
+> 裁剪在临时分支 `template-prune` 上进行，**严禁合并回主干**。
 
 ---
 
 ## 许可证 (License)
 
-MIT License
-
-Copyright © 2024-2026 **简序 · Neat**
+MIT License — Copyright © 2024-2026 **简序 · Neat**

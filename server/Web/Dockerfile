@@ -43,12 +43,13 @@ RUN dotnet publish server/Web/Web.csproj -c Release -o /app/publish --no-restore
 # 仅包含 ASP.NET Core 运行时的官方镜像，体积更小
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 
-# ---- 切换阿里云源 + 安装极简字体 ----
+# ---- 切换阿里云源 + 安装极简字体 + curl ----
 # 注意：两个 sed 替换放在同一对单引号内，避免 “unterminated regex” 报错
+# curl 用于容器 HEALTHCHECK 探测 /health/live（aspnet 运行时镜像默认不带 curl）
 RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.aliyun.com|g' \
        /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
-    && apt-get install -y --no-install-recommends fonts-dejavu-core fontconfig \
+    && apt-get install -y --no-install-recommends curl fonts-dejavu-core fontconfig \
     && rm -rf /var/lib/apt/lists/*
 
 # （已改用 NoDependencies 版 Skia，无需再装 libSkiaSharp 依赖）

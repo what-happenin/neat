@@ -122,7 +122,7 @@ function getSidebarItems(relativePath) {
 export default defineConfig({
   base: '/docs/',
   title: '简序 · Neat',
-  description: '企业级全栈开发模版文档中心',
+  description: '企业级 .NET 8 + Vue 3 全栈开发底座文档中心',
   lang: 'zh-CN',
 
   // 忽略死链接检查 (因为很多文档可能还在迁移中)
@@ -144,8 +144,9 @@ export default defineConfig({
       { text: '架构设计', link: '/architecture/data-access/architecture/arch-optimization' },
       { text: '业务模块', link: '/modules/index' },
       { text: '运维手册', link: '/ops/readme' },
+      { text: '更新日志', link: '/changes/' },
     ],
-    
+
 
     sidebar: {
       '/guide/': [
@@ -169,7 +170,7 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/your-repo/neat-template' },
+      { icon: 'github', link: 'https://gitee.com/allenhong/neat' },
     ],
 
     footer: {

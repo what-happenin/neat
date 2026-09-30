@@ -80,6 +80,7 @@ try
     builder.Services.AddParsingModule();
     builder.Services.AddDataOrgModule();
     builder.Services.AddSwaggerModule();
+    builder.Services.AddHealthCheckModule();
     builder.Services.AddCustomLocalization(builder.Environment);
 
     // 注册项目业务服务
@@ -164,14 +165,17 @@ try
     //映射路由
     app.MapControllers();
 
+    // 健康检查端点：/health（就绪，含数据库探测）与 /health/live（存活，供容器 restart 策略使用）
+    app.MapHealthModule();
+
     // 数据种子初始化
     using (var scope = app.Services.CreateScope())
     {
-        try 
+        try
         {
             var seeders = scope.ServiceProvider.GetServices<IDataSeeder>()
                 .OrderBy(s => s.Order);
-            
+
             foreach (var seeder in seeders)
             {
                 // 检查环境匹配

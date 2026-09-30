@@ -70,6 +70,15 @@ services:
       neat-sqlserver:
         condition: service_healthy
     restart: unless-stopped
+    # 存活探针：探测 /health/live（不检查任何依赖）。
+    # 此处刻意不用 /health（含数据库探测），否则数据库瞬断会让容器被反复重启，把局部故障放大成服务雪崩。
+    # start_period 给足 60s：启动时会同步执行全部数据种子（IDataSeeder）。
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
       - app-net
 
@@ -94,7 +103,9 @@ services:
       # 挂载日志目录
       - ./deploy/logs/nginx:/var/log/nginx
     depends_on:
-      - neat-api
+      # 等 API 存活探针通过后再启动网关，避免网关先就绪却反代到未起来的后端而返回 502
+      neat-api:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - app-net
