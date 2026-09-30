@@ -32,9 +32,16 @@ namespace DataAccess.Database
             // Get connection string
             var connectionString = configuration.GetSection("ConnectionStrings")["WriteConnection"];
 
+            // 优先从环境变量读取设计时连接串，避免在源码中硬编码开发库地址与凭据
             if (string.IsNullOrEmpty(connectionString))
             {
-                 // Fallback for development environment
+                connectionString = Environment.GetEnvironmentVariable("NEAT_DESIGNTIME_CONNECTION");
+            }
+
+            if (string.IsNullOrEmpty(connectionString))
+            {
+                 // 最后的本地开发兜底（仍含旧库名 EDUA 与本地凭据）：仅用于本地 EF 迁移；
+                 // 生产/CI 必须通过 appsettings 的 ConnectionStrings:WriteConnection 或上面的环境变量提供，配好后应移除此兜底。
                  connectionString = "server=192.168.233.130,1433;Encrypt=False;uid=sa;pwd=123456;database=EDUA;TrustServerCertificate=true;";
             }
 

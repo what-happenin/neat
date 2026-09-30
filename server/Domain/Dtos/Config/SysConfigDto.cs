@@ -236,7 +236,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 水印文字
         /// </summary>
-        public string WatermarkText { get; set; } = "Edua";
+        public string WatermarkText { get; set; } = "Neat";
 
         /// <summary>
         /// 文字字体
