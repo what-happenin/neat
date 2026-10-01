@@ -139,32 +139,27 @@ export default defineConfig({
 
 
     nav: [
+      { text: '快速开始', link: '/basic/getting-started' },
       { text: '开发规范', link: '/standards/core-principles' },
-      { text: '开发指南', link: '/guide/getting-started' },
-      { text: '架构设计', link: '/architecture/data-access/architecture/arch-optimization' },
-      { text: '业务模块', link: '/modules/index' },
-      { text: '运维手册', link: '/ops/readme' },
+      { text: '开发指南', link: '/guide/' },
+      { text: '前端', link: '/frontend/' },
+      { text: '架构设计', link: '/architecture/' },
+      { text: '数据访问', link: '/data-access/architecture/arch-optimization' },
+      { text: '业务模块', link: '/modules/' },
+      { text: '运维手册', link: '/ops/' },
       { text: '更新日志', link: '/changes/' },
     ],
 
 
     sidebar: {
-      '/guide/': [
-        {
-          text: '基础指南',
-          items: [
-            { text: '快速开始', link: '/guide/getting-started' },
-            { text: '目录结构', link: '/guide/directory-structure' },
-            { text: '配置说明', link: '/guide/configuration' },
-          ],
-        },
-        // 动态生成的组件指南
-        ...getSidebarItems('guide'),
-      ],
-      // 动态生成各模块的 Sidebar
+      // 各分区侧边栏均由 getSidebarItems() 递归扫描目录自动生成（标题取自各文档 front-matter title）
+      '/basic/': getSidebarItems('basic'),
+      '/guide/': getSidebarItems('guide'),
+      '/frontend/': getSidebarItems('frontend'),
       '/standards/': getSidebarItems('standards'),
       '/ops/': getSidebarItems('ops'),
       '/architecture/': getSidebarItems('architecture'),
+      '/data-access/': getSidebarItems('data-access'),
       '/modules/': getSidebarItems('modules'),
       '/changes/': getSidebarItems('changes'),
     },

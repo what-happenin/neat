@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: 快速开始
-      link: /guide/getting-started
+      link: /basic/getting-started
     - theme: alt
       text: 开发规范
       link: /standards/core-principles
@@ -22,10 +22,10 @@ features:
     link: /standards/core-principles
   - title: 开发指南 (Guide)
     details: 开箱即用的基础设施：结构化日志、缓存、OSS、AI 集成、异常处理与限流。
-    link: /guide/getting-started
+    link: /guide/
   - title: 架构设计 (Architecture)
     details: 数据访问基座、行级数据权限、读写分离、多数据库与种子数据机制。
-    link: /architecture/data-access/architecture/
+    link: /data-access/architecture/
   - title: 业务模块 (Modules)
     details: Identity、System、DataOrg 等模块设计，构成「简序」SaaS 参考实现。
     link: /modules/index
@@ -34,5 +34,5 @@ features:
     link: /architecture/template/project-template-sop
   - title: 运维手册 (Ops)
     details: Docker 容器化部署、HTTPS 证书、阿里云 ACR 与故障排查。
-    link: /ops/readme
+    link: /ops/
 ---

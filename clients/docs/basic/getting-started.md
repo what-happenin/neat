@@ -120,7 +120,7 @@ dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
 
 设计时连接串按以下顺序解析：`server/Web/appsettings.json` 的 `ConnectionStrings:WriteConnection` → `appsettings.Development.json` → 环境变量 `NEAT_DESIGNTIME_CONNECTION` → 代码内兜底值。建议显式配置前两者之一。
 
-迁移命令的完整说明见[迁移开发工作流](../architecture/data-access/migration/dev-workflow.md)。
+迁移命令的完整说明见[迁移开发工作流](../data-access/migration/dev-workflow.md)。
 
 ---
 
@@ -205,4 +205,4 @@ admin 端通过 `clients/admin/.env.development` 的 `VITE_BASE_API=http://local
 - [目录结构](./directory-structure) —— 各层职责与依赖方向
 - [配置说明](./configuration) —— appsettings、环境变量与多环境
 - [开发规范](../standards/core-principles) —— 代码风格与协作流程
-- [数据访问架构](../architecture/data-access/architecture/) —— 仓储、工作单元与审计拦截器
+- [数据访问架构](../data-access/architecture/) —— 仓储、工作单元与审计拦截器

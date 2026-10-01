@@ -10,6 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [01 Deployment](01-deployment/)
-- [02 Hub Https](02-hub-https/)
-- [03 Troubleshooting](03-troubleshooting/)
+- [部署指南](deployment/)
+- [Hub 与 HTTPS](hub-https/)
+- [故障排查](troubleshooting/)
