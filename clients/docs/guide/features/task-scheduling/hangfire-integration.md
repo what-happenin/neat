@@ -8,9 +8,9 @@ lastUpdated: true
 
 - 组件：Hangfire（成熟、可视化 Dashboard、持久化、失败重试、并发控制、队列机制完善）
 - 存储：
-  - 开发环境：使用本地 SQL Server（不使用内存存储）
-  - 生产环境：SQL Server（推荐）
-  - 使用与业务相同的 DefaultConnection 连接（不单独新建数据库），Hangfire 启动时自动建表
+    - 开发环境：使用本地 SQL Server（不使用内存存储）
+    - 生产环境：SQL Server（推荐）
+    - 使用与业务相同的 DefaultConnection 连接（不单独新建数据库），Hangfire 启动时自动建表
 - 承载：API 进程内 Running Server（AddHangfireServer）
 - 安全：Dashboard 仅对 SuperAdmin 开放；管理接口鉴权拦截
 
@@ -283,10 +283,10 @@ namespace API.Filters
 ## 4. 公共代码清单（回顾）
 
 - Common/Infrastructure/BackgroundJobs
-  - CronHelper：常用 Cron 封装
-  - SafeJobRunner：统一异常捕获与日志记录
-  - JobIds：统一管理任务 ID
-  - （可选）JobLock/分布锁封装、Job 运行上下文等
+    - CronHelper：常用 Cron 封装
+    - SafeJobRunner：统一异常捕获与日志记录
+    - JobIds：统一管理任务 ID
+    - （可选）JobLock/分布锁封装、Job 运行上下文等
 
 ---
 

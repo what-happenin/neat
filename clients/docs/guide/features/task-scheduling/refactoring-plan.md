@@ -12,14 +12,14 @@ order: 10
 当前代码结构如下：
 
 - **Core Infrastructure** (`server/Core/Infrastructure/BackgroundJobs`)
-  - `SafeJobRunner.cs`: 包装器，用于异常捕获和日志记录。
-  - `CronHelper.cs`: Cron 表达式助手。
-  - `JobIds.cs`: 任务 ID 常量。
+    - `SafeJobRunner.cs`: 包装器，用于异常捕获和日志记录。
+    - `CronHelper.cs`: Cron 表达式助手。
+    - `JobIds.cs`: 任务 ID 常量。
 - **Services** (`server/Services/BackgroundJobs`)
-  - `Jobs/`: 具体的 Job 实现类（如 `SmartRefineJob`）。
-  - `Scheduling/HangfireJobRegistrar.cs`: 手动注册 Recurring Jobs 的入口。
+    - `Jobs/`: 具体的 Job 实现类（如 `SmartRefineJob`）。
+    - `Scheduling/HangfireJobRegistrar.cs`: 手动注册 Recurring Jobs 的入口。
 - **Web**
-  - 引用 Services 层，启动 Hangfire Server 并调用 `HangfireJobRegistrar`。
+    - 引用 Services 层，启动 Hangfire Server 并调用 `HangfireJobRegistrar`。
 
 ## 2. 核心架构决策：Job 应该放在哪里？
 
@@ -41,6 +41,7 @@ Background Job 本质上是"非 HTTP 触发的业务用例"，它属于应用逻
 ### 3.1 `SafeJobRunner` (可移除/简化)
 **现状**：每个 Job 内部手动调用 `SafeJobRunner.RunAsync(...)` 来捕获异常并记录日志。
 **评估**：**略显冗余**。
+
 - Hangfire 自带完善的异常捕获、重试机制和状态记录。
 - 如果需要自定义日志，建议使用 **Hangfire Filter** 统一处理，而不是在每个 Job 里写重复代码。
 
@@ -81,6 +82,7 @@ GlobalJobFilters.Filters.Add(new LogFailureFilter(app.Services.GetRequiredServic
 ## 4. 推荐的重构代码结构 (v2.0)
 
 ### 4.1 目录结构
+
 ```
 server/
   Core/
@@ -103,7 +105,7 @@ public class SmartRefineJob(ISmartRefineService service)
 {
     // Hangfire 支持直接依赖注入，无需手动 Resolve
     // Hangfire 默认会自动记录异常并重试
-    
+
     [JobDisplayName("智能整理任务: {0}")] // 在 Dashboard 显示友好名称
     public async Task ExecuteAsync(long jobId)
     {
@@ -139,7 +141,7 @@ if (app.Environment.IsProduction()) // 建议仅生产环境自动注册，或�
 
 ## 5. 总结
 
-1.  **位置**：**不要移动到 Web 层**。保持在 `Services` 层以维持架构整洁和部署灵活性。
-2.  **清理**：移除 `SafeJobRunner`，改用全局 Filter 处理异常日志。
-3.  **规范**：保留 `JobIds` 和 `HangfireJobRegistrar` 以维护清晰的任务清单。
-4.  **特性**：利用 Hangfire 原生特性（如 `[JobDisplayName]`, `[AutomaticRetry]`）来替代手动封装。
+1. **位置**：**不要移动到 Web 层**。保持在 `Services` 层以维持架构整洁和部署灵活性。
+2. **清理**：移除 `SafeJobRunner`，改用全局 Filter 处理异常日志。
+3. **规范**：保留 `JobIds` 和 `HangfireJobRegistrar` 以维护清晰的任务清单。
+4. **特性**：利用 Hangfire 原生特性（如 `[JobDisplayName]`, `[AutomaticRetry]`）来替代手动封装。

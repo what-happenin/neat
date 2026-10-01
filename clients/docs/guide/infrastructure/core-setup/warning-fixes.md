@@ -19,8 +19,8 @@ lastUpdated: true
 新增了 `HtmlToRelativePathStringResolver` 和 `HtmlToPublicUrlStringResolver`，专门处理返回非空字符串的场景。
 
 - **文件变更**：
-  - `Server/Model/Profiles/Resolvers/HtmlUrlRewriteResolvers.cs`: 新增 `...StringResolver` 类。
-  - `Server/Model/Profiles/Testing/TestingProfile.cs`: 更新映射配置，使用新的 Resolver。
+    - `Server/Model/Profiles/Resolvers/HtmlUrlRewriteResolvers.cs`: 新增 `...StringResolver` 类。
+    - `Server/Model/Profiles/Testing/TestingProfile.cs`: 更新映射配置，使用新的 Resolver。
 
 ### 1.2 微信支付服务空参数警告 (CS8604)
 
@@ -31,9 +31,9 @@ lastUpdated: true
 在调用前增加了空检查或使用了空合并运算符（`?? string.Empty`），确保传入参数不为 null。
 
 - **文件变更**：
-  - `Server/Services/Payment/WeChat/WeChatNotifyService.cs`: 增加 `notify?.Resource` 空检查，参数使用 `?? string.Empty`。
-  - `Server/Services/Payment/WeChat/WeChatCertificate.cs`: 增加 `EncryptCertificate` 空检查。
-  - `Server/API/Controllers/System/VerifyCodeController.cs`: 邮件标题使用 `template.Title ?? "验证码"`。
+    - `Server/Services/Payment/WeChat/WeChatNotifyService.cs`: 增加 `notify?.Resource` 空检查，参数使用 `?? string.Empty`。
+    - `Server/Services/Payment/WeChat/WeChatCertificate.cs`: 增加 `EncryptCertificate` 空检查。
+    - `Server/API/Controllers/System/VerifyCodeController.cs`: 邮件标题使用 `template.Title ?? "验证码"`。
 
 ### 1.3 跨平台兼容性警告 (CA1416)
 
@@ -44,7 +44,7 @@ lastUpdated: true
 由于当前运行环境确认为 Windows，且该逻辑用于生成支付二维码，暂时通过 `#pragma warning disable CA1416` 显式抑制警告，并注明兼容性说明。
 
 - **文件变更**：
-  - `Server/Services/Payment/WeChat/WeChatExecuteService.cs`
+    - `Server/Services/Payment/WeChat/WeChatExecuteService.cs`
 
 ### 1.4 内存缓存泛型匹配 (CS8619)
 
@@ -55,7 +55,7 @@ lastUpdated: true
 调整了类型转换逻辑，确保 `Task.FromResult` 返回正确的 `T?` 类型。
 
 - **文件变更**：
-  - `Server/Common/Infrastructure/Cache/InMemoryCacheService.cs`
+    - `Server/Common/Infrastructure/Cache/InMemoryCacheService.cs`
 
 ### 1.5 Excel/Csv 导入导出警告修复
 

@@ -224,7 +224,7 @@ public class ExportOptions
 ### 必需包
 
 | 功能 | 推荐包 | 备选方案 |
-|------|--------|----------|
+| ------ | -------- | ---------- |
 | CSV 导出 | `CsvHelper` | 手动实现 |
 | PDF 导出 | `QuestPDF` | `iTextSharp` / `iText7` |
 | Word 导出 | `DocX` | `DocumentFormat.OpenXml` |
@@ -234,7 +234,7 @@ public class ExportOptions
 ### 可选包
 
 | 功能 | 推荐包 |
-|------|--------|
+| ------ | -------- |
 | 增强压缩（RAR、7z） | `SharpCompress` |
 | HTML 转 PDF | `Puppeteer-Sharp` / `WkHtmlToPdf-DotNet` |
 | 图片处理 | `SkiaSharp` / `SixLabors.ImageSharp` |
@@ -246,7 +246,7 @@ public class ExportOptions
 ### 阶段性迁移计划
 
 | 阶段 | 任务 | 预估时间 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | **阶段 A：基础设施** | 创建 `IDataExporter` 接口<br>创建 `DataExporterFactory`<br>调整 `ExcelExportService`<br>更新服务注册 | 1-2 天 |
 | **阶段 B：CSV 支持** | 实现 `CsvExportService`<br>更新 Controller<br>测试 | 1 天 |
 | **阶段 C：PDF 支持** | 选型并安装 PDF 库<br>实现 `PdfExportService`<br>设计表格布局模板<br>测试中文字体、分页 | 2-3 天 |
@@ -313,7 +313,7 @@ public class ExportOptions
 ### 4. errors处理
 
 | errors类型 | HTTP 状态码 | 处理方式 |
-|----------|-------------|----------|
+| ---------- | ------------- | ---------- |
 | 格式不支持 | 400 Bad Request | 返回支持的格式列表 |
 | 数据量过大 | 413 Payload Too Large | 提示使用筛选条件或异步导出 |
 | 生成失败 | 500 Internal Server Error | 记录详细日志 |
@@ -411,7 +411,7 @@ public class ExportOptions
 ## 工作量预估
 
 | 任务 | 预估时间 |
-|------|----------|
+| ------ | ---------- |
 | 接口重构 | 0.5 天 |
 | CSV 导出 | 1 天 |
 | PDF 导出 | 2-3 天（含布局设计） |
