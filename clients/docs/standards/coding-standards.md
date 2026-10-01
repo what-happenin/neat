@@ -36,19 +36,19 @@ lastUpdated: true
 ### 2.2 代码结构
 
 * **控制器 (API)**：只负责参数接收、校验调用、返回结果。**禁止在控制器写复杂业务逻辑**。
-  * **参数规范**：可以少量 Id 作为独立参数（如 `Get(int id)`），但禁止使用多个独立参数（如 `Get(int id, string type, bool active)`）。必须使用 **参数对象 (Parameter Object/DTO)** 封装（如 `Get([FromQuery] UserQuery query)`）。
+    * **参数规范**：可以少量 Id 作为独立参数（如 `Get(int id)`），但禁止使用多个独立参数（如 `Get(int id, string type, bool active)`）。必须使用 **参数对象 (Parameter Object/DTO)** 封装（如 `Get([FromQuery] UserQuery query)`）。
 * **服务层 (Service)**：核心业务逻辑，通过依赖注入 (DI) 使用。
-  * **禁止横向调用**：严禁 Service 之间互相调用（如 `UserService` 调用 `OrderService`），以避免循环依赖和耦合。
-  * **跨模块查询**：如需获取其他模块数据，推荐使用扩展方法，在DbFactory 封装Extension 方法，实在不行 再使用 `IDbContextFactory` 创建短生命周期的 `DbContext` 直接查询（推荐只读 `WriteRoRead.Read`）。
-  * **方法粒度**：保持方法短小精悍。复杂逻辑（超过 50 行）必须拆分为多个私有方法，并添加**中文注释**说明步骤。
+    * **禁止横向调用**：严禁 Service 之间互相调用（如 `UserService` 调用 `OrderService`），以避免循环依赖和耦合。
+    * **跨模块查询**：如需获取其他模块数据，推荐使用扩展方法，在DbFactory 封装Extension 方法，实在不行 再使用 `IDbContextFactory` 创建短生命周期的 `DbContext` 直接查询（推荐只读 `WriteRoRead.Read`）。
+    * **方法粒度**：保持方法短小精悍。复杂逻辑（超过 50 行）必须拆分为多个私有方法，并添加**中文注释**说明步骤。
 * **仓储/数据库**：使用 EF Core，遵循读写分离原则 (`WriteRoRead` 枚举)。
 
 ### 2.3 异常与空值处理
 
 * **空值检查**：调用对象方法前必须检查 `null`。
-  * 推荐：`user?.Name` 或 `list ?? new List<T>()`
+    * 推荐：`user?.Name` 或 `list ?? new List<T>()`
 * **异常抛出**：业务errors抛出 `ResponseException`，由全局过滤器统一捕获处理。
-  * `throw new ResponseException("库存不足");`
+    * `throw new ResponseException("库存不足");`
 * **返回格式**：统一使用 `ResponseMessage<T>` 或标准 HTTP 状态码（目前项目已有封装）。
 
 ### 2.4 依赖注入
@@ -59,13 +59,13 @@ lastUpdated: true
 ### 2.5 命名空间 (Namespace)
 
 * **一致性**：命名空间必须与文件夹结构保持一致 (`IDE0130`)。
-  * 例如：`API/Controllers/Manager` 目录下的 Controller，命名空间应为 `API.Controllers.Manager`。
-  * 目的：便于代码导航和避免命名冲突。
+    * 例如：`API/Controllers/Manager` 目录下的 Controller，命名空间应为 `API.Controllers.Manager`。
+    * 目的：便于代码导航和避免命名冲突。
 
 ### 2.6 现代 C# 语法 (C# 12+)
 
 * **集合初始化**：优先使用集合表达式 `[]` 代替 `new List<T>()` (`IDE0028`)。
-  * `List<string> list = [];`
+    * `List<string> list = [];`
 * **主构造函数**：推荐在 Controller 和 Service 中使用主构造函数注入依赖。
 
 ### 2.7 Model 层规范 (Refactored Structure)
@@ -73,19 +73,19 @@ lastUpdated: true
 遵循 `03_model层目录规范和命名空间迁移.md` 的重构成果：
 
 * **Entities (实体)**：
-  * **位置**：`Model/Entities`
-  * **命名空间**：`Model.Entities.{模块名}` (e.g., `Model.Entities.System`)
-  * **用途**：数据库表映射对象，**严禁**直接作为 API 参数或返回值。
+    * **位置**：`Model/Entities`
+    * **命名空间**：`Model.Entities.{模块名}` (e.g., `Model.Entities.System`)
+    * **用途**：数据库表映射对象，**严禁**直接作为 API 参数或返回值。
 * **DTOs (数据传输对象)**：
-  * **位置**：`Model/Dtos`
-  * **命名空间**：`Model.Dtos.{模块名}` (e.g., `Model.Dtos.System`)
-  * **用途**：API 输入 (Input) / 输出 (Output) 对象，通常对应 ViewModel。
+    * **位置**：`Model/Dtos`
+    * **命名空间**：`Model.Dtos.{模块名}` (e.g., `Model.Dtos.System`)
+    * **用途**：API 输入 (Input) / 输出 (Output) 对象，通常对应 ViewModel。
 * **Parameters (参数类)**：
-  * **基础参数**：`Model/Abstractions/Dtos` (如 `PageParameter`)。
-  * **业务参数**：`Model/Dtos/{模块名}`。
+    * **基础参数**：`Model/Abstractions/Dtos` (如 `PageParameter`)。
+    * **业务参数**：`Model/Dtos/{模块名}`。
 * **Enums (枚举)**：
-  * **业务枚举**：`Model/Enums` (特定业务逻辑使用)。
-  * **通用枚举**：`Common/Enums` (全局通用，如 `StatusEnum`)。
+    * **业务枚举**：`Model/Enums` (特定业务逻辑使用)。
+    * **通用枚举**：`Common/Enums` (全局通用，如 `StatusEnum`)。
 
 ---
 
@@ -137,10 +137,10 @@ lastUpdated: true
 * **主分支 (main/master)**：生产环境代码，随时可发布。
 * **开发分支 (dev)**：日常开发集成。
 * **提交信息 (Commit Message)**：
-  * `feature: 新增用户登录功能`
-  * `bugfix: 修复订单金额计算errors`
-  * `docs: 更新接口文档`
-  * `refactor: 重构权限校验逻辑`
+    * `feature: 新增用户登录功能`
+    * `bugfix: 修复订单金额计算errors`
+    * `docs: 更新接口文档`
+    * `refactor: 重构权限校验逻辑`
 
 ---
 

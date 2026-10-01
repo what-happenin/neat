@@ -46,7 +46,7 @@ lastUpdated: true
 #### 命名示例
 
 * **功能**: `feature/20260110-user-login` (✅ 正确)
-  * *反例*: `feature/login`, `feature/ID-123-login`
+    * *反例*: `feature/login`, `feature/ID-123-login`
 * **修复**: `bugfix/20260112-fix-typo` (✅ 正确)
 * **紧急**: `hotfix/v1.0.1-security-patch` (✅ 正确)
 
@@ -189,11 +189,11 @@ lastUpdated: true
 **方案**:
 
 * **策略 A：保留 Release 分支 (推荐)**
-  * 对于长期支持版本 (LTS)，发布后**不删除** `release/v1.0` 分支。
-  * 后续修复直接在该分支进行，并打出 `v1.0.1`, `v1.0.2` 等 Tag。
-  * 若修复内容对新版也有效，需 `cherry-pick` 到 `develop`。
+    * 对于长期支持版本 (LTS)，发布后**不删除** `release/v1.0` 分支。
+    * 后续修复直接在该分支进行，并打出 `v1.0.1`, `v1.0.2` 等 Tag。
+    * 若修复内容对新版也有效，需 `cherry-pick` 到 `develop`。
 * **策略 B：从 Tag 恢复支持分支**
-  * 如果 Release 分支已删除，需临时修复旧版：
+    * 如果 Release 分支已删除，需临时修复旧版：
     1. 基于旧版本 Tag 创建支持分支: `git checkout -b support/v1.0.x v1.0.0`
     2. 在此分支提交修复代码。
     3. 发布新 Patch 版本 (v1.0.1) 并打 Tag。

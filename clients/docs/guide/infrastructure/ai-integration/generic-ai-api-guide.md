@@ -11,6 +11,7 @@ lastUpdated: true
 本模块提供了一套通用的 AI 模型调用接口 (`IChatClient`)，旨在屏蔽底层模型供应商（如阿里云百炼、OpenAI、Azure 等）的差异，使业务层专注于 Prompt 构建和结果处理。
 
 目前已实现的 Provider：
+
 - **BailianClient**: 适配阿里云百炼平台（支持 Qwen 系列模型）。
 
 ## 2. 核心接口
@@ -33,14 +34,14 @@ public interface IChatClient
 ### 2.2 数据模型
 
 - **ChatRequest**: 请求参数
-  - `Model`: 模型名称（如 "qwen-max", "gpt-4"）
-  - `Messages`: 消息列表（Role: system/user/assistant）
-  - `Stream`: 是否流式（主要用于透传标识，具体行为由调用的方法决定）
-  - `Options`: 扩展参数
+    - `Model`: 模型名称（如 "qwen-max", "gpt-4"）
+    - `Messages`: 消息列表（Role: system/user/assistant）
+    - `Stream`: 是否流式（主要用于透传标识，具体行为由调用的方法决定）
+    - `Options`: 扩展参数
 
 - **ChatResponse**: 响应结果
-  - `Choices`: 生成结果列表（通常取第一个）
-  - `Id`: 请求 ID
+    - `Choices`: 生成结果列表（通常取第一个）
+    - `Id`: 请求 ID
 
 ## 3. 使用方式
 
