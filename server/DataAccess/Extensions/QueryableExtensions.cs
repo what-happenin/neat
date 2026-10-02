@@ -16,7 +16,7 @@ namespace DataAccess.Extensions
             return query.Where(x => !x.IsDeleted);
         }
 
-        #region Course
+        #region 课程 (Learning)
         /// <summary>
         /// 筛选启用的课程（未删除且IsActive=true）
         /// </summary>

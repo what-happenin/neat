@@ -85,6 +85,9 @@ GLOBALUSINGS = ["server/Services/GlobalUsings.cs", "server/Web/GlobalUsings.cs"]
 PROGRAM = "server/Web/Program.cs"
 EXTENSIONS_DIR = "server/Web/Extensions"
 
+# 额外整体丢弃的目录（demo 种子数据不属于干净底座模板；DemoDataSeeder 未被 DI 注册）
+EXTRA_DROP_DIRS = ["server/DataAccess/Seeders/Demo"]
+
 
 def get_project_root():
     script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -234,6 +237,166 @@ def prune_domain(root, d, dry):
     return acted
 
 
+def _is_pruned_path(path, domains):
+    p = path.replace("\\", "/")
+    return any(f"/{d}/" in p for d in domains)
+
+
+def _strip_usings(text, domains):
+    """删掉引用了被裁域命名空间的 plain using/global using 行（未使用的陈旧导入）。"""
+    out = []
+    changed = False
+    for line in text.splitlines(keepends=True):
+        s = line.strip()
+        if s.startswith("global "):
+            s = s[len("global "):].strip()
+        if s.startswith("using ") and s.endswith(";"):
+            ns = s[len("using "):].strip()[:-1].strip()
+            if (" " not in ns and "=" not in ns
+                    and ns.split(".")[0] in ("Domain", "Services", "Contracts")
+                    and any(part in domains for part in ns.split("."))):
+                changed = True
+                continue
+        out.append(line)
+    return "".join(out), changed
+
+
+def delete_domain_named_files(root, domains, dry):
+    """删掉 server/ 下以被裁域命名的散落 .cs 文件（如 Configurations/LearningModuleConfiguration.cs、
+    DataAccess/Extensions/TestingModuleExtensions.cs）——这些层不按域建文件夹，故按文件名匹配。"""
+    import glob as _glob
+    base = os.path.join(root, "server")
+    count = 0
+    for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
+        p = path.replace("\\", "/")
+        if "/obj/" in p or "/bin/" in p:
+            continue
+        if any(d in os.path.basename(path) for d in domains):
+            count += 1
+            rel = os.path.relpath(path, root).replace("\\", "/")
+            if dry:
+                print(f"  \u2736 将删除按域命名文件: {rel}")
+            else:
+                try:
+                    os.remove(path)
+                    print(f"  \u2713 已删除按域命名文件: {rel}")
+                except OSError as e:
+                    print(f"  \u2717 删除失败 {rel}: {e}")
+    return count
+
+
+def sweep_stray_usings(root, domains, dry):
+    """全仓清扫：删掉保留文件里散落的 `using <被裁域命名空间>;`（会断编译的陈旧导入）。
+    跳过被裁域自身文件与构建产物。"""
+    import glob as _glob
+    base = os.path.join(root, "server")
+    count = 0
+    for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
+        p = path.replace("\\", "/")
+        if "/obj/" in p or "/bin/" in p or _is_pruned_path(path, domains):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                content = f.read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        new, changed = _strip_usings(content, domains)
+        if changed:
+            count += 1
+            rel = os.path.relpath(path, root).replace("\\", "/")
+            if dry:
+                print(f"  \u2736 将清理散落 using: {rel}")
+            else:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new)
+                print(f"  \u2713 已清理散落 using: {rel}")
+    if dry and count == 0:
+        print("  \uff08无散落 using 残留\uff09")
+    return count
+
+
+def _strip_region_blocks(text, domains):
+    out = []
+    skipping = False
+    changed = False
+    for line in text.splitlines(keepends=True):
+        s = line.strip()
+        if skipping:
+            changed = True
+            if s.startswith("#endregion"):
+                skipping = False
+            continue
+        if s.startswith("#region") and any(f"({d})" in s for d in domains):
+            skipping = True
+            changed = True
+            continue
+        out.append(line)
+    return "".join(out), changed
+
+
+def scrub_region_blocks(root, domains, dry):
+    """在所有保留 .cs 文件里删除 `#region …({D})…#endregion` 按域标注的代码块
+    （如共享 QueryableExtensions 里的课程/题目方法）。跳过被裁域自身文件与构建产物。"""
+    import glob as _glob
+    base = os.path.join(root, "server")
+    count = 0
+    for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
+        p = path.replace("\\", "/")
+        if "/obj/" in p or "/bin/" in p or _is_pruned_path(path, domains):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                text = f.read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        new, changed = _strip_region_blocks(text, domains)
+        if changed:
+            count += 1
+            rel = os.path.relpath(path, root).replace("\\", "/")
+            if dry:
+                print(f"  \u2736 将清理按域 region: {rel}")
+            else:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new)
+                print(f"  \u2713 已清理按域 region: {rel}")
+    return count
+
+
+def scrub_demo_references(root, dry):
+    """删除对已丢弃 Demo 种子的残留引用行：`using ...Seeders.Demo;` 与 `AddScoped<...DemoDataSeeder>()`。
+    仅当 EXTRA_DROP_DIRS 包含 Seeders/Demo 时有意义；按 token 精确删行。"""
+    import glob as _glob
+    tokens = ("DemoDataSeeder", "Seeders.Demo")
+    base = os.path.join(root, "server")
+    count = 0
+    for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
+        p = path.replace("\\", "/")
+        if "/obj/" in p or "/bin/" in p:
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                text = f.read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        lines = text.splitlines(keepends=True)
+
+        def _is_demo_ref(ln):
+            s = ln.strip()
+            return (s.startswith("using ") and "Seeders.Demo" in s) or ("AddScoped" in s and "DemoDataSeeder" in s)
+
+        kept = [ln for ln in lines if not _is_demo_ref(ln)]
+        if len(kept) != len(lines):
+            count += 1
+            rel = os.path.relpath(path, root).replace("\\", "/")
+            if dry:
+                print(f"  \u2736 将清理 Demo 引用行: {rel}")
+            else:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("".join(kept))
+                print(f"  \u2713 已清理 Demo 引用行: {rel}")
+    return count
+
+
 def run_build_check(root):
     cmds = [
         ("dotnet build", ["dotnet", "build", "server/Neat.sln", "-c", "Release", "--nologo"]),
@@ -274,8 +437,7 @@ def main():
     print(f"\u2716\ufe0f 删除集 = 域 - 保留: {delete}")
 
     if not delete:
-        print("没有需要删除的域，退出。")
-        return
+        print("\uff08无按域删除项；仍将执行额外丢弃与引用清扫）")
 
     # 分支护栏（dry-run 不拦）
     if not args.dry_run:
@@ -301,6 +463,17 @@ def main():
     edit_file(root, PROGRAM, make_program_transform(delete), args.dry_run)
     for d in delete:  # 有专属模块扩展的域
         delete_file(root, f"{EXTENSIONS_DIR}/{d}Extensions.cs", args.dry_run)
+    # 额外整体丢弃（demo 种子数据，非干净底座内容）
+    for rel in EXTRA_DROP_DIRS:
+        delete_dir(root, rel, args.dry_run)
+    # 清理对已丢弃 Demo 种子的残留引用行（DatabaseExtensions 的 using 与 AddScoped）
+    scrub_demo_references(root, args.dry_run)
+    # 按域命名文件清扫：删掉 Configurations/Extensions 等层里以域名命名的散落文件
+    delete_domain_named_files(root, set(delete), args.dry_run)
+    # 按域 region 清扫：删掉共享文件里以 `#region …({D})` 标注的代码块
+    scrub_region_blocks(root, set(delete), args.dry_run)
+    # 全仓清扫：清掉保留文件里散落的 `using <被裁域>;`（会断编译的陈旧导入）
+    sweep_stray_usings(root, set(delete), args.dry_run)
     print("-" * 60)
 
     if args.dry_run:
