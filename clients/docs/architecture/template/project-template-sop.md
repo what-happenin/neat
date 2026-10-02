@@ -1,151 +1,140 @@
 ---
-title: 📦 项目模板化实施手册 (SOP)
+title: 项目模板化实施手册 (SOP)
 order: 2
 lastUpdated: true
 ---
 
-# 📦 项目模板化实施手册 (SOP)
+# 项目模板化实施手册 (SOP)
 
-> **版本**: V2.0 (Script-Enhanced)
-> **核心理念**: Neat 是唯一的“活体”项目，Template 只是它在特定阶段的“精简快照”。
-> **适用场景**: 将 Neat 沉淀为个人/团队的基础开发底座，用于快速启动新项目 (Personal Asset Reuse)。
+> **版本**: V3.0（白名单·保留式）
+> **核心理念**: Neat 是唯一的"活体"项目，Template 只是它在特定阶段的"精简快照"。
+> **适用场景**: 将 Neat 沉淀为个人/团队的基础开发底座，用于快速启动新项目（Personal Asset Reuse）。
 
 ---
 
 ## 一、方案总览 (Overview)
 
-我们不维护一个长期存在的 `Neat-Template` 仓库或分支，而是采用**“快照裁剪法”**。
+不长期维护一个独立的 `neat-template` 分支，而是采用**"快照裁剪法"**：从主项目一次性裁出纯净底座，强推到模板仓库。
 
-### 1.1 为什么这样做？
+### 1.1 为什么这样做
 
-* **低维护成本**：你只需要维护 Neat 一个项目，不需要在新旧项目间双向同步代码。
-* **高纯净度**：每次生成的模板都是基于最新的架构，且剔除了过时的业务逻辑。
-* **自动化辅助**：使用 Python 脚本辅助清理，减少人工误删风险。
+- **低维护成本**：只维护 Neat 一个项目，不做双向同步。
+- **高纯净度**：每次模板都基于最新架构，且**默认拒绝**未列入白名单的业务。
+- **自动化 + 自校验**：Python 脚本删除 + 清理残留 + **内置编译校验**，一条命令出双绿快照。
 
 ### 1.2 角色定义
 
-| 仓库/分支 | 角色 | 说明 | 是否日常开发 |
-| :--- | :--- | :--- | :--- |
-| **Neat (Main)** | 主力项目 | 包含所有业务、实验性功能、完整架构 | ✅ 是 (核心资产) |
-| **template-prune** | 临时修剪分支 | 仅用于删除业务代码，生成模板后即丢弃 | ❌ 否 |
-| **NeatTemplates** | 模板仓库 | 仅存放生成的快照代码，作为新项目的 Clone 源 | ❌ 否 (只读) |
+| 仓库/分支 | 角色 | 是否日常开发 |
+| :-- | :-- | :-- |
+| **Neat（develop/main）** | 主力活体项目 | ✅ 是（核心资产） |
+| **template-prune** | 临时裁剪分支，出快照后即删 | ❌ 否 |
+| **neat-template**（`gitee.com/allenhong/neat-template`） | 只读快照，新项目 Clone 源 | ❌ 否 |
 
 ---
 
-## 二、标准操作流程 (SOP)
+## 二、裁剪策略：白名单保留式 (Retention = Whitelist)
 
-当 Neat 的基础架构（如 Auth, Job, Ops）有重大更新，或你觉得当前版本非常适合作为新项目起点时，执行此流程。
+**只定义"保留哪些核心域"，其余一律裁掉。** 好处：将来新增业务域**默认被排除**，不会泄漏进模板（fail-safe）。
 
-### Step 1: 准备工作 (在 Neat 仓库)
-确保主分支代码干净且能正常运行。
+- **保留白名单 `KEEP_DOMAINS`**（底座核心 + 通用可复用业务）：
 
-```bash
-# 1. 切换到主分支并拉取最新
-git checkout main
-git pull
-
-# 2. 创建临时修剪分支 (遵循全小写规范)
-git checkout -b template-prune
-```
-
-### Step 2: 执行“自动化裁剪” (Auto Pruning)
-我们使用预置的 Python 脚本来删除特定业务逻辑，只保留通用基础设施。
-
-#### 2.1 裁剪策略 (Retention Policy)
-
-* **保留 (Keep)**:
-    * 基础底座: `System`, `Manager`, `OAuth`, `Member`, `Payment`
-    * 通用业务: `Article` (CMS/文章), `Order` (基础订单/DTCMS), `Apply` (报名/广告)
-* **删除 (Delete)**:
-    * 垂直业务: `DataOrg` (数据整理), `Learning` (在线教育), `Testing` (考试题库)
-
-#### 2.2 运行脚本
-脚本位于: `docs/02-pending/tasks/05-项目模版化方案/prune_template.py`
-
-```bash
-# 在项目根目录下运行 (确保已安装 Python)
-python docs/02-pending/tasks/05-项目模版化方案/prune_template.py
-```
-
-> **注意**: 脚本会要求输入 `yes` 确认。
-
-### Step 3: 手动修复与验证 (Manual Fixes)
-脚本只负责删除文件，你需要手动修复因删除文件导致的编译errors。
-
-1. **修复 DbContext**:
-    * 打开 `server/Model/AppDbContext.cs`。
-    * 删除已删实体对应的 `public DbSet<xxx> xxxs { get; set; }`。
-2. **修复服务注册**:
-    * 打开 `server/API/Program.cs`。
-    * 删除报错的 `AddScoped<IxxxService, xxxService>()`。
-3. **修复 AutoMapper**:
-    * 检查 `server/Model/Profiles/`，确认业务 Profile 是否已由脚本删除，若有残留手动删除。
-4. **修复前端路由**:
-    * 检查 `admin/src/router/index.js` 或 `config.js`，确保没有 import 已删除的路由模块。
-5. **编译验证**:
-
-    ```bash
-    # 后端
-    cd server
-    dotnet build
-
-    # 前端
-    cd ../admin
-    npm run build
+    ```text
+    系统/权限内核:  System, Manager, OAuth, Notification, OpenApi
+    通用业务积木:   Member, Payment, Article, Order, Apply
+    基础设施(非域):  Core, DataAccess, Domain.Abstractions, Contracts.Foundation, Services.Foundation, Web(Areas/Dev 脚手架)
     ```
 
-    *确保无报错后再进行下一步。*
+- **删除集 = 全部业务域 − `KEEP_DOMAINS`**（当前 = `DataOrg`、`Learning`、`Testing`）。
+- ⚠️ **`Services/BackgroundJobs/Jobs/Content` 属保留**：它不是这三个垂直域，且 `HangfireJobRegistrar` 依赖其 `DailyStatsAggregationJob`——旧脚本误删会断编译，务必保留。
+- 域的摆放须遵守《[域与模块裁剪约定](../standards/domain-module-convention.md)》：每域每层同名文件夹 + 中央引用带 `#region ({D})`/`// Module: {D}` 标记，脚本才能自动清理。
 
-### Step 4: 生成模板快照
+---
+
+## 三、标准操作流程 (SOP)
+
+当 Neat 的基础架构有重大更新、或当前版本适合作为新项目起点时执行。
+
+### Step 1：准备（在 Neat 仓库）
 
 ```bash
-# 1. 提交裁剪后的代码
-git add .
-git commit -m "chore: prune business modules for template snapshot"
+git checkout develop          # 或 main：确认基线干净、能正常编译
+git pull
+git switch -c template-prune  # 临时裁剪分支（护栏要求当前分支必须是它）
+```
 
-# 2. 推送到模板仓库 (初次需要添加 remote)
-# 模板仓库地址: https://gitee.com/allenhong/neat-template.git
-git remote add template https://gitee.com/allenhong/neat-template.git
+### Step 2：预览将删/将改清单（dry-run）
 
-# 3. 强制推送到模板仓库的 main 分支
+脚本位于 `scripts/template/prune_template.py`（白名单驱动，见 §6）。先 dry-run，**不实际改动**：
+
+```bash
+python scripts/template/prune_template.py --dry-run
+```
+
+核对"将删除的域文件夹"与"将清理的中央引用"清单符合预期（删除集应只含 DataOrg/Learning/Testing）。
+
+### Step 3：执行裁剪 + 自动清理 + 构建校验
+
+```bash
+python scripts/template/prune_template.py
+```
+
+脚本会自动完成：
+
+1. 删除未保留域的各层文件夹；
+2. 清理中央引用（5 类残留）：
+   - `DataAccess/Database/AppDbContext.cs`：删该域的 `using` + `#region ({D})` DbSet 块；
+   - `Services/GlobalUsings.cs`、`Web/GlobalUsings.cs`：删 `// Module: {D}` 段；
+   - `Web/Extensions/{D}Extensions.cs`：删整文件（如 DataOrg）；
+   - `Web/Program.cs`：删 `builder.Services.Add{D}Module();` 一行。
+3. 自动跑 `dotnet build server/Neat.sln -c Release` 与 `pnpm build`，**红则打印错误并中止、绿则报告可发布**。
+
+> 若校验报红：多为跨模块组件引用等"需人判断"的残留，按报错逐个处理后重跑脚本（幂等）。目标是把残留收敛到脚本可自动处理，逼近"零手工修改"。
+
+### Step 4：生成并推送模板快照
+
+```bash
+git add -A
+git commit -m "chore: prune business modules for template snapshot v0.0.7"
+git remote add template https://gitee.com/allenhong/neat-template.git   # 初次才需要
 git push template template-prune:main --force
 ```
 
-### Step 5: 善后
+### Step 5：打标签并善后
 
 ```bash
-# 回到 Neat 主分支
-git checkout main
-
-# 删除临时分支 (这个人工手动删除！！  千万别合并回 main!)
-git branch -D template-prune
+git tag v0.0.7-template            # 或先切回 develop 基线再打，按需
+git checkout develop
+git branch -D template-prune       # 删除临时分支，人工确认：千万别合并回主干/develop！
 ```
 
 ---
 
-## 三、如何使用模板 (How to Use)
+## 四、如何使用模板 (How to Use)
 
-当你（或你的团队）需要开启一个新项目（例如：接了一个外包，或开发一个新的 SaaS）时：
+```bash
+git clone https://gitee.com/allenhong/neat-template.git MyNewProject
+```
 
-1. **Clone 模板**:
-
-    ```bash
-    git clone https://gitee.com/allenhong/neat-template.git MyNewProject
-    ```
-
-2. **重命名 (Rename)**:
-    * 使用 IDE 或脚本全局替换解决方案名称（如 `Neat` -> `MyProject`）。
-    * 修改 `appsettings.json` 中的数据库连接字符串。
-3. **初始化**:
-    * `dotnet restore`
-    * `dotnet ef database update` (生成纯净的系统表)
-4. **开发**:
-    * 在此基础上开发新的业务模块。
+1. **重命名**：全局替换解决方案名（`Neat` → `MyProject`），改 `server/Web/appsettings.json` 连接串。
+2. **初始化**：`pnpm install` → `dotnet restore` → `dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext`（生成纯净系统表）。
+3. **开发**：在此之上加新业务域（遵守裁剪约定，将来也能被干净移除）。
 
 ---
 
-## 四、维护策略 (Evolution)
+## 五、维护策略 (Evolution)
 
-* **单向流动**: 永远不要在 `NeatTemplates` 中修 Bug。
-* **Bug 修复**: 如果在模板中发现了 Bug，去 `Neat` 主项目中修复，然后择机重新执行一次 SOP 发布新版模板。
-* **版本控制**: 建议给 `NeatTemplates` 打 Tag，例如 `v2026.01-cms-edition`，方便回溯。
+- **单向流动**：永远不在 `neat-template` 里修 Bug；有 Bug 改 Neat 主项目，择机重跑本 SOP 发布新快照。
+- **版本**：给模板打 tag（如 `v0.0.7-template`），与主干 tag 对齐，便于回溯。
+- **边界即文档**：`KEEP_DOMAINS` 清单就是"底座的正式定义"，改它 = 改底座边界，需在 CHANGELOG 记一笔。
+
+---
+
+## 六、脚本与残留（实现细节）
+
+裁剪脚本的完整设计（`KEEP_DOMAINS` 驱动、分支护栏、幂等、UTF-8、构建校验）见 `scripts/template/prune_template.py` 头部与《Neat 模板裁剪流水线复活方案》《Neat 目录重构评估与保留式裁剪方案》。旧脚本的 `Jobs/Content` 误删 bug 已在本版纠正。
+
+---
+
+**结论**：本 SOP 从 V2.0 的"黑名单删业务 + 手工修残留"升级为 V3.0 的"**白名单保留核心 + 脚本自动清理 + 内置构建校验**"，路径全部对齐现行布局（`server/Web`/`server/Domain`/`server/DataAccess`/`clients/admin`/`pnpm build`），目标是"一条命令、零手工修改、编译双绿"的模板快照。
+
+**状态**：本手册已更新为白名单口径；实施前请先读《域与模块裁剪约定》，并确认目录结构已稳定。

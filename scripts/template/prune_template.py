@@ -1,200 +1,321 @@
 # -*- coding: utf-8 -*-
 # =============================================================================
-# 模板裁剪脚本 · 【已归档，当前不可直接运行】
-#
-# 来源：从 git 历史抢救恢复。原路径 scripts/dev/prune_template.py，
-#       在 2026-02-14 的提交 65b9ddb 中随整个 scripts/dev/ 目录被删除。
-#       恢复命令：git show 65b9ddb~1:scripts/dev/prune_template.py
-#
-# ⚠️ 为什么现在不能用：下面 PATHS_TO_DELETE 里全是【旧目录布局】，直接运行会
-#    逐条命中 "Not Found"，等于什么都没删。启用前必须按下表重映射：
-#
-#       server/API/                   ->  server/Web/
-#       server/Model/{Entities,Dtos,Enums,Profiles}/
-#                                     ->  server/Domain/…
-#       server/Model/AppDbContext.cs  ->  server/DataAccess/Database/AppDbContext.cs
-#       server/IServices/             ->  server/Contracts/
-#       admin/src/                    ->  clients/admin/src/
-#
-# 🔧 后置原因：项目目录结构还计划再重构一轮，现在改路径会白改一遍。
-#    等结构稳定后再启用；届时除重映射外还需补上：
-#      1. --dry-run 预览（只打印将删清单，不实际删除）
-#      2. 幂等执行（重复运行不报错）
-#      3. 分支护栏：当前分支不是 template-prune 时拒绝执行
-#      4. 删除后自动调 dotnet build 验证，避免删完才发现编译不过
-#      5. Windows GBK 控制台打印下方 emoji 会抛 UnicodeEncodeError，
-#         需先 sys.stdout.reconfigure(encoding='utf-8')
-#
-# ✅ 可沿用的部分：PATHS_TO_DELETE 对 DataOrg / Learning / Testing 三域的划分与
-#    SOP §2.1 一致，这三域的重映射只是改前缀。
-#
-# ⚠️ 但裁剪范围本身需要重议：SOP §2.1 写于 v0.0.5 时期，只覆盖了 11 个业务域，
-#    而现行 server/Web/Controllers 下已有 13 个：
-#       SOP 保留（8）：System, Manager, OAuth, Member, Payment, Article, Order, Apply
-#       SOP 删除（3）：DataOrg, Learning, Testing
-#       ❗ SOP 未表态（2）：Notification, OpenApi
-#    Notification 是 v0.0.6 的事件总线/通知中心新增域，晚于 v0.0.5-template 快照，
-#    所以 SOP 里根本没提到它。启用本脚本前必须先定这两个域归底座还是归壳，
-#    否则裁剪结果会不确定（Notification 与权限/消息链路有耦合，误删会连带影响底座）。
-#
-# 📖 配套文档（注意：这两份里的路径同样是旧布局，启用时一并修正）
-#    clients/docs/architecture/template/project-template-sop.md      快照裁剪法 SOP
-#    clients/docs/architecture/template/manual-cleanup-checklist.md  六类手工清理残留点
+# Neat 模板裁剪脚本 · V3.0（白名单 · 保留式）
 # =============================================================================
-"""
-Neat Project Template Pruning Script
-====================================
-Version: 2.0
-Python Required: 3.6+
+# 用法（在项目根或脚本目录均可）：
+#     python scripts/template/prune_template.py --dry-run     # 预览：只打印将删/将改，不落盘
+#     python scripts/template/prune_template.py               # 正式执行（需当前分支为 template-prune）
+#     python scripts/template/prune_template.py --no-build    # 跳过末尾的编译校验
+#
+# 设计（详见 clients/docs/architecture/{standards/domain-module-convention,template/project-template-sop}.md）：
+#   - 白名单：只定义 KEEP_DOMAINS，删除集 = 扫描到的域 − KEEP（新增业务默认被裁，fail-safe）。
+#   - 扫描“规范根目录”的按域子文件夹发现域；Foundation/Abstractions/BackgroundJobs 等基础设施不参与。
+#   - 删域文件夹 + 按 #region({D}) / // Module: {D} / Add{D}Module() 标记清理 5 类中央残留。
+#   - 分支护栏（非 template-prune 需 --force）、幂等、UTF-8、末尾自动 dotnet build + pnpm build 校验。
+#   - ⚠️ 保留 Jobs/Content：它不是垂直域，HangfireJobRegistrar 依赖其 DailyStatsAggregationJob。
+#
+# 历史：本体承自 V2.0（黑名单），V2.0 曾因 scripts/dev/ 被删而丢失、后从 git 恢复归档；
+#       V3.0 改为白名单驱动并修正旧版误删 Jobs/Content 的 bug。
+# =============================================================================
+"""Neat Template Pruning Script (whitelist / keep-only-core)."""
 
-Description:
-    This script automates the removal of specific business modules from the Neat project
-    to create a clean "template" version. It deletes directories and files defined in
-    the PATHS_TO_DELETE constant.
-
-Usage:
-    python scripts/template/prune_template.py
-
-    (Run this from the project root or the script directory)
-
-Author: Allen Hong
-"""
-
+import argparse
 import os
+import re
 import shutil
+import subprocess
 import sys
 
-# Configuration: Paths to delete (relative to project root)
-# Modules to DELETE: DataOrg, Learning, Testing
-# Modules to KEEP: Apply, Article, Order, Payment, System, Manager, Member, OAuth
+# --- Windows GBK 控制台兼容（打印 emoji/中文不炸） ---
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 
-PATHS_TO_DELETE = [
-    # --- Server Side ---
-    # API Controllers
-    r"server/API/Controllers/DataOrg",
-    r"server/API/Controllers/Learning",
-    r"server/API/Controllers/Testing",
+# ---------------------------------------------------------------------------
+# 白名单：底座保留域（改这里 = 改底座边界）。删除集 = 扫描到的域 − KEEP。
+# ---------------------------------------------------------------------------
+KEEP_DOMAINS = {
+    # 系统/权限内核
+    "System", "Manager", "OAuth", "Notification", "OpenApi",
+    # 通用可复用业务积木
+    "Member", "Payment", "Article", "Order", "Apply",
+}
 
-    # Model Entities
-    r"server/Model/Entities/DataOrg",
-    r"server/Model/Entities/Learning",
-    r"server/Model/Entities/Testing",
-
-    # Model Dtos
-    r"server/Model/Dtos/DataOrg",
-    r"server/Model/Dtos/Learning",
-    r"server/Model/Dtos/Testing",
-
-    # Model Enums
-    r"server/Model/Enums/Learning",
-    r"server/Model/Enums/Testing",
-
-    # Services
-    r"server/Services/DataOrg",
-    r"server/Services/Learning",
-    r"server/Services/Testing",
-
-    # IServices (Interfaces)
-    r"server/IServices/DataOrg",
-    r"server/IServices/Learning",
-    r"server/IServices/Testing",
-
-    # Background Jobs (Related to deleted modules)
-    r"server/Services/BackgroundJobs/Jobs/DataOrg",
-    r"server/Services/BackgroundJobs/Jobs/Content", # Related to Learning (Content/Course)
-    r"server/Services/BackgroundJobs/Jobs/Testing",
-
-    # --- Client Side (Admin) ---
-    # Pages/Views
-    r"admin/src/pages/data-org",
-    r"admin/src/pages/learning",
-    r"admin/src/pages/testing",
-
-    # API Definitions
-    # Note: Check if these exist as files or folders
-    r"admin/src/api/learning.js",
-    r"admin/src/api/testing.js",
-    # admin/src/api/data-org.js might not exist or named differently, check imports if needed.
-
-    # Router Modules
-    r"admin/src/router/modules/data-org.js",
-    r"admin/src/router/modules/learning.js",
-    r"admin/src/router/modules/testing.js",
+# 删除时要清扫的所有“按域”目录（其下 {D} 子目录/文件随域删除）
+DOMAIN_ROOTS = [
+    "server/Domain/Entities",
+    "server/Domain/Dtos",
+    "server/Domain/Enums",
+    "server/Domain/Profiles",
+    "server/Contracts",
+    "server/Services",
+    "server/Web/Controllers",
 ]
 
+# 域的权威判定源：一个业务域必有实体，故以 Domain/Entities 的直接子目录为准
+# （避免 Dtos/Login、Profiles/Resolvers 这类非域的辅助子目录被误判为域而误删）
+DISCOVER_ROOT = "server/Domain/Entities"
+
+# 这些不是业务域，永远跳过（基础设施/构建产物）
+NON_DOMAIN = {
+    "Foundation", "Abstractions", "Common", "Config", "Dev", "Areas",
+    "BackgroundJobs", "Jobs", "bin", "obj",
+}
+
+# 每个被删域还要顺带清理的“次级位置”（{D} 为域名）
+SECONDARY_DIR_PATTERNS = [
+    "server/Services/BackgroundJobs/Jobs/{D}",
+]
+# 前端：{kebab}=DataOrg->data-org, {lower}=DataOrg->dataorg
+ADMIN_DIR_PATTERNS = [
+    "clients/admin/src/pages/{kebab}",
+]
+ADMIN_FILE_PATTERNS = [
+    "clients/admin/src/api/{lower}.js",
+    "clients/admin/src/api/{kebab}.js",
+    "clients/admin/src/router/modules/{kebab}.js",
+    "clients/admin/src/router/modules/{lower}.js",
+]
+
+# 中央文件（相对根）
+APPDBCTX = "server/DataAccess/Database/AppDbContext.cs"
+GLOBALUSINGS = ["server/Services/GlobalUsings.cs", "server/Web/GlobalUsings.cs"]
+PROGRAM = "server/Web/Program.cs"
+EXTENSIONS_DIR = "server/Web/Extensions"
+
+
 def get_project_root():
-    """
-    Determine the project root.
-    Assumes this script is located in scripts/template/
-    """
-    script_path = os.path.dirname(os.path.abspath(__file__))
-    # Go up 2 levels to reach project root
-    # path: <repo>/scripts/template
-    # Level 1: template
-    # Level 2: scripts
-    # Level 3: repo root
-    root = os.path.abspath(os.path.join(script_path, "../../"))
-    return root
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    # <repo>/scripts/template  ->  上两级到 repo 根
+    return os.path.abspath(os.path.join(script_dir, "..", ".."))
 
-def prune_project(root_path):
-    print(f"✂️  Starting project pruning from root: {root_path}")
-    print(f"⚠️  Modules to DELETE: DataOrg, Learning, Testing")
-    print("-" * 50)
 
-    deleted_count = 0
-    not_found_count = 0
-    errors = []
+def to_kebab(name):
+    return re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower()
 
-    for rel_path in PATHS_TO_DELETE:
-        full_path = os.path.join(root_path, rel_path)
 
-        if os.path.exists(full_path):
-            try:
-                if os.path.isfile(full_path):
-                    os.remove(full_path)
-                    print(f"✅ Deleted File: {rel_path}")
-                elif os.path.isdir(full_path):
-                    shutil.rmtree(full_path)
-                    print(f"✅ Deleted Dir : {rel_path}")
-                deleted_count += 1
-            except Exception as e:
-                print(f"❌ Error deleting {rel_path}: {e}")
-                errors.append(rel_path)
-        else:
-            print(f"⚪ Not Found   : {rel_path}")
-            not_found_count += 1
+def discover_domains(root):
+    found = set()
+    base = os.path.join(root, DISCOVER_ROOT.replace("/", os.sep))
+    if os.path.isdir(base):
+        for entry in os.listdir(base):
+            full = os.path.join(base, entry)
+            if os.path.isdir(full) and entry not in NON_DOMAIN and not entry.startswith("."):
+                found.add(entry)
+    return found
 
-    print("-" * 50)
-    print(f"📊 Summary: {deleted_count} deleted, {not_found_count} not found, {len(errors)} errors.")
 
-    if errors:
-        print("\n⚠️  Please manually check the following paths:")
-        for err in errors:
-            print(f"  - {err}")
+def current_branch(root):
+    try:
+        out = subprocess.run(["git", "-C", root, "rev-parse", "--abbrev-ref", "HEAD"],
+                             capture_output=True, text=True, timeout=10)
+        return out.stdout.strip()
+    except Exception:
+        return "unknown"
 
-    print("\n📝 NEXT STEPS (Manual Fixes Required):")
-    print("1. [Server] Open 'server/Model/AppDbContext.cs' and remove DbSet<T> properties for deleted entities.")
-    print("2. [Server] Open 'server/API/Program.cs' (or Startup.cs) and remove service registrations (AddScoped/AddTransient).")
-    print("3. [Server] Check 'server/Model/Profiles/AutoMapperProfile.cs' and remove related maps.")
-    print("4. [Client] Open 'admin/src/router/index.js' or 'admin/src/router/config.js' to ensure no broken imports.")
-    print("5. [Client] Run 'npm run build' (client) and 'dotnet build' (server) to identify remaining broken references.")
+
+def delete_dir(root, rel, dry):
+    full = os.path.join(root, rel.replace("/", os.sep))
+    if not os.path.exists(full):
+        return False
+    if dry:
+        print(f"  \u2736 将删除目录: {rel}")
+        return True
+    shutil.rmtree(full)
+    print(f"  \u2713 已删除目录: {rel}")
+    return True
+
+
+def delete_file(root, rel, dry):
+    full = os.path.join(root, rel.replace("/", os.sep))
+    if not os.path.isfile(full):
+        return False
+    if dry:
+        print(f"  \u2736 将删除文件: {rel}")
+        return True
+    os.remove(full)
+    print(f"  \u2713 已删除文件: {rel}")
+    return True
+
+
+def edit_file(root, rel, transform, dry):
+    full = os.path.join(root, rel.replace("/", os.sep))
+    if not os.path.isfile(full):
+        return False
+    with open(full, "r", encoding="utf-8") as f:
+        original = f.read()
+    updated, changed = transform(original)
+    if not changed:
+        return False
+    if dry:
+        print(f"  \u2736 将修改文件: {rel}")
+    else:
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(updated)
+        print(f"  \u2713 已修改文件: {rel}")
+    return True
+
+
+def make_appdbctx_transform(domains):
+    def transform(text):
+        lines = text.splitlines(keepends=True)
+        out = []
+        skip_until_endregion = False
+        changed = False
+        # 需要删除的 using（各分类 + 域）
+        drop_usings = set()
+        for d in domains:
+            for cat in ("Entities", "Dtos", "Enums", "Profiles"):
+                drop_usings.add(f"using Domain.{cat}.{d};")
+        for line in lines:
+            stripped = line.strip()
+            if skip_until_endregion:
+                if stripped == "#endregion":
+                    skip_until_endregion = False
+                changed = True
+                continue
+            # #region 头命中待删域 -> 跳过整块到 #endregion
+            hit = any(f"({d})" in stripped for d in domains)
+            if stripped.startswith("#region") and hit:
+                skip_until_endregion = True
+                changed = True
+                continue
+            if stripped in drop_usings:
+                changed = True
+                continue
+            out.append(line)
+        return "".join(out), changed
+    return transform
+
+
+def make_globalusings_transform(domains):
+    def transform(text):
+        out = []
+        changed = False
+        for line in text.splitlines(keepends=True):
+            stripped = line.strip()
+            if stripped.startswith("// Module:") and any(stripped.endswith(d) for d in domains):
+                changed = True
+                continue
+            if stripped.startswith("global using") and any(f".{d};" in stripped for d in domains):
+                changed = True
+                continue
+            out.append(line)
+        return "".join(out), changed
+    return transform
+
+
+def make_program_transform(domains):
+    def transform(text):
+        out = []
+        changed = False
+        for line in text.splitlines(keepends=True):
+            if any(f"Add{d}Module()" in line for d in domains):
+                changed = True
+                continue
+            out.append(line)
+        return "".join(out), changed
+    return transform
+
+
+def prune_domain(root, d, dry):
+    """删一个域的所有位置（各层 + 次级 + 前端）。路径去重，返回是否有动作。"""
+    dirs = {f"{rel}/{d}" for rel in DOMAIN_ROOTS}
+    dirs |= {p.format(D=d, kebab=to_kebab(d), lower=d.lower()) for p in SECONDARY_DIR_PATTERNS}
+    dirs |= {p.format(D=d, kebab=to_kebab(d), lower=d.lower()) for p in ADMIN_DIR_PATTERNS}
+    files = {p.format(D=d, kebab=to_kebab(d), lower=d.lower()) for p in ADMIN_FILE_PATTERNS}
+    acted = False
+    for rel in sorted(dirs):
+        acted |= delete_dir(root, rel, dry)
+    for rel in sorted(files):
+        acted |= delete_file(root, rel, dry)
+    return acted
+
+
+def run_build_check(root):
+    cmds = [
+        ("dotnet build", ["dotnet", "build", "server/Neat.sln", "-c", "Release", "--nologo"]),
+        ("pnpm build", ["pnpm", "build"]),
+    ]
+    for name, cmd in cmds:
+        print(f"\n[\u6821\u9a8c] {name} ...")
+        try:
+            rc = subprocess.call(cmd, cwd=root, shell=(os.name == "nt"))
+        except Exception as e:
+            print(f"  \u2717 无法执行 {name}: {e}")
+            rc = 1
+        if rc != 0:
+            print(f"  \u2717 {name} 失败（非零退出）。请按报错处理残留后重跑（脚本幂等）。")
+            return False
+        print(f"  \u2713 {name} 通过")
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Neat 模板裁剪（白名单·保留式）")
+    parser.add_argument("--dry-run", action="store_true", help="只预览将删/将改，不落盘")
+    parser.add_argument("--yes", action="store_true", help="跳过交互确认")
+    parser.add_argument("--force", action="store_true", help="允许在非 template-prune 分支执行")
+    parser.add_argument("--no-build", action="store_true", help="跳过末尾编译校验")
+    args = parser.parse_args()
+
+    root = get_project_root()
+    if not os.path.isdir(os.path.join(root, "server")):
+        print(f"\u2717 未定位到 neat 根：{root}")
+        sys.exit(1)
+
+    domains = discover_domains(root)
+    delete = sorted(domains - KEEP_DOMAINS)
+    print(f"\u2702\ufe0f  Neat 模板裁剪  root={root}")
+    print(f"\u2753 扫描到的域({len(domains)}): {sorted(domains)}")
+    print(f"\u2b50 保留 KEEP_DOMAINS: {sorted(KEEP_DOMAINS)}")
+    print(f"\u2716\ufe0f 删除集 = 域 - 保留: {delete}")
+
+    if not delete:
+        print("没有需要删除的域，退出。")
+        return
+
+    # 分支护栏（dry-run 不拦）
+    if not args.dry_run:
+        br = current_branch(root)
+        if br != "template-prune" and not args.force:
+            print(f"\u2717 当前分支为 '{br}'，非 template-prune。禁止误删主干。加 --force 才继续。")
+            sys.exit(1)
+        if not args.yes:
+            ans = input(f"\u26a0\ufe0f  确认在分支 '{br}' 永久删除 {delete} ？(输入 yes): ")
+            if ans.strip().lower() != "yes":
+                print("\u2717 已取消。")
+                return
+
+    print("-" * 60)
+    # 删文件夹
+    for d in delete:
+        prune_domain(root, d, args.dry_run)
+    # 清中央残留
+    print("  \u2014\u2014 清理中央引用 ——")
+    edit_file(root, APPDBCTX, make_appdbctx_transform(delete), args.dry_run)
+    for gu in GLOBALUSINGS:
+        edit_file(root, gu, make_globalusings_transform(delete), args.dry_run)
+    edit_file(root, PROGRAM, make_program_transform(delete), args.dry_run)
+    for d in delete:  # 有专属模块扩展的域
+        delete_file(root, f"{EXTENSIONS_DIR}/{d}Extensions.cs", args.dry_run)
+    print("-" * 60)
+
+    if args.dry_run:
+        print("\u2139\ufe0f dry-run 完成：以上为将执行的动作，未改动任何文件。")
+        return
+
+    print("\u2705 删除与清理完成。")
+    if not args.no_build:
+        ok = run_build_check(root)
+        if not ok:
+            sys.exit(2)
+        print("\n\u2705 编译双绿：可提交并 git push template template-prune:main --force，打 tag。")
+    else:
+        print("\u2139\ufe0f 已跳过编译校验（--no-build）。请手动 dotnet build + pnpm build 确认。")
+
 
 if __name__ == "__main__":
-    root_dir = get_project_root()
-
-    # Simple safety check: look for specific file to ensure we are in neat root
-    if not os.path.exists(os.path.join(root_dir, "Neat.sln")) and not os.path.exists(os.path.join(root_dir, "server")):
-         print(f"❌ Error: Could not verify project root at {root_dir}.")
-         print("   Please ensure the script is in 'scripts/template/'")
-         sys.exit(1)
-
-    # Check if we are passing "yes" as an argument (for automation)
-    if len(sys.argv) > 1 and sys.argv[1] == "--force":
-        confirm = "yes"
-    else:
-        confirm = input(f"⚠️  WARNING: This will PERMANENTLY DELETE business modules from:\n   {root_dir}\n   Are you sure? (Type 'yes' to confirm): ")
-
-    if confirm.lower() == "yes":
-        prune_project(root_dir)
-    else:
-        print("❌ Operation cancelled.")
+    main()
