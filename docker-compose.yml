@@ -45,6 +45,29 @@ services:
       - app-net
 
   # ==========================================
+  # 1.6 缓存服务 (Redis)
+  # ==========================================
+  neat-redis:
+    image: docker.1panel.live/library/redis:7.4-alpine
+    container_name: neat-redis
+    environment:
+      - TZ=Asia/Shanghai
+    # 开启 AOF 持久化：容器重启后可快速恢复缓存；缓存本身可重建，如需降低 IO 可去掉该参数
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ./deploy/data/redis:/data
+    restart: unless-stopped
+    # 刻意不映射宿主端口：仅容器网络内可达，避免缓存被外部直连
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app-net
+
+  # ==========================================
   # 2. 后端 API 服务 (.NET 8)
   # ==========================================
   neat-api:
@@ -66,8 +89,16 @@ services:
       - Aliyun__Oss__Bucket=${ALIYUN_OSS_BUCKET:-}
       - Aliyun__Oss__PublicDomain=${ALIYUN_OSS_PUBLIC_DOMAIN:-}
       - Aliyun__Bailian__ApiKey=${ALIYUN_BAILIAN_API_KEY:-}
+      # 缓存配置：Provider=Redis 时启用分布式缓存（默认 InMemory，保持单机行为）
+      - CacheSettings__Enabled=${CACHE_ENABLED:-false}
+      - CacheSettings__Provider=${CACHE_PROVIDER:-InMemory}
+      - CacheSettings__RedisServer=${REDIS_SERVER:-neat-redis:6379}
+      - CacheSettings__InstanceName=${CACHE_INSTANCE_NAME:-Neat:}
+      - CacheSettings__FallbackToInMemory=${CACHE_FALLBACK_TO_INMEMORY:-true}
     depends_on:
       neat-sqlserver:
+        condition: service_healthy
+      neat-redis:
         condition: service_healthy
     restart: unless-stopped
     volumes:

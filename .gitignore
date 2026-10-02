@@ -298,6 +298,8 @@ venv/
 # Docker
 /deploy/data/mssql/*
 !/deploy/data/mssql/.gitkeep
+/deploy/data/redis/*
+!/deploy/data/redis/.gitkeep
 /deploy/logs/*
 !/deploy/logs/.gitkeep
 
