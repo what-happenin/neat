@@ -6,7 +6,7 @@ namespace IntegrationTests.Setup
 {
     /// <summary>
     /// 服务级核心功能测试基类（对应 train-center-java 的 TransactionalApplicationTests）：
-    /// 不启 HTTP，直接在 DI 作用域内解析 Service 测试；同样每测试事务回滚。
+    /// 不启 HTTP，直接在 DI 作用域内解析 Service 测试；同样每个测试外层事务回滚。
     /// 适用于难以从 HTTP 观测的纯逻辑（JWT 签发校验、组织树 Path 维护、密码哈希兼容等）。
     /// </summary>
     public abstract class NeatServiceTestBase : IClassFixture<NeatTestFactory>, IAsyncLifetime

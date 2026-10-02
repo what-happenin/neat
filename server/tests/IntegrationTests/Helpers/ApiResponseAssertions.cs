@@ -30,5 +30,46 @@ namespace IntegrationTests.Helpers
         /// <summary>读取 x-pagination 分页头（无则返回 null）。</summary>
         public static string? GetPagination(this HttpResponseMessage response)
             => response.Headers.TryGetValues("x-pagination", out var values) ? values.FirstOrDefault() : null;
+
+        /// <summary>
+        /// 读取 x-pagination 头中的 totalCount（无分页头返回 0）。
+        /// </summary>
+        public static int GetPaginationTotalCount(this HttpResponseMessage response)
+        {
+            var raw = response.GetPagination();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return 0;
+            }
+
+            using var doc = JsonDocument.Parse(raw);
+            return doc.RootElement.TryGetProperty("totalCount", out var element) ? element.GetInt32() : 0;
+        }
+
+        /// <summary>
+        /// 读取 JSON 对象上的整型属性（属性缺失时给出明确失败信息）。
+        /// <para>后端用 Newtonsoft 输出 camelCase 且日期为 <c>yyyy-MM-dd HH:mm:ss</c>，
+        /// 直接反序列化成 DTO 会因日期格式失败，故统一按 JsonElement 断言。</para>
+        /// </summary>
+        public static int GetRequiredInt32(this JsonElement element, string propertyName)
+        {
+            if (!element.TryGetProperty(propertyName, out var property))
+            {
+                throw new Xunit.Sdk.XunitException(
+                    $"响应 JSON 缺少属性 '{propertyName}'。实际内容：{element.GetRawText()}");
+            }
+
+            return property.ValueKind == JsonValueKind.Null ? 0 : property.GetInt32();
+        }
+
+        /// <summary>读取 JSON 对象上的字符串属性（缺失或 null 返回 null）。</summary>
+        public static string? GetStringOrNull(this JsonElement element, string propertyName)
+            => element.TryGetProperty(propertyName, out var property) && property.ValueKind != JsonValueKind.Null
+                ? property.GetString()
+                : null;
+
+        /// <summary>读取 JSON 对象上的布尔属性（缺失返回 false）。</summary>
+        public static bool GetBoolOrDefault(this JsonElement element, string propertyName)
+            => element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.True;
     }
 }

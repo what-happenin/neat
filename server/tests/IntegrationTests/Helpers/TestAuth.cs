@@ -28,6 +28,9 @@ namespace IntegrationTests.Helpers
         /// <summary>教师（Org 111，Self）——用于最小数据范围测试。</summary>
         public const string TeacherUser = "teacher";
 
+        /// <summary>普通员工（Org 10311，Self，Employee 角色无任何权限 Claim）——用于越权 403 断言。</summary>
+        public const string EmployeeUser = "sales";
+
         private readonly NeatTestFactory _factory;
         private readonly HttpClient _client;
 
@@ -46,6 +49,24 @@ namespace IntegrationTests.Helpers
         /// <summary>执行登录：注入验证码 → POST /api/system/auth/login → 设置 Bearer 头。</summary>
         public async Task<string> LoginAsync(string userName, string password)
         {
+            var response = await PostLoginAsync(userName, password);
+            response.EnsureSuccessStatusCode();
+
+            var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
+            var accessToken = tokens?.AccessToken
+                ?? throw new InvalidOperationException($"登录 {userName} 未返回 AccessToken");
+
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            return accessToken;
+        }
+
+        /// <summary>
+        /// 注入一枚新验证码并执行一次登录，返回原始响应（不设置 Bearer 头）。
+        /// <para>供失败链路断言使用：验证码为一次性消费，每次尝试都必须注入新的 CodeKey，
+        /// 否则第二次会因"验证码有误"而走不到密码校验分支。</para>
+        /// </summary>
+        public async Task<HttpResponseMessage> PostLoginAsync(string userName, string password)
+        {
             // 登录接口校验验证码：向缓存写入 CodeKey->CodeValue，与生产 VerifyCode 流程一致。
             var cache = _factory.Services.GetRequiredService<ICacheService>();
             var codeKey = Guid.NewGuid().ToString("N");
@@ -60,15 +81,7 @@ namespace IntegrationTests.Helpers
                 CodeValue = codeValue
             };
 
-            var response = await _client.PostAsJsonAsync("/api/system/auth/login", loginDto);
-            response.EnsureSuccessStatusCode();
-
-            var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
-            var accessToken = tokens?.AccessToken
-                ?? throw new InvalidOperationException($"登录 {userName} 未返回 AccessToken");
-
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-            return accessToken;
+            return await _client.PostAsJsonAsync("/api/system/auth/login", loginDto);
         }
     }
 }

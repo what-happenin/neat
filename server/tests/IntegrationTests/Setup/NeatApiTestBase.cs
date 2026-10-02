@@ -7,7 +7,7 @@ namespace IntegrationTests.Setup
 {
     /// <summary>
     /// HTTP 集成测试基类（对应 train-center-java 的 WebIntegrationTests）：
-    /// 每个测试开启一个事务、结束回滚，库始终回到基线；暴露 <see cref="Client"/> / <see cref="WithScope"/> / <see cref="Auth"/>。
+    /// 每个测试开启一个外层事务、结束回滚，库始终回到基线；暴露 <see cref="Client"/> / <see cref="WithScope"/> / <see cref="Auth"/>。
     /// </summary>
     public abstract class NeatApiTestBase : IClassFixture<NeatTestFactory>, IAsyncLifetime
     {
@@ -30,7 +30,7 @@ namespace IntegrationTests.Setup
 
         public async Task InitializeAsync()
         {
-            // 先确保宿主已构建（种子基线在无事务连接上提交），再开本测试事务。
+            // 先确保宿主已构建（种子基线在无事务连接上提交），再开本测试的外层事务。
             Factory.WarmUp();
             Client = Factory.CreateClient();
             Auth = new TestAuth(Factory, Client);
