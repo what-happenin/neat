@@ -65,29 +65,22 @@ public static class Article
 
 ### 3.2 授权过滤器逻辑 (`PermissionAuthorizeAttribute.cs`)
 
-过滤器增强了对 `{channelId}` 占位符的支持：
+过滤器对模板中的**任意占位符**（不限 `{channelId}`，`{id}` 等同样适用）做统一解析：
 
 ```csharp
 // 核心逻辑伪代码
-string effectivePermission = Permission; // 获取 Attribute 传入的 "article:channel_{channelId}:view"
+string effectivePermission = Permission; // 例如 "article:channel_{channelId}:view"
 
-if (effectivePermission.Contains("{channelId}"))
+foreach (var placeholder in ExtractPlaceholders(Permission)) // 正则 \{([a-zA-Z0-9_]+)\}
 {
-    // 优先从路由参数获取 (RouteData)
-    if (context.RouteData.Values.TryGetValue("channelId", out var channelIdObj))
+    // 取值顺序：路由参数 → 查询参数
+    if (!TryResolvePlaceholder(context, placeholder, out var value))
     {
-        effectivePermission = effectivePermission.Replace("{channelId}", channelIdObj.ToString());
+        // 无法确定上下文，直接拒绝（403），避免把未替换的模板当权限码比对
+        return Forbidden($"无法确定当前操作的上下文参数({placeholder})");
     }
-    // 其次从查询参数获取 (QueryString)
-    else if (context.HttpContext.Request.Query.TryGetValue("channelId", out var channelIdQuery))
-    {
-         effectivePermission = effectivePermission.Replace("{channelId}", channelIdQuery.ToString());
-    }
-    else
-    {
-        // 无法确定频道上下文，拒绝访问
-        throw new ForbiddenException("无法确定当前操作的频道上下文(ChannelId)");
-    }
+
+    effectivePermission = effectivePermission.Replace($"{{{placeholder}}}", value);
 }
 
 // 后续进行标准的权限检查

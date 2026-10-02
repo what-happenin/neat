@@ -152,7 +152,7 @@ public async Task<IActionResult> Get([FromRoute] int id) { ... }
 默认所有接口均需鉴权，除非明确允许匿名。
 
 * **需要登录**: 使用 `[Authorize]`。
-* **需要特定权限**: 使用 `[AuthorizeFilter("Module", ActionType.View)]` 或自定义 Policy。
+* **需要特定权限**: 使用 `[PermissionAuthorize(Permissions.System.User.View)]`。权限码规范为「小写 + 冒号」（`模块:资源:动作`），定义集中在 `server/Core/Constants/Permissions.*.cs`；需要按请求上下文隔离时使用动态模板（如 `Permissions.Article.Dynamic.View` = `article:channel_{channelId}:view`）。
 * **允许匿名**: 显式使用 `[AllowAnonymous]` (仅限登录、公开配置等接口)。
 
 ### 2. 数据安全

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Core.Enums;
 using Core.Helpers;
 using Microsoft.AspNetCore.Authorization;
@@ -48,32 +49,19 @@ namespace Web.Filters
                 return;
             }
 
-            // 4. 计算有效权限字符串 (支持动态占位符)
+            // 4. 解析动态权限模板中的占位符（通用支持 {channelId}、{id} 等任意参数名）
+            //    取值顺序：路由参数 → 查询参数；任一占位符无法解析即拒绝，
+            //    避免"模板未被替换"导致的越权放行（例如把模板串当成权限码去比对）。
             string effectivePermission = Permission;
-            
-            // 支持 {channelId} 占位符
-            if (effectivePermission.Contains("{channelId}"))
+            foreach (var placeholder in ExtractPlaceholders(Permission))
             {
-                if (context.RouteData.Values.TryGetValue("channelId", out var channelIdObj) && channelIdObj != null)
+                if (!TryResolvePlaceholder(context, placeholder, out var placeholderValue))
                 {
-                    effectivePermission = effectivePermission.Replace("{channelId}", channelIdObj.ToString());
+                    HandlerAuthenticationFailed(context, $"无法确定当前操作的上下文参数({placeholder})", ErrorCode.NoPermission);
+                    return;
                 }
-                else
-                {
-                    // 如果路由中没有channelId，但权限要求它，则可能是配置错误或非预期调用
-                    // 尝试从 QueryString 获取 (兼容某些 Get 请求)
-                    if (context.HttpContext.Request.Query.TryGetValue("channelId", out var channelIdQuery))
-                    {
-                         effectivePermission = effectivePermission.Replace("{channelId}", channelIdQuery.ToString());
-                    }
-                    else 
-                    {
-                        // 依然找不到，记录警告并拒绝? 或者继续尝试校验带占位符的(肯定失败)
-                        // 选择拒绝
-                        HandlerAuthenticationFailed(context, "无法确定当前操作的频道上下文(ChannelId)", ErrorCode.NoPermission);
-                        return;
-                    }
-                }
+
+                effectivePermission = effectivePermission.Replace($"{{{placeholder}}}", placeholderValue);
             }
 
             // 5. 检查权限
@@ -87,6 +75,40 @@ namespace Web.Filters
             {
                 HandlerAuthenticationFailed(context, "您没有权限执行此操作", ErrorCode.NoPermission);
             }
+        }
+
+        /// <summary>
+        /// 提取权限模板中的占位符名（形如 <c>{channelId}</c> 中的 <c>channelId</c>）。
+        /// </summary>
+        private static IEnumerable<string> ExtractPlaceholders(string permission)
+        {
+            foreach (Match match in Regex.Matches(permission, @"\{([a-zA-Z0-9_]+)\}"))
+            {
+                yield return match.Groups[1].Value;
+            }
+        }
+
+        /// <summary>
+        /// 按「路由参数 → 查询参数」的顺序解析占位符取值。
+        /// </summary>
+        private static bool TryResolvePlaceholder(AuthorizationFilterContext context, string name, out string value)
+        {
+            if (context.RouteData.Values.TryGetValue(name, out var routeValue)
+                && !string.IsNullOrWhiteSpace(routeValue?.ToString()))
+            {
+                value = routeValue!.ToString()!;
+                return true;
+            }
+
+            if (context.HttpContext.Request.Query.TryGetValue(name, out var queryValue)
+                && !string.IsNullOrWhiteSpace(queryValue.ToString()))
+            {
+                value = queryValue.ToString();
+                return true;
+            }
+
+            value = string.Empty;
+            return false;
         }
 
         private void HandlerAuthenticationFailed(AuthorizationFilterContext context, string errorMsg, ErrorCode errorCode)

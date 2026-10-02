@@ -1,4 +1,5 @@
 using AutoMapper;
+using Core.Constants;
 using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
@@ -205,7 +206,12 @@ namespace Services.System
                     LinkUrl = modelt.LinkUrl,
                     SortOrder = modelt.SortId,
                     IsSystem = true,
-                    Permission = $"{modelt.Controller}@{channelModel.Id}.{modelt.Resource}", 
+                    // 权限标识统一为「小写 + 冒号」规范：存基础读取权限模板，
+                    // 由 ManagerMenuService 结合菜单的 ChannelId 解析为具体权限（如 article:channel_1:view）；
+                    // 旧写法 "{Controller}@{channelId}.{Resource}" 属已废弃的 Resource@param.Method 格式，
+                    // 既无法被角色授权逻辑接受，也无法与控制器上的动态权限模板匹配。
+                    Permission = ResolveBasePermission(modelt.Controller),
+                    Resource = modelt.Resource,
                     CreatedBy = channelModel.AddBy
                 };
                 //保存导航菜单
@@ -215,6 +221,20 @@ namespace Services.System
                 await AddNavigation(modelData, channelModel, navParentName, navModel.Id, modelt.Id);
             }
         }
+
+        /// <summary>
+        /// 把频道菜单模板的 Controller 名映射为「基础读取权限」（新权限码规范，含 {channelId} 占位符）。
+        /// 控制器侧使用同一组常量（见 <c>Permissions.Article</c>），保证菜单权限与接口权限一一对应。
+        /// </summary>
+        private static string ResolveBasePermission(string? controller) => controller switch
+        {
+            "Article" => Permissions.Article.Dynamic.View,
+            "ArticleCategory" => Permissions.Article.Category.View,
+            "ArticleLabel" => Permissions.Article.Label.View,
+            "ArticleComment" => Permissions.Article.Comment.View,
+            "ArticleContribute" => Permissions.Article.Contribute.View,
+            _ => throw new ResponseException($"未知的频道菜单权限资源[{controller}]，请同步更新权限码映射")
+        };
 
         private static List<ChannelMenuTemplate> GetChannelMenuTemplates()
         {

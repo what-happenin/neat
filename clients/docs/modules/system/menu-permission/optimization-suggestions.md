@@ -2,6 +2,8 @@
 title: 02-optimization-suggestions
 ---
 
+> **⚠️ 已废弃（2026-10-02）**：本文是早期基于 `AuthorizeFilter` + `ActionType` 拼接式权限提出的优化建议，所针对的旧机制**已随权限双轨收口删除**，其中「权限常量类 `Permissions`」等建议现已落地。请以[菜单权限开发指南](./development-guide.md)为准，本文仅作历史记录保留。
+
 ### 3. 菜单权限设计优化建议 (针对小团队、可复用、可拓展)
 
 针对您目前基于 `AuthorizeFilter` 和 `ActionType` 枚举的设计，以下是无需大改代码架构的优化建议：

@@ -1,4 +1,5 @@
 using AutoMapper;
+using Core.Constants;
 using Core.Enums;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
@@ -61,7 +62,10 @@ namespace Services.System
                         Code = "site_" + model.DirPath,
                         Name = model.Title ?? string.Empty,
                         IsSystem = true,
-                        Permission = "Site.Show", // Replaced Controller/Resource
+                        // 权限标识统一为「小写 + 冒号」规范（旧写法 "Site.Show" 属已废弃的 Resource.Method 格式，
+                        // 无法被角色授权逻辑接受，也无法与控制器上的权限码匹配）
+                        Permission = Permissions.System.Site.View,
+                        Resource = "Show",
                         CreatedBy = model.AddBy,
                         CreatedTime = DateTime.Now
                     };
