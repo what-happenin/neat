@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Domain.Entities.Article;
-using Domain.Entities.Learning;
 
 namespace Domain.Dtos.Article
 {

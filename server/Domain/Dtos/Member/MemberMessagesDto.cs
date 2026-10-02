@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities.Learning;
 
 namespace Domain.Dtos.Member
 {

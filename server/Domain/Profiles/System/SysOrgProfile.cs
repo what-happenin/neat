@@ -1,7 +1,6 @@
 using AutoMapper;
 using Domain.Dtos.System;
 using Domain.Entities.System;
-using Domain.Entities.Testing;
 using Domain.Dtos.Common;
 
 namespace Domain.Profiles

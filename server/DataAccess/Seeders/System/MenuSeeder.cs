@@ -25,9 +25,6 @@ namespace DataAccess.Seeders.System
                 list.AddRange(GetHomeMenus());
                 list.AddRange(GetContentMenus());
                 list.AddRange(GetAppMenus());
-                list.AddRange(GetLearningMenus());
-                list.AddRange(GetAssessmentMenus());
-                list.AddRange(GetDataMenus());
                 list.AddRange(GetMemberMenus());
                 list.AddRange(GetSystemMenus());
                 return list;
@@ -53,14 +50,14 @@ namespace DataAccess.Seeders.System
                     // 递归同步逻辑 (删除不存在的，更新存在的，插入新增的)
                     var existingMenus = await _context.Set<ManagerMenus>().IgnoreQueryFilters().ToListAsync();
                     var existingIds = existingMenus.Select(m => m.Id).ToList();
-                    
+
                     // Convert MenuNodes to ManagerMenus entities
                     var newMenus = new List<ManagerMenus>();
                     foreach (var node in Menus)
                     {
                         newMenus.AddRange(node.ToEntities());
                     }
-                    
+
                     var newMenuIds = newMenus.Select(m => m.Id).ToList();
 
                     // 1. 删除不再存在的菜单
@@ -75,7 +72,7 @@ namespace DataAccess.Seeders.System
                     foreach (var menu in newMenus)
                     {
                         var existingMenu = existingMenus.FirstOrDefault(m => m.Id == menu.Id);
-                        
+
                         if (existingMenu == null)
                         {
                             // 不存在则插入
@@ -87,38 +84,38 @@ namespace DataAccess.Seeders.System
                             existingMenu.ParentId = menu.ParentId;
                             // Update base CategoryEntity properties
                             ((Domain.Abstractions.Entities.CategoryEntity<int>)existingMenu).ParentId = ((Domain.Abstractions.Entities.CategoryEntity<int>)menu).ParentId;
-                            
+
                             existingMenu.ChannelId = menu.ChannelId;
                             existingMenu.Name = menu.Name; // Title -> Name
                             existingMenu.Code = menu.Code;
                             existingMenu.Permission = menu.Permission;
-                            
+
                             // Legacy properties (mapped to new ones or kept for compatibility)
                             // existingMenu.Title = menu.Title; // Title is Name now
-                            // existingMenu.SubTitle = menu.SubTitle; 
-                            
+                            // existingMenu.SubTitle = menu.SubTitle;
+
                             existingMenu.Icon = menu.Icon;
                             existingMenu.LinkUrl = menu.LinkUrl;
                             existingMenu.Component = menu.Component;
                             existingMenu.RouterPath = menu.RouterPath;
-                            
+
                             existingMenu.SortOrder = menu.SortOrder;
                             existingMenu.IsActive = menu.IsActive;
                             existingMenu.IsHidden = menu.IsHidden;
                             existingMenu.IsSystem = menu.IsSystem;
                             existingMenu.Description = menu.Description;
-                            
+
                             existingMenu.Level = menu.Level;
                             existingMenu.Path = menu.Path;
-                            
+
                             // Legacy mapping
                             existingMenu.Controller = menu.Controller;
                             existingMenu.Resource = menu.Resource;
-                            
+
                             _context.Set<ManagerMenus>().Update(existingMenu);
                         }
                     }
-                    
+
                     await _context.SaveChangesAsync();
 
                     if (isSqlServer)

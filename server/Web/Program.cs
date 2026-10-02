@@ -78,7 +78,6 @@ try
     builder.Services.AddHangfireModule(builder.Configuration);
     builder.Services.AddIOModule();
     builder.Services.AddParsingModule();
-    builder.Services.AddDataOrgModule();
     builder.Services.AddSwaggerModule();
     builder.Services.AddHealthCheckModule();
     builder.Services.AddCustomLocalization(builder.Environment);

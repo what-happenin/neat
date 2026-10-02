@@ -1,7 +1,5 @@
 using Domain.Abstractions.Entities;
 using Domain.Entities;
-using Domain.Entities.Learning;
-using Domain.Entities.Testing;
 using System.Linq;
 
 namespace DataAccess.Extensions
@@ -16,31 +14,9 @@ namespace DataAccess.Extensions
             return query.Where(x => !x.IsDeleted);
         }
 
-        #region Course
-        /// <summary>
-        /// 筛选启用的课程（未删除且IsActive=true）
-        /// </summary>
-        public static IQueryable<Course> WhereActive(this IQueryable<Course> query)
-        {
-            return query.Where(x => x.IsActive && !x.IsDeleted);
-        }
 
-        /// <summary>
-        /// 课程关键字搜索
-        /// </summary>
-        public static IQueryable<Course> Search(this IQueryable<Course> query, string? keyword)
-        {
-            if (string.IsNullOrWhiteSpace(keyword)) return query;
-            var kw = keyword.Trim();
-            return query.Where(c => (c.Name != null && c.Name.Contains(kw))
-                               || (c.Code != null && c.Code.Contains(kw))
-                               || (c.Description != null && c.Description.Contains(kw))
-                               || (c.Summary != null && c.Summary.Contains(kw)));
-        }
-        #endregion
 
-        
 
-        
+
     }
 }
