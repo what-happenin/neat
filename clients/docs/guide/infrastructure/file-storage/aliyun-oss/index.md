@@ -9,5 +9,5 @@ order: 999
 
 ## 目录
 
-- [02-oss-path-standardization](02-oss-path-standardization.md)
-- [03-oss-direct-upload](03-oss-direct-upload.md)
+- [oss-path-standardization](oss-path-standardization.md)
+- [oss-direct-upload](oss-direct-upload.md)

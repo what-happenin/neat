@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [01-snowflake-id-specs](01-snowflake-id-specs.md)
+- [snowflake-id-specs](snowflake-id-specs.md)

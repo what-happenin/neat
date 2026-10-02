@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [01-dev-guide](01-dev-guide.md)
+- [dev-guide](dev-guide.md)

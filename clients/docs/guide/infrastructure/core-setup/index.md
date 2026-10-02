@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [program-refactoring](01-program-refactoring.md)
+- [program-refactoring](program-refactoring.md)
 - [warning-fixes](warning-fixes.md)

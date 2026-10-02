@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm -r --parallel --filter=./clients/* run dev",
     "build": "pnpm -r --filter=./clients/* run build",
+    "build:docs": "pnpm --filter @app/docs build",
     "dev:admin": "pnpm --filter @app/admin dev",
     "dev:web": "pnpm --filter @app/web dev",
     "dev:docs": "pnpm --filter @app/docs dev",

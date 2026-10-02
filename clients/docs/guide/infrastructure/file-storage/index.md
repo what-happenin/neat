@@ -10,6 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [01-optimization-plan](01-optimization-plan.md)
-- [02-file-storage-guide](02-file-storage-guide.md)
-- [03 Aliyun Oss](03-aliyun-oss/)
+- [optimization-plan](optimization-plan.md)
+- [file-storage-guide](file-storage-guide.md)
+- [Aliyun OSS](aliyun-oss/)

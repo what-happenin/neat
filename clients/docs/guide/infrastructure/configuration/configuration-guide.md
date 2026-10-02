@@ -5,7 +5,7 @@ lastUpdated: true
 ---
 
 > [!TIP]
-> 通用配置原则与安全规范已沉淀至方舟知识库：[.NET 配置系统架构实践](../../../../../../ark/knowledge/backend/infrastructure/configuration/DotNet配置系统架构实践.md)。
+> 通用配置原则与安全规范已沉淀至方舟知识库：`.NET 配置系统架构实践`。
 > 本文档仅供 Neat 项目运维人员参考，描述具体的 `.env` 变量名及后台操作步骤。
 
 # 配置系统使用指南

@@ -125,8 +125,10 @@ export default defineConfig({
   description: '企业级 .NET 8 + Vue 3 全栈开发底座文档中心',
   lang: 'zh-CN',
 
-  // 忽略死链接检查 (因为很多文档可能还在迁移中)
-  ignoreDeadLinks: true,
+  // 死链检查作为构建门禁：一旦出现断链即构建失败，防止继续累积坏账。
+  // 例外：本机开发地址（http://localhost:xxxx）无法在构建期校验，这里用正则精准豁免；
+  // 若还要保留其它链接，请继续往数组里加精确字符串/正则，不要把整项改回全局 true。
+  ignoreDeadLinks: [/^https?:\/\/localhost(:\d+)?/],
 
   themeConfig: {
     logo: '/logo.png',

@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [01-security-encryption-module](01-security-encryption-module.md)
+- [security-encryption-module](security-encryption-module.md)

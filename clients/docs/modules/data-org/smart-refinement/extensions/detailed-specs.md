@@ -145,7 +145,7 @@ public class RefineTemplate : AuditableEntity, IBusinessSnowflakeId
 *   **底部栏**:
     *   显示“总预估消耗：XXX 积分”。
     *   按钮：“确认并开始处理”。
-*   **流程复用**: 复用现有基础流程 [index.vue](file:///c:/Users/hongj/source/my-projects/dataorg/web/pages/data-org/import/index.vue) 与 [components/smart-refine](file:///c:/Users/hongj/source/my-projects/dataorg/web/components/smart-refine) 下的步骤组件，通过配置项（如：是否显示模板选择、是否启用积分预估）进行增强，而非重写一套逻辑。
+*   **流程复用**: 复用现有基础流程 `index.vue` 与 `components/smart-refine` 下的步骤组件，通过配置项（如：是否显示模板选择、是否启用积分预估）进行增强，而非重写一套逻辑。
 *   **复用点**: 继续使用 `StepUpload`、`StepCheck`、`StepConfirm`、`StepProgress`、`StepResult`，在 `useSmartRefine` 中以 Feature Flag/配置扩展会员专属能力（如批量上传、统计入口、成本计算）。
 
 ---

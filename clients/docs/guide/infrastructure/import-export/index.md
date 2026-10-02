@@ -7,7 +7,7 @@ lastUpdated: true
 # 数据导入导出
 
 > [!TIP]
-> 通用架构与多格式支持已沉淀至方舟知识库：[.NET 导入导出实践](../../../../../ark/knowledge/backend/data-access/import-export/DotNet导入导出实践.md)。
+> 通用架构与多格式支持已沉淀至方舟知识库：`.NET 导入导出实践`。
 
 本模块记录 Neat 项目中关于 Excel/CSV 导入导出的具体实现与项目适配。
 

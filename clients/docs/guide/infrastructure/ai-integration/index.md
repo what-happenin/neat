@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [01-bailian-api-refactor](01-bailian-api-refactor.md)
-- [02-generic-ai-api-guide](02-generic-ai-api-guide.md)
+- [bailian-api-refactor](bailian-api-refactor.md)
+- [generic-ai-api-guide](generic-ai-api-guide.md)

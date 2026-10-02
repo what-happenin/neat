@@ -5,7 +5,7 @@ lastUpdated: true
 ---
 
 > [!TIP]
-> 通用配置架构理念已沉淀至方舟知识库：[.NET 配置系统架构实践](../../../../../../ark/knowledge/backend/infrastructure/configuration/DotNet配置系统架构实践.md)。
+> 通用配置架构理念已沉淀至方舟知识库：`.NET 配置系统架构实践`。
 > 本文档保留 Neat 项目中“文件 + 数据库”混合策略的物理实现细节。
 
 # 配置系统架构设计

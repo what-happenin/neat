@@ -5,7 +5,7 @@ lastUpdated: true
 ---
 
 > [!TIP]
-> 通用架构知识已沉淀至方舟知识库：[.NET 导入导出实践](../../../../../ark/knowledge/backend/data-access/import-export/DotNet导入导出实践.md)。
+> 通用架构知识已沉淀至方舟知识库：`.NET 导入导出实践`。
 > 本篇文档仅保留 Neat 项目的落地细节。
 
 # Excel 导入导出架构设计方案

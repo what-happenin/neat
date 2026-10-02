@@ -5,7 +5,7 @@ lastUpdated: true
 ---
 
 > [!TIP]
-> 通用架构原则已沉淀至方舟知识库：[.NET 导入导出实践](../../../../../ark/knowledge/backend/data-access/import-export/DotNet导入导出实践.md)。
+> 通用架构原则已沉淀至方舟知识库：`.NET 导入导出实践`。
 > 本文档重点描述 Neat 项目中“无仓储层”架构下的具体适配实现。
 
 # Excel 导入导出项目适配方案
@@ -1062,4 +1062,3 @@ edua/Server/
 ---
 
 **第一阶段开发完成！** 🎉
-**详细总结请查看**: [05_实施总结.md](./05_实施总结.md)

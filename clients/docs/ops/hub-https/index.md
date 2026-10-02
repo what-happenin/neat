@@ -10,6 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [01-hub-integration](01-hub-integration.md)
-- [02-https-cert](02-https-cert.md)
-- [02-standalone](02-standalone.md)
+- [hub-integration](hub-integration.md)
+- [https-cert](https-cert.md)
+- [standalone](standalone.md)

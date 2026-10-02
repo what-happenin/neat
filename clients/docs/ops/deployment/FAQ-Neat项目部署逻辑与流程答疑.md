@@ -29,7 +29,7 @@ summary: "针对 Neat 项目自动化部署脚本与手动部署流程的逻辑�
 ## 2. 核心文件与目录映射
 
 ### 2.1 关键文件：Dockerfile
-您在 [Dockerfile](file:///c:/Users/hongj/source/lab/neat/server/Web/Dockerfile) 中看到的确实是容器的核心，但它采用了**多阶段构建**：
+您在 `Dockerfile` 中看到的确实是容器的核心，但它采用了**多阶段构建**：
 
 - **阶段 1 (build)**：使用 `sdk:8.0` 镜像在容器内执行 `dotnet publish`。
 - **阶段 2 (final)**：将阶段 1 编译好的文件拷贝到 `aspnet:8.0` 运行镜像中。
@@ -127,7 +127,7 @@ summary: "针对 Neat 项目自动化部署脚本与手动部署流程的逻辑�
 
 - **全栈闭环**：包含数据库持久化、API 服务隔离、Nginx 网关反代、SSL 证书配置以及内网穿透。这套“全家桶”配置是所有 Web 应用上线的必经之路。
 - **自动化能力**：通过 `deploy-neat.ps1` 实现的 CI/CD 闭环（Git -> SSH -> Docker Build）比很多公司还在手动上传压缩包的流程要先进得多。
-- **文档体系**：从 [Docker 构建指南](file:///c:/Users/hongj/source/lab/neat/clients/docs/ops/deployment/docker-build-guide.md) 到 [运维命令速查](file:///c:/Users/hongj/source/lab/neat/clients/docs/ops/deployment/ops-command-reference.md)，文档的结构化和颗粒度已经达到了专业运维的标准。
+- **文档体系**：从 [Docker 构建指南](./docker-build-guide.md) 到 [运维命令速查](./ops-command-reference.md)，文档的结构化和颗粒度已经达到了专业运维的标准。
 
 ### 6.2 “半个运维”的实战边界
 您认为自己是“半个运维”是非常客观的：

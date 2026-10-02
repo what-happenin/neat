@@ -28,7 +28,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 - Signature（签名）：服务端用 SecretKey 对前两部分做 HMAC-SHA256，防篡改。
 
 在 Neat 里，生成逻辑在：
-[JwtTokenService.CreateTokenAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L232-L297)
+`JwtTokenService.CreateTokenAsync`
 
 ### 1.2 后端如何验证 JWT
 
@@ -80,7 +80,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
   - 用于在 AccessToken 过期后换取新 Token。
 
 刷新逻辑在：
-[JwtTokenService.GetRefreshTokenAsync](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs#L210-L229)
+`JwtTokenService.GetRefreshTokenAsync`
 
 大致流程：
 
@@ -233,9 +233,9 @@ Identity 会：
 如果你觉得概念还是有点绕，可以按这个顺序再看一遍代码：
 
 1. 后端接口入口：
-   [AuthorizeController](file:///c:/Users/hongj/source/my-projects/neat/server/API/Controllers/System/AuthorizeController.cs)
+   `AuthorizeController`
 2. 认证服务实现：
-   [JwtTokenService](file:///c:/Users/hongj/source/my-projects/neat/server/Services/System/JwtTokenService.cs)
+   `JwtTokenService`
 3. 模型与 Identity 绑定方式：
    - ApplicationUser / ApplicationRole 的定义；
    - AppDbContext 里对 Identity 的继承。

@@ -38,7 +38,7 @@ title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 
 ## 2. Token 在前端是怎么存的
 
-核心封装在：[admin/src/request/index.js](file:///c:/Users/hongj/source/my-projects/neat/admin/src/request/index.js)
+核心封装在：`admin/src/request/index.js`
 
 ### 2.1 存储位置与格式
 
@@ -90,7 +90,7 @@ function removeToken() {
 
 ### 2.2 Pinia 中的用户状态
 
-文件：[admin/src/stores/userStore.js](file:///c:/Users/hongj/source/my-projects/neat/admin/src/stores/userStore.js)
+文件：`admin/src/stores/userStore.js`
 
 关键结构：
 
@@ -133,7 +133,7 @@ export const useUserStore = defineStore('userStore', {
 ### 3.1 登录页面如何调后端
 
 示例（账号模块登录页）：
-[admin/src/pages/account/login.vue](file:///c:/Users/hongj/source/my-projects/neat/admin/src/pages/account/login.vue)
+`admin/src/pages/account/login.vue`
 
 核心逻辑（提交表单时）：
 
@@ -172,7 +172,7 @@ proxy.$api.request({
 
 ### 3.2 登录状态检查：路由守卫
 
-文件：[admin/src/router/index.js](file:///c:/Users/hongj/source/my-projects/neat/admin/src/router/index.js)
+文件：`admin/src/router/index.js`
 
 核心逻辑：
 
@@ -207,7 +207,7 @@ router.beforeEach((to, from, next) => {
 
 ## 4. axios 如何自动带上 Authorization 头
 
-所有请求封装在：[admin/src/request/index.js](file:///c:/Users/hongj/source/my-projects/neat/admin/src/request/index.js)
+所有请求封装在：`admin/src/request/index.js`
 
 ### 4.1 请求拦截器：自动加 Bearer Token
 
@@ -352,7 +352,7 @@ async logout() {
 
 有时候你需要显式地拿到 AccessToken（比如跳转到带 Token 的外部工具页面），
 可以参考 Hangfire 页面：
-[admin/src/pages/devtool/hangfire.vue](file:///c:/Users/hongj/source/my-projects/neat/admin/src/pages/devtool/hangfire.vue)
+`admin/src/pages/devtool/hangfire.vue`
 
 ```js
 const userStore = useUserStore()
