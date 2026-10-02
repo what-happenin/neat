@@ -139,12 +139,8 @@ export default defineConfig({
 
 
     nav: [
-      { text: '快速开始', link: '/basic/getting-started' },
-      { text: '开发规范', link: '/standards/core-principles' },
-      { text: '开发指南', link: '/guide/' },
-      { text: '前端', link: '/frontend/' },
-      { text: '架构设计', link: '/architecture/' },
-      { text: '数据访问', link: '/data-access/architecture/arch-optimization' },
+      { text: '开发指南', link: '/guide/intro/getting-started' },
+      { text: '架构与规范', link: '/architecture/' },
       { text: '业务模块', link: '/modules/' },
       { text: '运维手册', link: '/ops/' },
       { text: '更新日志', link: '/changes/' },
@@ -153,14 +149,10 @@ export default defineConfig({
 
     sidebar: {
       // 各分区侧边栏均由 getSidebarItems() 递归扫描目录自动生成（标题取自各文档 front-matter title）
-      '/basic/': getSidebarItems('basic'),
       '/guide/': getSidebarItems('guide'),
-      '/frontend/': getSidebarItems('frontend'),
-      '/standards/': getSidebarItems('standards'),
-      '/ops/': getSidebarItems('ops'),
       '/architecture/': getSidebarItems('architecture'),
-      '/data-access/': getSidebarItems('data-access'),
       '/modules/': getSidebarItems('modules'),
+      '/ops/': getSidebarItems('ops'),
       '/changes/': getSidebarItems('changes'),
     },
 

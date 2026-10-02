@@ -10,5 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [数据访问](../data-access/)
+- [开发规范](standards/)
+- [数据访问](data-access/)
 - [项目模板](template/)

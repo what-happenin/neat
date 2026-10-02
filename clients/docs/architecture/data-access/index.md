@@ -10,7 +10,9 @@ lastUpdated: true
 
 ## 目录
 
-- [架构设计](architecture/arch-optimization.md)
+- [数据访问层重构优化](arch-optimization.md)
+- [数据访问层开发指南](dal-dev-guide.md)
+- [模型层重构优化](model-refactoring.md)
 - [数据权限](data-permission/data-permission-overview.md)
 - [种子数据](seed-data/)
 - [数据库迁移](migration/)

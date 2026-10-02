@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [01-backend-localization](01-backend-localization.md)
-- [02-frontend-localization](02-frontend-localization.md)
+- [后端多语言集成](backend-localization.md)
+- [前端多语言集成](frontend-localization.md)

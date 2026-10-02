@@ -15,7 +15,7 @@ lastUpdated: true
 - [代码开发规范](coding-standards.md)
 - [配置管理规范](configuration-spec.md)
 - [Git 工作流指南](git-workflow-guide.md)
-- [模块化与架构规范](development-guidelines.md)
+- [数据权限开发规范](data-permission-guidelines.md)
 - [容器化管理指南](container-management-guide.md)
 - [目录结构与脚本说明](directory-structure-scripts.md)
 - [文档编写规范](documentation-guidelines.md)

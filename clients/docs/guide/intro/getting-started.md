@@ -8,7 +8,7 @@ lastUpdated: true
 
 本文带你在本地把 **Neat** 完整跑起来：数据库 → 后端 → 三个前端。按顺序执行即可，全程约 10-15 分钟（不含依赖下载）。
 
-> **提示**：Neat 是双层项目——内核是企业级 .NET 8 + Vue 3 全栈底座，外壳是「简序」内容+学习+考试 SaaS。本文覆盖的是**完整仓库**的本地启动；若你只想用底座启动新项目，请改看[项目模板化实施手册](../architecture/template/project-template-sop.md)。
+> **提示**：Neat 是双层项目——内核是企业级 .NET 8 + Vue 3 全栈底座，外壳是「简序」内容+学习+考试 SaaS。本文覆盖的是**完整仓库**的本地启动；若你只想用底座启动新项目，请改看[项目模板化实施手册](../../architecture/template/project-template-sop.md)。
 
 ---
 
@@ -120,7 +120,7 @@ dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
 
 设计时连接串按以下顺序解析：`server/Web/appsettings.json` 的 `ConnectionStrings:WriteConnection` → `appsettings.Development.json` → 环境变量 `NEAT_DESIGNTIME_CONNECTION` → 代码内兜底值。建议显式配置前两者之一。
 
-迁移命令的完整说明见[迁移开发工作流](../data-access/migration/dev-workflow.md)。
+迁移命令的完整说明见[迁移开发工作流](../../architecture/data-access/migration/dev-workflow.md)。
 
 ---
 
@@ -204,5 +204,5 @@ admin 端通过 `clients/admin/.env.development` 的 `VITE_BASE_API=http://local
 
 - [目录结构](./directory-structure) —— 各层职责与依赖方向
 - [配置说明](./configuration) —— appsettings、环境变量与多环境
-- [开发规范](../standards/core-principles) —— 代码风格与协作流程
-- [数据访问架构](../data-access/architecture/) —— 仓储、工作单元与审计拦截器
+- [开发规范](../../architecture/standards/core-principles) —— 代码风格与协作流程
+- [数据访问架构](../../architecture/data-access/) —— 仓储、工作单元与审计拦截器
