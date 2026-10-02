@@ -2,14 +2,8 @@ using Core.Enums;
 using DataAccess.Database;
 using Contracts;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Domain.Entities;
-using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
-using Services;
 using Core.Helpers;
-
-using Domain.Dtos.Config;
 
 namespace Services.System
 {
@@ -29,7 +23,7 @@ namespace Services.System
         public async Task<SysConfig?> QueryByTypeAsync(ConfigType configType)
         {
             //连接数据库
-            return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type== configType.ToString());
+            return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == configType.ToString());
         }
 
         /// <summary>
@@ -37,10 +31,10 @@ namespace Services.System
         /// </summary>
         public async Task<SysConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType)
         {
-            string className = typeof(SysConfig).Name; //获取类名的字符串
+            string className = nameof(SysConfig); //获取类名的字符串
             string classKey = $"{className}:Show:{cacheKey}";
 
-            return await _cacheService.GetOrSetAsync<SysConfig>(classKey, async () =>
+            return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 //连接数据库
                 return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == configType.ToString());
@@ -58,7 +52,7 @@ namespace Services.System
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
             {
                 var entity = await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == typeKey);
-                
+
                 if (entity != null && !string.IsNullOrEmpty(entity.JsonData))
                 {
                     return JsonHelper.ToJson<T>(entity.JsonData) ?? new T();
@@ -76,7 +70,7 @@ namespace Services.System
                         return JsonHelper.ToJson<T>(legacyJson) ?? new T();
                     }
                 }
-                
+
                 return new T();
             }) ?? new T();
         }

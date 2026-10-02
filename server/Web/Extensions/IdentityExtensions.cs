@@ -1,15 +1,11 @@
 using Web.Handler;
 using Core.Constants;
-using Core.Helpers;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using Domain.Entities;
 using System.Text;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {
@@ -30,16 +26,16 @@ namespace Web.Extensions
 
                 // 密码策略
                 var passwordSettings = identitySettings.GetSection("Password");
-                options.Password.RequiredLength = passwordSettings.GetValue<int>("RequiredLength", 6);
-                options.Password.RequireNonAlphanumeric = passwordSettings.GetValue<bool>("RequireNonAlphanumeric", false);
-                options.Password.RequireUppercase = passwordSettings.GetValue<bool>("RequireUppercase", false);
-                options.Password.RequireLowercase = passwordSettings.GetValue<bool>("RequireLowercase", false);
+                options.Password.RequiredLength = passwordSettings.GetValue("RequiredLength", 6);
+                options.Password.RequireNonAlphanumeric = passwordSettings.GetValue("RequireNonAlphanumeric", false);
+                options.Password.RequireUppercase = passwordSettings.GetValue("RequireUppercase", false);
+                options.Password.RequireLowercase = passwordSettings.GetValue("RequireLowercase", false);
 
                 // 账户锁定策略
                 var lockoutSettings = identitySettings.GetSection("Lockout");
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutSettings.GetValue<double>("DefaultLockoutTimeSpan", 15));
-                options.Lockout.MaxFailedAccessAttempts = lockoutSettings.GetValue<int>("MaxFailedAccessAttempts", 5);
-                options.Lockout.AllowedForNewUsers = lockoutSettings.GetValue<bool>("AllowedForNewUsers", true);
+                options.Lockout.MaxFailedAccessAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
+                options.Lockout.AllowedForNewUsers = lockoutSettings.GetValue("AllowedForNewUsers", true);
             });
 
             // 注册Identity服务
@@ -65,7 +61,7 @@ namespace Web.Extensions
                                             //动态验证的方式，刷新token，旧token强制失效
                     AudienceValidator = (m, n, z) =>
                     {
-                        return m != null && string.Equals(m.FirstOrDefault(), configuration[AuthKeys.AuthenticationAudienceKey]);
+                        return m != null && string.Equals(m.FirstOrDefault(), configuration[AuthKeys.AuthenticationAudienceKey], StringComparison.Ordinal);
                     },
                     ValidateIssuer = true,//是否验证Issuer
                     ValidIssuer = configuration[AuthKeys.AuthenticationIssuerKey],

@@ -1,6 +1,5 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Notification;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +9,6 @@ using Core.Exceptions;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
 using Core.Helpers;
-using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 
@@ -180,9 +178,9 @@ namespace Web.Controllers.Notification
         {
             var userId = GetCurrentUserId();
             searchParam.UserId = userId;
-            
+
             var page = await _userMessageService.GetPageAsync(pageParam, searchParam);
-            
+
             var paginationMetadata = new
             {
                 totalCount = page.TotalCount,
@@ -215,11 +213,14 @@ namespace Web.Controllers.Notification
         public async Task<IActionResult> MarkMyMessageAsRead([FromRoute] long id)
         {
             var userId = GetCurrentUserId();
-            
+
             // 安全检查：只能标记自己的消息
             var entity = await _userMessageService.QueryAsync<UserMessage>(x => x.Id == id);
-            if (entity == null) throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
-            
+            if (entity == null)
+            {
+                throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
+            }
+
             if (entity.UserId != userId)
             {
                 return Forbid();
@@ -236,10 +237,10 @@ namespace Web.Controllers.Notification
         [Authorize]
         public async Task<IActionResult> MarkMyMessagesAsReadBatch([FromBody] List<long> ids)
         {
-             // 简单实现，未校验所有权
-             // 建议后续在 Service 层增加 UserId 校验
-             await _userMessageService.MarkAsReadBatchAsync(ids);
-             return NoContent();
+            // 简单实现，未校验所有权
+            // 建议后续在 Service 层增加 UserId 校验
+            await _userMessageService.MarkAsReadBatchAsync(ids);
+            return NoContent();
         }
 
         private int GetCurrentUserId()

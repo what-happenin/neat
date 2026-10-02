@@ -3,7 +3,6 @@ using Domain.Entities.Learning;
 using Domain.Dtos.Common;
 using Domain.Dtos.Learning;
 using Domain.Profiles.Resolvers;
-using Domain.Entities;
 
 namespace Domain.Profiles.Learning
 {
@@ -21,58 +20,58 @@ namespace Domain.Profiles.Learning
 
             // 课程分类，将DTO映射到源数据（实体）
             CreateMap<CourseCategoryReqDto, CourseCategory>();
-            
+
             // 课程分类，双向映射（PATCH操作需要）
             CreateMap<CourseCategory, CourseCategoryReqDto>();
 
             // 课程，将源数据（实体）映射到DTO（封面URL由通用解析器生成）
             CreateMap<Course, CourseDto>()
-                .ForMember(d => d.Cover, opt => opt.MapFrom<UrlFromPathResolver<Course, CourseDto>, string?>(src => src.Cover));
+                .ForMember(static d => d.Cover, static opt => opt.MapFrom<UrlFromPathResolver<Course, CourseDto>, string?>(static src => src.Cover));
             // 课程，将DTO映射到源数据（实体）（封面入库归一化）
             CreateMap<CourseReqDto, Course>()
-                .ForMember(d => d.Cover, opt => opt.MapFrom<PathNormalizeResolver<CourseReqDto, Course>, string?>(src => src.Cover));
+                .ForMember(static d => d.Cover, static opt => opt.MapFrom<PathNormalizeResolver<CourseReqDto, Course>, string?>(static src => src.Cover));
             // 课程，双向映射（PATCH操作需要）
             CreateMap<Course, CourseReqDto>();
 
             // 课程资源，将源数据（实体）映射到DTO  使用auto里面匹配塑形，简化服务层代码
             CreateMap<Resource, ResourceDto>()
-                .ForMember(d => d.CourseNames, opt => opt.MapFrom(src =>
+                .ForMember(static d => d.CourseNames, static opt => opt.MapFrom(static src =>
                     string.Join("、",
                         (src.CourseRelations ?? new List<CourseResourceMap>())
-                            .Select(x => x.Course == null ? "": x.Course.Name)
-                            .Where(n => !string.IsNullOrWhiteSpace(n))!
+                            .Select(static x => x.Course == null ? "" : x.Course.Name)
+                            .Where(static n => !string.IsNullOrWhiteSpace(n))
                     )
                 ))
-                .ForMember(d => d.FilePath, opt => opt.MapFrom<UrlFromPathResolver<Resource, ResourceDto>, string?>(src => src.FilePath));
+                .ForMember(static d => d.FilePath, static opt => opt.MapFrom<UrlFromPathResolver<Resource, ResourceDto>, string?>(static src => src.FilePath));
             // 课程资源，将DTO映射到源数据（实体）（文件路径入库归一化）
             CreateMap<ResourceReqDto, Resource>()
-                .ForMember(d => d.FilePath, opt => opt.MapFrom<PathNormalizeResolver<ResourceReqDto, Resource>, string?>(src => src.FilePath));
+                .ForMember(static d => d.FilePath, static opt => opt.MapFrom<PathNormalizeResolver<ResourceReqDto, Resource>, string?>(static src => src.FilePath));
             // 课程资源，双向映射（PATCH操作需要）
             CreateMap<Resource, ResourceReqDto>();
 
             // 章节内容，将源数据（实体）映射到DTO  使用auto里面匹配塑形，简化服务层代码
             CreateMap<Content, ContentDto>()
-                .ForMember(d => d.ChapterName, opt => opt.MapFrom(src =>
+                .ForMember(static d => d.ChapterName, static opt => opt.MapFrom(static src =>
                     src.Chapter == null ? "" : src.Chapter.Name
                 ))
-                .ForMember(d => d.Attachment, opt => opt.MapFrom<UrlFromPathResolver<Content, ContentDto>, string?>(src => src.Attachment))
-                .ForMember(d => d.ContentData, opt => opt.MapFrom<HtmlToPublicUrlResolver<Content, ContentDto>, string?>(src => src.ContentData));
+                .ForMember(static d => d.Attachment, static opt => opt.MapFrom<UrlFromPathResolver<Content, ContentDto>, string?>(static src => src.Attachment))
+                .ForMember(static d => d.ContentData, static opt => opt.MapFrom<HtmlToPublicUrlResolver<Content, ContentDto>, string?>(static src => src.ContentData));
             // 章节内容，将DTO映射到源数据（实体）
             CreateMap<ContentReqDto, Content>()
-                .ForMember(d => d.Attachment, opt => opt.MapFrom<PathNormalizeResolver<ContentReqDto, Content>, string?>(src => src.Attachment))
-                .ForMember(d => d.Video, opt => opt.MapFrom<PathNormalizeResolver<ContentReqDto, Content>, string?>(src => src.Video))
-                .ForMember(d => d.ContentData, opt => opt.MapFrom<HtmlToRelativePathResolver<ContentReqDto, Content>, string?>(src => src.ContentData));
+                .ForMember(static d => d.Attachment, static opt => opt.MapFrom<PathNormalizeResolver<ContentReqDto, Content>, string?>(static src => src.Attachment))
+                .ForMember(static d => d.Video, static opt => opt.MapFrom<PathNormalizeResolver<ContentReqDto, Content>, string?>(static src => src.Video))
+                .ForMember(static d => d.ContentData, static opt => opt.MapFrom<HtmlToRelativePathResolver<ContentReqDto, Content>, string?>(static src => src.ContentData));
             // 章节内容，双向映射（PATCH操作需要）
             CreateMap<Content, ContentReqDto>();
 
             // 课程章节，将源数据（实体）映射到DTO（分类图标/封面出库转URL）
             CreateMap<Chapter, ChapterDto>()
-                .ForMember(d => d.Icon, opt => opt.MapFrom<UrlFromPathResolver<Chapter, ChapterDto>, string?>(src => src.Icon))
-                .ForMember(d => d.Cover, opt => opt.MapFrom<UrlFromPathResolver<Chapter, ChapterDto>, string?>(src => src.Cover));
+                .ForMember(static d => d.Icon, static opt => opt.MapFrom<UrlFromPathResolver<Chapter, ChapterDto>, string?>(static src => src.Icon))
+                .ForMember(static d => d.Cover, static opt => opt.MapFrom<UrlFromPathResolver<Chapter, ChapterDto>, string?>(static src => src.Cover));
             // 课程章节，将DTO映射到源数据（实体）（图标/封面入库归一化）
             CreateMap<ChapterReqDto, Chapter>()
-                .ForMember(d => d.Icon, opt => opt.MapFrom<PathNormalizeResolver<ChapterReqDto, Chapter>, string?>(src => src.Icon))
-                .ForMember(d => d.Cover, opt => opt.MapFrom<PathNormalizeResolver<ChapterReqDto, Chapter>, string?>(src => src.Cover));
+                .ForMember(static d => d.Icon, static opt => opt.MapFrom<PathNormalizeResolver<ChapterReqDto, Chapter>, string?>(static src => src.Icon))
+                .ForMember(static d => d.Cover, static opt => opt.MapFrom<PathNormalizeResolver<ChapterReqDto, Chapter>, string?>(static src => src.Cover));
             // 课程章节，双向映射（PATCH操作需要）
             CreateMap<Chapter, ChapterReqDto>();
             // 课程章节 -> 选项树 DTO（轻量）

@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -35,7 +34,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Advert",
                 schema: "app",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -46,16 +45,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Advert", x => x.Id);
+                    table.PrimaryKey("PK_Advert", static x => x.Id);
                 },
                 comment: "广告位");
 
             migrationBuilder.CreateTable(
                 name: "Area",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -63,16 +62,16 @@ namespace DataAccess.Migrations
                     Title = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "标题"),
                     SortId = table.Column<int>(type: "int", nullable: false, comment: "排序数字")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Area", x => x.Id);
+                    table.PrimaryKey("PK_Area", static x => x.Id);
                 },
                 comment: "全国省市区");
 
             migrationBuilder.CreateTable(
                 name: "Category",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -92,16 +91,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Category", x => x.Id);
+                    table.PrimaryKey("PK_Category", static x => x.Id);
                 },
                 comment: "文章类别");
 
             migrationBuilder.CreateTable(
                 name: "Chapter",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -131,12 +130,12 @@ namespace DataAccess.Migrations
                     SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序值"),
                     ExtendedProperties = table.Column<string>(type: "text", nullable: true, comment: "扩展属性")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Chapter", x => x.Id);
+                    table.PrimaryKey("PK_Chapter", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Chapter_Chapter_ParentId",
-                        column: x => x.ParentId,
+                        column: static x => x.ParentId,
                         principalSchema: "learning",
                         principalTable: "Chapter",
                         principalColumn: "Id");
@@ -146,23 +145,23 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Config",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Type = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "配置类型"),
                     JsonData = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "Json格式数据")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Config", x => x.Id);
+                    table.PrimaryKey("PK_Config", static x => x.Id);
                 },
                 comment: "系统配置");
 
             migrationBuilder.CreateTable(
                 name: "CourseCategory",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -191,12 +190,12 @@ namespace DataAccess.Migrations
                     SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序值"),
                     ExtendedProperties = table.Column<string>(type: "text", nullable: true, comment: "扩展属性")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_CourseCategory", x => x.Id);
+                    table.PrimaryKey("PK_CourseCategory", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_CourseCategory_CourseCategory_ParentId",
-                        column: x => x.ParentId,
+                        column: static x => x.ParentId,
                         principalSchema: "learning",
                         principalTable: "CourseCategory",
                         principalColumn: "Id");
@@ -206,7 +205,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Feedback",
                 schema: "app",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -219,16 +218,16 @@ namespace DataAccess.Migrations
                     ReplyTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "回复时间"),
                     Status = table.Column<byte>(type: "tinyint", nullable: false, comment: "状态(0未审核1正常)")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Feedback", x => x.Id);
+                    table.PrimaryKey("PK_Feedback", static x => x.Id);
                 },
                 comment: "留言反馈");
 
             migrationBuilder.CreateTable(
                 name: "FileAsset",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -248,16 +247,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_FileAsset", x => x.Id);
+                    table.PrimaryKey("PK_FileAsset", static x => x.Id);
                 },
                 comment: "通用文件资产");
 
             migrationBuilder.CreateTable(
                 name: "Group",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -271,16 +270,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Group", x => x.Id);
+                    table.PrimaryKey("PK_Group", static x => x.Id);
                 },
                 comment: "会员组表");
 
             migrationBuilder.CreateTable(
                 name: "Job",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -302,16 +301,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Job", x => x.Id);
+                    table.PrimaryKey("PK_Job", static x => x.Id);
                 },
                 comment: "通用任务表");
 
             migrationBuilder.CreateTable(
                 name: "JobItem",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -330,16 +329,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_JobItem", x => x.Id);
+                    table.PrimaryKey("PK_JobItem", static x => x.Id);
                 },
                 comment: "通用任务明细表");
 
             migrationBuilder.CreateTable(
                 name: "Label",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -349,16 +348,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Label", x => x.Id);
+                    table.PrimaryKey("PK_Label", static x => x.Id);
                 },
                 comment: "文章标签");
 
             migrationBuilder.CreateTable(
                 name: "Links",
                 schema: "app",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -372,16 +371,16 @@ namespace DataAccess.Migrations
                     Status = table.Column<byte>(type: "tinyint", nullable: false, comment: "状态(0未审核1正常)"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Links", x => x.Id);
+                    table.PrimaryKey("PK_Links", static x => x.Id);
                 },
                 comment: "友情链接");
 
             migrationBuilder.CreateTable(
                 name: "ManagerLog",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -407,16 +406,16 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ManagerLog", x => x.Id);
+                    table.PrimaryKey("PK_ManagerLog", static x => x.Id);
                 },
                 comment: "管理日志");
 
             migrationBuilder.CreateTable(
                 name: "ManagerMenu",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -436,16 +435,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ManagerMenu", x => x.Id);
+                    table.PrimaryKey("PK_ManagerMenu", static x => x.Id);
                 },
                 comment: "导航菜单");
 
             migrationBuilder.CreateTable(
                 name: "ManagerMenuModel",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -460,16 +459,16 @@ namespace DataAccess.Migrations
                     Resource = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "资源权限"),
                     SortId = table.Column<int>(type: "int", nullable: false, comment: "排序数字")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ManagerMenuModel", x => x.Id);
+                    table.PrimaryKey("PK_ManagerMenuModel", static x => x.Id);
                 },
                 comment: "导航菜单生成模型");
 
             migrationBuilder.CreateTable(
                 name: "Menu",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -484,16 +483,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Menu", x => x.Id);
+                    table.PrimaryKey("PK_Menu", static x => x.Id);
                 },
                 comment: "站点菜单");
 
             migrationBuilder.CreateTable(
                 name: "NotifyTemplate",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -505,16 +504,16 @@ namespace DataAccess.Migrations
                     IsSystem = table.Column<byte>(type: "tinyint", nullable: false, comment: "系统默认"),
                     UpdateTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "更新时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_NotifyTemplate", x => x.Id);
+                    table.PrimaryKey("PK_NotifyTemplate", static x => x.Id);
                 },
                 comment: "系统通知模板");
 
             migrationBuilder.CreateTable(
                 name: "Payment",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -527,16 +526,16 @@ namespace DataAccess.Migrations
                     SortId = table.Column<int>(type: "int", nullable: false, comment: "排序数字"),
                     Status = table.Column<byte>(type: "tinyint", nullable: false, comment: "状态")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Payment", x => x.Id);
+                    table.PrimaryKey("PK_Payment", static x => x.Id);
                 },
                 comment: "支付方式");
 
             migrationBuilder.CreateTable(
                 name: "Question",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -566,16 +565,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Question", x => x.Id);
+                    table.PrimaryKey("PK_Question", static x => x.Id);
                 },
                 comment: "题目表");
 
             migrationBuilder.CreateTable(
                 name: "QuestionBank",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -594,16 +593,16 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_QuestionBank", x => x.Id);
+                    table.PrimaryKey("PK_QuestionBank", static x => x.Id);
                 },
                 comment: "题库表");
 
             migrationBuilder.CreateTable(
                 name: "QuestionCategory",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -631,12 +630,12 @@ namespace DataAccess.Migrations
                     SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序值"),
                     ExtendedProperties = table.Column<string>(type: "text", nullable: true, comment: "扩展属性")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_QuestionCategory", x => x.Id);
+                    table.PrimaryKey("PK_QuestionCategory", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_QuestionCategory_QuestionCategory_ParentId",
-                        column: x => x.ParentId,
+                        column: static x => x.ParentId,
                         principalSchema: "testing",
                         principalTable: "QuestionCategory",
                         principalColumn: "Id");
@@ -646,7 +645,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Resource",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -668,16 +667,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Resource", x => x.Id);
+                    table.PrimaryKey("PK_Resource", static x => x.Id);
                 },
                 comment: "完整审计实体基类");
 
             migrationBuilder.CreateTable(
                 name: "Role",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -688,16 +687,16 @@ namespace DataAccess.Migrations
                     NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Role", x => x.Id);
+                    table.PrimaryKey("PK_Role", static x => x.Id);
                 },
                 comment: "应用角色");
 
             migrationBuilder.CreateTable(
                 name: "School",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -740,16 +739,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_School", x => x.Id);
+                    table.PrimaryKey("PK_School", static x => x.Id);
                 },
                 comment: "学校信息");
 
             migrationBuilder.CreateTable(
                 name: "Site",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -773,16 +772,16 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Site", x => x.Id);
+                    table.PrimaryKey("PK_Site", static x => x.Id);
                 },
                 comment: "站点列表");
 
             migrationBuilder.CreateTable(
                 name: "User",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -807,16 +806,16 @@ namespace DataAccess.Migrations
                     LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
                     AccessFailedCount = table.Column<int>(type: "int", nullable: false)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_User", x => x.Id);
+                    table.PrimaryKey("PK_User", static x => x.Id);
                 },
                 comment: "应用用户");
 
             migrationBuilder.CreateTable(
                 name: "WorkTemplate",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -838,16 +837,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_WorkTemplate", x => x.Id);
+                    table.PrimaryKey("PK_WorkTemplate", static x => x.Id);
                 },
                 comment: "完整审计实体基类");
 
             migrationBuilder.CreateTable(
                 name: "AdvertBanner",
                 schema: "app",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -863,12 +862,12 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_AdvertBanner", x => x.Id);
+                    table.PrimaryKey("PK_AdvertBanner", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_AdvertBanner_Advert_AdvertId",
-                        column: x => x.AdvertId,
+                        column: static x => x.AdvertId,
                         principalSchema: "app",
                         principalTable: "Advert",
                         principalColumn: "Id",
@@ -879,7 +878,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Content",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -911,12 +910,12 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Content", x => x.Id);
+                    table.PrimaryKey("PK_Content", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Content_Chapter_ChapterId",
-                        column: x => x.ChapterId,
+                        column: static x => x.ChapterId,
                         principalSchema: "learning",
                         principalTable: "Chapter",
                         principalColumn: "Id",
@@ -927,7 +926,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Course",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -970,12 +969,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Course", x => x.Id);
+                    table.PrimaryKey("PK_Course", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Course_CourseCategory_CourseCategoryId",
-                        column: x => x.CourseCategoryId,
+                        column: static x => x.CourseCategoryId,
                         principalSchema: "learning",
                         principalTable: "CourseCategory",
                         principalColumn: "Id");
@@ -985,7 +984,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Paper",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1011,12 +1010,12 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Paper", x => x.Id);
+                    table.PrimaryKey("PK_Paper", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Paper_QuestionBank_QuestionBankId",
-                        column: x => x.QuestionBankId,
+                        column: static x => x.QuestionBankId,
                         principalSchema: "testing",
                         principalTable: "QuestionBank",
                         principalColumn: "Id");
@@ -1026,7 +1025,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "RoleClaim",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1034,12 +1033,12 @@ namespace DataAccess.Migrations
                     ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_RoleClaim", x => x.Id);
+                    table.PrimaryKey("PK_RoleClaim", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_RoleClaim_Role_RoleId",
-                        column: x => x.RoleId,
+                        column: static x => x.RoleId,
                         principalSchema: "system",
                         principalTable: "Role",
                         principalColumn: "Id",
@@ -1049,7 +1048,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "ClassInfo",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1079,12 +1078,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ClassInfo", x => x.Id);
+                    table.PrimaryKey("PK_ClassInfo", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_ClassInfo_School_SchoolId",
-                        column: x => x.SchoolId,
+                        column: static x => x.SchoolId,
                         principalSchema: "system",
                         principalTable: "School",
                         principalColumn: "Id",
@@ -1095,7 +1094,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Channel",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1111,12 +1110,12 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Channel", x => x.Id);
+                    table.PrimaryKey("PK_Channel", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Channel_Site_SiteId",
-                        column: x => x.SiteId,
+                        column: static x => x.SiteId,
                         principalSchema: "system",
                         principalTable: "Site",
                         principalColumn: "Id",
@@ -1127,7 +1126,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "SiteDomain",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1135,12 +1134,12 @@ namespace DataAccess.Migrations
                     Domain = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false, comment: "站点域名"),
                     Remark = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "备注说明")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SiteDomain", x => x.Id);
+                    table.PrimaryKey("PK_SiteDomain", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_SiteDomain_Site_SiteId",
-                        column: x => x.SiteId,
+                        column: static x => x.SiteId,
                         principalSchema: "system",
                         principalTable: "Site",
                         principalColumn: "Id",
@@ -1151,7 +1150,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "SiteOAuth",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1167,12 +1166,12 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SiteOAuth", x => x.Id);
+                    table.PrimaryKey("PK_SiteOAuth", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_SiteOAuth_Site_SiteId",
-                        column: x => x.SiteId,
+                        column: static x => x.SiteId,
                         principalSchema: "system",
                         principalTable: "Site",
                         principalColumn: "Id",
@@ -1183,7 +1182,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "SitePayment",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1200,19 +1199,19 @@ namespace DataAccess.Migrations
                     AddBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "创建人"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SitePayment", x => x.Id);
+                    table.PrimaryKey("PK_SitePayment", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_SitePayment_Payment_PaymentId",
-                        column: x => x.PaymentId,
+                        column: static x => x.PaymentId,
                         principalSchema: "system",
                         principalTable: "Payment",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_SitePayment_Site_SiteId",
-                        column: x => x.SiteId,
+                        column: static x => x.SiteId,
                         principalSchema: "system",
                         principalTable: "Site",
                         principalColumn: "Id",
@@ -1223,7 +1222,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "AttachRecord",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1233,12 +1232,12 @@ namespace DataAccess.Migrations
                     FileName = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "文件名称"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_AttachRecord", x => x.Id);
+                    table.PrimaryKey("PK_AttachRecord", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_AttachRecord_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1249,7 +1248,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "BalanceRecord",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1260,12 +1259,12 @@ namespace DataAccess.Migrations
                     Description = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "备注说明"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_BalanceRecord", x => x.Id);
+                    table.PrimaryKey("PK_BalanceRecord", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_BalanceRecord_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1276,7 +1275,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Manager",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1296,12 +1295,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Manager", x => x.Id);
+                    table.PrimaryKey("PK_Manager", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Manager_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1312,7 +1311,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Member",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1335,26 +1334,26 @@ namespace DataAccess.Migrations
                     CommAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, comment: "佣金总金额"),
                     ExpiryTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "到期时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Member", x => x.Id);
+                    table.PrimaryKey("PK_Member", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Member_Group_GroupId",
-                        column: x => x.GroupId,
+                        column: static x => x.GroupId,
                         principalSchema: "member",
                         principalTable: "Group",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Member_Site_SiteId",
-                        column: x => x.SiteId,
+                        column: static x => x.SiteId,
                         principalSchema: "system",
                         principalTable: "Site",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Member_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1365,7 +1364,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Message",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1376,12 +1375,12 @@ namespace DataAccess.Migrations
                     IsRead = table.Column<byte>(type: "tinyint", nullable: false, comment: "是否已读"),
                     ReadTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "读取时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Message", x => x.Id);
+                    table.PrimaryKey("PK_Message", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Message_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1392,7 +1391,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "PointRecord",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1403,12 +1402,12 @@ namespace DataAccess.Migrations
                     Description = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "备注说明"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_PointRecord", x => x.Id);
+                    table.PrimaryKey("PK_PointRecord", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_PointRecord_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1419,7 +1418,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Recharge",
                 schema: "member",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1429,12 +1428,12 @@ namespace DataAccess.Migrations
                     Status = table.Column<byte>(type: "tinyint", nullable: false, comment: "充值状态(0待办1完成2取消)"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Recharge", x => x.Id);
+                    table.PrimaryKey("PK_Recharge", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Recharge_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1445,7 +1444,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "UserClaim",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1453,12 +1452,12 @@ namespace DataAccess.Migrations
                     ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_UserClaim", x => x.Id);
+                    table.PrimaryKey("PK_UserClaim", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_UserClaim_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1468,19 +1467,19 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "UserLogin",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     ProviderKey = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     ProviderDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UserId = table.Column<int>(type: "int", nullable: false)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_UserLogin", x => new { x.LoginProvider, x.ProviderKey });
+                    table.PrimaryKey("PK_UserLogin", static x => new { x.LoginProvider, x.ProviderKey });
                     table.ForeignKey(
                         name: "FK_UserLogin_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1490,24 +1489,24 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "UserRole",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     UserId = table.Column<int>(type: "int", nullable: false),
                     RoleId = table.Column<int>(type: "int", nullable: false)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_UserRole", x => new { x.UserId, x.RoleId });
+                    table.PrimaryKey("PK_UserRole", static x => new { x.UserId, x.RoleId });
                     table.ForeignKey(
                         name: "FK_UserRole_Role_RoleId",
-                        column: x => x.RoleId,
+                        column: static x => x.RoleId,
                         principalSchema: "system",
                         principalTable: "Role",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_UserRole_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1517,19 +1516,19 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "UserToken",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     UserId = table.Column<int>(type: "int", nullable: false),
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_UserToken", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.PrimaryKey("PK_UserToken", static x => new { x.UserId, x.LoginProvider, x.Name });
                     table.ForeignKey(
                         name: "FK_UserToken_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -1539,7 +1538,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "CourseResourceMap",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1552,19 +1551,19 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_CourseResourceMap", x => x.Id);
+                    table.PrimaryKey("PK_CourseResourceMap", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_CourseResourceMap_Course_CourseId",
-                        column: x => x.CourseId,
+                        column: static x => x.CourseId,
                         principalSchema: "learning",
                         principalTable: "Course",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_CourseResourceMap_Resource_ResourceId",
-                        column: x => x.ResourceId,
+                        column: static x => x.ResourceId,
                         principalSchema: "learning",
                         principalTable: "Resource",
                         principalColumn: "Id",
@@ -1575,7 +1574,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Work",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1610,25 +1609,25 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Work", x => x.Id);
+                    table.PrimaryKey("PK_Work", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Work_Chapter_ChapterId",
-                        column: x => x.ChapterId,
+                        column: static x => x.ChapterId,
                         principalSchema: "learning",
                         principalTable: "Chapter",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Work_Course_CourseId",
-                        column: x => x.CourseId,
+                        column: static x => x.CourseId,
                         principalSchema: "learning",
                         principalTable: "Course",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Work_WorkTemplate_TemplateId",
-                        column: x => x.TemplateId,
+                        column: static x => x.TemplateId,
                         principalSchema: "learning",
                         principalTable: "WorkTemplate",
                         principalColumn: "Id",
@@ -1639,7 +1638,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "PaperQuestion",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1667,18 +1666,18 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_PaperQuestion", x => x.Id);
+                    table.PrimaryKey("PK_PaperQuestion", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_PaperQuestion_Paper_TestPaperId",
-                        column: x => x.TestPaperId,
+                        column: static x => x.TestPaperId,
                         principalSchema: "testing",
                         principalTable: "Paper",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_PaperQuestion_Question_QuestionId",
-                        column: x => x.QuestionId,
+                        column: static x => x.QuestionId,
                         principalSchema: "testing",
                         principalTable: "Question",
                         principalColumn: "Id");
@@ -1688,7 +1687,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "PaperSection",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1727,12 +1726,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_PaperSection", x => x.Id);
+                    table.PrimaryKey("PK_PaperSection", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_PaperSection_Paper_TestPaperId",
-                        column: x => x.TestPaperId,
+                        column: static x => x.TestPaperId,
                         principalSchema: "testing",
                         principalTable: "Paper",
                         principalColumn: "Id",
@@ -1743,7 +1742,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Quiz",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1793,24 +1792,24 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Quiz", x => x.Id);
+                    table.PrimaryKey("PK_Quiz", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Quiz_Course_CourseId",
-                        column: x => x.CourseId,
+                        column: static x => x.CourseId,
                         principalSchema: "learning",
                         principalTable: "Course",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Quiz_Paper_TestPaperId",
-                        column: x => x.TestPaperId,
+                        column: static x => x.TestPaperId,
                         principalSchema: "testing",
                         principalTable: "Paper",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Quiz_Paper_TestPaperId1",
-                        column: x => x.TestPaperId1,
+                        column: static x => x.TestPaperId1,
                         principalSchema: "testing",
                         principalTable: "Paper",
                         principalColumn: "Id",
@@ -1821,7 +1820,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "ManagerClass",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1842,12 +1841,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ManagerClass", x => x.Id);
+                    table.PrimaryKey("PK_ManagerClass", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_ManagerClass_ClassInfo_ClassId",
-                        column: x => x.ClassId,
+                        column: static x => x.ClassId,
                         principalSchema: "system",
                         principalTable: "ClassInfo",
                         principalColumn: "Id",
@@ -1858,7 +1857,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Article",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1887,12 +1886,12 @@ namespace DataAccess.Migrations
                     UpdateBy = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "更新人"),
                     UpdateTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "更新时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Article", x => x.Id);
+                    table.PrimaryKey("PK_Article", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Article_Channel_ChannelId",
-                        column: x => x.ChannelId,
+                        column: static x => x.ChannelId,
                         principalSchema: "system",
                         principalTable: "Channel",
                         principalColumn: "Id",
@@ -1903,7 +1902,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Contribute",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1925,12 +1924,12 @@ namespace DataAccess.Migrations
                     UpdateBy = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "更新人"),
                     UpdateTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "更新时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Contribute", x => x.Id);
+                    table.PrimaryKey("PK_Contribute", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Contribute_Channel_ChannelId",
-                        column: x => x.ChannelId,
+                        column: static x => x.ChannelId,
                         principalSchema: "system",
                         principalTable: "Channel",
                         principalColumn: "Id",
@@ -1941,7 +1940,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "SiteChannelField",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1959,12 +1958,12 @@ namespace DataAccess.Migrations
                     ValidPattern = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true, comment: "验证正则表达式"),
                     SortId = table.Column<int>(type: "int", nullable: true)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SiteChannelField", x => x.Id);
+                    table.PrimaryKey("PK_SiteChannelField", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_SiteChannelField_Channel_ChannelId",
-                        column: x => x.ChannelId,
+                        column: static x => x.ChannelId,
                         principalSchema: "system",
                         principalTable: "Channel",
                         principalColumn: "Id",
@@ -1975,7 +1974,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "SiteOAuthLogin",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -1985,19 +1984,19 @@ namespace DataAccess.Migrations
                     OpenId = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "OpenId"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SiteOAuthLogin", x => x.Id);
+                    table.PrimaryKey("PK_SiteOAuthLogin", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_SiteOAuthLogin_SiteOAuth_OAuthId",
-                        column: x => x.OAuthId,
+                        column: static x => x.OAuthId,
                         principalSchema: "system",
                         principalTable: "SiteOAuth",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_SiteOAuthLogin_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -2008,7 +2007,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "OrderPayments",
                 schema: "order",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2025,24 +2024,24 @@ namespace DataAccess.Migrations
                     EndTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CompleteTime = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_OrderPayments", x => x.Id);
+                    table.PrimaryKey("PK_OrderPayments", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_OrderPayments_Recharge_RechargeId",
-                        column: x => x.RechargeId,
+                        column: static x => x.RechargeId,
                         principalSchema: "member",
                         principalTable: "Recharge",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_OrderPayments_SitePayment_PaymentId",
-                        column: x => x.PaymentId,
+                        column: static x => x.PaymentId,
                         principalSchema: "system",
                         principalTable: "SitePayment",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_OrderPayments_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -2053,7 +2052,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "WorkSubmit",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2079,12 +2078,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_WorkSubmit", x => x.Id);
+                    table.PrimaryKey("PK_WorkSubmit", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_WorkSubmit_Work_WorkId",
-                        column: x => x.WorkId,
+                        column: static x => x.WorkId,
                         principalSchema: "learning",
                         principalTable: "Work",
                         principalColumn: "Id",
@@ -2095,7 +2094,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "PaperStrategy",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2126,25 +2125,25 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_PaperStrategy", x => x.Id);
+                    table.PrimaryKey("PK_PaperStrategy", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_PaperStrategy_PaperSection_SectionId",
-                        column: x => x.SectionId,
+                        column: static x => x.SectionId,
                         principalSchema: "testing",
                         principalTable: "PaperSection",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_PaperStrategy_Paper_TestPaperId",
-                        column: x => x.TestPaperId,
+                        column: static x => x.TestPaperId,
                         principalSchema: "testing",
                         principalTable: "Paper",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_PaperStrategy_QuestionCategory_QuestionCategoryId",
-                        column: x => x.QuestionCategoryId,
+                        column: static x => x.QuestionCategoryId,
                         principalSchema: "testing",
                         principalTable: "QuestionCategory",
                         principalColumn: "Id");
@@ -2154,7 +2153,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "AnswerSheet",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2194,18 +2193,18 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<int>(type: "int", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_AnswerSheet", x => x.Id);
+                    table.PrimaryKey("PK_AnswerSheet", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_AnswerSheet_Member_MemberId",
-                        column: x => x.MemberId,
+                        column: static x => x.MemberId,
                         principalSchema: "member",
                         principalTable: "Member",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AnswerSheet_Quiz_QuizId",
-                        column: x => x.QuizId,
+                        column: static x => x.QuizId,
                         principalSchema: "testing",
                         principalTable: "Quiz",
                         principalColumn: "Id");
@@ -2215,7 +2214,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Album",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2226,12 +2225,12 @@ namespace DataAccess.Migrations
                     SortId = table.Column<int>(type: "int", nullable: false, comment: "排序数字"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Album", x => x.Id);
+                    table.PrimaryKey("PK_Album", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Album_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
@@ -2242,7 +2241,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Attach",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2256,12 +2255,12 @@ namespace DataAccess.Migrations
                     SortId = table.Column<int>(type: "int", nullable: false, comment: "排序数字"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Attach", x => x.Id);
+                    table.PrimaryKey("PK_Attach", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Attach_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
@@ -2272,26 +2271,26 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "CategoryRelation",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ArticleId = table.Column<long>(type: "bigint", nullable: false, comment: "所属文章ID"),
                     CategoryId = table.Column<int>(type: "int", nullable: false, comment: "所属分类ID")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_CategoryRelation", x => x.Id);
+                    table.PrimaryKey("PK_CategoryRelation", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_CategoryRelation_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_CategoryRelation_Category_CategoryId",
-                        column: x => x.CategoryId,
+                        column: static x => x.CategoryId,
                         principalSchema: "article",
                         principalTable: "Category",
                         principalColumn: "Id",
@@ -2302,7 +2301,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Comment",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2322,19 +2321,19 @@ namespace DataAccess.Migrations
                     IsDelete = table.Column<byte>(type: "tinyint", nullable: false, comment: "是否已删除(0否1是)"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Comment", x => x.Id);
+                    table.PrimaryKey("PK_Comment", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Comment_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Comment_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -2345,7 +2344,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "FieldValue",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2354,12 +2353,12 @@ namespace DataAccess.Migrations
                     FieldName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "字段名"),
                     FieldValue = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "字段值")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_FieldValue", x => x.Id);
+                    table.PrimaryKey("PK_FieldValue", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_FieldValue_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
@@ -2370,26 +2369,26 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Group",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ArticleId = table.Column<long>(type: "bigint", nullable: false, comment: "所属文章ID"),
                     GroupId = table.Column<int>(type: "int", nullable: false, comment: "所属会员组ID")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Group", x => x.Id);
+                    table.PrimaryKey("PK_Group", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Group_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Group_Group_GroupId",
-                        column: x => x.GroupId,
+                        column: static x => x.GroupId,
                         principalSchema: "member",
                         principalTable: "Group",
                         principalColumn: "Id",
@@ -2400,26 +2399,26 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "LabelRelation",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ArticleId = table.Column<long>(type: "bigint", nullable: false, comment: "所属文章ID"),
                     LabelId = table.Column<int>(type: "int", nullable: false, comment: "所属标签ID")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_LabelRelation", x => x.Id);
+                    table.PrimaryKey("PK_LabelRelation", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_LabelRelation_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_LabelRelation_Label_LabelId",
-                        column: x => x.LabelId,
+                        column: static x => x.LabelId,
                         principalSchema: "article",
                         principalTable: "Label",
                         principalColumn: "Id",
@@ -2430,7 +2429,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "Like",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2438,19 +2437,19 @@ namespace DataAccess.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false, comment: "所属用户ID"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "点赞时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Like", x => x.Id);
+                    table.PrimaryKey("PK_Like", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_Like_Article_ArticleId",
-                        column: x => x.ArticleId,
+                        column: static x => x.ArticleId,
                         principalSchema: "article",
                         principalTable: "Article",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Like_User_UserId",
-                        column: x => x.UserId,
+                        column: static x => x.UserId,
                         principalSchema: "system",
                         principalTable: "User",
                         principalColumn: "Id",
@@ -2461,7 +2460,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "WorkReview",
                 schema: "learning",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2485,12 +2484,12 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_WorkReview", x => x.Id);
+                    table.PrimaryKey("PK_WorkReview", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_WorkReview_WorkSubmit_SubmissionId",
-                        column: x => x.SubmissionId,
+                        column: static x => x.SubmissionId,
                         principalSchema: "learning",
                         principalTable: "WorkSubmit",
                         principalColumn: "Id",
@@ -2501,7 +2500,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "AnswerSheetItem",
                 schema: "testing",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2533,37 +2532,37 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_AnswerSheetItem", x => x.Id);
+                    table.PrimaryKey("PK_AnswerSheetItem", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_AnswerSheetItem_AnswerSheet_AnswerSheetId",
-                        column: x => x.AnswerSheetId,
+                        column: static x => x.AnswerSheetId,
                         principalSchema: "testing",
                         principalTable: "AnswerSheet",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AnswerSheetItem_PaperQuestion_TestPaperQuestionId",
-                        column: x => x.TestPaperQuestionId,
+                        column: static x => x.TestPaperQuestionId,
                         principalSchema: "testing",
                         principalTable: "PaperQuestion",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AnswerSheetItem_PaperQuestion_TestPaperQuestionId1",
-                        column: x => x.TestPaperQuestionId1,
+                        column: static x => x.TestPaperQuestionId1,
                         principalSchema: "testing",
                         principalTable: "PaperQuestion",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_AnswerSheetItem_Paper_TestPaperId",
-                        column: x => x.TestPaperId,
+                        column: static x => x.TestPaperId,
                         principalSchema: "testing",
                         principalTable: "Paper",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AnswerSheetItem_Question_QuestionId",
-                        column: x => x.QuestionId,
+                        column: static x => x.QuestionId,
                         principalSchema: "testing",
                         principalTable: "Question",
                         principalColumn: "Id");
@@ -2573,7 +2572,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "CommentLike",
                 schema: "article",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -2581,12 +2580,12 @@ namespace DataAccess.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false, comment: "所属用户ID"),
                     AddTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "点赞时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_CommentLike", x => x.Id);
+                    table.PrimaryKey("PK_CommentLike", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_CommentLike_Comment_CommentId",
-                        column: x => x.CommentId,
+                        column: static x => x.CommentId,
                         principalSchema: "article",
                         principalTable: "Comment",
                         principalColumn: "Id",

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Domain.Dtos.Login
 {
     /// <summary>
@@ -22,6 +18,6 @@ namespace Domain.Dtos.Login
         /// <summary>
         /// 是否强制修改密码
         /// </summary>
-        public bool ForceChangePassword { get; set; } = false;
+        public bool ForceChangePassword { get; set; }
     }
 }

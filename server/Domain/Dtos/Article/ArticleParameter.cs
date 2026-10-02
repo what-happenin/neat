@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Article
@@ -10,11 +7,11 @@ namespace Domain.Dtos.Article
         /// <summary>
         /// 分类主键
         /// </summary>
-        public int CategoryId { get; set; } = 0;
+        public int CategoryId { get; set; }
         /// <summary>
         /// 标签主键
         /// </summary>
-        public int LabelId { get; set; } = 0;
+        public int LabelId { get; set; }
         /// <summary>
         /// 开始日期
         /// </summary>

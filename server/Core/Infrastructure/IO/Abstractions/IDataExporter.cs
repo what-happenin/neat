@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Models;
 
 namespace Core.Infrastructure.IO.Abstractions

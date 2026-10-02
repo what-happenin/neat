@@ -1,17 +1,13 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Urls;
 using Microsoft.AspNetCore.Http;
 using Core.Exceptions;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
-using Domain.Dtos.Common;
 using Domain.Dtos.DataOrg.SmartRefine;
 using Domain.Entities.DataOrg;
-using Services.System;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Contracts.DataOrg;
@@ -46,15 +42,15 @@ namespace Services.DataOrg
         {
             IQueryable<RefineTemplate> query = _context.Set<RefineTemplate>()
                 .ApplyFilters(searchParam) // 使用扩展方法封装通用筛选
-                .Include(x => x.Group)
-                .Include(x => x.TemplateFile);
+                .Include(static x => x.Group)
+                .Include(static x => x.TemplateFile);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,Id";
-            query = query.OrderByBatch<RefineTemplate>(orderBy);
+            query = query.OrderByBatch(orderBy);
 
             var page = await PaginationList<RefineTemplate>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<TemplateDto>>(page.Items);
-            
+
             // Populate URLs
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null)
@@ -79,9 +75,9 @@ namespace Services.DataOrg
             var param = new TemplateParameter { GroupId = groupId, IsActive = true };
             var query = _context.Set<RefineTemplate>()
                 .ApplyFilters(param)
-                .Include(x => x.TemplateFile);
+                .Include(static x => x.TemplateFile);
 
-            var list = await query.OrderBy(x => x.SortOrder).ThenBy(x => x.Id).ToListAsync();
+            var list = await query.OrderBy(static x => x.SortOrder).ThenBy(static x => x.Id).ToListAsync();
             var dtoItems = _mapper.Map<List<TemplateDto>>(list);
 
             // Populate URLs
@@ -116,7 +112,9 @@ namespace Services.DataOrg
         {
             var entity = await _context.Set<RefineTemplate>().FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null)
+            {
                 throw new ResponseException(_textProvider.Get("DataOrg.SmartRefine.Template.NotFound", id));
+            }
 
             _mapper.Map(reqDto, entity);
             return await base.UpdateAsync(entity);
@@ -128,7 +126,10 @@ namespace Services.DataOrg
         public async Task<bool> DeleteAsync(Expression<Func<RefineTemplate, bool>> funcWhere)
         {
             var list = await _context.Set<RefineTemplate>().Where(funcWhere).ToListAsync();
-            if (!list.Any()) return false;
+            if (!list.Any())
+            {
+                return false;
+            }
 
             foreach (var item in list)
             {

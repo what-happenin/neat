@@ -1,6 +1,4 @@
-using Domain.Entities.Testing;
 using Domain.Dtos.Testing;
-using System.Linq;
 
 namespace DataAccess.Extensions
 {
@@ -46,19 +44,23 @@ namespace DataAccess.Extensions
         public static IQueryable<Question> WhereActive(this IQueryable<Question> query)
         {
             // 注意：Question 可能还有 IsVisible 字段，但 IsActive 通常指“启用/停用”状态
-            return query.Where(x => x.IsActive);
+            return query.Where(static x => x.IsActive);
         }
-        
+
         /// <summary>
         /// 题目关键字搜索
         /// </summary>
         public static IQueryable<Question> Search(this IQueryable<Question> query, string? keyword)
         {
-             if (string.IsNullOrWhiteSpace(keyword)) return query;
-             var kw = keyword.Trim();
-             return query.Where(x => (x.Title != null && x.Title.Contains(kw))
-                              || (x.Content != null && x.Content.Contains(kw))
-                              || (x.Tags != null && x.Tags.Contains(kw)));
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return query;
+            }
+
+            var kw = keyword.Trim();
+            return query.Where(x => (x.Title != null && x.Title.Contains(kw))
+                             || (x.Content != null && x.Content.Contains(kw))
+                             || (x.Tags != null && x.Tags.Contains(kw)));
         }
         #endregion
     }

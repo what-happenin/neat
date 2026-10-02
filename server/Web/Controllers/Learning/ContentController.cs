@@ -1,16 +1,10 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Learning;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities.Learning;
-using Domain.Dtos.Learning;
 using Core.Helpers;
-using Domain.Dtos;
 
 namespace Web.Controllers.Learning
 {
@@ -37,7 +31,10 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> Options([FromQuery] ContentParameter query)
         {
             // 兜底保护
-            if (query == null) query = new ContentParameter();
+            if (query == null)
+            {
+                query = new ContentParameter();
+            }
 
             var result = await _contentService.GetOptionsAsync(query);
             return Ok(result);
@@ -85,11 +82,11 @@ namespace Web.Controllers.Learning
         {
             var content = await _contentService.QueryAsync<Content>(c => c.Id == id)
                 ?? throw new ResponseException($"内容[{id}]不存在或已删除");
-            
+
             var result = _mapper.Map<ContentDto>(content);
             // 补充所属章节名称
             result.ChapterName = await _contentService.GetChapterNameAsync(id);
-            
+
             return Ok(result);
         }
 
@@ -110,7 +107,7 @@ namespace Web.Controllers.Learning
             var result = _mapper.Map<ContentDto>(newEntity);
             // 补充所属章节名称
             result.ChapterName = await _contentService.GetChapterNameAsync(result.Id);
-            
+
             return Ok(result);
         }
 

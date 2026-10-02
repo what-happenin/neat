@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Domain.Dtos.DataOrg.SmartRefine
 {
     /// <summary>
@@ -51,6 +49,6 @@ namespace Domain.Dtos.DataOrg.SmartRefine
         /// <summary>
         /// 是否必填 (根据是否有空值推断，或者默认非必填)
         /// </summary>
-        public bool IsRequired { get; set; } = false;
+        public bool IsRequired { get; set; }
     }
 }

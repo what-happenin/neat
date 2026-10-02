@@ -1,9 +1,6 @@
-using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Contracts;
 using Domain.Alipay;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Services.Payment.Alipay

@@ -1,13 +1,9 @@
-using System;
-using System.Linq;
 using Core.Enums;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Domain.Entities.System;
-using Domain.Dtos.System;
 using AutoMapper;
 
 namespace Web.Controllers.System
@@ -115,9 +111,9 @@ namespace Web.Controllers.System
             }
 
             var idList = ids.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(x => long.TryParse(x, out var value) ? value : (long?)null)
-                .Where(x => x.HasValue)
-                .Select(x => x!.Value)
+                .Select(static x => long.TryParse(x, out var value) ? value : (long?)null)
+                .Where(static x => x.HasValue)
+                .Select(static x => x!.Value)
                 .ToList();
 
             if (idList.Count == 0)

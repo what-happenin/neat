@@ -4,8 +4,6 @@ using Core.Enums;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -78,7 +76,7 @@ namespace Web.Controllers.System
                 ?? throw new ResponseException($"系统配置不存在或已删除。");
 
             model.JsonData = JsonHelper.GetJson(modelDto);
-            var result = await _configService.UpdateAsync<SysConfig>(model);
+            var result = await _configService.UpdateAsync(model);
             if (!result)
             {
                 //抛出自定义异常错误
@@ -148,7 +146,7 @@ namespace Web.Controllers.System
 
             // 6) 验证通过：把修改后的 DTO 序列化回 JSON，并持久化到数据库
             model.JsonData = JsonHelper.GetJson(dto);
-            var result = await _configService.UpdateAsync<SysConfig>(model);
+            var result = await _configService.UpdateAsync(model);
             if (!result)
             {
                 throw new ResponseException("保存过程中发生错误。");
@@ -171,7 +169,7 @@ namespace Web.Controllers.System
                 ?? throw new ResponseException($"会员配置不存在或已删除");
 
             model.JsonData = JsonHelper.GetJson(modelDto);
-            var result = await _configService.UpdateAsync<SysConfig>(model);
+            var result = await _configService.UpdateAsync(model);
             if (!result)
             {
                 //抛出自定义异常错误

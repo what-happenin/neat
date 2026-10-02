@@ -1,7 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using Microsoft.EntityFrameworkCore;
-using Domain.Entities.System;
-
 namespace Domain.Enums.System
 {
     /// <summary>

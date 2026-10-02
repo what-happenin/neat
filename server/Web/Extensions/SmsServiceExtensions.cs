@@ -1,5 +1,4 @@
 using Core.Infrastructure.Sms;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {
@@ -19,7 +18,7 @@ namespace Web.Extensions
             services.AddSingleton<Func<string, ISmsSender>>(serviceProvider => key =>
             {
                 var senders = serviceProvider.GetServices<ISmsSender>();
-                return senders.FirstOrDefault(s => s.ProviderName == key) 
+                return senders.FirstOrDefault(s => s.ProviderName == key)
                        ?? throw new ArgumentException($"未找到名为 {key} 的短信服务提供商");
             });
         }

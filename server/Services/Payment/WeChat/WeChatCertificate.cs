@@ -1,13 +1,10 @@
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Domain.WeChat;
 using System.Collections.Concurrent;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using Core.Infrastructure.Security.Crypto;
 using Core.Infrastructure.Http;
-using System.Net.Http;
 
 namespace Services.Payment.WeChat
 {
@@ -55,8 +52,8 @@ namespace Services.Payment.WeChat
                 { "User-Agent", "Unknown" },
                 { "Accept", "application/json" }
             };
-            
-            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest
+
+            var resp = await _http.SendAsync(new HttpRequest
             {
                 Method = HttpMethod.Get,
                 Url = url,
@@ -135,7 +132,7 @@ namespace Services.Payment.WeChat
             var nonce = Guid.NewGuid().ToString("N");
             var message = $"{method}\n{uri}\n{timestamp}\n{nonce}\n{body}\n";
             var certificate2 = new X509Certificate2(certPath, certPwd, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
-            var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey()!, message);
+            var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey(), message);
             return $"mchid=\"{mchId}\",nonce_str=\"{nonce}\",timestamp=\"{timestamp}\",serial_no=\"{certificate2.GetSerialNumberString()}\",signature=\"{signature}\"";
         }
     }

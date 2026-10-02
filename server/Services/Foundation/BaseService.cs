@@ -1,14 +1,8 @@
-using Core.Enums;
-using Core.Extensions;
-using Core.Helpers;
 using DataAccess.Database;
 using Contracts.Foundation;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Microsoft.EntityFrameworkCore;
-using Domain.Abstractions.Entities;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
-using Contracts.System;
 using DataAccess.Repositories;
 using Core.Models;
 
@@ -24,10 +18,12 @@ namespace Services.Foundation
     /// 2. 提供 DbContext (Scoped)
     /// 3. 代理 Repository 进行数据操作
     /// </remarks>
+    [SuppressMessage("Design", "CA1051:Do not declare visible instance fields",
+        Justification = "基类以 protected readonly 字段形式向派生 Service 暴露 DbContext/缓存/仓储，避免无谓的属性包装。")]
     public class BaseService(AppDbContext context, ICacheService cacheService) : IBaseService
     {
         protected readonly AppDbContext _context = context; // 直接使用注入的Scoped Context
-        protected ICacheService _cacheService { get; private set; } = cacheService; //缓存对象
+        protected readonly ICacheService _cacheService = cacheService; //缓存对象
         protected readonly Repository _repository = new(context, cacheService); // 内部仓储实例
 
         #region 基础查询方法(已经重构推荐直接使用泛性仓储方法)

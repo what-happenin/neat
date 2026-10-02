@@ -1,16 +1,10 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Learning;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities.Learning;
-using Domain.Dtos.Learning;
 using Core.Helpers;
-using Domain.Dtos;
 
 namespace Web.Controllers.Learning
 {
@@ -35,7 +29,10 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> Options([FromQuery] ResourceParameter query)
         {
             // 兜底保护
-            if (query == null) query = new ResourceParameter();
+            if (query == null)
+            {
+                query = new ResourceParameter();
+            }
 
             var result = await _resourceService.GetOptionsAsync(query);
             return Ok(result);

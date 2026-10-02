@@ -1,7 +1,5 @@
-using Web.Filters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.SwaggerGen;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using System.Reflection;
 
@@ -12,7 +10,7 @@ namespace Web.Extensions
         public static IServiceCollection AddSwaggerModule(this IServiceCollection services)
         {
             services.AddEndpointsApiExplorer();
-            services.AddSwaggerGen(options =>
+            services.AddSwaggerGen(static options =>
             {
                 // 新版分组配置
                 options.SwaggerDoc("system", new OpenApiInfo { Version = "v1.0", Title = "系统模块" });
@@ -29,7 +27,7 @@ namespace Web.Extensions
                 // options.SwaggerDoc("admin", new OpenApiInfo { Version = "v1.0", Title = $"后台管理模块" });
 
                 //获取应用程序所在目录(绝对,不受工作目录影响，建议采用此方法获取路径)
-                string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? String.Empty;
+                string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? string.Empty;
                 //项目属性生成配置的xml文件名
                 var xmlFileName = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 // 加载API层的注释文件
@@ -62,12 +60,12 @@ namespace Web.Extensions
                                 Id = "Bearer"
                             }
                         },
-                        new string[] { }
+                        Array.Empty<string>()
                     }
                 });
 
                 // API分组筛选
-                options.DocInclusionPredicate((docName, apiDesc) =>
+                options.DocInclusionPredicate(static (docName, apiDesc) =>
                 {
                     // 获取 GroupName
                     var groupName = apiDesc.ActionDescriptor.EndpointMetadata
@@ -93,7 +91,7 @@ namespace Web.Extensions
 
                 // 自定义排序：按 Controller 名称 + 路由模板 排序
                 // 这样可以将同一控制器的接口聚合在一起，且新旧接口（路由相似）也会靠在一起
-                options.OrderActionsBy(apiDesc => 
+                options.OrderActionsBy(static apiDesc =>
                     $"{apiDesc.ActionDescriptor.RouteValues["controller"]}_{apiDesc.RelativePath}");
             });
 
@@ -103,7 +101,7 @@ namespace Web.Extensions
         public static IApplicationBuilder UseSwaggerModule(this IApplicationBuilder app)
         {
             app.UseSwagger();
-            app.UseSwaggerUI(c =>
+            app.UseSwaggerUI(static c =>
             {
                 c.SwaggerEndpoint($"/swagger/system/swagger.json", "系统模块");
                 c.SwaggerEndpoint($"/swagger/member/swagger.json", "会员模块");
@@ -113,7 +111,7 @@ namespace Web.Extensions
                 c.SwaggerEndpoint($"/swagger/order/swagger.json", "订单模块");
                 c.SwaggerEndpoint($"/swagger/application/swagger.json", "应用模块");
                 c.SwaggerEndpoint($"/swagger/openapi/swagger.json", "开放平台");
-                
+
                 //访问路径为 根域名/swagger/index.html
                 c.RoutePrefix = "swagger";
                 //设置默认收起所有接口文档

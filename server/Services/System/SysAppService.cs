@@ -1,25 +1,14 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using DataAccess.Extensions;
-using Contracts;
 using Contracts.System;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.System;
-using Domain.Dtos;
-using Domain.Dtos.System;
-using Domain.Dtos.Common;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
 
 using DataAccess.Repositories;
 using Core.Models;
@@ -58,7 +47,7 @@ namespace Services.System
             var query = _context.Set<SysApp>().ApplyFilters(searchParam);
 
             // 默认排序
-            query = LinqExtensions.OrderByBatch<SysApp>(query, DefaultSortOrder);
+            query = LinqExtensions.OrderByBatch(query, DefaultSortOrder);
 
             var list = await query.ToListAsync();
             return _mapper.Map<IEnumerable<SysAppDto>>(list);
@@ -73,7 +62,7 @@ namespace Services.System
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
-            query = LinqExtensions.OrderByBatch<SysApp>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var page = await PaginationList<SysApp>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<SysAppDto>>(page.Items);
@@ -88,11 +77,11 @@ namespace Services.System
             var q = _context.Set<SysApp>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<SysApp>(q, DefaultSortOrder);
+            q = LinqExtensions.OrderByBatch(q, DefaultSortOrder);
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(a => new OptionDto { Id = a.Id, Name = a.Name })
+            var rows = await q.Select(static a => new OptionDto { Id = a.Id, Name = a.Name })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();

@@ -1,17 +1,10 @@
-using Core.Enums;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.Sms;
 using DataAccess.Database;
 using Contracts;
-using Domain.Dtos;
-using Services;
-using Domain.Dtos.Config;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Core.Options;
-using Microsoft.EntityFrameworkCore;
 
 namespace Services.System
 {
@@ -50,7 +43,7 @@ namespace Services.System
             }
             //查询系统配置
             var config = await _configService.GetAsync<SmsConfig>();
-            
+
             // 从环境变量获取敏感信息 (通过 Options)
             string? secretId = null;
             string? secretKey = null;
@@ -94,7 +87,7 @@ namespace Services.System
                 TemplateParams = modelDto.TemplateParam
             };
 
-            try 
+            try
             {
                 return await sender.SendAsync(context);
             }

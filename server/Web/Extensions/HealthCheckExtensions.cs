@@ -1,7 +1,5 @@
 using System.Text.Json;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Web.HealthChecks;
 
@@ -58,7 +56,7 @@ namespace Web.Extensions
             // 存活探针：Predicate 恒为 false 表示跳过所有检查，只验证进程本身存活
             endpoints.MapHealthChecks("/health/live", new HealthCheckOptions
             {
-                Predicate = _ => false,
+                Predicate = static _ => false,
                 ResponseWriter = WriteReportAsync
             })
             .AllowAnonymous()
@@ -83,7 +81,7 @@ namespace Web.Extensions
             {
                 status = report.Status.ToString(),
                 totalDurationMs = Math.Round(report.TotalDuration.TotalMilliseconds, 1),
-                entries = report.Entries.Select(entry => new
+                entries = report.Entries.Select(static entry => new
                 {
                     name = entry.Key,
                     status = entry.Value.Status.ToString(),

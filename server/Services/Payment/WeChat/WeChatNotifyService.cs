@@ -1,14 +1,11 @@
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Contracts;
 using Contracts.WeChat;
 using Domain.WeChat;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using Core.Infrastructure.Security.Crypto;
-using System.Security.Cryptography;
 
 namespace Services.Payment.WeChat
 {
@@ -44,9 +41,9 @@ namespace Services.Payment.WeChat
                 throw new ResponseException("Notify Resource is null");
             }
             var resourcePlaintext = _encryptionService.Decrypt(
-                notify.Resource.Nonce ?? string.Empty, 
-                notify.Resource.Ciphertext ?? string.Empty, 
-                notify.Resource.AssociatedData ?? string.Empty, 
+                notify.Resource.Nonce ?? string.Empty,
+                notify.Resource.Ciphertext ?? string.Empty,
+                notify.Resource.AssociatedData ?? string.Empty,
                 wxAccount.Apiv3Key ?? string.Empty);
             //throw new ResponseException($"解密结果：{resourcePlaintext}");
             //返回成功信息
@@ -102,7 +99,7 @@ namespace Services.Payment.WeChat
             }
             var cert = await new WeChatCertificate(_encryptionService, _signatureService, _http).GetCertificateAsync(wxAccount, headers.Serial);
             var message = $"{headers.Timestamp}\n{headers.Nonce}\n{body}\n";
-            var signCheck = _signatureService.Verify(cert?.Certificate?.GetRSAPublicKey()!, message, headers.Signature);
+            var signCheck = _signatureService.Verify(cert?.Certificate?.GetRSAPublicKey(), message, headers.Signature);
             if (!signCheck)
             {
                 throw new ResponseException("sign check fail: check Sign and Data Fail!" + headers.ToJson() + ",,," + body);

@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using Domain.Enums.Learning;
 using Domain.Abstractions.Dtos;
@@ -167,7 +166,7 @@ namespace Domain.Dtos.Learning
         // /// 课程状态（可空）
         // /// </summary>
         // public new CourseStatus? Status { get; set; }
-        
+
     }
 }
 

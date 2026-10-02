@@ -1,8 +1,6 @@
 using Web.Middlewares;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Services;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {
@@ -20,13 +18,13 @@ namespace Web.Extensions
         {
             // 注册 SSE 通道为单例模式，确保所有请求共享同一个连接池
             services.AddSingleton<IRealtimeChannel, SseChannel>();
-            
+
             // 注册连接限制器为单例模式
             services.AddSingleton<IConnectionLimiter, SseConnectionLimiter>();
 
             // 注册实时服务为作用域模式
             services.AddScoped<IRealtimeService, RealtimeService>();
-            
+
             return services;
         }
 

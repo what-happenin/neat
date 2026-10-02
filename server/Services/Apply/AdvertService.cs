@@ -1,15 +1,9 @@
-using Core.Enums;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using Core.Extensions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using StackExchange.Redis;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Apply
 {
@@ -23,10 +17,10 @@ namespace Services.Apply
         /// </summary>
         public async Task<Adverts?> QueryAsync(string cacheKey, Expression<Func<Adverts, bool>> advertWhere, Func<AdvertBanners, bool> bannerWhere)
         {
-            string className = typeof(Adverts).Name; //获取类名的字符串
+            string className = nameof(Adverts); //获取类名的字符串
             string classKey = $"{className}:Show:{cacheKey}";
 
-            return await _cacheService.GetOrSetAsync<Adverts>(classKey, async () =>
+            return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 //连接数据库
                 var result = await _context.Set<Adverts>().Include(x => x.Banners).FirstOrDefaultAsync(advertWhere);

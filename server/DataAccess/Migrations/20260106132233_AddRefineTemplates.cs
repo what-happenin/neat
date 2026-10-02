@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -17,7 +16,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "RefineTemplateGroup",
                 schema: "dataorg",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -34,16 +33,16 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_RefineTemplateGroup", x => x.Id);
+                    table.PrimaryKey("PK_RefineTemplateGroup", static x => x.Id);
                 },
                 comment: "智能精炼 - 模板分组");
 
             migrationBuilder.CreateTable(
                 name: "RefineTemplate",
                 schema: "dataorg",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -65,18 +64,18 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_RefineTemplate", x => x.Id);
+                    table.PrimaryKey("PK_RefineTemplate", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_RefineTemplate_FileAsset_TemplateFileId",
-                        column: x => x.TemplateFileId,
+                        column: static x => x.TemplateFileId,
                         principalSchema: "system",
                         principalTable: "FileAsset",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_RefineTemplate_RefineTemplateGroup_GroupId",
-                        column: x => x.GroupId,
+                        column: static x => x.GroupId,
                         principalSchema: "dataorg",
                         principalTable: "RefineTemplateGroup",
                         principalColumn: "Id");

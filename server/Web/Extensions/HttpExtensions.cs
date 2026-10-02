@@ -1,7 +1,5 @@
 using Core.Infrastructure.Http;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {
@@ -21,7 +19,7 @@ namespace Web.Extensions
             // 如需添加重试策略 (Polly)，请引用 Microsoft.Extensions.Http.Polly 包并在此处配置
             // e.g. .AddTransientHttpErrorPolicy(...)
             services.AddHttpClient<HttpClientWrapper>();
-            
+
             return services;
         }
 
@@ -30,7 +28,7 @@ namespace Web.Extensions
         /// </summary>
         public static IServiceCollection AddForwardedHeadersConfiguration(this IServiceCollection services)
         {
-            services.Configure<ForwardedHeadersOptions>(options =>
+            services.Configure<ForwardedHeadersOptions>(static options =>
             {
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
                 // 清空默认限制，信任所有代理（根据实际部署环境调整）

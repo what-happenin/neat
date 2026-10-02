@@ -1,15 +1,10 @@
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Services;
 
 namespace Services.System
 {
@@ -28,7 +23,7 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId)
         {
-            string className = typeof(Areas).Name; //获取类名的字符串
+            string className = nameof(Areas); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -48,7 +43,7 @@ namespace Services.System
             //连接数据库
             var listData = await _context.Set<Areas>().ToListAsync();
             //调用递归重新生成目录树
-            List <AreasDto> result = await GetChilds(listData, parentId);
+            List<AreasDto> result = await GetChilds(listData, parentId);
             return result;
         }
 
@@ -69,11 +64,11 @@ namespace Services.System
                 await DeleteChilds(listData, modelt.Id);//删除子节点
                 _context.RemoveRange(modelt);//删除当前节点
             }
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<Areas>();
+                await RemoveCacheAsync<Areas>();
             }
             return result;
         }
@@ -84,9 +79,9 @@ namespace Services.System
         public async Task<bool> ImportAsync(List<AreasImportDto> listDto)
         {
             //连接数据库
-            await this.ImportChilds(listDto, 0);
+            await ImportChilds(listDto, 0);
             //删除缓存
-            await this.RemoveCacheAsync<Areas>();
+            await RemoveCacheAsync<Areas>();
             return true;
         }
 
@@ -149,10 +144,10 @@ namespace Services.System
                     Title = modelDto.Name
                 };
                 await _context.Set<Areas>().AddAsync(model);
-                await this.SaveAsync();
+                await SaveAsync();
                 if (modelDto.Children != null && modelDto.Children.Count > 0)
                 {
-                    await this.ImportChilds(modelDto.Children, model.Id);
+                    await ImportChilds(modelDto.Children, model.Id);
                 }
             }
         }

@@ -1,16 +1,11 @@
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.System;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities.System;
-using Domain.Dtos.System;
 using Core.Helpers;
-using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
-using Microsoft.AspNetCore.Http;
 
 namespace Web.Controllers.System
 {
@@ -35,7 +30,11 @@ namespace Web.Controllers.System
         [PermissionAuthorize(Permissions.System.SysApp.View)]
         public async Task<IActionResult> Options([FromQuery] SysAppParameter query)
         {
-            if (query == null) query = new SysAppParameter();
+            if (query == null)
+            {
+                query = new SysAppParameter();
+            }
+
             var result = await _sysAppService.GetOptionsAsync(query);
             return Ok(result);
         }

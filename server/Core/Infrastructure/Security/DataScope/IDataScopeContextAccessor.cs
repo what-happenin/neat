@@ -1,6 +1,3 @@
-using System;
-using System.Threading;
-using System.Collections.Generic;
 using Core.Enums;
 
 namespace Core.Infrastructure.Security.DataScope
@@ -87,8 +84,15 @@ namespace Core.Infrastructure.Security.DataScope
         private sealed class PopOnDispose : IDisposable
         {
             private readonly Action _pop;
-            public PopOnDispose(Action pop) => _pop = pop;
-            public void Dispose() => _pop();
+            public PopOnDispose(Action pop)
+            {
+                _pop = pop;
+            }
+
+            public void Dispose()
+            {
+                _pop();
+            }
         }
     }
 }

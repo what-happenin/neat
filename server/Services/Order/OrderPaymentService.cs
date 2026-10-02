@@ -1,24 +1,18 @@
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Order
 {
     /// <summary>
     /// 订单收款接口实现
     /// </summary>
-    public class OrderPaymentService(AppDbContext context, ICacheService cacheService, 
+    public class OrderPaymentService(AppDbContext context, ICacheService cacheService,
         ILogger<OrderPaymentService> logger) : BaseService(context, cacheService), IOrderPaymentService
     {
         private readonly ILogger<OrderPaymentService> _logger = logger;
@@ -95,7 +89,7 @@ namespace Services.Order
             model.CompleteTime = DateTime.Now;
             _context.Set<OrderPayments>().Update(model);
             //保存到数据库
-            return await this.SaveAsync();
+            return await SaveAsync();
         }
 
         /// <summary>
@@ -106,7 +100,7 @@ namespace Services.Order
             //连接数据库
             //检查收款单
             var model = await _context.Set<OrderPayments>()
-                .Include(x => x.MemberRecharge)
+                .Include(static x => x.MemberRecharge)
                 .FirstOrDefaultAsync(funcWhere)
                 ?? throw new ResponseException("交易记录不存在或已删除");
 
@@ -136,7 +130,7 @@ namespace Services.Order
             model.CompleteTime = DateTime.Now;
             _context.Set<OrderPayments>().Update(model);
             //保存到数据库
-            return await this.SaveAsync();
+            return await SaveAsync();
         }
 
         /// <summary>
@@ -147,8 +141,8 @@ namespace Services.Order
             //连接数据库
             //检查收款单
             var list = await _context.Set<OrderPayments>()
-                .Include(x => x.MemberRecharge)
-                .Where(x => x.Status == 1 && x.EndTime.HasValue && x.EndTime.Value <= DateTime.Now)
+                .Include(static x => x.MemberRecharge)
+                .Where(static x => x.Status == 1 && x.EndTime.HasValue && x.EndTime.Value <= DateTime.Now)
                 .ToListAsync();
             if (list == null || list.Count == 0)
             {
@@ -169,10 +163,10 @@ namespace Services.Order
                 model.CompleteTime = DateTime.Now;
                 _context.Set<OrderPayments>().Update(model);
                 //记录日志到文件
-                _logger.LogInformation($"定时任务：取消收款单，交易号：{model.TradeNo}，时间：{DateTime.Now}");
+                _logger.LogInformation("定时任务：取消收款单，交易号：{TradeNo}，时间：{Time}", model.TradeNo, DateTime.Now);
             }
             //保存到数据库
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             //记录日志到文件
             if (result)
             {
@@ -191,14 +185,14 @@ namespace Services.Order
         {
             //连接数据库
             var list = await _context.Set<OrderPayments>()
-                .Include(x => x.MemberRecharge)
+                .Include(static x => x.MemberRecharge)
                 .Where(funcWhere).ToListAsync();
             if (list == null)
             {
                 return false;
             }
             _context.Set<OrderPayments>().RemoveRange(list);
-            return await this.SaveAsync();
+            return await SaveAsync();
         }
 
         /// <summary>
@@ -237,14 +231,14 @@ namespace Services.Order
             {
                 throw new ResponseException("该订单不支持线下支付，请重试");
             }
-            
+
             model.PaymentId = paymentModel.Id;
             model.PaymentType = paymentModel.Type == "cash" ? (byte)1 : (byte)0;
             model.PaymentTitle = paymentModel.Title;
 
             //保存到数据库
             _context.Set<OrderPayments>().Update(model);
-            await this.SaveAsync();
+            await SaveAsync();
 
             return model;
         }

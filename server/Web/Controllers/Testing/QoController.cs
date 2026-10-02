@@ -1,16 +1,11 @@
-using Core.Helpers;
 using Core.Exceptions;
-using Core.Infrastructure.IO;
 using Hangfire;
 using Contracts;
 using Contracts.Testing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
-using Domain.Dtos.System;
-using Domain.Dtos.Testing;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Services.BackgroundJobs.Jobs.Testing;
 using Core.Infrastructure.IO.Abstractions;
 
@@ -35,9 +30,9 @@ namespace Web.Controllers.Testing
         private readonly IMapper _mapper;
 
         public QoController(
-            IJobService jobService, 
-            IFileAssetService fileAssetService, 
-            IUserService userService, 
+            IJobService jobService,
+            IFileAssetService fileAssetService,
+            IUserService userService,
             IDataExporter excelExporter,
             IBackgroundJobClient backgroundJobClient,
             IQuestionService questionService,
@@ -69,7 +64,7 @@ namespace Web.Controllers.Testing
             }
 
             // 校验文件资产归属
-            var assets = await _fileAssetService.GetByIdsAsync(dto.FileAssetIds.Select(x => (long)x), userId);
+            var assets = await _fileAssetService.GetByIdsAsync(dto.FileAssetIds.Select(x => x), userId);
             if (assets.Count != dto.FileAssetIds.Count)
             {
                 throw new ResponseException("存在无权限的文件或文件不存在");
@@ -87,7 +82,7 @@ namespace Web.Controllers.Testing
             var job = await _jobService.CreateJobAsync("QO", userId, assets.Count, metaJson: null);
 
             // 触发 Hangfire 后台任务
-            var fileAssetIds = dto.FileAssetIds.Select(x => (long)x).ToList();
+            var fileAssetIds = dto.FileAssetIds.Select(x => x).ToList();
             _backgroundJobClient.Enqueue<ProcessQoJob>(x => x.ExecuteAsync(job.Id, fileAssetIds));
 
             return Ok(new QoJobCreatedDto
@@ -128,7 +123,7 @@ namespace Web.Controllers.Testing
 
             var items = await _jobService.GetItemsAsync(id);
             // 仅导入“通过项”：最简策略——过滤掉空 ResultJson（JobItemStatus 依赖省略，后续可按状态枚举过滤）
-            var okItems = items.Where(x => !string.IsNullOrWhiteSpace(x.ResultJson)).ToList();
+            var okItems = items.Where(static x => !string.IsNullOrWhiteSpace(x.ResultJson)).ToList();
 
             int imported = 0, skipped = 0, failed = 0;
             var batchKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -137,7 +132,7 @@ namespace Web.Controllers.Testing
             {
                 try
                 {
-                    var qo = JsonConvert.DeserializeObject<QoRecognizedQuestionDto>(it.ResultJson!);
+                    var qo = JsonConvert.DeserializeObject<QoRecognizedQuestionDto>(it.ResultJson);
                     if (qo == null || string.IsNullOrWhiteSpace(qo.stem)) { skipped++; continue; }
 
                     // 通过 AutoMapper 标准化为系统题目结构
@@ -147,11 +142,14 @@ namespace Web.Controllers.Testing
                     // 最简：缺省值兜底
                     reqDto.IsActive = true;
                     reqDto.IsVisible = true;
-                    if (reqDto.Score == null) reqDto.Score = 0;
+                    if (reqDto.Score == null)
+                    {
+                        reqDto.Score = 0;
+                    }
 
                     var stem = reqDto.Content ?? string.Empty;
                     var answer = reqDto.Answer ?? string.Empty;
-                    var key = ($"{stem}\u001f{answer}").Trim();
+                    var key = $"{stem}\u001f{answer}".Trim();
                     if (batchKeys.Contains(key)) { skipped++; continue; }
                     batchKeys.Add(key);
 
@@ -174,67 +172,7 @@ namespace Web.Controllers.Testing
             // TODO[P2]: 更强去重与指纹字段（如内容哈希/规范化Key），并给出重复详情
             return Ok(new QoImportResultDto { Imported = imported, Skipped = skipped, Failed = failed });
         }
-
-        private static IDictionary<string, object?> TryParseResult(string? resultJson)
-        {
-            var dict = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["type"] = null, ["stem"] = null,
-                ["optionA"] = null, ["optionB"] = null, ["optionC"] = null, ["optionD"] = null,
-                ["answer"] = null, ["analysis"] = null,
-                ["difficulty"] = null, ["knowledgePoints"] = null, ["score"] = null,
-                ["source"] = null, ["updatedAt"] = DateTime.Now
-            };
-
-            if (string.IsNullOrWhiteSpace(resultJson)) return dict;
-            try
-            {
-                var jo = JsonConvert.DeserializeObject<JObject>(resultJson);
-                if (jo == null) return dict;
-
-                void Set(string key, JToken? token)
-                {
-                    if (token == null) return;
-                    dict[key] = token.Type switch
-                    {
-                        JTokenType.Array => string.Join(",", token.Values<string>()),
-                        JTokenType.Object => token.ToString(Formatting.None),
-                        _ => (object?)token.ToString()
-                    };
-                }
-
-                Set("type", jo["type"]);
-                Set("stem", jo["stem"]);
-                // 兼容 options 数组与 A-D 键
-                var options = jo["options"] as JArray;
-                if (options != null)
-                {
-                    if (options.Count > 0) dict["optionA"] = options[0]?.ToString();
-                    if (options.Count > 1) dict["optionB"] = options[1]?.ToString();
-                    if (options.Count > 2) dict["optionC"] = options[2]?.ToString();
-                    if (options.Count > 3) dict["optionD"] = options[3]?.ToString();
-                }
-                else
-                {
-                    Set("optionA", jo["optionA"]);
-                    Set("optionB", jo["optionB"]);
-                    Set("optionC", jo["optionC"]);
-                    Set("optionD", jo["optionD"]);
-                }
-                Set("answer", jo["answer"]);
-                Set("analysis", jo["analysis"]);
-                Set("difficulty", jo["difficulty"]);
-                Set("knowledgePoints", jo["knowledgePoints"]);
-                Set("score", jo["score"]);
-                Set("source", jo["source"]);
-            }
-            catch
-            {
-                // 忽略解析错误，导出空行 + issues 由上层填充
-            }
-            return dict;
-        }
     }
 
-    
+
 }

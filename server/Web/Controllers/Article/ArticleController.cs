@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Entities.Manager;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +34,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
@@ -68,7 +64,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/view/1/10
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.View)]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -102,7 +98,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.View)]
         public async Task<IActionResult> GetList([FromQuery] ArticleParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] int channelId)
         {
@@ -150,7 +146,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1
         /// </summary>
         [HttpPost("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.Add)]
         public async Task<IActionResult> Add([FromBody] ArticlesAddDto modelDto)
         {
@@ -196,7 +192,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1/15
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] ArticlesEditDto modelDto)
         {
@@ -242,7 +238,7 @@ namespace Web.Controllers.Article
             _mapper.Map(modelDto, model);
             //注意：下面两种都可以调，由于EFCORE已跟踪，直接调用保存也可以的
             //await _articleService.SaveAsync();
-            await _articleService.UpdateAsync<Articles>(model);
+            await _articleService.UpdateAsync(model);
             return NoContent();
         }
 
@@ -252,7 +248,7 @@ namespace Web.Controllers.Article
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<ArticlesEditDto> patchDocument)
         {
@@ -285,7 +281,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1?ids=1,2,3
         /// </summary>
         [HttpPut("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
@@ -323,7 +319,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
@@ -341,7 +337,7 @@ namespace Web.Controllers.Article
         /// 示例：/admin/article/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Dynamic.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -379,7 +375,7 @@ namespace Web.Controllers.Article
         public async Task<IActionResult> GetTotalCount([FromQuery] ArticleParameter searchParam)
         {
             var result = await _articleService.CountAsync<Articles>(
-                x => (searchParam.Status <= 0 || x.Status == searchParam.Status));
+                x => searchParam.Status <= 0 || x.Status == searchParam.Status);
             return Ok(result);
         }
 
@@ -392,10 +388,10 @@ namespace Web.Controllers.Article
         {
             // 根据 Key 查找频道
             var channel = await _articleService.QueryAsync<SiteChannels>(x => x.Name == channelKey);
-            if (channel == null) 
+            if (channel == null)
             {
                 // 如果找不到频道，返回0 (或者可以返回错误，但为了首页不报错，返回0较好)
-                return Ok(0); 
+                return Ok(0);
             }
 
             var result = await _articleService.CountAsync<Articles>(
@@ -451,7 +447,7 @@ namespace Web.Controllers.Article
             {
                 model = await _articleService.QueryAsync<Articles>(key,
                     x => x.Status == 0
-                    && (x.CallIndex != null && x.CallIndex.ToLower() == key.ToLower())
+                    && x.CallIndex != null && x.CallIndex.ToLower() == key.ToLower()
                     && (param.SiteId <= 0 || x.SiteId == param.SiteId),
                     query => query.Include(x => x.SiteChannel)
                     .Include(x => x.ArticleFields)
@@ -561,7 +557,7 @@ namespace Web.Controllers.Article
                     memberGroupId = memberModel.GroupId;
                 }
             }
-            
+
             //获取缓存Key
             var cacheKey = $"{userId}:{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
             //获取数据库列表
@@ -771,12 +767,19 @@ namespace Web.Controllers.Article
             }
 
             //获取前几条分类,最多获取前10个分类
-            if (categoryTop > 10) categoryTop = 10;
-            if (arcitleTop > 10) arcitleTop = 10;
+            if (categoryTop > 10)
+            {
+                categoryTop = 10;
+            }
+
+            if (arcitleTop > 10)
+            {
+                arcitleTop = 10;
+            }
             //获取缓存Key
             var cacheKey = $"{userId}:{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
 
-            var result = await _categoryService.QueryArticleListAsync(cacheKey,channelModel.Id, categoryTop, arcitleTop, 0,
+            var result = await _categoryService.QueryArticleListAsync(cacheKey, channelModel.Id, categoryTop, arcitleTop, 0,
                 x => x.ChannelId == channelModel.Id
                 && (x.ArticleGroups.Count == 0 || x.ArticleGroups.Any(g => g.GroupId == memberGroupId)) //检查是否有权限
                  && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),

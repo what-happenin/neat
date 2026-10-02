@@ -1,13 +1,8 @@
-using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-
-using Services.System;
 
 namespace Services.Member
 {
@@ -54,7 +49,7 @@ namespace Services.Member
             _context.Set<Members>().Update(memberModel);
             //新增余额记录，更新用户余额
             await _context.Set<MemberBalanceRecords>().AddAsync(model);
-            await this.SaveAsync();
+            await SaveAsync();
 
             return model;
         }

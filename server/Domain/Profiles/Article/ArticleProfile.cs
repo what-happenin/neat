@@ -1,11 +1,8 @@
 using AutoMapper;
-using Domain.Entities;
-using Domain.Dtos;
 using Core.Helpers;
 using Core.Extensions;
 using Domain.Profiles.Resolvers;
 using Domain.Entities.Article;
-using Domain.Entities.Learning;
 using Domain.Dtos.Article;
 
 namespace Domain.Profiles
@@ -20,85 +17,85 @@ namespace Domain.Profiles
             //文章，将源数据映射到DTO
             CreateMap<Articles, ArticlesListDto>()
                 .ForMember(
-                    dest => dest.CategoryTitle,
-                    opt =>
+                    static dest => dest.CategoryTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => string.Join(",", src.CategoryRelations.Select(x => x.Category!.Title).ToArray()));
+                        opt.MapFrom(static src => string.Join(",", src.CategoryRelations.Select(static x => x.Category.Title).ToArray()));
                     }
                 ).ForMember(
-                    dest => dest.LabelTitle,
-                    opt =>
+                    static dest => dest.LabelTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => string.Join(",", src.LabelRelations.Select(x => x.Label!.Title).ToArray()));
+                        opt.MapFrom(static src => string.Join(",", src.LabelRelations.Select(static x => x.Label.Title).ToArray()));
                     }
                 ).ForMember(
-                    dest => dest.Fields,
-                    opt =>
+                    static dest => dest.Fields,
+                    static opt =>
                     {
-                        opt.MapFrom(src => GetFields(src.ArticleFields));
+                        opt.MapFrom(static src => GetFields(src.ArticleFields));
                     }
                 ).ForMember(
-                    dest => dest.IsComment,
-                    opt =>
+                    static dest => dest.IsComment,
+                    static opt =>
                     {
-                        opt.MapFrom(src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
+                        opt.MapFrom(static src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
                     }
                 )
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(src => src.VideoUrl));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(static src => src.VideoUrl));
             CreateMap<Articles, ArticlesClientListDto>()
                 .ForMember(
-                    dest => dest.CategoryTitle,
-                    opt =>
+                    static dest => dest.CategoryTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => string.Join(",", src.CategoryRelations.Select(x => x.Category!.Title).ToArray()));
+                        opt.MapFrom(static src => string.Join(",", src.CategoryRelations.Select(static x => x.Category.Title).ToArray()));
                     }
                 ).ForMember(
-                    dest => dest.LabelTitle,
-                    opt =>
+                    static dest => dest.LabelTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => string.Join(",", src.LabelRelations.Select(x => x.Label!.Title).ToArray()));
+                        opt.MapFrom(static src => string.Join(",", src.LabelRelations.Select(static x => x.Label.Title).ToArray()));
                     }
                 ).ForMember(
-                    dest => dest.Fields,
-                    opt =>
+                    static dest => dest.Fields,
+                    static opt =>
                     {
-                        opt.MapFrom(src => GetFields(src.ArticleFields));
+                        opt.MapFrom(static src => GetFields(src.ArticleFields));
                     }
                 ).ForMember(
-                    dest => dest.IsComment,
-                    opt =>
+                    static dest => dest.IsComment,
+                    static opt =>
                     {
-                        opt.MapFrom(src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
+                        opt.MapFrom(static src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
                     }
                 )
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(src => src.VideoUrl));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(static src => src.VideoUrl));
             CreateMap<Articles, ArticlesDto>()
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesDto>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesDto>, string?>(src => src.VideoUrl))
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesDto>, string?>(src => src.Content));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesDto>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesDto>, string?>(static src => src.VideoUrl))
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesDto>, string?>(static src => src.Content));
 
             CreateMap<Articles, ArticlesClientDto>()
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientDto>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientDto>, string?>(src => src.VideoUrl))
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesClientDto>, string?>(src => src.Content));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientDto>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientDto>, string?>(static src => src.VideoUrl))
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesClientDto>, string?>(static src => src.Content));
 
             CreateMap<Articles, ArticlesEditDto>()
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(src => src.VideoUrl))
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesEditDto>, string?>(src => src.Content));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesEditDto>, string?>(static src => src.VideoUrl))
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToPublicUrlResolver<Articles, ArticlesEditDto>, string?>(static src => src.Content));
 
             //文章，将DTO映射到源数据（入库归一化）
             CreateMap<ArticlesAddDto, Articles>()
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(src => src.VideoUrl))
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesAddDto, Articles>, string?>(src => src.Content));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<PathNormalizeResolver<ArticlesAddDto, Articles>, string?>(static src => src.VideoUrl))
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesAddDto, Articles>, string?>(static src => src.Content));
 
             CreateMap<ArticlesEditDto, Articles>()
-                .ForMember(d => d.ImgUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(src => src.ImgUrl))
-                .ForMember(d => d.VideoUrl, opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(src => src.VideoUrl))
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesEditDto, Articles>, string?>(src => src.Content));
+                .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(static src => src.ImgUrl))
+                .ForMember(static d => d.VideoUrl, static opt => opt.MapFrom<PathNormalizeResolver<ArticlesEditDto, Articles>, string?>(static src => src.VideoUrl))
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToRelativePathResolver<ArticlesEditDto, Articles>, string?>(static src => src.Content));
 
             //扩展字段，源数据映射到DTO
             CreateMap<ArticleFieldValues, ArticleFieldValuesDto>();
@@ -118,18 +115,18 @@ namespace Domain.Profiles
             //文章附件,将源数据映射到DTO
             CreateMap<ArticleAttachs, ArticleAttachsDto>()
                 .ForMember(
-                    dest => dest.Size,
-                    opt =>
+                    static dest => dest.Size,
+                    static opt =>
                     {
-                        opt.MapFrom(src => FileUtils.ByteConvertStorage(src.FileSize));
+                        opt.MapFrom(static src => FileUtils.ByteConvertStorage(src.FileSize));
                     }
                 );
             CreateMap<ArticleAttachs, ArticleAttachsClientDto>()
                 .ForMember(
-                    dest => dest.Size,
-                    opt =>
+                    static dest => dest.Size,
+                    static opt =>
                     {
-                        opt.MapFrom(src => FileUtils.ByteConvertStorage(src.FileSize));
+                        opt.MapFrom(static src => FileUtils.ByteConvertStorage(src.FileSize));
                     }
                 );
             //文章附件，将DTO映射到源数据
@@ -138,24 +135,24 @@ namespace Domain.Profiles
             //文章评论，源数据映射到DTO
             CreateMap<ArticleComments, ArticleCommentsDto>()
                 .ForMember(
-                    dest => dest.UserAvatar,
-                    opt =>
+                    static dest => dest.UserAvatar,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null && src.User.Member != null ? src.User.Member.Avatar : null);
+                        opt.MapFrom(static src => src.User != null && src.User.Member != null ? src.User.Member.Avatar : null);
                     }
                 )
                 .ForMember(
-                    dest => dest.Content,
-                    opt =>
+                    static dest => dest.Content,
+                    static opt =>
                     {
-                        opt.MapFrom(src => (src.IsDelete == 1 ? "原内容已删除" : src.Content));
+                        opt.MapFrom(static src => src.IsDelete == 1 ? "原内容已删除" : src.Content);
                     }
                 )
                 .ForMember(
-                    dest => dest.DateDescription,
-                    opt =>
+                    static dest => dest.DateDescription,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.AddTime.ToTimeDifferNow());
+                        opt.MapFrom(static src => src.AddTime.ToTimeDifferNow());
                     }
                 );
             CreateMap<ArticleComments, ArticleCommentsEditDto>();
@@ -187,18 +184,18 @@ namespace Domain.Profiles
             //文章投稿，源数据映射到DTO
             CreateMap<ArticleContributes, ArticleContributesDto>();
             CreateMap<ArticleContributes, ArticleContributesViewDto>()
-                .ForMember(dest => dest.Fields, opt => opt.MapFrom(src => JsonHelper.ToObject<List<ArticleContributeFieldsDto>>(src.FieldMeta)))
-                .ForMember(dest => dest.Albums, opt => opt.MapFrom(src => JsonHelper.ToObject<List<ArticleAlbumsDto>>(src.AlbumMeta)))
-                .ForMember(dest => dest.Attachs, opt => opt.MapFrom(src => JsonHelper.ToObject<List<ArticleAttachsDto>>(src.AttachMeta)));
+                .ForMember(static dest => dest.Fields, static opt => opt.MapFrom(static src => JsonHelper.ToObject<List<ArticleContributeFieldsDto>>(src.FieldMeta)))
+                .ForMember(static dest => dest.Albums, static opt => opt.MapFrom(static src => JsonHelper.ToObject<List<ArticleAlbumsDto>>(src.AlbumMeta)))
+                .ForMember(static dest => dest.Attachs, static opt => opt.MapFrom(static src => JsonHelper.ToObject<List<ArticleAttachsDto>>(src.AttachMeta)));
             //文章投稿，DTO映射到源数据
             CreateMap<ArticleContributesAddDto, ArticleContributes>()
-                .ForMember(desc => desc.FieldMeta, opt => opt.MapFrom(src => src.Fields != null ? src.Fields.ToJson() : null))
-                .ForMember(desc => desc.AlbumMeta, opt => opt.MapFrom(src => src.Albums != null ? src.Albums!.ToJson() : null))
-                .ForMember(desc => desc.AttachMeta, opt => opt.MapFrom(src => src.Attachs != null ? src.Attachs!.ToJson() : null));
+                .ForMember(static desc => desc.FieldMeta, static opt => opt.MapFrom(static src => src.Fields != null ? src.Fields.ToJson() : null))
+                .ForMember(static desc => desc.AlbumMeta, static opt => opt.MapFrom(static src => src.Albums != null ? src.Albums.ToJson() : null))
+                .ForMember(static desc => desc.AttachMeta, static opt => opt.MapFrom(static src => src.Attachs != null ? src.Attachs.ToJson() : null));
             CreateMap<ArticleContributesEditDto, ArticleContributes>()
-                .ForMember(desc => desc.FieldMeta, opt => opt.MapFrom(src => src.Fields != null ? src.Fields!.ToJson() : null))
-                .ForMember(desc => desc.AlbumMeta, opt => opt.MapFrom(src => src.Albums != null ? src.Albums!.ToJson() : null))
-                .ForMember(desc => desc.AttachMeta, opt => opt.MapFrom(src => src.Attachs != null ? src.Attachs!.ToJson() : null));
+                .ForMember(static desc => desc.FieldMeta, static opt => opt.MapFrom(static src => src.Fields != null ? src.Fields.ToJson() : null))
+                .ForMember(static desc => desc.AlbumMeta, static opt => opt.MapFrom(static src => src.Albums != null ? src.Albums.ToJson() : null))
+                .ForMember(static desc => desc.AttachMeta, static opt => opt.MapFrom(static src => src.Attachs != null ? src.Attachs.ToJson() : null));
         }
 
         /// <summary>

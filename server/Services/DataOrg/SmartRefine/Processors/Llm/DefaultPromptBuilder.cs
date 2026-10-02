@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using Domain.Dtos.DataOrg.SmartRefine;
 using Newtonsoft.Json;
 using Services.DataOrg.SmartRefine.Abstractions;
@@ -13,7 +10,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
         {
             // 单条处理 Prompt 逻辑
             var dataJson = JsonConvert.SerializeObject(data);
-            
+
             // 1. 优先使用自定义 Prompt 模板
             var template = config.PromptTemplate;
             if (!string.IsNullOrWhiteSpace(template))
@@ -33,7 +30,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                 AppendCommonRules(sb); // 复用规则
                 sb.AppendLine();
                 sb.AppendLine("【目标结构定义】");
-                
+
                 foreach (var field in config.TargetFields)
                 {
                     var req = field.IsRequired ? "(必填)" : "(选填)";
@@ -44,7 +41,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                 sb.AppendLine();
                 sb.AppendLine("【输入数据】");
                 sb.AppendLine(dataJson);
-                
+
                 return sb.ToString();
             }
 
@@ -61,11 +58,15 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
             if (!string.IsNullOrWhiteSpace(prompt))
             {
                 if (prompt.Contains("{data}"))
+                {
                     return prompt.Replace("{data}", dataJson);
+                }
                 else
+                {
                     return $"{prompt}\n数据: {dataJson}";
+                }
             }
-            
+
             // 2. 结构化映射 Prompt (核心优化点)
             if (config.TargetFields != null && config.TargetFields.Any())
             {
@@ -80,7 +81,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                 sb.AppendLine("4. 数据类型转换：严格按照目标字段定义的类型进行转换。");
                 sb.AppendLine();
                 sb.AppendLine("【目标结构定义】");
-                
+
                 foreach (var field in config.TargetFields)
                 {
                     var req = field.IsRequired ? "(必填)" : "(选填)";
@@ -91,14 +92,14 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                 sb.AppendLine();
                 sb.AppendLine("【输入数据列表】");
                 sb.AppendLine(dataJson);
-                
+
                 return sb.ToString();
             }
 
             // 3. 默认 Prompt
             if (data.Count == 1)
             {
-                 return $"请批量整理以下数据，纠正错误并标准化的格式。如果数据包含多个条目（如多道题目），请拆分返回。直接返回 JSON 数组。\n数据: {dataJson}";
+                return $"请批量整理以下数据，纠正错误并标准化的格式。如果数据包含多个条目（如多道题目），请拆分返回。直接返回 JSON 数组。\n数据: {dataJson}";
             }
             return $"请批量整理以下数据，纠正错误并标准化的格式。直接返回 JSON 数组，数组长度必须与输入一致 (共 {data.Count} 条)。\n数据: {dataJson}";
         }

@@ -1,15 +1,11 @@
 using Core.Enums;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
-using Services;
 
 namespace Services.System
 {
@@ -59,7 +55,7 @@ namespace Services.System
         public async Task<bool> IsSuperAdminAsync()
         {
             //获得当前用户组
-            var claimsList = _httpContextAccessor.HttpContext.User.Claims.Where(t => t.Type == ClaimTypes.Role).ToList();
+            var claimsList = _httpContextAccessor.HttpContext.User.Claims.Where(static t => t.Type == ClaimTypes.Role).ToList();
             if (claimsList == null)
             {
                 return false;
@@ -73,7 +69,7 @@ namespace Services.System
                     continue;
                 }
                 //如果是超级管理员则直接允许访问
-                if (role.Name!.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
+                if (role.Name.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }
@@ -180,7 +176,7 @@ namespace Services.System
             {
                 throw new ResponseException("两次输入的密码不一至，请重试");
             }
-            if(!await _userManager.CheckPasswordAsync(model, modelDto.Password))
+            if (!await _userManager.CheckPasswordAsync(model, modelDto.Password))
             {
                 throw new ResponseException("旧密码不正确，请重试");
             }

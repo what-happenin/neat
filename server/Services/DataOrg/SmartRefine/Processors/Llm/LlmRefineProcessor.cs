@@ -1,12 +1,7 @@
-using System;
-using System.Threading.Tasks;
-using Domain.Dtos.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
-using System.Collections.Generic;
 using Core.Infrastructure.AI.Abstractions.Chat;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using System.Linq;
 using Services.DataOrg.SmartRefine.Constants;
 using Core.Infrastructure.AI.Constants;
 using Services.DataOrg.SmartRefine.Abstractions;
@@ -24,7 +19,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
         private readonly IRefineResultParser _resultParser;
 
         public LlmRefineProcessor(
-            IChatClient chatClient, 
+            IChatClient chatClient,
             ILogger<LlmRefineProcessor> logger,
             IPromptBuilder promptBuilder,
             IRefineResultParser resultParser)
@@ -76,7 +71,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                     result.IsSuccess = false;
                     result.Issues.Add(new RefineIssue { Code = RefineConstants.IssueCodes.JsonParseError, Message = "无法解析大模型返回的 JSON 数据", Severity = "Error" });
                     // 保留原始内容以便调试
-                    result.Data = content; 
+                    result.Data = content;
                 }
             }
             catch (Exception ex)
@@ -92,7 +87,10 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
         public async Task<List<RefineResult>> ProcessBatchAsync(List<object> rawDataList, RefineConfig config)
         {
             var results = new List<RefineResult>();
-            if (rawDataList == null || !rawDataList.Any()) return results;
+            if (rawDataList == null || !rawDataList.Any())
+            {
+                return results;
+            }
 
             try
             {
@@ -102,7 +100,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                 // 2. 调用大模型 (使用 Flash 模型提升速度)
                 var request = new ChatRequest
                 {
-                    Model = AiConstants.BailianModels.QwenFlash, 
+                    Model = AiConstants.BailianModels.QwenFlash,
                     Messages = new List<ChatMessage>
                     {
                         new() { Role = AiConstants.ChatRoles.System, Content = "你是一个专业的数据清洗和标准化专家。请严格按照要求处理数据，并仅输出符合要求的 JSON 数组。" },
@@ -132,7 +130,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
 
                 if (processedList == null || !processedList.Any())
                 {
-                     return CreateFailedResults(rawDataList.Count, RefineConstants.IssueCodes.NullResponse, "解析结果为空");
+                    return CreateFailedResults(rawDataList.Count, RefineConstants.IssueCodes.NullResponse, "解析结果为空");
                 }
 
                 // 4. 映射结果
@@ -140,15 +138,16 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
                 {
                     results.Add(new RefineResult { IsSuccess = true, Data = item });
                 }
-                
+
                 // 处理缺失的项
                 if (processedList.Count < rawDataList.Count)
                 {
                     for (int i = processedList.Count; i < rawDataList.Count; i++)
                     {
-                        results.Add(new RefineResult { 
-                            IsSuccess = false, 
-                            Issues = { new RefineIssue { Message = "Batch processing mismatch: Item missing in response", Severity = "Error" } } 
+                        results.Add(new RefineResult
+                        {
+                            IsSuccess = false,
+                            Issues = { new RefineIssue { Message = "Batch processing mismatch: Item missing in response", Severity = "Error" } }
                         });
                     }
                 }

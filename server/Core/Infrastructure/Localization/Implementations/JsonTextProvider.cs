@@ -1,9 +1,6 @@
 using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using Server.Core.Infrastructure.Localization.Abstractions;
-using System.IO;
-using System.Collections.Generic;
-using System;
 
 namespace Server.Core.Infrastructure.Localization.Implementations
 {
@@ -24,12 +21,12 @@ namespace Server.Core.Infrastructure.Localization.Implementations
         {
             var lang = _languageContext.CurrentLanguage;
             var dict = GetLanguageDictionary(lang);
-            
+
             if (dict != null && dict.TryGetValue(key, out var value))
             {
                 return value;
             }
-            
+
             // 如果找不到，尝试 fallback 到 zh-CN
             if (lang != "zh-CN")
             {
@@ -62,13 +59,13 @@ namespace Server.Core.Infrastructure.Localization.Implementations
             {
                 var combinedDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 var langDir = Path.Combine(_resourcePath, l);
-                
+
                 if (Directory.Exists(langDir))
                 {
                     var files = Directory.GetFiles(langDir, "*.json", SearchOption.TopDirectoryOnly);
                     foreach (var file in files)
                     {
-                        try 
+                        try
                         {
                             var json = File.ReadAllText(file);
                             var dict = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
@@ -82,8 +79,8 @@ namespace Server.Core.Infrastructure.Localization.Implementations
                                 }
                             }
                         }
-                        catch 
-                        { 
+                        catch
+                        {
                             // 忽略格式错误的文件
                         }
                     }

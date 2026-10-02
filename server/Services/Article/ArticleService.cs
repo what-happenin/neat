@@ -1,16 +1,11 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Article
 {
@@ -27,7 +22,7 @@ namespace Services.Article
         /// </summary>
         public async Task<IEnumerable<Articles>> QueryNextByCacheAsync(string cacheKey, long id, Expression<Func<Articles, bool>> funcWhere)
         {
-            string className = typeof(Articles).Name; //获取类名的字符串
+            string className = nameof(Articles); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -40,7 +35,7 @@ namespace Services.Article
 
                 //查找上一条文章
                 var preModel = await _context.Set<Articles>()
-                    .Include(x=>x.ArticleGroups)
+                    .Include(x => x.ArticleGroups)
                     .Where(x => x.SiteId == model.SiteId && x.ChannelId == model.ChannelId && x.Id < model.Id)
                     .Where(funcWhere)
                     .OrderByDescending(x => x.SortId)
@@ -87,7 +82,7 @@ namespace Services.Article
                     Id = articleId,
                     Click = clickCount
                 };
-                var entry = _context.Entry<Articles>(model);
+                var entry = _context.Entry(model);
                 // 只更新 Click 列：先把实体整体标记为 Unchanged，再单独把 Click 置为 IsModified，
                 // 这样生成的 UPDATE 只含 Click 字段——既避免为改一个浏览量而加载整行，也不会覆盖其他列。
                 entry.State = EntityState.Unchanged;
@@ -95,16 +90,16 @@ namespace Services.Article
             }
 
             //提交保存
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除缓存
             if (result)
             {
                 if (cacheKey != null)
                 {
-                    await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{cacheKey}"); //删除缓存
+                    await _cacheService.RemoveAsync($"{nameof(Articles)}:Show:{cacheKey}"); //删除缓存
                 }
-                await _cacheService.RemoveAsync($"{typeof(Articles).Name}:Show:{articleId.ToString()}"); //删除缓存
+                await _cacheService.RemoveAsync($"{nameof(Articles)}:Show:{articleId}"); //删除缓存
                 return clickCount;
             }
             return 0;
@@ -117,22 +112,26 @@ namespace Services.Article
         {
             //删除文章主从表
             var list = await _context.Set<Articles>()
-                .Include(x => x.ArticleFields)
-                .Include(x => x.CategoryRelations)
-                .Include(x => x.LabelRelations)
-                .Include(x => x.ArticleAlbums)
-                .Include(x => x.ArticleAttachs)
-                .Include(x => x.ArticleComments).ThenInclude(x => x.CommentLikes)
+                .Include(static x => x.ArticleFields)
+                .Include(static x => x.CategoryRelations)
+                .Include(static x => x.LabelRelations)
+                .Include(static x => x.ArticleAlbums)
+                .Include(static x => x.ArticleAttachs)
+                .Include(static x => x.ArticleComments).ThenInclude(static x => x.CommentLikes)
                 .Where(funcWhere).ToListAsync();
-            if (list == null) return false;
+            if (list == null)
+            {
+                return false;
+            }
+
             _context.Set<Articles>().RemoveRange(list);
             //提交执行删除
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<Articles>(true);
+                await RemoveCacheAsync<Articles>(true);
             }
 
             return result;

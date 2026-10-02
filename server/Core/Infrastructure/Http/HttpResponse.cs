@@ -1,5 +1,4 @@
 using System.Net;
-using System.IO;
 
 namespace Core.Infrastructure.Http
 {

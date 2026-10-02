@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Constants
 {
     public partial class Permissions
@@ -7,7 +5,7 @@ namespace Core.Constants
         public static class System
         {
             public const string Root = "system:root";
-            
+
             public static class Identity
             {
                 public const string View = "system:identity:view";
@@ -26,7 +24,7 @@ namespace Core.Constants
                 public const string Delete = "system:user:delete";
                 public const string ResetPwd = "system:user:reset_pwd";
             }
-            
+
             public static class Role
             {
                 public const string View = "system:role:view";
@@ -43,7 +41,7 @@ namespace Core.Constants
                 public const string Edit = "system:menu:edit";
                 public const string Delete = "system:menu:delete";
             }
-            
+
             public static class Org
             {
                 public const string View = "system:org:view";
@@ -134,7 +132,7 @@ namespace Core.Constants
                 public const string Edit = "system:oauth:edit";
                 public const string Delete = "system:oauth:delete";
             }
-            
+
             public static class NotifyTemplate
             {
                 public const string View = "system:notifytemplate:view";
@@ -158,7 +156,7 @@ namespace Core.Constants
                 public const string Send = "system:usermessage:send";
                 public const string Edit = "system:usermessage:edit";
             }
-            
+
             public static class Setting
             {
                 public const string View = "system:setting:view";

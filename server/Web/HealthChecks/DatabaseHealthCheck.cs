@@ -1,5 +1,4 @@
 using DataAccess.Database;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Web.HealthChecks

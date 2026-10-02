@@ -7,7 +7,7 @@ namespace Domain.Dtos.DataOrg.SmartRefine
     {
         [Display(Name = "ID")]
         public long Id { get; set; }
-        
+
         [Display(Name = "创建时间")]
         public DateTime CreatedTime { get; set; }
     }

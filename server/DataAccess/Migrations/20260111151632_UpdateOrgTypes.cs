@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -13,7 +12,7 @@ namespace DataAccess.Migrations
         {
             migrationBuilder.CreateTable(
                 name: "SysOrg",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -42,9 +41,9 @@ namespace DataAccess.Migrations
                     SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序值"),
                     ExtendedProperties = table.Column<string>(type: "text", nullable: true, comment: "扩展属性")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SysOrg", x => x.Id);
+                    table.PrimaryKey("PK_SysOrg", static x => x.Id);
                 },
                 comment: "组织架构表");
 

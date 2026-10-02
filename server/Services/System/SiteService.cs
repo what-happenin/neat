@@ -1,16 +1,12 @@
 using AutoMapper;
 using Core.Constants;
 using Core.Enums;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Services;
 
 namespace Services.System
 {
@@ -53,7 +49,7 @@ namespace Services.System
                 {
                     //添加站点
                     await _context.Set<Sites>().AddAsync(model);
-                    await this.SaveAsync();
+                    await SaveAsync();
                     //添加菜单
                     ManagerMenus navModel = new()
                     {
@@ -70,11 +66,11 @@ namespace Services.System
                         CreatedTime = DateTime.Now
                     };
                     await _context.Set<ManagerMenus>().AddAsync(navModel);
-                    await this.SaveAsync();
+                    await SaveAsync();
                     //提交事务
                     await transaction.CommitAsync();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     //回滚事务
                     await transaction.RollbackAsync();
@@ -83,7 +79,7 @@ namespace Services.System
             }
 
             //删除缓存(列表)
-            await this.RemoveCacheAsync<Sites>();
+            await RemoveCacheAsync<Sites>();
 
             return model;
         }
@@ -114,7 +110,7 @@ namespace Services.System
             if (modelDto.DirPath != model.DirPath || modelDto.Title != model.Title)
             {
                 var navModel = await _context.Set<ManagerMenus>().FirstOrDefaultAsync(x => x.Name != null && x.Name == $"site_{model.DirPath}");
-                if(navModel != null)
+                if (navModel != null)
                 {
                     navModel.Name = "site_" + modelDto.DirPath;
                     navModel.Name = modelDto.Title ?? string.Empty;
@@ -124,10 +120,10 @@ namespace Services.System
             //将DTO映射到源数据,修改站点信息
             _mapper.Map(modelDto, model);
             _context.Set<Sites>().Update(model);
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             if (result)
             {
-                await this.RemoveCacheAsync<Sites>(true);
+                await RemoveCacheAsync<Sites>(true);
             }
             return result;
         }
@@ -139,7 +135,10 @@ namespace Services.System
         {
             //连接数据库
             var list = await _context.Set<Sites>().Include(x => x.Domains).Where(funcWhere).ToListAsync();
-            if (list == null) return false;
+            if (list == null)
+            {
+                return false;
+            }
             //检查站点下是否有频道
             var ids = list.Select(x => x.Id).ToList();
             var channel = await _context.Set<SiteChannels>().FirstOrDefaultAsync(x => ids.Contains(x.SiteId));
@@ -161,10 +160,10 @@ namespace Services.System
             //删除站点
             _context.Set<Sites>().RemoveRange(list);
             //一次保存到数据库
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             if (result)
             {
-                await this.RemoveCacheAsync<Sites>(true);
+                await RemoveCacheAsync<Sites>(true);
             }
             return result;
         }

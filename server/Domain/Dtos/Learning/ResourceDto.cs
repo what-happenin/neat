@@ -1,8 +1,5 @@
-using System;
 using System.ComponentModel.DataAnnotations;
-using System.Collections.Generic;
 using Domain.Enums.Learning;
-using Domain.Entities.Learning;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Learning
@@ -90,7 +87,7 @@ namespace Domain.Dtos.Learning
         /// <summary>
         /// 浏览量
         /// </summary>
-        public int PageView { get; set; } = 0;
+        public int PageView { get; set; }
 
         /// <summary>
         /// 排序号

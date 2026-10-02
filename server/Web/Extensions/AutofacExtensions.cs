@@ -1,7 +1,4 @@
 using Autofac;
-using Contracts;
-using Services.System;
-using System.Reflection;
 
 namespace Web.Extensions
 {

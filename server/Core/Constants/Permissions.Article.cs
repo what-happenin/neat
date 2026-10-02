@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Constants
 {
     public partial class Permissions
@@ -25,21 +23,25 @@ namespace Core.Constants
                 public const string Edit = "article:channel_1:edit";
                 public const string Delete = "article:channel_1:delete";
                 public const string Audit = "article:channel_1:audit";
-                
-                public static class Category {
-                     public const string View = "article:channel_1:cat:view";
-                     public const string Edit = "article:channel_1:cat:edit";
+
+                public static class Category
+                {
+                    public const string View = "article:channel_1:cat:view";
+                    public const string Edit = "article:channel_1:cat:edit";
                 }
-                public static class Label {
-                     public const string View = "article:channel_1:label:view";
-                     public const string Edit = "article:channel_1:label:edit";
+                public static class Label
+                {
+                    public const string View = "article:channel_1:label:view";
+                    public const string Edit = "article:channel_1:label:edit";
                 }
-                public static class Comment {
-                     public const string View = "article:channel_1:comment:view";
+                public static class Comment
+                {
+                    public const string View = "article:channel_1:comment:view";
                 }
-                public static class Contribute {
-                     public const string View = "article:channel_1:contribute:view";
-                     public const string Edit = "article:channel_1:contribute:edit";
+                public static class Contribute
+                {
+                    public const string View = "article:channel_1:contribute:view";
+                    public const string Edit = "article:channel_1:contribute:edit";
                 }
             }
 
@@ -50,21 +52,25 @@ namespace Core.Constants
                 public const string Edit = "article:channel_2:edit";
                 public const string Delete = "article:channel_2:delete";
                 public const string Audit = "article:channel_2:audit";
-                
-                public static class Category {
-                     public const string View = "article:channel_2:cat:view";
-                     public const string Edit = "article:channel_2:cat:edit";
+
+                public static class Category
+                {
+                    public const string View = "article:channel_2:cat:view";
+                    public const string Edit = "article:channel_2:cat:edit";
                 }
-                public static class Label {
-                     public const string View = "article:channel_2:label:view";
-                     public const string Edit = "article:channel_2:label:edit";
+                public static class Label
+                {
+                    public const string View = "article:channel_2:label:view";
+                    public const string Edit = "article:channel_2:label:edit";
                 }
-                public static class Comment {
-                     public const string View = "article:channel_2:comment:view";
+                public static class Comment
+                {
+                    public const string View = "article:channel_2:comment:view";
                 }
-                public static class Contribute {
-                     public const string View = "article:channel_2:contribute:view";
-                     public const string Edit = "article:channel_2:contribute:edit";
+                public static class Contribute
+                {
+                    public const string View = "article:channel_2:contribute:view";
+                    public const string Edit = "article:channel_2:contribute:edit";
                 }
             }
 
@@ -75,21 +81,25 @@ namespace Core.Constants
                 public const string Edit = "article:channel_3:edit";
                 public const string Delete = "article:channel_3:delete";
                 public const string Audit = "article:channel_3:audit";
-                
-                public static class Category {
-                     public const string View = "article:channel_3:cat:view";
-                     public const string Edit = "article:channel_3:cat:edit";
+
+                public static class Category
+                {
+                    public const string View = "article:channel_3:cat:view";
+                    public const string Edit = "article:channel_3:cat:edit";
                 }
-                public static class Label {
-                     public const string View = "article:channel_3:label:view";
-                     public const string Edit = "article:channel_3:label:edit";
+                public static class Label
+                {
+                    public const string View = "article:channel_3:label:view";
+                    public const string Edit = "article:channel_3:label:edit";
                 }
-                public static class Comment {
-                     public const string View = "article:channel_3:comment:view";
+                public static class Comment
+                {
+                    public const string View = "article:channel_3:comment:view";
                 }
-                public static class Contribute {
-                     public const string View = "article:channel_3:contribute:view";
-                     public const string Edit = "article:channel_3:contribute:edit";
+                public static class Contribute
+                {
+                    public const string View = "article:channel_3:contribute:view";
+                    public const string Edit = "article:channel_3:contribute:edit";
                 }
             }
 
@@ -100,21 +110,25 @@ namespace Core.Constants
                 public const string Edit = "article:channel_4:edit";
                 public const string Delete = "article:channel_4:delete";
                 public const string Audit = "article:channel_4:audit";
-                
-                public static class Category {
-                     public const string View = "article:channel_4:cat:view";
-                     public const string Edit = "article:channel_4:cat:edit";
+
+                public static class Category
+                {
+                    public const string View = "article:channel_4:cat:view";
+                    public const string Edit = "article:channel_4:cat:edit";
                 }
-                public static class Label {
-                     public const string View = "article:channel_4:label:view";
-                     public const string Edit = "article:channel_4:label:edit";
+                public static class Label
+                {
+                    public const string View = "article:channel_4:label:view";
+                    public const string Edit = "article:channel_4:label:edit";
                 }
-                public static class Comment {
-                     public const string View = "article:channel_4:comment:view";
+                public static class Comment
+                {
+                    public const string View = "article:channel_4:comment:view";
                 }
-                public static class Contribute {
-                     public const string View = "article:channel_4:contribute:view";
-                     public const string Edit = "article:channel_4:contribute:edit";
+                public static class Contribute
+                {
+                    public const string View = "article:channel_4:contribute:view";
+                    public const string Edit = "article:channel_4:contribute:edit";
                 }
             }
 
@@ -127,40 +141,40 @@ namespace Core.Constants
                 public const string Delete = "article:delete";
                 public const string Audit = "article:audit";
             }
-             
-             public static class Category
-             {
-                 // Dynamic Template for Category
-                 public const string View = "article:channel_{channelId}:cat:view";
-                 public const string Add = "article:channel_{channelId}:cat:add";
-                 public const string Edit = "article:channel_{channelId}:cat:edit";
-                 public const string Delete = "article:channel_{channelId}:cat:delete";
-             }
-             
-             public static class Label
-             {
-                 public const string View = "article:channel_{channelId}:label:view";
-                 public const string Add = "article:channel_{channelId}:label:add";
-                 public const string Edit = "article:channel_{channelId}:label:edit";
-                 public const string Delete = "article:channel_{channelId}:label:delete";
-             }
-             
-             public static class Comment
-             {
-                 public const string View = "article:channel_{channelId}:comment:view";
-                 public const string Delete = "article:channel_{channelId}:comment:delete";
-                 public const string Audit = "article:channel_{channelId}:comment:audit";
-                 public const string Edit = "article:channel_{channelId}:comment:edit";
-             }
-             
-             public static class Contribute
-             {
-                 public const string View = "article:channel_{channelId}:contribute:view";
-                 public const string Audit = "article:channel_{channelId}:contribute:audit";
-                 public const string Edit = "article:channel_{channelId}:contribute:edit";
-                 public const string Add = "article:channel_{channelId}:contribute:add";
-                 public const string Delete = "article:channel_{channelId}:contribute:delete";
-             }
+
+            public static class Category
+            {
+                // Dynamic Template for Category
+                public const string View = "article:channel_{channelId}:cat:view";
+                public const string Add = "article:channel_{channelId}:cat:add";
+                public const string Edit = "article:channel_{channelId}:cat:edit";
+                public const string Delete = "article:channel_{channelId}:cat:delete";
+            }
+
+            public static class Label
+            {
+                public const string View = "article:channel_{channelId}:label:view";
+                public const string Add = "article:channel_{channelId}:label:add";
+                public const string Edit = "article:channel_{channelId}:label:edit";
+                public const string Delete = "article:channel_{channelId}:label:delete";
+            }
+
+            public static class Comment
+            {
+                public const string View = "article:channel_{channelId}:comment:view";
+                public const string Delete = "article:channel_{channelId}:comment:delete";
+                public const string Audit = "article:channel_{channelId}:comment:audit";
+                public const string Edit = "article:channel_{channelId}:comment:edit";
+            }
+
+            public static class Contribute
+            {
+                public const string View = "article:channel_{channelId}:contribute:view";
+                public const string Audit = "article:channel_{channelId}:contribute:audit";
+                public const string Edit = "article:channel_{channelId}:contribute:edit";
+                public const string Add = "article:channel_{channelId}:contribute:add";
+                public const string Delete = "article:channel_{channelId}:contribute:delete";
+            }
         }
     }
 }

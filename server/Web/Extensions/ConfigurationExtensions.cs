@@ -14,7 +14,7 @@ namespace Web.Extensions
             // 加载本地配置文件 (如果存在)
             // 该文件通常用于存储本地开发环境的敏感配置或覆盖默认配置，不应提交到 Git
             builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
-            
+
             return builder;
         }
 
@@ -27,7 +27,7 @@ namespace Web.Extensions
             services.Configure<TencentOptions>(configuration.GetSection(TencentOptions.SectionName));
             services.Configure<IdentitySettingsOptions>(configuration.GetSection(IdentitySettingsOptions.SectionName));
             services.Configure<CacheSettingsOptions>(configuration.GetSection(CacheSettingsOptions.SectionName));
-            
+
             return services;
         }
     }

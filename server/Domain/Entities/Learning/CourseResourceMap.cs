@@ -1,10 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Domain.Abstractions.Entities;
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities;
 
 namespace Domain.Entities.Learning
 {

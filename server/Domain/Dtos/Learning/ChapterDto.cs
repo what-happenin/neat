@@ -1,10 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Domain.Dtos;
 using Domain.Enums.Learning;
 using Domain.Abstractions.Dtos;
-using Domain.Abstractions.Entities;
 
 namespace Domain.Dtos.Learning
 {
@@ -110,7 +106,7 @@ namespace Domain.Dtos.Learning
         /// <summary>
         /// 是否包含虚拟节点（"请选择"）
         /// </summary>
-        public bool IncludeNone { get; set; } = false;
+        public bool IncludeNone { get; set; }
 
         /// <summary>
         /// 返回条数上限（用于 options）

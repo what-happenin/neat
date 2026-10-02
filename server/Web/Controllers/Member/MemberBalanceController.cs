@@ -1,12 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +30,7 @@ namespace Web.Controllers.Member
         /// 示例：/admin/member/balance/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Balance.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
@@ -57,7 +54,7 @@ namespace Web.Controllers.Member
         /// 示例：/admin/member/balance?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.Balance.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -101,7 +98,7 @@ namespace Web.Controllers.Member
         /// 示例：/admin/member/balance
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Member.Balance.Add)]
         public async Task<IActionResult> Add([FromBody] MemberBalanceRecordsEditDto modelDto)
         {
@@ -128,7 +125,7 @@ namespace Web.Controllers.Member
         /// 示例：/admin/member/balance/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Balance.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
@@ -147,7 +144,7 @@ namespace Web.Controllers.Member
         /// 示例：/admin/member/balance?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.Balance.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

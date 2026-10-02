@@ -1,5 +1,3 @@
-using Domain.Entities;
-
 namespace Contracts
 {
     /// <summary>

@@ -1,9 +1,5 @@
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Models;
 using CsvHelper;
@@ -22,20 +18,14 @@ namespace Core.Infrastructure.IO.Services
         public async Task<byte[]> ExportAsync<T>(IEnumerable<T> data, ExportOptions options)
         {
             // 参数验证
-            if (data == null)
-            {
-                throw new System.ArgumentNullException(nameof(data));
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (options == null)
-            {
-                throw new System.ArgumentNullException(nameof(options));
-            }
+            ArgumentNullException.ThrowIfNull(options);
 
             var columnMapping = options.ColumnMapping;
             if (columnMapping == null || !columnMapping.Any())
             {
-                throw new System.ArgumentNullException(nameof(options.ColumnMapping), "列映射不能为空");
+                throw new ArgumentNullException(nameof(options), "列映射不能为空");
             }
 
             // 转换数据格式

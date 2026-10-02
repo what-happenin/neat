@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -94,7 +93,7 @@ namespace Domain.Entities.Testing
         public bool AllowSkip { get; set; } = false;
         #endregion
 
-        
+
 
         #region 备注信息
         /// <summary>
@@ -141,7 +140,7 @@ namespace Domain.Entities.Testing
         #endregion
 
         #region 导航属性
-        
+
         #endregion
     }
 }

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace Core.Helpers
 {
     /// <summary>
@@ -93,7 +89,7 @@ namespace Core.Helpers
             Func<T, long> idSelector,
             Func<T, long?> parentIdSelector)
         {
-            var dict = items.ToDictionary(idSelector, x => x);
+            var dict = items.ToDictionary(idSelector, static x => x);
             var includeIds = new HashSet<long>(seeds.Select(idSelector));
 
             foreach (var seed in seeds)
@@ -102,9 +98,21 @@ namespace Core.Helpers
                 while (true)
                 {
                     var pid = parentIdSelector(current);
-                    if (!pid.HasValue) break;                    // 到达根节点
-                    if (!dict.TryGetValue(pid.Value, out var parent)) break; // 异常数据：父节点不存在
-                    if (!includeIds.Add(idSelector(parent))) break; // 父节点已收集，无需再向上
+                    if (!pid.HasValue)
+                    {
+                        break;                    // 到达根节点
+                    }
+
+                    if (!dict.TryGetValue(pid.Value, out var parent))
+                    {
+                        break; // 异常数据：父节点不存在
+                    }
+
+                    if (!includeIds.Add(idSelector(parent)))
+                    {
+                        break; // 父节点已收集，无需再向上
+                    }
+
                     current = parent;                                // 继续向上追溯
                 }
             }
@@ -128,16 +136,26 @@ namespace Core.Helpers
             Func<T, long> idSelector,
             Func<T, long?> parentIdSelector)
         {
-            var dict = items.ToDictionary(idSelector, x => x);
+            var dict = items.ToDictionary(idSelector, static x => x);
             var ancestors = new List<T>();
 
-            if (!dict.TryGetValue(nodeId, out var current)) return ancestors;
+            if (!dict.TryGetValue(nodeId, out var current))
+            {
+                return ancestors;
+            }
 
             while (true)
             {
                 var pid = parentIdSelector(current);
-                if (!pid.HasValue) break;
-                if (!dict.TryGetValue(pid.Value, out var parent)) break;
+                if (!pid.HasValue)
+                {
+                    break;
+                }
+
+                if (!dict.TryGetValue(pid.Value, out var parent))
+                {
+                    break;
+                }
 
                 ancestors.Insert(0, parent);
                 current = parent;

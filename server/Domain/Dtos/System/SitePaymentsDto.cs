@@ -5,7 +5,7 @@ namespace Domain.Dtos.System
     /// <summary>
     /// 站点支付方式(显示)
     /// </summary>
-    public class SitePaymentsDto: SitePaymentsEditDto
+    public class SitePaymentsDto : SitePaymentsEditDto
     {
         /// <summary>
         /// 自增ID

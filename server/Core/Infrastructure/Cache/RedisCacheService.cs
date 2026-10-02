@@ -53,14 +53,21 @@ namespace Core.Infrastructure.Cache
             try
             {
                 var json = await _cache.GetStringAsync(cacheKey);
-                if (string.IsNullOrEmpty(json)) return default;
+                if (string.IsNullOrEmpty(json))
+                {
+                    return default;
+                }
 
                 return JsonHelper.ToObject<T>(json);
             }
             catch (Exception ex)
             {
                 LogFailure(ex, nameof(GetAsync), cacheKey);
-                if (_fallback != null) return await _fallback.GetAsync<T>(cacheKey);
+                if (_fallback != null)
+                {
+                    return await _fallback.GetAsync<T>(cacheKey);
+                }
+
                 throw;
             }
         }
@@ -73,10 +80,16 @@ namespace Core.Infrastructure.Cache
         {
             // GetAsync/SetAsync 内部已消化 Redis 故障（回退或抛出），此处保持 Cache-Aside 主流程
             var cached = await GetAsync<T>(cacheKey);
-            if (cached != null) return cached;
+            if (cached != null)
+            {
+                return cached;
+            }
 
             var data = await retrieveFunc();
-            if (data == null) return default;
+            if (data == null)
+            {
+                return default;
+            }
 
             await SetAsync(cacheKey, data, expiry);
             return data;
@@ -87,7 +100,10 @@ namespace Core.Infrastructure.Cache
         /// </summary>
         public async Task SetAsync<T>(string cacheKey, T data, TimeSpan? expiry = null)
         {
-            if (data == null) return;
+            if (data == null)
+            {
+                return;
+            }
 
             try
             {
@@ -164,7 +180,10 @@ namespace Core.Infrastructure.Cache
                         continue;
                     }
 
-                    if (await database.KeyDeleteAsync(key)) removed++;
+                    if (await database.KeyDeleteAsync(key))
+                    {
+                        removed++;
+                    }
                 }
 
                 _logger?.LogInformation("Redis 缓存按模式清理完成：{Pattern}，命中 {Count} 个 Key", pattern, removed);

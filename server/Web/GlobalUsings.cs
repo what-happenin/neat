@@ -1,7 +1,4 @@
 // Model Layer - Base
-global using Domain.Entities;
-global using Domain.Dtos;
-global using Domain.Abstractions;
 global using Domain.Abstractions.Dtos;
 global using Domain.Abstractions.Entities;
 

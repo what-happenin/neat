@@ -1,12 +1,7 @@
-using System;
 using System.Security.Claims;
-using System.Threading;
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Models;
 using Core.Infrastructure.Realtime.Services;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace Web.Middlewares
 {
@@ -45,7 +40,8 @@ namespace Web.Middlewares
             // 详细请求日志，用于排查 404 问题
             if (context.Request.Path.Value?.Contains("realtime", StringComparison.OrdinalIgnoreCase) == true)
             {
-                _logger.LogInformation($"[RealtimeMiddleware] Incoming: {context.Request.Method} {context.Request.Path} | Query: {context.Request.QueryString}");
+                _logger.LogInformation("[RealtimeMiddleware] Incoming: {Method} {Path} | Query: {QueryString}",
+                    context.Request.Method, context.Request.Path, context.Request.QueryString);
             }
 
             if (IsSseRequest(context))
@@ -57,9 +53,9 @@ namespace Web.Middlewares
 
             if (context.Request.Path.Value?.Contains("realtime", StringComparison.OrdinalIgnoreCase) == true)
             {
-                 _logger.LogWarning("[RealtimeMiddleware] Not identified as SSE Request, passing to next middleware (Potential 404 cause)");
+                _logger.LogWarning("[RealtimeMiddleware] Not identified as SSE Request, passing to next middleware (Potential 404 cause)");
             }
-            
+
             await _next(context);
         }
 
@@ -75,9 +71,9 @@ namespace Web.Middlewares
 
             // 检查路径是否为连接端点
             // 兼容带有 /api 前缀和不带前缀的情况
-            bool isPathMatch = path.StartsWithSegments("/api/realtime/connect") || 
+            bool isPathMatch = path.StartsWithSegments("/api/realtime/connect") ||
                                path.StartsWithSegments("/realtime/connect");
-            
+
             // 检查 Accept 头
             // 注意：某些代理或客户端可能发送 */*，或者不发送标准的 text/event-stream
             // 为了提高兼容性，只要路径匹配，我们就尝试作为 SSE 处理
@@ -88,11 +84,12 @@ namespace Web.Middlewares
             {
                 if (isPathMatch && !isHeaderMatch)
                 {
-                     _logger.LogWarning($"[RealtimeMiddleware] Client sent Accept={accept} instead of text/event-stream, but path matched. Treating as SSE.");
+                    _logger.LogWarning("[RealtimeMiddleware] Client sent Accept={Accept} instead of text/event-stream, but path matched. Treating as SSE.", accept);
                 }
                 else
                 {
-                     _logger.LogInformation($"[RealtimeMiddleware] IsSseRequest Check: PathMatch={isPathMatch} ({path}), HeaderMatch={isHeaderMatch} ({accept})");
+                    _logger.LogInformation("[RealtimeMiddleware] IsSseRequest Check: PathMatch={PathMatch} ({Path}), HeaderMatch={HeaderMatch} ({Accept})",
+                        isPathMatch, path, isHeaderMatch, accept);
                 }
             }
 
@@ -109,7 +106,7 @@ namespace Web.Middlewares
         {
             // 获取当前认证用户的 ID
             var userId = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            
+
             // 如果未认证，尝试从 Query 参数获取 client_id (用于匿名用户或特殊客户端)
             if (string.IsNullOrEmpty(userId))
             {

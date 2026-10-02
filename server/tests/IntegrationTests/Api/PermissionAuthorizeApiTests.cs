@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Web.Filters;
-using Xunit;
 
 namespace IntegrationTests.Api
 {
@@ -33,7 +32,7 @@ namespace IntegrationTests.Api
         {
             // 0) 清空教师权限，保证起点确定
             await Auth.LoginAsSuperAdminAsync();
-            await SaveRoleAuthorizeAsync(TeacherRoleId, Array.Empty<string>());
+            await SaveRoleAuthorizeAsync(TeacherRoleId, []);
 
             // 1) 无权限：模板 article:channel_{channelId}:view 解析后仍无匹配 Claim → 403
             await Auth.LoginAsAsync(TestAuth.TeacherUser);
@@ -45,7 +44,7 @@ namespace IntegrationTests.Api
 
             // 权限点以新的「小写+冒号」格式落库（旧格式会被授权逻辑的正则过滤丢弃）
             var authorize = await (await Client.GetAsync($"/admin/manager/role/{TeacherRoleId}/authorize")).ReadAsJsonAsync();
-            authorize.GetProperty("menuIds").EnumerateArray().Select(x => x.GetString())
+            authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString())
                 .Should().Contain("article:channel_1:view");
 
             // 3) 重新登录后：1 号频道可访问，2 号频道仍被拒绝
@@ -76,7 +75,10 @@ namespace IntegrationTests.Api
             }
         }
 
-        private static string ArticleListEndpoint(int channelId) => $"/admin/article/{channelId}?pageIndex=1&pageSize=5";
+        private static string ArticleListEndpoint(int channelId)
+        {
+            return $"/admin/article/{channelId}?pageIndex=1&pageSize=5";
+        }
 
         /// <summary>把角色授权信息写成指定的权限点集合。</summary>
         private async Task SaveRoleAuthorizeAsync(int roleId, IReadOnlyCollection<string> menuIds)

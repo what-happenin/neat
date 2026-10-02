@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -68,7 +67,7 @@ namespace Domain.Entities.Testing
         [Display(Name = "是否正确")]
         [Comment("是否正确")]
         public bool? IsCorrect { get; set; }
-       
+
         #endregion
 
         #region 评分信息
@@ -147,20 +146,20 @@ namespace Domain.Entities.Testing
         [Display(Name = "同步状态")]
         public SyncStatus SyncStatus { get; set; } = SyncStatus.Success;
         #endregion
-        
+
 
         #region 导航属性
         /// <summary>
         /// 关联的答卷
         /// </summary>
         [ForeignKey(nameof(AnswerSheetId))]
-        public virtual AnswerSheet AnswerSheet { get; set; } = null!;
+        public virtual AnswerSheet AnswerSheet { get; set; } = null;
 
         /// <summary>
         /// 关联的试卷题目
         /// </summary>
         [ForeignKey(nameof(TestPaperQuestionId))]
-        public virtual TestPaperQuestion TestPaperQuestion { get; set; } = null!;
+        public virtual TestPaperQuestion TestPaperQuestion { get; set; } = null;
         #endregion
 
         #region 计算属性
@@ -175,7 +174,7 @@ namespace Domain.Entities.Testing
         /// </summary>
         [NotMapped]
         public bool IsScored => TotalScore.HasValue;
-        
+
         #endregion
     }
 }

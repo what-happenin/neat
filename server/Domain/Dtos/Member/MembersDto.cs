@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Domain.Dtos.Login;
-using Domain.WeChat;
 
 namespace Domain.Dtos.Member
 {
@@ -117,8 +116,8 @@ namespace Domain.Dtos.Member
         /// 用户名
         /// </summary>
         [Display(Name = "用户名")]
-        [MinLength(3, ErrorMessage ="{0}至少{1}位字符")]
-        [MaxLength(128, ErrorMessage ="{0}最多{2}位字符")]
+        [MinLength(3, ErrorMessage = "{0}至少{1}位字符")]
+        [MaxLength(128, ErrorMessage = "{0}最多{2}位字符")]
         public string? UserName { get; set; }
 
         /// <summary>
@@ -147,7 +146,7 @@ namespace Domain.Dtos.Member
         /// 状态(0正常1待验证2待审核3锁定)
         /// </summary>
         [Display(Name = "账户状态")]
-        public Domain.Enums.System.UserAccountStatus Status { get; set; } = Domain.Enums.System.UserAccountStatus.Normal;
+        public Enums.System.UserAccountStatus Status { get; set; } = Enums.System.UserAccountStatus.Normal;
 
         /// <summary>
         /// 会员组
@@ -219,7 +218,7 @@ namespace Domain.Dtos.Member
     /// <summary>
     /// 会员(修改手机)
     /// </summary>
-    public class MembersPhoneDto: VerifyCode
+    public class MembersPhoneDto : VerifyCode
     {
         /// <summary>
         /// 手机号码

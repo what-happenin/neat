@@ -1,5 +1,3 @@
-using Domain.Dtos;
-
 namespace Contracts
 {
     /// <summary>

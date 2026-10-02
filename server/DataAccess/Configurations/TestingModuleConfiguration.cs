@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Domain.Entities.Testing;
 
 namespace DataAccess.Configurations
 {
@@ -39,7 +38,7 @@ namespace DataAccess.Configurations
         public void Configure(EntityTypeBuilder<TestPaper> builder)
         {
             #region TestPaper 配置
-            
+
             #endregion
         }
 
@@ -55,13 +54,13 @@ namespace DataAccess.Configurations
             // TestPaperQuestion -> TestPaper（可级联删除大题目）
             builder.HasOne<TestPaper>()
                    .WithMany()
-                   .HasForeignKey(x => x.TestPaperId)
+                   .HasForeignKey(static x => x.TestPaperId)
                    .OnDelete(DeleteBehavior.NoAction);
 
             // TestPaperQuestion -> Question（不级联，避免多级联路径）
             builder.HasOne<Question>()
                    .WithMany()
-                   .HasForeignKey(x => x.QuestionId)
+                   .HasForeignKey(static x => x.QuestionId)
                    .OnDelete(DeleteBehavior.NoAction);
             #endregion
         }
@@ -74,9 +73,9 @@ namespace DataAccess.Configurations
             // builder.HasIndex(x => x.CourseId);
 
             // Quiz -> TestPaper（不级联，避免从 TestPaper 触发多路径级联）
-            builder.HasOne(x => x.TestPaper)
-                   .WithMany(tp => tp.Quizzes)
-                   .HasForeignKey(x => x.TestPaperId)
+            builder.HasOne(static x => x.TestPaper)
+                   .WithMany(static tp => tp.Quizzes)
+                   .HasForeignKey(static x => x.TestPaperId)
                    .OnDelete(DeleteBehavior.NoAction);
             #endregion
         }
@@ -85,20 +84,20 @@ namespace DataAccess.Configurations
         {
             #region AnswerSheet 配置
             builder.ToTable("AnswerSheet", "testing");
-            builder.HasIndex(x => x.TestPaperId);
-            builder.HasIndex(x => x.QuizId);
-            builder.HasIndex(x => x.MemberId);
+            builder.HasIndex(static x => x.TestPaperId);
+            builder.HasIndex(static x => x.QuizId);
+            builder.HasIndex(static x => x.MemberId);
 
             // AnswerSheet -> Quiz（不级联）
-            builder.HasOne(x => x.Quiz)
+            builder.HasOne(static x => x.Quiz)
                    .WithMany()
-                   .HasForeignKey(x => x.QuizId)
+                   .HasForeignKey(static x => x.QuizId)
                    .OnDelete(DeleteBehavior.NoAction);
 
             // AnswerSheet -> Members（不级联）
-            builder.HasOne(x => x.Member)
+            builder.HasOne(static x => x.Member)
                    .WithMany()
-                   .HasForeignKey(x => x.MemberId)
+                   .HasForeignKey(static x => x.MemberId)
                    .OnDelete(DeleteBehavior.NoAction);
             #endregion
         }
@@ -107,31 +106,31 @@ namespace DataAccess.Configurations
         {
             #region AnswerSheetItem 配置
             builder.ToTable("AnswerSheetItem", "testing");
-            builder.HasIndex(x => x.AnswerSheetId);
-            builder.HasIndex(x => x.TestPaperId);
-            builder.HasIndex(x => x.TestPaperQuestionId);
-            builder.HasIndex(x => x.QuestionId);
+            builder.HasIndex(static x => x.AnswerSheetId);
+            builder.HasIndex(static x => x.TestPaperId);
+            builder.HasIndex(static x => x.TestPaperQuestionId);
+            builder.HasIndex(static x => x.QuestionId);
 
             // AnswerSheetItem -> AnswerSheet（允许父删子随删）
-            builder.HasOne(x => x.AnswerSheet)
+            builder.HasOne(static x => x.AnswerSheet)
                    .WithMany()
-                   .HasForeignKey(x => x.AnswerSheetId)
+                   .HasForeignKey(static x => x.AnswerSheetId)
                    .OnDelete(DeleteBehavior.NoAction);
 
             // 以下关系均不级联，避免从 TestPaper 产生多条路径到 AnswerSheetItem
             builder.HasOne<TestPaper>()
                    .WithMany()
-                   .HasForeignKey(x => x.TestPaperId)
+                   .HasForeignKey(static x => x.TestPaperId)
                    .OnDelete(DeleteBehavior.NoAction);
 
-            builder.HasOne(x => x.TestPaperQuestion)
+            builder.HasOne(static x => x.TestPaperQuestion)
                    .WithMany()
-                   .HasForeignKey(x => x.TestPaperQuestionId)
+                   .HasForeignKey(static x => x.TestPaperQuestionId)
                    .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne<Question>()
                    .WithMany()
-                   .HasForeignKey(x => x.QuestionId)
+                   .HasForeignKey(static x => x.QuestionId)
                    .OnDelete(DeleteBehavior.NoAction);
             #endregion
         }

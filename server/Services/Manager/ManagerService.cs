@@ -6,7 +6,6 @@ using Core.Constants;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.IO.Factories;
@@ -17,11 +16,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Server.Core.Infrastructure.Localization.Abstractions;
-using Services.System;
 using System.Net;
 using System.Security.Claims;
 using Core.Abstractions.Auth;
-using static Core.Constants.Permissions.Member;
 using Core.Models;
 
 namespace Services.Manager
@@ -59,27 +56,22 @@ namespace Services.Manager
         public async Task<PaginationList<ManagersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam)
         {
             // 权限控制：获取当前用户是否超管
-            bool isSuperAdmin = _userContext.GetClaims().Any(c => c.Type == ClaimTypes.Role && c.Value == "SuperAdmin");
-            
+            bool isSuperAdmin = _userContext.GetClaims().Any(static c => c.Type == ClaimTypes.Role && c.Value == "SuperAdmin");
+
             var query = BuildManagerQuery(searchParam);
-            
+
             // 只能查询比自己角色级别低或相等的（根据业务需求调整）
             // 如果不是超管，这里可能需要过滤掉超管账号，暂时保留逻辑框架但不再依赖 RoleType
             if (!isSuperAdmin)
             {
                 // 排除超管角色
-                query = query.Where(x => x.User != null && x.User.UserRoles != null && !x.User.UserRoles.Any(r => r.Role!.Name == "SuperAdmin"));
+                query = query.Where(static x => x.User != null && x.User.UserRoles != null && !x.User.UserRoles.Any(static r => r.Role.Name == "SuperAdmin"));
             }
 
             // 排序
-            if (!string.IsNullOrWhiteSpace(searchParam.OrderBy))
-            {
-                 query = LinqExtensions.OrderByBatch<Managers>(query, searchParam.OrderBy);
-            }
-            else
-            {
-                query = query.OrderByDescending(x => x.AddTime).ThenByDescending(x => x.Id);
-            }
+            query = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
+                ? LinqExtensions.OrderByBatch(query, searchParam.OrderBy)
+                : query.OrderByDescending(static x => x.AddTime).ThenByDescending(static x => x.Id);
 
             // 分页
             var page = await PaginationList<Managers>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
@@ -98,11 +90,11 @@ namespace Services.Manager
             {
                 roleType = 2; //超级管理员
             }
-            
+
             var query = BuildManagerQuery(searchParam);
-            
-            query = query.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(r => r.Role!.RoleType <= roleType));
-            
+
+            query = query.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(r => r.Role.RoleType <= roleType));
+
             if (!string.IsNullOrWhiteSpace(searchParam.OrderBy))
             {
                 var orderBy = searchParam.OrderBy;
@@ -110,13 +102,13 @@ namespace Services.Manager
                 {
                     orderBy = orderBy.Replace("LastLoginTime", "User.LastLoginTime", StringComparison.OrdinalIgnoreCase);
                 }
-                 query = LinqExtensions.OrderByBatch<Managers>(query, orderBy);
+                query = LinqExtensions.OrderByBatch(query, orderBy);
             }
             else
             {
                 query = query.OrderByDescending(x => x.AddTime).ThenByDescending(x => x.Id);
             }
-            
+
             // Take limit
             if (searchParam.Limit > 0)
             {
@@ -151,15 +143,21 @@ namespace Services.Manager
                 // 新增前唯一性检查（必须）
                 if (!string.IsNullOrWhiteSpace(modelDto.UserName)
                     && await _userManager.FindByNameAsync(modelDto.UserName) != null)
+                {
                     throw new ResponseException("用户名已存在");
+                }
 
                 if (!string.IsNullOrWhiteSpace(modelDto.Email)
                     && await _userManager.FindByEmailAsync(modelDto.Email) != null)
+                {
                     throw new ResponseException("邮箱已存在");
+                }
 
                 if (!string.IsNullOrWhiteSpace(modelDto.Phone)
                     && await _userManager.Users.AnyAsync(u => u.PhoneNumber == modelDto.Phone))
+                {
                     throw new ResponseException("手机号已存在");
+                }
 
                 //创建用户对象
                 var user = new ApplicationUser()
@@ -171,7 +169,7 @@ namespace Services.Manager
                     OrgId = modelDto.OrgId,
                     ForceChangePassword = true
                 };
-                
+
                 //将用户管理员信息关联
                 //始终创建管理员信息表，即使是普通用户(RoleType=0)，以确保GetInfo等接口可用
                 user.Manager = new Managers()
@@ -191,7 +189,7 @@ namespace Services.Manager
                 }
 
                 // 在 CreateAsync 成功后添加角色
-                await _userManager.AddToRoleAsync(user, role.Name!);
+                await _userManager.AddToRoleAsync(user, role.Name);
 
                 // 提交事务
                 await transaction.CommitAsync();
@@ -212,25 +210,27 @@ namespace Services.Manager
         public async Task<bool> UpdateAsync(int id, ManagersEditDto modelDto)
         {
             //检查管理员信息是否存在
-            var manager = await this.QueryAsync<Managers>(x => x.Id == id)
+            var manager = await QueryAsync<Managers>(x => x.Id == id)
                 ?? throw new ResponseException("管理员不存在或已删除");
-                
+
             var user = await _userManager.FindByIdAsync(manager.UserId.ToString())
                 ?? throw new ResponseException("用户不存在或已删除");
-                
+
             //检查角色是否存在
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                 ?? throw new ResponseException("指定的角色不存在");
 
             // 1. 使用 Identity 的 SetXXXAsync 方法更新字段 (会自动处理 Normalized 字段和唯一性检查)
-            
+
             // UserName
             if (!string.IsNullOrWhiteSpace(modelDto.UserName)
                 && modelDto.UserName != user.UserName)
             {
                 var r = await _userManager.SetUserNameAsync(user, modelDto.UserName);
                 if (!r.Succeeded)
+                {
                     throw new ResponseException(r.Errors.First().Description);
+                }
             }
 
             // Email
@@ -239,7 +239,9 @@ namespace Services.Manager
             {
                 var r = await _userManager.SetEmailAsync(user, modelDto.Email);
                 if (!r.Succeeded)
+                {
                     throw new ResponseException(r.Errors.First().Description);
+                }
             }
 
             // Phone
@@ -248,7 +250,9 @@ namespace Services.Manager
             {
                 var r = await _userManager.SetPhoneNumberAsync(user, modelDto.Phone);
                 if (!r.Succeeded)
+                {
                     throw new ResponseException(r.Errors.First().Description);
+                }
             }
 
             // 2. 更新自定义字段
@@ -262,14 +266,14 @@ namespace Services.Manager
                 user.RefreshToken = null;
                 user.RefreshTokenExpiredTime = null;
             }
-            
+
             //管理员信息
             manager.Avatar = modelDto.Avatar;
             manager.RealName = modelDto.RealName;
             manager.IsAudit = modelDto.IsAudit;
 
-            user.Manager = manager; 
-            
+            user.Manager = manager;
+
             // 确保 Status 和 Manager 字段被保存
             var result = await _userManager.UpdateAsync(user);
             //异常错误提示
@@ -283,13 +287,13 @@ namespace Services.Manager
             {
                 await _userManager.UpdateSecurityStampAsync(user);
             }
-            
+
             //角色信息更新，查找该用户拥有的角色删除
             var userRoles = await _userManager.GetRolesAsync(user);
             await _userManager.RemoveFromRolesAsync(user, userRoles);
             //添加新角色
             await _userManager.AddToRoleAsync(user, role.Name ?? string.Empty);
-            
+
             //如果密码不为空，则重置密码
             if (!string.IsNullOrWhiteSpace(modelDto.Password))
             {
@@ -317,7 +321,10 @@ namespace Services.Manager
                 .Select(x => x.UserId)
                 .ToListAsync();
 
-            if (!userIds.Any()) return false;
+            if (!userIds.Any())
+            {
+                return false;
+            }
 
             await _context.Set<ApplicationUser>()
                 .Where(x => userIds.Contains(x.Id))
@@ -331,9 +338,12 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> DeleteAsync(int id)
         {
-            var manager = await this.QueryAsync<Managers>(x => x.Id == id);
-            if (manager == null) return false;
-            
+            var manager = await QueryAsync<Managers>(x => x.Id == id);
+            if (manager == null)
+            {
+                return false;
+            }
+
             //检查管理员信息是否存在
             var user = await _userManager.FindByIdAsync(manager.UserId.ToString());
             if (user == null)
@@ -342,7 +352,7 @@ namespace Services.Manager
                 await base.DeleteAsync<Managers>(x => x.Id == manager.Id);
                 return true;
             }
-            
+
             //删除管理员,角色,用户
             var result = await _userManager.DeleteAsync(user);
             return result.Succeeded;
@@ -365,11 +375,17 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UnlockAsync(int id)
         {
-            var manager = await this.QueryAsync<Managers>(x => x.Id == id);
-            if (manager == null) return false;
-            
+            var manager = await QueryAsync<Managers>(x => x.Id == id);
+            if (manager == null)
+            {
+                return false;
+            }
+
             var user = await _userManager.FindByIdAsync(manager.UserId.ToString());
-            if (user == null) return false;
+            if (user == null)
+            {
+                return false;
+            }
 
             if (await _userManager.IsLockedOutAsync(user))
             {
@@ -396,11 +412,11 @@ namespace Services.Manager
                 // 预先加载所有角色
                 var allRoles = await _roleManager.Roles.ToListAsync();
                 var roleMap = allRoles
-                    .Where(r => !string.IsNullOrEmpty(r.Name))
-                    .ToDictionary(r => r.Name!, r => r, StringComparer.OrdinalIgnoreCase);
+                    .Where(static r => !string.IsNullOrEmpty(r.Name))
+                    .ToDictionary(static r => r.Name!, static r => r, StringComparer.OrdinalIgnoreCase);
                 var roleTitleMap = allRoles
-                    .Where(r => !string.IsNullOrEmpty(r.Title))
-                    .ToDictionary(r => r.Title!, r => r, StringComparer.OrdinalIgnoreCase);
+                    .Where(static r => !string.IsNullOrEmpty(r.Title))
+                    .ToDictionary(static r => r.Title!, static r => r, StringComparer.OrdinalIgnoreCase);
 
                 int rowIndex = 1; // 假设第一行是标题
                 foreach (var item in result.SuccessData)
@@ -408,7 +424,7 @@ namespace Services.Manager
                     rowIndex++;
                     await ProcessImportRowAsync(item, rowIndex, roleMap, roleTitleMap, result);
                 }
-                
+
                 // 清空成功数据，避免返回过大
                 result.SuccessData.Clear();
             }
@@ -447,12 +463,20 @@ namespace Services.Manager
                 ApplicationRole? role = null;
                 if (!string.IsNullOrWhiteSpace(item.RoleName))
                 {
-                    if (roleMap.TryGetValue(item.RoleName, out var r1)) role = r1;
-                    else if (roleTitleMap.TryGetValue(item.RoleName, out var r2)) role = r2;
+                    if (roleMap.TryGetValue(item.RoleName, out var r1))
+                    {
+                        role = r1;
+                    }
+                    else if (roleTitleMap.TryGetValue(item.RoleName, out var r2))
+                    {
+                        role = r2;
+                    }
                 }
 
                 if (role == null)
+                {
                     throw new ResponseException($"角色[{item.RoleName}]不存在");
+                }
 
                 // 查找用户
                 var user = await _userManager.FindByNameAsync(item.UserName);
@@ -480,11 +504,11 @@ namespace Services.Manager
                 var createResult = await _userManager.CreateAsync(user, password);
                 if (!createResult.Succeeded)
                 {
-                    throw new ResponseException(string.Join(",", createResult.Errors.Select(e => e.Description)));
+                    throw new ResponseException(string.Join(",", createResult.Errors.Select(static e => e.Description)));
                 }
 
                 // 分配角色
-                await _userManager.AddToRoleAsync(user, role.Name!);
+                await _userManager.AddToRoleAsync(user, role.Name);
 
                 // 创建管理员信息
                 var manager = new Managers
@@ -499,7 +523,7 @@ namespace Services.Manager
                 // 使用当前服务的上下文保存管理员信息
                 await _context.Set<Managers>().AddAsync(manager);
                 await _context.SaveChangesAsync();
-                
+
                 await transaction.CommitAsync();
             }
             catch (Exception ex)
@@ -518,7 +542,7 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagersDto> RegisterManagerAsync(ManagerRegisterDto dto)
         {
-             // 用户名预校验
+            // 用户名预校验
             if (await ExistsAsync<ApplicationUser>(x => x.UserName == dto.UserName))
             {
                 throw new ResponseException("用户名已存在，请更换");
@@ -539,7 +563,7 @@ namespace Services.Manager
                 RoleId = role.Id,
                 Status = 0
             };
-            
+
             return await AddAsync(modelDto);
         }
 
@@ -551,7 +575,7 @@ namespace Services.Manager
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
             {
-                 // 为了安全，可能不需要明确告知用户不存在，但在API中通常会告知
+                // 为了安全，可能不需要明确告知用户不存在，但在API中通常会告知
                 throw new ResponseException("该邮箱未注册或不存在，请检查后重试。", ErrorCode.NotFound, 404);
             }
 
@@ -574,9 +598,9 @@ namespace Services.Manager
             // 从通知模板读取
             string subject;
             string body;
-            
+
             var template = await _notifyTemplateService.QueryAsync<Domain.Entities.Notification.NotifyTemplate>(
-                x => x.Type == 1
+                static x => x.Type == 1
                      && x.CallIndex != null
                      && EF.Functions.Like(x.CallIndex, "manager_forgot_password"));
 
@@ -646,12 +670,14 @@ namespace Services.Manager
 
             // 包含关联数据
 #pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
-            q = q.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role)
-                 .Include(x => x.User).ThenInclude(x => x!.Org);
+            q = q.Include(x => x.User).ThenInclude(x => x.UserRoles).ThenInclude(ur => ur.Role)
+                 .Include(x => x.User).ThenInclude(x => x.Org);
 #pragma warning restore CS8620
 
             if (searchParam == null)
+            {
                 return q;
+            }
 
             // 关键词搜索
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
@@ -686,14 +712,9 @@ namespace Services.Manager
             if (searchParam.IsLocked.HasValue)
             {
                 var now = DateTimeOffset.Now;
-                if (searchParam.IsLocked.Value)
-                {
-                    q = q.Where(x => x.User != null && x.User.LockoutEnabled && x.User.LockoutEnd > now);
-                }
-                else
-                {
-                    q = q.Where(x => x.User != null && (!x.User.LockoutEnabled || x.User.LockoutEnd <= now || x.User.LockoutEnd == null));
-                }
+                q = searchParam.IsLocked.Value
+                    ? q.Where(x => x.User != null && x.User.LockoutEnabled && x.User.LockoutEnd > now)
+                    : q.Where(x => x.User != null && (!x.User.LockoutEnabled || x.User.LockoutEnd <= now || x.User.LockoutEnd == null));
             }
 
             // 创建时间范围
@@ -721,7 +742,11 @@ namespace Services.Manager
 
         private static UserAccountStatus ParseStatus(string? statusStr)
         {
-            if (string.IsNullOrWhiteSpace(statusStr)) return UserAccountStatus.Normal;
+            if (string.IsNullOrWhiteSpace(statusStr))
+            {
+                return UserAccountStatus.Normal;
+            }
+
             return statusStr switch
             {
                 "待验证" => UserAccountStatus.PendingVerification,
@@ -733,7 +758,11 @@ namespace Services.Manager
 
         private static string ReplaceTokens(string? text, IDictionary<string, string> tks)
         {
-            if (string.IsNullOrEmpty(text)) return string.Empty;
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
             foreach (var kv in tks)
             {
                 text = text.Replace("{" + kv.Key + "}", kv.Value, StringComparison.InvariantCulture);

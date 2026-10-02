@@ -5,7 +5,6 @@ using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
-using Xunit;
 
 namespace IntegrationTests.Api
 {

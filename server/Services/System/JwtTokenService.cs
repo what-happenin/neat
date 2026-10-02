@@ -6,9 +6,6 @@ using Core.Infrastructure.Security.Hash;
 using Core.Constants;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Entities.System;
-using Domain.Dtos;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
@@ -19,8 +16,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text;
-using Services;
 
 namespace Services.System
 {
@@ -79,7 +74,7 @@ namespace Services.System
                         .Where(u => u.Id == user.Id)
                         .Select(u => u.LockoutEnd)
                         .FirstOrDefaultAsync();
-                    
+
                     var time = lockoutEnd?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
                     throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked, 423);
                 }
@@ -107,7 +102,7 @@ namespace Services.System
             //验证完毕，删除验证码
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
 
-            var user = await FindUserByPhoneAsync(modelDto.Phone!);
+            var user = await FindUserByPhoneAsync(modelDto.Phone);
 
             EnsureUserStatusValid(user);
 

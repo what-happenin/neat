@@ -1,7 +1,6 @@
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {
@@ -25,10 +24,10 @@ namespace Web.Extensions
             services.AddScoped<DataImporterFactory>();
 
             // 默认 IDataExporter 指向 Excel (为了兼容直接注入 IDataExporter 的旧代码)
-            services.AddScoped<IDataExporter>(sp => sp.GetRequiredService<ExcelExportService>());
+            services.AddScoped<IDataExporter>(static sp => sp.GetRequiredService<ExcelExportService>());
 
             // 默认 IDataImporter 指向 Excel
-            services.AddScoped<IDataImporter>(sp => sp.GetRequiredService<ExcelImportService>());
+            services.AddScoped<IDataImporter>(static sp => sp.GetRequiredService<ExcelImportService>());
 
             return services;
         }

@@ -1,19 +1,14 @@
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Domain.Enums.System;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Member
 {
@@ -34,7 +29,7 @@ namespace Services.Member
         public async Task<int> QueryCountAsync(Expression<Func<Members, bool>> funcWhere)
         {
             //连接数据库
-            return await _context.Set<Members>().Include(x => x.User).Where(funcWhere).CountAsync();
+            return await _context.Set<Members>().Include(static x => x.User).Where(funcWhere).CountAsync();
         }
 
         /// <summary>
@@ -42,7 +37,10 @@ namespace Services.Member
         /// </summary>
         public async Task<int> QueryGroupIdAsync(int userId)
         {
-            if (userId == 0) return 0;
+            if (userId == 0)
+            {
+                return 0;
+            }
 
             //连接数据库
             var model = await _context.Set<Members>().FirstOrDefaultAsync(x => x.UserId == userId);
@@ -64,13 +62,17 @@ namespace Services.Member
             //连接数据库
             var result = _context.Set<Members>()
                 .Where(funcWhere)
-                .GroupBy(x => new { x.RegTime.Month, x.RegTime.Day })
-                .Select(g => new MembersReportDto
+                .GroupBy(static x => new { x.RegTime.Month, x.RegTime.Day })
+                .Select(static g => new MembersReportDto
                 {
-                    Title = $"{g.Key.Month.ToString()}月{g.Key.Day.ToString()}日",
+                    Title = $"{g.Key.Month}月{g.Key.Day}日",
                     Count = g.Count()
                 });
-            if (top > 0) result = result.Take(top);//等于0显示所有数据
+            if (top > 0)
+            {
+                result = result.Take(top);//等于0显示所有数据
+            }
+
             return await result.ToListAsync();
         }
 

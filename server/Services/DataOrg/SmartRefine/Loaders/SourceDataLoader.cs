@@ -1,9 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.Parsing;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Storage;
@@ -44,9 +38,13 @@ namespace Services.DataOrg.SmartRefine.Loaders
             if (meta.SourceFileIds == null || !meta.SourceFileIds.Any())
             {
                 if (meta.SourceFileId > 0)
+                {
                     meta.SourceFileIds = new List<long> { meta.SourceFileId };
+                }
                 else
+                {
                     return new List<Dictionary<string, object>>();
+                }
             }
 
             var allDataRows = new List<Dictionary<string, object>>();
@@ -68,11 +66,11 @@ namespace Services.DataOrg.SmartRefine.Loaders
                 }
 
                 var fileName = Path.GetFileName(fileAsset.Path);
-                
+
                 try
                 {
                     var extension = Path.GetExtension(fileName);
-                    
+
                     // 策略：优先寻找特定解析器 (PDF优先文本)，若无则通用查找
                     IDocumentParser? parser = null;
                     if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
@@ -95,8 +93,15 @@ namespace Services.DataOrg.SmartRefine.Loaders
                     {
                         // 1. 状态反馈
                         string statusMsg = $"正在解析文件: {fileName}";
-                        if (p is PdfParser) statusMsg += " (PDF 文本提取中)";
-                        else if (p is AliyunOcrParser) statusMsg += " (OCR 识别中，请稍候)";
+                        if (p is PdfParser)
+                        {
+                            statusMsg += " (PDF 文本提取中)";
+                        }
+                        else if (p is AliyunOcrParser)
+                        {
+                            statusMsg += " (OCR 识别中，请稍候)";
+                        }
+
                         await SendLogAsync(userId, jobId, statusMsg);
 
                         // 2. 准备上下文
@@ -109,13 +114,21 @@ namespace Services.DataOrg.SmartRefine.Loaders
                             {
                                 await SendLogAsync(userId, jobId, $"正在上传文件到 OSS 以进行 OCR 识别...");
                                 tempOcrKey = $"temp/ocr/{Guid.NewGuid()}{extension}";
-                                if (stream.CanSeek) stream.Position = 0;
+                                if (stream.CanSeek)
+                                {
+                                    stream.Position = 0;
+                                }
+
                                 await _fileStorage.SaveAsync(stream, tempOcrKey, "application/octet-stream");
                                 contextUrl = _urlProvider.ToPublicUrl(tempOcrKey);
                             }
 
                             // 3. 执行解析
-                            if (stream.CanSeek) stream.Position = 0;
+                            if (stream.CanSeek)
+                            {
+                                stream.Position = 0;
+                            }
+
                             return await p.ParseAsync(stream, contextUrl);
                         }
                         finally
@@ -139,13 +152,24 @@ namespace Services.DataOrg.SmartRefine.Loaders
                         long totalCharCount = 0;
                         foreach (var item in rawData)
                         {
-                            if (item is string s) totalCharCount += s.Length;
-                            else if (item is Dictionary<string, object> d && d.ContainsKey("Content")) 
-                                totalCharCount += d["Content"]?.ToString()?.Length ?? 0;
-                            
-                            if (totalCharCount > 100) break;
+                            if (item is string s)
+                            {
+                                totalCharCount += s.Length;
+                            }
+                            else if (item is Dictionary<string, object> d && d.TryGetValue("Content", out object? value))
+                            {
+                                totalCharCount += value?.ToString()?.Length ?? 0;
+                            }
+
+                            if (totalCharCount > 100)
+                            {
+                                break;
+                            }
                         }
-                        if (totalCharCount < 100) isContentTooShort = true;
+                        if (totalCharCount < 100)
+                        {
+                            isContentTooShort = true;
+                        }
                     }
 
                     if (parser is PdfParser && isContentTooShort)
@@ -219,8 +243,8 @@ namespace Services.DataOrg.SmartRefine.Loaders
                 _logger.LogWarning("[SourceDataLoader] SendLogAsync Skip: userId is null/empty. JobId={JobId}, Msg={Msg}", jobId, message);
                 return;
             }
-            
-            try 
+
+            try
             {
                 await _realtimeService.SendToUserAsync(userId, "job.log", new
                 {

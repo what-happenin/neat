@@ -16,10 +16,10 @@ namespace Domain.Profiles.DataOrg
 
             // Template
             CreateMap<RefineTemplate, TemplateDto>()
-                .ForMember(d => d.GroupName, opt => opt.MapFrom(s => s.Group != null ? s.Group.Name : null))
-                .ForMember(d => d.FileName, opt => opt.MapFrom(s => GetFileName(s)))
-                .ForMember(d => d.Path, opt => opt.MapFrom(s => s.TemplateFile != null ? s.TemplateFile.Path : null));
-                //.ForMember(d => d.UpdatedTime, opt => opt.MapFrom(s => s.ModifiedTime));
+                .ForMember(static d => d.GroupName, static opt => opt.MapFrom(static s => s.Group != null ? s.Group.Name : null))
+                .ForMember(static d => d.FileName, static opt => opt.MapFrom(static s => GetFileName(s)))
+                .ForMember(static d => d.Path, static opt => opt.MapFrom(static s => s.TemplateFile != null ? s.TemplateFile.Path : null));
+            //.ForMember(d => d.UpdatedTime, opt => opt.MapFrom(s => s.ModifiedTime));
 
             CreateMap<TemplateReqDto, RefineTemplate>();
             CreateMap<RefineTemplate, TemplateReqDto>();
@@ -27,14 +27,21 @@ namespace Domain.Profiles.DataOrg
 
         private static string? GetFileName(RefineTemplate s)
         {
-            if (s.TemplateFile == null) return null;
+            if (s.TemplateFile == null)
+            {
+                return null;
+            }
+
             if (!string.IsNullOrEmpty(s.TemplateFile.MetaJson))
             {
                 try
                 {
                     var obj = JObject.Parse(s.TemplateFile.MetaJson);
                     var name = obj.Value<string>("OriginalName");
-                    if (!string.IsNullOrEmpty(name)) return name;
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        return name;
+                    }
                 }
                 catch { }
             }

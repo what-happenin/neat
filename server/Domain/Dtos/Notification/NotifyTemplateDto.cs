@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using Domain.Abstractions.Dtos;
 using Domain.Enums.Notification;
@@ -103,7 +102,7 @@ namespace Domain.Dtos.Notification
         public string? Title { get; set; }
         public string? CallIndex { get; set; }
         public int? IsSystem { get; set; }
-        
+
         /// <summary>
         /// 限制条数
         /// </summary>

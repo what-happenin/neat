@@ -67,7 +67,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 是否关闭网站
         /// </summary>
-        public byte WebStatus { get; set; } = 0;
+        public byte WebStatus { get; set; }
 
         /// <summary>
         /// 关闭原因描述

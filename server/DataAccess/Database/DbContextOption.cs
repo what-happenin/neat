@@ -11,7 +11,7 @@ namespace DataAccess.Database
         /// <summary>
         /// 写数据库连接字符串
         /// </summary>
-        public string WriteConnection { get; set; } = String.Empty;
+        public string WriteConnection { get; set; } = string.Empty;
         /// <summary>
         /// 读数据库连接字符串
         /// </summary>

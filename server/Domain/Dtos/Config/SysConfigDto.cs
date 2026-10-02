@@ -69,7 +69,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 是否关闭网站
         /// </summary>
-        public byte WebStatus { get; set; } = 0;
+        public byte WebStatus { get; set; }
 
         /// <summary>
         /// 关闭原因描述
@@ -156,7 +156,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 编辑器远程图片上传
         /// </summary>
-        public int FileRemote { get; set; } = 0;
+        public int FileRemote { get; set; }
 
         /// <summary>
         /// 附件上传类型
@@ -211,7 +211,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 图片水印类型
         /// </summary>
-        public int WatermarkType { get; set; } = 0;
+        public int WatermarkType { get; set; }
 
         /// <summary>
         /// 图片水印位置
@@ -353,7 +353,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 是否关闭网站
         /// </summary>
-        public byte WebStatus { get; set; } = 0;
+        public byte WebStatus { get; set; }
 
         /// <summary>
         /// 关闭原因描述

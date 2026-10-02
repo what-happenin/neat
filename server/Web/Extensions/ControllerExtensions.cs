@@ -1,6 +1,5 @@
 using Web.Filters;
 using Core.Enums;
-using Core.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Serialization;
 using Core.Models;
@@ -17,21 +16,21 @@ namespace Web.Extensions
             services.AddHttpClient(); // Common dependency
 
             // 控制器响应配置
-            services.AddControllers(setupAction =>
+            services.AddControllers(static setupAction =>
             {
                 //默认响应JSON格式
                 setupAction.ReturnHttpNotAcceptable = true;
             })
-            .AddNewtonsoftJson(opt =>
+            .AddNewtonsoftJson(static opt =>
             {
                 opt.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
                 opt.SerializerSettings.DateFormatString = "yyyy-MM-dd HH:mm:ss";
             })
             .AddXmlDataContractSerializerFormatters()//开启XML输入输出支持
-            .ConfigureApiBehaviorOptions(setupAction =>
+            .ConfigureApiBehaviorOptions(static setupAction =>
             {
                 //数据验证失败响应
-                setupAction.InvalidModelStateResponseFactory = context =>
+                setupAction.InvalidModelStateResponseFactory = static context =>
                 {
                     var problemDetails = new ValidationProblemDetails(context.ModelState)
                     {
@@ -57,10 +56,10 @@ namespace Web.Extensions
             services.AddAutoMapper(profileAssemblies);
 
             // 全局异常配置
-            services.AddMvc(setupAction =>
+            services.AddMvc(static setupAction =>
             {
                 //全局请求过滤
-                setupAction.Filters.Add(typeof(GlobalRequestFilter));
+                setupAction.Filters.Add<GlobalRequestFilter>();
             });
 
             return services;

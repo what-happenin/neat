@@ -1,7 +1,3 @@
-using System;
-using System.IO;
-using System.Threading.Tasks;
-
 namespace Core.Infrastructure.Storage
 {
     /// <summary>
@@ -26,8 +22,11 @@ namespace Core.Infrastructure.Storage
 
         public async Task<string> SaveAsync(Stream stream, string objectKey, string contentType)
         {
-            if (stream == null) throw new ArgumentNullException(nameof(stream));
-            if (string.IsNullOrWhiteSpace(objectKey)) throw new ArgumentNullException(nameof(objectKey));
+            ArgumentNullException.ThrowIfNull(stream);
+            if (string.IsNullOrWhiteSpace(objectKey))
+            {
+                throw new ArgumentNullException(nameof(objectKey));
+            }
 
             var fullPath = GetFullPath(objectKey);
             var directory = Path.GetDirectoryName(fullPath);

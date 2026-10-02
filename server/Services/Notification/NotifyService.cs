@@ -61,12 +61,12 @@ namespace Services.Notification
             // 确保状态为已发布
             input.Status = AnnouncementStatus.Published;
             input.PubTime = DateTime.Now;
-            
+
             await _announcementService.AddAsync(input);
 
             // 公告一般不需要推送到个人通道，除非是 SSE 广播
             // 这里可以筛选 SSE 通道进行广播
-            var sseChannel = _channels.FirstOrDefault(c => c.Name == "SSE");
+            var sseChannel = _channels.FirstOrDefault(static c => c.Name == "SSE");
             if (sseChannel != null)
             {
                 // 构造一个系统消息用于广播? 或者 SSE 通道支持特定的广播方法

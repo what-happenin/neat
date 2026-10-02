@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Core.Constants;
 
 namespace DataAccess.Seeders.System
@@ -9,7 +8,8 @@ namespace DataAccess.Seeders.System
         {
             var root = new MenuNode(400, "在线学习", "learning_root", Permissions.Learning.Root, "", "iconfont icon-list-txt", "home/index.vue", "", "Learning", "show")
             {
-                SortId = 40, IsSystem = false
+                SortId = 40,
+                IsSystem = false
             };
 
             root.AddChild(new MenuNode(410, "课程管理", "course_manage", Permissions.Learning.Course.View, "/learning/course/list", "", "learning/course/list.vue", "/learning/course/list", "Course", "show,view,add,edit,audit,delete") { SortId = 10 });

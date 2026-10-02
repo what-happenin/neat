@@ -1,7 +1,3 @@
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Common;
-using Core.Helpers;
 using Core.Models;
 
 namespace Contracts
@@ -9,7 +5,7 @@ namespace Contracts
     /// <summary>
     /// 管理日志接口
     /// </summary>
-    public interface IManagerLogService : IBaseService 
+    public interface IManagerLogService : IBaseService
     {
         /// <summary>
         /// 分页查询日志

@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Infrastructure.BackgroundJobs
 {
     /// <summary>
@@ -13,7 +11,7 @@ namespace Core.Infrastructure.BackgroundJobs
         /// <summary>
         /// 是否绕过 AppDbContext 的全局查询过滤器（行级权限）。
         /// </summary>
-        public bool Bypass { get; set; } = false;
+        public bool Bypass { get; set; }
     }
 }
 

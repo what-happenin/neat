@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Services.DataOrg.SmartRefine.Abstractions;
@@ -32,7 +31,7 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
             {
                 _logger.LogWarning(ex, "Batch JSON 解析失败。原始内容: {Content}", content);
                 // 尝试作为单个对象解析（应对 LLM 偶尔只返回一个对象的情况）
-                try 
+                try
                 {
                     var singleObj = JsonConvert.DeserializeObject<object>(jsonContent);
                     if (singleObj != null)
@@ -50,8 +49,11 @@ namespace Services.DataOrg.SmartRefine.Processors.Llm
 
         private string ExtractJson(string content)
         {
-            if (string.IsNullOrWhiteSpace(content)) return string.Empty;
-            
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                return string.Empty;
+            }
+
             content = content.Trim();
             // 移除 Markdown 代码块标记
             if (content.StartsWith("```json"))

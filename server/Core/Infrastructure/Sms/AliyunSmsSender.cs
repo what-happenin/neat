@@ -1,10 +1,5 @@
 using AlibabaCloud.OpenApiClient.Models;
 using AlibabaCloud.SDK.Dypnsapi20170525.Models;
-using AlibabaCloud.SDK.Dysmsapi20170525;
-using AlibabaCloud.SDK.Dysmsapi20170525.Models;
-using Core.Enums;
-using System;
-using System.Threading.Tasks;
 
 // [重要提示]
 // 如果您是个人开发者，推荐使用阿里云[号码认证服务-短信认证] (Dypns)，因为它提供赠送签名，无需企业资质。
@@ -28,7 +23,7 @@ namespace Core.Infrastructure.Sms
         //     // 当前模式: 标准短信服务 (Dysmsapi)
         //     // 适用场景: 企业用户，拥有已备案的签名
         //     // =================================================================================
-            
+
         //     // 初始化客户端
         //     var client = new Client(new Config
         //     {

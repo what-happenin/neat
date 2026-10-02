@@ -1,5 +1,4 @@
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Contracts;
 using Contracts.WeChat;
@@ -44,13 +43,13 @@ namespace Services.Payment.WeChat
             };
             var url = WeChatPayConfig.NativePayUrl;
             var content = model.ToJson();
-            
+
             // 获取证书数据
             var certBytes = await GetCertBytesAsync(wxAccount.CertPath);
             var auth = BuildAuth(url, "POST", content, wxAccount.MchId, certBytes, wxAccount.MchId);
-            
+
             //发送POST请求
-            ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>();
+            List<KeyValuePair<string, string>> headers = new();
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
             headers.Add(new KeyValuePair<string, string>("Accept", "application/json"));
@@ -59,7 +58,7 @@ namespace Services.Payment.WeChat
                 Method = HttpMethod.Post,
                 Url = url,
                 Body = model,
-                Headers = headers.ToDictionary(h => h.Key, h => h.Value)
+                Headers = headers.ToDictionary(static h => h.Key, static h => h.Value)
             });
             var codeUrl = JsonHelper.ToJson<WeChatPayNativeResultDto>(resp.Content)?.CodeUrl;
             if (codeUrl == null)
@@ -81,7 +80,7 @@ namespace Services.Payment.WeChat
             //取得微信支付账户
             var wxAccount = await GetAccountAsync(modelDto.PaymentId);
             //拼接地址
-            var url = WeChatPayConfig.OAuth2Url 
+            var url = WeChatPayConfig.OAuth2Url
                 + $"?appid={wxAccount.AppId}&redirect_uri={modelDto.RedirectUri}&response_type=code&scope=snsapi_base&state={modelDto.OutTradeNo}#wechat_redirect";
             return url;
         }
@@ -112,7 +111,7 @@ namespace Services.Payment.WeChat
             var certBytes = await GetCertBytesAsync(wxAccount.CertPath);
             var auth = BuildAuth(url, "POST", content, wxAccount.MchId, certBytes, wxAccount.MchId);
             //发送POST请求
-            ICollection<KeyValuePair<string, string>> headers = new List<KeyValuePair<string, string>>();
+            List<KeyValuePair<string, string>> headers = new();
             headers.Add(new KeyValuePair<string, string>("Authorization", $"WECHATPAY2-SHA256-RSA2048 {auth}"));
             headers.Add(new KeyValuePair<string, string>("User-Agent", "Unknown"));
             headers.Add(new KeyValuePair<string, string>("Accept", "application/json"));
@@ -121,10 +120,10 @@ namespace Services.Payment.WeChat
                 Method = HttpMethod.Post,
                 Url = url,
                 Body = model,
-                Headers = headers.ToDictionary(h => h.Key, h => h.Value)
+                Headers = headers.ToDictionary(static h => h.Key, static h => h.Value)
             });
             var result = JsonHelper.ToJson<WeChatPayRefundResultDto>(resp.Content);
-            if (result != null && result.Status != null && (result.Status.Equals("SUCCESS") || result.Status.Equals("PROCESSING")))
+            if (result != null && result.Status != null && (result.Status.Equals("SUCCESS", StringComparison.Ordinal) || result.Status.Equals("PROCESSING", StringComparison.Ordinal)))
             {
                 return true;
             }
@@ -133,35 +132,6 @@ namespace Services.Payment.WeChat
         }
 
         #region 私有辅助方法
-        /// <summary>
-        /// 获取JSCODE微信用户OPENID
-        /// </summary>
-        private async Task<string> JsOAuthOpenId(string? appId, string? appSecret, string? jsCode)
-        {
-            string url = $"{WeChatPayConfig.JsOAuthUrl}?appid={appId}&secret={appSecret}&js_code={jsCode}";
-            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = url });
-            var dic = JsonHelper.ToJson<Dictionary<string, string>>(resp.Content);
-            if (dic != null && dic.ContainsKey("openid"))
-            {
-                return dic["openid"];
-            }
-            throw new ResponseException($"无法获取OpenID，应填写小程序的AppID和AppSecret");
-        }
-
-        /// <summary>
-        /// 获取OAuth2微信用户OPENID
-        /// </summary>
-        private async Task<string> OAuth2OpenId(string? appId, string? appSecret, string? code)
-        {
-            string url = $"{WeChatPayConfig.AccessTokenUrl}?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
-            var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = url });
-            var dic = JsonHelper.ToJson<Dictionary<string, string>>(resp.Content);
-            if (dic != null && dic.ContainsKey("openid"))
-            {
-                return dic["openid"];
-            }
-            throw new ResponseException($"获取OpenId出错：{code}，{resp.Content}");
-        }
 
         /// <summary>
         /// 生成头部Authorization
@@ -177,7 +147,7 @@ namespace Services.Payment.WeChat
             var nonce = Guid.NewGuid().ToString("N");
             var message = $"{method}\n{uri}\n{timestamp}\n{nonce}\n{body}\n";
             var certificate2 = new X509Certificate2(certBytes, certPwd, X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet);
-            var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey()!, message);
+            var signature = _signatureService.Sign(certificate2.GetRSAPrivateKey(), message);
             return $"mchid=\"{mchId}\",nonce_str=\"{nonce}\",timestamp=\"{timestamp}\",serial_no=\"{certificate2.GetSerialNumberString()}\",signature=\"{signature}\"";
         }
 
@@ -185,7 +155,7 @@ namespace Services.Payment.WeChat
         {
             if (string.IsNullOrEmpty(certPath))
             {
-                 throw new ResponseException($"证书路径为空");
+                throw new ResponseException($"证书路径为空");
             }
             using var stream = await _fileStorage.GetAsync(certPath);
             if (stream == null)

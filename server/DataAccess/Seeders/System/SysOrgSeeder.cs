@@ -1,6 +1,5 @@
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.System;
 using Domain.Enums.System;
 
 namespace DataAccess.Seeders.System
@@ -23,7 +22,7 @@ namespace DataAccess.Seeders.System
             var orgs = new List<SysOrg>();
 
             // --- A. Education ---
-            
+
             // 1. Neat 示范实验小学
             var school1 = Create(100, "Neat 示范实验小学", "SCH001", null, OrgType.School);
             orgs.Add(school1);
@@ -37,7 +36,7 @@ namespace DataAccess.Seeders.System
             // 2. 未来科技大学
             var school2 = Create(200, "未来科技大学", "SCH002", null, OrgType.School);
             orgs.Add(school2);
-            
+
             orgs.Add(Create(201, "电气1班", "SCH002_C1", 200, OrgType.Class));
             orgs.Add(Create(202, "电气2班", "SCH002_C2", 200, OrgType.Class));
 

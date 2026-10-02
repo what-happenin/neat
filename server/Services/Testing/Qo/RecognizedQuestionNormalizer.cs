@@ -1,12 +1,6 @@
-using System;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Domain.Dtos.Testing;
 
 namespace Services.Testing.Qo
 {
@@ -18,18 +12,36 @@ namespace Services.Testing.Qo
     {
         private static readonly Dictionary<string, string> TypeMap = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["单选"] = "单选", ["single"] = "单选", ["single_choice"] = "单选",
-            ["多选"] = "多选", ["multi"] = "多选", ["multiple"] = "多选", ["multiple_choice"] = "多选",
-            ["判断"] = "判断", ["truefalse"] = "判断", ["tf"] = "判断", ["是非"] = "判断",
-            ["填空"] = "填空", ["blank"] = "填空", ["fill"] = "填空",
-            ["简答"] = "简答", ["short"] = "简答", ["qa"] = "简答"
+            ["单选"] = "单选",
+            ["single"] = "单选",
+            ["single_choice"] = "单选",
+            ["多选"] = "多选",
+            ["multi"] = "多选",
+            ["multiple"] = "多选",
+            ["multiple_choice"] = "多选",
+            ["判断"] = "判断",
+            ["truefalse"] = "判断",
+            ["tf"] = "判断",
+            ["是非"] = "判断",
+            ["填空"] = "填空",
+            ["blank"] = "填空",
+            ["fill"] = "填空",
+            ["简答"] = "简答",
+            ["short"] = "简答",
+            ["qa"] = "简答"
         };
 
         private static readonly Dictionary<string, string> DifficultyMap = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["易"] = "简单", ["简单"] = "简单", ["easy"] = "简单",
-            ["中等"] = "中等", ["medium"] = "中等", ["normal"] = "中等",
-            ["难"] = "困难", ["困难"] = "困难", ["hard"] = "困难"
+            ["易"] = "简单",
+            ["简单"] = "简单",
+            ["easy"] = "简单",
+            ["中等"] = "中等",
+            ["medium"] = "中等",
+            ["normal"] = "中等",
+            ["难"] = "困难",
+            ["困难"] = "困难",
+            ["hard"] = "困难"
         };
 
         public static QoRecognizedQuestionDto Normalize(string extractedJson, string rawText, long? fileAssetId = null, int? segmentIndex = null)
@@ -62,7 +74,7 @@ namespace Services.Testing.Qo
                 dto.options = null;
                 dto.answer = NormalizeJudge(dto.answer);
             }
-            else if (dto.type == "填空" || dto.type == "简答")
+            else if (dto.type is "填空" or "简答")
             {
                 // 开放题不需要选项；答案可为文本
                 dto.options = null;
@@ -71,8 +83,8 @@ namespace Services.Testing.Qo
             {
                 // 单/多选：确保 options 至少 2 项，最多 6 项；去空、去重
                 dto.options ??= new List<string>();
-                var cleaned = dto.options.Select(x => (x ?? string.Empty).Trim())
-                                         .Where(x => !string.IsNullOrWhiteSpace(x))
+                var cleaned = dto.options.Select(static x => (x ?? string.Empty).Trim())
+                                         .Where(static x => !string.IsNullOrWhiteSpace(x))
                                          .Distinct()
                                          .Take(6)
                                          .ToList();
@@ -100,8 +112,8 @@ namespace Services.Testing.Qo
             var v = token[key];
             return v?.Type switch
             {
-                JTokenType.String => v!.ToString(),
-                JTokenType.Integer or JTokenType.Float => Convert.ToString((v as JValue)!.Value, CultureInfo.InvariantCulture),
+                JTokenType.String => v.ToString(),
+                JTokenType.Integer or JTokenType.Float => Convert.ToString((v as JValue).Value, CultureInfo.InvariantCulture),
                 _ => null
             };
         }
@@ -110,43 +122,66 @@ namespace Services.Testing.Qo
         {
             if (token["options"] is JArray arr && arr.Count > 0)
             {
-                return arr.Select(x => x?.ToString() ?? "").ToList();
+                return arr.Select(static x => x?.ToString() ?? "").ToList();
             }
             var list = new List<string>();
             foreach (var k in new[] { "A", "B", "C", "D", "E", "F" })
             {
                 var val = token[$"option{k}"]?.ToString();
-                if (!string.IsNullOrWhiteSpace(val)) list.Add(val);
+                if (!string.IsNullOrWhiteSpace(val))
+                {
+                    list.Add(val);
+                }
             }
             return list.Count > 0 ? list : null;
         }
 
         private static string? NormalizeType(string? typeRaw)
         {
-            if (string.IsNullOrWhiteSpace(typeRaw)) return null;
-            if (TypeMap.TryGetValue(typeRaw.Trim(), out var std)) return std;
+            if (string.IsNullOrWhiteSpace(typeRaw))
+            {
+                return null;
+            }
+
+            if (TypeMap.TryGetValue(typeRaw.Trim(), out var std))
+            {
+                return std;
+            }
+
             return typeRaw.Trim();
         }
 
         private static string? NormalizeDifficulty(string? raw)
         {
-            if (string.IsNullOrWhiteSpace(raw)) return null;
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return null;
+            }
+
             var key = raw.Trim();
-            if (DifficultyMap.TryGetValue(key, out var std)) return std;
+            if (DifficultyMap.TryGetValue(key, out var std))
+            {
+                return std;
+            }
+
             return key;
         }
 
         private static string? NormalizeKnowledgePoints(JToken token)
         {
             var kp = token["knowledgePoints"];
-            if (kp == null) return null;
+            if (kp == null)
+            {
+                return null;
+            }
+
             if (kp.Type == JTokenType.String)
             {
                 return kp.ToString();
             }
             if (kp is JArray arr)
             {
-                var parts = arr.Select(x => x?.ToString() ?? "").Where(s => !string.IsNullOrWhiteSpace(s));
+                var parts = arr.Select(static x => x?.ToString() ?? "").Where(static s => !string.IsNullOrWhiteSpace(s));
                 return string.Join(",", parts);
             }
             return null;
@@ -155,13 +190,21 @@ namespace Services.Testing.Qo
         private static decimal? NormalizeScore(JToken token)
         {
             var s = token["score"]?.ToString();
-            if (decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var d)) return d;
+            if (decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+            {
+                return d;
+            }
+
             return null;
         }
 
         private static string? NormalizeAnswer(string? raw)
         {
-            if (string.IsNullOrWhiteSpace(raw)) return null;
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return null;
+            }
+
             var s = raw.Trim();
             s = s.Replace("，", ",").Replace("、", ",").Replace(" ", "");
             // 统一大小写
@@ -170,16 +213,32 @@ namespace Services.Testing.Qo
 
         private static string? NormalizeJudge(string? answer)
         {
-            if (string.IsNullOrWhiteSpace(answer)) return null;
+            if (string.IsNullOrWhiteSpace(answer))
+            {
+                return null;
+            }
+
             var s = answer.Trim().ToLowerInvariant();
-            if (s is "对" or "true" or "正确" or "√") return "对";
-            if (s is "错" or "false" or "错误" or "×" or "x") return "错";
+            if (s is "对" or "true" or "正确" or "√")
+            {
+                return "对";
+            }
+
+            if (s is "错" or "false" or "错误" or "×" or "x")
+            {
+                return "错";
+            }
+
             return answer; // 保留原值
         }
 
         private static string? NormalizeChoiceAnswer(string? answer, int optionCount)
         {
-            if (string.IsNullOrWhiteSpace(answer)) return null;
+            if (string.IsNullOrWhiteSpace(answer))
+            {
+                return null;
+            }
+
             var letters = answer.ToUpperInvariant()
                                 .Replace("，", ",").Replace("、", ",").Replace(" ", "")
                                 .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
@@ -188,7 +247,11 @@ namespace Services.Testing.Qo
                                 .Distinct()
                                 .OrderBy(x => x)
                                 .ToList();
-            if (letters.Count == 0) return null;
+            if (letters.Count == 0)
+            {
+                return null;
+            }
+
             return string.Join(",", letters);
         }
     }

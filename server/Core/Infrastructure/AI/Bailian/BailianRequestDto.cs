@@ -100,5 +100,5 @@ namespace Core.Infrastructure.Bailian
         public string? FinishReason { get; set; }
     }
 
-    
+
 }

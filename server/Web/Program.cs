@@ -1,14 +1,10 @@
 using Web.Extensions;
 using Web.Middlewares;
 using Autofac;
-using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http.Features;
-using Domain.Dtos;
 using Serilog;
 using Serilog.Events;
 using Serilog.Context;
-using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting;
 using DataAccess.Seeders;
 using Services.Dev;
 
@@ -38,7 +34,7 @@ try
     // 请求体大小限制：防止无上限请求耗尽内存(DoS/OOM)。
     // 上限通过配置 RequestLimits:MaxRequestBodySizeBytes 调整，默认 100MB（与 Nginx client_max_body_size 对齐）。
     // 大文件走 OSS 客户端直传，不经过本服务；单个上传端点如需更大可用 [RequestSizeLimit] 精细放宽。
-    var maxRequestBodySize = builder.Configuration.GetValue<long>("RequestLimits:MaxRequestBodySizeBytes", 100L * 1024 * 1024);
+    var maxRequestBodySize = builder.Configuration.GetValue("RequestLimits:MaxRequestBodySizeBytes", 100L * 1024 * 1024);
 
     builder.WebHost.ConfigureKestrel(options =>
     {
@@ -196,7 +192,7 @@ try
 
     app.Run();
 }
-catch (Exception ex) when (ex.GetType().Name is not "StopTheHostException" && ex.GetType().Name is not "HostAbortedException")
+catch (Exception ex) when (ex.GetType().Name is not "StopTheHostException" and not "HostAbortedException")
 {
     Log.Fatal(ex, "应用程序异常终止");
     throw;

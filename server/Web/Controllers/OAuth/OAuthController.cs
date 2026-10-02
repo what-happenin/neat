@@ -1,8 +1,6 @@
-using Core.Helpers;
 using Core.Exceptions;
 using Core.Extensions;
 using Contracts;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -29,7 +27,10 @@ namespace Web.Controllers
         {
             //检查参数
             redirectUri = WebUtility.UrlEncode(redirectUri);
-            if (!type.IsNotNullOrEmpty()) type = "web";
+            if (!type.IsNotNullOrEmpty())
+            {
+                type = "web";
+            }
             //检查授权平台
             if (provider == Domain.OAuth.QQ.QQConfig.Provider)
             {
@@ -55,13 +56,13 @@ namespace Web.Controllers
             switch (loginDto.Provider)
             {
                 case Domain.OAuth.QQ.QQConfig.Provider:
-                    if (loginDto.Type == "web" || loginDto.Type == "h5")
+                    if (loginDto.Type is "web" or "h5")
                     {
                         userId = await _qqAuthExecute.OAuth2SignInAsync(loginDto.SiteId, loginDto.Type, loginDto.Code, loginDto.RedirectUri);
                     }
                     break;
                 case Domain.OAuth.WeChat.WeChatConfig.Provider:
-                    if (loginDto.Type == "web" || loginDto.Type == "h5")
+                    if (loginDto.Type is "web" or "h5")
                     {
                         userId = await _wechatAuthExecute.OAuth2SignInAsync(loginDto.SiteId, loginDto.Type, loginDto.Code);
                     }

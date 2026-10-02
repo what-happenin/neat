@@ -1,14 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Models;
-using CsvHelper;
-using CsvHelper.Configuration;
-using Microsoft.EntityFrameworkCore;
 
 namespace Core.Infrastructure.IO.Services
 {
@@ -19,7 +10,7 @@ namespace Core.Infrastructure.IO.Services
     {
         public Task<ImportResult<T>> ImportAsync<T>(Stream stream, Dictionary<string, string> columnMapping) where T : class, new()
         {
-            return Task.FromException<ImportResult<T>>(new NotImplementedException());
+            return Task.FromException<ImportResult<T>>(new NotSupportedException("暂不支持 CSV 导入，请使用 Excel 格式。"));
         }
 
         public async Task<ExportResult> GenerateTemplateAsync(Dictionary<string, string> columnMapping)
@@ -34,7 +25,7 @@ namespace Core.Infrastructure.IO.Services
 
         public Task<ExportResult> GenerateTemplateAsync(TemplateOptions options)
         {
-            throw new NotImplementedException();
+            throw new NotSupportedException("暂不支持自定义模板选项，请使用列映射重载。");
         }
 
         public Task<List<Dictionary<string, object>>> ImportDynamicAsync(Stream stream)

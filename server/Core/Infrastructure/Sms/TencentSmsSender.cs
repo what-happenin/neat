@@ -2,9 +2,6 @@ using TencentCloud.Common;
 using TencentCloud.Common.Profile;
 using TencentCloud.Sms.V20210111;
 using TencentCloud.Sms.V20210111.Models;
-using System;
-using System.Threading.Tasks;
-using Core.Helpers;
 
 namespace Core.Infrastructure.Sms
 {
@@ -51,11 +48,11 @@ namespace Core.Infrastructure.Sms
                 };
 
                 // 使用异步方法
-                SendSmsResponse resp =  client.SendSmsSync(req);
+                SendSmsResponse resp = client.SendSmsSync(req);
 
                 // 检查响应结果 (腾讯云SDK通常不抛出异常，而是返回状态)
                 // 这里简单返回 RequestId，具体错误处理可能需要检查 resp.SendStatusSet
-                
+
                 return Task.FromResult(resp.RequestId);
             }
             catch (Exception ex)
@@ -63,6 +60,6 @@ namespace Core.Infrastructure.Sms
                 throw new Exception($"发送短信时异常：{ex.Message}", ex);
             }
         }
-        
+
     }
 }

@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Core.Constants;
@@ -32,12 +28,12 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/login?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
-            if (searchParam.OrderBy!=null
+            if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<SiteOAuthLoginsDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
@@ -76,7 +72,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/login/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -94,7 +90,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/login?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

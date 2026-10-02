@@ -33,10 +33,15 @@ namespace IntegrationTests.Setup
 
         /// <summary>设置当前测试的连接与事务。</summary>
         public static void Set(SqlConnection connection, DbTransaction transaction)
-            => Current.Value = new Holder(connection, transaction);
+        {
+            Current.Value = new Holder(connection, transaction);
+        }
 
         /// <summary>清空当前测试上下文（回滚后调用）。</summary>
-        public static void Clear() => Current.Value = null;
+        public static void Clear()
+        {
+            Current.Value = null;
+        }
 
         private sealed record Holder(SqlConnection Connection, DbTransaction Transaction);
     }

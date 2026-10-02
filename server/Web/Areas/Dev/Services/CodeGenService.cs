@@ -1,12 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using System.ComponentModel;
-using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using Domain.Abstractions.Entities;
 using Domain.Dtos.Dev;
 using Scriban;
 using Scriban.Runtime;
@@ -37,7 +32,7 @@ namespace Services.Dev
     /// <summary>
     /// 代码生成服务实现
     /// </summary>
-    public class CodeGenService : ICodeGenService
+    public partial class CodeGenService : ICodeGenService
     {
         /// <summary>
         /// 扫描 Domain 程序集获取所有实体
@@ -79,10 +74,16 @@ namespace Services.Dev
         private string GetEntityDescription(Type t)
         {
             var commentAttr = t.GetCustomAttribute<CommentAttribute>();
-            if (commentAttr != null) return commentAttr.Comment;
+            if (commentAttr != null)
+            {
+                return commentAttr.Comment;
+            }
 
             var descAttr = t.GetCustomAttribute<DescriptionAttribute>();
-            if (descAttr != null) return descAttr.Description;
+            if (descAttr != null)
+            {
+                return descAttr.Description;
+            }
 
             return t.Name; // 默认返回类名
         }
@@ -109,7 +110,7 @@ namespace Services.Dev
             scriptObject.Add("FeatureName", featureName);
             scriptObject.Add("CamelFeatureName", camelFeatureName);
             scriptObject.Add("ChineseName", config.ChineseName);
-            
+
             var context = new TemplateContext();
             context.PushGlobal(scriptObject);
 
@@ -117,48 +118,48 @@ namespace Services.Dev
             var templates = new List<(bool Condition, string TplName, string OutPath, string FileName)>
             {
                 // Service Interface
-                (config.GenerateService, "Service.scriban", 
-                 $"server/Contracts/{moduleName}/I{featureName}Service.cs", 
+                (config.GenerateService, "Service.scriban",
+                 $"server/Contracts/{moduleName}/I{featureName}Service.cs",
                  $"I{featureName}Service.cs"),
                 
                 // Service Implementation
-                (config.GenerateService, "ServiceImpl.scriban", 
-                 $"server/Services/{moduleName}/{featureName}Service.cs", 
+                (config.GenerateService, "ServiceImpl.scriban",
+                 $"server/Services/{moduleName}/{featureName}Service.cs",
                  $"{featureName}Service.cs"),
                  
                 // Controller
-                (config.GenerateController, "Controller.scriban", 
-                 $"server/Web/Controllers/{moduleName}/{featureName}Controller.cs", 
+                (config.GenerateController, "Controller.scriban",
+                 $"server/Web/Controllers/{moduleName}/{featureName}Controller.cs",
                  $"{featureName}Controller.cs"),
                  
                 // DTOs
-                (true, "Dto.scriban", 
-                 $"server/Domain/Dtos/{moduleName}/{featureName}Dtos.cs", 
+                (true, "Dto.scriban",
+                 $"server/Domain/Dtos/{moduleName}/{featureName}Dtos.cs",
                  $"{featureName}Dtos.cs"),
                  
                 // Vue List Page
-                (config.GenerateVuePages, "VueIndex.scriban", 
-                 $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/list.vue", 
+                (config.GenerateVuePages, "VueIndex.scriban",
+                 $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/list.vue",
                  "list.vue"),
                  
                 // Vue Edit Page
-                (config.GenerateVuePages, "VueForm.scriban", 
-                 $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/edit.vue", 
+                (config.GenerateVuePages, "VueForm.scriban",
+                 $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/edit.vue",
                  "edit.vue")
             };
 
-            foreach (var tpl in templates)
+            foreach (var (Condition, TplName, OutPath, FileName) in templates)
             {
-                if (tpl.Condition)
+                if (Condition)
                 {
-                    var content = GetTemplateContent(tpl.TplName);
+                    var content = GetTemplateContent(TplName);
                     if (!string.IsNullOrEmpty(content))
                     {
                         var rendered = RenderTemplate(content, context);
                         results.Add(new GenPreviewDto
                         {
-                            FileName = tpl.FileName,
-                            FilePath = tpl.OutPath,
+                            FileName = FileName,
+                            FilePath = OutPath,
                             Content = rendered
                         });
                     }
@@ -176,20 +177,20 @@ namespace Services.Dev
             // 获取预览内容
             var previewFiles = Preview(config);
             var solutionRoot = GetSolutionRoot();
-            
+
             foreach (var file in previewFiles)
             {
                 // file.FilePath 示例: "server/Contracts/System/ISysUserService.cs"
                 // 拼接绝对路径
                 var fullPath = Path.Combine(solutionRoot, file.FilePath);
-                
+
                 // 确保目录存在
                 var dir = Path.GetDirectoryName(fullPath);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
-                
+
                 // 写入文件 (覆盖模式)
                 File.WriteAllText(fullPath, file.Content);
             }
@@ -204,7 +205,7 @@ namespace Services.Dev
             // 向上查找 .sln 文件
             while (!string.IsNullOrEmpty(current))
             {
-                if (Directory.GetFiles(current, "*.sln").Any()) 
+                if (Directory.GetFiles(current, "*.sln").Any())
                 {
                     // .sln 在 server 目录下，我们需要返回 repo root (server 的父目录)
                     // 如果 .sln 就在 repo root，直接返回
@@ -214,7 +215,7 @@ namespace Services.Dev
                 }
                 current = Directory.GetParent(current)?.FullName;
             }
-            
+
             // 如果没找到，回退到硬编码逻辑 (假设在 server/Web/bin/Debug/net8.0)
             // 回退 5 层到达 server，再回退 1 层到达 repo root
             var serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
@@ -235,7 +236,11 @@ namespace Services.Dev
         /// </summary>
         private string ToCamelCase(string str)
         {
-            if (string.IsNullOrEmpty(str)) return str;
+            if (string.IsNullOrEmpty(str))
+            {
+                return str;
+            }
+
             return char.ToLowerInvariant(str[0]) + str.Substring(1);
         }
 
@@ -244,10 +249,13 @@ namespace Services.Dev
         /// </summary>
         private string ToKebabCase(string source)
         {
-             if (string.IsNullOrEmpty(source)) return source;
-             // SysUser -> sys-user
-             // XMLHttp -> xml-http
-             return Regex.Replace(source, "([a-z0-9])([A-Z])", "$1-$2").ToLower();
+            if (string.IsNullOrEmpty(source))
+            {
+                return source;
+            }
+            // SysUser -> sys-user
+            // XMLHttp -> xml-http
+            return MyRegex().Replace(source, "$1-$2").ToLower();
         }
 
         /// <summary>
@@ -258,14 +266,23 @@ namespace Services.Dev
             // 1. 尝试从 AppDomainBase/Templates/CodeGen 读取 (发布/运行模式)
             var baseDir = AppDomain.CurrentDomain.BaseDirectory;
             var path = Path.Combine(baseDir, "Templates", "CodeGen", templateName);
-            if (File.Exists(path)) return File.ReadAllText(path);
+            if (File.Exists(path))
+            {
+                return File.ReadAllText(path);
+            }
 
             // 2. 尝试从源码目录读取 (调试模式)
             var solutionRoot = GetSolutionRoot();
             path = Path.Combine(solutionRoot, "server/Web/Templates/CodeGen", templateName);
-            if (File.Exists(path)) return File.ReadAllText(path);
+            if (File.Exists(path))
+            {
+                return File.ReadAllText(path);
+            }
 
             return $"// Template not found: {templateName}";
         }
+
+        [GeneratedRegex("([a-z0-9])([A-Z])")]
+        private static partial Regex MyRegex();
     }
 }

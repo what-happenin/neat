@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
-using Domain.Abstractions.Entities;
-using Domain.Entities;
 
 namespace DataAccess.Seeders
 {
@@ -47,20 +41,23 @@ namespace DataAccess.Seeders
         /// <returns></returns>
         public static async Task InsertWithIdentityAsync<T>(AppDbContext context, IEnumerable<T> entities) where T : class
         {
-            if (entities == null || !entities.Any()) return;
+            if (entities == null || !entities.Any())
+            {
+                return;
+            }
 
             // 获取实体对应的元数据（表名、Schema、主键信息）
             var entityType = context.Model.FindEntityType(typeof(T));
             var tableName = entityType?.GetTableName();
             var schema = entityType?.GetSchema() ?? "dbo";
-            
+
             // 检查是否存在自增主键 (ValueGenerated.OnAdd 且类型为 int/long)
             bool hasIdentity = false;
             var pk = entityType?.FindPrimaryKey();
             if (pk != null && pk.Properties.Count == 1)
             {
                 var pkProp = pk.Properties[0];
-                if (pkProp.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd && 
+                if (pkProp.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd &&
                     (pkProp.ClrType == typeof(int) || pkProp.ClrType == typeof(long)))
                 {
                     hasIdentity = true;

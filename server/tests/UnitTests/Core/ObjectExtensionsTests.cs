@@ -1,7 +1,5 @@
 using FluentAssertions;
-using Xunit;
 using Core.Extensions;
-using System.Dynamic;
 
 namespace UnitTests.Core
 {
@@ -10,7 +8,7 @@ namespace UnitTests.Core
     /// </summary>
     public class ObjectExtensionsTests
     {
-        private class TestSource
+        private sealed class TestSource
         {
             public int Id { get; set; }
             public string Name { get; set; } = string.Empty;

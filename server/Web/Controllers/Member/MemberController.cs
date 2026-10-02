@@ -8,9 +8,6 @@ using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -44,7 +41,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/1
         /// </summary>
         [HttpGet("{userId}")]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.View)]
         public async Task<IActionResult> GetById([FromRoute] int userId, [FromQuery] MemberParameter param)
         {
@@ -82,7 +79,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/view/report
         /// </summary>
         [HttpGet("view/report")]
-        
+
         [Authorize]
         public async Task<IActionResult> GetMemberRegister([FromQuery] MemberParameter searchParam)
         {
@@ -105,12 +102,12 @@ namespace Web.Controllers
         /// 示例：/admin/member?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.View)]
         public async Task<IActionResult> GetList([FromQuery] MemberParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
-            if (searchParam.OrderBy!=null
+            if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MembersDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
@@ -156,7 +153,7 @@ namespace Web.Controllers
         /// 示例：/admin/member
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.Add)]
         public async Task<IActionResult> Add([FromBody] MembersEditDto modelDto)
         {
@@ -170,7 +167,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/1
         /// </summary>
         [HttpPut("{userId}")]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] MembersEditDto modelDto)
         {
@@ -184,7 +181,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{userId}")]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.Edit)]
         public async Task<IActionResult> Update([FromRoute] int userId, [FromBody] JsonPatchDocument<MembersEditDto> patchDocument)
         {
@@ -209,7 +206,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/1
         /// </summary>
         [HttpDelete("{userId}")]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int userId)
         {
@@ -228,7 +225,7 @@ namespace Web.Controllers
         /// 示例：/admin/member?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -256,7 +253,7 @@ namespace Web.Controllers
         /// 示例：/admin/member
         /// </summary>
         [HttpPut("/admin/member")]
-        
+
         [PermissionAuthorize(Permissions.Member.MemberInfo.Audit)]
         public async Task<IActionResult> Audit([FromQuery] string Ids)
         {
@@ -353,7 +350,7 @@ namespace Web.Controllers
             if (memberConfig.RegKeywords != null && modelDto.UserName != null)
             {
                 var keywords = memberConfig.RegKeywords.Split(',');
-                if (keywords.Any(x => x.ToLower().Equals(modelDto.UserName.ToLower())))
+                if (keywords.Any(x => x.ToLower().Equals(modelDto.UserName.ToLower(), StringComparison.Ordinal)))
                 {
                     throw new ResponseException("用户名被系统保留，请更换");
                 }
@@ -405,17 +402,20 @@ namespace Web.Controllers
             }
             //查询数据库获取实体
             var model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group));
-            
+
             // 如果会员信息不存在（手动添加的用户），则自动创建
             if (model == null)
             {
                 var user = await _userService.GetUserAsync();
-                if (user == null) throw new ResponseException("用户账户异常", ErrorCode.NotFound, 404);
+                if (user == null)
+                {
+                    throw new ResponseException("用户账户异常", ErrorCode.NotFound, 404);
+                }
 
                 // 获取默认会员组
-                var defaultGroup = await _memberService.QueryAsync<MemberGroups>(x => x.IsDefault == 1) 
+                var defaultGroup = await _memberService.QueryAsync<MemberGroups>(x => x.IsDefault == 1)
                     ?? await _memberService.QueryAsync<MemberGroups>(x => true);
-                
+
                 model = new Members
                 {
                     UserId = userId,
@@ -432,7 +432,10 @@ namespace Web.Controllers
                 model = await _memberService.QueryAsync<Members>(x => x.UserId == userId, qurey => qurey.Include(x => x.User).Include(x => x.Group));
             }
 
-            if (model == null) throw new ResponseException($"会员{userId}信息创建失败", ErrorCode.NotFound, 404);
+            if (model == null)
+            {
+                throw new ResponseException($"会员{userId}信息创建失败", ErrorCode.NotFound, 404);
+            }
 
             //根据字段进行塑形
             var result = _mapper.Map<MembersDto>(model).ShapeData(param.Fields);
@@ -557,7 +560,7 @@ namespace Web.Controllers
             }
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty); //删除验证码缓存
             //检查邮箱是否重复
-            if (await _memberService.ExistsAsync<ApplicationUser>(x => x.Email!=null&&x.Email.ToLower() == modelDto.Email.ToLower()))
+            if (await _memberService.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == modelDto.Email.ToLower()))
             {
                 throw new ResponseException("邮箱已存在，请更换后重试");
             }

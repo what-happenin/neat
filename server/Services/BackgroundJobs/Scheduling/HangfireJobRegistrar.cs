@@ -1,6 +1,4 @@
 using Core.Infrastructure.BackgroundJobs;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using Hangfire;
 using Services.BackgroundJobs.Jobs.Content;
 using Services.BackgroundJobs.Jobs.Member;
@@ -21,19 +19,19 @@ namespace Services.BackgroundJobs.Scheduling
             // 每日 00:10 执行：统计聚合
             manager.AddOrUpdate<DailyStatsAggregationJob>(
                 JobIds.DailyStatsAggregation,
-                job => job.ExecuteAsync(),
+                static job => job.ExecuteAsync(),
                 CronHelper.DailyAt(0, 10));
 
             // 每 5 分钟执行：清理过期验证码/令牌
             manager.AddOrUpdate<ClearExpiredVerificationsJob>(
                 JobIds.ClearExpiredVerifications,
-                job => job.ExecuteAsync(),
+                static job => job.ExecuteAsync(),
                 CronHelper.Every5Minutes);
 
             // 每日 02:00 执行：日志清理
             manager.AddOrUpdate<CleanupLogsJob>(
                 JobIds.CleanupLogs,
-                job => job.ExecuteAsync(),
+                static job => job.ExecuteAsync(),
                 CronHelper.DailyAt(2));
         }
     }

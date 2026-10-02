@@ -1,13 +1,6 @@
-using Contracts;
 using Contracts.Notification;
-using Contracts.Foundation;
 using Core.Abstractions.Auth;
-using Core.Infrastructure.Email;
-using Core.Infrastructure.Sms;
-using Core.Infrastructure.Realtime;
 using Core.Infrastructure.Auth;
-using Microsoft.Extensions.DependencyInjection;
-using Services.Foundation;
 using DataAccess.Repositories;
 using System.Reflection;
 
@@ -28,7 +21,7 @@ namespace Web.Extensions
             // 1. 注册所有以 Service 结尾的服务 (Transient)
             // 对应 Autofac: builder.RegisterAssemblyTypes(...).Where(...EndsWith("Service")).AsImplementedInterfaces().InstancePerDependency();
             var serviceTypes = serviceAssembly.GetTypes()
-                .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("Service"))
+                .Where(static t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("Service"))
                 .ToList();
 
             foreach (var type in serviceTypes)
@@ -37,7 +30,10 @@ namespace Web.Extensions
                 foreach (var interfaceType in interfaces)
                 {
                     // 排除系统接口如 IDisposable (虽然 DI 容器通常会处理，但显式注册业务接口更干净)
-                    if (interfaceType.Namespace?.StartsWith("System") == true) continue;
+                    if (interfaceType.Namespace?.StartsWith("System") == true)
+                    {
+                        continue;
+                    }
 
                     services.AddTransient(interfaceType, type);
                 }
@@ -46,7 +42,7 @@ namespace Web.Extensions
             // 2. 注册 Notification Channels (Transient)
             // 对应 Autofac: builder.RegisterAssemblyTypes(...).Where(...INotificationChannel...).AsImplementedInterfaces().InstancePerDependency();
             var channelTypes = serviceAssembly.GetTypes()
-                .Where(t => t.IsClass && !t.IsAbstract && typeof(INotificationChannel).IsAssignableFrom(t))
+                .Where(static t => t.IsClass && !t.IsAbstract && typeof(INotificationChannel).IsAssignableFrom(t))
                 .ToList();
 
             foreach (var type in channelTypes)

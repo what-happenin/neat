@@ -1,8 +1,5 @@
 using AutoMapper;
-using Domain.Entities;
-using Domain.Dtos;
 using Domain.Entities.Member;
-using Domain.Entities.Order;
 using Domain.Dtos.Member;
 using Domain.Dtos.Login;
 
@@ -18,54 +15,54 @@ namespace Domain.Profiles.Member
             //会员信息，将源数据映射到DTO
             CreateMap<Members, MembersDto>()
                 .ForMember(
-                    dest => dest.GroupTitle,
-                    opt =>
+                    static dest => dest.GroupTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.Group != null ? src.Group.Title : null);
+                        opt.MapFrom(static src => src.Group != null ? src.Group.Title : null);
                     }
                 ).ForMember(
-                    dest => dest.UserName,
-                    opt =>
+                    static dest => dest.UserName,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.UserName : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
                     }
                 ).ForMember(
-                    dest => dest.Email,
-                    opt =>
+                    static dest => dest.Email,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.Email : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.Email : null);
                     }
                 ).ForMember(
-                    dest => dest.Phone,
-                    opt =>
+                    static dest => dest.Phone,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.PhoneNumber : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.PhoneNumber : null);
                     }
                 ).ForMember(
-                    dest => dest.Status,
-                    opt =>
+                    static dest => dest.Status,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.Status : 0);
+                        opt.MapFrom(static src => src.User != null ? src.User.Status : 0);
                     }
                 ).ForMember(
-                    dest => dest.LastLoginIp,
-                    opt =>
+                    static dest => dest.LastLoginIp,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastLoginIp : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.LastLoginIp : null);
                     }
                 ).ForMember(
-                    dest => dest.LastLoginTime,
-                    opt =>
+                    static dest => dest.LastLoginTime,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastLoginTime : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.LastLoginTime : null);
                     }
                 );
             CreateMap<Members, MembersClientDto>()
                 .ForMember(
-                    dest => dest.UserName,
-                    opt =>
+                    static dest => dest.UserName,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.UserName : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
                     }
                 );
             CreateMap<Members, MembersEditDto>();
@@ -83,22 +80,22 @@ namespace Domain.Profiles.Member
             //会员充值，将源数据映射到DTO
             CreateMap<MemberRecharges, MemberRechargesDto>()
                 .ForMember(
-                    dest => dest.TradeNo,
-                    opt =>
+                    static dest => dest.TradeNo,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.OrderPayments != null ? src.OrderPayments.First().TradeNo : null);
+                        opt.MapFrom(static src => src.OrderPayments != null ? src.OrderPayments.First().TradeNo : null);
                     }
                 ).ForMember(
-                    dest => dest.PaymentId,
-                    opt =>
+                    static dest => dest.PaymentId,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.OrderPayments != null ? src.OrderPayments.First().PaymentId : null);
+                        opt.MapFrom(static src => src.OrderPayments != null ? src.OrderPayments.First().PaymentId : null);
                     }
                 ).ForMember(
-                    dest => dest.PaymentTitle,
-                    opt =>
+                    static dest => dest.PaymentTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.OrderPayments != null ? src.OrderPayments.First().PaymentTitle : null);
+                        opt.MapFrom(static src => src.OrderPayments != null ? src.OrderPayments.First().PaymentTitle : null);
                     }
                 );
             CreateMap<MemberRecharges, MemberRechargesEditDto>();
@@ -122,10 +119,10 @@ namespace Domain.Profiles.Member
             //附件下载记录，将源数据映射到DTO
             CreateMap<MemberAttachRecords, MemberAttachRecordsDto>()
                 .ForMember(
-                    dest => dest.UserName,
-                    opt =>
+                    static dest => dest.UserName,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.UserName : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
                     }
                 );
             CreateMap<MemberAttachRecords, MemberAttachRecordsEditDto>();
@@ -135,10 +132,10 @@ namespace Domain.Profiles.Member
             //站内消息，将源数据映射到DTO
             CreateMap<MemberMessages, MemberMessagesDto>()
                 .ForMember(
-                    dest => dest.UserName,
-                    opt =>
+                    static dest => dest.UserName,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.UserName : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
                     }
                 );
             CreateMap<MemberMessages, MemberMessagesEditDto>();

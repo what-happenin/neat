@@ -1,10 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Core.Models
 {
     /// <summary>
     /// 分页帮助类
     /// </summary>
+    [SuppressMessage("Design", "CA1000:Do not declare static members on generic types",
+        Justification = "泛型分页类型的静态工厂方法 Create/CreateAsync 是其唯一创建入口，语义清晰且便于链式使用。")]
     public class PaginationList<T>
     {
         /// <summary>
@@ -64,7 +67,7 @@ namespace Core.Models
             var skip = (currentPage - 1) * pageSize;
             result = result.Skip(skip);
             result = result.Take(pageSize);
-        
+
 
             var items = await result.ToListAsync();
 

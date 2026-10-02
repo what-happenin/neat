@@ -1,9 +1,3 @@
-using Domain.Abstractions.Entities;
-using Domain.Entities;
-using Domain.Entities.Learning;
-using Domain.Entities.Testing;
-using System.Linq;
-
 namespace DataAccess.Extensions
 {
     public static class LearningExtensions
@@ -14,7 +8,7 @@ namespace DataAccess.Extensions
         /// </summary>
         public static IQueryable<CourseCategory> WhereActive(this IQueryable<CourseCategory> query)
         {
-            return query.Where(x => x.IsActive && !x.IsDeleted);
+            return query.Where(static x => x.IsActive && !x.IsDeleted);
         }
 
         /// <summary>
@@ -22,13 +16,17 @@ namespace DataAccess.Extensions
         /// </summary>
         public static IQueryable<CourseCategory> Search(this IQueryable<CourseCategory> query, string? keyword)
         {
-            if (string.IsNullOrWhiteSpace(keyword)) return query;
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return query;
+            }
+
             var kw = keyword.Trim();
             return query.Where(c => (c.Name != null && c.Name.Contains(kw))
                               || (c.Code != null && c.Code.Contains(kw)));
         }
         #endregion
 
-        
+
     }
 }

@@ -1,7 +1,6 @@
 using Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using DataAccess.Abstractions;
-using Domain.Abstractions.Entities;
 using System.Reflection;
 
 namespace DataAccess.External
@@ -31,7 +30,10 @@ namespace DataAccess.External
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            if (optionsBuilder.IsConfigured) return;
+            if (optionsBuilder.IsConfigured)
+            {
+                return;
+            }
 
             switch (_dbType)
             {
@@ -46,7 +48,7 @@ namespace DataAccess.External
                 case DBType.SqlServer:
                 default:
                     // SQL Server 2012+ compatibility
-                    optionsBuilder.UseSqlServer(_connectionString, o => o.UseCompatibilityLevel(120));
+                    optionsBuilder.UseSqlServer(_connectionString, static o => o.UseCompatibilityLevel(120));
                     break;
             }
         }
@@ -65,7 +67,7 @@ namespace DataAccess.External
                 if (typeof(IDataScoped).IsAssignableFrom(entityType.ClrType))
                 {
                     var method = typeof(BaseExternalDbContext)
-                        .GetMethod(nameof(SetDataScopeFilter), BindingFlags.NonPublic | BindingFlags.Instance)!
+                        .GetMethod(nameof(SetDataScopeFilter), BindingFlags.NonPublic | BindingFlags.Instance)
                         .MakeGenericMethod(entityType.ClrType);
                     method.Invoke(this, new object[] { modelBuilder });
                 }
@@ -81,7 +83,7 @@ namespace DataAccess.External
                 || (ScopeMode == DataScopeMode.Self && e.CreateId == CurrentUserId)
                 || (
                     (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
-                    && e.OrgId.HasValue 
+                    && e.OrgId.HasValue
                     && AllowedOrgIds.Contains(e.OrgId.Value)
                    )
             );

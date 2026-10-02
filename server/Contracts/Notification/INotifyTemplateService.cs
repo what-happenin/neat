@@ -1,7 +1,5 @@
 using Domain.Dtos.Notification;
 using Domain.Entities.Notification;
-using Core.Helpers;
-using Core.Enums;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Models;

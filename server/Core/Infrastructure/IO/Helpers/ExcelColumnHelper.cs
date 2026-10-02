@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
@@ -32,7 +28,10 @@ namespace Core.Infrastructure.IO.Helpers
                 using (var package = SpreadsheetDocument.Open(newStream, true))
                 {
                     var workbookPart = package.WorkbookPart;
-                    if (workbookPart == null) return newStream;
+                    if (workbookPart == null)
+                    {
+                        return newStream;
+                    }
 
                     var worksheetPart = workbookPart.WorksheetParts.FirstOrDefault();
 
@@ -90,14 +89,7 @@ namespace Core.Infrastructure.IO.Helpers
                     var cellValue = GetCellValue(cell, workbookPart);
                     var width = CalculateWidth(cellValue);
 
-                    if (!columnWidths.ContainsKey(i))
-                    {
-                        columnWidths[i] = width;
-                    }
-                    else
-                    {
-                        columnWidths[i] = Math.Max(columnWidths[i], width);
-                    }
+                    columnWidths[i] = !columnWidths.TryGetValue(i, out double value) ? width : Math.Max(value, width);
                 }
             }
 
@@ -149,7 +141,9 @@ namespace Core.Infrastructure.IO.Helpers
         private static string GetCellValue(Cell cell, WorkbookPart workbookPart)
         {
             if (cell?.CellValue == null)
+            {
                 return string.Empty;
+            }
 
             var value = cell.CellValue.Text;
 
@@ -171,7 +165,9 @@ namespace Core.Infrastructure.IO.Helpers
         private static double CalculateWidth(string content)
         {
             if (string.IsNullOrEmpty(content))
+            {
                 return 10;
+            }
 
             try
             {

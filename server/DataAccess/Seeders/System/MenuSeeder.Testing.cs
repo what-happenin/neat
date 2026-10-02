@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Core.Constants;
 
 namespace DataAccess.Seeders.System
@@ -9,7 +8,8 @@ namespace DataAccess.Seeders.System
         {
             var root = new MenuNode(500, "测评中心", "testing_root", Permissions.Testing.Root, "", "iconfont icon-order-full", "home/index.vue", "", "Testing", "show")
             {
-                SortId = 50, IsSystem = false
+                SortId = 50,
+                IsSystem = false
             };
 
             root.AddChild(new MenuNode(510, "题库管理", "question_bank", Permissions.Testing.Question.View, "/testing/question/list", "", "testing/question/list.vue", "/testing/question/list", "Question", "show,view,add,edit,audit,delete") { SortId = 10 });

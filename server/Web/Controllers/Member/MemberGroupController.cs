@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -34,7 +30,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -57,7 +53,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] GroupParameter searchParam)
         {
@@ -90,7 +86,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.View)]
         public async Task<IActionResult> GetList([FromQuery] GroupParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -134,7 +130,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.Add)]
         public async Task<IActionResult> Add([FromBody] MemberGroupsEditDto modelDto)
         {
@@ -155,7 +151,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] MemberGroupsEditDto modelDto)
         {
@@ -175,7 +171,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<MemberGroupsEditDto> patchDocument)
         {
@@ -202,7 +198,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -221,7 +217,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/group?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.Group.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

@@ -6,7 +6,7 @@ namespace Domain.Dtos.Apply
     /// <summary>
     /// 友情链接(显示)
     /// </summary>
-    public class LinksDto: LinksEditDto
+    public class LinksDto : LinksEditDto
     {
         /// <summary>
         /// 自增ID

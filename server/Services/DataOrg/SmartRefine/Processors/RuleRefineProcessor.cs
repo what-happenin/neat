@@ -1,10 +1,4 @@
-using System;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using Domain.Dtos.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
-using System.Collections.Generic;
 
 namespace Services.DataOrg.SmartRefine.Processors
 {
@@ -17,11 +11,11 @@ namespace Services.DataOrg.SmartRefine.Processors
             // 2. 移除不可见控制字符
             // 3. 智能 Trim
             // 4. 标准化 Null 值 (null, NULL, N/A, 无, -, etc.)
-            
+
             var resultData = new Dictionary<string, object?>();
             var issues = new List<RefineIssue>();
 
-            try 
+            try
             {
                 IDictionary<string, object>? inputDict = null;
                 if (rawData is IDictionary<string, object> dict)
@@ -30,12 +24,12 @@ namespace Services.DataOrg.SmartRefine.Processors
                 }
                 else if (rawData != null)
                 {
-                    try 
+                    try
                     {
                         inputDict = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, object>>(
                             Newtonsoft.Json.JsonConvert.SerializeObject(rawData));
                     }
-                    catch {}
+                    catch { }
                 }
 
                 if (inputDict != null)
@@ -63,7 +57,7 @@ namespace Services.DataOrg.SmartRefine.Processors
             {
                 issues.Add(new RefineIssue { Code = "SystemError", Message = ex.Message });
             }
-            
+
             return await Task.FromResult(new RefineResult
             {
                 IsSuccess = issues.Count == 0,
@@ -87,7 +81,10 @@ namespace Services.DataOrg.SmartRefine.Processors
         /// </summary>
         public static string? CleanString(string? input)
         {
-            if (string.IsNullOrWhiteSpace(input)) return null;
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                return null;
+            }
 
             // 1. 移除控制字符 (除了常见空白符)
             input = RemoveControlChars(input);
@@ -99,8 +96,11 @@ namespace Services.DataOrg.SmartRefine.Processors
             input = input.Trim();
 
             // 4. 空值标准化
-            if (string.IsNullOrWhiteSpace(input)) return null;
-            
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                return null;
+            }
+
             var upper = input.ToUpperInvariant();
             if (upper == "NULL" || upper == "N/A" || upper == "UNDEFINED" || input == "无" || input == "-")
             {
@@ -120,24 +120,26 @@ namespace Services.DataOrg.SmartRefine.Processors
                     c[i] = (char)32;
                     continue;
                 }
-                if (c[i] > 65280 && c[i] < 65375)
+                if (c[i] is > (char)65280 and < (char)65375)
+                {
                     c[i] = (char)(c[i] - 65248);
+                }
             }
             return new string(c);
         }
 
         private static string RemoveControlChars(string input)
         {
-             // 简单移除 ASCII 控制字符 (0-31, 127) 但保留 \n \r \t
-             var sb = new StringBuilder(input.Length);
-             foreach(var ch in input)
-             {
-                 if (!char.IsControl(ch) || ch == '\r' || ch == '\n' || ch == '\t')
-                 {
-                     sb.Append(ch);
-                 }
-             }
-             return sb.ToString();
+            // 简单移除 ASCII 控制字符 (0-31, 127) 但保留 \n \r \t
+            var sb = new StringBuilder(input.Length);
+            foreach (var ch in input)
+            {
+                if (!char.IsControl(ch) || ch == '\r' || ch == '\n' || ch == '\t')
+                {
+                    sb.Append(ch);
+                }
+            }
+            return sb.ToString();
         }
     }
 }

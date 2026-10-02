@@ -53,7 +53,7 @@ namespace Core.Helpers
         public static string BitmapConvertToString(Bitmap image)
         {
             MemoryStream ms = new();
-            image.Save(ms, System.Drawing.Imaging.ImageFormat.Jpeg);
+            image.Save(ms, ImageFormat.Jpeg);
             byte[] arr = new byte[ms.Length];
             ms.Position = 0;
             ms.Read(arr, 0, (int)ms.Length);

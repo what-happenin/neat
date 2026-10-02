@@ -1,7 +1,5 @@
 using MailKit.Net.Smtp;
 using MimeKit;
-using System;
-using System.Threading.Tasks;
 
 namespace Core.Infrastructure.Email
 {
@@ -15,10 +13,7 @@ namespace Core.Infrastructure.Email
         /// </summary>
         public async Task SendAsync(EmailOptions options, string toAddress, string subject, string body)
         {
-            if (options == null)
-            {
-                throw new ArgumentNullException(nameof(options));
-            }
+            ArgumentNullException.ThrowIfNull(options);
             if (options.Host == null || options.UserName == null || options.FromAddress == null)
             {
                 throw new Exception("邮件发送配置不完整：Host/UserName/FromAddress 为空");
@@ -37,7 +32,8 @@ namespace Core.Infrastructure.Email
                 message.Body = bodyBuilder.ToMessageBody();
 
                 using var client = new SmtpClient();
-                client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+                // 安全修复(CA5359)：不再关闭 TLS 证书校验，交由 MailKit 默认校验服务器证书，
+                // 避免中间人攻击。若确需对接自签名证书的 SMTP，请改为按指纹精确校验而非直接放行。
                 // 异步连接
                 await client.ConnectAsync(options.Host, options.Port, options.UseSsl);
                 client.AuthenticationMechanisms.Remove("XOAUTH2");

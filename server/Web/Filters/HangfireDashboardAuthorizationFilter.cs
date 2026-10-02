@@ -1,12 +1,7 @@
-using System;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using Hangfire.Dashboard;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using Core.Constants;
 
@@ -57,7 +52,10 @@ namespace Web.Filters
             }
             token ??= http.Request.Cookies["access_token"];
 
-            if (string.IsNullOrWhiteSpace(token)) return false;
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                return false;
+            }
 
             try
             {
@@ -82,8 +80,8 @@ namespace Web.Filters
                 var jwt = (JwtSecurityToken)validatedToken;
 
                 // 角色校验：支持 ClaimTypes.Role 与 "role"
-                var roles = jwt.Claims.Where(c => c.Type == ClaimTypes.Role || c.Type == "role").Select(c => c.Value).ToList();
-                return roles.Any(r => string.Equals(r, "SuperAdmin", StringComparison.OrdinalIgnoreCase));
+                var roles = jwt.Claims.Where(static c => c.Type is ClaimTypes.Role or "role").Select(static c => c.Value).ToList();
+                return roles.Any(static r => string.Equals(r, "SuperAdmin", StringComparison.OrdinalIgnoreCase));
             }
             catch
             {

@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -44,7 +43,7 @@ namespace Domain.Entities.Testing
         [Comment("关联会员Id")]
         [Required]
         public int MemberId { get; set; }
-        
+
         #endregion
 
         #region 答卷状态
@@ -239,20 +238,20 @@ namespace Domain.Entities.Testing
         [Comment("最终评分时间")]
         public DateTime? FinalScoredAt { get; set; }
         #endregion
-        
+
 
         #region 导航属性
         /// <summary>
         /// 关联的考试
         /// </summary>
         [ForeignKey(nameof(QuizId))]
-        public virtual Quiz Quiz { get; set; } = null!;
+        public virtual Quiz Quiz { get; set; } = null;
 
         /// <summary>
         /// 关联的学员
         /// </summary>
         [ForeignKey(nameof(MemberId))]
-        public virtual Members Member { get; set; } = null!;
+        public virtual Members Member { get; set; } = null;
         #endregion
 
         #region 计算属性
@@ -272,7 +271,7 @@ namespace Domain.Entities.Testing
         /// 答题进度百分比
         /// </summary>
         [NotMapped]
-        public decimal ProgressPercentage => QuizDurationSeconds > 0 
+        public decimal ProgressPercentage => QuizDurationSeconds > 0
             ? Math.Min(100, Math.Round((decimal)ActualDurationSeconds / QuizDurationSeconds * 100, 2))
             : 0;
         #endregion

@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Entities.System;
-using Domain.WeChat;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.Member

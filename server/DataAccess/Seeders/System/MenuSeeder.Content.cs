@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Core.Constants;
 
 namespace DataAccess.Seeders.System
@@ -9,12 +8,13 @@ namespace DataAccess.Seeders.System
         {
             var root = new MenuNode(200, "内容管理", "content_root", Permissions.Content.Root, "", "iconfont icon-list-txt", "home/index.vue", "", "Article", "show")
             {
-                SortId = 20, IsSystem = true
+                SortId = 20,
+                IsSystem = true
             };
 
             // News (Channel 1)
             var news = new MenuNode(210, "新闻资讯", "news_root", Permissions.Article.News.View, "", "", "ParentView", "", "News", "show") { SortId = 10 };
-            
+
             var newsList = new MenuNode(211, "内容列表", "news_list", Permissions.Article.News.View, "/article/list/1", "", "article/list.vue", "/article/list/:channelId", "News", "show,view,add,edit,delete,audit") { SortId = 10 };
             newsList.AddChild(new MenuNode(2111, "内容编辑", "news_edit", Permissions.Article.News.Edit, "/article/edit/1/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "News", "view,edit,add") { IsHidden = true, SortId = 10 });
             news.AddChild(newsList);
@@ -32,12 +32,12 @@ namespace DataAccess.Seeders.System
             var newsContribute = new MenuNode(215, "投稿管理", "news_contribute", Permissions.Article.News.Contribute.View, "/article/contribute/list/1", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "NewsContribute", "show,view,edit,delete,audit") { SortId = 50 };
             newsContribute.AddChild(new MenuNode(2151, "投稿编辑", "news_contribute_edit", Permissions.Article.News.Contribute.Edit, "/article/contribute/edit/1/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "NewsContribute", "view,edit") { IsHidden = true, SortId = 10 });
             news.AddChild(newsContribute);
-            
+
             root.AddChild(news);
 
             // Photo (Channel 2)
             var photo = new MenuNode(220, "图片分享", "photo_root", Permissions.Article.Photo.View, "", "", "ParentView", "", "Photo", "show") { SortId = 20 };
-            
+
             var photoList = new MenuNode(221, "内容列表", "photo_list", Permissions.Article.Photo.View, "/article/list/2", "", "article/list.vue", "/article/list/:channelId", "Photo", "show,view,add,edit,delete,audit") { SortId = 10 };
             photoList.AddChild(new MenuNode(2211, "内容编辑", "photo_edit", Permissions.Article.Photo.Edit, "/article/edit/2/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "Photo", "view,edit,add") { IsHidden = true, SortId = 10 });
             photo.AddChild(photoList);
@@ -55,12 +55,12 @@ namespace DataAccess.Seeders.System
             var photoContribute = new MenuNode(225, "投稿管理", "photo_contribute", Permissions.Article.Photo.Contribute.View, "/article/contribute/list/2", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "PhotoContribute", "show,view,edit,delete,audit") { SortId = 50 };
             photoContribute.AddChild(new MenuNode(2251, "投稿编辑", "photo_contribute_edit", Permissions.Article.Photo.Contribute.Edit, "/article/contribute/edit/2/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "PhotoContribute", "view,edit") { IsHidden = true, SortId = 10 });
             photo.AddChild(photoContribute);
-            
+
             root.AddChild(photo);
 
             // Video (Channel 3)
             var video = new MenuNode(230, "视频中心", "video_root", Permissions.Article.Video.View, "", "", "ParentView", "", "Video", "show") { SortId = 30 };
-            
+
             var videoList = new MenuNode(231, "内容列表", "video_list", Permissions.Article.Video.View, "/article/list/3", "", "article/list.vue", "/article/list/:channelId", "Video", "show,view,add,edit,delete,audit") { SortId = 10 };
             videoList.AddChild(new MenuNode(2311, "内容编辑", "video_edit", Permissions.Article.Video.Edit, "/article/edit/3/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "Video", "view,edit,add") { IsHidden = true, SortId = 10 });
             video.AddChild(videoList);
@@ -78,12 +78,12 @@ namespace DataAccess.Seeders.System
             var videoContribute = new MenuNode(235, "投稿管理", "video_contribute", Permissions.Article.Video.Contribute.View, "/article/contribute/list/3", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "VideoContribute", "show,view,edit,delete,audit") { SortId = 50 };
             videoContribute.AddChild(new MenuNode(2351, "投稿编辑", "video_contribute_edit", Permissions.Article.Video.Contribute.Edit, "/article/contribute/edit/3/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "VideoContribute", "view,edit") { IsHidden = true, SortId = 10 });
             video.AddChild(videoContribute);
-            
+
             root.AddChild(video);
 
             // Download (Channel 4)
             var down = new MenuNode(240, "资源下载", "down_root", Permissions.Article.Down.View, "", "", "ParentView", "", "Down", "show") { SortId = 40 };
-            
+
             var downList = new MenuNode(241, "内容列表", "down_list", Permissions.Article.Down.View, "/article/list/4", "", "article/list.vue", "/article/list/:channelId", "Down", "show,view,add,edit,delete,audit") { SortId = 10 };
             downList.AddChild(new MenuNode(2411, "内容编辑", "down_edit", Permissions.Article.Down.Edit, "/article/edit/4/:id?", "", "article/edit.vue", "/article/edit/:channelId/:id?", "Down", "view,edit,add") { IsHidden = true, SortId = 10 });
             down.AddChild(downList);
@@ -101,7 +101,7 @@ namespace DataAccess.Seeders.System
             var downContribute = new MenuNode(245, "投稿管理", "down_contribute", Permissions.Article.Down.Contribute.View, "/article/contribute/list/4", "", "article/contribute/list.vue", "/article/contribute/list/:channelId", "DownContribute", "show,view,edit,delete,audit") { SortId = 50 };
             downContribute.AddChild(new MenuNode(2451, "投稿编辑", "down_contribute_edit", Permissions.Article.Down.Contribute.Edit, "/article/contribute/edit/4/:id?", "", "article/contribute/edit.vue", "/article/contribute/edit/:channelId/:id?", "DownContribute", "view,edit") { IsHidden = true, SortId = 10 });
             down.AddChild(downContribute);
-            
+
             root.AddChild(down);
 
             return new List<MenuNode> { root };

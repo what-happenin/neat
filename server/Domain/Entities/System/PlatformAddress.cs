@@ -1,5 +1,3 @@
-
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -82,7 +80,7 @@ namespace Domain.Entities.System
         [Display(Name = "是否启用")]
         [Comment("是否启用")]
         public bool IsActive { get; set; } = true;
-        
+
 
         /// <summary>
         /// 备注信息

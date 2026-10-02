@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace Core.Extensions
@@ -17,7 +15,10 @@ namespace Core.Extensions
         public static string ToDateTimeString(this DateTime dateTime, bool removeSecond = false)
         {
             if (removeSecond)
+            {
                 return dateTime.ToString("yyyy-MM-dd HH:mm");
+            }
+
             return dateTime.ToString("yyyy-MM-dd HH:mm:ss");
         }
 
@@ -29,7 +30,10 @@ namespace Core.Extensions
         public static string ToDateTimeString(this DateTime? dateTime, bool removeSecond = false)
         {
             if (dateTime == null)
+            {
                 return string.Empty;
+            }
+
             return ToDateTimeString(dateTime.Value, removeSecond);
         }
 
@@ -49,7 +53,10 @@ namespace Core.Extensions
         public static string ToDateString(this DateTime? dateTime)
         {
             if (dateTime == null)
+            {
                 return string.Empty;
+            }
+
             return ToDateString(dateTime.Value);
         }
 
@@ -69,7 +76,10 @@ namespace Core.Extensions
         public static string ToTimeString(this DateTime? dateTime)
         {
             if (dateTime == null)
+            {
                 return string.Empty;
+            }
+
             return ToTimeString(dateTime.Value);
         }
 
@@ -89,7 +99,10 @@ namespace Core.Extensions
         public static string ToMillisecondString(this DateTime? dateTime)
         {
             if (dateTime == null)
+            {
                 return string.Empty;
+            }
+
             return ToMillisecondString(dateTime.Value);
         }
 
@@ -109,7 +122,10 @@ namespace Core.Extensions
         public static string ToChineseDateString(this DateTime? dateTime)
         {
             if (dateTime == null)
+            {
                 return string.Empty;
+            }
+
             return ToChineseDateString((DateTime)dateTime);
         }
 
@@ -123,8 +139,11 @@ namespace Core.Extensions
             StringBuilder result = new StringBuilder();
             result.AppendFormat("{0}年{1}月{2}日", dateTime.Year, dateTime.Month, dateTime.Day);
             result.AppendFormat(" {0}时{1}分", dateTime.Hour, dateTime.Minute);
-            if (removeSecond == false)
+            if (!removeSecond)
+            {
                 result.AppendFormat("{0}秒", dateTime.Second);
+            }
+
             return result.ToString();
         }
 
@@ -136,7 +155,10 @@ namespace Core.Extensions
         public static string ToChineseDateTimeString(this DateTime? dateTime, bool removeSecond = false)
         {
             if (dateTime == null)
+            {
                 return string.Empty;
+            }
+
             return ToChineseDateTimeString(dateTime.Value, removeSecond);
         }
 
@@ -148,17 +170,35 @@ namespace Core.Extensions
         {
             StringBuilder result = new StringBuilder();
             if (span.Days > 0)
+            {
                 result.AppendFormat("{0}天", span.Days);
+            }
+
             if (span.Hours > 0)
+            {
                 result.AppendFormat("{0}小时", span.Hours);
+            }
+
             if (span.Minutes > 0)
+            {
                 result.AppendFormat("{0}分", span.Minutes);
+            }
+
             if (span.Seconds > 0)
+            {
                 result.AppendFormat("{0}秒", span.Seconds);
+            }
+
             if (span.Milliseconds > 0)
+            {
                 result.AppendFormat("{0}毫秒", span.Milliseconds);
+            }
+
             if (result.Length > 0)
+            {
                 return result.ToString();
+            }
+
             return $"{span.TotalSeconds * 1000}毫秒";
         }
 
@@ -176,15 +216,15 @@ namespace Core.Extensions
             {
                 return Math.Floor(span.TotalDays / 30) + "月前";//估算即可，不用精确
             }
-            else if(span.TotalDays >= 21)
+            else if (span.TotalDays >= 21)
             {
                 return "3周前";
             }
-            else if(span.TotalDays >= 14)
+            else if (span.TotalDays >= 14)
             {
                 return "2周前";
             }
-            else if(span.TotalDays >= 7)
+            else if (span.TotalDays >= 7)
             {
                 return "1周前";
             }

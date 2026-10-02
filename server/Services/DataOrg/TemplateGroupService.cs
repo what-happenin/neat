@@ -1,15 +1,11 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
-using Domain.Dtos.Common;
 using Domain.Dtos.DataOrg.SmartRefine;
 using Domain.Entities.DataOrg;
-using Services.System;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Contracts.DataOrg;
@@ -34,11 +30,14 @@ namespace Services.DataOrg
             var query = _context.Set<RefineTemplateGroup>().Where(x => !x.IsDeleted).AsQueryable();
 
             if (isActive.HasValue)
+            {
                 query = query.Where(x => x.IsActive == isActive.Value);
+            }
+
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 var kw = keyword.Trim();
-                query = query.Where(x => x.Name.Contains(kw) || x.Description != null && x.Description.Contains(kw));
+                query = query.Where(x => x.Name.Contains(kw) || (x.Description != null && x.Description.Contains(kw)));
             }
 
             query = query.OrderByBatch("SortOrder,Id");
@@ -51,12 +50,14 @@ namespace Services.DataOrg
             var query = _context.Set<RefineTemplateGroup>().Where(x => !x.IsDeleted).AsQueryable();
 
             if (searchParam.IsActive.HasValue)
+            {
                 query = query.Where(x => x.IsActive == searchParam.IsActive.Value);
+            }
 
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
                 var kw = searchParam.Keyword.Trim();
-                query = query.Where(x => x.Name.Contains(kw) || x.Description != null && x.Description.Contains(kw));
+                query = query.Where(x => x.Name.Contains(kw) || (x.Description != null && x.Description.Contains(kw)));
             }
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,Id";
@@ -77,7 +78,9 @@ namespace Services.DataOrg
         {
             var entity = await _context.Set<RefineTemplateGroup>().FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null)
+            {
                 throw new ResponseException(_textProvider.Get("DataOrg.SmartRefine.TemplateGroup.NotFound", id));
+            }
 
             _mapper.Map(reqDto, entity);
             return await base.UpdateAsync(entity);
@@ -86,7 +89,10 @@ namespace Services.DataOrg
         public async Task<bool> DeleteAsync(Expression<Func<RefineTemplateGroup, bool>> funcWhere)
         {
             var list = await _context.Set<RefineTemplateGroup>().Where(funcWhere).ToListAsync();
-            if (!list.Any()) return false;
+            if (!list.Any())
+            {
+                return false;
+            }
 
             foreach (var item in list)
             {

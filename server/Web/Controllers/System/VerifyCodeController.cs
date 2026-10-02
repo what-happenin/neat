@@ -5,11 +5,7 @@ using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Security.Hash;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Config;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using System.Text.RegularExpressions;
 using Contracts.Notification;
 using Domain.Entities.Notification;
@@ -23,8 +19,8 @@ namespace Web.Controllers
     [Route("api/system/verify-codes")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class VerifyCodeController(IHttpContextAccessor httpContextAccessor, ISmsService smsService,
-        IConfigService configService, 
+    public partial class VerifyCodeController(IHttpContextAccessor httpContextAccessor, ISmsService smsService,
+        IConfigService configService,
         IEmailSender emailSender,
         INotifyTemplateService notifyTemplateService, IUserService userService,
         ICacheService cacheService,
@@ -69,7 +65,7 @@ namespace Web.Controllers
         public async Task<IActionResult> GetMobileCode([FromRoute] string mobile, [FromQuery] byte check = 1)
         {
             //检查手机号码
-            Regex r = new Regex(@"^1\d{10}$", RegexOptions.IgnoreCase); //正则表达式实例，不区分大小写
+            Regex r = MyRegex(); //正则表达式实例，不区分大小写
             Match m = r.Match(mobile) ?? throw new ResponseException("手机号码有误"); //搜索匹配项
             //获取客户端IP
             var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
@@ -145,9 +141,8 @@ namespace Web.Controllers
         public async Task<IActionResult> GetEmailCode([FromRoute] string email, [FromQuery] byte check = 1)
         {
             //检查邮箱账户
-            Regex r = new Regex(@"^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,})$",
-                RegexOptions.IgnoreCase); //正则表达式实例，不区分大小写
-            Match m = r.Match(email) ?? throw new ResponseException("邮箱格式有误");
+            //正则表达式实例，不区分大小写
+            Match m = EmailRegex().Match(email) ?? throw new ResponseException("邮箱格式有误");
             //检查账户是否存在
             if (check > 0 && !await _userService.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == email.ToLower()))
             {
@@ -227,6 +222,12 @@ namespace Web.Controllers
             }
             return NoContent();
         }
+
+        [GeneratedRegex(@"^1\d{10}$", RegexOptions.IgnoreCase, "zh-CN")]
+        private static partial Regex MyRegex();
+
+        [GeneratedRegex(@"^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,})$", RegexOptions.IgnoreCase)]
+        private static partial Regex EmailRegex();
         #endregion
     }
 }

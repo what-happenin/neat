@@ -10,10 +10,25 @@ namespace Core.Infrastructure.Security.Crypto
     {
         public string Decrypt(string nonce, string ciphertext, string associatedData, string key)
         {
-            if (string.IsNullOrEmpty(nonce)) throw new ArgumentNullException(nameof(nonce));
-            if (string.IsNullOrEmpty(ciphertext)) throw new ArgumentNullException(nameof(ciphertext));
-            if (string.IsNullOrEmpty(associatedData)) throw new ArgumentNullException(nameof(associatedData));
-            if (string.IsNullOrEmpty(key)) throw new ArgumentNullException(nameof(key));
+            if (string.IsNullOrEmpty(nonce))
+            {
+                throw new ArgumentNullException(nameof(nonce));
+            }
+
+            if (string.IsNullOrEmpty(ciphertext))
+            {
+                throw new ArgumentNullException(nameof(ciphertext));
+            }
+
+            if (string.IsNullOrEmpty(associatedData))
+            {
+                throw new ArgumentNullException(nameof(associatedData));
+            }
+
+            if (string.IsNullOrEmpty(key))
+            {
+                throw new ArgumentNullException(nameof(key));
+            }
 
             using var aesGcm = new AesGcm(Encoding.UTF8.GetBytes(key), 256);
             var nonceBytes = Encoding.UTF8.GetBytes(nonce);

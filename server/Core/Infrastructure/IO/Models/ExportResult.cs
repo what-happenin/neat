@@ -1,5 +1,3 @@
-using System.IO;
-
 namespace Core.Infrastructure.IO.Models
 {
     /// <summary>

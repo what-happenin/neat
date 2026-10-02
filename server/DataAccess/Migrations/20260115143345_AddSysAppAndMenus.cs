@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,7 +13,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "SysApp",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -34,9 +33,9 @@ namespace DataAccess.Migrations
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
                     OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_SysApp", x => x.Id);
+                    table.PrimaryKey("PK_SysApp", static x => x.Id);
                 },
                 comment: "三方应用配置");
 

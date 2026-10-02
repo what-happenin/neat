@@ -1,5 +1,3 @@
-using System;
-
 namespace Domain.Abstractions.Entities
 {
     /// <summary>
@@ -21,7 +19,7 @@ namespace Domain.Abstractions.Entities
         /// The last time this entity was modified.
         /// </summary>
         DateTime? ModifiedTime { get; set; }
-        
+
         /// <summary>
         /// The user who modified this entity.
         /// </summary>

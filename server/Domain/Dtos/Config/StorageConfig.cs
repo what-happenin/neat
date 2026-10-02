@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Domain.Dtos.Config
 {
     /// <summary>
@@ -43,7 +41,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 编辑器远程图片上传
         /// </summary>
-        public int FileRemote { get; set; } = 0;
+        public int FileRemote { get; set; }
 
         /// <summary>
         /// 附件上传类型
@@ -100,7 +98,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 图片水印类型
         /// </summary>
-        public int WatermarkType { get; set; } = 0;
+        public int WatermarkType { get; set; }
 
         /// <summary>
         /// 图片水印位置

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Domain.Dtos.DataOrg.SmartRefine
 {
     /// <summary>
@@ -15,7 +13,7 @@ namespace Domain.Dtos.DataOrg.SmartRefine
         /// <summary>
         /// 结构化数据 (整理后的结果)
         /// </summary>
-        public object? Data { get; set; } 
+        public object? Data { get; set; }
 
         /// <summary>
         /// 问题列表 (警告/错误)
@@ -41,6 +39,6 @@ namespace Domain.Dtos.DataOrg.SmartRefine
         /// <summary>
         /// 严重程度 (Warning, Error)
         /// </summary>
-        public string Severity { get; set; } = "Warning"; 
+        public string Severity { get; set; } = "Warning";
     }
 }

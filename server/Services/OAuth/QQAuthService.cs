@@ -1,15 +1,9 @@
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
 using Domain.OAuth.QQ;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Http;
 using Core.Infrastructure.Http;
-using System.Net.Http;
-
-using Services.System;
 
 namespace Services.OAuth
 {
@@ -93,7 +87,7 @@ namespace Services.OAuth
                 Avatar = userDto.FigureUrl2
             }) ?? throw new ResponseException("开通账户失败，请联系客服");
             //第五步：关联用户授权
-            await _oAuthLoginService.AddAsync<SiteOAuthLogins>(new SiteOAuthLogins
+            await _oAuthLoginService.AddAsync(new SiteOAuthLogins
             {
                 OAuthId = model.Id,
                 Provider = model.Provider,

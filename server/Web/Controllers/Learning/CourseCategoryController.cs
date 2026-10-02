@@ -1,17 +1,9 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Learning;
-using Domain.Entities.Learning;
-using Domain.Dtos;
-using Domain.Dtos.Learning;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
 using Microsoft.AspNetCore.JsonPatch;
-using Core.Helpers;
-using Domain.Dtos.Common;
 
 namespace Web.Controllers.Learning
 {
@@ -36,7 +28,11 @@ namespace Web.Controllers.Learning
         [HttpGet]
         public async Task<IActionResult> GetTreeList([FromQuery] CourseCategoryParameter query)
         {
-            if (query == null) query = new CourseCategoryParameter();
+            if (query == null)
+            {
+                query = new CourseCategoryParameter();
+            }
+
             var categories = await _categoryService.GetTreeListAsync(query);
             return Ok(categories);
         }
@@ -48,7 +44,11 @@ namespace Web.Controllers.Learning
         [HttpGet("options")]
         public async Task<IActionResult> GetOptions([FromQuery] CourseCategoryParameter query)
         {
-            if (query == null) query = new CourseCategoryParameter();
+            if (query == null)
+            {
+                query = new CourseCategoryParameter();
+            }
+
             var options = await _categoryService.GetOptionsAsync(query);
             return Ok(options);
         }
@@ -146,7 +146,7 @@ namespace Web.Controllers.Learning
         #endregion
 
         #region 前台接口
-        
+
 
         #endregion
     }

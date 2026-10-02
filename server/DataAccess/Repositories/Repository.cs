@@ -1,6 +1,6 @@
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
+using System.Diagnostics.CodeAnalysis;
 using Core.Exceptions;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +12,8 @@ namespace DataAccess.Repositories
     /// <summary>
     /// 泛型仓储实现
     /// </summary>
+    [SuppressMessage("Design", "CA1051:Do not declare visible instance fields",
+        Justification = "仓储基类以 protected readonly 字段形式向派生仓储暴露 DbContext/缓存，避免无谓的属性包装。")]
     public class Repository(AppDbContext context, ICacheService cacheService)
     {
         protected readonly AppDbContext _context = context;
@@ -33,7 +35,10 @@ namespace DataAccess.Repositories
         {
             IQueryable<T> query = _context.Set<T>();
 
-            if (include != null) query = include(query);
+            if (include != null)
+            {
+                query = include(query);
+            }
 
             return await query.Where(funcWhere).CountAsync();
         }
@@ -47,7 +52,10 @@ namespace DataAccess.Repositories
         {
             IQueryable<T> query = _context.Set<T>();
 
-            if (include != null) query = include(query);
+            if (include != null)
+            {
+                query = include(query);
+            }
 
             return await query.FirstOrDefaultAsync(funcWhere);
         }
@@ -66,9 +74,20 @@ namespace DataAccess.Repositories
         {
             IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
-            if (top > 0) query = query.Take(top);
-            if (include != null) query = include(query);
-            if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
+            if (top > 0)
+            {
+                query = query.Take(top);
+            }
+
+            if (include != null)
+            {
+                query = include(query);
+            }
+
+            if (orderBy != null)
+            {
+                query = LinqExtensions.OrderByBatch(query, orderBy);
+            }
 
             return await query.ToListAsync();
         }
@@ -88,8 +107,15 @@ namespace DataAccess.Repositories
         {
             IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
-            if (include != null) query = include(query);
-            if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
+            if (include != null)
+            {
+                query = include(query);
+            }
+
+            if (orderBy != null)
+            {
+                query = LinqExtensions.OrderByBatch(query, orderBy);
+            }
 
             return await PaginationList<T>.CreateAsync(pageIndex, pageSize, query);
         }
@@ -104,11 +130,14 @@ namespace DataAccess.Repositories
             string className = typeof(T).Name; //获取类名的字符串
             string classKey = $"{className}:Show:{cacheKey}";
 
-            return await _cacheService.GetOrSetAsync<T>(classKey, async () =>
+            return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 IQueryable<T> query = _context.Set<T>();
 
-                if (include != null) query = include(query);
+                if (include != null)
+                {
+                    query = include(query);
+                }
 
                 return await query.FirstOrDefaultAsync(funcWhere);
             });
@@ -134,9 +163,20 @@ namespace DataAccess.Repositories
             {
                 IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
-                if (top > 0) query = query.Take(top);
-                if (include != null) query = include(query);
-                if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
+                if (top > 0)
+                {
+                    query = query.Take(top);
+                }
+
+                if (include != null)
+                {
+                    query = include(query);
+                }
+
+                if (orderBy != null)
+                {
+                    query = LinqExtensions.OrderByBatch(query, orderBy);
+                }
 
                 return await query.ToListAsync();
             }) ?? [];
@@ -163,8 +203,15 @@ namespace DataAccess.Repositories
             {
                 IQueryable<T> query = _context.Set<T>().Where(funcWhere);
 
-                if (include != null) query = include(query);
-                if (orderBy != null) query = LinqExtensions.OrderByBatch<T>(query, orderBy);
+                if (include != null)
+                {
+                    query = include(query);
+                }
+
+                if (orderBy != null)
+                {
+                    query = LinqExtensions.OrderByBatch(query, orderBy);
+                }
 
                 return await PaginationList<T>.CreateAsync(pageIndex, pageSize, query);
             }) ?? new PaginationList<T>(0, pageIndex, pageSize, []);
@@ -179,10 +226,10 @@ namespace DataAccess.Repositories
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
             await _context.Set<T>().AddAsync(t);
-            
+
             if (autoSave)
             {
-                await this.SaveAsync();
+                await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>();
             }
@@ -197,12 +244,12 @@ namespace DataAccess.Repositories
         {
             // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
-            
+
             await _context.Set<T>().AddRangeAsync(tList);
-            
+
             if (autoSave)
             {
-                await this.SaveAsync();
+                await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>();
             }
@@ -219,11 +266,11 @@ namespace DataAccess.Repositories
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
             _context.Set<T>().Update(t);
-            
+
             var result = true;
             if (autoSave)
             {
-                result = await this.SaveAsync();
+                result = await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>(true);
             }
@@ -240,11 +287,11 @@ namespace DataAccess.Repositories
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
 
             _context.Set<T>().UpdateRange(tList);
-            
+
             var result = true;
             if (autoSave)
             {
-                result = await this.SaveAsync();
+                result = await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>(true);
             }
@@ -260,7 +307,11 @@ namespace DataAccess.Repositories
         {
             IQueryable<T> query = _context.Set<T>();
 
-            if (include != null) query = include(query);
+            if (include != null)
+            {
+                query = include(query);
+            }
+
             IEnumerable<T> tList = await query.Where(funcWhere).ToListAsync();
 
             if (!tList.Any())
@@ -272,11 +323,11 @@ namespace DataAccess.Repositories
                 _context.Set<T>().Attach(t);
             }
             _context.Set<T>().RemoveRange(tList);
-            
+
             var result = true;
             if (autoSave)
             {
-                result = await this.SaveAsync();
+                result = await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>(true);
             }
@@ -295,11 +346,11 @@ namespace DataAccess.Repositories
             }
             _context.Set<T>().Attach(t);
             _context.Set<T>().Remove(t);
-            
+
             var result = true;
             if (autoSave)
             {
-                result = await this.SaveAsync();
+                result = await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>(true);
             }
@@ -317,11 +368,11 @@ namespace DataAccess.Repositories
                 _context.Set<T>().Attach(t);
             }
             _context.Set<T>().RemoveRange(tList);
-            
+
             var result = true;
             if (autoSave)
             {
-                result = await this.SaveAsync();
+                result = await SaveAsync();
                 //删除缓存(列表和详情)
                 await RemoveCacheAsync<T>(true);
             }
@@ -347,8 +398,12 @@ namespace DataAccess.Repositories
         /// </summary>
         public async Task<bool> SaveAsync()
         {
-            if (_context == null) return false;
-            return (await _context.SaveChangesAsync() >= 0);
+            if (_context == null)
+            {
+                return false;
+            }
+
+            return await _context.SaveChangesAsync() >= 0;
         }
     }
 }

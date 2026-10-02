@@ -1,12 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -34,7 +31,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -57,7 +54,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
@@ -88,7 +85,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -132,7 +129,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.Add)]
         public async Task<IActionResult> Add([FromBody] MemberMessagesEditDto modelDto)
         {
@@ -144,7 +141,7 @@ namespace Web.Controllers
             //映射成实体
             var model = _mapper.Map<MemberMessages>(modelDto);
             //写入数据库
-            await _memberMessageService.AddAsync<MemberMessages>(model);
+            await _memberMessageService.AddAsync(model);
 
             //使用AutoMapper转换成ViewModel
             var result = _mapper.Map<MemberMessagesDto>(model);
@@ -156,7 +153,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] MemberMessagesEditDto modelDto)
         {
@@ -176,7 +173,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<MemberMessagesEditDto> patchDocument)
         {
@@ -202,7 +199,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -220,7 +217,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/message?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.Message.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

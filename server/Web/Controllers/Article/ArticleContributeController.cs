@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -35,7 +31,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -56,7 +52,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1/1/view
         /// </summary>
         [HttpGet("{channelId}/{id}/view")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetByIdView([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -92,7 +88,7 @@ namespace Web.Controllers
         [HttpGet("view/count")]
         public async Task<IActionResult> GetTotalCount([FromQuery] BaseParameter searchParam)
         {
-            var result = await _articleContributeService.CountAsync<ArticleContributes>(x => (searchParam.Status < 0 || x.Status == searchParam.Status));
+            var result = await _articleContributeService.CountAsync<ArticleContributes>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
             return Ok(result);
         }
 
@@ -101,7 +97,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/view/1/10
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -133,7 +129,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam, [FromRoute] long channelId)
         {
@@ -178,7 +174,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1
         /// </summary>
         [HttpPost("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.Add)]
         public async Task<IActionResult> Add([FromBody] ArticleContributesAddDto modelDto)
         {
@@ -228,7 +224,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleContributesEditDto modelDto)
         {
@@ -255,7 +251,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleContributesEditDto> patchDocument)
         {
@@ -281,7 +277,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -299,7 +295,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/contribute/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Contribute.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -487,7 +483,7 @@ namespace Web.Controllers
             }
             var user = await _userService.GetUserAsync()
                 ?? throw new ResponseException($"用户未登录或已超时");
-            
+
 
             modelDto.UserId = user.Id;
             modelDto.UserName = user.UserName;

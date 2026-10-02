@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Infrastructure.AI.Bailian
 {
     /// <summary>

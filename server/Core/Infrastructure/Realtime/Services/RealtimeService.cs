@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Models;
 using Microsoft.Extensions.Logging;
@@ -39,7 +38,7 @@ namespace Core.Infrastructure.Realtime.Services
                 Data = data,
                 Tags = { ["userId"] = userId }
             };
-            
+
             _logger.LogDebug("Sending {EventName} to user {UserId}", eventName, userId);
             await _channel.PublishAsync(@event);
         }
@@ -57,7 +56,7 @@ namespace Core.Infrastructure.Realtime.Services
                 EventName = eventName,
                 Data = data
             };
-            
+
             _logger.LogDebug("Broadcasting {EventName} to all clients", eventName);
             await _channel.PublishAsync(@event);
         }

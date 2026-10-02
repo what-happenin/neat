@@ -1,6 +1,4 @@
-using Domain.Entities.System;
 using Domain.Dtos.Manager;
-using System.Linq;
 
 namespace DataAccess.Extensions
 {
@@ -8,7 +6,10 @@ namespace DataAccess.Extensions
     {
         public static IQueryable<ApplicationRole> ApplyFilters(this IQueryable<ApplicationRole> query, ManagerRoleParameter? searchParam)
         {
-            if (searchParam == null) return query;
+            if (searchParam == null)
+            {
+                return query;
+            }
 
             if (searchParam.IsActive.HasValue)
             {
@@ -18,7 +19,7 @@ namespace DataAccess.Extensions
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
                 var kw = searchParam.Keyword.Trim().ToLower();
-                query = query.Where(x => (x.Name != null && x.Name.ToLower().Contains(kw)) 
+                query = query.Where(x => (x.Name != null && x.Name.ToLower().Contains(kw))
                                       || (x.Title != null && x.Title.ToLower().Contains(kw)));
             }
 

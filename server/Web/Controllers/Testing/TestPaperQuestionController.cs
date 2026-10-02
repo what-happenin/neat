@@ -1,15 +1,9 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Testing;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Testing;
 using Core.Helpers;
 
 namespace Web.Controllers.Testing
@@ -20,7 +14,7 @@ namespace Web.Controllers.Testing
     [Route("testing/paper-question")]
     [Route("api/testing/test-paper-questions")]
     [ApiController]
-    
+
     [ApiExplorerSettings(GroupName = "testing")]
     public class TestPaperQuestionController(ITestPaperQuestionService testPaperQuestionService, IMapper mapper) : ControllerBase
     {
@@ -36,7 +30,10 @@ namespace Web.Controllers.Testing
         public async Task<IActionResult> Options([FromQuery] TestPaperQuestionParameter query)
         {
             // 兜底保护
-            if (query == null) query = new TestPaperQuestionParameter();
+            if (query == null)
+            {
+                query = new TestPaperQuestionParameter();
+            }
 
             var result = await _testPaperQuestionService.GetOptionsAsync(query);
             return Ok(result);

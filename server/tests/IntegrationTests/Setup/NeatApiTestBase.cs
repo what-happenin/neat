@@ -2,6 +2,7 @@ using IntegrationTests.Helpers;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 
 namespace IntegrationTests.Setup
 {
@@ -9,6 +10,8 @@ namespace IntegrationTests.Setup
     /// HTTP 集成测试基类（对应 train-center-java 的 WebIntegrationTests）：
     /// 每个测试开启一个外层事务、结束回滚，库始终回到基线；暴露 <see cref="Client"/> / <see cref="WithScope"/> / <see cref="Auth"/>。
     /// </summary>
+    [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
+        Justification = "SqlConnection 已由 IAsyncLifetime.DisposeAsync 释放，CA1001 未识别该释放模式。")]
     public abstract class NeatApiTestBase : IClassFixture<NeatTestFactory>, IAsyncLifetime
     {
         private SqlConnection? _connection;
@@ -23,10 +26,10 @@ namespace IntegrationTests.Setup
         protected NeatTestFactory Factory { get; }
 
         /// <summary>已绑定当前测试事务的 HTTP 客户端。</summary>
-        protected HttpClient Client { get; private set; } = null!;
+        protected HttpClient Client { get; private set; }
 
         /// <summary>鉴权助手（登录基线账号并设置 Bearer 头）。</summary>
-        protected TestAuth Auth { get; private set; } = null!;
+        protected TestAuth Auth { get; private set; }
 
         public async Task InitializeAsync()
         {
@@ -62,6 +65,9 @@ namespace IntegrationTests.Setup
         }
 
         /// <summary>从根容器解析服务（单例等）。</summary>
-        protected T GetService<T>() where T : notnull => Factory.Services.GetRequiredService<T>();
+        protected T GetService<T>() where T : notnull
+        {
+            return Factory.Services.GetRequiredService<T>();
+        }
     }
 }

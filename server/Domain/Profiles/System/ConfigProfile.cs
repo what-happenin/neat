@@ -1,5 +1,4 @@
 using AutoMapper;
-using Domain.Dtos;
 using Domain.Dtos.Config;
 
 namespace Domain.Profiles

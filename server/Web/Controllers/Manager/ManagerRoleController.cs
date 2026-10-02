@@ -1,17 +1,10 @@
-using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
 using Contracts.Manager;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Manager;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Domain.Entities.System;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Constants;
 
@@ -31,7 +24,7 @@ namespace Web.Controllers.Manager
         private readonly IManagerMenuService _managerMenuService = managerMenuService;
 
         #region 管理员调用接口==========================
-        
+
 
         /// <summary>
         /// 根据ID获取数据
@@ -161,7 +154,7 @@ namespace Web.Controllers.Manager
             {
                 throw new ResponseException("请选择要删除的记录");
             }
-            
+
             await _managerRoleService.DeleteAsync(x => ids.Contains(x.Id));
             return NoContent();
         }
@@ -191,7 +184,7 @@ namespace Web.Controllers.Manager
         /// 需要 ManagerRole.View 权限。
         /// </remarks>
         [HttpGet("{id}/authorize")]
-        [PermissionAuthorize(Permissions.System.Role.View)] 
+        [PermissionAuthorize(Permissions.System.Role.View)]
         public async Task<IActionResult> GetAuthorize([FromRoute] int id)
         {
             var result = await _managerRoleService.GetAuthorizeAsync(id);

@@ -25,11 +25,15 @@ namespace IntegrationTests.Helpers
 
         /// <summary>把响应体反序列化为指定类型（camelCase 大小写不敏感）。</summary>
         public static Task<T?> ReadAsAsync<T>(this HttpResponseMessage response)
-            => response.Content.ReadFromJsonAsync<T>();
+        {
+            return response.Content.ReadFromJsonAsync<T>();
+        }
 
         /// <summary>读取 x-pagination 分页头（无则返回 null）。</summary>
         public static string? GetPagination(this HttpResponseMessage response)
-            => response.Headers.TryGetValues("x-pagination", out var values) ? values.FirstOrDefault() : null;
+        {
+            return response.Headers.TryGetValues("x-pagination", out var values) ? values.FirstOrDefault() : null;
+        }
 
         /// <summary>
         /// 读取 x-pagination 头中的 totalCount（无分页头返回 0）。
@@ -64,12 +68,16 @@ namespace IntegrationTests.Helpers
 
         /// <summary>读取 JSON 对象上的字符串属性（缺失或 null 返回 null）。</summary>
         public static string? GetStringOrNull(this JsonElement element, string propertyName)
-            => element.TryGetProperty(propertyName, out var property) && property.ValueKind != JsonValueKind.Null
-                ? property.GetString()
-                : null;
+        {
+            return element.TryGetProperty(propertyName, out var property) && property.ValueKind != JsonValueKind.Null
+                        ? property.GetString()
+                        : null;
+        }
 
         /// <summary>读取 JSON 对象上的布尔属性（缺失返回 false）。</summary>
         public static bool GetBoolOrDefault(this JsonElement element, string propertyName)
-            => element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.True;
+        {
+            return element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.True;
+        }
     }
 }

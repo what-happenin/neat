@@ -1,13 +1,8 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using Core.Enums;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-
-using Services.System;
 
 namespace Services.Article
 {
@@ -28,10 +23,14 @@ namespace Services.Article
             //连接数据库
 
             var model = await _context.Set<ArticleAttachs>().FirstOrDefaultAsync(t => t.Id == id);
-            if (model == null) return false;
+            if (model == null)
+            {
+                return false;
+            }
+
             int userId = _userService.GetUserId();
             model.DownCount++;
-            if(userId > 0)
+            if (userId > 0)
             {
                 MemberAttachRecords attachModel = new()
                 {

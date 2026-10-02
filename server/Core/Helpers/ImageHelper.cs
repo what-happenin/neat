@@ -14,9 +14,14 @@ namespace Core.Helpers
         private static SKSizeI ResizeImage(int width, int height, int maxWidth, int maxHeight)
         {
             if (maxWidth <= 0)
+            {
                 maxWidth = width;
+            }
+
             if (maxHeight <= 0)
+            {
                 maxHeight = height;
+            }
 
             float maxRatio = (float)maxWidth / maxHeight;
             float originalRatio = (float)width / height;
@@ -51,7 +56,7 @@ namespace Core.Helpers
         /// <param name="filePath">文件名</param>
         public static SKEncodedImageFormat GetFormat(string filePath)
         {
-            string? ext = System.IO.Path.GetExtension(filePath)?.TrimStart('.');
+            string? ext = Path.GetExtension(filePath)?.TrimStart('.');
             if (ext != null)
             {
                 switch (ext.ToLower())
@@ -67,6 +72,8 @@ namespace Core.Helpers
                         return SKEncodedImageFormat.Jpeg;
                     case "webp":
                         return SKEncodedImageFormat.Webp;
+                    default:
+                        break;
                 }
             }
             return SKEncodedImageFormat.Jpeg;
@@ -148,7 +155,7 @@ namespace Core.Helpers
             switch (mode)
             {
                 case "HW":
-                    if ((double)originalBitmap.Width / (double)originalBitmap.Height > (double)towidth / (double)toheight)
+                    if (originalBitmap.Width / (double)originalBitmap.Height > towidth / (double)toheight)
                     {
                         ow = originalBitmap.Width;
                         oh = originalBitmap.Width * height / towidth;
@@ -170,7 +177,7 @@ namespace Core.Helpers
                     towidth = originalBitmap.Width * height / originalBitmap.Height;
                     break;
                 case "Cut":
-                    if ((double)originalBitmap.Width / (double)originalBitmap.Height > (double)towidth / (double)toheight)
+                    if (originalBitmap.Width / (double)originalBitmap.Height > towidth / (double)toheight)
                     {
                         oh = originalBitmap.Height;
                         ow = originalBitmap.Height * towidth / toheight;
@@ -220,7 +227,11 @@ namespace Core.Helpers
         /// </summary>
         public static byte[] ImageWatermark(byte[] byteData, string fileExt, byte[] watermarkData, int location, int quality, int transparency)
         {
-            if (watermarkData == null || watermarkData.Length == 0) return byteData;
+            if (watermarkData == null || watermarkData.Length == 0)
+            {
+                return byteData;
+            }
+
             using var watermarkBitmap = SKBitmap.Decode(watermarkData);
             return ImageWatermarkInternal(byteData, fileExt, watermarkBitmap, location, quality, transparency);
         }
@@ -229,7 +240,7 @@ namespace Core.Helpers
         {
             using MemoryStream memoryStream = new MemoryStream(byteData);
             using SKBitmap imgBitmap = SKBitmap.Decode(memoryStream);
-            
+
             if (watermarkBitmap.Height >= imgBitmap.Height || watermarkBitmap.Width >= imgBitmap.Width)
             {
                 return byteData;
@@ -238,7 +249,7 @@ namespace Core.Helpers
             using (SKCanvas canvas = new SKCanvas(imgBitmap))
             {
                 float toTransparency = 0.5f;
-                if (transparency >= 1 && transparency <= 10)
+                if (transparency is >= 1 and <= 10)
                 {
                     toTransparency = transparency / 10.0f;
                 }
@@ -294,7 +305,7 @@ namespace Core.Helpers
                         y = bitmap.Height * 0.01f;
                         break;
                     case 2:
-                        x = (bitmap.Width * 0.5f) - (bounds.MidX);
+                        x = (bitmap.Width * 0.5f) - bounds.MidX;
                         y = bitmap.Height * 0.01f;
                         break;
                     case 3:
@@ -306,24 +317,26 @@ namespace Core.Helpers
                         y = (bitmap.Height * 0.5f) - (bounds.Height / 2);
                         break;
                     case 5:
-                        x = (bitmap.Width * 0.5f) - (bounds.MidX);
-                        y = (bitmap.Height * 0.5f) - (bounds.MidY);
+                        x = (bitmap.Width * 0.5f) - bounds.MidX;
+                        y = (bitmap.Height * 0.5f) - bounds.MidY;
                         break;
                     case 6:
                         x = (bitmap.Width * 0.99f) - bounds.Width;
-                        y = (bitmap.Height * 0.5f) - (bounds.MidY);
+                        y = (bitmap.Height * 0.5f) - bounds.MidY;
                         break;
                     case 7:
                         x = bitmap.Width * 0.01f;
                         y = (bitmap.Height * 0.99f) - bounds.Height;
                         break;
                     case 8:
-                        x = (bitmap.Width * 0.5f) - (bounds.MidX);
+                        x = (bitmap.Width * 0.5f) - bounds.MidX;
                         y = (bitmap.Height * 0.99f) - bounds.Height;
                         break;
                     case 9:
                         x = (bitmap.Width * 0.99f) - bounds.Width;
                         y = (bitmap.Height * 0.99f) - bounds.Height;
+                        break;
+                    default:
                         break;
                 }
 
@@ -384,6 +397,8 @@ namespace Core.Helpers
                 case 9: // 右下
                     x = (imageWidth * 0.99f) - watermarkWidth;
                     y = (imageHeight * 0.99f) - watermarkHeight;
+                    break;
+                default:
                     break;
             }
 

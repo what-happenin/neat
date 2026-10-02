@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Constants
 {
     public partial class Permissions
@@ -15,7 +13,7 @@ namespace Core.Constants
                 public const string Edit = "apply:advert:edit";
                 public const string Delete = "apply:advert:delete";
             }
-            
+
             public static class AdvertBanner
             {
                 public const string View = "apply:advertbanner:view";
@@ -23,7 +21,7 @@ namespace Core.Constants
                 public const string Edit = "apply:advertbanner:edit";
                 public const string Delete = "apply:advertbanner:delete";
             }
-            
+
             public static class Feedback
             {
                 public const string View = "apply:feedback:view";
@@ -32,7 +30,7 @@ namespace Core.Constants
                 public const string Audit = "apply:feedback:audit";
                 public const string Delete = "apply:feedback:delete";
             }
-            
+
             public static class Link
             {
                 public const string View = "apply:link:view";

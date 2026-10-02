@@ -1,8 +1,5 @@
-using Core.Helpers;
-using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Services;
-using Core.Infrastructure.Parsing;
 using Core.Infrastructure.Storage;
 using Core.Infrastructure.Urls;
 using Microsoft.Extensions.Options;
@@ -14,7 +11,7 @@ namespace Web.Extensions
     {
         public static IServiceCollection AddStorageModule(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
         {
-            services.AddSingleton<IFileStorage>(sp =>
+            services.AddSingleton<IFileStorage>(static sp =>
             {
                 var config = sp.GetRequiredService<IConfiguration>();
                 var env = sp.GetRequiredService<IWebHostEnvironment>();
@@ -47,7 +44,7 @@ namespace Web.Extensions
                         throw new Exception("OSS参数不完整。请检查配置。");
                     }
 
-                    return new AliyunOssFileStorage(ossEndpoint!, ossBucket!, ossAccessKeyId!, ossAccessKeySecret!, ossPublicDomain);
+                    return new AliyunOssFileStorage(ossEndpoint, ossBucket, ossAccessKeyId, ossAccessKeySecret, ossPublicDomain);
                 }
                 else if (fileServerProvider == "localhost")
                 {

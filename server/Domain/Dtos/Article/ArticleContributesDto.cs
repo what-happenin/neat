@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities.Learning;
 
 namespace Domain.Dtos.Article
 {
@@ -101,7 +100,7 @@ namespace Domain.Dtos.Article
     /// <summary>
     /// 文章投稿(显示)
     /// </summary>
-    public class ArticleContributesDto: ArticleContributesBaseDto
+    public class ArticleContributesDto : ArticleContributesBaseDto
     {
         /// <summary>
         /// 自增ID

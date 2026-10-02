@@ -1,5 +1,3 @@
-using System.Threading.Tasks;
-
 namespace Core.Infrastructure.Email
 {
     /// <summary>

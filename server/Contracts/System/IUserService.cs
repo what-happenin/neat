@@ -1,5 +1,3 @@
-using Domain.Entities;
-using Domain.Dtos;
 using System.Security.Claims;
 
 namespace Contracts

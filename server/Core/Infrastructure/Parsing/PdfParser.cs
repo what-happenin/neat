@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using UglyToad.PdfPig;
-using UglyToad.PdfPig.Content;
 
 namespace Core.Infrastructure.Parsing
 {
@@ -26,7 +20,7 @@ namespace Core.Infrastructure.Parsing
             {
                 // PdfPig 需要 Seekable stream
                 using var document = PdfDocument.Open(stream);
-                
+
                 foreach (var page in document.GetPages())
                 {
                     // 简单按行获取文本 (或者使用 page.Text)

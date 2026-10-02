@@ -1,7 +1,4 @@
-using Domain.Entities.Learning;
-using Domain.Dtos.Learning;
 using System.Linq.Expressions;
-using Domain.Dtos.Common;
 
 namespace Contracts.Learning
 {

@@ -1,12 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +30,7 @@ namespace Web.Controllers
         /// 示例：/member/attach/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Attach.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
@@ -56,7 +53,7 @@ namespace Web.Controllers
         /// 示例：/member/attach?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.Attach.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -75,7 +72,7 @@ namespace Web.Controllers
             var list = await _memberAttachRecordService.QueryPageAsync<MemberAttachRecords>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.UserName != null && x.UserName.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.UserName != null && x.UserName.Contains(searchParam.Keyword)),
                 query => query.Include(x => x.User),
                 searchParam.OrderBy ?? "-AddTime,-Id");
 
@@ -100,7 +97,7 @@ namespace Web.Controllers
         /// 示例：/member/attach/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Attach.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -119,7 +116,7 @@ namespace Web.Controllers
         /// 示例：/member/attach?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.Attach.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

@@ -1,13 +1,9 @@
-using Core.Enums;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Services;
 
 namespace Services.System
 {
@@ -32,13 +28,13 @@ namespace Services.System
             }
             //删除支付商
             _context.Set<Payments>().RemoveRange(list);
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<SitePayments>(true);
-                await this.RemoveCacheAsync<Payments>(true);
+                await RemoveCacheAsync<SitePayments>(true);
+                await RemoveCacheAsync<Payments>(true);
             }
 
             return result;

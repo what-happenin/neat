@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -6,6 +7,8 @@ namespace Core.Infrastructure.External.Weixin
     /// <summary>
     /// 签名验证类
     /// </summary>
+    [SuppressMessage("Security", "CA5350:Do Not Use Weak Cryptographic Algorithms",
+        Justification = "SHA1 是微信公众平台服务器签名校验协议(timestamp/nonce/token)的强制要求，属协议兼容而非安全算法选择。")]
     public class CheckSignature
     {
         /// <summary>
@@ -34,7 +37,7 @@ namespace Core.Infrastructure.External.Weixin
         public static string GetSignature(string? timestamp, string? nonce, string? token = null)
         {
             token ??= Token;
-            var arr = new[] { token, timestamp, nonce }.OrderBy(z => z).ToArray();
+            var arr = new[] { token, timestamp, nonce }.OrderBy(static z => z).ToArray();
             var arrString = string.Join("", arr);
             var sha1Arr = SHA1.HashData(Encoding.UTF8.GetBytes(arrString));
             StringBuilder enText = new();

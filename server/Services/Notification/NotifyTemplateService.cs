@@ -1,7 +1,5 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts.Notification;
@@ -10,9 +8,7 @@ using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
-using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
-using Services.System;
 using Core.Infrastructure.Cache;
 using Core.Models;
 
@@ -26,7 +22,7 @@ namespace Services.Notification
     /// 1. 负责管理通知内容的模板
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class NotifyTemplateService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider) 
+    public class NotifyTemplateService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
         : BaseService(context, cacheService), INotifyTemplateService
     {
         private readonly IMapper _mapper = mapper;
@@ -55,14 +51,7 @@ namespace Services.Notification
             }
 
             // 排序
-            if (!string.IsNullOrEmpty(searchParam.OrderBy))
-            {
-                query = query.OrderByBatch(searchParam.OrderBy);
-            }
-            else
-            {
-                query = query.OrderByDescending(x => x.Id);
-            }
+            query = !string.IsNullOrEmpty(searchParam.OrderBy) ? query.OrderByBatch(searchParam.OrderBy) : query.OrderByDescending(x => x.Id);
 
             var list = await query.ToListAsync();
             return _mapper.Map<IEnumerable<NotifyTemplateDto>>(list);
@@ -91,17 +80,10 @@ namespace Services.Notification
             }
 
             // 排序
-            if (!string.IsNullOrEmpty(searchParam.OrderBy))
-            {
-                query = query.OrderByBatch(searchParam.OrderBy);
-            }
-            else
-            {
-                query = query.OrderByDescending(x => x.Id);
-            }
+            query = !string.IsNullOrEmpty(searchParam.OrderBy) ? query.OrderByBatch(searchParam.OrderBy) : query.OrderByDescending(x => x.Id);
 
             var pagedList = await PaginationList<NotifyTemplate>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
-            
+
             return new PaginationList<NotifyTemplateDto>(
                 pagedList.TotalCount,
                 pagedList.PageIndex,
@@ -113,12 +95,12 @@ namespace Services.Notification
         public async Task<NotifyTemplate> AddAsync(NotifyTemplateReqDto reqDto)
         {
             var entity = _mapper.Map<NotifyTemplate>(reqDto);
-            
+
             entity.UpdateTime = DateTime.Now;
 
             await _context.Set<NotifyTemplate>().AddAsync(entity);
             await _context.SaveChangesAsync();
-            
+
             return entity;
         }
 
@@ -129,7 +111,7 @@ namespace Services.Notification
 
             _mapper.Map(reqDto, entity);
             entity.UpdateTime = DateTime.Now;
-            
+
             var result = await _context.SaveChangesAsync() > 0;
             if (result)
             {
@@ -163,7 +145,10 @@ namespace Services.Notification
         public async Task<bool> DeleteAsync(Expression<Func<NotifyTemplate, bool>> funcWhere)
         {
             var entities = await _context.Set<NotifyTemplate>().Where(funcWhere).ToListAsync();
-            if (!entities.Any()) return false;
+            if (!entities.Any())
+            {
+                return false;
+            }
 
             _context.Set<NotifyTemplate>().RemoveRange(entities);
             var result = await _context.SaveChangesAsync() > 0;

@@ -8,7 +8,6 @@ using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
 namespace IntegrationTests.Api
 {
@@ -309,7 +308,10 @@ namespace IntegrationTests.Api
         }
 
         /// <summary>生成唯一用户名（避免撞唯一索引，重复运行互不干扰）。</summary>
-        private static string NewUserName(string prefix) => prefix + TestId.UniqueSuffix();
+        private static string NewUserName(string prefix)
+        {
+            return prefix + TestId.UniqueSuffix();
+        }
 
         /// <summary>创建管理员并返回响应 JSON（断言 200）。</summary>
         private async Task<JsonElement> CreateAdminAsync(string userName, string? realName = null, int roleId = SystemAdminRoleId)

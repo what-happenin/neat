@@ -1,12 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +33,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/comment/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Comment.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -46,7 +43,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _commentService.QueryAsync<ArticleComments>(x => x.Id == id, query => query.Include(c => c.User).ThenInclude(x => x!.Member))
+            var model = await _commentService.QueryAsync<ArticleComments>(x => x.Id == id, query => query.Include(c => c.User).ThenInclude(x => x.Member))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -59,12 +56,12 @@ namespace Web.Controllers
         /// 示例：/admin/article/comment/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Comment.View)]
         public async Task<IActionResult> GetList([FromRoute] int channelId, [FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
-            if (searchParam.OrderBy!=null
+            if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<ArticleCommentsDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
@@ -102,7 +99,7 @@ namespace Web.Controllers
         /// 示例：/ArticleComment/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Comment.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCommentsEditDto modelDto)
         {
@@ -121,7 +118,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/comment/1?ids=1,2,3
         /// </summary>
         [HttpPut("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Comment.Audit)]
         public async Task<IActionResult> Updates([FromRoute] int channelId, [FromQuery] string ids)
         {
@@ -148,7 +145,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/comment/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Comment.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id, [FromRoute] int channelId)
         {
@@ -166,7 +163,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/comment/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Comment.Delete)]
         public async Task<IActionResult> DeleteByIds([FromRoute] int channelId, [FromQuery] string Ids)
         {

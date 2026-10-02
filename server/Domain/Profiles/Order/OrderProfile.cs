@@ -1,6 +1,4 @@
 using AutoMapper;
-using Domain.Entities;
-using Domain.Dtos;
 using Domain.Entities.Order;
 using Domain.Dtos.Order;
 

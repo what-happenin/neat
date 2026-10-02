@@ -1,4 +1,3 @@
-using Hangfire.Common;
 using Hangfire.Server;
 using Microsoft.Extensions.Logging;
 
@@ -21,8 +20,8 @@ namespace Core.Infrastructure.BackgroundJobs
             if (filterContext.Exception != null)
             {
                 // 记录作业ID、异常信息
-                _logger.LogError(filterContext.Exception, 
-                    "Job {JobId} ({JobName}) failed: {Message}", 
+                _logger.LogError(filterContext.Exception,
+                    "Job {JobId} ({JobName}) failed: {Message}",
                     filterContext.BackgroundJob.Id,
                     filterContext.BackgroundJob.Job.ToString(),
                     filterContext.Exception.Message);

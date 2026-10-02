@@ -1,7 +1,6 @@
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Core.Enums;
 
 namespace DataAccess.Seeders.Demo
 {
@@ -16,7 +15,7 @@ namespace DataAccess.Seeders.Demo
         public async Task SeedAsync()
         {
             var context = _context;
-            
+
             // 1. 课程数据
             if (!await context.Set<Course>().AnyAsync())
             {
@@ -36,7 +35,7 @@ namespace DataAccess.Seeders.Demo
                 // 或者只要保存时 FK 约束不报错即可。
                 // EF Core AddRange 通常能处理，但为了安全，我们可以按ID排序（假设ID体现了层级）
                 // 我们的数据ID是手动指定的，且ParentId指向较小的ID，所以按ID排序是安全的。
-                var sortedCats = QuestionCategories.OrderBy(c => c.Id).ToList();
+                var sortedCats = QuestionCategories.OrderBy(static c => c.Id).ToList();
                 await SeedTableAsync(context, sortedCats);
             }
 
@@ -49,10 +48,16 @@ namespace DataAccess.Seeders.Demo
 
         private async Task SeedTableAsync<T>(AppDbContext context, List<T> data) where T : class
         {
-            if (data == null || data.Count == 0) return;
+            if (data == null || data.Count == 0)
+            {
+                return;
+            }
 
             var entityType = context.Model.FindEntityType(typeof(T));
-            if (entityType == null) return;
+            if (entityType == null)
+            {
+                return;
+            }
 
             var tableName = entityType.GetTableName();
             var schema = entityType.GetSchema() ?? "dbo";

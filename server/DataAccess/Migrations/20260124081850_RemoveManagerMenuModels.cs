@@ -1,4 +1,3 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -22,7 +21,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "Announcement",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -42,15 +41,15 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_Announcement", x => x.Id);
+                    table.PrimaryKey("PK_Announcement", static x => x.Id);
                 },
                 comment: "系统公告表");
 
             migrationBuilder.CreateTable(
                 name: "AnnouncementRead",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -58,15 +57,15 @@ namespace DataAccess.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false, comment: "用户ID"),
                     ReadTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "阅读时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_AnnouncementRead", x => x.Id);
+                    table.PrimaryKey("PK_AnnouncementRead", static x => x.Id);
                 },
                 comment: "公告已读记录表");
 
             migrationBuilder.CreateTable(
                 name: "UserMessage",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -88,9 +87,9 @@ namespace DataAccess.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
                     DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_UserMessage", x => x.Id);
+                    table.PrimaryKey("PK_UserMessage", static x => x.Id);
                 },
                 comment: "站内信表");
 
@@ -166,7 +165,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "ManagerMenuModel",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -181,9 +180,9 @@ namespace DataAccess.Migrations
                     SubTitle = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "副标题"),
                     Title = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "标题")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ManagerMenuModel", x => x.Id);
+                    table.PrimaryKey("PK_ManagerMenuModel", static x => x.Id);
                 },
                 comment: "导航菜单生成模型");
 

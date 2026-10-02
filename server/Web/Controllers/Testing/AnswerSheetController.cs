@@ -1,15 +1,9 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Testing;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Testing;
 using Core.Helpers;
 
 namespace Web.Controllers.Testing
@@ -20,7 +14,7 @@ namespace Web.Controllers.Testing
     [Route("testing/answer-sheet")]
     [Route("api/testing/answer-sheets")]
     [ApiController]
-    
+
     [ApiExplorerSettings(GroupName = "testing")]
     public class AnswerSheetController(IAnswerSheetService answerSheetService, IMapper mapper) : ControllerBase
     {
@@ -36,7 +30,10 @@ namespace Web.Controllers.Testing
         public async Task<IActionResult> Options([FromQuery] AnswerSheetParameter query)
         {
             // 兜底保护
-            if (query == null) query = new AnswerSheetParameter();
+            if (query == null)
+            {
+                query = new AnswerSheetParameter();
+            }
 
             var result = await _answerSheetService.GetOptionsAsync(query);
             return Ok(result);

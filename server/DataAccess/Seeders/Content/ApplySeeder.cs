@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Apply;
 using DataAccess.Database;
-using Core.Enums;
 
 namespace DataAccess.Seeders.Content
 {
@@ -14,7 +8,7 @@ namespace DataAccess.Seeders.Content
         private readonly AppDbContext _context = context;
 
         public int Order => 102; // 在 ArticleSeeder (101) 之后执行
-        
+
         /// <summary>
         /// 运行环境
         /// All: 所有环境
@@ -67,10 +61,16 @@ namespace DataAccess.Seeders.Content
         {
             // 获取首页幻灯片广告位
             var homeSlide = await context.Set<Adverts>().FirstOrDefaultAsync(a => a.CallIndex == "home");
-            if (homeSlide == null) return;
+            if (homeSlide == null)
+            {
+                return;
+            }
 
             // 检查是否已存在欢迎 Banner
-            if (await context.Set<AdvertBanners>().AnyAsync(b => b.AdvertId == homeSlide.Id && b.Title == "欢迎访问简序内容管理系统")) return;
+            if (await context.Set<AdvertBanners>().AnyAsync(b => b.AdvertId == homeSlide.Id && b.Title == "欢迎访问简序内容管理系统"))
+            {
+                return;
+            }
 
             var banners = new List<AdvertBanners>();
 

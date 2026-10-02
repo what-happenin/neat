@@ -254,3 +254,12 @@ dotnet_naming_style.帕斯卡拼写法.required_prefix =
 dotnet_naming_style.帕斯卡拼写法.required_suffix =
 dotnet_naming_style.帕斯卡拼写法.word_separator =
 dotnet_naming_style.帕斯卡拼写法.capitalization = pascal_case
+
+# --------------------------------------------------------
+# 按文件豁免的命名规则
+# --------------------------------------------------------
+# QoRecognizedQuestionDto / QoRecognizedMeta 是「与前端 QuestionForm 同构」的 AI 识别结果数据契约，
+# 属性刻意使用 camelCase，以保证经 JsonConvert 序列化后的 JSON 字段名保持 camelCase
+# （识别结果 JSON 需直接给前端与 AI 流程使用），因此豁免该文件的 PascalCase 命名规则。
+[Domain/Dtos/Testing/QoDto.cs]
+dotnet_diagnostic.IDE1006.severity = none

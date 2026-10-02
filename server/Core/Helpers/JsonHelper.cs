@@ -22,7 +22,10 @@ namespace Core.Helpers
         /// </summary>
         public static T? ToJson<T>(string? jsonStr)
         {
-            if (string.IsNullOrEmpty(jsonStr)) return default;
+            if (string.IsNullOrEmpty(jsonStr))
+            {
+                return default;
+            }
 
             try
             {
@@ -44,7 +47,7 @@ namespace Core.Helpers
                 ReferenceLoopHandling = ReferenceLoopHandling.Ignore,//忽略循环引用，如果设置为Error，则遇到循环引用的时候报错（建议设置为Error，这样更规范）
                 NullValueHandling = NullValueHandling.Ignore,//忽略值NULL的属性
                 DateFormatString = "yyyy-MM-dd HH:mm:ss",//日期格式化，默认的格式也不好看
-                ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver()//json中属性开头字母小写的驼峰命名
+                ContractResolver = new CamelCasePropertyNamesContractResolver()//json中属性开头字母小写的驼峰命名
             };
             return JsonConvert.SerializeObject(obj, settings);
         }
@@ -78,7 +81,7 @@ namespace Core.Helpers
         {
             if (value == null)
             {
-                return default(T);
+                return default;
             }
             var jsonString = Encoding.UTF8.GetString(value);
             return JsonConvert.DeserializeObject<T>(jsonString);

@@ -1,20 +1,12 @@
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Contracts;
-using Domain.Dtos.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
 using Newtonsoft.Json;
 using Hangfire;
 using Services.BackgroundJobs.Jobs.DataOrg;
-using Domain.Abstractions.Dtos;
-using Domain.Dtos.System;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
-
-using Core.Helpers;
 using Services.DataOrg.SmartRefine;
-using Domain.Entities.Member;
 using Domain.Enums.System;
 using Core.Models;
 
@@ -94,7 +86,7 @@ namespace Web.Controllers.DataOrg
 
                     await _memberPointRecordService.AddAsync(new MemberPointRecords
                     {
-                        UserId = (int)userId,
+                        UserId = userId,
                         Value = (int)-costPoints, // 负数表示扣除
                         Description = $"智能精炼任务消耗 (任务ID: {jobId}, 文件数: {fileCount})",
                         AddTime = DateTime.Now
@@ -104,7 +96,7 @@ namespace Web.Controllers.DataOrg
                 {
                     // 扣费失败 (如余额不足)，标记任务失败
                     await _jobService.UpdateJobStatusAsync(jobId, JobStatus.Failed, $"创建失败: 账户积分不足或扣费异常 ({ex.Message})");
-                    
+
                     // 向上抛出异常，让全局过滤器捕获并返回错误信息给前端
                     throw;
                 }
@@ -120,7 +112,7 @@ namespace Web.Controllers.DataOrg
         public async Task<IActionResult> GetList([FromQuery] SmartRefineJobQuery query)
         {
             var userId = _userService.GetUserId();
-            
+
             // 构造 JobParameter
             var jobParam = new JobParameter
             {
@@ -183,17 +175,20 @@ namespace Web.Controllers.DataOrg
         {
             var userId = _userService.GetUserId();
             var job = await _jobService.GetAsync(id);
-            if (job == null) return NotFound();
-            
-            // 权限验证
-            if (job.CreateId != userId) 
+            if (job == null)
             {
-                 return Forbid();
+                return NotFound();
+            }
+
+            // 权限验证
+            if (job.CreateId != userId)
+            {
+                return Forbid();
             }
 
             // 删除任务 (软删除)
             await _jobService.DeleteAsync(job);
-            
+
             return Ok();
         }
 
@@ -205,7 +200,10 @@ namespace Web.Controllers.DataOrg
         {
             // 验证是否存在
             var job = await _jobService.GetAsync(id);
-            if (job == null) return NotFound();
+            if (job == null)
+            {
+                return NotFound();
+            }
 
             // 加入队列
             _backgroundJobClient.Enqueue<SmartRefineJob>(x => x.ExecuteAsync(id));
@@ -220,7 +218,11 @@ namespace Web.Controllers.DataOrg
         public async Task<IActionResult> GetTaskDetails([FromRoute] long id)
         {
             var result = await _smartRefineService.GetJobDetailsAsync(id);
-            if (result == null) return NotFound();
+            if (result == null)
+            {
+                return NotFound();
+            }
+
             return Ok(result);
         }
 
@@ -231,7 +233,11 @@ namespace Web.Controllers.DataOrg
         public async Task<IActionResult> GetTaskStatistics([FromRoute] long id)
         {
             var result = await _smartRefineService.GetTaskStatisticsAsync(id);
-            if (result == null) return NotFound();
+            if (result == null)
+            {
+                return NotFound();
+            }
+
             return Ok(result);
         }
 
@@ -255,7 +261,10 @@ namespace Web.Controllers.DataOrg
             [FromQuery] SmartRefineResultQuery query)
         {
             var result = await _smartRefineService.GetPagedResultAsync(id, query);
-            if (result == null) return NotFound();
+            if (result == null)
+            {
+                return NotFound();
+            }
 
             return Ok(result);
         }
@@ -276,17 +285,17 @@ namespace Web.Controllers.DataOrg
             // 使用统一导出基础设施
             // 1. 获取导出器 (目前支持 xlsx)
             var exporter = _dataExporterFactory.GetExporter("xlsx");
-            
+
             // 2. 准备文件名
             var fileName = $"任务结果_{id}_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}";
-            
+
             // 3. 准备导出选项
             var options = new ExportOptions
             {
                 FileName = fileName,
                 // 对于动态 Dictionary 数据，不传递 ColumnMapping，
                 // 让 ExcelExportService 自动处理 (我们已优化该服务支持 IDictionary)
-                ColumnMapping = new Dictionary<string, string>() 
+                ColumnMapping = new Dictionary<string, string>()
             };
 
             // 4. 执行导出

@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -75,7 +74,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "School",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -118,16 +117,16 @@ namespace DataAccess.Migrations
                     Type = table.Column<byte>(type: "tinyint", nullable: false, comment: "学校类型"),
                     Website = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true, comment: "学校网站")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_School", x => x.Id);
+                    table.PrimaryKey("PK_School", static x => x.Id);
                 },
                 comment: "学校信息");
 
             migrationBuilder.CreateTable(
                 name: "ClassInfo",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -157,12 +156,12 @@ namespace DataAccess.Migrations
                     TeacherName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Type = table.Column<byte>(type: "tinyint", nullable: false, comment: "班级类型")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ClassInfo", x => x.Id);
+                    table.PrimaryKey("PK_ClassInfo", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_ClassInfo_School_SchoolId",
-                        column: x => x.SchoolId,
+                        column: static x => x.SchoolId,
                         principalSchema: "system",
                         principalTable: "School",
                         principalColumn: "Id",
@@ -173,7 +172,7 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateTable(
                 name: "ManagerClass",
                 schema: "system",
-                columns: table => new
+                columns: static table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
                         .Annotation("SqlServer:Identity", "1, 1"),
@@ -194,12 +193,12 @@ namespace DataAccess.Migrations
                     Remarks = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "备注"),
                     RoleId = table.Column<long>(type: "bigint", nullable: false, comment: "角色ID")
                 },
-                constraints: table =>
+                constraints: static table =>
                 {
-                    table.PrimaryKey("PK_ManagerClass", x => x.Id);
+                    table.PrimaryKey("PK_ManagerClass", static x => x.Id);
                     table.ForeignKey(
                         name: "FK_ManagerClass_ClassInfo_ClassId",
-                        column: x => x.ClassId,
+                        column: static x => x.ClassId,
                         principalSchema: "system",
                         principalTable: "ClassInfo",
                         principalColumn: "Id",

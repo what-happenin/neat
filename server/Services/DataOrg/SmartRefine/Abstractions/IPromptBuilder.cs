@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Domain.Dtos.DataOrg.SmartRefine;
 
 namespace Services.DataOrg.SmartRefine.Abstractions

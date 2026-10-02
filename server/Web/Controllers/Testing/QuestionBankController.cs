@@ -1,17 +1,10 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Testing;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities;
-using Domain.Entities.Testing;
-using Domain.Dtos.Testing;
 using Core.Helpers;
-using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Controllers.Testing
@@ -22,7 +15,7 @@ namespace Web.Controllers.Testing
     [Route("testing/question-bank")]
     [Route("api/testing/question-banks")]
     [ApiController]
-    
+
     [ApiExplorerSettings(GroupName = "testing")]
     public class QuestionBankController(IQuestionBankService questionBankService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
@@ -39,7 +32,10 @@ namespace Web.Controllers.Testing
         public async Task<IActionResult> Options([FromQuery] QuestionBankParameter query)
         {
             // 兜底保护
-            if (query == null) query = new QuestionBankParameter();
+            if (query == null)
+            {
+                query = new QuestionBankParameter();
+            }
 
             var result = await _questionBankService.GetOptionsAsync(query);
             return Ok(result);

@@ -1,20 +1,12 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
-using Contracts;
 using Contracts.Testing;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Testing;
-using Domain.Dtos.Common;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
-using Services.System;
 using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
 using System.ComponentModel.DataAnnotations;
@@ -50,7 +42,7 @@ namespace Services.Testing
             var query = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 默认排序
-            query = LinqExtensions.OrderByBatch<QuestionBank>(query, DefaultSortOrder);
+            query = LinqExtensions.OrderByBatch(query, DefaultSortOrder);
 
             var list = await query.ToListAsync();
             return _mapper.Map<IEnumerable<QuestionBankDto>>(list);
@@ -65,7 +57,7 @@ namespace Services.Testing
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
-            query = LinqExtensions.OrderByBatch<QuestionBank>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 分页：实体分页 -> DTO 映射 -> 重建分页对象（保持元信息）
             var page = await PaginationList<QuestionBank>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
@@ -81,11 +73,11 @@ namespace Services.Testing
             var q = _context.Set<QuestionBank>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<QuestionBank>(q, DefaultSortOrder);
+            q = LinqExtensions.OrderByBatch(q, DefaultSortOrder);
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(qb => new OptionDto { Id = qb.Id, Name = qb.Name! })
+            var rows = await q.Select(static qb => new OptionDto { Id = qb.Id, Name = qb.Name })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();
@@ -125,7 +117,7 @@ namespace Services.Testing
                         ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
             _mapper.Map(reqDto, model);
-            
+
             var result = await SaveAsync();
             if (result)
             {
@@ -144,7 +136,7 @@ namespace Services.Testing
                      ?? throw new ResponseException(_textProvider.Get("Testing.QuestionBank.NotFound", id));
 
             var dtoToPatch = _mapper.Map<QuestionBankReqDto>(model);
-            
+
             patchDoc.ApplyTo(dtoToPatch);
 
             // 验证 DTO
@@ -152,8 +144,8 @@ namespace Services.Testing
             var validationResults = new List<ValidationResult>();
             if (!Validator.TryValidateObject(dtoToPatch, validationContext, validationResults, true))
             {
-                 var errors = string.Join("; ", validationResults.Select(r => r.ErrorMessage));
-                 throw new ResponseException(errors);
+                var errors = string.Join("; ", validationResults.Select(r => r.ErrorMessage));
+                throw new ResponseException(errors);
             }
 
             _mapper.Map(dtoToPatch, model);

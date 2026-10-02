@@ -1,21 +1,13 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using DataAccess.Database;
 using Contracts.Manager;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Manager;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Domain.Entities.System;
-using Services.System;
 using DataAccess.Extensions;
-using System.Security.Claims;
 using Microsoft.AspNetCore.JsonPatch;
 using System.ComponentModel.DataAnnotations;
 using Server.Core.Infrastructure.Localization.Abstractions;
@@ -32,7 +24,7 @@ namespace Services.Manager
     /// 1. 负责角色权限管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class ManagerRoleService(AppDbContext context, ICacheService cacheService,
+    public partial class ManagerRoleService(AppDbContext context, ICacheService cacheService,
         RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider)
         : BaseService(context, cacheService), IManagerRoleService
     {
@@ -48,9 +40,9 @@ namespace Services.Manager
             //连接数据库
 
             //获取角色信息
-            var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere) 
+            var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere)
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
-            
+
             //映射成实体
             var model = _mapper.Map<ManagerRolesDto>(role);
             return model;
@@ -62,10 +54,10 @@ namespace Services.Manager
         public async Task<IEnumerable<ManagerRolesDto>> GetListAsync(ManagerRoleParameter searchParam)
         {
             var query = _context.Set<ApplicationRole>().ApplyFilters(searchParam);
-            
+
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-Id";
-            query = LinqExtensions.OrderByBatch<ApplicationRole>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // Limit
             if (searchParam.Limit > 0)
@@ -83,17 +75,17 @@ namespace Services.Manager
         public async Task<PaginationList<ManagerRolesDto>> GetPageAsync(PageParameter pageParam, ManagerRoleParameter searchParam)
         {
             var query = _context.Set<ApplicationRole>()
-                .Include(r => r.RoleClaims)
+                .Include(static r => r.RoleClaims)
                 .ApplyFilters(searchParam);
-            
+
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-Id";
-            query = LinqExtensions.OrderByBatch<ApplicationRole>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 分页
             var page = await PaginationList<ApplicationRole>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<ManagerRolesDto>>(page.Items);
-            
+
             return PaginationList<ManagerRolesDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);
         }
 
@@ -109,17 +101,17 @@ namespace Services.Manager
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
-            
+
             //映射成实体
             var model = _mapper.Map<ApplicationRole>(modelDto);
-            
+
             //保存角色 (Use RoleManager for Identity logic)
             var result = await _roleManager.CreateAsync(model);
             if (!result.Succeeded)
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.SaveFailed", result.Errors.FirstOrDefault()?.Description ?? ""));
             }
-            
+
             return model.Id;
         }
 
@@ -144,7 +136,7 @@ namespace Services.Manager
             var result = await _roleManager.UpdateAsync(model);
             if (!result.Succeeded)
             {
-                 throw new ResponseException(_textProvider.Get("System.ManagerRole.UpdateFailed", result.Errors.FirstOrDefault()?.Description ?? ""));
+                throw new ResponseException(_textProvider.Get("System.ManagerRole.UpdateFailed", result.Errors.FirstOrDefault()?.Description ?? ""));
             }
 
             return true;
@@ -155,11 +147,11 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> PatchAsync(int id, JsonPatchDocument<ManagerRolesEditDto> patchDoc)
         {
-            var model = await _roleManager.FindByIdAsync(id.ToString()) 
+            var model = await _roleManager.FindByIdAsync(id.ToString())
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
             var dtoToPatch = _mapper.Map<ManagerRolesEditDto>(model);
-            
+
             patchDoc.ApplyTo(dtoToPatch);
 
             // 验证 DTO
@@ -167,8 +159,8 @@ namespace Services.Manager
             var validationResults = new List<ValidationResult>();
             if (!Validator.TryValidateObject(dtoToPatch, validationContext, validationResults, true))
             {
-                 var errors = string.Join("; ", validationResults.Select(r => r.ErrorMessage));
-                 throw new ResponseException(errors);
+                var errors = string.Join("; ", validationResults.Select(static r => r.ErrorMessage));
+                throw new ResponseException(errors);
             }
 
             _mapper.Map(dtoToPatch, model);
@@ -176,9 +168,9 @@ namespace Services.Manager
             var result = await _roleManager.UpdateAsync(model);
             if (!result.Succeeded)
             {
-                 throw new ResponseException(_textProvider.Get("System.ManagerRole.UpdateFailed", result.Errors.FirstOrDefault()?.Description));
+                throw new ResponseException(_textProvider.Get("System.ManagerRole.UpdateFailed", result.Errors.FirstOrDefault()?.Description));
             }
-            
+
             return true;
         }
 
@@ -198,7 +190,7 @@ namespace Services.Manager
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.SystemRoleCannotDelete"));
             }
-            
+
             //检查该角色下是否有用户
             var roleIds = list.Select(x => x.Id).ToList();
             if (await _context.Set<ApplicationUserRole>().AnyAsync(x => roleIds.Contains(x.RoleId)))
@@ -208,11 +200,11 @@ namespace Services.Manager
 
             foreach (var role in list)
             {
-                 var result = await _roleManager.DeleteAsync(role);
-                 if (!result.Succeeded)
-                 {
-                     throw new ResponseException(_textProvider.Get("System.ManagerRole.DeleteFailed", result.Errors.FirstOrDefault()?.Description ?? ""));
-                 }
+                var result = await _roleManager.DeleteAsync(role);
+                if (!result.Succeeded)
+                {
+                    throw new ResponseException(_textProvider.Get("System.ManagerRole.DeleteFailed", result.Errors.FirstOrDefault()?.Description ?? ""));
+                }
             }
             return true;
         }
@@ -233,8 +225,8 @@ namespace Services.Manager
 
             // Return permission strings directly
             var menuIds = claims
-                .Where(c => !string.IsNullOrEmpty(c.Value))
-                .Select(c => c.Value)
+                .Where(static c => !string.IsNullOrEmpty(c.Value))
+                .Select(static c => c.Value)
                 .ToList();
 
             return new RoleAuthorizeDto
@@ -269,7 +261,10 @@ namespace Services.Manager
 
             foreach (var perm in distinctPerms)
             {
-                if (string.IsNullOrWhiteSpace(perm)) continue;
+                if (string.IsNullOrWhiteSpace(perm))
+                {
+                    continue;
+                }
 
                 // Handle "MenuName|Permission" format if sent by frontend
                 var parts = perm.Split('|');
@@ -279,7 +274,7 @@ namespace Services.Manager
                 {
                     // 过滤非法格式 (如 "view.show", "view.add" 等包含点的旧数据)
                     // 只允许小写字母、数字、下划线、冒号
-                    if (!Regex.IsMatch(value, "^[a-z0-9_:]+$"))
+                    if (!MyRegex().IsMatch(value))
                     {
                         continue;
                     }
@@ -312,11 +307,14 @@ namespace Services.Manager
             }
 
             // 保存更改
-            await this.SaveAsync();
+            await SaveAsync();
 
             // 更新 Role 以刷新 ConcurrencyStamp，促使缓存失效
             await _roleManager.UpdateAsync(role);
         }
+
+        [GeneratedRegex("^[a-z0-9_:]+$")]
+        private static partial Regex MyRegex();
         #endregion
     }
 }

@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Models;
 
 namespace Core.Infrastructure.Realtime.Abstractions
@@ -16,7 +15,7 @@ namespace Core.Infrastructure.Realtime.Abstractions
         /// <param name="data">事件数据</param>
         /// <returns>异步任务</returns>
         Task SendToUserAsync(string userId, string eventName, object data);
-        
+
         /// <summary>
         /// 发送事件给所有在线用户（广播）
         /// </summary>
@@ -24,7 +23,7 @@ namespace Core.Infrastructure.Realtime.Abstractions
         /// <param name="data">事件数据</param>
         /// <returns>异步任务</returns>
         Task BroadcastAsync(string eventName, object data);
-        
+
         /// <summary>
         /// 获取实时连接统计信息
         /// </summary>

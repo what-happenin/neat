@@ -2,7 +2,6 @@ using DataAccess.Database;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Core.Enums;
-using Domain.Entities.System;
 
 namespace Web.Middlewares
 {
@@ -58,7 +57,7 @@ namespace Web.Middlewares
                 // 使用 Scoped DbContext 查询用户信息
                 var db = dbContext;
                 var originalBypass = db.BypassQueryFilters;
-                
+
                 try
                 {
                     // 必须绕过过滤器，确保能查到用户和组织信息
@@ -71,7 +70,7 @@ namespace Web.Middlewares
                         context.Items["ScopeMode"] = user.DataScope;
 
                         var allowedOrgIds = new List<long>();
-                        
+
                         // 根据数据范围模式计算允许访问的组织ID
                         if (user.OrgId.HasValue)
                         {
@@ -101,7 +100,7 @@ namespace Web.Middlewares
                                 // V3: 从 SysUserOrg 加载自定义权限
                                 // var customIds = await db.Set<SysUserOrg>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
                                 // allowedOrgIds.AddRange(customIds);
-                                
+
                                 // 暂时包含主组织
                                 allowedOrgIds.Add(user.OrgId.Value);
                             }
@@ -122,10 +121,10 @@ namespace Web.Middlewares
                         // 调试日志：记录数据权限上下文
                         if (logger.IsEnabled(LogLevel.Debug))
                         {
-                            logger.LogDebug("DataScope Context: User={UserId}, IsSuper={IsSuper}, Mode={Mode}, AllowedOrgs={Orgs}", 
-                                userId, 
-                                isSuperAdmin, 
-                                user.DataScope, 
+                            logger.LogDebug("DataScope Context: User={UserId}, IsSuper={IsSuper}, Mode={Mode}, AllowedOrgs={Orgs}",
+                                userId,
+                                isSuperAdmin,
+                                user.DataScope,
                                 string.Join(",", allowedOrgIds));
                         }
                     }

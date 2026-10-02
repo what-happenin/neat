@@ -160,31 +160,31 @@ namespace Domain.Dtos.Manager
         public int Id { get; set; }
         public int ParentId { get; set; }
         public int ChannelId { get; set; }
-        
+
         /// <summary>
         /// 标识 (代码)
         /// </summary>
         public string? Code { get; set; }
-        
+
         /// <summary>
         /// 名称 (显示名称)
         /// </summary>
         public string? Name { get; set; }
-        
+
         public string? Component { get; set; }
         public string? Icon { get; set; }
         public string? RouterPath { get; set; }
         public string? Redirect { get; set; }
-        
+
         /// <summary>
         /// 链接地址 (LinkUrl mapped to Href)
         /// </summary>
         public string? Href { get; set; }
-        
+
         public bool IsKeepAlive { get; set; }
         public bool IsAffix { get; set; }
         public bool IsHidden { get; set; }
-        
+
         public List<ManagerMenusClientDto> Children { get; set; } = new List<ManagerMenusClientDto>();
     }
 
@@ -228,6 +228,6 @@ namespace Domain.Dtos.Manager
         /// <summary>
         /// 是否选中
         /// </summary>
-        public bool IsSelected { get; set; } = false;
+        public bool IsSelected { get; set; }
     }
 }

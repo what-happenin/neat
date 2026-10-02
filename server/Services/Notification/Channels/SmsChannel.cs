@@ -1,12 +1,9 @@
 using Contracts.Notification;
-using Core.Enums;
 using Core.Infrastructure.Sms;
 using DataAccess.Database;
 using Domain.Dtos.Notification;
-using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Services.System;
 
 namespace Services.Notification.Channels
 {
@@ -24,12 +21,12 @@ namespace Services.Notification.Channels
             {
                 // 1. 获取用户手机号
                 string? phoneNumber = null;
-                
+
                 var user = await _context.Set<ApplicationUser>()
                     .Where(u => u.Id == message.UserId)
                     .Select(u => new { u.PhoneNumber })
                     .FirstOrDefaultAsync();
-                
+
                 phoneNumber = user?.PhoneNumber;
 
                 if (string.IsNullOrWhiteSpace(phoneNumber))

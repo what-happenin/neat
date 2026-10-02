@@ -1,5 +1,4 @@
 using Core.Enums;
-using Domain.Entities;
 
 namespace Contracts
 {

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Domain.Dtos.Common
 {
     /// <summary>

@@ -7,7 +7,7 @@ namespace Domain.Entities.Member.Enums
     /// </summary>
     public enum SchoolType : byte
     {
-        
+
         /// <summary>
         /// 大学本科
         /// </summary>

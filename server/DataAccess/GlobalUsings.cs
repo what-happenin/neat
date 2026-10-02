@@ -1,5 +1,4 @@
 // Auto-generated GlobalUsings for Entities
-global using Domain.Entities;
 global using Domain.Abstractions.Entities;
 global using Domain.Entities.Apply;
 global using Domain.Entities.Article;

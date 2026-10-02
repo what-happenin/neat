@@ -25,16 +25,24 @@ namespace Domain.Abstractions.Entities
         public override bool Equals(object? obj)
         {
             if (obj is not Entity<TKey> other)
+            {
                 return false;
+            }
 
             if (ReferenceEquals(this, other))
+            {
                 return true;
+            }
 
             if (GetType() != other.GetType())
+            {
                 return false;
+            }
 
             if (Id == null || other.Id == null || Id.Equals(default(TKey)) || other.Id.Equals(default(TKey)))
+            {
                 return false;
+            }
 
             return Id.Equals(other.Id);
         }
@@ -53,10 +61,14 @@ namespace Domain.Abstractions.Entities
         public static bool operator ==(Entity<TKey>? a, Entity<TKey>? b)
         {
             if (a is null && b is null)
+            {
                 return true;
+            }
 
             if (a is null || b is null)
+            {
                 return false;
+            }
 
             return a.Equals(b);
         }

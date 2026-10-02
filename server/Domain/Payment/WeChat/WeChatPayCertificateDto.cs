@@ -1,14 +1,14 @@
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 
 namespace Domain.WeChat
 {
     /// <summary>
     /// 平台证书实体
     /// </summary>
+    [SuppressMessage("Design", "CA1051:Do not declare visible instance fields",
+        Justification = "该字段直接承载证书对象引用，保持字段形式以兼容既有读写与序列化行为。")]
     public class WeChatPayCertificateDto
     {
         /// <summary>
@@ -42,7 +42,7 @@ namespace Domain.WeChat
         /// </summary>
         [JsonProperty("data")]
         public IList<Certificate> Data { get; set; } = new List<Certificate>();
-}
+    }
 
     /// <summary>
     /// 平台证书信息

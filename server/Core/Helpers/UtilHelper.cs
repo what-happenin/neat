@@ -16,7 +16,7 @@ namespace Core.Helpers
         {
             StringBuilder sb = new StringBuilder();
 
-            var create = typeof(T).GetMethod("Create", new Type[] { });
+            var create = typeof(T).GetMethod("Create", []);
             using (T? crypt = (T?)create?.Invoke(null, null))
             {
                 if (crypt != null)
@@ -39,7 +39,7 @@ namespace Core.Helpers
             long i = 1;
             foreach (byte b in Guid.NewGuid().ToByteArray())
             {
-                i *= ((int)b + 1);
+                i *= b + 1;
             }
             string tempStr = string.Format("{0:x}", i - DateTime.Now.Ticks);
             if (tempStr.Length != 16)
@@ -75,9 +75,12 @@ namespace Core.Helpers
         public static string Number(int Length, bool Sleep)
         {
             if (Sleep)
-                System.Threading.Thread.Sleep(3);
+            {
+                Thread.Sleep(3);
+            }
+
             string result = "";
-            System.Random random = new Random();
+            Random random = new Random();
             for (int i = 0; i < Length; i++)
             {
                 result += random.Next(10).ToString();
@@ -100,14 +103,7 @@ namespace Core.Helpers
             {
                 char ch;
                 int num = random.Next();
-                if ((num % 2) == 0)
-                {
-                    ch = (char)(0x30 + ((ushort)(num % 10)));
-                }
-                else
-                {
-                    ch = (char)(0x41 + ((ushort)(num % 0x1a)));
-                }
+                ch = (num % 2) == 0 ? (char)(0x30 + ((ushort)(num % 10))) : (char)(0x41 + ((ushort)(num % 0x1a)));
                 str = str + ch.ToString();
             }
             return str;
@@ -123,7 +119,7 @@ namespace Core.Helpers
         public static string GenerateRandomCode(string prefix = "CRS", int maxLength = 8)
         {
             var ulid = GenerateUlid();
-            var code = string.IsNullOrWhiteSpace(prefix) ? ulid : ($"{prefix}{ulid}");
+            var code = string.IsNullOrWhiteSpace(prefix) ? ulid : $"{prefix}{ulid}";
             if (code.Length > maxLength)
             {
                 code = code.Substring(0, maxLength);
@@ -148,7 +144,7 @@ namespace Core.Helpers
 
             // 80-bit randomness
             var rnd = new byte[10];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(rnd);
+            RandomNumberGenerator.Fill(rnd);
 
             // pack 16 bytes
             var bytes = new byte[16];
@@ -171,9 +167,15 @@ namespace Core.Helpers
                     int idx = (bitBuffer >> (bitBufferLen - 5)) & 0x1F;
                     chars[charIndex++] = ALPHABET[idx];
                     bitBufferLen -= 5;
-                    if (charIndex == 26) break;
+                    if (charIndex == 26)
+                    {
+                        break;
+                    }
                 }
-                if (charIndex == 26) break;
+                if (charIndex == 26)
+                {
+                    break;
+                }
             }
             if (charIndex < 26 && bitBufferLen > 0)
             {
@@ -181,7 +183,10 @@ namespace Core.Helpers
                 chars[charIndex++] = ALPHABET[idx];
             }
             // 如果未满 26，补零位
-            while (charIndex < 26) chars[charIndex++] = '0';
+            while (charIndex < 26)
+            {
+                chars[charIndex++] = '0';
+            }
 
             return new string(chars, 0, 26);
         }
@@ -196,7 +201,7 @@ namespace Core.Helpers
         {
             Dictionary<string, string> dic = new();
             List<object> list = [];
-            if (controlType == "checkbox" || controlType == "radio")
+            if (controlType is "checkbox" or "radio")
             {
                 if (!string.IsNullOrWhiteSpace(itemOption))
                 {
@@ -241,7 +246,7 @@ namespace Core.Helpers
                     // 以逗号切分，去除空项并逐项去空白；避免依赖 Trim(',') 的字符字面量
                     var parts = normalized
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                        .Select(s => s.Trim())
+                        .Select(static s => s.Trim())
                         .ToArray();
 
                     return parts;
@@ -250,6 +255,6 @@ namespace Core.Helpers
             return defaultValue;
         }
         #endregion
-        
+
     }
 }

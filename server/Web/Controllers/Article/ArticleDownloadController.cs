@@ -2,7 +2,6 @@ using Core.Enums;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Core.Infrastructure.Storage;
 
@@ -70,7 +69,7 @@ namespace Web.Controllers
                 {
                     throw new ResponseException("出错了，文件不存在或已删除！");
                 }
-                
+
                 //更新下载数量
                 await _attachService.UpdateDownCount(id);
                 return File(stream, "application/octet-stream", model.FileName);

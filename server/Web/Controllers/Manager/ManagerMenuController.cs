@@ -2,12 +2,8 @@ using AutoMapper;
 using Web.Filters;
 using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +38,7 @@ namespace Web.Controllers.Manager
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            
+
             //获取数据库列表
             var resultFrom = await _managerMenuService.QueryListAsync(param);
             //使用AutoMapper转换成ViewModel
@@ -83,7 +79,7 @@ namespace Web.Controllers.Manager
         {
             //检查菜单名称是否重复
             // Name (Identifier) maps to Code
-            if (await _managerMenuService.ExistsAsync<ManagerMenus>(x => x.Code != null && x.Code.ToLower().Equals(modelDto.Name!.ToLower())))
+            if (await _managerMenuService.ExistsAsync<ManagerMenus>(x => x.Code != null && x.Code.ToLower().Equals(modelDto.Name.ToLower())))
             {
                 throw new ResponseException($"菜单名称[{modelDto.Name}]已存在，请更换后重试", ErrorCode.RepeatField);
             }
@@ -115,13 +111,13 @@ namespace Web.Controllers.Manager
             // Logic moved to Service.UpdateAsync, but checking here is also fine or redundant.
             // Service.UpdateAsync checks Code uniqueness. 
             // Here checks Name? modelDto.Name maps to Code.
-            
+
             //更新操作AutoMapper替我们完成
             _mapper.Map(modelDto, model);
-            
+
             // Call specific UpdateAsync to handle Path cascading
             await _managerMenuService.UpdateAsync(model);
-            
+
             return NoContent();
         }
 
@@ -150,7 +146,7 @@ namespace Web.Controllers.Manager
             }
             //更新操作AutoMapper替我们完成
             _mapper.Map(modelToPatch, model);
-            
+
             // Call specific UpdateAsync to handle Path cascading
             await _managerMenuService.UpdateAsync(model);
 

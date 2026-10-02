@@ -1,7 +1,4 @@
-using Domain.Dtos;
-using Domain.Dtos.Common;
 using Core.Infrastructure.IO.Models;
-using Core.Helpers;
 using Core.Models;
 
 namespace Contracts

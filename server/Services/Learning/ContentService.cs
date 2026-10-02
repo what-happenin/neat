@@ -1,21 +1,11 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using DataAccess.Database;
-using Contracts;
 using Contracts.Learning;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
-using Domain.Dtos;
-using Domain.Dtos.Learning;
 using System.Linq.Expressions;
-using Domain.Dtos.Common;
-using System.Linq;
-
-using Services.System;
 using Core.Models;
 
 namespace Services.Learning
@@ -96,7 +86,7 @@ namespace Services.Learning
             // 关键字：标题/描述
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = searchParam.Keyword!.Trim();
+                var kw = searchParam.Keyword.Trim();
                 q = q.Where(c => (c.Title != null && c.Title.Contains(kw))
                                || (c.Description != null && c.Description.Contains(kw)));
             }
@@ -112,11 +102,11 @@ namespace Services.Learning
             var q = BuildContentQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<Content>(q, "SortOrder,-Id");
+            q = LinqExtensions.OrderByBatch(q, "SortOrder,-Id");
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(c => new OptionDto { Id = c.Id, Name = c.Title! })
+            var rows = await q.Select(static c => new OptionDto { Id = c.Id, Name = c.Title })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();
@@ -139,10 +129,10 @@ namespace Services.Learning
             var query = BuildContentQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
-            query = LinqExtensions.OrderByBatch<Content>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 加载导航属性（章节信息）
-            query = query.Include(c => c.Chapter);
+            query = query.Include(static c => c.Chapter);
 
             // 分页（实体分页 -> DTO 映射 -> 重建分页对象，保持元信息）
             var page = await PaginationList<Content>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);

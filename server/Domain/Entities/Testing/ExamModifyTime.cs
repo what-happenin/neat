@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-
 namespace Tiger.Module.Exams
 {
     /// <summary>
@@ -30,6 +25,6 @@ namespace Tiger.Module.Exams
         /// 考生Id
         /// </summary>
         public Guid ExamineeId { get; set; }
-        
+
     }
 }

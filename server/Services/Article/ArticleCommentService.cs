@@ -1,18 +1,12 @@
 using AutoMapper;
 using Core.Exceptions;
-using Core.Enums;
-using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Core.Extensions;
-using Domain.Dtos;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Core.Infrastructure.Cache;
-
-using Services.System;
 using Core.Models;
 
 namespace Services.Article
@@ -35,10 +29,14 @@ namespace Services.Article
             //连接数据库
 
             //获取第一级的分页数据
-            var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
+            var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x.Member)
                 .Where(x => x.RootId == 0)
                 .Where(funcWhere).OrderByBatch(orderBy);//调用Linq扩展类排序
-            if (top > 0) result = result.Take(top);
+            if (top > 0)
+            {
+                result = result.Take(top);
+            }
+
             var rootList = await result.ToListAsync();
 
             //所有主键
@@ -67,7 +65,7 @@ namespace Services.Article
             //连接数据库
 
             //获取第一级的分页数据
-            var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
+            var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x.Member)
                 .Where(x => x.RootId == 0)
                 .Where(funcWhere).OrderByBatch(orderBy);//调用Linq扩展类排序
             var rootList = await PaginationList<ArticleComments>.CreateAsync(pageIndex, pageSize, result);
@@ -92,7 +90,7 @@ namespace Services.Article
         /// </summary>
         public async Task<IEnumerable<ArticleCommentsDto>> QueryListByCacheAsync(string cacheKey, int top, Expression<Func<ArticleComments, bool>> funcWhere, string orderBy)
         {
-            string className = typeof(ArticleComments).Name; //获取类名的字符串
+            string className = nameof(ArticleComments); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -100,10 +98,14 @@ namespace Services.Article
                 //连接数据库
 
                 //获取第一级的分页数据
-                var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
+                var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x.Member)
                     .Where(x => x.RootId == 0)
                     .Where(funcWhere).OrderByBatch(orderBy);//调用Linq扩展类排序
-                if (top > 0) result = result.Take(top);
+                if (top > 0)
+                {
+                    result = result.Take(top);
+                }
+
                 var rootList = await result.ToListAsync();
 
                 //所有主键
@@ -130,7 +132,7 @@ namespace Services.Article
         public async Task<PaginationList<ArticleCommentsDto>> QueryPageByCacheAsync(string cacheKey, int pageSize, int pageIndex, Expression<Func<ArticleComments, bool>> funcWhere,
             string orderBy)
         {
-            string className = typeof(ArticleComments).Name; //获取类名的字符串
+            string className = nameof(ArticleComments); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -138,7 +140,7 @@ namespace Services.Article
                 //连接数据库
 
                 //获取第一级的分页数据
-                var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x!.Member)
+                var result = _context.Set<ArticleComments>().Include(x => x.User).ThenInclude(x => x.Member)
                     .Where(x => x.RootId == 0)
                     .Where(funcWhere).OrderByBatch(orderBy);//调用Linq扩展类排序
                 var rootList = await PaginationList<ArticleComments>.CreateAsync(pageIndex, pageSize, result);
@@ -197,11 +199,11 @@ namespace Services.Article
             await _context.Set<ArticleComments>().AddAsync(model); //添加评论
             articleModel.CommentCount++;
             _context.Set<Articles>().Update(articleModel); //更新评论总数
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<ArticleComments>(true);
+                await RemoveCacheAsync<ArticleComments>(true);
             }
 
             model.User = user;

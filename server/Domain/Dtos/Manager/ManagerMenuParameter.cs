@@ -1,4 +1,3 @@
-using System;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Manager
@@ -16,6 +15,6 @@ namespace Domain.Dtos.Manager
         /// <summary>
         /// 是否包含隐藏菜单 (默认false)
         /// </summary>
-        public bool IsIncludeHidden { get; set; } = false;
+        public bool IsIncludeHidden { get; set; }
     }
 }

@@ -1,13 +1,7 @@
 using Core.Enums;
 using Core.Exceptions;
-using Core.Helpers;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using System;
-using System.Threading.Tasks;
 using Core.Models;
 
 namespace Web.Middlewares
@@ -44,9 +38,13 @@ namespace Web.Middlewares
 
             // 3. 日志记录
             if (statusCode >= 500)
+            {
                 _logger.LogError(ex, "全局异常: {Message}", ex.Message);
+            }
             else
+            {
                 _logger.LogWarning("业务异常: {Message}", ex.Message);
+            }
 
             // 4. 构建响应
             context.Response.ContentType = "application/json";
@@ -54,7 +52,7 @@ namespace Web.Middlewares
 
             // 保持与原 ResponseMessage 一致的构造方式
             var responseModel = new ResponseMessage(errorCode, message, context);
-            
+
             // 写入 TraceId 到响应头，方便网关或前端直接获取
             if (!string.IsNullOrEmpty(responseModel.TraceId))
             {
@@ -80,7 +78,7 @@ namespace Web.Middlewares
                 int statusCode = re.GetCode();
 
                 // 强制纠正认证与授权相关的状态码
-                if (errorCode == ErrorCode.TokenExpired || errorCode == ErrorCode.AuthFailed)
+                if (errorCode is ErrorCode.TokenExpired or ErrorCode.AuthFailed)
                 {
                     statusCode = StatusCodes.Status401Unauthorized;
                 }
@@ -89,37 +87,25 @@ namespace Web.Middlewares
                     statusCode = StatusCodes.Status403Forbidden;
                 }
                 // 状态码校正逻辑
-                else if (statusCode < 100 || statusCode > 599 || statusCode == 200)
+                else if (statusCode is < 100 or > 599 or 200)
                 {
-                    switch (errorCode)
+                    statusCode = errorCode switch
                     {
-                        case ErrorCode.NotFound:
-                            statusCode = StatusCodes.Status404NotFound;
-                            break;
-                        case ErrorCode.UserLocked:
-                            statusCode = StatusCodes.Status423Locked;
-                            break;
-                        case ErrorCode.Error:
-                            statusCode = StatusCodes.Status500InternalServerError;
-                            break;
-                        case ErrorCode.ManyRequests:
-                            statusCode = StatusCodes.Status503ServiceUnavailable;
-                            break;
-                        case ErrorCode.Fail:
-                        case ErrorCode.ParamError:
-                        case ErrorCode.RepeatField:
-                        case ErrorCode.Inoperable:
-                        default:
-                            statusCode = 400;
-                            break;
-                    }
+                        ErrorCode.NotFound => StatusCodes.Status404NotFound,
+                        ErrorCode.UserLocked => StatusCodes.Status423Locked,
+                        ErrorCode.Error => StatusCodes.Status500InternalServerError,
+                        ErrorCode.ManyRequests => StatusCodes.Status503ServiceUnavailable,
+                        _ => 400,
+                    };
                 }
 
                 return (statusCode, errorCode, re.Message);
             }
-            
+
             if (ex is UnauthorizedAccessException)
+            {
                 return (StatusCodes.Status401Unauthorized, ErrorCode.AuthFailed, "未授权访问");
+            }
 
             // 递归获取完整异常信息 (仅开发环境)
             var msg = _env.IsDevelopment() ? GetFullExceptionMessage(ex) : "服务器繁忙，请稍后再试";

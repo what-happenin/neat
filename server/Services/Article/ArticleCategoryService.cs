@@ -1,17 +1,11 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Core.Extensions;
-using Core.Helpers;
-using Domain.Dtos;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-
-using Services.System;
 
 namespace Services.Article
 {
@@ -77,12 +71,12 @@ namespace Services.Article
                 _context.Set<ArticleCategorys>().Attach(t);
                 _context.Entry(t).State = EntityState.Modified;
             }
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<ArticleCategorys>(true);
+                await RemoveCacheAsync<ArticleCategorys>(true);
             }
 
             return result;
@@ -106,12 +100,12 @@ namespace Services.Article
                 _context.RemoveRange(modelt);//删除当前节点
             }
 
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<ArticleCategorys>(true);
+                await RemoveCacheAsync<ArticleCategorys>(true);
             }
 
             return result;
@@ -123,7 +117,7 @@ namespace Services.Article
         public async Task<IEnumerable<ArticleCategorysClientDto>> QueryArticleListAsync(string cacheKey, int channelId, int categoryTop, int articleTop, int status,
             Expression<Func<Articles, bool>> funcWhere, string orderBy)
         {
-            string className = typeof(ArticleCategorys).Name; //获取类名的字符串
+            string className = nameof(ArticleCategorys); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -188,14 +182,18 @@ namespace Services.Article
         /// </summary>
         public async Task<IEnumerable<ArticleCategorys>> QueryListByCacheAsync(string cacheKey, int top, int channelId, int parentId)
         {
-            string className = typeof(ArticleCategorys).Name; //获取类名的字符串
+            string className = nameof(ArticleCategorys); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 //连接数据库
                 var result = _context.Set<ArticleCategorys>().Where(x => x.ParentId == parentId && x.ChannelId == channelId).OrderByBatch("SortId,Id");
-                if (top > 0) result = result.Take(top); //等于0显示所有数据
+                if (top > 0)
+                {
+                    result = result.Take(top); //等于0显示所有数据
+                }
+
                 return await result.ToListAsync();
             }) ?? [];
         }
@@ -205,7 +203,7 @@ namespace Services.Article
         /// </summary>
         public async Task<IEnumerable<ArticleCategorysDto>> QueryListByCacheAsync(string cacheKey, int channelId, int parentId)
         {
-            string className = typeof(ArticleCategorys).Name; //获取类名的字符串
+            string className = nameof(ArticleCategorys); //获取类名的字符串
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>

@@ -18,25 +18,35 @@ namespace Core.Extensions
         /// </summary>
         public static string DisplayName(this Enum value)
         {
-            if (value == null) return string.Empty;
+            if (value == null)
+            {
+                return string.Empty;
+            }
 
-            return _displayNameCache.GetOrAdd(value, e =>
+            return _displayNameCache.GetOrAdd(value, static e =>
             {
                 var type = e.GetType();
                 var name = e.ToString();
                 var field = type.GetField(name);
-                
-                if (field == null) return name;
+
+                if (field == null)
+                {
+                    return name;
+                }
 
                 // 1. Check [Description] (System.ComponentModel)
                 var descAttr = field.GetCustomAttribute<DescriptionAttribute>();
-                if (descAttr != null && !string.IsNullOrEmpty(descAttr.Description)) 
+                if (descAttr != null && !string.IsNullOrEmpty(descAttr.Description))
+                {
                     return descAttr.Description;
+                }
 
                 // 2. Check [Display(Name="...")] (System.ComponentModel.DataAnnotations)
                 var displayAttr = field.GetCustomAttribute<DisplayAttribute>();
-                if (displayAttr != null && !string.IsNullOrEmpty(displayAttr.Name)) 
+                if (displayAttr != null && !string.IsNullOrEmpty(displayAttr.Name))
+                {
                     return displayAttr.Name;
+                }
 
                 return name;
             });

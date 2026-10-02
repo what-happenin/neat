@@ -1,8 +1,6 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
-using Domain.Enums.Testing;
 using Domain.Entities.Manager;
 
 namespace Domain.Entities.Testing
@@ -45,7 +43,7 @@ namespace Domain.Entities.Testing
         [Required]
         public int JudgeUserId { get; set; }
 
-       
+
         #endregion
 
         #region 备注信息
@@ -76,14 +74,14 @@ namespace Domain.Entities.Testing
         /// 关联的试卷
         /// </summary>
         [ForeignKey(nameof(TestPaperId))]
-        public virtual TestPaper TestPaper { get; set; } = null!;
+        public virtual TestPaper TestPaper { get; set; } = null;
 
         /// <summary>
         /// 关联的评卷人用户
         /// </summary>
         [ForeignKey(nameof(JudgeUserId))]
-        public virtual Managers JudgeUser { get; set; } = null!;
+        public virtual Managers JudgeUser { get; set; } = null;
         #endregion
-        
+
     }
 }

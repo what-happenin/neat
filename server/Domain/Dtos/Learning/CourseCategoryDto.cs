@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Domain.Dtos;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Learning
@@ -49,7 +47,7 @@ namespace Domain.Dtos.Learning
     /// <summary>
     /// 课程分类（编辑）
     /// </summary>
-    public class CourseCategoryReqDto:CategoryReqDto
+    public class CourseCategoryReqDto : CategoryReqDto
     {
 
         /// <summary>
@@ -72,7 +70,7 @@ namespace Domain.Dtos.Learning
         [StringLength(1000)]
         public string? Remark { get; set; }
 
-        
+
     }
 
     /// <summary>
@@ -138,7 +136,7 @@ namespace Domain.Dtos.Learning
         /// <summary>
         /// 是否包含虚拟节点（"请选择"）
         /// </summary>
-        public bool IncludeNone { get; set; } = false;
+        public bool IncludeNone { get; set; }
 
         /// <summary>
         /// 返回条数上限（用于下拉选择器）

@@ -2,16 +2,12 @@ using AutoMapper;
 using Core.Constants;
 using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Services;
 
 namespace Services.System
 {
@@ -69,7 +65,7 @@ namespace Services.System
                 {
                     //1.添加频道
                     await _context.Set<SiteChannels>().AddAsync(model);
-                    await this.SaveAsync();
+                    await SaveAsync();
                     //2.查找菜单模型，添加相应的导航
                     await AddNavigation(modelList, model, navModel.Name ?? string.Empty, navModel.Id, 0);
                     //提交事务
@@ -84,8 +80,8 @@ namespace Services.System
             }
 
             //删除频道和菜单缓存
-            await this.RemoveCacheAsync<SiteChannels>();
-            await this.RemoveCacheAsync<ManagerMenus>();
+            await RemoveCacheAsync<SiteChannels>();
+            await RemoveCacheAsync<ManagerMenus>();
 
             return model;
         }
@@ -127,13 +123,13 @@ namespace Services.System
             _mapper.Map(modelDto, model);
             _context.Set<SiteChannels>().Update(model);
             //保存到数据库
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除频道和菜单缓存
             if (result)
             {
-                await this.RemoveCacheAsync<SiteChannels>(true);
-                await this.RemoveCacheAsync<ManagerMenus>(true);
+                await RemoveCacheAsync<SiteChannels>(true);
+                await RemoveCacheAsync<ManagerMenus>(true);
             }
 
             return result;
@@ -167,13 +163,13 @@ namespace Services.System
             //删除频道
             _context.Set<SiteChannels>().RemoveRange(list);
             //一次保存到数据库
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除频道和菜单缓存
             if (result)
             {
-                await this.RemoveCacheAsync<SiteChannels>(true);
-                await this.RemoveCacheAsync<ManagerMenus>(true);
+                await RemoveCacheAsync<SiteChannels>(true);
+                await RemoveCacheAsync<ManagerMenus>(true);
             }
 
             return result;
@@ -216,7 +212,7 @@ namespace Services.System
                 };
                 //保存导航菜单
                 await _context.Set<ManagerMenus>().AddAsync(navModel);
-                await this.SaveAsync();
+                await SaveAsync();
                 //迭代循环查找并添加，直到结束
                 await AddNavigation(modelData, channelModel, navParentName, navModel.Id, modelt.Id);
             }
@@ -226,15 +222,18 @@ namespace Services.System
         /// 把频道菜单模板的 Controller 名映射为「基础读取权限」（新权限码规范，含 {channelId} 占位符）。
         /// 控制器侧使用同一组常量（见 <c>Permissions.Article</c>），保证菜单权限与接口权限一一对应。
         /// </summary>
-        private static string ResolveBasePermission(string? controller) => controller switch
+        private static string ResolveBasePermission(string? controller)
         {
-            "Article" => Permissions.Article.Dynamic.View,
-            "ArticleCategory" => Permissions.Article.Category.View,
-            "ArticleLabel" => Permissions.Article.Label.View,
-            "ArticleComment" => Permissions.Article.Comment.View,
-            "ArticleContribute" => Permissions.Article.Contribute.View,
-            _ => throw new ResponseException($"未知的频道菜单权限资源[{controller}]，请同步更新权限码映射")
-        };
+            return controller switch
+            {
+                "Article" => Permissions.Article.Dynamic.View,
+                "ArticleCategory" => Permissions.Article.Category.View,
+                "ArticleLabel" => Permissions.Article.Label.View,
+                "ArticleComment" => Permissions.Article.Comment.View,
+                "ArticleContribute" => Permissions.Article.Contribute.View,
+                _ => throw new ResponseException($"未知的频道菜单权限资源[{controller}]，请同步更新权限码映射")
+            };
+        }
 
         private static List<ChannelMenuTemplate> GetChannelMenuTemplates()
         {
@@ -249,7 +248,7 @@ namespace Services.System
             };
         }
 
-        private class ChannelMenuTemplate
+        private sealed class ChannelMenuTemplate
         {
             public int Id { get; set; }
             public int ParentId { get; set; }

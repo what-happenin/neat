@@ -1,10 +1,4 @@
-using System.Collections.Generic;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using System.Linq;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Domain.Dtos.Testing;
 
 
 namespace Services.Testing.Qo
@@ -18,7 +12,7 @@ namespace Services.Testing.Qo
     /// </summary>
     public static class QualityChecker
     {
-        private static readonly HashSet<string> ValidTypes = new(new[] { "单选", "多选", "判断", "填空", "简答" });
+        private static readonly HashSet<string> ValidTypes = ["单选", "多选", "判断", "填空", "简答"];
 
         // 新增：对象版检查
         public static List<string> Check(QoRecognizedQuestionDto dto)
@@ -27,35 +21,50 @@ namespace Services.Testing.Qo
             var type = dto?.type?.Trim();
 
             if (string.IsNullOrWhiteSpace(type))
+            {
                 issues.Add("缺失题型");
-            else if (!ValidTypes.Contains(type!))
+            }
+            else if (!ValidTypes.Contains(type))
+            {
                 issues.Add($"题型不合法：{type}");
+            }
 
             if (string.IsNullOrWhiteSpace(dto?.stem))
+            {
                 issues.Add("缺失题干");
+            }
 
             if (string.IsNullOrWhiteSpace(dto?.answer))
+            {
                 issues.Add("缺失答案");
+            }
 
-            if (type == "单选" || type == "多选")
+            if (type is "单选" or "多选")
             {
                 var opts = dto?.options ?? new List<string>();
-                if (opts.Count == 0) issues.Add("选择题缺失选项");
+                if (opts.Count == 0)
+                {
+                    issues.Add("选择题缺失选项");
+                }
                 else
                 {
                     var trimmed = opts.Select(x => (x ?? "").Trim()).ToList();
                     var duplicates = trimmed.GroupBy(x => x).Where(g => g.Key != "" && g.Count() > 1).Select(g => g.Key).ToList();
                     if (duplicates.Any())
+                    {
                         issues.Add($"选项重复：{string.Join(", ", duplicates)}");
+                    }
 
                     if (!string.IsNullOrWhiteSpace(dto?.answer))
                     {
-                        var answerKeys = dto!.answer!.Split(new[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries)
+                        var answerKeys = dto.answer.Split(new[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries)
                                                        .Select(x => x.Trim().ToUpper()).ToList();
                         var validLetters = Enumerable.Range(0, trimmed.Count).Select(i => ((char)('A' + i)).ToString()).ToHashSet();
                         var invalid = answerKeys.Where(a => !validLetters.Contains(a)).ToList();
                         if (invalid.Any())
+                        {
                             issues.Add($"答案不在选项内：{string.Join(", ", invalid)}");
+                        }
                     }
                 }
             }
@@ -67,7 +76,7 @@ namespace Services.Testing.Qo
         {
             return dto != null
                 && !string.IsNullOrWhiteSpace(dto.type)
-                && ValidTypes.Contains(dto.type!)
+                && ValidTypes.Contains(dto.type)
                 && !string.IsNullOrWhiteSpace(dto.stem)
                 && !string.IsNullOrWhiteSpace(dto.answer);
         }
@@ -75,7 +84,11 @@ namespace Services.Testing.Qo
         // 兼容：字符串入口内部转为对象后复用
         public static List<string> Check(string? resultJson)
         {
-            if (string.IsNullOrWhiteSpace(resultJson)) return new List<string> { "识别结果为空" };
+            if (string.IsNullOrWhiteSpace(resultJson))
+            {
+                return new List<string> { "识别结果为空" };
+            }
+
             try
             {
                 var dto = JsonConvert.DeserializeObject<QoRecognizedQuestionDto>(resultJson) ?? new QoRecognizedQuestionDto();
@@ -90,7 +103,11 @@ namespace Services.Testing.Qo
 
         public static bool IsMinimallyValid(string? resultJson)
         {
-            if (string.IsNullOrWhiteSpace(resultJson)) return false;
+            if (string.IsNullOrWhiteSpace(resultJson))
+            {
+                return false;
+            }
+
             try
             {
                 var dto = JsonConvert.DeserializeObject<QoRecognizedQuestionDto>(resultJson) ?? new QoRecognizedQuestionDto();

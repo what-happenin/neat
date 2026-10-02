@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Domain.Enums.Testing;
-using Domain.Entities.Learning;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Testing
@@ -110,7 +107,7 @@ namespace Domain.Dtos.Testing
         /// <summary>
         /// 排序
         /// </summary>
-        public int SortOrder { get; set; } = 0;
+        public int SortOrder { get; set; }
 
         /// <summary>
         /// 标签
@@ -121,7 +118,7 @@ namespace Domain.Dtos.Testing
         /// <summary>
         /// 使用次数（一般由系统统计）
         /// </summary>
-        public int UsageCount { get; set; } = 0;
+        public int UsageCount { get; set; }
 
         /// <summary>
         /// 正确率（一般由系统统计）
@@ -357,5 +354,5 @@ namespace Domain.Dtos.Testing
 ";
         }
     }
-    
+
 }

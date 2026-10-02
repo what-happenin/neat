@@ -1,6 +1,5 @@
 using Core.Infrastructure.Security.Crypto;
 using Core.Infrastructure.Security.Hash;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {

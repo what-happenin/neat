@@ -1,11 +1,8 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
 using Domain.Enums.Testing;
-using Domain.Entities.Learning;
 
 namespace Domain.Entities.Testing
 {
@@ -149,6 +146,6 @@ namespace Domain.Entities.Testing
         [Column(TypeName = "decimal(5,4)")]
         [Comment("正确率")]
         public decimal CorrectRate { get; set; } = 0;
-        
+
     }
 }

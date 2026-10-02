@@ -56,19 +56,19 @@ namespace Domain.Dtos.Manager
         [Display(Name = "系统默认")]
         [Range(0, 9)]
         public byte IsSystem { get; set; } = 0;
-        
+
         /// <summary>
         /// 是否启用
         /// </summary>
         [Display(Name = "是否启用")]
         public bool IsActive { get; set; } = true;
-        
+
         /// <summary>
         /// 排序数字
         /// </summary>
         [Display(Name = "排序数字")]
         public int SortOrder { get; set; } = 99;
-        
+
         /// <summary>
         /// 描述
         /// </summary>
@@ -92,7 +92,7 @@ namespace Domain.Dtos.Manager
         /// 角色ID
         /// </summary>
         public int RoleId { get; set; }
-        
+
         /// <summary>
         /// 数据范围
         /// </summary>

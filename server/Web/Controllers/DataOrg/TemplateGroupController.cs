@@ -1,16 +1,7 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
-using Core.Extensions;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Core.Exceptions;
-using Domain.Entities.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
-using Core.Helpers;
-using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
-using Domain.Abstractions.Dtos;
 using Contracts.DataOrg;
 using Core.Models;
 

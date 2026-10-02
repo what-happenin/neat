@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -30,7 +28,7 @@ namespace Domain.Entities.Testing
         /// 父分类
         /// </summary>
         [ForeignKey(nameof(ParentId))]
-        public List<QuestionCategory> Children { get;set; } = [];
-       
+        public List<QuestionCategory> Children { get; set; } = [];
+
     }
 }

@@ -1,17 +1,10 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Testing;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Testing;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
 using Microsoft.AspNetCore.JsonPatch;
-using Core.Helpers;
-using Domain.Dtos.Common;
 using Core.Constants;
 
 namespace Web.Controllers.Testing
@@ -22,7 +15,7 @@ namespace Web.Controllers.Testing
     [Route("testing/question-category")]
     [Route("api/testing/question-categories")]
     [ApiController]
-    
+
     [ApiExplorerSettings(GroupName = "testing")]
     public class QuestionCategoryController(IQuestionCategoryService categoryService, IMapper mapper) : ControllerBase
     {
@@ -39,7 +32,11 @@ namespace Web.Controllers.Testing
         [PermissionAuthorize(Permissions.Testing.Category.View)]
         public async Task<IActionResult> GetTreeList([FromQuery] QuestionCategoryParameter query)
         {
-            if (query == null) query = new QuestionCategoryParameter();
+            if (query == null)
+            {
+                query = new QuestionCategoryParameter();
+            }
+
             var categories = await _categoryService.GetTreeListAsync(query);
             return Ok(categories);
         }
@@ -52,7 +49,11 @@ namespace Web.Controllers.Testing
         [PermissionAuthorize(Permissions.Testing.Category.View)]
         public async Task<IActionResult> GetOptions([FromQuery] QuestionCategoryParameter query)
         {
-            if (query == null) query = new QuestionCategoryParameter();
+            if (query == null)
+            {
+                query = new QuestionCategoryParameter();
+            }
+
             var options = await _categoryService.GetOptionsAsync(query);
             return Ok(options);
         }

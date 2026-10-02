@@ -13,12 +13,12 @@ namespace Domain.Dtos.System
         /// <summary>
         /// 组织名称
         /// </summary>
-        public string Name { get; set; } = null!;
+        public string Name { get; set; }
 
         /// <summary>
         /// 组织编码
         /// </summary>
-        public string Code { get; set; } = null!;
+        public string Code { get; set; }
 
         /// <summary>
         /// 组织类型
@@ -81,7 +81,7 @@ namespace Domain.Dtos.System
         /// </summary>
         [Required(ErrorMessage = "组织名称不能为空")]
         [StringLength(50, ErrorMessage = "组织名称不能超过50个字符")]
-        public string Name { get; set; } = null!;
+        public string Name { get; set; } = null;
 
         /// <summary>
         /// 组织编码 (可选，不填自动生成)

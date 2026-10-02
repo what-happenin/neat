@@ -69,7 +69,7 @@ namespace Domain.Entities.Manager
         [StringLength(30)]
         public string ManagerCode { get; set; } = string.Empty;
 
-        
+
 
 
         /// <summary>

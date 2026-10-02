@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace Domain.Enums.Testing
 {
-    
+
     #region Quiz Enums
 
     /// <summary>
@@ -127,8 +127,8 @@ namespace Domain.Enums.Testing
 
     #endregion
 
-    
-    
+
+
     #region Judge Enums
 
     /// <summary>
@@ -240,6 +240,6 @@ namespace Domain.Enums.Testing
     }
 
     #endregion
-    
+
 
 }

@@ -1,16 +1,8 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
-using Core.Extensions;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Core.Exceptions;
 using Domain.Entities.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
-using Core.Helpers;
-using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
-using Domain.Abstractions.Dtos;
 using Microsoft.EntityFrameworkCore;
 using Contracts.DataOrg;
 using Core.Models;
@@ -46,8 +38,11 @@ namespace Web.Controllers.DataOrg
         public async Task<ActionResult<TemplateDto>> Get([FromRoute] long id)
         {
             var entity = await _templateService.QueryAsync<RefineTemplate>(x => x.Id == id, i => i.Include(t => t.Group).Include(t => t.TemplateFile));
-            if (entity == null) return NotFound();
-            
+            if (entity == null)
+            {
+                return NotFound();
+            }
+
             var result = _mapper.Map<TemplateDto>(entity);
             return Ok(result);
         }

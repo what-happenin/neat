@@ -1,6 +1,3 @@
-using System;
-using Domain.Entities.System;
-
 namespace Domain.Dtos.System
 {
     /// <summary>
@@ -46,7 +43,7 @@ namespace Domain.Dtos.System
         /// 资产ID（上传即登记 FileAsset 后返回）
         /// </summary>
         public long? AssetId { get; set; }
-        
+
         /// <summary>
         /// 原始文件名
         /// </summary>

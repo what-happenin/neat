@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Models;
 using QuestPDF.Fluent;

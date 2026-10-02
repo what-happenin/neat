@@ -1,7 +1,4 @@
-using System;
-using System.Threading.Tasks;
 using Contracts;
-using Domain.Dtos.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
 using Domain.Entities.DataOrg;
 using Domain.Enums.System;
@@ -9,29 +6,15 @@ using Newtonsoft.Json;
 using Services.DataOrg.SmartRefine.Processors;
 using Services.DataOrg.SmartRefine.Processors.Llm;
 using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
 using Core.Infrastructure.Storage;
-using Core.Infrastructure.IO.Abstractions;
-using Domain.Entities.System;
 using Core.Infrastructure.Realtime.Abstractions;
-using Core.Infrastructure.Realtime.Constants;
-using Domain.Dtos.System;
-using Domain.Abstractions.Dtos;
 using DataAccess.Database;
-using Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using DataAccess.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.AI.Abstractions.Chat;
-using System.IO.Compression;
-using System.Xml.Linq;
-using System.Text;
-using Core.Infrastructure.Urls;
-using Core.Infrastructure.Parsing;
 using Services.DataOrg.SmartRefine.Loaders;
 using Services.DataOrg.SmartRefine.Orchestrators;
 using Services.DataOrg.SmartRefine.Analyzers;
-using Services.DataOrg.SmartRefine.Constants;
 using Core.Models;
 
 namespace Services.DataOrg.SmartRefine
@@ -69,11 +52,14 @@ namespace Services.DataOrg.SmartRefine
             if (meta.TemplateId.HasValue)
             {
                 var template = await _context.Set<RefineTemplate>().FindAsync(meta.TemplateId.Value);
-                
+
                 if (template != null)
                 {
                     // 初始化 Config
-                    if (meta.Config == null) meta.Config = new RefineConfig();
+                    if (meta.Config == null)
+                    {
+                        meta.Config = new RefineConfig();
+                    }
 
                     // 复制 Prompt
                     if (!string.IsNullOrEmpty(template.PromptContent))
@@ -84,7 +70,7 @@ namespace Services.DataOrg.SmartRefine
                     // 复制字段定义 (ResultSchema -> TargetFields)
                     if (!string.IsNullOrEmpty(template.ResultSchema))
                     {
-                        try 
+                        try
                         {
                             var fields = JsonConvert.DeserializeObject<List<TemplateField>>(template.ResultSchema);
                             if (fields != null)
@@ -97,25 +83,22 @@ namespace Services.DataOrg.SmartRefine
                             _logger.LogWarning(ex, "Failed to parse ResultSchema for Template {TemplateId}", meta.TemplateId);
                         }
                     }
-                    
+
                     // 记录快照来源名称 (可选)
-                    meta.Config.TemplateName = template.Name; 
+                    meta.Config.TemplateName = template.Name;
                 }
             }
 
             // 预处理文件列表 (统一到 SourceFileIds)
             if (meta.SourceFileIds == null || !meta.SourceFileIds.Any())
             {
-                if (meta.SourceFileId > 0)
-                    meta.SourceFileIds = new List<long> { meta.SourceFileId };
-                else
-                    meta.SourceFileIds = new List<long>();
+                meta.SourceFileIds = meta.SourceFileId > 0 ? new List<long> { meta.SourceFileId } : new List<long>();
             }
 
             // 2. 创建任务 (挂起状态)
             // 先创建 Job 以便获取 JobId，但此时 Status 仍为 Pending
             var job = await _jobService.CreateJobAsync("DataOrg.SmartRefine", (int)userId, 0, JsonConvert.SerializeObject(meta));
-            
+
             return job.Id;
         }
 
@@ -126,11 +109,17 @@ namespace Services.DataOrg.SmartRefine
             {
                 // 1. 获取并验证任务
                 var (job, meta, uid) = await GetAndValidateJobAsync(jobId);
-                if (job == null || meta == null) return;
+                if (job == null || meta == null)
+                {
+                    return;
+                }
+
                 userId = uid;
 
                 if (!string.IsNullOrEmpty(userId))
+                {
                     await SendLogAsync(userId, jobId, "任务开始执行");
+                }
 
                 // 2. 选择处理器
                 IRefineProcessor processor = meta.Config.ProcessorType == "Rule" ? _ruleProcessor : _llmProcessor;
@@ -161,7 +150,10 @@ namespace Services.DataOrg.SmartRefine
         private async Task<(Job? job, SmartRefineJobMeta? meta, string? userId)> GetAndValidateJobAsync(long jobId)
         {
             var job = await _jobService.GetAsync(jobId);
-            if (job == null) return (null, null, null);
+            if (job == null)
+            {
+                return (null, null, null);
+            }
 
             if (string.IsNullOrEmpty(job.MetaJson))
             {
@@ -182,10 +174,10 @@ namespace Services.DataOrg.SmartRefine
             // 优先使用真实的 CreateId (如果非 0/非空)
             // 如果是匿名用户 (CreateId=0)，则使用 ClientId
             var userId = job.CreateId.ToString();
-            
+
             // 假设 0 或 "0" 代表匿名/系统用户
-            bool isAnonymous = job.CreateId <= 0; 
-            
+            bool isAnonymous = job.CreateId <= 0;
+
             if (isAnonymous && !string.IsNullOrEmpty(meta.ClientId))
             {
                 userId = meta.ClientId;
@@ -195,7 +187,7 @@ namespace Services.DataOrg.SmartRefine
         }
 
 
-        
+
         public async Task<RefineResult> TestRefineAsync(object sourceData, RefineConfig config)
         {
             IRefineProcessor processor = config.ProcessorType == "Rule" ? _ruleProcessor : _llmProcessor;
@@ -236,7 +228,10 @@ namespace Services.DataOrg.SmartRefine
         {
             // use scoped context directly
             var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
-            if (job == null) return null;
+            if (job == null)
+            {
+                return null;
+            }
 
             var dto = new SmartRefineJobDto
             {
@@ -276,7 +271,10 @@ namespace Services.DataOrg.SmartRefine
         public async Task<RefineTaskStatsDto?> GetTaskStatisticsAsync(long jobId)
         {
             var job = await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == jobId);
-            if (job == null) return null;
+            if (job == null)
+            {
+                return null;
+            }
 
             var items = await _context.Set<JobItem>().Where(x => x.JobId == jobId).ToListAsync();
 
@@ -293,7 +291,7 @@ namespace Services.DataOrg.SmartRefine
             {
                 if (item.Status == JobItemStatus.Failed && !string.IsNullOrEmpty(item.IssuesJson))
                 {
-                    try 
+                    try
                     {
                         var issues = JsonConvert.DeserializeObject<List<RefineIssue>>(item.IssuesJson);
                         if (issues != null)
@@ -301,11 +299,17 @@ namespace Services.DataOrg.SmartRefine
                             foreach (var issue in issues)
                             {
                                 var key = issue.Code ?? "Unknown";
-                                if (!errorCounts.ContainsKey(key)) errorCounts[key] = 0;
-                                errorCounts[key]++;
+                                if (!errorCounts.TryGetValue(key, out int value))
+                                {
+                                    value = 0;
+                                    errorCounts[key] = value;
+                                }
+
+                                errorCounts[key] = ++value;
                             }
                         }
-                    } catch {}
+                    }
+                    catch { }
                 }
             }
 
@@ -320,7 +324,7 @@ namespace Services.DataOrg.SmartRefine
                         Percent = Math.Round((double)kvp.Value / stats.Failed * 100, 1)
                     });
                 }
-                
+
                 // Sort by count descending
                 stats.ErrorDistribution = stats.ErrorDistribution.OrderByDescending(x => x.Count).ToList();
             }
@@ -334,7 +338,7 @@ namespace Services.DataOrg.SmartRefine
         public async Task<RefineDashboardStatsDto> GetGlobalStatisticsAsync(long userId, int days = 7)
         {
             long uid = userId;
-            
+
             // 计算时间范围
             var startDate = DateTime.Today.AddDays(-(days - 1));
 
@@ -353,16 +357,19 @@ namespace Services.DataOrg.SmartRefine
                 EstimatedLaborSavedHours = 0
             };
 
-            if (jobs.Count == 0) return stats;
+            if (jobs.Count == 0)
+            {
+                return stats;
+            }
 
             // 2. 基础统计
             long totalItems = jobs.Sum(x => x.Total);
             long successItems = jobs.Sum(x => x.Succeeded);
-            
+
             // 修改：成功率改为按任务计算，且包含部分成功
             if (jobs.Count > 0)
             {
-                long successJobs = jobs.Count(x => x.Status == JobStatus.Succeeded || x.Status == JobStatus.PartiallySucceeded);
+                long successJobs = jobs.Count(x => x.Status is JobStatus.Succeeded or JobStatus.PartiallySucceeded);
                 stats.SuccessRate = Math.Round((double)successJobs / jobs.Count * 100, 2);
             }
 
@@ -375,17 +382,17 @@ namespace Services.DataOrg.SmartRefine
             {
                 stats.AverageDurationSeconds = Math.Round(finishedJobs.Average(x => (x.FinishedAt!.Value - x.StartedAt!.Value).TotalSeconds), 2);
             }
-            
+
             // 预估节省人工 (假设人工处理一条数据平均需要 3 分钟)
             // TODO: 后续可将此系数做成可配置项
-            double secondsPerItem = 180; 
+            double secondsPerItem = 180;
             double totalSavedSeconds = successItems * secondsPerItem;
             stats.EstimatedLaborSavedHours = Math.Round(totalSavedSeconds / 3600, 1);
 
             // 3. 趋势 (Daily Trend) - 补全日期
             var trendDict = jobs
                 .GroupBy(x => x.CreatedTime.Date)
-                .ToDictionary(g => g.Key, g => new RefineDailyStatsDto 
+                .ToDictionary(g => g.Key, g => new RefineDailyStatsDto
                 {
                     Date = g.Key.ToString("MM-dd"),
                     // 修复 Total 可能为 0 的问题：取 Max(Total, Success + Failed)
@@ -393,7 +400,7 @@ namespace Services.DataOrg.SmartRefine
                     Success = g.Sum(x => x.Succeeded),
                     Failed = g.Sum(x => x.Failed)
                 });
-            
+
             var trendList = new List<RefineDailyStatsDto>();
             // 循环生成每天的数据，确保图表 X 轴连续
             for (int i = 0; i < days; i++)
@@ -405,10 +412,12 @@ namespace Services.DataOrg.SmartRefine
                 }
                 else
                 {
-                    trendList.Add(new RefineDailyStatsDto 
-                    { 
+                    trendList.Add(new RefineDailyStatsDto
+                    {
                         Date = date.ToString("MM-dd"),
-                        Total = 0, Success = 0, Failed = 0 
+                        Total = 0,
+                        Success = 0,
+                        Failed = 0
                     });
                 }
             }
@@ -416,7 +425,7 @@ namespace Services.DataOrg.SmartRefine
 
             // 4. Top 错误 (仅统计最近 20 个失败/部分失败的任务，避免全量扫描 JobItem)
             var failedJobIds = jobs
-                .Where(x => x.Status == JobStatus.Failed || x.Status == JobStatus.PartiallySucceeded)
+                .Where(x => x.Status is JobStatus.Failed or JobStatus.PartiallySucceeded)
                 .Take(20)
                 .Select(x => x.Id)
                 .ToList();
@@ -430,8 +439,12 @@ namespace Services.DataOrg.SmartRefine
 
                 foreach (var json in issues)
                 {
-                    if (string.IsNullOrEmpty(json)) continue;
-                    try 
+                    if (string.IsNullOrEmpty(json))
+                    {
+                        continue;
+                    }
+
+                    try
                     {
                         var list = JsonConvert.DeserializeObject<List<RefineIssue>>(json);
                         if (list != null)
@@ -439,13 +452,19 @@ namespace Services.DataOrg.SmartRefine
                             foreach (var issue in list)
                             {
                                 var key = issue.Code ?? "Unknown";
-                                if (!stats.TopErrorTypes.ContainsKey(key)) stats.TopErrorTypes[key] = 0;
-                                stats.TopErrorTypes[key]++;
+                                if (!stats.TopErrorTypes.TryGetValue(key, out int value))
+                                {
+                                    value = 0;
+                                    stats.TopErrorTypes[key] = value;
+                                }
+
+                                stats.TopErrorTypes[key] = ++value;
                             }
                         }
-                    } catch {}
+                    }
+                    catch { }
                 }
-                
+
                 // Sort and take top 5
                 stats.TopErrorTypes = stats.TopErrorTypes.OrderByDescending(x => x.Value).Take(5).ToDictionary(x => x.Key, x => x.Value);
             }
@@ -459,7 +478,10 @@ namespace Services.DataOrg.SmartRefine
         public async Task<SmartRefineResultDto?> GetPagedResultAsync(long jobId, SmartRefineResultQuery query)
         {
             var job = await _jobService.GetAsync(jobId);
-            if (job == null) return null;
+            if (job == null)
+            {
+                return null;
+            }
 
             // 使用 EF Core 直接查询，避免 Service 间的横向调用
             // using var context = _contextFactory.CreateContext();
@@ -468,14 +490,14 @@ namespace Services.DataOrg.SmartRefine
                            .WhereStatus(query.Status);
 
             // 排序 (默认按 Id)
-            q = q.OrderBy(x => x.Id);
+            q = q.OrderBy(static x => x.Id);
 
             var pagedList = await PaginationList<JobItem>.CreateAsync(query.PageIndex, query.PageSize, q);
-            
+
             var rows = new List<Dictionary<string, object>>();
-            
+
             // 包含 "Issues" 列如果状态是 Failed 或 All
-            bool includeIssues = query.Status <= 0 || query.Status == (int)JobItemStatus.Failed;
+            bool includeIssues = query.Status is <= 0 or ((int)JobItemStatus.Failed);
 
             // 1. 解析所有行
             var rawRows = new List<Dictionary<string, object>>();
@@ -501,15 +523,18 @@ namespace Services.DataOrg.SmartRefine
                 var firstRow = rows[0];
                 foreach (var key in firstRow.Keys)
                 {
-                    if (key == "_Error" || key == "_Status") continue; // 跳过系统列
+                    if (key is "_Error" or "_Status")
+                    {
+                        continue; // 跳过系统列
+                    }
 
-                    columns.Add(new Dictionary<string, string> 
-                    { 
-                        { "prop", key }, 
-                        { "label", key } 
+                    columns.Add(new Dictionary<string, string>
+                    {
+                        { "prop", key },
+                        { "label", key }
                     });
                 }
-                
+
                 // 添加系统列
                 columns.Add(new Dictionary<string, string> { { "prop", "_Status" }, { "label", "状态" } });
                 if (includeIssues)
@@ -541,7 +566,7 @@ namespace Services.DataOrg.SmartRefine
             var successItems = await _context.Set<JobItem>()
                                             .WhereJobId(jobId)
                                             .WhereSucceeded()
-                                            .OrderBy(x => x.Id)
+                                            .OrderBy(static x => x.Id)
                                             .ToListAsync();
 
             var rawRows = new List<Dictionary<string, object>>();
@@ -570,7 +595,10 @@ namespace Services.DataOrg.SmartRefine
         /// </summary>
         private List<Dictionary<string, object>> NormalizeRows(List<Dictionary<string, object>> rawRows)
         {
-            if (rawRows == null || rawRows.Count == 0) return new List<Dictionary<string, object>>();
+            if (rawRows == null || rawRows.Count == 0)
+            {
+                return new List<Dictionary<string, object>>();
+            }
 
             // 1. 收集所有唯一的 Key (忽略大小写)
             var distinctKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -593,7 +621,7 @@ namespace Services.DataOrg.SmartRefine
                 foreach (var key in distinctKeys)
                 {
                     // 跳过系统字段的规范化 (保持原样)
-                    if (key.StartsWith("_"))
+                    if (key.StartsWith('_'))
                     {
                         if (rawRowCaseInsensitive.TryGetValue(key, out var val))
                         {
@@ -604,7 +632,7 @@ namespace Services.DataOrg.SmartRefine
 
                     // 统一转首字母小写 (CamelCase)
                     var standardizedKey = char.ToLower(key[0]) + key.Substring(1);
-                    
+
                     if (rawRowCaseInsensitive.TryGetValue(key, out var value))
                     {
                         newRow[standardizedKey] = value;
@@ -612,7 +640,7 @@ namespace Services.DataOrg.SmartRefine
                     else
                     {
                         // 补全缺失字段为 null，避免 MiniExcel 导出报错
-                        newRow[standardizedKey] = null; 
+                        newRow[standardizedKey] = null;
                     }
                 }
                 normalizedRows.Add(newRow);
@@ -627,7 +655,7 @@ namespace Services.DataOrg.SmartRefine
 
             if (item.Status == JobItemStatus.Succeeded && !string.IsNullOrEmpty(item.ResultJson))
             {
-                try 
+                try
                 {
                     rowData = JsonConvert.DeserializeObject<Dictionary<string, object>>(item.ResultJson);
                 }
@@ -645,12 +673,15 @@ namespace Services.DataOrg.SmartRefine
                 }
                 catch { }
 
-                if (rowData == null) rowData = new Dictionary<string, object>();
-                
+                if (rowData == null)
+                {
+                    rowData = new Dictionary<string, object>();
+                }
+
                 // 添加错误信息
                 if (!string.IsNullOrEmpty(item.IssuesJson))
                 {
-                    rowData["_Error"] = item.IssuesJson; 
+                    rowData["_Error"] = item.IssuesJson;
                 }
             }
             return rowData;
@@ -664,7 +695,7 @@ namespace Services.DataOrg.SmartRefine
         // {
         //     using var context = _contextFactory.CreateContext();
         //     var dbSet = context.Set<Job>();
-            
+
         //     var q = dbSet.AsNoTracking()
         //         .Where(x => x.JobCategory == "DataOrg.SmartRefine" && x.CreateId == userId);
 
@@ -726,7 +757,7 @@ namespace Services.DataOrg.SmartRefine
         //     return new PagedResult<SmartRefineJobDto>(dtos, total);
         // }
 
-        
+
 
     }
 }

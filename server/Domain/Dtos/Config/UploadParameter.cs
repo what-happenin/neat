@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Domain.Dtos.Config
 {
     /// <summary>
@@ -22,11 +18,11 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 缩略图宽度
         /// </summary>
-        public int? TWidth { get; set; } = null;
+        public int? TWidth { get; set; }
 
         /// <summary>
         /// 缩略图高度
         /// </summary>
-        public int? THeight { get; set; } = null;
+        public int? THeight { get; set; }
     }
 }

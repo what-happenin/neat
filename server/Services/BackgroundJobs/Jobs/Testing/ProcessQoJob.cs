@@ -1,9 +1,3 @@
-using System;
-using Core.Infrastructure.Cache;
-using Core.Exceptions;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using Core.Infrastructure.AI.Abstractions.Chat;
 using Core.Infrastructure.Parsing;
@@ -11,14 +5,10 @@ using Core.Infrastructure.Storage;
 using Contracts;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Domain.Enums.System;
-using Domain.Entities.System;
-using Domain.Dtos.Testing;
 using Core.Infrastructure.Urls;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Constants;
-using Domain.Entities.Testing;
 using Services.Testing.Qo;
 using Hangfire;
 
@@ -78,7 +68,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
             // 1. 读取并解析所有文件
             var allSegments = await ParseAllFilesAsync(fileAssetIds);
-            
+
             var total = allSegments.Count;
             if (total == 0)
             {
@@ -142,7 +132,7 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
         private async Task<List<JobItem>> CreateJobItemsAsync(long jobId, List<(long FileAssetId, string Segment)> allSegments)
         {
-            var payloads = allSegments.Select(s => JsonConvert.SerializeObject(new
+            var payloads = allSegments.Select(static s => JsonConvert.SerializeObject(new
             {
                 fileAssetId = s.FileAssetId,
                 segment = s.Segment
@@ -178,7 +168,14 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
                     await _jobService.UpdateJobItemAsync(item.Id, status, resultJson, issuesJson, DateTime.Now);
 
-                    if (isValid) succeeded++; else failed++;
+                    if (isValid)
+                    {
+                        succeeded++;
+                    }
+                    else
+                    {
+                        failed++;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -220,12 +217,15 @@ namespace Services.BackgroundJobs.Jobs.Testing
                 try
                 {
                     var asset = await _fileAssetService.GetByIdAsync(assetId);
-                    if (asset == null) continue;
-                    
+                    if (asset == null)
+                    {
+                        continue;
+                    }
+
                     var key = PathKeyHelper.ToObjectKey(asset.Path);
                     await _fileStorage.DeleteAsync(key);
                     await _fileAssetService.DeleteAsync(asset.Id);
-                    
+
                     _logger.LogInformation("任务 {JobId} 已清理资产 {AssetId}", jobId, assetId);
                 }
                 catch (Exception ex)
@@ -240,9 +240,9 @@ namespace Services.BackgroundJobs.Jobs.Testing
         /// </summary>
         private async Task<List<string>> ParseFileAsync(long fileAssetId)
         {
-            var asset = await _fileAssetService.GetByIdAsync(fileAssetId) 
+            var asset = await _fileAssetService.GetByIdAsync(fileAssetId)
                 ?? throw new Exception($"文件资产 {fileAssetId} 不存在");
-            
+
             var stream = await _fileStorage.GetAsync(asset.Path);
             if (stream == null)
             {
@@ -294,10 +294,10 @@ namespace Services.BackgroundJobs.Jobs.Testing
 
                 var response = await _chatClient.ChatAsync(request);
                 var content = response.Choices?.FirstOrDefault()?.Message?.Content;
-                
+
                 // 1. 简化提取
                 var extracted = ExtractJsonFromResponse(content ?? "");
-                
+
                 // 2. 标准化
                 var normalized = RecognizedQuestionNormalizer.Normalize(extracted, rawText: segment);
                 return RecognizedQuestionNormalizer.ToNormalizedJson(normalized);
@@ -341,7 +341,10 @@ JSON 结构如下：
         /// </summary>
         private string ExtractJsonFromResponse(string content)
         {
-            if (string.IsNullOrWhiteSpace(content)) throw new Exception("AI 返回内容为空");
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                throw new Exception("AI 返回内容为空");
+            }
 
             // 简单提取首个 {...}
             var match = JsonMatcher().Match(content);

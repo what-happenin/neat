@@ -51,7 +51,7 @@ namespace IntegrationTests.Setup
             var fromEnv = Environment.GetEnvironmentVariable("NEAT_TEST_DB");
             var cs = string.IsNullOrWhiteSpace(fromEnv)
                 ? "Server=(localdb)\\MSSQLLocalDB;Database=Neat_Test;Integrated Security=True;TrustServerCertificate=True;"
-                : fromEnv!;
+                : fromEnv;
 
             // 同一连接上会并存多个 Scoped DbContext，必须开启 MARS，避免"连接已有活动结果集"错误。
             if (!cs.Contains("MultipleActiveResultSets", StringComparison.OrdinalIgnoreCase))

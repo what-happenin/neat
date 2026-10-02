@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Domain.Dtos.DataOrg.SmartRefine
 {
     /// <summary>
@@ -36,7 +34,7 @@ namespace Domain.Dtos.DataOrg.SmartRefine
         /// 客户端 ID (用于匿名用户接收实时日志)
         /// </summary>
         public string? ClientId { get; set; }
-        
+
         /// <summary>
         /// 整理配置
         /// </summary>

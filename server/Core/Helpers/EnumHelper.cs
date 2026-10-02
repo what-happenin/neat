@@ -18,10 +18,14 @@ namespace Core.Helpers
         /// <returns></returns>
         public static T? ParseEnum<T>(string? descriptionOrName) where T : struct, Enum
         {
-            if (string.IsNullOrWhiteSpace(descriptionOrName)) return null;
+            if (string.IsNullOrWhiteSpace(descriptionOrName))
+            {
+                return null;
+            }
+
             var key = (typeof(T), descriptionOrName.Trim());
 
-            var result = _enumCache.GetOrAdd(key, k =>
+            var result = _enumCache.GetOrAdd(key, static k =>
             {
                 var type = k.Item1;
                 var text = k.Item2;
@@ -30,16 +34,22 @@ namespace Core.Helpers
                 {
                     // 1. 匹配 Name
                     if (field.Name.Equals(text, StringComparison.OrdinalIgnoreCase))
+                    {
                         return Enum.Parse(type, field.Name);
+                    }
 
                     // 2. 匹配 Description
                     var descAttr = field.GetCustomAttribute<DescriptionAttribute>();
                     if (descAttr != null && descAttr.Description == text)
+                    {
                         return Enum.Parse(type, field.Name);
+                    }
 
                     // 3. 模糊匹配 (StartsWith) - 解决 "单选" vs "单选题"
                     if (descAttr != null && descAttr.Description.StartsWith(text))
+                    {
                         return Enum.Parse(type, field.Name);
+                    }
                 }
 
                 return null;
@@ -57,13 +67,13 @@ namespace Core.Helpers
             foreach (var e in Enum.GetValues(typeof(T)))
             {
                 var val = e as Enum;
-                var field = typeof(T).GetField(e.ToString()!);
+                var field = typeof(T).GetField(e.ToString());
                 var metaAttr = field?.GetCustomAttribute<EnumMetaAttribute>();
 
                 result.Add(new
                 {
                     value = Convert.ToInt32(e),
-                    label = val!.DisplayName(),
+                    label = val.DisplayName(),
                     name = e.ToString(),
                     tag = metaAttr?.TagType, // 兼容前端常用 tag 属性
                     tagType = metaAttr?.TagType,

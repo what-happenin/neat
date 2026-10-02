@@ -1,7 +1,4 @@
-using Domain.Entities.Learning;
-using Domain.Dtos.Learning;
 using System.Linq.Expressions;
-using Domain.Dtos.Common;
 
 namespace Contracts.Learning
 {
@@ -50,6 +47,6 @@ namespace Contracts.Learning
         /// <param name="funcWhere">删除条件表达式（仅匹配要删除的当前节点）</param>
         /// <returns>是否删除成功</returns>
         Task<bool> DeleteAsync(Expression<Func<CourseCategory, bool>> funcWhere);
-        
+
     }
 }

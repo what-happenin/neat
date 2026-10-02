@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Domain.Entities;
-using Domain.Entities.Learning;
 
 namespace DataAccess.Configurations
 {
@@ -55,8 +53,8 @@ namespace DataAccess.Configurations
         {
             #region Content 配置
             builder.ToTable("Content", "learning");
-            builder.Property(x => x.PassScore).HasPrecision(18, 2);
-            builder.Property(x => x.TotalScore).HasPrecision(18, 2);
+            builder.Property(static x => x.PassScore).HasPrecision(18, 2);
+            builder.Property(static x => x.TotalScore).HasPrecision(18, 2);
             #endregion
         }
 
@@ -64,9 +62,9 @@ namespace DataAccess.Configurations
         {
             #region Work 配置
             builder.ToTable("Work", "learning");
-            builder.Property(x => x.LatePenaltyRate).HasPrecision(18, 2);
-            builder.Property(x => x.PassScore).HasPrecision(18, 2);
-            builder.Property(x => x.TotalScore).HasPrecision(18, 2);
+            builder.Property(static x => x.LatePenaltyRate).HasPrecision(18, 2);
+            builder.Property(static x => x.PassScore).HasPrecision(18, 2);
+            builder.Property(static x => x.TotalScore).HasPrecision(18, 2);
             #endregion
         }
 
@@ -74,7 +72,7 @@ namespace DataAccess.Configurations
         {
             #region WorkReview 配置
             builder.ToTable("WorkReview", "learning");
-            builder.Property(x => x.TotalScore).HasPrecision(18, 2);
+            builder.Property(static x => x.TotalScore).HasPrecision(18, 2);
             #endregion
         }
 
@@ -82,7 +80,7 @@ namespace DataAccess.Configurations
         {
             #region WorkSubmit 配置
             builder.ToTable("WorkSubmit", "learning");
-            builder.Property(x => x.Score).HasPrecision(18, 2);
+            builder.Property(static x => x.Score).HasPrecision(18, 2);
             #endregion
         }
 

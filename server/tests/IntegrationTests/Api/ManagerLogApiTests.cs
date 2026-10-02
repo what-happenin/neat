@@ -4,7 +4,6 @@ using System.Text.Json;
 using FluentAssertions;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
-using Xunit;
 
 namespace IntegrationTests.Api
 {

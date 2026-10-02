@@ -1,6 +1,4 @@
-using Core.Helpers;
 using Core.Infrastructure.Cache;
-using Domain.Dtos;
 using Microsoft.Extensions.Caching.Distributed;
 using Serilog;
 using StackExchange.Redis;
@@ -62,7 +60,10 @@ namespace Web.Extensions
             var instanceName = string.IsNullOrWhiteSpace(cacheSetting.InstanceName)
                 ? DefaultInstanceName
                 : cacheSetting.InstanceName.Trim();
-            if (!instanceName.EndsWith(':')) instanceName += ":";
+            if (!instanceName.EndsWith(':'))
+            {
+                instanceName += ":";
+            }
 
             var defaultExpiry = cacheSetting.DefaultExpirationMinutes is > 0
                 ? TimeSpan.FromMinutes(cacheSetting.DefaultExpirationMinutes.Value)
@@ -104,7 +105,7 @@ namespace Web.Extensions
             {
                 options.Configuration = cacheSetting.RedisServer;
                 options.InstanceName = instanceName;
-                options.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(redisMultiplexer);
+                options.ConnectionMultiplexerFactory = () => Task.FromResult(redisMultiplexer);
             });
 
             services.AddSingleton<ICacheService>(sp => new RedisCacheService(

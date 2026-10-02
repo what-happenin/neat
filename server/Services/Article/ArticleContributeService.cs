@@ -1,16 +1,11 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
 using Core.Abstractions.Auth;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
-
-using Services.System;
 
 namespace Services.Article
 {
@@ -101,7 +96,7 @@ namespace Services.Article
                 if (siteChannel.IsAlbum == 1)
                 {
                     var albums = JsonHelper.ToJson<List<ArticleAlbumsDto>>(model.AlbumMeta);
-                    if(albums != null)
+                    if (albums != null)
                     {
                         articlesDto.ArticleAlbums = albums;
                     }
@@ -110,7 +105,7 @@ namespace Services.Article
                 if (siteChannel.IsAttach == 1)
                 {
                     var attachs = JsonHelper.ToJson<List<ArticleAttachsDto>>(model.AttachMeta);
-                    if(attachs != null)
+                    if (attachs != null)
                     {
                         articlesDto.ArticleAttachs = attachs;
                     }
@@ -121,7 +116,7 @@ namespace Services.Article
                 await _context.Set<Articles>().AddAsync(articlesModel);
             }
             //提交保存
-            return (await _context.SaveChangesAsync() >= 0);
+            return await _context.SaveChangesAsync() >= 0;
         }
 
         /// <summary>
@@ -155,7 +150,7 @@ namespace Services.Article
             {
                 throw new ResponseException($"数据{id}不存在或已删除");
             }
-            if(!_userContext.IsAuthenticated)
+            if (!_userContext.IsAuthenticated)
             {
                 throw new ResponseException($"用户尚未登录或已超时");
             }
@@ -216,7 +211,7 @@ namespace Services.Article
                 await _context.Set<Articles>().AddAsync(articlesModel);
             }
             //提交保存
-            return (await _context.SaveChangesAsync() >= 0);
+            return await _context.SaveChangesAsync() >= 0;
         }
     }
 }

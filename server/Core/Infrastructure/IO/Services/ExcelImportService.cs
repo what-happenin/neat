@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Helpers;
 using Core.Infrastructure.IO.Models;
@@ -25,10 +20,7 @@ namespace Core.Infrastructure.IO.Services
             Stream stream,
             Dictionary<string, string> columnMapping) where T : class, new()
         {
-            if (stream == null)
-            {
-                throw new ArgumentNullException(nameof(stream));
-            }
+            ArgumentNullException.ThrowIfNull(stream);
 
             if (columnMapping == null || !columnMapping.Any())
             {
@@ -46,8 +38,10 @@ namespace Core.Infrastructure.IO.Services
 
                 for (int i = 0; i < dataRows.Count; i++)
                 {
-                    var row = dataRows[i] as IDictionary<string, object>;
-                    if (row == null) continue;
+                    if (dataRows[i] is not IDictionary<string, object> row)
+                    {
+                        continue;
+                    }
 
                     var rowNumber = i + 3; // Excel 行号（1=表头，2=说明行，3开始是数据）
 
@@ -120,7 +114,7 @@ namespace Core.Infrastructure.IO.Services
                 var templateData = new List<Dictionary<string, object>>
                 {
                     // 第一行：表头
-                    options.ColumnMapping.Keys.ToDictionary(k => k, k => (object)k)
+                    options.ColumnMapping.Keys.ToDictionary(static k => k, static k => (object)k)
                 };
 
                 // 第二行：字段说明（如果提供了说明函数）
@@ -163,7 +157,7 @@ namespace Core.Infrastructure.IO.Services
         /// </summary>
         public async Task<List<Dictionary<string, object>>> ImportDynamicAsync(Stream stream)
         {
-            if (stream == null) throw new ArgumentNullException(nameof(stream));
+            ArgumentNullException.ThrowIfNull(stream);
 
             try
             {
@@ -171,7 +165,7 @@ namespace Core.Infrastructure.IO.Services
                 var rows = stream.Query(useHeaderRow: true).ToList();
                 var result = new List<Dictionary<string, object>>();
 
-                foreach (IDictionary<string, object> row in rows)
+                foreach (IDictionary<string, object> row in rows.Select(static v => (IDictionary<string, object>)v))
                 {
                     // 过滤掉空行或无效数据
                     if (row != null && row.Keys.Count > 0)
@@ -195,7 +189,7 @@ namespace Core.Infrastructure.IO.Services
         private T MapRowToEntity<T>(IDictionary<string, object> row, Dictionary<string, string> columnMapping, int rowNumber) where T : class, new()
         {
             var entity = new T();
-            var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).ToDictionary(p => p.Name, p => p);
+            var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).ToDictionary(static p => p.Name, static p => p);
 
             foreach (var mapping in columnMapping)
             {
@@ -236,7 +230,10 @@ namespace Core.Infrastructure.IO.Services
         /// </summary>
         private object? ParseEnum(Type enumType, string? value)
         {
-            if (string.IsNullOrWhiteSpace(value)) return null;
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
 
             try
             {

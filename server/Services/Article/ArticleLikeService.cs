@@ -1,12 +1,7 @@
-using Core.Enums;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-
-using Services.System;
 
 namespace Services.Article
 {
@@ -56,12 +51,12 @@ namespace Services.Article
                 articleModel.LikeCount++;
             }
             //提交保存
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
 
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<ArticleLikes>(true);
+                await RemoveCacheAsync<ArticleLikes>(true);
             }
 
             return articleModel.LikeCount;

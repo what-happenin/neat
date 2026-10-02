@@ -1,12 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +30,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/point/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Point.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -56,7 +53,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/point?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.Point.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -75,7 +72,7 @@ namespace Web.Controllers
             var list = await _memberPointRecord.QueryPageAsync<MemberPointRecords>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.UserName != null && x.UserName.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.UserName != null && x.UserName.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "-AddTime,-Id");
 
@@ -100,7 +97,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/point
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Member.Point.Add)]
         public async Task<IActionResult> Add([FromBody] MemberPointRecordsEditDto modelDto)
         {
@@ -127,7 +124,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/point/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Point.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -146,7 +143,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/point?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.Point.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

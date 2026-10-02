@@ -1,13 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Helpers;
 using Core.Infrastructure.IO.Models;
 using MiniExcelLibs;
-using MiniExcelLibs.OpenXml;
 
 namespace Core.Infrastructure.IO.Services
 {
@@ -35,30 +29,24 @@ namespace Core.Infrastructure.IO.Services
             ExportOptions options)
         {
             // 参数验证
-            if (data == null)
-            {
-                throw new ArgumentNullException(nameof(data));
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (options == null)
-            {
-                throw new ArgumentNullException(nameof(options));
-            }
+            ArgumentNullException.ThrowIfNull(options);
 
             var columnMapping = options.ColumnMapping;
-            
+
             // 如果是字典类型，允许不传递列映射 (直接使用字典的 Key)
             bool isDictionary = typeof(System.Collections.IDictionary).IsAssignableFrom(typeof(T));
-            
+
             if (!isDictionary && (columnMapping == null || !columnMapping.Any()))
             {
-                throw new ArgumentNullException(nameof(options.ColumnMapping), "列映射不能为空");
+                throw new ArgumentNullException(nameof(options), "列映射不能为空");
             }
 
             var fileName = options.FileName;
             if (string.IsNullOrWhiteSpace(fileName))
             {
-                throw new ArgumentNullException(nameof(options.FileName), "文件名不能为空");
+                throw new ArgumentNullException(nameof(options), "文件名不能为空");
             }
 
             // 转换数据格式
@@ -99,7 +87,7 @@ namespace Core.Infrastructure.IO.Services
 
             // 调整列宽（使用公共辅助类）
             stream.Position = 0;
-            
+
             // 如果没有列映射（动态字典），尝试从第一行获取列名用于列宽计算
             var columnNames = columnMapping?.Values?.ToList();
             if (columnNames == null && exportData.Any())
@@ -123,7 +111,7 @@ namespace Core.Infrastructure.IO.Services
             }
 
             var adjustedStream = ExcelColumnHelper.AutoFitColumns(stream, 10, 80, columnMaxWidths);
-            
+
             return adjustedStream.ToArray();
         }
     }

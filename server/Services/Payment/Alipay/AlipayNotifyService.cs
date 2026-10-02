@@ -1,12 +1,10 @@
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.Security.Crypto;
 using Contracts;
 using Contracts.Alipay;
 using Domain.Alipay;
 using Microsoft.AspNetCore.Http;
-using System.Text;
 
 namespace Services.Payment.Alipay
 {
@@ -31,8 +29,7 @@ namespace Services.Payment.Alipay
             //转换成实体
             var jsonStr = param.ToJson();
             var notify = jsonStr.ToObject<AlipayPageNotifyDto>();
-            int paymentId = 0;
-            if (!int.TryParse(notify?.PassbackParams, out paymentId))
+            if (!int.TryParse(notify?.PassbackParams, out int paymentId))
             {
                 throw new ResponseException("支付回调未能获取站点信息");
             }

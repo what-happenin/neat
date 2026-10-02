@@ -1,17 +1,10 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Learning;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities;
-using Domain.Enums.Learning;
-using Domain.Dtos.Learning;
 using Core.Helpers;
-using Domain.Dtos;
 
 namespace Web.Controllers.Learning
 {
@@ -36,7 +29,10 @@ namespace Web.Controllers.Learning
         public async Task<IActionResult> Options([FromQuery] CourseParameter query)
         {
             // 兜底保护
-            if (query == null) query = new CourseParameter();
+            if (query == null)
+            {
+                query = new CourseParameter();
+            }
 
             var result = await _courseService.GetOptionsAsync(query);
             return Ok(result);
@@ -94,7 +90,7 @@ namespace Web.Controllers.Learning
                 return ValidationProblem(ModelState);
             }
 
-            
+
             var newEntity = await _courseService.AddAsync(reqDto);
             var result = _mapper.Map<CourseDto>(newEntity);
             return Ok(result);

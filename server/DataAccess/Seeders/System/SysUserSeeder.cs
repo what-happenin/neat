@@ -2,9 +2,6 @@ using Core.Enums;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Manager;
-using Domain.Entities.System;
-using Domain.Enums.System;
 
 namespace DataAccess.Seeders.System
 {

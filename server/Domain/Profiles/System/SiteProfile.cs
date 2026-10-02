@@ -1,7 +1,5 @@
 using AutoMapper;
 using Core.Helpers;
-using Domain.Entities;
-using Domain.Dtos;
 using Domain.Entities.System;
 using Domain.Dtos.System;
 using Domain.Dtos.Common;
@@ -35,10 +33,10 @@ namespace Domain.Profiles
             CreateMap<SiteChannels, SiteChannelsEditDto>();
             CreateMap<SiteChannelFields, SiteChannelFieldsDto>()
                 .ForMember(
-                    dest => dest.Options,
-                    opt => opt.MapFrom(src => UtilHelper.GetCheckboxOrRadioOptions(src.ControlType, src.ItemOption))
+                    static dest => dest.Options,
+                    static opt => opt.MapFrom(static src => UtilHelper.GetCheckboxOrRadioOptions(src.ControlType, src.ItemOption))
                 ).ForMember(
-                    dest => dest.FieldValue, opt => opt.MapFrom(src => UtilHelper.GetCheckboxDefaultValue(src.ControlType, src.DefaultValue))
+                    static dest => dest.FieldValue, static opt => opt.MapFrom(static src => UtilHelper.GetCheckboxDefaultValue(src.ControlType, src.DefaultValue))
                 );
             //站点频道,将DTO映射到源数据
             CreateMap<SiteChannelsEditDto, SiteChannels>();
@@ -49,16 +47,16 @@ namespace Domain.Profiles
             CreateMap<SiteOAuths, SiteOAuthsEditDto>();
             CreateMap<SiteOAuthLogins, SiteOAuthLoginsDto>()
                 .ForMember(
-                   dest => dest.UserName,
-                   opt =>
+                   static dest => dest.UserName,
+                   static opt =>
                    {
-                       opt.MapFrom(src => src.User != null ? src.User.UserName : null);
+                       opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
                    }
                ).ForMember(
-                   dest => dest.OAuthTitle,
-                   opt =>
+                   static dest => dest.OAuthTitle,
+                   static opt =>
                    {
-                       opt.MapFrom(src => src.OAuth != null ? src.OAuth.Title : null);
+                       opt.MapFrom(static src => src.OAuth != null ? src.OAuth.Title : null);
                    }
                );
             //授权登录记录,将DTO映射到源数据

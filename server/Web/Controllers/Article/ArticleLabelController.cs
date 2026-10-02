@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -34,7 +30,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -45,7 +41,7 @@ namespace Web.Controllers
             _logger.LogWarning("Warning级别日志：这是一个警告示例");
             _logger.LogError("Error级别日志：这是一个错误示例");
             _logger.LogCritical("Critical级别日志：这是一个严重错误示例");
-            
+
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<ArticleLabelsDto>())
             {
@@ -60,7 +56,7 @@ namespace Web.Controllers
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<ArticleLabelsDto>(model).ShapeData(param.Fields);
-            
+
             _logger.LogDebug("数据转换完成，返回结果");
             return Ok(result);
         }
@@ -70,7 +66,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/view/1/10
         /// </summary>
         [HttpGet("view/{channelId}/{top}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -102,7 +98,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/1?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -121,7 +117,7 @@ namespace Web.Controllers
             var list = await _articleLabelService.QueryPageAsync<ArticleLabels>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
 
@@ -145,7 +141,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/1
         /// </summary>
         [HttpPost("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.Add)]
         public async Task<IActionResult> Add([FromBody] ArticleLabelsEditDto modelDto)
         {
@@ -166,7 +162,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleLabelsEditDto modelDto)
         {
@@ -193,7 +189,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleLabelsEditDto> patchDocument)
         {
@@ -225,7 +221,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
@@ -243,7 +239,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/label/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Label.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

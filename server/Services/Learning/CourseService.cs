@@ -1,23 +1,14 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using DataAccess.Database;
-using DataAccess.Extensions;
-using Contracts;
 using Contracts.Learning;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities;
-using Domain.Entities.Learning;
 using Domain.Enums.Learning;
-using Domain.Dtos;
-using Domain.Dtos.Learning;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
-using Domain.Dtos.Common;
-using Services.System;
 using Core.Models;
 
 namespace Services.Learning
@@ -60,7 +51,7 @@ namespace Services.Learning
             }
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = searchParam.Keyword!.Trim();
+                var kw = searchParam.Keyword.Trim();
                 q = q.Where(c => (c.Name != null && c.Name.Contains(kw))
                                || (c.Code != null && c.Code.Contains(kw))
                                || (c.Description != null && c.Description.Contains(kw))
@@ -77,11 +68,11 @@ namespace Services.Learning
             var q = BuildCourseQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<Course>(q, "SortOrder,-Id");
+            q = LinqExtensions.OrderByBatch(q, "SortOrder,-Id");
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(c => new OptionDto { Id = c.Id, Name = c.Name! })
+            var rows = await q.Select(static c => new OptionDto { Id = c.Id, Name = c.Name })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();
@@ -96,7 +87,7 @@ namespace Services.Learning
             };
         }
 
-         /// <summary>
+        /// <summary>
         /// 分页获取课程列表（对象化查询参数）
         /// </summary>
         public async Task<PaginationList<CourseDto>> GetPageAsync(PageParameter pageParam, CourseParameter searchParam)
@@ -104,7 +95,7 @@ namespace Services.Learning
             var query = BuildCourseQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
-            query = LinqExtensions.OrderByBatch<Course>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 分页（实体分页 -> DTO 映射 -> 重建分页对象，保持元信息）
             var page = await PaginationList<Course>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);

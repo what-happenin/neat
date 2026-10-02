@@ -1,24 +1,9 @@
 using System.Linq.Expressions;
-using System.Reflection;
 
 namespace Core.Extensions
 {
     public static class LinqExtensions
     {
-        /// <summary>
-        /// 获取属性信息 (已废弃，逻辑移入GetOrderExpression)
-        /// </summary>
-        private static PropertyInfo GetPropertyInfo(Type objType, string name)
-        {
-            var properties = objType.GetProperties();
-            var matchedProperty = properties.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (matchedProperty == null)
-            {
-                throw new ArgumentException($"Property '{name}' not found on type '{objType.Name}'");
-            }
-
-            return matchedProperty;
-        }
 
         /// <summary>
         /// Lambda表达式，支持嵌套属性（如 User.UserName）
@@ -27,18 +12,20 @@ namespace Core.Extensions
         {
             var paramExpr = Expression.Parameter(objType, "x");
             Expression expr = paramExpr;
-            
+
             foreach (var propName in propertyPath.Split('.'))
             {
                 var propInfo = expr.Type.GetProperties()
                     .FirstOrDefault(p => p.Name.Equals(propName.Trim(), StringComparison.OrdinalIgnoreCase));
 
                 if (propInfo == null)
+                {
                     throw new ArgumentException($"Property '{propName}' not found on type '{expr.Type.Name}'");
-                
+                }
+
                 expr = Expression.Property(expr, propInfo);
             }
-            
+
             return Expression.Lambda(expr, paramExpr);
         }
 
@@ -56,7 +43,7 @@ namespace Core.Extensions
             {
                 var m = index++ > 0 ? "ThenBy" : "OrderBy";
                 string fieldName;
-                if (item.StartsWith("-"))
+                if (item.StartsWith('-'))
                 {
                     m += "Descending";
                     fieldName = item.Substring(1);
@@ -69,15 +56,18 @@ namespace Core.Extensions
 
                 var expr = GetOrderExpression(typeof(T), fieldName);
                 var propType = expr.Body.Type;
-                
+
                 var method = typeof(Enumerable).GetMethods().FirstOrDefault(mt => mt.Name == m && mt.GetParameters().Length == 2);
                 var genericMethod = method?.MakeGenericMethod(typeof(T), propType);
-                if(genericMethod != null)
+                if (genericMethod != null)
                 {
                     var result = genericMethod?.Invoke(null, new object[] { query, expr.Compile() });
-                    if (result != null) query = (IEnumerable<T>)result;
+                    if (result != null)
+                    {
+                        query = (IEnumerable<T>)result;
+                    }
                 }
-                
+
             }
             return query;
         }
@@ -96,7 +86,7 @@ namespace Core.Extensions
             {
                 var m = index++ > 0 ? "ThenBy" : "OrderBy";
                 string fieldName;
-                if (item.StartsWith("-"))
+                if (item.StartsWith('-'))
                 {
                     m += "Descending";
                     fieldName = item.Substring(1);
@@ -115,7 +105,10 @@ namespace Core.Extensions
                 if (genericMethod != null)
                 {
                     var result = genericMethod?.Invoke(null, new object?[] { query, expr });
-                    if (result != null) query = (IQueryable<T>)result;
+                    if (result != null)
+                    {
+                        query = (IQueryable<T>)result;
+                    }
                 }
             }
             return query;
@@ -132,12 +125,15 @@ namespace Core.Extensions
             var expr = GetOrderExpression(typeof(T), name);
             var propType = expr.Body.Type;
 
-            var method = typeof(Queryable).GetMethods().FirstOrDefault(m => m.Name == "OrderBy" && m.GetParameters().Length == 2);
+            var method = typeof(Queryable).GetMethods().FirstOrDefault(static m => m.Name == "OrderBy" && m.GetParameters().Length == 2);
             var genericMethod = method?.MakeGenericMethod(typeof(T), propType);
             if (genericMethod != null)
             {
                 var result = genericMethod?.Invoke(null, new object?[] { query, expr });
-                if (result != null) query = (IQueryable<T>)result;
+                if (result != null)
+                {
+                    query = (IQueryable<T>)result;
+                }
             }
             return query;
         }
@@ -154,12 +150,15 @@ namespace Core.Extensions
             var expr = GetOrderExpression(typeof(T), name);
             var propType = expr.Body.Type;
 
-            var method = typeof(Queryable).GetMethods().FirstOrDefault(m => m.Name == "ThenBy" && m.GetParameters().Length == 2);
+            var method = typeof(Queryable).GetMethods().FirstOrDefault(static m => m.Name == "ThenBy" && m.GetParameters().Length == 2);
             var genericMethod = method?.MakeGenericMethod(typeof(T), propType);
             if (genericMethod != null)
             {
                 var result = genericMethod?.Invoke(null, new object?[] { query, expr });
-                if (result != null) query = (IQueryable<T>)result;
+                if (result != null)
+                {
+                    query = (IQueryable<T>)result;
+                }
             }
             return query;
         }
@@ -176,12 +175,15 @@ namespace Core.Extensions
             var propType = expr.Body.Type;
 
             var metMethods = typeof(Queryable).GetMethods();
-            var method = metMethods.FirstOrDefault(m => m.Name == "OrderByDescending" && m.GetParameters().Length == 2);
+            var method = metMethods.FirstOrDefault(static m => m.Name == "OrderByDescending" && m.GetParameters().Length == 2);
             var genericMethod = method?.MakeGenericMethod(typeof(T), propType);
             if (genericMethod != null)
             {
                 var result = genericMethod?.Invoke(null, new object?[] { query, expr });
-                if (result != null) query = (IQueryable<T>)result;
+                if (result != null)
+                {
+                    query = (IQueryable<T>)result;
+                }
             }
             return query;
         }
@@ -198,12 +200,15 @@ namespace Core.Extensions
             var propType = expr.Body.Type;
 
             var metMethods = typeof(Queryable).GetMethods();
-            var method = metMethods.FirstOrDefault(m => m.Name == "ThenByDescending" && m.GetParameters().Length == 2);
+            var method = metMethods.FirstOrDefault(static m => m.Name == "ThenByDescending" && m.GetParameters().Length == 2);
             var genericMethod = method?.MakeGenericMethod(typeof(T), propType);
             if (genericMethod != null)
             {
                 var result = genericMethod?.Invoke(null, new object?[] { query, expr });
-                if (result != null) query = (IQueryable<T>)result;
+                if (result != null)
+                {
+                    query = (IQueryable<T>)result;
+                }
             }
             return query;
         }

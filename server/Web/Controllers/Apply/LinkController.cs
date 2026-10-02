@@ -1,14 +1,10 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Helpers;
 using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -34,7 +30,7 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -60,7 +56,7 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -78,7 +74,7 @@ namespace Web.Controllers.Apply
             var list = await _linkService.QueryPageAsync<Links>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (!searchParam.Keyword.IsNotNullOrEmpty() || (searchParam.Keyword != null && x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => !searchParam.Keyword.IsNotNullOrEmpty() || (searchParam.Keyword != null && x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
 
@@ -102,14 +98,14 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.Add)]
         public async Task<IActionResult> Add([FromBody] LinksEditDto modelDto)
         {
             //映射成实体
             var model = _mapper.Map<Links>(modelDto);
             //写入数据库
-            await _linkService.AddAsync<Links>(model);
+            await _linkService.AddAsync(model);
             //映射成DTO再返回，否则出错
             var result = _mapper.Map<LinksDto>(model);
             return Ok(result);
@@ -120,7 +116,7 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] LinksEditDto modelDto)
         {
@@ -148,7 +144,7 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link?ids=1,2,3
         /// </summary>
         [HttpPut]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
@@ -186,7 +182,7 @@ namespace Web.Controllers.Apply
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<LinksEditDto> patchDocument)
         {
@@ -221,7 +217,7 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -239,7 +235,7 @@ namespace Web.Controllers.Apply
         /// 示例：/admin/link?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Apply.Link.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

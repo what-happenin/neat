@@ -1,20 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Xml.Linq;
 using Core.Infrastructure.AI.Abstractions.Chat;
 using Core.Infrastructure.AI.Constants;
 using Core.Infrastructure.Storage;
 using DataAccess.Database;
-using Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Domain.Dtos.DataOrg.SmartRefine;
-using Domain.Entities.System;
 using Newtonsoft.Json;
 
 namespace Services.DataOrg.SmartRefine.Analyzers
@@ -72,9 +64,18 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                 var ext = Path.GetExtension(fileAsset.Path).ToLower();
                 var excelType = MiniExcelLibs.ExcelType.UNKNOWN;
 
-                if (ext == ".xls") excelType = MiniExcelLibs.ExcelType.UNKNOWN;
-                else if (ext == ".xlsx") excelType = MiniExcelLibs.ExcelType.XLSX;
-                else if (ext == ".csv") excelType = MiniExcelLibs.ExcelType.CSV;
+                if (ext == ".xls")
+                {
+                    excelType = MiniExcelLibs.ExcelType.UNKNOWN;
+                }
+                else if (ext == ".xlsx")
+                {
+                    excelType = MiniExcelLibs.ExcelType.XLSX;
+                }
+                else if (ext == ".csv")
+                {
+                    excelType = MiniExcelLibs.ExcelType.CSV;
+                }
 
                 if (excelType == MiniExcelLibs.ExcelType.XLSX)
                 {
@@ -114,7 +115,7 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                     {
                         var cellRef = $"{key}{rowIndex}";
                         var value = row[key]?.ToString()?.Trim();
-                        
+
                         // 附加批注信息
                         if (comments.TryGetValue(cellRef, out var comment))
                         {
@@ -126,7 +127,7 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                             lineBuilder.Add($"{key}:{value}");
                         }
                     }
-                    
+
                     if (lineBuilder.Any())
                     {
                         contextBuilder.AppendLine($"Row {rowIndex}: {string.Join(" | ", lineBuilder)}");
@@ -177,8 +178,8 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                     foreach (var comment in doc.Descendants(ns + "comment"))
                     {
                         var cellRef = comment.Attribute("ref")?.Value;
-                        var text = string.Join("", comment.Descendants(ns + "t").Select(t => t.Value));
-                        
+                        var text = string.Join("", comment.Descendants(ns + "t").Select(static t => t.Value));
+
                         if (!string.IsNullOrEmpty(cellRef) && !string.IsNullOrEmpty(text))
                         {
                             comments[cellRef] = text;
@@ -188,7 +189,7 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                 else
                 {
                     // 尝试查找其他可能的批注文件 (如 xl/comments.xml)
-                    var otherEntry = archive.Entries.FirstOrDefault(e => e.FullName.StartsWith("xl/comments") && e.FullName.EndsWith(".xml"));
+                    var otherEntry = archive.Entries.FirstOrDefault(static e => e.FullName.StartsWith("xl/comments") && e.FullName.EndsWith(".xml"));
                     if (otherEntry != null)
                     {
                         using var entryStream = otherEntry.Open();
@@ -198,8 +199,8 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                         foreach (var comment in doc.Descendants(ns + "comment"))
                         {
                             var cellRef = comment.Attribute("ref")?.Value;
-                            var text = string.Join("", comment.Descendants(ns + "t").Select(t => t.Value));
-                            
+                            var text = string.Join("", comment.Descendants(ns + "t").Select(static t => t.Value));
+
                             if (!string.IsNullOrEmpty(cellRef) && !string.IsNullOrEmpty(text))
                             {
                                 comments[cellRef] = text;
@@ -292,7 +293,7 @@ namespace Services.DataOrg.SmartRefine.Analyzers
                     });
                 }
             }
-            
+
             result.Message = $"基础模式解析完成，共 {result.Fields.Count} 个字段";
             return Task.FromResult(result);
         }

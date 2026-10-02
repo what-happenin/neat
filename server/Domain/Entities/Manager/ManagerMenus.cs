@@ -16,7 +16,7 @@ namespace Domain.Entities.Manager
     public class ManagerMenus : CategoryEntity<int>
     {
         // Inherited: Id, ParentId, Name (Display), Code (Identifier), Path, Level, SortOrder, IsActive, Icon, Cover, Description
-        
+
         /// <summary>
         /// 所属频道ID
         /// </summary>
@@ -84,8 +84,8 @@ namespace Domain.Entities.Manager
         /// 路由名称 (Vue Route Name)
         /// </summary>
         [NotMapped]
-        public string? RouteName 
-        { 
+        public string? RouteName
+        {
             get => Code; // Code stores the unique route name (e.g. SystemUser)
             set => Code = value;
         }

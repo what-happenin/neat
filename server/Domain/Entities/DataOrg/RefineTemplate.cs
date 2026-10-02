@@ -22,7 +22,7 @@ namespace Domain.Entities.DataOrg
         [Comment("模板文件资产ID")]
         public long? TemplateFileId { get; set; }
 
-        
+
 
         [Required, StringLength(100)]
         [Comment("模板名称")]

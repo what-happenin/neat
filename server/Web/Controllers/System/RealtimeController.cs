@@ -1,8 +1,6 @@
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Abstractions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Domain.Dtos.System;
 
 namespace Web.Controllers.System
 {
@@ -39,9 +37,9 @@ namespace Web.Controllers.System
         {
             if (!string.IsNullOrEmpty(userId))
             {
-                 // 增加日志
-                 Console.WriteLine($"[Realtime] Sending event {dto.EventName} to user {userId}");
-                 await _realtime.SendToUserAsync(userId, dto.EventName, dto.Data);
+                // 增加日志
+                Console.WriteLine($"[Realtime] Sending event {dto.EventName} to user {userId}");
+                await _realtime.SendToUserAsync(userId, dto.EventName, dto.Data);
             }
             else
             {

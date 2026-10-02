@@ -1,15 +1,10 @@
 using AutoMapper;
 using DataAccess.Database;
-using Contracts;
 using Contracts.System;
-using Domain.Dtos.System;
-using Domain.Entities.System;
-using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Helpers;
 using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 using Core.Extensions;
 using DataAccess.Abstractions;
 
@@ -42,7 +37,7 @@ namespace Services.System
             // 1. 获取全量数据 (对于组织表，数据量通常不大，全量加载性能可控)
             // 如果数据量巨大，需改为类似 QuestionCategoryService 的"搜索种子 + 祖先补全"策略
             // 这里为了简单和通用性，暂采用内存过滤，但如果是搜索模式，建议先过滤再补全
-            
+
             var allData = await query.OrderBy(x => x.SortOrder).ToListAsync();
 
             // 2. 内存过滤
@@ -61,7 +56,7 @@ namespace Services.System
             {
                 // 状态过滤：采用“种子+祖先”策略，确保树形结构完整
                 // 如果仅简单过滤，会导致子节点符合条件但父节点不符合时，子节点变成孤儿（根节点）或丢失路径
-                
+
                 var seeds = allData.Where(x => x.IsActive == isActive.Value).ToList();
                 var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
                 allData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
@@ -69,7 +64,7 @@ namespace Services.System
 
             // 3. 构建树 (直接使用 DTO 构建，避免 Entity 缺少 Children 属性的问题)
             // 先映射为 DTO List，再 BuildTree。
-            
+
             var dtoList = _mapper.Map<List<SysOrgDto>>(allData);
             var dtoTree = TreeHelper.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
 
@@ -102,7 +97,7 @@ namespace Services.System
             var finalLimit = Math.Min(Math.Max(limit, 1), 500);
             var take = finalLimit + 1;
             // 添加排序，确保截取的数据是预期顺序
-            query = query.OrderBy(c => c.SortOrder); 
+            query = query.OrderBy(c => c.SortOrder);
             var pulled = await query.Take(take).ToListAsync();
             var hasMore = pulled.Count > finalLimit;
             var allData = hasMore ? pulled.Take(finalLimit).ToList() : pulled;
@@ -110,7 +105,7 @@ namespace Services.System
             // 构建树
             // 1. 先映射为 SysOrgDto，确保有 Children 属性，且包含 SortOrder
             var dtoList = _mapper.Map<List<SysOrgDto>>(allData);
-            
+
             // 2. 以 ParentId 为根构建
             var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
             var tree = TreeHelper.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
@@ -155,7 +150,10 @@ namespace Services.System
 
             // 2. 校验同级名称重复
             var exists = await _context.Set<SysOrg>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
-            if (exists) throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
+            if (exists)
+            {
+                throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
+            }
 
             // 3. 计算 Level
             entity.Level = (parent?.Level ?? 0) + 1;
@@ -182,14 +180,24 @@ namespace Services.System
             var oldPath = entity.Path;
 
             _mapper.Map(reqDto, entity);
-            
+
             // 规范化 ParentId
-            if (entity.ParentId == 0) entity.ParentId = null;
-            if (entity.ParentId == id) throw new ResponseException("父级不能是自己");
+            if (entity.ParentId == 0)
+            {
+                entity.ParentId = null;
+            }
+
+            if (entity.ParentId == id)
+            {
+                throw new ResponseException("父级不能是自己");
+            }
 
             // 1. 校验同级名称重复 (排除自己)
             var exists = await _context.Set<SysOrg>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
-            if (exists) throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
+            if (exists)
+            {
+                throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
+            }
 
             // 2. 处理父级变更 -> 级联更新 Path
             if (oldParentId != entity.ParentId)
@@ -199,7 +207,7 @@ namespace Services.System
                 {
                     var newParent = await _context.Set<SysOrg>().FindAsync(entity.ParentId.Value)
                          ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
-                    
+
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
                     {
                         throw new ResponseException("不能将节点移动到自己的子节点下");
@@ -227,15 +235,24 @@ namespace Services.System
         public async Task<bool> DeleteAsync(long id)
         {
             var entity = await _context.Set<SysOrg>().FindAsync(id);
-            if (entity == null) return false;
+            if (entity == null)
+            {
+                return false;
+            }
 
             // 1. 校验是否有子节点
             var hasChildren = await _context.Set<SysOrg>().AnyAsync(x => x.ParentId == id);
-            if (hasChildren) throw new ResponseException($"组织[{entity.Name}]下存在子组织，禁止删除");
+            if (hasChildren)
+            {
+                throw new ResponseException($"组织[{entity.Name}]下存在子组织，禁止删除");
+            }
 
             // 2. 校验是否有用户关联 (SysUserOrg 或 ApplicationUser.OrgId)
             var hasUsers = await _context.Set<ApplicationUser>().AnyAsync(u => u.OrgId == id);
-            if (hasUsers) throw new ResponseException($"组织[{entity.Name}]下存在关联用户，禁止删除");
+            if (hasUsers)
+            {
+                throw new ResponseException($"组织[{entity.Name}]下存在关联用户，禁止删除");
+            }
 
             // 3. 执行删除
             _context.Remove(entity);
@@ -253,7 +270,10 @@ namespace Services.System
         /// <param name="newParentLevel">新的 Level</param>
         private async Task UpdateChildrenPathAsync(long parentId, string? oldParentPath, string newParentPath, int newParentLevel)
         {
-            if (string.IsNullOrEmpty(oldParentPath)) return;
+            if (string.IsNullOrEmpty(oldParentPath))
+            {
+                return;
+            }
 
             // 查找所有以 oldParentPath 开头的子孙节点（不含自己，因为自己已经更新了）
             // 注意：这里需要精确匹配子孙。oldParentPath 应该是 ",1,5," 格式
@@ -269,13 +289,13 @@ namespace Services.System
                 {
                     var suffix = child.Path.Substring(oldParentPath.Length);
                     child.Path = $"{newParentPath}{suffix}";
-                    
+
                     // 重新计算 Level: 
                     // ChildLevel = ParentLevel + (ChildDepth - ParentDepth)
                     // 或者简单点：根据 Path 的逗号数量计算？
                     // 最稳妥：相对层级差不变
                     // child.Level = child.Level + (newParentLevel - oldParentLevel); // 这里的 oldParentLevel 没传进来，略麻烦
-                    
+
                     // 简单粗暴：根据 Path 计算 Level (逗号数 - 1)
                     child.Level = child.Path.Count(c => c == ',') - 1;
                 }

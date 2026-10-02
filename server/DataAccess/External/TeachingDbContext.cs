@@ -1,5 +1,4 @@
 using Core.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.External
 {

@@ -1,6 +1,4 @@
 using Domain.Abstractions.Entities;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
@@ -75,6 +73,6 @@ namespace Domain.Entities.Testing
         [Display(Name = "题目总数")]
         [Comment("题目总数")]
         public int QuestionCount { get; set; } = 0;
-        
+
     }
 }

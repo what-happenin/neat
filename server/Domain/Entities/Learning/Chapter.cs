@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -58,6 +56,6 @@ namespace Domain.Entities.Learning
         /// 章节内容
         /// </summary>
         public ICollection<Content> Contents { get; set; } = new List<Content>();
-        
+
     }
 }

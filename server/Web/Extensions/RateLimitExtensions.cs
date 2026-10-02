@@ -1,7 +1,3 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 namespace Web.Extensions
@@ -10,16 +6,16 @@ namespace Web.Extensions
     {
         public static IServiceCollection AddCustomRateLimiter(this IServiceCollection services)
         {
-            services.AddRateLimiter(options =>
+            services.AddRateLimiter(static options =>
             {
                 // 1. 严格策略：针对敏感接口（登录、短信等）
                 // 限制：每 IP 每分钟 10 次
-                options.AddPolicy("StrictPolicy", context =>
+                options.AddPolicy("StrictPolicy", static context =>
                 {
                     var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
                     return RateLimitPartition.GetFixedWindowLimiter(
                         partitionKey: ip,
-                        factory: _ => new FixedWindowRateLimiterOptions
+                        factory: static _ => new FixedWindowRateLimiterOptions
                         {
                             PermitLimit = 10,
                             Window = TimeSpan.FromMinutes(1),
@@ -30,7 +26,7 @@ namespace Web.Extensions
 
                 // 2. 通用策略：针对普通业务接口
                 // 限制：每用户（或IP）每分钟 600 次
-                options.AddPolicy("GeneralPolicy", context =>
+                options.AddPolicy("GeneralPolicy", static context =>
                 {
                     // 优先使用用户ID，未登录则使用 IP
                     var userKey = context.User.Identity?.IsAuthenticated == true
@@ -41,7 +37,7 @@ namespace Web.Extensions
 
                     return RateLimitPartition.GetFixedWindowLimiter(
                         partitionKey: partitionKey,
-                        factory: _ => new FixedWindowRateLimiterOptions
+                        factory: static _ => new FixedWindowRateLimiterOptions
                         {
                             PermitLimit = 600,
                             Window = TimeSpan.FromMinutes(1),
@@ -51,7 +47,7 @@ namespace Web.Extensions
                 });
 
                 // 3. OpenApi 策略 (兼容原有逻辑)
-                options.AddPolicy("OpenApiPerClient", httpContext =>
+                options.AddPolicy("OpenApiPerClient", static httpContext =>
                 {
                     var clientId = httpContext.User.FindFirst("client_id")?.Value;
                     var partitionKey = string.IsNullOrWhiteSpace(clientId)
@@ -60,7 +56,7 @@ namespace Web.Extensions
 
                     return RateLimitPartition.GetFixedWindowLimiter(
                         partitionKey,
-                        _ => new FixedWindowRateLimiterOptions
+                        static _ => new FixedWindowRateLimiterOptions
                         {
                             PermitLimit = 1000,
                             Window = TimeSpan.FromMinutes(1),
@@ -68,7 +64,7 @@ namespace Web.Extensions
                             QueueLimit = 0
                         });
                 });
-                
+
                 // 设置拒绝时的状态码
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             });

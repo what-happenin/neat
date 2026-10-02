@@ -5,7 +5,7 @@ namespace Domain.Dtos.Apply
     /// <summary>
     /// 广告位(显示)
     /// </summary>
-    public class AdvertsDto: AdvertsEditDto
+    public class AdvertsDto : AdvertsEditDto
     {
         /// <summary>
         /// 自增ID

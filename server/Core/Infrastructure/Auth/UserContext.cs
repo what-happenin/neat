@@ -16,7 +16,10 @@ namespace Core.Infrastructure.Auth
             get
             {
                 var user = _httpContextAccessor.HttpContext?.User;
-                if (user == null) return 0;
+                if (user == null)
+                {
+                    return 0;
+                }
 
                 var strUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (int.TryParse(strUserId, out int userId))

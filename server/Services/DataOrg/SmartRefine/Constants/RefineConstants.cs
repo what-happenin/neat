@@ -13,14 +13,14 @@ namespace Services.DataOrg.SmartRefine.Constants
             public const string OcrTemp = "temp/ocr/";
             public const string JobLog = "job.log";
         }
-        
+
         public static class IssueCodes
         {
-             public const string EmptyResponse = "EmptyResponse";
-             public const string JsonParseError = "JsonParseError";
-             public const string NullResponse = "NullResponse";
-             public const string SystemError = "SystemError";
-             public const string BatchSystemError = "BatchSystemError";
+            public const string EmptyResponse = "EmptyResponse";
+            public const string JsonParseError = "JsonParseError";
+            public const string NullResponse = "NullResponse";
+            public const string SystemError = "SystemError";
+            public const string BatchSystemError = "BatchSystemError";
         }
     }
 }

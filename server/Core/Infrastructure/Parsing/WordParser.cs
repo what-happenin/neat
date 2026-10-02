@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 // using NPOI.HWPF; // 暂时注释，因命名空间解析问题
@@ -24,7 +19,7 @@ namespace Core.Infrastructure.Parsing
         public bool CanHandle(string fileExtension)
         {
             var ext = fileExtension?.ToLower();
-            return ext == ".docx" || ext == ".doc";
+            return ext is ".docx" or ".doc";
         }
 
         public Task<List<object>> ParseAsync(Stream stream, object? context = null)
@@ -39,7 +34,7 @@ namespace Core.Infrastructure.Parsing
                 stream.CopyTo(ms);
                 ms.Position = 0;
 
-                try 
+                try
                 {
                     using var wordDoc = WordprocessingDocument.Open(ms, false);
                     var body = wordDoc.MainDocumentPart?.Document?.Body;
@@ -48,7 +43,7 @@ namespace Core.Infrastructure.Parsing
                         // 段落文本
                         foreach (var p in body.Descendants<Paragraph>())
                         {
-                            var text = string.Concat(p.Descendants<Text>().Select(t => t.Text));
+                            var text = string.Concat(p.Descendants<Text>().Select(static t => t.Text));
                             if (!string.IsNullOrWhiteSpace(text))
                             {
                                 segments.Add(text.Trim());
@@ -61,9 +56,9 @@ namespace Core.Infrastructure.Parsing
                             foreach (var row in table.Descendants<TableRow>())
                             {
                                 var cellTexts = row.Descendants<TableCell>()
-                                    .Select(c => string.Concat(c.Descendants<Text>().Select(t => t.Text)).Trim())
-                                    .Where(t => !string.IsNullOrEmpty(t));
-                                
+                                    .Select(static c => string.Concat(c.Descendants<Text>().Select(static t => t.Text)).Trim())
+                                    .Where(static t => !string.IsNullOrEmpty(t));
+
                                 var rowText = string.Join(" | ", cellTexts);
                                 if (!string.IsNullOrWhiteSpace(rowText))
                                 {
@@ -80,7 +75,7 @@ namespace Core.Infrastructure.Parsing
                     stream.Position = position;
                 }
             }
-            catch {}
+            catch { }
 
             // 2. 尝试解析 .doc (NPOI)
             // TODO: 解决 NPOI.HWPF 命名空间缺失问题，暂时禁用 .doc 支持
@@ -109,7 +104,7 @@ namespace Core.Infrastructure.Parsing
                  segments.Add($"[Error] Word 解析失败: {ex.Message}");
             }
             */
-            
+
             // 如果走到这里且是 .doc，说明不支持
             // 为了用户体验，如果是 .doc 且上面没处理，返回提示
             segments.Add("[Warning] .doc 格式解析暂未完全启用 (仅支持 .docx)。");

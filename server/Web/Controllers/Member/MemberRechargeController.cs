@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +32,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/recharge/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Recharge.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -46,7 +42,7 @@ namespace Web.Controllers
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _memberRechargeService.QueryAsync<MemberRecharges>(x => x.Id == id, query=>query.Include(x=>x.OrderPayments))
+            var model = await _memberRechargeService.QueryAsync<MemberRecharges>(x => x.Id == id, query => query.Include(x => x.OrderPayments))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //根据字段进行塑形
@@ -82,8 +78,8 @@ namespace Web.Controllers
                 searchParam.StartTime = DateTime.Now.AddHours(-DateTime.Now.Hour + 1);
             }
             var result = await _memberRechargeService.QueryAmountAsync(
-                x => (searchParam.Status <= -1 || x.Status == searchParam.Status)
-                && !searchParam.StartTime.HasValue || x.AddTime >= searchParam.StartTime.Value);
+                x => ((searchParam.Status <= -1 || x.Status == searchParam.Status)
+                && !searchParam.StartTime.HasValue) || x.AddTime >= searchParam.StartTime.Value);
             //返回成功200
             return Ok(result);
         }
@@ -93,7 +89,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/recharge?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Member.Recharge.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -112,7 +108,7 @@ namespace Web.Controllers
             var list = await _memberRechargeService.QueryPageAsync<MemberRecharges>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.OrderPayments != null && x.OrderPayments.Any(x => x.TradeNo!.Contains(searchParam.Keyword)))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.OrderPayments != null && x.OrderPayments.Any(x => x.TradeNo.Contains(searchParam.Keyword))),
                 query => query.Include(x => x.OrderPayments),
                 searchParam.OrderBy ?? "-Id");
 
@@ -136,7 +132,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/recharge
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Member.Recharge.Add)]
         public async Task<IActionResult> Add([FromBody] MemberRechargesEditDto modelDto)
         {
@@ -156,7 +152,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/recharge/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Member.Recharge.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -175,7 +171,7 @@ namespace Web.Controllers
         /// 示例：/admin/member/recharge?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Member.Recharge.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -235,7 +231,7 @@ namespace Web.Controllers
         public async Task<IActionResult> AccountList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             //检测参数是否合法
-            if (searchParam.OrderBy!=null
+            if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MemberRechargesDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
@@ -251,7 +247,7 @@ namespace Web.Controllers
             var list = await _memberRechargeService.QueryListAsync<MemberRecharges>(top,
                 x => x.UserId == userId
                 && (searchParam.Status <= 0 || x.Status == searchParam.Status)
-                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.OrderPayments != null && x.OrderPayments.Any(x => x.TradeNo!.Contains(searchParam.Keyword)))),
+                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.OrderPayments != null && x.OrderPayments.Any(x => x.TradeNo.Contains(searchParam.Keyword)))),
                 query => query.Include(x => x.OrderPayments),
                 searchParam.OrderBy ?? "-Id");
 
@@ -270,7 +266,7 @@ namespace Web.Controllers
         public async Task<IActionResult> AccountList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
-            if (searchParam.OrderBy!=null
+            if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<MemberRechargesDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
@@ -288,7 +284,7 @@ namespace Web.Controllers
                 pageParam.PageIndex,
                 x => x.UserId == userId
                 && (searchParam.Status <= 0 || x.Status == searchParam.Status)
-                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.OrderPayments != null && x.OrderPayments.Any(x => x.TradeNo!.Contains(searchParam.Keyword)))),
+                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.OrderPayments != null && x.OrderPayments.Any(x => x.TradeNo.Contains(searchParam.Keyword)))),
                 query => query.Include(x => x.OrderPayments),
                 searchParam.OrderBy ?? "-Id");
 

@@ -1,5 +1,3 @@
-using System.Linq;
-using Domain.Entities.System;
 using Domain.Dtos.System;
 
 namespace DataAccess.Extensions

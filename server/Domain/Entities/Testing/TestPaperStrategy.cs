@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -92,8 +91,8 @@ namespace Domain.Entities.Testing
         [Comment("关联题目分类Id")]
         public long? QuestionCategoryId { get; set; }
 
-        
-        
+
+
         #endregion
 
         #region 难度配置
@@ -124,7 +123,7 @@ namespace Domain.Entities.Testing
         [Display(Name = "困难题数量")]
         [Comment("困难题数量")]
         public int HardCount { get; set; } = 0;
-        
+
         #endregion
 
         #region 分数配置
@@ -174,16 +173,16 @@ namespace Domain.Entities.Testing
         [Column(TypeName = "decimal(18,2)")]
         [Comment("困难题分数")]
         public decimal? HardScore { get; set; }
-       
+
         #endregion
-       
+
 
         #region 导航属性
         /// <summary>
         /// 关联的试卷
         /// </summary>
         [ForeignKey(nameof(TestPaperId))]
-        public virtual TestPaper TestPaper { get; set; } = null!;
+        public virtual TestPaper TestPaper { get; set; } = null;
 
         /// <summary>
         /// 关联的试卷大题（可为空）

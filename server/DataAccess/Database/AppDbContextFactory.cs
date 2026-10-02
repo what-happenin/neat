@@ -1,8 +1,6 @@
 using Core.Enums;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
-using System.IO;
 
 namespace DataAccess.Database
 {
@@ -40,9 +38,9 @@ namespace DataAccess.Database
 
             if (string.IsNullOrEmpty(connectionString))
             {
-                 // 最后的本地开发兜底（仍含旧库名 EDUA 与本地凭据）：仅用于本地 EF 迁移；
-                 // 生产/CI 必须通过 appsettings 的 ConnectionStrings:WriteConnection 或上面的环境变量提供，配好后应移除此兜底。
-                 connectionString = "server=192.168.233.130,1433;Encrypt=False;uid=sa;pwd=123456;database=EDUA;TrustServerCertificate=true;";
+                // 最后的本地开发兜底（仍含旧库名 EDUA 与本地凭据）：仅用于本地 EF 迁移；
+                // 生产/CI 必须通过 appsettings 的 ConnectionStrings:WriteConnection 或上面的环境变量提供，配好后应移除此兜底。
+                connectionString = "server=192.168.233.130,1433;Encrypt=False;uid=sa;pwd=123456;database=EDUA;TrustServerCertificate=true;";
             }
 
             // Use the constructor designed for manual configuration (DBType, connectionString, AuditInterceptor)

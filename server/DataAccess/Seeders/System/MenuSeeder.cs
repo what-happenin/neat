@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Manager;
 using DataAccess.Database;
 
 namespace DataAccess.Seeders.System
@@ -92,7 +88,7 @@ namespace DataAccess.Seeders.System
                             // 存在则更新
                             existingMenu.ParentId = menu.ParentId;
                             // Update base CategoryEntity properties
-                            ((Domain.Abstractions.Entities.CategoryEntity<int>)existingMenu).ParentId = ((Domain.Abstractions.Entities.CategoryEntity<int>)menu).ParentId;
+                            existingMenu.ParentId = menu.ParentId;
 
                             existingMenu.ChannelId = menu.ChannelId;
                             existingMenu.Name = menu.Name; // Title -> Name

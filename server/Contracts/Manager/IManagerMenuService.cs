@@ -1,7 +1,3 @@
-using Core.Enums;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Manager;
 using System.Linq.Expressions;
 
 namespace Contracts

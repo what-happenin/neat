@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Core.Enums;
-using Core.Helpers;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Core.Models;
 
 namespace Web.Filters
@@ -14,7 +12,7 @@ namespace Web.Filters
     /// 统一权限授权过滤器
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-    public class PermissionAuthorizeAttribute : Attribute, IAsyncAuthorizationFilter
+    public partial class PermissionAuthorizeAttribute : Attribute, IAsyncAuthorizationFilter
     {
         /// <summary>
         /// 权限标识符 (Permission Key)
@@ -82,7 +80,7 @@ namespace Web.Filters
         /// </summary>
         private static IEnumerable<string> ExtractPlaceholders(string permission)
         {
-            foreach (Match match in Regex.Matches(permission, @"\{([a-zA-Z0-9_]+)\}"))
+            foreach (Match match in MyRegex().Matches(permission))
             {
                 yield return match.Groups[1].Value;
             }
@@ -116,8 +114,8 @@ namespace Web.Filters
             // 修正：根据 ErrorCode 动态设置 HTTP 状态码
             // 已经在 ErrorCode.cs 中修正了 TokenExpired=401, NoPermission=403
             // 所以这里可以直接转换，但为了保险起见，显式处理映射关系
-            
-            if (errorCode == ErrorCode.AuthFailed || errorCode == ErrorCode.TokenExpired)
+
+            if (errorCode is ErrorCode.AuthFailed or ErrorCode.TokenExpired)
             {
                 context.HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
             }
@@ -129,9 +127,12 @@ namespace Web.Filters
             {
                 context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden; // 默认禁止访问
             }
-            
+
             // 返回标准 ProblemDetails 或统一 ResponseMessage
             context.Result = new JsonResult(new ResponseMessage(errorCode, errorMsg, context.HttpContext));
         }
+
+        [GeneratedRegex(@"\{([a-zA-Z0-9_]+)\}")]
+        private static partial Regex MyRegex();
     }
 }

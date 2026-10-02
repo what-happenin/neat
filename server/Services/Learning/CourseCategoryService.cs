@@ -1,21 +1,12 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Helpers;
 using DataAccess.Database;
 using DataAccess.Extensions;
-using Contracts;
 using Contracts.Learning;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
-using Domain.Dtos;
-using Domain.Dtos.Common;
-using Domain.Dtos.Learning;
-using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Learning
 {
@@ -103,7 +94,7 @@ namespace Services.Learning
 
             // 以 ParentId 作为根起点构建轻量级树
             var normalizedParentId = param.ParentId.HasValue && param.ParentId.Value == 0 ? null : param.ParentId;
-            var tree = TreeHelper.BuildTree(allData, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
+            var tree = TreeHelper.BuildTree(allData, normalizedParentId, static c => c.ParentId, static c => c.Id, static (n, ch) => n.Children = ch, static c => c.SortOrder);
 
             // 映射为轻量级 DTO 树
             var dtoTree = _mapper.Map<List<OptionTreeDto>>(tree);
@@ -196,7 +187,10 @@ namespace Services.Learning
         public async Task<bool> DeleteAsync(Expression<Func<CourseCategory, bool>> funcWhere)
         {
             var targets = await _context.Set<CourseCategory>().Where(funcWhere).ToListAsync();
-            if (!targets.Any()) return false;
+            if (!targets.Any())
+            {
+                return false;
+            }
 
             foreach (var category in targets)
             {
@@ -204,7 +198,7 @@ namespace Services.Learning
                 var hasChildren = await _context.Set<CourseCategory>().AnyAsync(c => c.ParentId == category.Id);
                 if (hasChildren)
                 {
-                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name!;
+                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name;
                     throw new ResponseException($"分类[{name}]存在子分类，不允许删除");
                 }
 
@@ -212,7 +206,7 @@ namespace Services.Learning
                 var hasCourses = await _context.Set<Course>().AnyAsync(c => c.CategoryId == category.Id);
                 if (hasCourses)
                 {
-                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name!;
+                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name;
                     throw new ResponseException($"分类[{name}]已关联课程，不允许删除");
                 }
             }

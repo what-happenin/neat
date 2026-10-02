@@ -1,13 +1,11 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts.Notification;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -38,11 +36,11 @@ namespace Web.Controllers.Notification
         {
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<NotifyTemplateDto>())
             {
-                 throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
+                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
             }
 
             var list = await _notifyTemplateService.GetPageAsync(pageParam, searchParam);
-            
+
             var paginationMetadata = new
             {
                 totalCount = list.TotalCount,
@@ -65,7 +63,7 @@ namespace Web.Controllers.Notification
             var model = await _notifyTemplateService.QueryAsync<NotifyTemplate>(x => x.Id == id);
             if (model == null)
             {
-                 throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
+                throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
             }
             var result = _mapper.Map<NotifyTemplateDto>(model);
             return Ok(result);
@@ -82,7 +80,7 @@ namespace Web.Controllers.Notification
                 x => x.Type == (byte)type
                 && x.CallIndex != null
                 && x.CallIndex == callIndex);
-                
+
             if (model == null)
             {
                 throw new ResponseException(_textProvider.Get("Common.DataNotFound", callIndex));
@@ -102,8 +100,11 @@ namespace Web.Controllers.Notification
         [PermissionAuthorize(Permissions.System.NotifyTemplate.Add)]
         public async Task<IActionResult> Add([FromBody] NotifyTemplateReqDto modelDto)
         {
-            if (!ModelState.IsValid) return ValidationProblem(ModelState);
-            
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
             var model = await _notifyTemplateService.AddAsync(modelDto);
             var result = _mapper.Map<NotifyTemplateDto>(model);
             return Ok(result);
@@ -116,7 +117,10 @@ namespace Web.Controllers.Notification
         [PermissionAuthorize(Permissions.System.NotifyTemplate.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] NotifyTemplateReqDto modelDto)
         {
-            if (!ModelState.IsValid) return ValidationProblem(ModelState);
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
 
             await _notifyTemplateService.UpdateAsync(id, modelDto);
             return NoContent();
@@ -161,9 +165,16 @@ namespace Web.Controllers.Notification
         [PermissionAuthorize(Permissions.System.NotifyTemplate.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
-            if (string.IsNullOrEmpty(ids)) throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
+            if (string.IsNullOrEmpty(ids))
+            {
+                throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
+            }
+
             var listIds = ids.ToIEnumerable<int>();
-            if (listIds == null || !listIds.Any()) throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
+            if (listIds == null || !listIds.Any())
+            {
+                throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
+            }
 
             // 仅删除非系统默认模板
             await _notifyTemplateService.DeleteAsync(x => listIds.Contains(x.Id) && x.IsSystem == 0);

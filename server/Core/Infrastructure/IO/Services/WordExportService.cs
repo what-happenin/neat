@@ -1,7 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Models;
 
@@ -17,8 +13,7 @@ namespace Core.Infrastructure.IO.Services
 
         public Task<byte[]> ExportAsync<T>(IEnumerable<T> data, ExportOptions options)
         {
-
-            throw new NotImplementedException();
+            throw new NotSupportedException("Word (.docx) 导出尚未实现，请改用 Excel/CSV 导出。");
             //using var ms = new MemoryStream();
             //using (var doc = DocX.Create(ms))
             //{
@@ -61,7 +56,7 @@ namespace Core.Infrastructure.IO.Services
         /// <returns>Word 文件字节数组</returns>
         public Task<byte[]> GenerateCustomReportAsync(string title, string content)
         {
-            throw new NotImplementedException();
+            throw new NotSupportedException("自定义实训报告(Word)导出尚未实现。");
             //using var ms = new MemoryStream();
             //using (var doc = DocX.Create(ms))
             //{

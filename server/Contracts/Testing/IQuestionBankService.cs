@@ -1,9 +1,3 @@
-using Core.Enums;
-using Core.Helpers;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Testing;
-using Domain.Dtos.Common;
 using System.Linq.Expressions;
 
 using Microsoft.AspNetCore.JsonPatch;

@@ -5,10 +5,6 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +31,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -58,7 +54,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -75,7 +71,7 @@ namespace Web.Controllers
 
             //获取数据库列表
             var list = await _advertService.QueryListAsync<Adverts>(top,
-                x => (string.IsNullOrEmpty(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => string.IsNullOrEmpty(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "SortId,Id");
 
@@ -90,7 +86,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -109,7 +105,7 @@ namespace Web.Controllers
             var list = await _advertService.QueryPageAsync<Adverts>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrEmpty(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => string.IsNullOrEmpty(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "SortId,-Id");
 
@@ -133,7 +129,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.Add)]
         public async Task<IActionResult> Add([FromBody] AdvertsEditDto modelDto)
         {
@@ -143,7 +139,7 @@ namespace Web.Controllers
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
             //写入数据库
-            await _advertService.AddAsync<Adverts>(model);
+            await _advertService.AddAsync(model);
             //映射成DTO再返回，否则出错
             var result = _mapper.Map<AdvertsDto>(model);
             return Ok(result);
@@ -154,7 +150,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] AdvertsEditDto modelDto)
         {
@@ -181,7 +177,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<AdvertsEditDto> patchDocument)
         {
@@ -213,7 +209,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -231,7 +227,7 @@ namespace Web.Controllers
         /// 示例：/admin/advert?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Apply.Advert.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

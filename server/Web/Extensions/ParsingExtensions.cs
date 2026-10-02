@@ -1,5 +1,4 @@
 using Core.Infrastructure.Parsing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {

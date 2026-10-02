@@ -15,7 +15,7 @@ namespace Core.Helpers
         {
             StringBuilder sb = new();
 
-            var create = typeof(T).GetMethod("Create", new Type[] { });
+            var create = typeof(T).GetMethod("Create", []);
             using (T? crypt = (T?)create?.Invoke(null, null))
             {
                 if (crypt != null)
@@ -38,7 +38,7 @@ namespace Core.Helpers
             long i = 1;
             foreach (byte b in Guid.NewGuid().ToByteArray())
             {
-                i *= ((int)b + 1);
+                i *= b + 1;
             }
             string tempStr = string.Format("{0:x}", i - DateTime.Now.Ticks);
             if (tempStr.Length != 16)
@@ -74,9 +74,12 @@ namespace Core.Helpers
         public static string Number(int Length, bool Sleep)
         {
             if (Sleep)
-                System.Threading.Thread.Sleep(3);
+            {
+                Thread.Sleep(3);
+            }
+
             string result = "";
-            System.Random random = new();
+            Random random = new();
             for (int i = 0; i < Length; i++)
             {
                 result += random.Next(10).ToString();
@@ -99,14 +102,7 @@ namespace Core.Helpers
             {
                 char ch;
                 int num = random.Next();
-                if ((num % 2) == 0)
-                {
-                    ch = (char)(0x30 + ((ushort)(num % 10)));
-                }
-                else
-                {
-                    ch = (char)(0x41 + ((ushort)(num % 0x1a)));
-                }
+                ch = (num % 2) == 0 ? (char)(0x30 + ((ushort)(num % 10))) : (char)(0x41 + ((ushort)(num % 0x1a)));
                 str += ch.ToString();
             }
             return str;
@@ -118,7 +114,11 @@ namespace Core.Helpers
         public static int ObjToInt(this object thisValue)
         {
             int reval = 0;
-            if (thisValue == null) return 0;
+            if (thisValue == null)
+            {
+                return 0;
+            }
+
             if (thisValue != null && thisValue != DBNull.Value && int.TryParse(thisValue.ToString(), out reval))
             {
                 return reval;
@@ -167,7 +167,7 @@ namespace Core.Helpers
         /// </summary>
         public static string ObjToString(this object thisValue)
         {
-            return thisValue.ToString()?.Trim() ?? String.Empty;
+            return thisValue.ToString()?.Trim() ?? string.Empty;
         }
 
         /// <summary>
@@ -175,13 +175,13 @@ namespace Core.Helpers
         /// </summary>
         public static string ObjToString(this object thisValue, string errorValue)
         {
-            return thisValue.ToString()?.Trim()?? errorValue;
+            return thisValue.ToString()?.Trim() ?? errorValue;
         }
 
         /// <summary>
         /// Object转Decimal
         /// </summary>
-        public static Decimal ObjToDecimal(this object thisValue)
+        public static decimal ObjToDecimal(this object thisValue)
         {
             if (thisValue != null && thisValue != DBNull.Value && decimal.TryParse(thisValue.ToString(), out decimal reval))
             {
@@ -193,7 +193,7 @@ namespace Core.Helpers
         /// <summary>
         /// Object转Decimal
         /// </summary>
-        public static Decimal ObjToDecimal(this object thisValue, decimal errorValue)
+        public static decimal ObjToDecimal(this object thisValue, decimal errorValue)
         {
             if (thisValue != null && thisValue != DBNull.Value && decimal.TryParse(thisValue.ToString(), out decimal reval))
             {

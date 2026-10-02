@@ -1,7 +1,4 @@
 using AutoMapper;
-using Core.Helpers;
-using Domain.Entities;
-using Domain.Dtos;
 using Domain.Entities.System;
 using Domain.Dtos.System;
 
@@ -25,17 +22,17 @@ namespace Domain.Profiles
             CreateMap<SitePayments, SitePaymentsEditDto>();
             CreateMap<SitePayments, SitePaymentsClientDto>()
                 .ForMember(
-                    dest => dest.PaymentType,
-                    opt => opt.MapFrom(src => src.Payment == null ? 0 : src.Payment.Type))
+                    static dest => dest.PaymentType,
+                    static opt => opt.MapFrom(static src => src.Payment == null ? 0 : src.Payment.Type))
                 .ForMember(
-                    dest => dest.ImgUrl,
-                    opt => opt.MapFrom(src => src.Payment == null ? null : src.Payment.ImgUrl))
+                    static dest => dest.ImgUrl,
+                    static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.ImgUrl))
                 .ForMember(
-                    dest => dest.Remark,
-                    opt => opt.MapFrom(src => src.Payment == null ? null : src.Payment.Remark))
+                    static dest => dest.Remark,
+                    static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.Remark))
                 .ForMember(
-                    dest => dest.PayUrl,
-                    opt => opt.MapFrom(src => src.Payment == null ? null : src.Payment.PayUrl)
+                    static dest => dest.PayUrl,
+                    static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.PayUrl)
                 );
             //站点支付方式，将DTO映射到源数据
             CreateMap<SitePaymentsEditDto, SitePayments>();

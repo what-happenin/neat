@@ -1,8 +1,5 @@
-using Core.Helpers;
 using Contracts;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Domain.Dtos.Config;
 using Core.Constants;
 using Web.Filters;
 
@@ -74,7 +71,7 @@ namespace Web.Controllers.System
         {
             var config = await _configService.GetAsync<SmsConfig>();
             // 检查环境变量 (支持多种前缀，根据实际情况调整)
-            config.HasSecret = !string.IsNullOrEmpty(_configuration["Sms:SecretKey"]) 
+            config.HasSecret = !string.IsNullOrEmpty(_configuration["Sms:SecretKey"])
                             || !string.IsNullOrEmpty(_configuration["Tencent:SecretKey"])
                             || !string.IsNullOrEmpty(_configuration["Aliyun:AccessKeySecret"]);
             return Ok(config);

@@ -1,12 +1,14 @@
-using System;
-
 namespace Core.Infrastructure.Urls
 {
     public static class PathKeyHelper
     {
         public static bool IsAbsoluteUrl(string? value)
         {
-            if (string.IsNullOrWhiteSpace(value)) return false;
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
             var u = value.Trim();
             return u.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
                 || u.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
@@ -19,7 +21,11 @@ namespace Core.Infrastructure.Urls
         /// </summary>
         public static string ToObjectKey(string? urlOrPath)
         {
-            if (string.IsNullOrWhiteSpace(urlOrPath)) return string.Empty;
+            if (string.IsNullOrWhiteSpace(urlOrPath))
+            {
+                return string.Empty;
+            }
+
             var s = urlOrPath.Trim();
             if (IsAbsoluteUrl(s))
             {

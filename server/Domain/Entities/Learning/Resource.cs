@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -56,7 +54,7 @@ namespace Domain.Entities.Learning
         /// <summary>
         /// 浏览量
         /// </summary>
-        public int PageView { get; set; } = 0;
+        public int PageView { get; set; }
 
         /// <summary>
         /// 排序号
@@ -64,7 +62,7 @@ namespace Domain.Entities.Learning
         [Display(Name = "排序号")]
 
         public int SortOrder { get; set; } = 0;
-        
+
         /// <summary>
         /// 是否启用
         /// </summary>

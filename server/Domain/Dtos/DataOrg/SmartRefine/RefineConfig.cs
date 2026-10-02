@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Domain.Dtos.DataOrg.SmartRefine
 {
     public class RefineConfig
@@ -22,7 +20,7 @@ namespace Domain.Dtos.DataOrg.SmartRefine
         /// <summary>
         /// 是否开启严格模式 (开启后若校验失败则标记为 Failed)
         /// </summary>
-        public bool StrictMode { get; set; } = false;
+        public bool StrictMode { get; set; }
 
         /// <summary>
         /// 模板名称 (快照)

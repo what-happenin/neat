@@ -1,5 +1,4 @@
 using Newtonsoft.Json;
-using Domain.OAuth.QQ;
 
 namespace Domain.OAuth.WeChat
 {
@@ -97,7 +96,7 @@ namespace Domain.OAuth.WeChat
         /// <summary>
         /// 用户特权信息，json数组，如微信沃卡用户为（chinaunicom）
         /// </summary>
-        [JsonProperty("Privilege")]
+        [JsonProperty(nameof(Privilege))]
         public string[]? Privilege { get; set; }
 
         /// <summary>

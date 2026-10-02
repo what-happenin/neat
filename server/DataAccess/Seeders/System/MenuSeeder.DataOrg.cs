@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Core.Constants;
 
 namespace DataAccess.Seeders.System
@@ -9,7 +8,8 @@ namespace DataAccess.Seeders.System
         {
             var root = new MenuNode(600, "数据整理", "dataorg_root", Permissions.DataOrg.Root, "", "iconfont icon-stats-full", "home/index.vue", "", "DataOrg", "show")
             {
-                SortId = 60, IsSystem = false
+                SortId = 60,
+                IsSystem = false
             };
 
             root.AddChild(new MenuNode(610, "智能清洗", "smart_refine", Permissions.DataOrg.SmartRefine.View, "/data-org/refine/list", "", "data-org/refine/list.vue", "/data-org/refine/list", "SmartRefine", "show,view,add,edit,delete") { SortId = 10 });

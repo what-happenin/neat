@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities.Learning;
 using Domain.Dtos.Login;
 
 namespace Domain.Dtos.Apply
@@ -7,7 +6,7 @@ namespace Domain.Dtos.Apply
     /// <summary>
     /// 留言反馈(显示)
     /// </summary>
-    public class FeedbacksDto: FeedbacksEditDto
+    public class FeedbacksDto : FeedbacksEditDto
     {
         /// <summary>
         /// 自增ID

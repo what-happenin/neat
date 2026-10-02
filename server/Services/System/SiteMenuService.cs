@@ -1,17 +1,12 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities.System;
-using Domain.Dtos.System;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using Domain.Dtos.Common;
-using Services;
 
 namespace Services.System
 {
@@ -54,7 +49,7 @@ namespace Services.System
             // 3. 构建树
             var dtoList = _mapper.Map<List<SiteMenusDto>>(allData);
             var dtoTree = TreeHelper.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
-            
+
             return dtoTree;
         }
 
@@ -63,7 +58,7 @@ namespace Services.System
         /// </summary>
         public async Task<IEnumerable<SiteMenusDto>> GetTreeAsync(string cacheKey, long? parentId)
         {
-            string className = typeof(SiteMenus).Name;
+            string className = nameof(SiteMenus);
             string classKey = $"{className}:List:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
@@ -93,14 +88,14 @@ namespace Services.System
             // 限制数量
             var finalLimit = Math.Min(Math.Max(limit, 1), 500);
             var take = finalLimit + 1;
-            query = query.OrderBy(c => c.SortOrder); 
+            query = query.OrderBy(c => c.SortOrder);
             var pulled = await query.Take(take).ToListAsync();
             var hasMore = pulled.Count > finalLimit;
             var allData = hasMore ? pulled.Take(finalLimit).ToList() : pulled;
 
             // 构建树
             var dtoList = _mapper.Map<List<SiteMenusDto>>(allData);
-            
+
             var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
             var tree = TreeHelper.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
 
@@ -120,7 +115,10 @@ namespace Services.System
         {
             // 1. 查找符合条件的节点
             var targets = await _context.Set<SiteMenus>().Where(funcWhere).ToListAsync();
-            if (targets.Count == 0) return false;
+            if (targets.Count == 0)
+            {
+                return false;
+            }
 
             // 2. 查找所有需要删除的节点 ID (包含子孙)
             var allIdsToDelete = new HashSet<long>();
@@ -134,7 +132,10 @@ namespace Services.System
                         .Where(x => x.Path != null && x.Path.StartsWith(target.Path) && x.Id != target.Id)
                         .Select(x => x.Id)
                         .ToListAsync();
-                    foreach (var childId in children) allIdsToDelete.Add(childId);
+                    foreach (var childId in children)
+                    {
+                        allIdsToDelete.Add(childId);
+                    }
                 }
             }
 
@@ -144,12 +145,12 @@ namespace Services.System
             var entitiesToDelete = await _context.Set<SiteMenus>().Where(x => allIdsToDelete.Contains(x.Id)).ToListAsync();
             _context.RemoveRange(entitiesToDelete);
 
-            var result = await this.SaveAsync();
-            
+            var result = await SaveAsync();
+
             // 删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<SiteMenus>(true);
+                await RemoveCacheAsync<SiteMenus>(true);
             }
             return result;
         }
@@ -175,21 +176,24 @@ namespace Services.System
 
             // 2. 校验同级名称重复
             var exists = await _context.Set<SiteMenus>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
-            if (exists) throw new ResponseException($"同级下已存在名称为[{entity.Name}]的菜单");
+            if (exists)
+            {
+                throw new ResponseException($"同级下已存在名称为[{entity.Name}]的菜单");
+            }
 
             // 3. 计算 Level
             entity.Level = (parent?.Level ?? 0) + 1;
 
             // 4. 保存获取 ID
             await _context.Set<SiteMenus>().AddAsync(entity);
-            await this.SaveAsync();
+            await SaveAsync();
 
             // 5. 计算并更新 Path
             entity.Path = parent != null ? $"{parent.Path}{entity.Id}," : $",{entity.Id},";
             await SaveAsync(); // 二次保存 Path
 
             // 清除缓存
-            await this.RemoveCacheAsync<SiteMenus>(true);
+            await RemoveCacheAsync<SiteMenus>(true);
 
             return entity;
         }
@@ -208,12 +212,22 @@ namespace Services.System
             _mapper.Map(reqDto, entity);
 
             // 规范化 ParentId
-            if (entity.ParentId == 0) entity.ParentId = null;
-            if (entity.ParentId == id) throw new ResponseException("父级不能是自己");
+            if (entity.ParentId == 0)
+            {
+                entity.ParentId = null;
+            }
+
+            if (entity.ParentId == id)
+            {
+                throw new ResponseException("父级不能是自己");
+            }
 
             // 1. 校验同级名称重复 (排除自己)
             var exists = await _context.Set<SiteMenus>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
-            if (exists) throw new ResponseException($"同级下已存在名称为[{entity.Name}]的菜单");
+            if (exists)
+            {
+                throw new ResponseException($"同级下已存在名称为[{entity.Name}]的菜单");
+            }
 
             // 2. 处理父级变更 -> 级联更新 Path
             if (oldParentId != entity.ParentId)
@@ -222,7 +236,7 @@ namespace Services.System
                 {
                     var newParent = await _context.Set<SiteMenus>().FindAsync(entity.ParentId.Value)
                          ?? throw new ResponseException($"父级菜单[{entity.ParentId}]不存在");
-                    
+
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
                     {
                         throw new ResponseException("不能将节点移动到自己的子节点下");
@@ -240,17 +254,20 @@ namespace Services.System
                 await UpdateChildrenPathAsync(id, oldPath, entity.Path, entity.Level);
             }
 
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             if (result)
             {
-                await this.RemoveCacheAsync<SiteMenus>(true);
+                await RemoveCacheAsync<SiteMenus>(true);
             }
             return result;
         }
 
         private async Task UpdateChildrenPathAsync(long parentId, string? oldParentPath, string newParentPath, int newParentLevel)
         {
-            if (string.IsNullOrEmpty(oldParentPath)) return;
+            if (string.IsNullOrEmpty(oldParentPath))
+            {
+                return;
+            }
 
             var children = await _context.Set<SiteMenus>()
                 .Where(x => x.Path != null && x.Path.StartsWith(oldParentPath) && x.Id != parentId)

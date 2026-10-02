@@ -1,19 +1,12 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using DataAccess.Database;
-using Contracts;
 using Contracts.Learning;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
-using Domain.Dtos.Learning;
-using Domain.Dtos.Common;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Learning
 {
@@ -209,7 +202,10 @@ namespace Services.Learning
         public async Task<bool> DeleteAsync(Expression<Func<Chapter, bool>> funcWhere)
         {
             var targets = await _context.Set<Chapter>().Where(funcWhere).ToListAsync();
-            if (!targets.Any()) return false;
+            if (!targets.Any())
+            {
+                return false;
+            }
 
             foreach (var chapter in targets)
             {
@@ -217,7 +213,7 @@ namespace Services.Learning
                 var hasChildren = await _context.Set<Chapter>().AnyAsync(c => c.ParentId == chapter.Id);
                 if (hasChildren)
                 {
-                    var name = string.IsNullOrWhiteSpace(chapter.Name) ? chapter.Id.ToString() : chapter.Name!;
+                    var name = string.IsNullOrWhiteSpace(chapter.Name) ? chapter.Id.ToString() : chapter.Name;
                     throw new ResponseException($"章节[{name}]存在子章节，不允许删除");
                 }
 
@@ -225,7 +221,7 @@ namespace Services.Learning
                 var hasContents = await _context.Set<Content>().AnyAsync(c => c.ChapterId == chapter.Id);
                 if (hasContents)
                 {
-                    var name = string.IsNullOrWhiteSpace(chapter.Name) ? chapter.Id.ToString() : chapter.Name!;
+                    var name = string.IsNullOrWhiteSpace(chapter.Name) ? chapter.Id.ToString() : chapter.Name;
                     throw new ResponseException($"章节[{name}]已关联内容，不允许删除");
                 }
             }

@@ -10,8 +10,15 @@ namespace Core.Infrastructure.BackgroundJobs
         public static string EveryMinute => Cron.Minutely();
         public static string Every5Minutes => "*/5 * * * *";
         public static string Hourly => Cron.Hourly();
-        public static string DailyAt(int hour, int minute = 0) => Cron.Daily(hour, minute);
-        public static string Weekly(DayOfWeek dow, int hour, int minute = 0) => Cron.Weekly(dow, hour, minute);
+        public static string DailyAt(int hour, int minute = 0)
+        {
+            return Cron.Daily(hour, minute);
+        }
+
+        public static string Weekly(DayOfWeek dow, int hour, int minute = 0)
+        {
+            return Cron.Weekly(dow, hour, minute);
+        }
     }
 }
 

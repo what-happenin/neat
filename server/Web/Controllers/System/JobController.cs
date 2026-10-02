@@ -1,10 +1,7 @@
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Domain.Entities.System;
-using Domain.Enums.System;
 using Newtonsoft.Json;
-using Domain.Dtos.System;
 
 namespace Web.Controllers.System
 {
@@ -30,7 +27,7 @@ namespace Web.Controllers.System
         /// 分页查询任务列表（对象化查询参数）
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetJobs([FromQuery] JobParameter searchParam, [FromQuery] Domain.Abstractions.Dtos.PageParameter pageParam)
+        public async Task<IActionResult> GetJobs([FromQuery] JobParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             var page = await _jobService.QueryJobsAsync(pageParam, searchParam);
             WritePaginationHeader(page.TotalCount, pageParam.PageIndex, pageParam.PageSize, page.TotalPages);
@@ -44,7 +41,11 @@ namespace Web.Controllers.System
         public async Task<ActionResult<Job>> GetJob([FromRoute] long id)
         {
             var job = await _jobService.GetAsync(id);
-            if (job == null) return NotFound();
+            if (job == null)
+            {
+                return NotFound();
+            }
+
             return Ok(job);
         }
 
@@ -53,7 +54,7 @@ namespace Web.Controllers.System
         /// </summary>
         [HttpGet("{id:long}/items")]
         public async Task<IActionResult> GetJobItems([FromRoute] long id, [FromQuery] JobItemParameter searchParam,
-            [FromQuery] Domain.Abstractions.Dtos.PageParameter pageParam)
+            [FromQuery] PageParameter pageParam)
         {
             var page = await _jobService.QueryJobItemsAsync(id, pageParam, searchParam);
             WritePaginationHeader(page.TotalCount, pageParam.PageIndex, pageParam.PageSize, page.TotalPages);

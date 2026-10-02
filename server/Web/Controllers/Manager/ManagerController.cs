@@ -1,22 +1,13 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
-using Core.Infrastructure.Email;
 using Contracts;
-using Domain.Entities;
-using Domain.Entities.Manager;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
-using System.Net;
-using System.Collections.Generic;
-using Microsoft.Extensions.Logging;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using Core.Constants;
@@ -56,7 +47,7 @@ namespace Web.Controllers.Manager
             }
             //查询数据库获取实体
 #pragma warning disable CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
-            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles).ThenInclude(ur => ur.Role))
+            var model = await _managerService.QueryAsync<Managers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x.UserRoles).ThenInclude(ur => ur.Role))
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 #pragma warning restore CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
 
@@ -84,7 +75,7 @@ namespace Web.Controllers.Manager
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            
+
             var list = await _managerService.GetPageAsync(pageParam, searchParam);
 
             //x-pagination
@@ -184,7 +175,7 @@ namespace Web.Controllers.Manager
             {
                 throw new ResponseException("传输参数不可为空");
             }
-            
+
             await _managerService.DeleteBatchAsync(ids);
             return NoContent();
         }
@@ -202,13 +193,13 @@ namespace Web.Controllers.Manager
             {
                 throw new ResponseException("传输参数不可为空");
             }
-            
+
             await _managerService.UpdateStatusBatchAsync(dto.Ids, dto.Status);
             return NoContent();
         }
         #endregion
 
-        
+
         #region 导入导出接口 ==========================
 
         /// <summary>
@@ -251,7 +242,9 @@ namespace Web.Controllers.Manager
         public async Task<IActionResult> Import(IFormFile file)
         {
             if (file == null || file.Length == 0)
+            {
                 return BadRequest(new { message = "请上传文件" });
+            }
 
             using var stream = file.OpenReadStream();
 
@@ -288,7 +281,7 @@ namespace Web.Controllers.Manager
             {
                 return ValidationProblem(ModelState);
             }
-            
+
             var result = await _managerService.RegisterManagerAsync(dto);
             return Ok(result);
         }
@@ -345,7 +338,7 @@ namespace Web.Controllers.Manager
             }
             //查询数据库获取实体
             int userId = _userService.GetUserId();
-            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x!.UserRoles))
+            var model = await _managerService.QueryAsync<Managers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x.UserRoles))
                 ?? throw new ResponseException("用户不存在或已删除，请重试");
 
             //根据字段进行塑形

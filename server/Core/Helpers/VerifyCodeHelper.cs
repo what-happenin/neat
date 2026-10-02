@@ -18,7 +18,10 @@ namespace Core.Helpers
             // Add "DejaVu Sans" for Linux support
             string[] fonts = { "Verdana", "Microsoft Sans Serif", "Comic Sans MS", "Arial", "DejaVu Sans" };
 
-            if (width == 0) width = captchaCode.Length * 20;
+            if (width == 0)
+            {
+                width = captchaCode.Length * 20;
+            }
 
             using var surface = SKSurface.Create(new SKImageInfo(width, height));
             var canvas = surface.Canvas;
@@ -86,10 +89,16 @@ namespace Core.Helpers
             for (int i = 0; i < codeLength; i++)
             {
                 if (temp != -1)
+                {
                     random = new Random(i * temp * unchecked((int)DateTime.Now.Ticks));
+                }
+
                 var index = random.Next(array.Length);
                 if (temp != -1 && temp == index)
+                {
                     return RandomCode(codeLength);
+                }
+
                 temp = index;
                 captcheCode += array[index];
             }

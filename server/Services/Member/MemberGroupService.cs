@@ -1,9 +1,6 @@
 using DataAccess.Database;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using Contracts;
-
-using Services.System;
 
 namespace Services.Member
 {
@@ -11,5 +8,6 @@ namespace Services.Member
     /// 会员组接口实现
     /// </summary>
     public class MemberGroupService(AppDbContext context, ICacheService cacheService)
-        : BaseService(context, cacheService), IMemberGroupService { }
+        : BaseService(context, cacheService), IMemberGroupService
+    { }
 }

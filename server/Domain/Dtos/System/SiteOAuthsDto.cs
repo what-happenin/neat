@@ -5,7 +5,7 @@ namespace Domain.Dtos.System
     /// <summary>
     /// 第三方开放平台(显示)
     /// </summary>
-    public class SiteOAuthsDto: SiteOAuthsEditDto
+    public class SiteOAuthsDto : SiteOAuthsEditDto
     {
         /// <summary>
         /// 自增ID

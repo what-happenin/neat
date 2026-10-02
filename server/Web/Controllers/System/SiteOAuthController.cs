@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -34,7 +30,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -57,7 +53,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -73,7 +69,7 @@ namespace Web.Controllers.Application
             }
             //获取数据库列表
             var resultFrom = await _oAuthService.QueryListAsync<SiteOAuths>(top,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(o => o.Site),
                 searchParam.OrderBy ?? "SortId,Id");
 
@@ -88,7 +84,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -131,7 +127,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Add)]
         public async Task<IActionResult> Add([FromBody] SiteOAuthsEditDto modelDto)
         {
@@ -152,7 +148,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteOAuthsEditDto modelDto)
         {
@@ -179,7 +175,7 @@ namespace Web.Controllers.Application
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteOAuthsEditDto> patchDocument)
         {
@@ -211,7 +207,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -229,7 +225,7 @@ namespace Web.Controllers.Application
         /// 示例：/admin/site/oauth?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

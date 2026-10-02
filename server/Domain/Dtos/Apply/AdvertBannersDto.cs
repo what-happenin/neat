@@ -1,12 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities.Learning;
 
 namespace Domain.Dtos.Apply
 {
     /// <summary>
     /// 广告内容(显示)
     /// </summary>
-    public class AdvertBannersDto: AdvertBannersEditDto
+    public class AdvertBannersDto : AdvertBannersEditDto
     {
         /// <summary>
         /// 自增ID

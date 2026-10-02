@@ -1,8 +1,5 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using Domain.Enums.Testing;
-using Domain.Dtos;
-using Domain.Entities.Testing;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Testing

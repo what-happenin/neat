@@ -1,4 +1,3 @@
-using System;
 using AutoMapper;
 using Core.Helpers;
 using Core.Infrastructure.Urls;
@@ -15,7 +14,10 @@ namespace Domain.Profiles.Resolvers
 
         public string? Resolve(TSource source, TDestination destination, string? sourceMember, string? destMember, ResolutionContext context)
         {
-            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember;
+            if (string.IsNullOrWhiteSpace(sourceMember))
+            {
+                return destMember;
+            }
             // 借助 HtmlAgilityPack 进行DOM解析与改写（更稳健，覆盖引号/无引号/srcset等场景）
             return HtmlHelper.RewriteHtmlToPublicUrls(sourceMember, url => _provider.ToPublicUrl(url) ?? url, handleSrcset: true);
         }
@@ -31,7 +33,10 @@ namespace Domain.Profiles.Resolvers
 
         public string Resolve(TSource source, TDestination destination, string? sourceMember, string destMember, ResolutionContext context)
         {
-            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(sourceMember))
+            {
+                return destMember ?? string.Empty;
+            }
             // 借助 HtmlAgilityPack 进行DOM解析与改写
             var result = HtmlHelper.RewriteHtmlToPublicUrls(sourceMember, url => _provider.ToPublicUrl(url) ?? url, handleSrcset: true);
             return result ?? string.Empty;
@@ -45,7 +50,10 @@ namespace Domain.Profiles.Resolvers
     {
         public string? Resolve(TSource source, TDestination destination, string? sourceMember, string? destMember, ResolutionContext context)
         {
-            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember;
+            if (string.IsNullOrWhiteSpace(sourceMember))
+            {
+                return destMember;
+            }
             // 将绝对URL与相对路径统一归一化为 "/key" 形式
             return HtmlHelper.RewriteHtmlToRelativePaths(sourceMember, PathKeyHelper.ToRelativePath, handleSrcset: true);
         }
@@ -58,7 +66,10 @@ namespace Domain.Profiles.Resolvers
     {
         public string Resolve(TSource source, TDestination destination, string? sourceMember, string destMember, ResolutionContext context)
         {
-            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(sourceMember))
+            {
+                return destMember ?? string.Empty;
+            }
             // 将绝对URL与相对路径统一归一化为 "/key" 形式
             var result = HtmlHelper.RewriteHtmlToRelativePaths(sourceMember, PathKeyHelper.ToRelativePath, handleSrcset: true);
             return result ?? string.Empty;
@@ -72,7 +83,11 @@ namespace Domain.Profiles.Resolvers
     {
         public string? Resolve(TSource source, TDestination destination, string? sourceMember, string? destMember, ResolutionContext context)
         {
-            if (string.IsNullOrWhiteSpace(sourceMember)) return destMember;
+            if (string.IsNullOrWhiteSpace(sourceMember))
+            {
+                return destMember;
+            }
+
             return PathKeyHelper.ToRelativePath(sourceMember);
         }
     }

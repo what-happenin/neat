@@ -1,7 +1,5 @@
-using Xunit;
 using FluentAssertions;
 using System.Net.Http.Json;
-using System.Threading.Tasks;
 using IntegrationTests.Setup;
 using System.Net;
 using Domain.Dtos.Login;
@@ -34,10 +32,10 @@ namespace IntegrationTests.Api
 
             // Assert (断言)
             response.StatusCode.Should().Be(HttpStatusCode.OK);
-            
+
             // 使用 JsonElement 解析返回的 JSON 数据
             var profile = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
-            
+
             // 验证返回结构中包含用户名 (默认驼峰命名 userName)
             // 如果后端配置了 PascalCase，则可能是 UserName
             if (profile.TryGetProperty("userName", out var userName))
@@ -61,7 +59,7 @@ namespace IntegrationTests.Api
             // Arrange (准备)
             // 清除之前的认证头，确保是匿名访问
             _client.DefaultRequestHeaders.Authorization = null;
-            
+
             // 构造错误的登录信息
             // 注意：这里需要模拟真实的 LoginDto 结构，包含验证码等字段（虽然测试环境可能Mock了验证码）
             // 根据 CustomWebApplicationFactory.AuthenticateAsync 的逻辑，我们需要匹配验证码逻辑
@@ -85,12 +83,12 @@ namespace IntegrationTests.Api
             {
                 var result = await response.Content.ReadFromJsonAsync<dynamic>();
                 // 假设返回结构有 code 字段
-                 // 如果是标准 ApiResponse，code usually 0 or 200 for success
-                 // 错误密码应该导致非成功状态
-                 // 由于不确定具体实现，这里暂时只断言 status code not OK or content indicates failure
-                 // 但通常 RESTful API 登录失败应返回 400/401
+                // 如果是标准 ApiResponse，code usually 0 or 200 for success
+                // 错误密码应该导致非成功状态
+                // 由于不确定具体实现，这里暂时只断言 status code not OK or content indicates failure
+                // 但通常 RESTful API 登录失败应返回 400/401
             }
-            else 
+            else
             {
                 response.StatusCode.Should().NotBe(HttpStatusCode.OK);
             }

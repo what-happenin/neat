@@ -1,6 +1,5 @@
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
-using System.Linq;
 
 namespace DataAccess.Extensions
 {
@@ -11,7 +10,10 @@ namespace DataAccess.Extensions
         /// </summary>
         public static IQueryable<Announcement> ApplyFilters(this IQueryable<Announcement> query, AnnouncementParameter? searchParam)
         {
-            if (searchParam == null) return query;
+            if (searchParam == null)
+            {
+                return query;
+            }
 
             if (searchParam.Status.HasValue)
             {
@@ -42,7 +44,10 @@ namespace DataAccess.Extensions
         /// </summary>
         public static IQueryable<UserMessage> ApplyFilters(this IQueryable<UserMessage> query, UserMessageParameter? searchParam)
         {
-            if (searchParam == null) return query;
+            if (searchParam == null)
+            {
+                return query;
+            }
 
             if (searchParam.Type.HasValue)
             {

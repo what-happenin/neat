@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -116,7 +114,7 @@ namespace Domain.Entities.Testing
         [Comment("题目总数")]
         public int QuestionCount { get; set; } = 0;
 
-        
+
 
         /// <summary>
         /// 试卷标签（JSON格式）
@@ -132,7 +130,7 @@ namespace Domain.Entities.Testing
         [Display(Name = "关联题库")]
         [Comment("关联题库ID")]
         public long? QuestionBankId { get; set; }
-       
+
 
         // -----导航属性-----
 

@@ -5,7 +5,6 @@ using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
-using Xunit;
 
 namespace IntegrationTests.Api
 {
@@ -170,7 +169,10 @@ namespace IntegrationTests.Api
         }
 
         /// <summary>生成唯一菜单标识（Code 与 Name 均需唯一且 ≤50/100 字符）。</summary>
-        private static string NewCode(string prefix) => prefix + TestId.UniqueSuffix();
+        private static string NewCode(string prefix)
+        {
+            return prefix + TestId.UniqueSuffix();
+        }
 
         /// <summary>新增菜单并返回响应 JSON（断言 200）。</summary>
         private async Task<JsonElement> CreateMenuAsync(string code, string name, int parentId)

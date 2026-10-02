@@ -7,9 +7,15 @@ namespace IntegrationTests.Data
     public static class TestId
     {
         /// <summary>生成带下划线前缀的唯一后缀（例如 <c>_a1b2c3...</c>）。</summary>
-        public static string UniqueSuffix() => "_" + Guid.NewGuid().ToString("N");
+        public static string UniqueSuffix()
+        {
+            return "_" + Guid.NewGuid().ToString("N");
+        }
 
         /// <summary>生成 32 位无横线 GUID 字符串。</summary>
-        public static string NewId() => Guid.NewGuid().ToString("N");
+        public static string NewId()
+        {
+            return Guid.NewGuid().ToString("N");
+        }
     }
 }

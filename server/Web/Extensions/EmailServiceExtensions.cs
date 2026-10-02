@@ -1,5 +1,4 @@
 using Core.Infrastructure.Email;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Web.Extensions
 {

@@ -1,9 +1,5 @@
-using Core.Enums;
-using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Identity;
-using System.Security.Claims;
 
 namespace Web.Handler
 {
@@ -43,16 +39,16 @@ namespace Web.Handler
             // 3. 检查 Claims 中的权限
             // 记录用户拥有的所有权限Claims以便调试
             var userPermissions = user.Claims
-                .Where(c => c.Type == "permission" || c.Type == "Permission") // 假设ClaimType是permission，如果不确定可以打印所有
+                .Where(c => c.Type is "permission" or "Permission") // 假设ClaimType是permission，如果不确定可以打印所有
                 .Select(c => c.Value)
                 .ToList();
 
             // 为了更彻底的调试，如果上面没找到，尝试匹配所有Claims
-            if (!userPermissions.Any()) 
+            if (!userPermissions.Any())
             {
-                 // 有可能 ClaimType 不是 "permission"，而是默认的 Role 或其他
-                 // 这里简单记录所有非标准 Claims
-                 userPermissions = user.Claims.Select(c => $"{c.Type}:{c.Value}").ToList();
+                // 有可能 ClaimType 不是 "permission"，而是默认的 Role 或其他
+                // 这里简单记录所有非标准 Claims
+                userPermissions = user.Claims.Select(c => $"{c.Type}:{c.Value}").ToList();
             }
 
             if (user.Claims.Any(x => x.Value.Equals(requiredPermission, StringComparison.OrdinalIgnoreCase)))
@@ -62,7 +58,7 @@ namespace Web.Handler
             }
             else
             {
-                _logger.LogWarning("[Permission] User {User} DENIED access to {Permission}. User has: {UserPermissions}", 
+                _logger.LogWarning("[Permission] User {User} DENIED access to {Permission}. User has: {UserPermissions}",
                     userName, requiredPermission, string.Join(", ", userPermissions));
             }
 

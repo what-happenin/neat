@@ -3,10 +3,7 @@ using Domain.Entities.Testing;
 using Domain.Dtos.Testing;
 using Domain.Enums.Testing;
 using Newtonsoft.Json;
-using System;
 using Domain.Profiles.Resolvers;
-using Domain.Entities.Learning;
-using Domain.Dtos.Common;
 
 using Core.Helpers;
 
@@ -18,10 +15,10 @@ namespace Domain.Profiles.Testing
     public class TestingProfile : Profile
     {
         public TestingProfile()
-        {   
+        {
             // QuestionBank -> DTO（封面出库转URL）
             CreateMap<QuestionBank, QuestionBankDto>()
-                .ForMember(d => d.Cover, opt => opt.MapFrom<UrlFromPathResolver<QuestionBank, QuestionBankDto>, string?>(src => src.Cover));
+                .ForMember(static d => d.Cover, static opt => opt.MapFrom<UrlFromPathResolver<QuestionBank, QuestionBankDto>, string?>(static src => src.Cover));
             // DTO -> QuestionBank
             CreateMap<QuestionBankReqDto, QuestionBank>();
             // 双向映射（用于 Patch 等场景）
@@ -29,17 +26,17 @@ namespace Domain.Profiles.Testing
 
             // 实体 -> DTO（显示）
             CreateMap<Question, QuestionDto>()
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToPublicUrlStringResolver<Question, QuestionDto>, string?>(src => src.Content));
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToPublicUrlStringResolver<Question, QuestionDto>, string?>(static src => src.Content));
             // DTO（新增/编辑） -> 实体（富文本入库归一化）
             CreateMap<QuestionReqDto, Question>()
-                .ForMember(d => d.Content, opt => opt.MapFrom<HtmlToRelativePathStringResolver<QuestionReqDto, Question>, string?>(src => src.Content));
+                .ForMember(static d => d.Content, static opt => opt.MapFrom<HtmlToRelativePathStringResolver<QuestionReqDto, Question>, string?>(static src => src.Content));
             CreateMap<Question, QuestionReqDto>();
 
             // 题目分类 -> 树/选项树/客户端
             CreateMap<QuestionCategory, QuestionCategoryDto>();
             CreateMap<QuestionCategoryReqDto, QuestionCategory>();
             CreateMap<QuestionCategory, QuestionCategoryReqDto>();
-            CreateMap<QuestionCategory, Domain.Dtos.Common.OptionTreeDto>();
+            CreateMap<QuestionCategory, Dtos.Common.OptionTreeDto>();
 
             // 试卷
             CreateMap<TestPaper, TestPaperDto>();
@@ -68,15 +65,15 @@ namespace Domain.Profiles.Testing
 
             // QoRecognizedQuestionDto -> QuestionReqDto（用于入库映射）
             CreateMap<QoRecognizedQuestionDto, QuestionReqDto>()
-                .ForMember(d => d.Type, opt => opt.MapFrom(s => MapQuestionType(s.type)))
-                .ForMember(d => d.Title, opt => opt.MapFrom(s => (string?)null))
-                .ForMember(d => d.Content, opt => opt.MapFrom(s => s.stem ?? string.Empty))
-                .ForMember(d => d.Options, opt => opt.MapFrom(s => s.options != null ? JsonConvert.SerializeObject(s.options) : null))
-                .ForMember(d => d.Answer, opt => opt.MapFrom(s => s.answer ?? string.Empty))
-                .ForMember(d => d.Explanation, opt => opt.MapFrom(s => s.analysis))
-                .ForMember(d => d.Difficulty, opt => opt.MapFrom(s => MapDifficulty(s.difficulty)))
-                .ForMember(d => d.Score, opt => opt.MapFrom(s => s.score))
-                .ForMember(d => d.Tags, opt => opt.MapFrom(s => s.knowledgePoints))
+                .ForMember(static d => d.Type, static opt => opt.MapFrom(static s => MapQuestionType(s.type)))
+                .ForMember(static d => d.Title, static opt => opt.MapFrom(static s => (string?)null))
+                .ForMember(static d => d.Content, static opt => opt.MapFrom(static s => s.stem ?? string.Empty))
+                .ForMember(static d => d.Options, static opt => opt.MapFrom(static s => s.options != null ? JsonConvert.SerializeObject(s.options) : null))
+                .ForMember(static d => d.Answer, static opt => opt.MapFrom(static s => s.answer ?? string.Empty))
+                .ForMember(static d => d.Explanation, static opt => opt.MapFrom(static s => s.analysis))
+                .ForMember(static d => d.Difficulty, static opt => opt.MapFrom(static s => MapDifficulty(s.difficulty)))
+                .ForMember(static d => d.Score, static opt => opt.MapFrom(static s => s.score))
+                .ForMember(static d => d.Tags, static opt => opt.MapFrom(static s => s.knowledgePoints))
                 // 其余由上层填写（题库、分类、可见性等）
                 ;
         }

@@ -1,22 +1,11 @@
 using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using DataAccess.Database;
-using Contracts;
 using Contracts.Learning;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
-using Domain.Dtos;
-using Domain.Dtos.Learning;
 using System.Linq.Expressions;
-using Domain.Dtos.Common;
-using System.Linq;
-using Domain.Entities;
-
-using Services.System;
 using Core.Models;
 
 namespace Services.Learning
@@ -63,14 +52,14 @@ namespace Services.Learning
             // 关键字：名称/内容
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = searchParam.Keyword!.Trim();
+                var kw = searchParam.Keyword.Trim();
                 q = q.Where(r => (r.Name != null && r.Name.Contains(kw))
                                || (r.Content != null && r.Content.Contains(kw)));
             }
 
             return q;
         }
-            
+
 
         /// <summary>
         /// 资源下拉/选择（轻量，不分页，受 limit 约束）
@@ -80,11 +69,11 @@ namespace Services.Learning
             var q = BuildResourceQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<Resource>(q, "SortOrder,-Id");
+            q = LinqExtensions.OrderByBatch(q, "SortOrder,-Id");
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(r => new OptionDto { Id = r.Id, Name = r.Name! })
+            var rows = await q.Select(static r => new OptionDto { Id = r.Id, Name = r.Name })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();
@@ -107,10 +96,10 @@ namespace Services.Learning
             var query = BuildResourceQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
-            query = LinqExtensions.OrderByBatch<Resource>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 直接使用导航属性进行联结加载（无需数据库外键约束）
-            query = query.Include(r => r.CourseRelations).ThenInclude(m => m.Course);
+            query = query.Include(static r => r.CourseRelations).ThenInclude(static m => m.Course);
 
             // 分页（实体分页 -> DTO 映射 -> 重建分页对象，保持元信息）
             var page = await PaginationList<Resource>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);

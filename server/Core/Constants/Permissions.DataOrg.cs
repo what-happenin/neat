@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Constants
 {
     public partial class Permissions

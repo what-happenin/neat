@@ -1,7 +1,6 @@
 using Core.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Concurrent;
-using System.Reflection;
 
 namespace Web.Controllers.System
 {
@@ -16,7 +15,7 @@ namespace Web.Controllers.System
     {
         // Cache: EnumName -> EnumType
         private static readonly ConcurrentDictionary<string, Type> _enumTypeCache = new(StringComparer.OrdinalIgnoreCase);
-        private static bool _isInitialized = false;
+        private static bool _isInitialized;
         private static readonly object _lock = new();
 
         public EnumController()
@@ -26,23 +25,30 @@ namespace Web.Controllers.System
 
         private void Initialize()
         {
-            if (_isInitialized) return;
+            if (_isInitialized)
+            {
+                return;
+            }
+
             lock (_lock)
             {
-                if (_isInitialized) return;
+                if (_isInitialized)
+                {
+                    return;
+                }
 
                 // Scan Core and Domain assemblies (and legacy Model/Common if needed)
                 var assemblies = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(a => a.FullName != null && 
-                               (a.FullName.StartsWith("Core") || 
+                    .Where(static a => a.FullName != null &&
+                               (a.FullName.StartsWith("Core") ||
                                 a.FullName.StartsWith("Domain") ||
-                                a.FullName.StartsWith("Model") || 
+                                a.FullName.StartsWith("Model") ||
                                 a.FullName.StartsWith("Common")))
                     .ToArray();
 
                 foreach (var assembly in assemblies)
                 {
-                    var enumTypes = assembly.GetTypes().Where(t => t.IsEnum);
+                    var enumTypes = assembly.GetTypes().Where(static t => t.IsEnum);
                     foreach (var type in enumTypes)
                     {
                         _enumTypeCache.TryAdd(type.Name, type);
@@ -79,7 +85,10 @@ namespace Web.Controllers.System
         public IActionResult GetBatch(string names)
         {
             var result = new Dictionary<string, object>();
-            if (string.IsNullOrWhiteSpace(names)) return Ok(result);
+            if (string.IsNullOrWhiteSpace(names))
+            {
+                return Ok(result);
+            }
 
             var nameList = names.Split(',', StringSplitOptions.RemoveEmptyEntries);
             foreach (var name in nameList)

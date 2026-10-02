@@ -1,5 +1,3 @@
-using System;
-using System.Threading;
 using Microsoft.AspNetCore.Http;
 
 namespace Core.Infrastructure.Realtime.Models
@@ -22,11 +20,11 @@ namespace Core.Infrastructure.Realtime.Models
         /// <summary>
         /// HTTP响应对象，用于写入SSE流
         /// </summary>
-        public HttpResponse Response { get; set; } = default!;
+        public HttpResponse Response { get; set; }
 
         /// <summary>
         /// 取消令牌源，用于控制连接关闭
         /// </summary>
-        public CancellationTokenSource CancellationTokenSource { get; set; } = default!;
+        public CancellationTokenSource CancellationTokenSource { get; set; }
     }
 }

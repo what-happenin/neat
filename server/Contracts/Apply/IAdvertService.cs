@@ -1,4 +1,3 @@
-using Domain.Entities;
 using System.Linq.Expressions;
 
 namespace Contracts

@@ -1,12 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +30,7 @@ namespace Web.Controllers
         /// 示例：/admin/site/1
         /// </summary>
         [HttpGet("{siteId}")]
-        
+
         [PermissionAuthorize(Permissions.System.Site.View)]
         public async Task<IActionResult> GetById([FromRoute] int siteId, [FromQuery] BaseParameter param)
         {
@@ -71,7 +68,7 @@ namespace Web.Controllers
         /// 示例：/admin/site/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         [PermissionAuthorize(Permissions.System.Site.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -88,7 +85,7 @@ namespace Web.Controllers
 
             //获取数据库列表
             var resultFrom = await _siteService.QueryListAsync<Sites>(top,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(s => s.Domains),
                 searchParam.OrderBy ?? "SortId,Id");
 
@@ -103,7 +100,7 @@ namespace Web.Controllers
         /// 示例：/admin/site?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.System.Site.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -121,7 +118,7 @@ namespace Web.Controllers
             var list = await _siteService.QueryPageAsync<Sites>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || x.Title != null && x.Title.Contains(searchParam.Keyword)),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(s => s.Domains),
                 searchParam.OrderBy ?? "SortId,Id");
 
@@ -145,7 +142,7 @@ namespace Web.Controllers
         /// 示例：/admin/site/
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.System.Site.Add)]
         public async Task<IActionResult> Add([FromBody] SitesEditDto modelDto)
         {
@@ -159,7 +156,7 @@ namespace Web.Controllers
         /// 示例：/admin/site/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.Site.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SitesEditDto modelDto)
         {
@@ -173,7 +170,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.Site.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SitesEditDto> patchDocument)
         {
@@ -204,11 +201,11 @@ namespace Web.Controllers
         /// 示例：/admin/site/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.Site.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if(!await _siteService.ExistsAsync<Sites>(x => x.Id == id))
+            if (!await _siteService.ExistsAsync<Sites>(x => x.Id == id))
             {
                 throw new ResponseException($"数据[{id}]不存在或已删除");
             }
@@ -222,7 +219,7 @@ namespace Web.Controllers
         /// 示例：/admin/site?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.System.Site.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -327,7 +324,7 @@ namespace Web.Controllers
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
             //获取数据库列表
             var resultFrom = await _siteService.QueryListAsync<Sites>(cacheKey, top,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(s => s.Domains),
                 searchParam.OrderBy ?? "SortId,Id");
 

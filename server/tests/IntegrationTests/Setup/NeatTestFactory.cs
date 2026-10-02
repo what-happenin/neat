@@ -35,7 +35,7 @@ namespace IntegrationTests.Setup
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.RemoveAll<AppDbContext>();
 
-                services.AddScoped<AppDbContext>(sp =>
+                services.AddScoped(sp =>
                 {
                     // 有测试上下文时用当前测试的连接+事务；宿主启动播种等无上下文时用工厂自持连接（自动提交为基线）。
                     var connection = TestDbScope.Connection ?? GetStartupConnection();
@@ -89,7 +89,7 @@ namespace IntegrationTests.Setup
                 }
             }
 
-            return _startupConnection!;
+            return _startupConnection;
         }
 
         protected override void Dispose(bool disposing)

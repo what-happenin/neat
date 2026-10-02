@@ -1,17 +1,10 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
-using Core.Infrastructure.IO.Abstractions;
 using Contracts.Testing;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Testing;
 using Core.Helpers;
 using Core.Infrastructure.IO.Models;
 using Core.Infrastructure.IO.Factories;
@@ -49,9 +42,20 @@ namespace Web.Controllers.Testing
         [PermissionAuthorize(Permissions.Testing.Question.View)]
         public async Task<IActionResult> Options([FromQuery] QuestionParameter query)
         {
-            if (query == null) query = new QuestionParameter();
-            if (query.Limit <= 0) query.Limit = 20;
-            if (query.Limit > 100) query.Limit = 100;
+            if (query == null)
+            {
+                query = new QuestionParameter();
+            }
+
+            if (query.Limit <= 0)
+            {
+                query.Limit = 20;
+            }
+
+            if (query.Limit > 100)
+            {
+                query.Limit = 100;
+            }
 
             var result = await _questionService.GetOptionsAsync(query);
             return Ok(result);

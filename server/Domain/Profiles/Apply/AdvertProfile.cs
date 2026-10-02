@@ -1,6 +1,4 @@
 using AutoMapper;
-using Domain.Entities;
-using Domain.Dtos;
 using Domain.Entities.Apply;
 using Domain.Dtos.Apply;
 
@@ -18,10 +16,10 @@ namespace Domain.Profiles
             CreateMap<Adverts, AdvertsEditDto>();
             CreateMap<AdvertBanners, AdvertBannersDto>()
                 .ForMember(
-                    dest => dest.AdvertTitle,
-                    opt =>
+                    static dest => dest.AdvertTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.Advert != null ? src.Advert.Title : null);
+                        opt.MapFrom(static src => src.Advert != null ? src.Advert.Title : null);
                     }
                 );
             CreateMap<AdvertBanners, AdvertBannersEditDto>();

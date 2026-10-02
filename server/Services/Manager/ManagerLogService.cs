@@ -1,16 +1,8 @@
 using DataAccess.Database;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Domain.Dtos.Common;
 using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
 using Core.Extensions;
-using Core.Helpers;
-
-using Services.System;
 using Core.Models;
 
 namespace Services.Manager
@@ -60,6 +52,8 @@ namespace Services.Manager
             if (!string.IsNullOrWhiteSpace(searchParam.LogStatus))
             {
                 bool isSuccess = searchParam.LogStatus.Equals("Success", StringComparison.OrdinalIgnoreCase);
+                // EF Core 无法翻译 string.StartsWith(char) 重载，表达式树中必须使用字符串重载
+#pragma warning disable CA1866
                 if (isSuccess)
                 {
                     predicate = predicate.And(x => x.StatusCode != null && x.StatusCode.StartsWith("2"));
@@ -68,6 +62,7 @@ namespace Services.Manager
                 {
                     predicate = predicate.And(x => x.StatusCode == null || !x.StatusCode.StartsWith("2"));
                 }
+#pragma warning restore CA1866
             }
 
             // 其他精确筛选
@@ -113,11 +108,11 @@ namespace Services.Manager
         {
             // TODO: 后期改为从配置读取保留天数
             var thresholdDate = DateTime.Now.AddDays(-daysAgo);
-            
+
             // 使用批量删除 (如果 BaseService 支持，或者直接操作 DbSet)
             // 这里使用 DeleteAsync 接受 Expression
             await DeleteAsync<ManagerLogs>(x => x.CreatedTime < thresholdDate);
-            
+
             return 0; // BaseService.DeleteAsync 通常不返回影响行数，或者根据实际情况调整
         }
     }

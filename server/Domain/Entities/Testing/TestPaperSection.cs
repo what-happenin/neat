@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
@@ -203,9 +201,9 @@ namespace Domain.Entities.Testing
         /// 关联的试卷
         /// </summary>
         [ForeignKey(nameof(TestPaperId))]
-        public virtual TestPaper TestPaper { get; set; } = null!;
+        public virtual TestPaper TestPaper { get; set; } = null;
 
-        
+
 
         /// <summary>
         /// 随机大题抽题策略

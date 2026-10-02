@@ -1,19 +1,11 @@
 using AutoMapper;
-using Core.Enums;
 using DataAccess.Database;
-using Contracts;
 using Contracts.Testing;
-using Domain.Entities.Testing;
-using Core.Extensions;
-using Domain.Dtos.Testing;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Domain.Dtos.Common;
-
-using Services.System;
 
 namespace Services.Testing
 {
@@ -40,7 +32,7 @@ namespace Services.Testing
             var allData = await _context.Set<QuestionCategory>().ToListAsync();
 
             // 构造过滤种子集合（关键字 + 启用状态的交集）
-            var seedList = BuildFilteredSeedList(allData,query.QuestionBankId, query.Keyword, query.IsActive);
+            var seedList = BuildFilteredSeedList(allData, query.QuestionBankId, query.Keyword, query.IsActive);
 
             // 收集种子节点及其所有祖先，确保树形完整
             var includeIds = seedList == null
@@ -96,7 +88,7 @@ namespace Services.Testing
                               || (c.Code != null && c.Code.Contains(kw)));
             }
 
-            if(param.QuestionBankId.HasValue)
+            if (param.QuestionBankId.HasValue)
             {
                 q = q.Where(c => c.QuestionBankId == param.QuestionBankId.Value);
             }
@@ -155,7 +147,7 @@ namespace Services.Testing
             // 2) 先确定 Level，再保存获取自增 Id
             category.Level = (parent?.Level ?? 0) + 1;
             // Path 依赖 Id，需待保存后再计算
-            
+
             // 若前端未传或为空，则由后端自动生成编码（只读展示）
             if (string.IsNullOrWhiteSpace(category.Code))
             {
@@ -206,7 +198,10 @@ namespace Services.Testing
         public async Task<bool> DeleteAsync(Expression<Func<QuestionCategory, bool>> funcWhere)
         {
             var targets = await _context.Set<QuestionCategory>().Where(funcWhere).ToListAsync();
-            if (!targets.Any()) return false;
+            if (!targets.Any())
+            {
+                return false;
+            }
 
             foreach (var category in targets)
             {
@@ -214,7 +209,7 @@ namespace Services.Testing
                 var hasChildren = await _context.Set<QuestionCategory>().AnyAsync(c => c.ParentId == category.Id);
                 if (hasChildren)
                 {
-                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name!;
+                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name;
                     throw new ResponseException($"分类[{name}]存在子分类，不允许删除");
                 }
 
@@ -222,7 +217,7 @@ namespace Services.Testing
                 var hasQuestions = await _context.Set<Question>().AnyAsync(c => c.CategoryId == category.Id);
                 if (hasQuestions)
                 {
-                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name!;
+                    var name = string.IsNullOrWhiteSpace(category.Name) ? category.Id.ToString() : category.Name;
                     throw new ResponseException($"分类[{name}]已关联题目，不允许删除");
                 }
             }
@@ -241,11 +236,11 @@ namespace Services.Testing
         /// <summary>
         /// 构造过滤种子集合（关键字 + 启用状态的交集）
         /// </summary>
-        private List<QuestionCategory>? BuildFilteredSeedList(List<QuestionCategory> allData,long? questionBankId, string? keyword, bool? isActive)
+        private List<QuestionCategory>? BuildFilteredSeedList(List<QuestionCategory> allData, long? questionBankId, string? keyword, bool? isActive)
         {
             List<QuestionCategory>? seedList = null;
 
-            if(questionBankId.HasValue)
+            if (questionBankId.HasValue)
             {
                 seedList = allData.Where(c => c.QuestionBankId == questionBankId.Value).ToList();
             }

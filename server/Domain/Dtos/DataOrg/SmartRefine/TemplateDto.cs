@@ -7,7 +7,7 @@ namespace Domain.Dtos.DataOrg.SmartRefine
     {
         [Display(Name = "ID")]
         public long Id { get; set; }
-        
+
         [Display(Name = "分组名称")]
         public string? GroupName { get; set; }
 

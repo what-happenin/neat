@@ -1,6 +1,3 @@
-using Core.Enums;
-using Domain.Dtos;
-
 namespace Contracts
 {
     /// <summary>

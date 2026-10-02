@@ -1,7 +1,6 @@
 using AutoMapper;
 using Domain.Dtos.System;
 using Domain.Entities.System;
-using Domain.Entities.Testing;
 using Domain.Dtos.Common;
 
 namespace Domain.Profiles
@@ -15,13 +14,13 @@ namespace Domain.Profiles
         {
             // Entity -> DTO
             CreateMap<SysOrg, SysOrgDto>();
-            
+
             // DTO -> Entity
             CreateMap<SysOrgDto, SysOrg>();
 
             // ReqDto -> Entity
             CreateMap<SysOrgReqDto, SysOrg>();
-            
+
             // Entity -> ReqDto
             CreateMap<SysOrg, SysOrgReqDto>();
 

@@ -1,20 +1,16 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
-using Domain.Dtos;
 using Domain.Dtos.Notification;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
-using Services.System;
 using Domain.Enums.Notification;
 using Core.Models;
 
@@ -49,10 +45,10 @@ namespace Services.Notification
         public async Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam)
         {
             var query = _context.Set<Announcement>().ApplyFilters(searchParam);
-            
+
             // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
-            query = LinqExtensions.OrderByBatch<Announcement>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 限制返回条数 (Limit)
             if (searchParam.Limit > 0)
@@ -74,10 +70,10 @@ namespace Services.Notification
         public async Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam)
         {
             var query = _context.Set<Announcement>().ApplyFilters(searchParam);
-            
+
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
-            query = LinqExtensions.OrderByBatch<Announcement>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var list = await PaginationList<Announcement>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             return _mapper.Map<PaginationList<AnnouncementDto>>(list);
@@ -175,13 +171,19 @@ namespace Services.Notification
         {
             // 检查公告是否存在
             var exists = await _context.Set<Announcement>().AnyAsync(x => x.Id == id);
-            if (!exists) throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
+            if (!exists)
+            {
+                throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
+            }
 
             // 检查是否已读
             var readExists = await _context.Set<AnnouncementRead>()
                 .AnyAsync(x => x.AnnouncementId == id && x.UserId == userId);
-            
-            if (readExists) return true;
+
+            if (readExists)
+            {
+                return true;
+            }
 
             // 插入已读记录
             var readRecord = new AnnouncementRead

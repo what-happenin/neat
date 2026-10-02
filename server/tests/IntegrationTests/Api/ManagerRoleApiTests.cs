@@ -4,7 +4,6 @@ using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
-using Xunit;
 
 namespace IntegrationTests.Api
 {
@@ -94,7 +93,7 @@ namespace IntegrationTests.Api
             var authorize = await (await Client.GetAsync($"/admin/manager/role/{roleId}/authorize")).ReadAsJsonAsync();
             authorize.GetRequiredInt32("roleId").Should().Be(roleId);
 
-            var menuIds = authorize.GetProperty("menuIds").EnumerateArray().Select(x => x.GetString()).ToList();
+            var menuIds = authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString()).ToList();
             menuIds.Should().Contain("system:user:view").And.Contain("system:role:view");
         }
 
@@ -129,7 +128,7 @@ namespace IntegrationTests.Api
 
             // 3) 权限点已作为角色 Claim 落库
             var authorize = await (await Client.GetAsync($"/admin/manager/role/{TeacherRoleId}/authorize")).ReadAsJsonAsync();
-            authorize.GetProperty("menuIds").EnumerateArray().Select(x => x.GetString())
+            authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString())
                 .Should().Contain("system:log:view");
 
             // 4) 权限在签发 JWT 时写入 Claims → 重新登录后生效

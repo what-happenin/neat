@@ -1,8 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Domain.Entities;
-using Domain.Entities.Manager;
-using Domain.Entities.System;
 
 
 
@@ -23,10 +20,10 @@ namespace DataAccess.Configurations
         {
             #region ApplicationUser 配置
             builder.ToTable("User");
-            builder.HasMany(e => e.Claims).WithOne(e => e.User).HasForeignKey(uc => uc.UserId).IsRequired();
-            builder.HasMany(e => e.Logins).WithOne(e => e.User).HasForeignKey(ul => ul.UserId).IsRequired();
-            builder.HasMany(e => e.Tokens).WithOne(e => e.User).HasForeignKey(ut => ut.UserId).IsRequired();
-            builder.HasMany(e => e.UserRoles).WithOne(e => e.User).HasForeignKey(ur => ur.UserId).IsRequired();
+            builder.HasMany(static e => e.Claims).WithOne(static e => e.User).HasForeignKey(static uc => uc.UserId).IsRequired();
+            builder.HasMany(static e => e.Logins).WithOne(static e => e.User).HasForeignKey(static ul => ul.UserId).IsRequired();
+            builder.HasMany(static e => e.Tokens).WithOne(static e => e.User).HasForeignKey(static ut => ut.UserId).IsRequired();
+            builder.HasMany(static e => e.UserRoles).WithOne(static e => e.User).HasForeignKey(static ur => ur.UserId).IsRequired();
             #endregion
         }
 
@@ -34,8 +31,8 @@ namespace DataAccess.Configurations
         {
             #region ApplicationRole 配置
             builder.ToTable("Role");
-            builder.HasMany(e => e.UserRoles).WithOne(e => e.Role).HasForeignKey(ur => ur.RoleId).IsRequired();
-            builder.HasMany(e => e.RoleClaims).WithOne(e => e.Role).HasForeignKey(rc => rc.RoleId).IsRequired();
+            builder.HasMany(static e => e.UserRoles).WithOne(static e => e.Role).HasForeignKey(static ur => ur.RoleId).IsRequired();
+            builder.HasMany(static e => e.RoleClaims).WithOne(static e => e.Role).HasForeignKey(static rc => rc.RoleId).IsRequired();
             #endregion
         }
 

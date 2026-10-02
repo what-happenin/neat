@@ -1,5 +1,3 @@
-using Core.Enums;
-
 namespace Contracts
 {
     /// <summary>

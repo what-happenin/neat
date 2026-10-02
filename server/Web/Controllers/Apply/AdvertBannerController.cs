@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -112,7 +108,7 @@ namespace Web.Controllers
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
             //写入数据库
-            await _advertBannersService.AddAsync<AdvertBanners>(model);
+            await _advertBannersService.AddAsync(model);
             //映射成DTO再返回，否则出错
             var result = _mapper.Map<AdvertBannersDto>(model);
             //由于没有调用方法，手动清空缓存

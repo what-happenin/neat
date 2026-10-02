@@ -21,7 +21,7 @@ namespace Core.Abstractions.Auth
         /// 是否已认证
         /// </summary>
         bool IsAuthenticated { get; }
-        
+
         /// <summary>
         /// 获取当前用户声明
         /// </summary>

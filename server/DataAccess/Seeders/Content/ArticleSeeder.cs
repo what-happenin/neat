@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Article;
 using DataAccess.Database;
-using Core.Enums;
 
 namespace DataAccess.Seeders.Content
 {
@@ -14,7 +8,7 @@ namespace DataAccess.Seeders.Content
         private readonly AppDbContext _context = context;
 
         public int Order => 101; // 在 DemoDataSeeder (100) 之后执行
-        
+
         /// <summary>
         /// 运行环境
         /// All: 所有环境
@@ -22,7 +16,7 @@ namespace DataAccess.Seeders.Content
         /// Production: 生产环境 (通常不建议在生产环境自动播种演示数据)
         /// Demo: 演示环境
         /// </summary>
-        public string Environment => "All"; 
+        public string Environment => "All";
 
         public async Task SeedAsync()
         {
@@ -46,7 +40,11 @@ namespace DataAccess.Seeders.Content
 
         private async Task SeedLabelsAsync(AppDbContext context)
         {
-            if (await context.Set<ArticleLabels>().AnyAsync()) return;
+            if (await context.Set<ArticleLabels>().AnyAsync())
+            {
+                return;
+            }
+
             var labels = new List<ArticleLabels>
             {
                 new() { Title = "热门", SortId = 99, Status = 0, AddBy = "seed", AddTime = DateTime.Now },
@@ -61,7 +59,11 @@ namespace DataAccess.Seeders.Content
 
         private async Task SeedCategoriesAsync(AppDbContext context)
         {
-            if (await context.Set<ArticleCategorys>().AnyAsync()) return;
+            if (await context.Set<ArticleCategorys>().AnyAsync())
+            {
+                return;
+            }
+
             var categories = new List<ArticleCategorys>
             {
                 // 新闻资讯 (ChannelId=1)
@@ -89,7 +91,7 @@ namespace DataAccess.Seeders.Content
         {
             var relations = new List<ArticleCategoryRelations>();
             var labelRelations = new List<ArticleLabelRelations>();
-            
+
             // 获取分类和标签
             var categories = await context.Set<ArticleCategorys>().ToListAsync();
             var topLabel = await context.Set<ArticleLabels>().FirstOrDefaultAsync(l => l.Title == "置顶");
@@ -99,12 +101,17 @@ namespace DataAccess.Seeders.Content
             {
                 var welcomeArticle = new Articles
                 {
-                    SiteId = 1, ChannelId = 1, CallIndex = "welcome-to-neat",
+                    SiteId = 1,
+                    ChannelId = 1,
+                    CallIndex = "welcome-to-neat",
                     Title = "欢迎使用简序内容管理系统",
-                    Source = "官方", Author = "Admin",
+                    Source = "官方",
+                    Author = "Admin",
                     // 绿色主题封面 (800x400)
                     ImgUrl = "https://placehold.co/800x400/2E8B57/FFFFFF.png?text=Hello+Neat",
-                    SeoTitle = "欢迎使用简序", SeoKeyword = "简序,CMS", SeoDescription = "简序内容管理系统正式上线。",
+                    SeoTitle = "欢迎使用简序",
+                    SeoKeyword = "简序,CMS",
+                    SeoDescription = "简序内容管理系统正式上线。",
                     Zhaiyao = "简序内容管理系统是一款高效、灵活的内容管理平台，致力于让数据回归有序。",
                     Content = @"
                         <p>欢迎使用简序（Neat）内容管理系统！这是一个专为企业打造的高效内容管理平台。</p>
@@ -116,10 +123,16 @@ namespace DataAccess.Seeders.Content
                         </ul>
                         <p><img src='https://placehold.co/800x400/2E8B57/FFFFFF.png?text=Neat+Dashboard' alt='Dashboard' /></p>
                         <p>您可以在后台轻松管理文章、产品、图片和视频等内容。</p>",
-                    SortId = 99, Click = 100, Status = 0, IsComment = 0,
-                    AddBy = "seed", AddTime = DateTime.Now, UpdateBy = "seed", UpdateTime = DateTime.Now
+                    SortId = 99,
+                    Click = 100,
+                    Status = 0,
+                    IsComment = 0,
+                    AddBy = "seed",
+                    AddTime = DateTime.Now,
+                    UpdateBy = "seed",
+                    UpdateTime = DateTime.Now
                 };
-                
+
                 await context.Set<Articles>().AddAsync(welcomeArticle);
                 await context.SaveChangesAsync(); // 保存以获取 ID
 
@@ -151,28 +164,43 @@ namespace DataAccess.Seeders.Content
             foreach (var kvp in sampleTitles)
             {
                 var callIndex = $"{kvp.Key}-sample";
-                if (await context.Set<Articles>().AnyAsync(a => a.CallIndex == callIndex)) continue;
+                if (await context.Set<Articles>().AnyAsync(a => a.CallIndex == callIndex))
+                {
+                    continue;
+                }
 
                 var cat = categories.FirstOrDefault(c => c.CallIndex == kvp.Key);
                 if (cat != null)
                 {
                     var art = new Articles
                     {
-                        SiteId = 1, ChannelId = cat.ChannelId, CallIndex = callIndex,
-                        Title = kvp.Value.Title, Source = "简序", Author = "Admin", 
+                        SiteId = 1,
+                        ChannelId = cat.ChannelId,
+                        CallIndex = callIndex,
+                        Title = kvp.Value.Title,
+                        Source = "简序",
+                        Author = "Admin",
                         // 根据标题生成对应的占位图
                         ImgUrl = $"https://placehold.co/600x400/2E8B57/FFFFFF.png?text={kvp.Value.Text}",
-                        SeoTitle = kvp.Value.Title, SeoKeyword = "测试,样例", SeoDescription = "这是一个系统自动生成的演示数据。",
+                        SeoTitle = kvp.Value.Title,
+                        SeoKeyword = "测试,样例",
+                        SeoDescription = "这是一个系统自动生成的演示数据。",
                         Zhaiyao = "这是一篇示例内容，用于展示分类下的列表效果...",
                         Content = $@"
                             <p><strong>{kvp.Value.Title}</strong></p>
                             <p>这是属于【{cat.Title}】分类的示例内容。</p>
                             <p><img src='https://placehold.co/800x400/eeeeee/333333.png?text={kvp.Value.Text}+Detail' alt='Detail' /></p>
                             <p>您可以在后台编辑或删除此文章。</p>",
-                        SortId = 0, Click = 0, Status = 0, IsComment = 0,
-                        AddBy = "seed", AddTime = DateTime.Now, UpdateBy = "seed", UpdateTime = DateTime.Now
+                        SortId = 0,
+                        Click = 0,
+                        Status = 0,
+                        IsComment = 0,
+                        AddBy = "seed",
+                        AddTime = DateTime.Now,
+                        UpdateBy = "seed",
+                        UpdateTime = DateTime.Now
                     };
-                    
+
                     await context.Set<Articles>().AddAsync(art);
                     await context.SaveChangesAsync();
 
@@ -182,8 +210,16 @@ namespace DataAccess.Seeders.Content
 
             if (relations.Any() || labelRelations.Any())
             {
-                if (relations.Any()) await context.Set<ArticleCategoryRelations>().AddRangeAsync(relations);
-                if (labelRelations.Any()) await context.Set<ArticleLabelRelations>().AddRangeAsync(labelRelations);
+                if (relations.Any())
+                {
+                    await context.Set<ArticleCategoryRelations>().AddRangeAsync(relations);
+                }
+
+                if (labelRelations.Any())
+                {
+                    await context.Set<ArticleLabelRelations>().AddRangeAsync(labelRelations);
+                }
+
                 await context.SaveChangesAsync();
             }
         }

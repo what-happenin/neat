@@ -1,12 +1,6 @@
-
-using AlibabaCloud.TeaUtil.Models;
 using AlibabaCloud.OpenApiClient.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
 using AlibabaCloud.SDK.Ocr_api20210707.Models;
 using AlibabaCloud.SDK.Ocr_api20210707;
 
@@ -22,7 +16,7 @@ namespace Core.Infrastructure.Parsing
         private readonly bool _isEnabled;
 
         public AliyunOcrParser(
-            IConfiguration configuration, 
+            IConfiguration configuration,
             ILogger<AliyunOcrParser> logger)
         {
             _logger = logger;
@@ -54,15 +48,22 @@ namespace Core.Infrastructure.Parsing
 
         public bool CanHandle(string fileExtension)
         {
-            if (!_isEnabled) return false;
+            if (!_isEnabled)
+            {
+                return false;
+            }
+
             var ext = fileExtension?.ToLower();
-            return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp" || ext == ".pdf";
+            return ext is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".pdf";
         }
 
         public async Task<List<object>> ParseAsync(Stream stream, object? context = null)
         {
             var segments = new List<object>();
-            if (!_isEnabled) return segments;
+            if (!_isEnabled)
+            {
+                return segments;
+            }
 
             try
             {
@@ -82,33 +83,37 @@ namespace Core.Infrastructure.Parsing
                     Type = "General",   // 通用文字识别模式
                     OutputCoordinate = "points"
                 };
-                
+
                 var response = await _client.RecognizeAllTextAsync(request);
-                
+
                 if (response?.Body?.Data != null)
                 {
                     // RecognizeAllText 返回结果通常在 Content 中 (具体结构取决于 Type)
                     // 对于 General，通常返回完整文本
                     if (!string.IsNullOrEmpty(response.Body.Data.Content))
                     {
-                         // 尝试检测 Content 是否为 JSON 数组字符串 (针对某些特殊模式)
-                         var content = response.Body.Data.Content.Trim();
-                         if (content.StartsWith("[") && content.EndsWith("]"))
-                         {
-                             try 
-                             {
-                                 var list = Newtonsoft.Json.JsonConvert.DeserializeObject<List<string>>(content);
-                                 if (list != null)
-                                 {
-                                     foreach(var item in list) segments.Add(item);
-                                     return segments;
-                                 }
-                             }
-                             catch {}
-                         }
+                        // 尝试检测 Content 是否为 JSON 数组字符串 (针对某些特殊模式)
+                        var content = response.Body.Data.Content.Trim();
+                        if (content.StartsWith('[') && content.EndsWith(']'))
+                        {
+                            try
+                            {
+                                var list = Newtonsoft.Json.JsonConvert.DeserializeObject<List<string>>(content);
+                                if (list != null)
+                                {
+                                    foreach (var item in list)
+                                    {
+                                        segments.Add(item);
+                                    }
 
-                         // 默认作为一个整体返回
-                         segments.Add(response.Body.Data.Content);
+                                    return segments;
+                                }
+                            }
+                            catch { }
+                        }
+
+                        // 默认作为一个整体返回
+                        segments.Add(response.Body.Data.Content);
                     }
                     // 如果 Content 为空，尝试查找其他字段 (视具体 SDK 响应模型而定，此处作为备选)
                     // 注意: 不同 Type 返回结构不同，建议通过调试确认

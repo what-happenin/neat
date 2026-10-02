@@ -1,6 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Entities.Testing;
-using Domain.Entities.Learning;
 
 namespace Domain.Enums.Learning
 {
@@ -83,10 +81,10 @@ namespace Domain.Enums.Learning
         Assignment = 6,
         [Display(Name = "讨论")]
         Discussion = 7,
-        
+
         [Display(Name = "实训任务")]
         Task = 11
-  
+
     }
 
     /// <summary>
@@ -97,14 +95,14 @@ namespace Domain.Enums.Learning
 
         [Display(Name = "练习")]
         Exercise = 1,
-        
+
         [Display(Name = "操作")]
         Operation = 2,
 
         [Display(Name = "练习+操作")]
         ExerciseAndOperation = 3
     }
-    
+
 
     /// <summary>
     /// 作业类型
@@ -177,7 +175,7 @@ namespace Domain.Enums.Learning
     /// </summary>
     public enum DifficultyLevel
     {
-        
+
         [Display(Name = "简单")]
         Easy = 1,
         [Display(Name = "中等")]

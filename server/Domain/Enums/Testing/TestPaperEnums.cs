@@ -2,8 +2,8 @@ using System.ComponentModel;
 
 namespace Domain.Enums.Testing
 {
-    
-    
+
+
     #region TestPaper Enums
 
     /// <summary>
@@ -100,7 +100,7 @@ namespace Domain.Enums.Testing
         /// </summary>
         [Description("草稿")]
         Draft = 1,
-        
+
         /// <summary>
         /// 已组卷
         /// </summary>

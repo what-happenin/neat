@@ -1,17 +1,10 @@
 using DataAccess.Database;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.System;
-using Domain.Dtos.System;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Enums;
 using Domain.Enums.System;
-using System.Linq.Expressions;
 using Core.Extensions;
-using Domain.Dtos;
-using Services;
 using Core.Models;
 
 namespace Services.System
@@ -28,12 +21,14 @@ namespace Services.System
         : BaseService(context, cacheService), IJobService
     {
 
-         public async Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam)
+        public async Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam)
         {
             var q = _context.Set<Job>().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchParam.Category))
+            {
                 q = q.Where(x => x.JobCategory == searchParam.Category);
+            }
 
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
@@ -43,15 +38,22 @@ namespace Services.System
             }
 
             if (searchParam.Status > 0)
+            {
                 q = q.Where(x => x.Status == (JobStatus)searchParam.Status);
+            }
 
             if (searchParam.StartedAtStart.HasValue)
+            {
                 q = q.Where(x => x.StartedAt >= searchParam.StartedAtStart);
+            }
+
             if (searchParam.StartedAtEnd.HasValue)
+            {
                 q = q.Where(x => x.StartedAt <= searchParam.StartedAtEnd);
+            }
 
             // 排序（使用批量排序扩展）
-            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy! : "-CreatedTime";
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
             q = LinqExtensions.OrderByBatch(q, orderBy);
 
             // 分页
@@ -59,21 +61,28 @@ namespace Services.System
             return page;
         }
 
-        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, Domain.Abstractions.Dtos.PageParameter pageParam, JobItemParameter searchParam)
+        public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, PageParameter pageParam, JobItemParameter searchParam)
         {
             var q = _context.Set<JobItem>().Where(x => x.JobId == jobId);
 
             if (searchParam.Status > 0)
+            {
                 q = q.Where(x => x.Status == (JobItemStatus)searchParam.Status);
+            }
 
             // 完成时间范围筛选
             if (searchParam.FinishedTimeStart.HasValue)
+            {
                 q = q.Where(x => x.FinishedTime >= searchParam.FinishedTimeStart);
+            }
+
             if (searchParam.FinishedTimeEnd.HasValue)
+            {
                 q = q.Where(x => x.FinishedTime <= searchParam.FinishedTimeEnd);
+            }
 
             // 排序（默认按 Id 升序）
-            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy! : "Id";
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "Id";
             q = LinqExtensions.OrderByBatch(q, orderBy);
 
             var page = await PaginationList<JobItem>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, q);
@@ -85,8 +94,16 @@ namespace Services.System
             var item = await _context.Set<JobItem>()
                                       .FirstOrDefaultAsync(x => x.Id == itemId)
                        ?? throw new ResponseException($"任务明细[{itemId}]不存在");
-            if (resultJson != null) item.ResultJson = resultJson;
-            if (issuesJson != null) item.IssuesJson = issuesJson;
+            if (resultJson != null)
+            {
+                item.ResultJson = resultJson;
+            }
+
+            if (issuesJson != null)
+            {
+                item.IssuesJson = issuesJson;
+            }
+
             await SaveAsync();
         }
 
@@ -159,15 +176,23 @@ namespace Services.System
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Status = status;
             // if (message != null) job.Remark = message; // TODO: Add Remark field to Job entity
-            if (startedAt.HasValue) job.StartedAt = startedAt;
-            if (finishedAt.HasValue) job.FinishedAt = finishedAt;
+            if (startedAt.HasValue)
+            {
+                job.StartedAt = startedAt;
+            }
+
+            if (finishedAt.HasValue)
+            {
+                job.FinishedAt = finishedAt;
+            }
+
             await SaveAsync();
         }
 
         public async Task UpdateJobProgressAsync(long jobId, int succeeded, int failed, int progress)
         {
             var job = await _context.Set<Job>()
-                                     .FirstOrDefaultAsync(x => x.Id == jobId) 
+                                     .FirstOrDefaultAsync(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Succeeded = succeeded;
             job.Failed = failed;
@@ -192,12 +217,24 @@ namespace Services.System
         public async Task UpdateJobItemAsync(long itemId, JobItemStatus status, string? resultJson = null, string? issuesJson = null, DateTime? finishedTime = null)
         {
             var item = await _context.Set<JobItem>()
-                                     .FirstOrDefaultAsync(x => x.Id == itemId) 
+                                     .FirstOrDefaultAsync(x => x.Id == itemId)
                       ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             item.Status = status;
-            if (resultJson != null) item.ResultJson = resultJson;
-            if (issuesJson != null) item.IssuesJson = issuesJson;
-            if (finishedTime.HasValue) item.FinishedTime = finishedTime;
+            if (resultJson != null)
+            {
+                item.ResultJson = resultJson;
+            }
+
+            if (issuesJson != null)
+            {
+                item.IssuesJson = issuesJson;
+            }
+
+            if (finishedTime.HasValue)
+            {
+                item.FinishedTime = finishedTime;
+            }
+
             await SaveAsync();
         }
 
@@ -219,7 +256,7 @@ namespace Services.System
         public async Task SetJobTotalAsync(long jobId, int total)
         {
             var job = await _context.Set<Job>()
-                                     .FirstOrDefaultAsync(x => x.Id == jobId) 
+                                     .FirstOrDefaultAsync(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Total = total;
             await SaveAsync();

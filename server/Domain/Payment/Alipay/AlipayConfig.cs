@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Domain.Alipay
 {
     public static class AlipayConfig
@@ -9,7 +5,7 @@ namespace Domain.Alipay
         /// <summary>
         /// 支付宝网关地址
         /// </summary>
-        public const string SERVER_URL= "https://openapi.alipay.com/gateway.do";
+        public const string SERVER_URL = "https://openapi.alipay.com/gateway.do";
 
         /// <summary>
         /// 应用Id

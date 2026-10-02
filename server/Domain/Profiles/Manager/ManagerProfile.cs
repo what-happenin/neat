@@ -1,6 +1,4 @@
 using AutoMapper;
-using Domain.Entities;
-using Domain.Dtos;
 using Domain.Entities.Manager;
 using Domain.Dtos.Manager;
 using Domain.Entities.System;
@@ -17,103 +15,103 @@ namespace Domain.Profiles
             //管理员,将源数据映射到DTO
             CreateMap<Managers, ManagersDto>()
                 .ForMember(
-                    dest => dest.UserName,
-                    opt =>
+                    static dest => dest.UserName,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.UserName : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
                     }
                 ).ForMember(
-                    dest => dest.Email,
-                    opt =>
+                    static dest => dest.Email,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.Email : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.Email : null);
                     }
                 ).ForMember(
-                    dest => dest.Phone,
-                    opt =>
+                    static dest => dest.Phone,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.PhoneNumber : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.PhoneNumber : null);
                     }
                 ).ForMember(
-                    dest => dest.RoleId,
-                    opt =>
+                    static dest => dest.RoleId,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User!.UserRoles!.FirstOrDefault()!.RoleId : 0);
+                        opt.MapFrom(static src => src.User != null ? src.User.UserRoles.FirstOrDefault().RoleId : 0);
                     }
                 ).ForMember(
-                    dest => dest.OrgId,
-                    opt =>
+                    static dest => dest.OrgId,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.OrgId : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.OrgId : null);
                     }
                 ).ForMember(
-                    dest => dest.OrgName,
-                    opt =>
+                    static dest => dest.OrgName,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null && src.User.Org != null ? src.User.Org.Name : null);
+                        opt.MapFrom(static src => src.User != null && src.User.Org != null ? src.User.Org.Name : null);
                     }
                 ).ForMember(
-                    dest => dest.Status,
-                    opt =>
+                    static dest => dest.Status,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.Status : (byte)0);
+                        opt.MapFrom(static src => src.User != null ? src.User.Status : 0);
                     }
                 ).ForMember(
-                    dest => dest.LastLoginIp,
-                    opt =>
+                    static dest => dest.LastLoginIp,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastLoginIp : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.LastLoginIp : null);
                     }
                 ).ForMember(
-                    dest => dest.LastLoginTime,
-                    opt =>
+                    static dest => dest.LastLoginTime,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LastLoginTime : null);
+                        opt.MapFrom(static src => src.User != null ? src.User.LastLoginTime : null);
                     }
                 ).ForMember(
-                    dest => dest.RoleTitle,
-                    opt =>
+                    static dest => dest.RoleTitle,
+                    static opt =>
                     {
-                        opt.MapFrom(src => (src.User != null && src.User.UserRoles != null && src.User.UserRoles.Any()) 
-                            ? src.User.UserRoles.First().Role!.Title 
+                        opt.MapFrom(static src => (src.User != null && src.User.UserRoles != null && src.User.UserRoles.Any())
+                            ? src.User.UserRoles.First().Role.Title
                             : string.Empty);
                     }
                 ).ForMember(
-                    dest => dest.LockoutEnd,
-                    opt =>
+                    static dest => dest.LockoutEnd,
+                    static opt =>
                     {
                         // 转换为本地时间
-                        opt.MapFrom(src => src.User != null && src.User.LockoutEnd.HasValue ? src.User.LockoutEnd.Value.ToLocalTime() : (DateTimeOffset?)null);
+                        opt.MapFrom(static src => src.User != null && src.User.LockoutEnd.HasValue ? src.User.LockoutEnd.Value.ToLocalTime() : (DateTimeOffset?)null);
                     }
                 ).ForMember(
-                    dest => dest.LockoutEnabled,
-                    opt =>
+                    static dest => dest.LockoutEnabled,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.LockoutEnabled : false);
+                        opt.MapFrom(static src => src.User != null ? src.User.LockoutEnabled : false);
                     }
                 ).ForMember(
-                    dest => dest.AccessFailedCount,
-                    opt =>
+                    static dest => dest.AccessFailedCount,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.AccessFailedCount : 0);
+                        opt.MapFrom(static src => src.User != null ? src.User.AccessFailedCount : 0);
                     }
                 ).ForMember(
-                    dest => dest.PhoneNumberConfirmed,
-                    opt =>
+                    static dest => dest.PhoneNumberConfirmed,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.PhoneNumberConfirmed : false);
+                        opt.MapFrom(static src => src.User != null ? src.User.PhoneNumberConfirmed : false);
                     }
                 ).ForMember(
-                    dest => dest.EmailConfirmed,
-                    opt =>
+                    static dest => dest.EmailConfirmed,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.User != null ? src.User.EmailConfirmed : false);
+                        opt.MapFrom(static src => src.User != null ? src.User.EmailConfirmed : false);
                     }
                 ).ForMember(
-                    dest => dest.ModifiedTime,
-                    opt =>
+                    static dest => dest.ModifiedTime,
+                    static opt =>
                     {
-                        opt.MapFrom(src => src.ModifiedTime);
+                        opt.MapFrom(static src => src.ModifiedTime);
                     }
                 );
             CreateMap<Managers, ManagersEditDto>();
@@ -130,14 +128,14 @@ namespace Domain.Profiles
 
             //管理日志,将源数据映射到DTO
             CreateMap<ManagerLogs, ManagerLogsDto>()
-                .ForMember(dest => dest.CreatedTime, opt => opt.MapFrom(src => src.CreatedTime));
+                .ForMember(static dest => dest.CreatedTime, static opt => opt.MapFrom(static src => src.CreatedTime));
             //管理日志,将DTO映射到源数据
             CreateMap<ManagerLogsDto, ManagerLogs>()
-                .ForMember(dest => dest.CreatedTime, opt => opt.Ignore());
+                .ForMember(static dest => dest.CreatedTime, static opt => opt.Ignore());
 
             //管理菜单,将源数据映射到DTO
             CreateMap<ManagerMenus, ManagerMenusDto>();
-            
+
             CreateMap<ManagerMenus, ManagerMenusEditDto>();
 
             //管理菜单,将DTO映射到源数据
@@ -145,7 +143,7 @@ namespace Domain.Profiles
 
             //管理菜单,将源数据映射到客户端DTO
             CreateMap<ManagerMenus, ManagerMenusClientDto>()
-                .ForMember(dest => dest.Href, opt => opt.MapFrom(src => src.LinkUrl));
+                .ForMember(static dest => dest.Href, static opt => opt.MapFrom(static src => src.LinkUrl));
         }
     }
 }

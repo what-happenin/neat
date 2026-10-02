@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Concurrent;
 
 namespace Core.Infrastructure.Realtime.Services
@@ -50,7 +49,7 @@ namespace Core.Infrastructure.Realtime.Services
         /// </summary>
         public void IncrementUserConnections(string userId)
         {
-            _userConnections.AddOrUpdate(userId, 1, (_, current) => current + 1);
+            _userConnections.AddOrUpdate(userId, 1, static (_, current) => current + 1);
         }
 
         /// <summary>
@@ -58,7 +57,7 @@ namespace Core.Infrastructure.Realtime.Services
         /// </summary>
         public void DecrementUserConnections(string userId)
         {
-            _userConnections.AddOrUpdate(userId, 0, (_, current) => Math.Max(0, current - 1));
+            _userConnections.AddOrUpdate(userId, 0, static (_, current) => Math.Max(0, current - 1));
         }
     }
 }

@@ -1,12 +1,7 @@
-using Core.Enums;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-
-using Services.System;
 
 namespace Services.Article
 {
@@ -55,11 +50,11 @@ namespace Services.Article
 
             //提交保存
             _context.Set<ArticleComments>().Update(commentModel);
-            var result = await this.SaveAsync();
+            var result = await SaveAsync();
             //删除缓存
             if (result)
             {
-                await this.RemoveCacheAsync<ArticleCommentLikes>(true);
+                await RemoveCacheAsync<ArticleCommentLikes>(true);
             }
             return commentModel.LikeCount;
         }

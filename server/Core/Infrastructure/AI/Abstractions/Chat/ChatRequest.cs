@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Core.Infrastructure.AI.Abstractions.Chat
 {
     /// <summary>

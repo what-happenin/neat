@@ -1,6 +1,5 @@
 using Core.Extensions;
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.Security.Crypto;
 using Contracts;
@@ -8,9 +7,7 @@ using Contracts.Alipay;
 using Domain.Alipay;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using System.Text;
 using Core.Infrastructure.Http;
-using System.Net.Http;
 
 namespace Services.Payment.Alipay
 {
@@ -82,14 +79,14 @@ namespace Services.Payment.Alipay
             var signContent = GetSignContent(dic);
             dic.Add(AlipayConfig.SIGN, _signatureService.Sign(signContent, alipayAccount.AppPrivateKey ?? string.Empty));
             var url = AlipayConfig.SERVER_URL + "?" + BuildQuery(dic);
-            
+
             var resp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest
             {
                 Method = HttpMethod.Post,
                 Url = url,
                 Body = new StringContent(string.Empty, Encoding.UTF8, "application/x-www-form-urlencoded")
             });
-            
+
             var result = JsonHelper.ToJson<AlipayRefundParamDto>(resp.Content);
             if (result == null)
             {
@@ -100,7 +97,7 @@ namespace Services.Payment.Alipay
                 throw new ResponseException($"申请退款失败：{resp.Content}");
             }
 
-            if (result.Response.FundChange != null && result.Response.FundChange.Equals("Y"))
+            if (result.Response.FundChange != null && result.Response.FundChange.Equals("Y", StringComparison.Ordinal))
             {
                 return true;
             }
@@ -111,7 +108,7 @@ namespace Services.Payment.Alipay
         /// <summary>
         /// 添加公共请求参数
         /// </summary>
-        private IDictionary<string, string?> AddPublicParam(AlipayAccountDto account, string method, string? returnUri, string bizContent)
+        private Dictionary<string, string?> AddPublicParam(AlipayAccountDto account, string method, string? returnUri, string bizContent)
         {
             //生成参数字典
             Dictionary<string, string?> dic = new()
@@ -139,7 +136,7 @@ namespace Services.Payment.Alipay
         /// <summary>
         /// 组装需要签名的字符串
         /// </summary>
-        private string GetSignContent(IDictionary<string, string?> dic)
+        private string GetSignContent(Dictionary<string, string?> dic)
         {
             if (dic == null || dic.Count == 0)
             {

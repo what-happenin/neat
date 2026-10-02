@@ -1,9 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.Infrastructure.IO.Factories
 {
@@ -52,8 +48,7 @@ namespace Core.Infrastructure.IO.Factories
             }
 
             // 从服务提供者获取导出器实例
-            var exporter = _serviceProvider.GetService(exporterType) as IDataExporter;
-            if (exporter == null)
+            if (_serviceProvider.GetService(exporterType) is not IDataExporter exporter)
             {
                 throw new InvalidOperationException($"无法创建格式为 '{format}' 的导出器。");
             }

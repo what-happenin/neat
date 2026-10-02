@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using Domain.Entities.Testing;
-
 namespace Domain.Dtos.Testing
 {
     /// <summary>

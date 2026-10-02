@@ -41,10 +41,16 @@ namespace IntegrationTests.Helpers
         }
 
         /// <summary>以超级管理员登录并设置 Client 的 Bearer 头，返回 AccessToken。</summary>
-        public Task<string> LoginAsSuperAdminAsync() => LoginAsync(SuperAdminUser, DefaultPassword);
+        public Task<string> LoginAsSuperAdminAsync()
+        {
+            return LoginAsync(SuperAdminUser, DefaultPassword);
+        }
 
         /// <summary>以指定基线账号登录（用于数据权限边界测试），返回 AccessToken。</summary>
-        public Task<string> LoginAsAsync(string userName, string password = DefaultPassword) => LoginAsync(userName, password);
+        public Task<string> LoginAsAsync(string userName, string password = DefaultPassword)
+        {
+            return LoginAsync(userName, password);
+        }
 
         /// <summary>执行登录：注入验证码 → POST /api/system/auth/login → 设置 Bearer 头。</summary>
         public async Task<string> LoginAsync(string userName, string password)

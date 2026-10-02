@@ -1,20 +1,16 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
-using Domain.Dtos;
 using Domain.Dtos.Notification;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
-using Services.System;
 using Core.Models;
 
 namespace Services.Notification
@@ -51,7 +47,7 @@ namespace Services.Notification
 
             // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
-            query = LinqExtensions.OrderByBatch<UserMessage>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 限制返回条数 (Limit)
             if (searchParam.Limit > 0)
@@ -76,7 +72,7 @@ namespace Services.Notification
 
             // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
-            query = LinqExtensions.OrderByBatch<UserMessage>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var list = await PaginationList<UserMessage>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             return _mapper.Map<PaginationList<UserMessageDto>>(list);
@@ -170,7 +166,10 @@ namespace Services.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> MarkAsReadBatchAsync(List<long> ids)
         {
-            if (ids == null || !ids.Any()) return false;
+            if (ids == null || !ids.Any())
+            {
+                return false;
+            }
 
             // 批量更新：仅更新未读的消息
             var count = await _context.Set<UserMessage>()
@@ -178,7 +177,7 @@ namespace Services.Notification
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(b => b.IsRead, true)
                     .SetProperty(b => b.ReadTime, DateTime.Now));
-            
+
             return count > 0;
         }
 

@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Domain.Entities.Manager;
 
 namespace DataAccess.Seeders.System
 {
-    public class MenuNode
+    public partial class MenuNode
     {
         public int Id { get; set; } // Explicit ID
         public string Title { get; set; }
@@ -14,14 +12,14 @@ namespace DataAccess.Seeders.System
         public string Icon { get; set; }
         public string Component { get; set; }
         public string RouterPath { get; set; }
-        public bool IsSystem { get; set; } = false;
-        public bool IsHidden { get; set; } = false;
-        public int SortId { get; set; } = 0;
-        
+        public bool IsSystem { get; set; }
+        public bool IsHidden { get; set; }
+        public int SortId { get; set; }
+
         // Legacy support
         public string Controller { get; set; }
         public string Resource { get; set; }
-        
+
         public List<MenuNode> Children { get; set; } = new();
 
         public MenuNode(int id, string title, string code, string permission, string linkUrl = "", string icon = "", string component = "", string routerPath = "", string controller = "", string resource = "")
@@ -29,9 +27,9 @@ namespace DataAccess.Seeders.System
             Id = id;
             Title = title;
             Code = code;
-            
+
             // Validate Permission format (must not contain dots, only lowercase letters, numbers, colons, underscores)
-            if (!string.IsNullOrEmpty(permission) && !Regex.IsMatch(permission, "^[a-z0-9_:]+$"))
+            if (!string.IsNullOrEmpty(permission) && !MyRegex().IsMatch(permission))
             {
                 // Fallback or throw? For debugging, we throw.
                 // But wait, the user wants to FIX it. If I throw, the seeder crashes.
@@ -60,7 +58,7 @@ namespace DataAccess.Seeders.System
         public List<ManagerMenus> ToEntities(int? parentId = null, string parentPath = "/")
         {
             var result = new List<ManagerMenus>();
-            
+
             // 当前节点实体
             var menu = new ManagerMenus
             {
@@ -79,7 +77,7 @@ namespace DataAccess.Seeders.System
                 IsActive = true,
                 Level = parentId == null ? 1 : parentPath.Split('/', StringSplitOptions.RemoveEmptyEntries).Length + 1,
                 Path = $"{parentPath}{Id}/",
-                
+
                 // Legacy
                 Controller = Controller,
                 // Resource = Resource // Moved logic below to handle cleanup
@@ -88,7 +86,7 @@ namespace DataAccess.Seeders.System
             // Parse ChannelId from Resource (e.g., "Article@1")
             if (!string.IsNullOrEmpty(Resource))
             {
-                if (Resource.Contains("@"))
+                if (Resource.Contains('@'))
                 {
                     var parts = Resource.Split('@');
                     if (parts.Length > 1 && int.TryParse(parts[1], out int channelId))
@@ -107,7 +105,7 @@ namespace DataAccess.Seeders.System
             }
 
             // Set base.ParentId explicitly for CategoryEntity
-            ((Domain.Abstractions.Entities.CategoryEntity<int>)menu).ParentId = parentId;
+            menu.ParentId = parentId;
 
             result.Add(menu);
 
@@ -116,8 +114,11 @@ namespace DataAccess.Seeders.System
             {
                 result.AddRange(child.ToEntities(Id, menu.Path));
             }
-            
+
             return result;
         }
+
+        [GeneratedRegex("^[a-z0-9_:]+$")]
+        private static partial Regex MyRegex();
     }
 }

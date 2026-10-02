@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Constants;
 using Contracts;
@@ -31,10 +26,10 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
         }
 
         public async Task ProcessDataInBatchesAsync(
-            long jobId, 
-            SmartRefineJobMeta meta, 
-            List<Dictionary<string, object>> allDataRows, 
-            IRefineProcessor processor, 
+            long jobId,
+            SmartRefineJobMeta meta,
+            List<Dictionary<string, object>> allDataRows,
+            IRefineProcessor processor,
             string? userId)
         {
             int total = allDataRows.Count;
@@ -52,36 +47,39 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
                 var currentBatchSize = batchRows.Count;
 
                 // 1. 创建任务项 (JobItems)
-                var itemContents = batchRows.Select(r => JsonConvert.SerializeObject(r)).ToList();
+                var itemContents = batchRows.Select(JsonConvert.SerializeObject).ToList();
                 var jobItems = await _jobService.CreateJobItemsAsync(jobId, itemContents);
-                
+
                 // 映射 ID 以便更新
                 var itemIds = jobItems.Select(x => x.Id).ToList();
 
                 // 2. 调用处理器 (批量)
                 List<RefineResult> batchResults;
-                
+
                 // 启动心跳任务，提升等待期间的用户感知
                 var cts = new CancellationTokenSource();
-                var heartbeatTask = Task.Run(async () => 
+                var heartbeatTask = Task.Run(async () =>
                 {
-                    var messages = new[] { 
-                        "正在解析数据结构...", 
+                    var messages = new[] {
+                        "正在解析数据结构...",
                         "正在分析字段关系...",
                         "正在执行数据精炼...",
                         "正在构建结果模型...",
                         "正在等待智能分析返回...",
-                        "正在整理中间结果...", 
-                        "正在进行多轮校验..." 
+                        "正在整理中间结果...",
+                        "正在进行多轮校验..."
                     };
                     int msgIndex = 0;
-                    
-                    try 
+
+                    try
                     {
                         while (!cts.Token.IsCancellationRequested)
                         {
                             await Task.Delay(3000, cts.Token); // 每3秒更新一次
-                            if (cts.Token.IsCancellationRequested) break;
+                            if (cts.Token.IsCancellationRequested)
+                            {
+                                break;
+                            }
 
                             var currentMsg = messages[msgIndex++ % messages.Length];
                             await SendLogAsync(userId, jobId, $"{currentMsg} (第 {i + 1} - {Math.Min(i + batchSize, total)} 条)");
@@ -106,10 +104,10 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
                     batchResults = new List<RefineResult>();
                     for (int k = 0; k < currentBatchSize; k++)
                     {
-                        batchResults.Add(new RefineResult 
-                        { 
-                            IsSuccess = false, 
-                            Issues = { new RefineIssue { Code = "BatchSystemError", Message = ex.Message } } 
+                        batchResults.Add(new RefineResult
+                        {
+                            IsSuccess = false,
+                            Issues = { new RefineIssue { Code = "BatchSystemError", Message = ex.Message } }
                         });
                     }
                 }
@@ -125,7 +123,7 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
                 // 注意：batchResults 的数量可能多于 itemIds (OCR 1对多拆分场景)
                 int inputCount = itemIds.Count;
                 int resultCount = batchResults.Count;
-                
+
                 for (int j = 0; j < resultCount; j++)
                 {
                     var result = batchResults[j];
@@ -144,7 +142,7 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
                         // 典型场景: OCR 识别一张图片 (1个 Input Item) 但解析出 10 道题目 (10个 Result)
                         // 前 1 个结果会更新到原 Item，剩余 9 个结果需要创建新的 JobItem 来存储
                         // 这样可以确保所有解析出的题目都能作为独立的数据行入库
-                        
+
                         // 使用第一个 Item 的内容作为参考，或标记为自动拆分
                         var newItemContents = new List<string> { JsonConvert.SerializeObject(new { _Note = "AutoSplit", RefIndex = j }) };
                         var newItems = await _jobService.CreateJobItemsAsync(jobId, newItemContents);
@@ -152,8 +150,8 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
                     }
 
                     // 序列化结果
-                    string? resultJson = result.IsSuccess && result.Data != null 
-                        ? JsonConvert.SerializeObject(result.Data) 
+                    string? resultJson = result.IsSuccess && result.Data != null
+                        ? JsonConvert.SerializeObject(result.Data)
                         : null;
 
                     string? issuesJson = result.Issues != null && result.Issues.Any()
@@ -162,15 +160,24 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
 
                     // 确定状态
                     var status = result.IsSuccess ? JobItemStatus.Succeeded : JobItemStatus.Failed;
-                    if (result.IsSuccess) succeeded++;
-                    else failed++;
+                    if (result.IsSuccess)
+                    {
+                        succeeded++;
+                    }
+                    else
+                    {
+                        failed++;
+                    }
 
                     await _jobService.UpdateJobItemAsync(itemId, status, resultJson, issuesJson, DateTime.Now);
                 }
-                
+
                 // 更新进度
                 double progress = (double)(i + Math.Min(currentBatchSize, resultCount)) / total * 100;
-                if (progress > 100) progress = 100;
+                if (progress > 100)
+                {
+                    progress = 100;
+                }
 
                 await _jobService.UpdateJobProgressAsync(jobId, succeeded, failed, (int)progress);
 
@@ -211,8 +218,8 @@ namespace Services.DataOrg.SmartRefine.Orchestrators
                 _logger.LogWarning("[RefineJobOrchestrator] SendLogAsync Skip: userId is null/empty. JobId={JobId}, Msg={Msg}", jobId, message);
                 return;
             }
-            
-            try 
+
+            try
             {
                 await _realtimeService.SendToUserAsync(userId, "job.log", new
                 {

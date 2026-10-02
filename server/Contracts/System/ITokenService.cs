@@ -1,4 +1,3 @@
-using Domain.Dtos;
 using Domain.Dtos.OpenApi;
 
 namespace Contracts
@@ -37,7 +36,7 @@ namespace Contracts
         /// 撤销用户的RefreshToken
         /// </summary>
         Task RevokeRefreshTokenAsync(int userId);
-        
+
         Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret);
     }
 }

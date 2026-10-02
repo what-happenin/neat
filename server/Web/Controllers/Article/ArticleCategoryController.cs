@@ -1,13 +1,8 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -33,7 +28,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpGet("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -56,7 +51,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/view/1/1/0
         /// </summary>
         [HttpGet("view/{channelId}/{parentId}/{top}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.View)]
         public async Task<IActionResult> GetList([FromRoute] int parentId, [FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -79,7 +74,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpGet("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param, [FromRoute] int channelId)
         {
@@ -102,7 +97,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/1
         /// </summary>
         [HttpPost("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.Add)]
         public async Task<IActionResult> Add([FromBody] ArticleCategorysEditDto modelDto)
         {
@@ -117,7 +112,7 @@ namespace Web.Controllers
             {
                 throw new ResponseException("频道不存在或已删除");
             }
-            
+
             //映射成实体
             var model = _mapper.Map<ArticleCategorys>(modelDto);
             model.SiteId = channelModel.SiteId;
@@ -136,7 +131,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpPut("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] ArticleCategorysEditDto modelDto)
         {
@@ -159,7 +154,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<ArticleCategorysEditDto> patchDocument)
         {
@@ -192,7 +187,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/1/1
         /// </summary>
         [HttpDelete("{channelId}/{id}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -210,7 +205,7 @@ namespace Web.Controllers
         /// 示例：/admin/article/category/1?ids=1,2,3
         /// </summary>
         [HttpDelete("{channelId}")]
-        
+
         [PermissionAuthorize(Permissions.Article.Category.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

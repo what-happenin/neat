@@ -1,13 +1,8 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -33,7 +28,7 @@ namespace Web.Controllers.System
         /// 示例：/admin/site/menu/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.SiteMenu.View)]
         public async Task<IActionResult> GetById([FromRoute] long id, [FromQuery] BaseParameter param)
         {
@@ -80,7 +75,7 @@ namespace Web.Controllers.System
         /// 示例：/admin/site/menu
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.System.SiteMenu.Add)]
         public async Task<IActionResult> Add([FromBody] SiteMenusEditDto modelDto)
         {
@@ -96,7 +91,7 @@ namespace Web.Controllers.System
         /// 示例：/admin/site/menu/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.SiteMenu.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] SiteMenusEditDto modelDto)
         {
@@ -110,7 +105,7 @@ namespace Web.Controllers.System
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.SiteMenu.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<SiteMenusEditDto> patchDocument)
         {
@@ -124,7 +119,7 @@ namespace Web.Controllers.System
             {
                 return ValidationProblem(ModelState);
             }
-            
+
             await _siteMenuService.UpdateAsync(id, modelToPatch);
 
             return NoContent();
@@ -135,7 +130,7 @@ namespace Web.Controllers.System
         /// 示例：/admin/site/menu/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.System.SiteMenu.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
@@ -153,7 +148,7 @@ namespace Web.Controllers.System
         /// 示例：/admin/site/menu?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.System.SiteMenu.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -187,7 +182,7 @@ namespace Web.Controllers.System
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            
+
             //获取缓存Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
             //获取数据库列表

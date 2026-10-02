@@ -1,15 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Linq.Expressions;
-using Core.Enums;
-using Core.Helpers;
-using Domain.Entities.Learning;
-using Domain.Dtos;
-using Domain.Dtos.Learning;
-using Domain.Dtos.Common;
 using Core.Models;
 
 namespace Contracts.Learning

@@ -112,7 +112,7 @@ namespace Domain.Dtos.Notification
         public AnnouncementStatus? Status { get; set; }
         public AnnouncementScope? Scope { get; set; }
         public string? Title { get; set; }
-        
+
         /// <summary>
         /// 限制条数
         /// </summary>

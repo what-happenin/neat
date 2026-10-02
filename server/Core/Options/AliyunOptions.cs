@@ -6,12 +6,12 @@ namespace Core.Options
     public class AliyunOptions
     {
         public const string SectionName = "Aliyun";
-        
+
         /// <summary>
         /// 全局 AccessKey ID
         /// </summary>
         public string AccessKeyId { get; set; }
-        
+
         /// <summary>
         /// 全局 AccessKey Secret
         /// </summary>

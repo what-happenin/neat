@@ -1,9 +1,4 @@
 using MiniExcelLibs;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Core.Infrastructure.Parsing
 {
@@ -15,12 +10,12 @@ namespace Core.Infrastructure.Parsing
         public bool CanHandle(string fileExtension)
         {
             var ext = fileExtension?.ToLower();
-            return ext == ".xlsx" || ext == ".xls" || ext == ".csv";
+            return ext is ".xlsx" or ".xls" or ".csv";
         }
 
         public Task<List<object>> ParseAsync(Stream stream, object? context = null)
         {
-            if (stream == null) throw new ArgumentNullException(nameof(stream));
+            ArgumentNullException.ThrowIfNull(stream);
 
             try
             {
@@ -28,7 +23,7 @@ namespace Core.Infrastructure.Parsing
                 var rows = stream.Query(useHeaderRow: true).ToList();
                 var result = new List<object>();
 
-                foreach (IDictionary<string, object> row in rows)
+                foreach (IDictionary<string, object> row in rows.Select(static v => (IDictionary<string, object>)v))
                 {
                     // 过滤掉空行或无效数据
                     if (row != null && row.Keys.Count > 0)

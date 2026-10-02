@@ -1,4 +1,3 @@
-using System;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Member

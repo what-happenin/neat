@@ -1,14 +1,10 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Core.Infrastructure.Cache;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -35,7 +31,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback/1
         /// </summary>
         [HttpGet("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
@@ -58,7 +54,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
@@ -76,7 +72,7 @@ namespace Web.Controllers
             var list = await _feedbackService.QueryPageAsync<Feedbacks>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Content != null && x.Content.Contains(searchParam.Keyword))),
+                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Content != null && x.Content.Contains(searchParam.Keyword)),
                 null,
                 searchParam.OrderBy ?? "-Id");
 
@@ -100,7 +96,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.Add)]
         public async Task<IActionResult> Add([FromBody] FeedbacksEditDto modelDto)
         {
@@ -110,7 +106,7 @@ namespace Web.Controllers
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
             //写入数据库
-            await _feedbackService.AddAsync<Feedbacks>(model);
+            await _feedbackService.AddAsync(model);
             //映射成DTO再返回，否则出错
             var result = _mapper.Map<FeedbacksDto>(model);
             return Ok(result);
@@ -121,7 +117,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback/1
         /// </summary>
         [HttpPut("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] FeedbacksEditDto modelDto)
         {
@@ -154,7 +150,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] JsonPatchDocument<FeedbacksEditDto> patchDocument)
         {
@@ -186,7 +182,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback?ids=1,2,3
         /// </summary>
         [HttpPut]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.Audit)]
         public async Task<IActionResult> AuditByIds([FromQuery] string Ids)
         {
@@ -202,7 +198,7 @@ namespace Web.Controllers
             }
             //找出符合条件的记录
             var list = await _feedbackService.QueryListAsync<Feedbacks>(1000, x => x.Status == 0 && arrIds.Contains(x.Id), null, null);
-            if (list == null || list.Count() == 0)
+            if (list == null || !list.Any())
             {
                 throw new ResponseException("暂无需要审核的记录");
             }
@@ -227,7 +223,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback/1
         /// </summary>
         [HttpDelete("{id}")]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -245,7 +241,7 @@ namespace Web.Controllers
         /// 示例：/admin/feedback?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.Apply.Feedback.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {

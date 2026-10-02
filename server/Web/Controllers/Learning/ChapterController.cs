@@ -1,17 +1,9 @@
 using AutoMapper;
-using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Learning;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Domain.Entities.Learning;
-using Domain.Dtos.Learning;
-using Domain.Dtos.Common;
-using Domain.Dtos;
-using Core.Helpers;
 
 namespace Web.Controllers.Learning
 {
@@ -36,7 +28,11 @@ namespace Web.Controllers.Learning
         [HttpGet]
         public async Task<IActionResult> GetTreeList([FromQuery] ChapterParameter query)
         {
-            if (query == null) query = new ChapterParameter();
+            if (query == null)
+            {
+                query = new ChapterParameter();
+            }
+
             var chapters = await _chapterService.GetTreeListAsync(query);
             return Ok(chapters);
         }
@@ -48,7 +44,11 @@ namespace Web.Controllers.Learning
         [HttpGet("options")]
         public async Task<IActionResult> GetOptions([FromQuery] ChapterParameter query)
         {
-            if (query == null) query = new ChapterParameter();
+            if (query == null)
+            {
+                query = new ChapterParameter();
+            }
+
             var options = await _chapterService.GetOptionsAsync(query);
             return Ok(options);
         }

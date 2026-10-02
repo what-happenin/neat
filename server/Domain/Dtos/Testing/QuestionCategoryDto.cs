@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Domain.Dtos;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Testing
@@ -81,7 +78,7 @@ namespace Domain.Dtos.Testing
         public bool? IsActive { get; set; }
         public long? QuestionBankId { get; set; }
         public long? CourseId { get; set; }
-        public bool IncludeNone { get; set; } = false;
+        public bool IncludeNone { get; set; }
         public int Limit { get; set; } = 100;
     }
 }

@@ -1,13 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using Core.Infrastructure.Bailian;
 using Core.Infrastructure.AI.Abstractions.Chat;
 using Core.Infrastructure.AI.Constants;
@@ -15,8 +8,6 @@ using Core.Infrastructure.AI.Constants;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Core.Models;
 
 namespace Core.Infrastructure.AI.Bailian
 {
@@ -117,7 +108,11 @@ namespace Core.Infrastructure.AI.Bailian
 
         private static string Truncate(string? text, int max = 2000)
         {
-            if (string.IsNullOrEmpty(text)) return string.Empty;
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
             return text.Length <= max ? text : text.Substring(0, max);
         }
 
@@ -184,7 +179,7 @@ namespace Core.Infrastructure.AI.Bailian
                 var payload = new
                 {
                     model = request.Model,
-                    messages = request.Messages.Select(m => new
+                    messages = request.Messages.Select(static m => new
                     {
                         role = m.Role,
                         content = m.Content
@@ -195,7 +190,7 @@ namespace Core.Infrastructure.AI.Bailian
                 var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
                 var responseJson = await RequestJsonAsync(url, payload, null, ct);
 
-                _logger.LogDebug("百炼非流式响应：{Response}", 
+                _logger.LogDebug("百炼非流式响应：{Response}",
                     responseJson.Substring(0, Math.Min(200, responseJson.Length)));
 
                 // 解析响应
@@ -233,7 +228,7 @@ namespace Core.Infrastructure.AI.Bailian
             var payload = new
             {
                 model = request.Model,
-                messages = request.Messages.Select(m => new
+                messages = request.Messages.Select(static m => new
                 {
                     role = m.Role,
                     content = m.Content
@@ -265,8 +260,8 @@ namespace Core.Infrastructure.AI.Bailian
 
                 var payload = new
                 {
-                    model = model,
-                    messages = request.Messages.Select(m => new
+                    model,
+                    messages = request.Messages.Select(static m => new
                     {
                         role = m.Role,
                         content = m.Content
@@ -276,7 +271,7 @@ namespace Core.Infrastructure.AI.Bailian
                 var url = CombineUrl(_baseUrl, OpenAICompatiblePath);
                 var responseJson = await RequestJsonAsync(url, payload, null, ct);
 
-                _logger.LogDebug("IChatClient 非流式响应：{Response}", 
+                _logger.LogDebug("IChatClient 非流式响应：{Response}",
                     responseJson.Substring(0, Math.Min(200, responseJson.Length)));
 
                 var resultDto = JsonConvert.DeserializeObject<BailianResponseDto>(responseJson);
@@ -288,7 +283,7 @@ namespace Core.Infrastructure.AI.Bailian
                 return new ChatResponse
                 {
                     Id = resultDto.Id,
-                    Choices = resultDto.Choices.Select(c => new ChatChoice
+                    Choices = resultDto.Choices.Select(static c => new ChatChoice
                     {
                         Index = c.Index,
                         FinishReason = c.FinishReason,
@@ -319,8 +314,8 @@ namespace Core.Infrastructure.AI.Bailian
 
             var payload = new
             {
-                model = model,
-                messages = request.Messages.Select(m => new
+                model,
+                messages = request.Messages.Select(static m => new
                 {
                     role = m.Role,
                     content = m.Content
@@ -462,7 +457,7 @@ namespace Core.Infrastructure.AI.Bailian
 
                 // 逐行读取 SSE 数据
                 string? line;
-                while ((line = await reader.ReadLineAsync()) != null)
+                while ((line = await reader.ReadLineAsync(ct)) != null)
                 {
                     if (ct.IsCancellationRequested)
                     {
@@ -515,11 +510,18 @@ namespace Core.Infrastructure.AI.Bailian
         /// </summary>
         private static string CombineUrl(string baseUrl, string path)
         {
-            if (string.IsNullOrEmpty(baseUrl)) return path ?? string.Empty;
-            if (string.IsNullOrEmpty(path)) return baseUrl;
+            if (string.IsNullOrEmpty(baseUrl))
+            {
+                return path ?? string.Empty;
+            }
+
+            if (string.IsNullOrEmpty(path))
+            {
+                return baseUrl;
+            }
 
             baseUrl = baseUrl.TrimEnd('/');
-            if (!path.StartsWith("/"))
+            if (!path.StartsWith('/'))
             {
                 path = "/" + path;
             }

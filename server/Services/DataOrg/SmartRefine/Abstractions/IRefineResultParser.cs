@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Services.DataOrg.SmartRefine.Abstractions
 {
     public interface IRefineResultParser

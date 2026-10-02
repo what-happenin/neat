@@ -1,5 +1,3 @@
-using System.Linq;
-using Domain.Entities.System;
 using Domain.Enums.System;
 using Domain.Entities.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
@@ -62,7 +60,7 @@ namespace DataAccess.Extensions
         /// </summary>
         public static IQueryable<JobItem> WhereSucceeded(this IQueryable<JobItem> query)
         {
-            return query.Where(x => x.Status == JobItemStatus.Succeeded);
+            return query.Where(static x => x.Status == JobItemStatus.Succeeded);
         }
     }
 }

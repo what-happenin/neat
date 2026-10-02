@@ -1,10 +1,6 @@
-using Core.Enums;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-
-using Services.System;
 
 namespace Services.Apply
 {
@@ -12,5 +8,6 @@ namespace Services.Apply
     /// 广告内容接口实现
     /// </summary>
     public class AdvertBannerService(AppDbContext context, ICacheService cacheService)
-        : BaseService(context, cacheService), IAdvertBannerService { }
+        : BaseService(context, cacheService), IAdvertBannerService
+    { }
 }

@@ -1,15 +1,10 @@
-using Core.Enums;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-
-using Services.System;
 
 namespace Services.Member
 {
@@ -61,7 +56,7 @@ namespace Services.Member
 
             //保存到数据库
             await _context.Set<MemberRecharges>().AddAsync(model);
-            await this.SaveAsync();
+            await SaveAsync();
 
             return orderPayment;
         }
@@ -74,12 +69,15 @@ namespace Services.Member
             //连接数据库
 
             //查找主表
-            var list = await _context.Set<MemberRecharges>().Include(x => x.OrderPayments).Where(funcWhere).ToListAsync();
-            if (list == null) return false;
+            var list = await _context.Set<MemberRecharges>().Include(static x => x.OrderPayments).Where(funcWhere).ToListAsync();
+            if (list == null)
+            {
+                return false;
+            }
 
             //提交执行删除
             _context.Set<MemberRecharges>().RemoveRange(list);
-            return await this.SaveAsync();
+            return await SaveAsync();
         }
 
         /// <summary>
@@ -89,9 +87,9 @@ namespace Services.Member
         {
             //连接数据库
             var result = await _context.Set<OrderPayments>()
-                .Where(funcWhere).OrderByDescending(x => x.AddTime)
-                .GroupBy(x => new { x.AddTime.Month, x.AddTime.Day })
-                .Select(g => g.Sum(x => x.PaymentAmount)).FirstOrDefaultAsync();
+                .Where(funcWhere).OrderByDescending(static x => x.AddTime)
+                .GroupBy(static x => new { x.AddTime.Month, x.AddTime.Day })
+                .Select(static g => g.Sum(static x => x.PaymentAmount)).FirstOrDefaultAsync();
             return result;
         }
     }

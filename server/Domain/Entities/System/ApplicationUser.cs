@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Entities.Manager;
 using Domain.Entities.Member;
-using Domain.Dtos.Login;
 using Microsoft.EntityFrameworkCore;
 using Domain.Enums.System;
 using Core.Enums;
@@ -158,7 +157,7 @@ namespace Domain.Entities.System
         /// </summary>
         [Display(Name = "排序数字")]
         public int SortOrder { get; set; } = 99;
-        
+
         /// <summary>
         /// 描述
         /// </summary>

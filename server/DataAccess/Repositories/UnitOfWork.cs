@@ -5,17 +5,16 @@ namespace DataAccess.Repositories
 {
     public class UnitOfWork(AppDbContext context) : IUnitOfWork
     {
-        private readonly AppDbContext _context = context;
         private IDbContextTransaction? _transaction;
 
-        public AppDbContext Context => _context;
+        public AppDbContext Context { get; } = context;
 
         public async Task BeginTransactionAsync()
         {
             // 仅当没有活跃事务时开启
-            if (_transaction == null) 
+            if (_transaction == null)
             {
-                _transaction = await _context.Database.BeginTransactionAsync();
+                _transaction = await Context.Database.BeginTransactionAsync();
             }
         }
 
@@ -23,7 +22,7 @@ namespace DataAccess.Repositories
         {
             try
             {
-                await _context.SaveChangesAsync(); // 确保内存变更已刷入数据库
+                await Context.SaveChangesAsync(); // 确保内存变更已刷入数据库
                 if (_transaction != null)
                 {
                     await _transaction.CommitAsync();
@@ -51,7 +50,7 @@ namespace DataAccess.Repositories
 
         public async Task<int> SaveChangesAsync()
         {
-            return await _context.SaveChangesAsync();
+            return await Context.SaveChangesAsync();
         }
 
         public void Dispose()
@@ -63,11 +62,8 @@ namespace DataAccess.Repositories
 
         private void DisposeTransaction()
         {
-            if (_transaction != null)
-            {
-                _transaction.Dispose();
-                _transaction = null;
-            }
+            _transaction?.Dispose();
+            _transaction = null;
         }
     }
 }

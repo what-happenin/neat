@@ -1,19 +1,12 @@
-using Core.Enums;
-using Core.Extensions;
 using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Infrastructure.Http;
 using Contracts;
-using Domain.Dtos;
-using Domain.Dtos.Config;
 using Microsoft.AspNetCore.Http;
-using Microsoft.IdentityModel.Tokens;
 using System.Collections;
 using System.Net;
 using Core.Infrastructure.Storage;
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
-using Services;
 
 namespace Services.System
 {
@@ -26,9 +19,10 @@ namespace Services.System
     /// 2. 严禁引用 User, Org 等同层服务
     /// 3. 严禁引用 L1 业务模块
     /// </remarks>
+    [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
+        Justification = "SemaphoreSlim 仅作进程内并发闸门且未使用 AvailableWaitHandle，按官方说明无需释放。")]
     public class FileService : IFileService
     {
-        private const int ChunkSize = 4 * 1024 * 1024; // 每个分片的大小
         private const int ImageMaxSize = 28 * 1024 * 1024; // 缩略图和水印最大值
         private readonly SemaphoreSlim _semaphore = new(1, 10); // 初始化信号量为1，表示只允许一个线程进入
         private readonly IConfigService _configService;
@@ -153,6 +147,8 @@ namespace Services.System
                                     }
                                 }
                                 break;
+                            default:
+                                break;
                         }
                     }
                 }
@@ -200,16 +196,15 @@ namespace Services.System
             {
                 if (fileData != null)
                 {
-                    using var sha = SHA256.Create();
-                    var hash = sha.ComputeHash(fileData);
-                    fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+                    var hash = SHA256.HashData(fileData);
+                    fileDto.Sha256 = Convert.ToHexString(hash).ToLowerInvariant();
                 }
                 else
                 {
                     using var s = file.OpenReadStream();
                     using var sha = SHA256.Create();
                     var hash = await sha.ComputeHashAsync(s);
-                    fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+                    fileDto.Sha256 = Convert.ToHexString(hash).ToLowerInvariant();
                 }
             }
             catch { }
@@ -357,9 +352,8 @@ namespace Services.System
             fileDto.StorageProvider = _storage.GetType().Name.Contains("Aliyun", StringComparison.OrdinalIgnoreCase) ? "AliyunOss" : "Local";
             try
             {
-                using var sha = SHA256.Create();
-                var hash = sha.ComputeHash(byteData);
-                fileDto.Sha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+                var hash = SHA256.HashData(byteData);
+                fileDto.Sha256 = Convert.ToHexString(hash).ToLowerInvariant();
             }
             catch { }
             return fileDto;
@@ -371,21 +365,6 @@ namespace Services.System
         private async Task<StorageConfig> GetConfigAsync()
         {
             return await _configService.GetAsync<StorageConfig>();
-        }
-
-        private string GetUpLoadPath(StorageConfig config)
-        {
-            string path = $"/{config.FilePath}/";
-            switch (config.FileSave)
-            {
-                case 1: //按年月日每天一个文件夹
-                    path += DateTime.Now.ToString("yyyyMMdd");
-                    break;
-                default: //按年月/日存入不同的文件夹
-                    path += DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd");
-                    break;
-            }
-            return path + "/";
         }
 
         private bool IsImage(string? fileExt)
@@ -433,7 +412,11 @@ namespace Services.System
 
         private bool CheckFileSize(StorageConfig config, string fileExt, long fileSize)
         {
-            if (config.VideoExtension == null) return false;
+            if (config.VideoExtension == null)
+            {
+                return false;
+            }
+
             ArrayList lsVideoExt = new(config.VideoExtension.ToLower().Split(','));
             if (IsImage(fileExt))
             {
@@ -481,13 +464,19 @@ namespace Services.System
 
                 case UriHostNameType.IPv4:
                     return !IsPrivateIP(IPAddress.Parse(uri.DnsSafeHost));
+                default:
+                    break;
             }
             return false;
         }
 
         private bool IsPrivateIP(IPAddress myIPAddress)
         {
-            if (IPAddress.IsLoopback(myIPAddress)) return true;
+            if (IPAddress.IsLoopback(myIPAddress))
+            {
+                return true;
+            }
+
             if (myIPAddress.AddressFamily == global::System.Net.Sockets.AddressFamily.InterNetwork)
             {
                 byte[] ipBytes = myIPAddress.GetAddressBytes();

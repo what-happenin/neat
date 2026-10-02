@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
 using Core.Helpers;
-using System.Reflection;
-using System.Collections;
 using System.Text.RegularExpressions;
 using System.Collections.Concurrent;
 
@@ -34,7 +32,11 @@ namespace Core.Infrastructure.Cache
                 catch
                 {
                     // 兼容旧数据非JSON格式
-                    if (typeof(T) == typeof(string)) return Task.FromResult((T?)(object)s);
+                    if (typeof(T) == typeof(string))
+                    {
+                        return Task.FromResult((T?)(object)s);
+                    }
+
                     return Task.FromResult<T?>(default);
                 }
             }
@@ -48,19 +50,28 @@ namespace Core.Infrastructure.Cache
         {
             // 1. 快速读取（无锁）
             var val = await GetAsync<T>(cacheKey);
-            if (val != null) return val;
+            if (val != null)
+            {
+                return val;
+            }
 
             // 2. 获取 Key 级别的锁
-            var myLock = _locks.GetOrAdd(cacheKey, _ => new SemaphoreSlim(1, 1));
+            var myLock = _locks.GetOrAdd(cacheKey, static _ => new SemaphoreSlim(1, 1));
             await myLock.WaitAsync();
             try
             {
                 // Double-Check
                 val = await GetAsync<T>(cacheKey);
-                if (val != null) return val;
+                if (val != null)
+                {
+                    return val;
+                }
 
                 var data = await retrieveFunc();
-                if (data == null) return default;
+                if (data == null)
+                {
+                    return default;
+                }
 
                 await SetAsync(cacheKey, data, expiry);
                 return data;
@@ -80,8 +91,11 @@ namespace Core.Infrastructure.Cache
         /// </summary>
         public Task SetAsync<T>(string cacheKey, T data, TimeSpan? expiry = null)
         {
-            if (data == null) return Task.CompletedTask;
-            
+            if (data == null)
+            {
+                return Task.CompletedTask;
+            }
+
             var json = JsonHelper.ToJson(data);
             var opt = new MemoryCacheEntryOptions();
             if (expiry.HasValue)
@@ -90,7 +104,7 @@ namespace Core.Infrastructure.Cache
             }
 
             // 注册回调，当缓存过期或被删除时，从 Key 集合中移除
-            opt.RegisterPostEvictionCallback((key, value, reason, state) =>
+            opt.RegisterPostEvictionCallback(static (key, value, reason, state) =>
             {
                 if (key is string k)
                 {
@@ -126,7 +140,7 @@ namespace Core.Infrastructure.Cache
             // 为了兼容性，如果 pattern 不包含特殊正则字符，可以视为 Contains ?
             // 通常用法是 "User:List" 匹配 "User:List:1", "User:List:All"
             // 原有代码使用的是 Regex.IsMatch(k, pattern)
-            
+
             // 遍历所有 Key
             var keys = _allKeys.Keys.Where(k => Regex.IsMatch(k, pattern)).ToList();
             foreach (var key in keys)

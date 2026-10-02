@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using DataAccess.Database;
-using System.Linq;
 using Domain.Entities.System;
 using Microsoft.AspNetCore.Identity;
 using Core.Enums;
@@ -12,10 +11,6 @@ using Core.Infrastructure.Cache;
 using Domain.Dtos.Login;
 using System.Net.Http.Json;
 using System.Net.Http.Headers;
-using System.Threading.Tasks;
-using System;
-using DataAccess.Seeders.System;
-using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Domain.Enums.System;
 
@@ -25,7 +20,7 @@ namespace IntegrationTests.Setup
     /// 自定义 Web 应用程序工厂，用于集成测试
     /// 负责配置内存数据库和初始化测试数据
     /// </summary>
-    public class CustomWebApplicationFactory<TProgram> 
+    public class CustomWebApplicationFactory<TProgram>
         : WebApplicationFactory<TProgram> where TProgram : class
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -54,14 +49,14 @@ namespace IntegrationTests.Setup
                 {
                     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                     db.Database.EnsureCreated();
-                    
+
                     // 4. Seed 基础测试数据
                     SeedAdminUser(db, scope.ServiceProvider);
-                    
+
                     // 5. Seed 组织架构数据 (Org)
                     // 手动 Seed 以避免 InMemory 数据库不支持事务和 Raw SQL 的问题
                     SeedSysOrg(db);
-                    
+
                     // TODO: 待添加字典 (Dict) 数据 Seeding (目前系统中暂无字典实体)
                 }
             });
@@ -69,11 +64,14 @@ namespace IntegrationTests.Setup
 
         private void SeedSysOrg(AppDbContext db)
         {
-            if (db.Set<SysOrg>().IgnoreQueryFilters().Any()) return;
+            if (db.Set<SysOrg>().IgnoreQueryFilters().Any())
+            {
+                return;
+            }
 
             var orgs = new List<SysOrg>();
 
-            SysOrg Create(long id, string name, string code, long? parentId, OrgType type)
+            static SysOrg Create(long id, string name, string code, long? parentId, OrgType type)
             {
                 return new SysOrg
                 {
@@ -109,7 +107,7 @@ namespace IntegrationTests.Setup
             orgs.Add(Create(1021, "研发部", "COMP001_DEV", 1020, OrgType.Department));
 
             // Generate Paths
-            var dict = orgs.ToDictionary(x => x.Id);
+            var dict = orgs.ToDictionary(static x => x.Id);
             foreach (var org in orgs)
             {
                 if (!org.ParentId.HasValue)
@@ -130,10 +128,10 @@ namespace IntegrationTests.Setup
 
         private void SeedAdminUser(AppDbContext db, IServiceProvider sp)
         {
-            if (!db.Users.Any(u => u.UserName == "admin"))
+            if (!db.Users.Any(static u => u.UserName == "admin"))
             {
                 var hasher = sp.GetRequiredService<IPasswordHasher<ApplicationUser>>();
-                
+
                 // Create Role
                 var role = new ApplicationRole
                 {
@@ -147,8 +145,8 @@ namespace IntegrationTests.Setup
                     CreatedTime = DateTime.UtcNow,
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 };
-                
-                if (!db.Roles.Any(r => r.Name == "SuperAdmin"))
+
+                if (!db.Roles.Any(static r => r.Name == "SuperAdmin"))
                 {
                     db.Roles.Add(role);
                 }
@@ -175,11 +173,11 @@ namespace IntegrationTests.Setup
                 db.UserRoles.Add(new ApplicationUserRole { UserId = user.Id, RoleId = role.Id });
 
                 // Manager Profile
-                db.Managers.Add(new Managers 
-                { 
-                    Id = 1, 
-                    UserId = user.Id, 
-                    RealName = "Super Admin", 
+                db.Managers.Add(new Managers
+                {
+                    Id = 1,
+                    UserId = user.Id,
+                    RealName = "Super Admin",
                     IsSuperAdmin = true,
                     ManagerCode = "M0001",
                     CreatedTime = DateTime.UtcNow,
@@ -217,7 +215,7 @@ namespace IntegrationTests.Setup
             var tokenResult = await response.Content.ReadFromJsonAsync<Tokens>();
             if (tokenResult != null && !string.IsNullOrEmpty(tokenResult.AccessToken))
             {
-                client.DefaultRequestHeaders.Authorization = 
+                client.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", tokenResult.AccessToken);
             }
         }

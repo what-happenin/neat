@@ -1,5 +1,3 @@
-using System;
-
 namespace Core.Constants
 {
     public partial class Permissions
@@ -7,25 +5,25 @@ namespace Core.Constants
         public static class Member
         {
             public const string Root = "member:root:view";
-            
+
             public static class Manage
             {
-                 public const string View = "member:manage:view";
+                public const string View = "member:manage:view";
             }
 
             public static class Log
             {
-                 public const string View = "member:log:view";
+                public const string View = "member:log:view";
             }
 
             public static class Settings
             {
-                 public const string View = "member:settings:view";
+                public const string View = "member:settings:view";
             }
-            
+
             public static class Config
             {
-                 public const string View = "member:config:view";
+                public const string View = "member:config:view";
             }
 
             public static class NotifyTemplate
@@ -80,14 +78,14 @@ namespace Core.Constants
                 public const string Audit = "member:recharge:audit";
                 public const string Delete = "member:recharge:delete";
             }
-            
+
             public static class Balance
             {
                 public const string View = "member:balance:view";
                 public const string Add = "member:balance:add"; // 充值/扣款
                 public const string Delete = "member:balance:delete";
             }
-            
+
             public static class Point
             {
                 public const string View = "member:point:view";

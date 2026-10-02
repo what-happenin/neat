@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace Domain.Dtos.Dev
 {
     public class CodeGenConfigDto
@@ -9,7 +6,7 @@ namespace Domain.Dtos.Dev
         public string ModuleName { get; set; } // e.g. "System", "Logistics"
         public string FeatureName { get; set; } // e.g. "Order" (Default to EntityName)
         public string ChineseName { get; set; } // e.g. "物流订单"
-        
+
         // 生成选项
         public bool GenerateService { get; set; } = true;
         public bool GenerateController { get; set; } = true;

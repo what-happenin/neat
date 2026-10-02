@@ -1,14 +1,6 @@
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using Hangfire;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using DataAccess.Database;
 using Core.Enums;
-using Domain.Entities.System;
-using Domain.Entities;
-using System.Reflection;
 using Core.Infrastructure.BackgroundJobs;
 using Hangfire.Server;
 using Hangfire.Common;
@@ -60,9 +52,18 @@ namespace Web.Filters
             if (job.Args != null && job.Args.Any())
             {
                 var arg0 = job.Args[0];
-                if (arg0 is long l) jobId = l;
-                else if (arg0 is int i) jobId = i;
-                else if (long.TryParse(arg0?.ToString(), out var parsed)) jobId = parsed;
+                if (arg0 is long l)
+                {
+                    jobId = l;
+                }
+                else if (arg0 is int i)
+                {
+                    jobId = i;
+                }
+                else if (long.TryParse(arg0?.ToString(), out var parsed))
+                {
+                    jobId = parsed;
+                }
             }
 
             // 为保证能读取到 Job（即使 Job 实体受行级过滤约束），
@@ -76,7 +77,10 @@ namespace Web.Filters
                     {
                         dbContext.BypassQueryFilters = true;
                         var jobEntity = dbContext.Set<Domain.Entities.System.Job>().FirstOrDefault(x => x.Id == jobId);
-                        if (jobEntity != null) userId = jobEntity.CreateId;
+                        if (jobEntity != null)
+                        {
+                            userId = jobEntity.CreateId;
+                        }
                     }
                     finally
                     {
@@ -158,21 +162,21 @@ namespace Web.Filters
                     {
                         dbContext.BypassQueryFilters = originalBypass;
                     }
-                    
-                    if (userEntity == null) 
+
+                    if (userEntity == null)
                     {
-                         var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
-                         if (user != null)
-                         {
-                             userName = user.UserName;
-                         }
+                        var user = userManager.FindByIdAsync(userId.Value.ToString()).GetAwaiter().GetResult();
+                        if (user != null)
+                        {
+                            userName = user.UserName;
+                        }
                     }
 
                     // Re-implementing role loading cleanly
                     if (!string.IsNullOrEmpty(userName))
                     {
                         var user = userManager.FindByNameAsync(userName).GetAwaiter().GetResult();
-                         if (user != null)
+                        if (user != null)
                         {
                             var r = userManager.GetRolesAsync(user).GetAwaiter().GetResult();
                             roles = r?.ToList() ?? [];
@@ -188,7 +192,10 @@ namespace Web.Filters
                                         foreach (var c in claims)
                                         {
                                             var text = $"{c.Type}:{c.Value}";
-                                            if (!roleClaims.Contains(text)) roleClaims.Add(text);
+                                            if (!roleClaims.Contains(text))
+                                            {
+                                                roleClaims.Add(text);
+                                            }
                                         }
                                     }
                                 }

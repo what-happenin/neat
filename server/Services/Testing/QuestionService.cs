@@ -1,26 +1,16 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using DataAccess.Database;
 using DataAccess.Extensions;
-using Contracts;
 using Contracts.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Domain.Entities;
-using Domain.Entities.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Common;
-using Domain.Dtos.Testing;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;
-
-using Services.System;
 using Core.Models;
 
 namespace Services.Testing
@@ -36,9 +26,9 @@ namespace Services.Testing
         private readonly ILogger<QuestionService> _logger;
 
         public QuestionService(
-            AppDbContext context, 
-            ICacheService cacheService, 
-            IMapper mapper, 
+            AppDbContext context,
+            ICacheService cacheService,
+            IMapper mapper,
             DataImporterFactory importerFactory,
             ITextProvider textProvider,
             ILogger<QuestionService> logger)
@@ -61,33 +51,49 @@ namespace Services.Testing
             q = q.WhereNotDeleted();
 
             if (searchParam == null)
+            {
                 return q;
+            }
 
             if (searchParam.QuestionBankId.HasValue && searchParam.QuestionBankId > 0)
+            {
                 q = q.Where(x => x.QuestionBankId == searchParam.QuestionBankId.Value);
+            }
 
             if (searchParam.CategoryId.HasValue && searchParam.CategoryId > 0)
+            {
                 q = q.Where(x => x.CategoryId == searchParam.CategoryId.Value);
+            }
 
             // 兼容历史：如仍传 CourseId 则附加筛选（非必须）
             if (searchParam.CourseId.HasValue)
+            {
                 q = q.Where(x => x.CourseId == searchParam.CourseId.Value);
+            }
 
             if (searchParam.Type.HasValue)
+            {
                 q = q.Where(x => x.Type == searchParam.Type.Value);
+            }
 
             if (searchParam.Difficulty.HasValue)
+            {
                 q = q.Where(x => x.Difficulty == searchParam.Difficulty.Value);
+            }
 
             if (searchParam.IsActive.HasValue)
+            {
                 q = q.Where(x => x.IsActive == searchParam.IsActive.Value);
+            }
 
             if (searchParam.IsVisible.HasValue)
+            {
                 q = q.Where(x => x.IsVisible == searchParam.IsVisible.Value);
+            }
 
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = searchParam.Keyword!.Trim();
+                var kw = searchParam.Keyword.Trim();
                 q = q.Where(x => (x.Title != null && x.Title.Contains(kw))
                               || (x.Content != null && x.Content.Contains(kw))
                               || (x.Tags != null && x.Tags.Contains(kw)));
@@ -104,17 +110,17 @@ namespace Services.Testing
             var q = BuildQuestionQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<Question>(q, "SortOrder,-Id");
+            q = LinqExtensions.OrderByBatch(q, "SortOrder,-Id");
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(x => new OptionDto
-                              {
-                                  Id = x.Id,
-                                  Name = !string.IsNullOrWhiteSpace(x.Title)
-                                            ? x.Title!
+            var rows = await q.Select(static x => new OptionDto
+            {
+                Id = x.Id,
+                Name = !string.IsNullOrWhiteSpace(x.Title)
+                                            ? x.Title
                                             : (x.Content.Length > 30 ? x.Content.Substring(0, 30) + "…" : x.Content)
-                              })
+            })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();
@@ -137,7 +143,7 @@ namespace Services.Testing
             var query = BuildQuestionQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
-            query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var page = await PaginationList<Question>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<QuestionDto>>(page.Items);
@@ -177,7 +183,7 @@ namespace Services.Testing
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
                 ? searchParam.OrderBy
                 : "SortOrder,-Id";
-            query = LinqExtensions.OrderByBatch<Question>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 查询全部数据（不分页）
             var questions = await query.ToListAsync();
@@ -225,7 +231,10 @@ namespace Services.Testing
         public async Task<bool> DeleteAsync(Expression<Func<Question, bool>> funcWhere)
         {
             var list = await _context.Set<Question>().Where(funcWhere).ToListAsync();
-            if (list.Count == 0) return false;
+            if (list.Count == 0)
+            {
+                return false;
+            }
 
             _context.Set<Question>().RemoveRange(list);
 
@@ -268,7 +277,7 @@ namespace Services.Testing
             {
                 try
                 {
-                    await this.AddBatchAsync(importResult.SuccessData);
+                    await AddBatchAsync(importResult.SuccessData);
                     // 清空数据，避免传输大量数据回前端（前端主要关注统计和错误）
                     importResult.SuccessData.Clear();
                 }

@@ -1,16 +1,12 @@
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Domain.Entities.System;
-using System.Net;
 using Core.Infrastructure.Urls;
 using Core.Infrastructure.Http;
 using HttpRequest = Core.Infrastructure.Http.HttpRequest;
 using Core.Infrastructure.Storage;
-using Domain.Dtos.System;
 using Newtonsoft.Json;
 
 namespace Web.Controllers.System
@@ -23,10 +19,10 @@ namespace Web.Controllers.System
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
     public class UploadController(
-        IFileService fileService, 
-        IFileAssetService fileAssetService, 
-        IUserService userService, 
-        IFileUrlProvider urlProvider, 
+        IFileService fileService,
+        IFileAssetService fileAssetService,
+        IUserService userService,
+        IFileUrlProvider urlProvider,
         HttpClientWrapper httpClient,
         IFileStorage fileStorage) : ControllerBase
     {
@@ -137,7 +133,11 @@ namespace Web.Controllers.System
             byte[] byteData;
             using (var stream = response.Stream)
             {
-                if (stream == null) throw new ResponseException("无法获取文件流");
+                if (stream == null)
+                {
+                    throw new ResponseException("无法获取文件流");
+                }
+
                 using var ms = new MemoryStream();
                 await stream.CopyToAsync(ms);
                 byteData = ms.ToArray();
@@ -166,7 +166,10 @@ namespace Web.Controllers.System
 
             // 规范化目录类型，防止路径穿越
             dirType = dirType.Trim().TrimStart('/').TrimEnd('/').Replace("..", "").Replace("\\", "/");
-            if (string.IsNullOrWhiteSpace(dirType)) dirType = "upload";
+            if (string.IsNullOrWhiteSpace(dirType))
+            {
+                dirType = "upload";
+            }
 
             // 构造目录前缀：{dirType}/{yyyyMM}/{dd}/
             string folder = DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd");
@@ -194,7 +197,10 @@ namespace Web.Controllers.System
         {
             var userId = _userService.GetUserId();
             // 校验参数
-            if (string.IsNullOrWhiteSpace(input.ObjectKey)) throw new ResponseException("ObjectKey不能为空");
+            if (string.IsNullOrWhiteSpace(input.ObjectKey))
+            {
+                throw new ResponseException("ObjectKey不能为空");
+            }
 
             // 登记文件资产 (使用 AddOrGetAsync 实现幂等)
             // 注意：StorageProvider 默认为 AliyunOss，因为这是直传接口
@@ -211,7 +217,7 @@ namespace Web.Controllers.System
                 ContentType = input.ContentType,
                 OriginalName = input.OriginalName,
                 FileExtension = FileUtils.GetFileExt(input.OriginalName),
-                MetaJson = JsonConvert.SerializeObject(new { OriginalName = input.OriginalName })
+                MetaJson = JsonConvert.SerializeObject(new { input.OriginalName })
             });
 
             // 构造返回结果

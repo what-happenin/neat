@@ -1,13 +1,9 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -32,7 +28,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/1
         /// </summary>
         [HttpGet("{areaId}")]
-        
+
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
@@ -58,7 +54,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-        
+
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
@@ -95,7 +91,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/
         /// </summary>
         [HttpGet]
-        
+
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
@@ -108,7 +104,7 @@ namespace Web.Controllers
             var parentId = 0; //父节点ID
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
-                var model = await _areaService.QueryAsync<Areas>(x => (x.Title != null && x.Title.Contains(param.Keyword))) ?? throw new ResponseException("暂无查询记录");
+                var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Contains(param.Keyword)) ?? throw new ResponseException("暂无查询记录");
                 parentId = model.Id;
             }
             //获取数据库列表
@@ -125,7 +121,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/
         /// </summary>
         [HttpPost]
-        
+
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
@@ -143,7 +139,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/1
         /// </summary>
         [HttpPut("{areaId}")]
-        
+
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
@@ -167,7 +163,7 @@ namespace Web.Controllers
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{areaId}")]
-        
+
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] JsonPatchDocument<AreasEditDto> patchDocument)
         {
@@ -202,7 +198,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/1
         /// </summary>
         [HttpDelete("{areaId}")]
-        
+
         [PermissionAuthorize(Permissions.System.Area.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int areaId)
         {
@@ -220,7 +216,7 @@ namespace Web.Controllers
         /// 示例：/admin/area?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        
+
         [PermissionAuthorize(Permissions.System.Area.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
@@ -245,7 +241,7 @@ namespace Web.Controllers
         /// 示例：/admin/area/import
         /// </summary>
         [HttpPost("import")]
-        
+
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
@@ -310,7 +306,7 @@ namespace Web.Controllers
             var parentId = 0; //父节点ID
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
-                var model = await _areaService.QueryAsync<Areas>(x => (x.Title != null && x.Title.Contains(param.Keyword)))
+                var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Contains(param.Keyword))
                     ?? throw new ResponseException("暂无查询记录");
                 parentId = model.Id;
             }

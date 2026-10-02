@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Models;
 
 namespace Core.Infrastructure.Realtime.Abstractions
@@ -28,7 +27,7 @@ namespace Core.Infrastructure.Realtime.Abstractions
         /// <param name="event">实时事件对象</param>
         /// <returns>异步任务</returns>
         Task PublishAsync(RealtimeEvent @event);
-        
+
         /// <summary>
         /// 获取当前总连接数
         /// </summary>

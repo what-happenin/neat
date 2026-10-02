@@ -1,7 +1,3 @@
-using Core.Constants;
-using System;
-using System.IO;
-
 namespace Core.Helpers
 {
     /// <summary>
@@ -36,13 +32,22 @@ namespace Core.Helpers
         {
             string strSize = string.Empty;
             if (size < 1024.00)
+            {
                 strSize = size + " B";
-            else if (size >= 1024.00 && size < 1048576)
+            }
+            else if (size is >= (long)1024.00 and < 1048576)
+            {
                 strSize = Math.Round(Convert.ToDouble(size / 1024.00), 2) + " KB";
-            else if (size >= 1048576 && size < 1073741824)
+            }
+            else if (size is >= 1048576 and < 1073741824)
+            {
                 strSize = Math.Round(Convert.ToDouble(size / 1024.00 / 1024.00), 2) + " MB";
+            }
             else if (size >= 1073741824)
+            {
                 strSize = Math.Round(Convert.ToDouble(size / 1024.00 / 1024.00 / 1024.00), 2) + " GB";
+            }
+
             return strSize;
         }
 
@@ -60,8 +65,11 @@ namespace Core.Helpers
             }
             // 兼容 URL 格式
             var p = filePath;
-            if (p.Contains('?')) p = p.Split('?')[0];
-            
+            if (p.Contains('?'))
+            {
+                p = p.Split('?')[0];
+            }
+
             return Path.GetExtension(p).Trim('.');
         }
 
@@ -70,8 +78,9 @@ namespace Core.Helpers
         /// </summary>
         /// <param name="filePath">文件全名称</param>
         /// <returns>string</returns>
-        public static string GetFileFullExt(string filePath) {
-            string ext= GetFileExt(filePath);
+        public static string GetFileFullExt(string filePath)
+        {
+            string ext = GetFileExt(filePath);
             if (!string.IsNullOrWhiteSpace(ext))
             {
                 return $".{ext}";
@@ -99,7 +108,11 @@ namespace Core.Helpers
         /// <returns></returns>
         public static byte[] ConvertStreamToByteBuffer(Stream stream)
         {
-            if (stream is MemoryStream ms) return ms.ToArray();
+            if (stream is MemoryStream ms)
+            {
+                return ms.ToArray();
+            }
+
             using var memoryStream = new MemoryStream();
             stream.CopyTo(memoryStream);
             return memoryStream.ToArray();

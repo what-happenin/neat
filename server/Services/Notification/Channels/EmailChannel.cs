@@ -1,12 +1,9 @@
 using Contracts.Notification;
-using Core.Enums;
 using Core.Infrastructure.Email;
 using DataAccess.Database;
 using Domain.Dtos.Notification;
-using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Services.System;
 
 namespace Services.Notification.Channels
 {
@@ -29,7 +26,7 @@ namespace Services.Notification.Channels
                     .Where(u => u.Id == message.UserId)
                     .Select(u => new { u.Email })
                     .FirstOrDefaultAsync();
-                
+
                 email = user?.Email;
 
                 if (string.IsNullOrWhiteSpace(email))

@@ -1,6 +1,5 @@
 using AutoMapper;
 using Web.Filters;
-using Core.Enums;
 using Core.Extensions;
 using Contracts.Notification;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +9,6 @@ using Core.Exceptions;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
 using Core.Helpers;
-using Domain.Dtos;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 

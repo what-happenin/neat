@@ -1,20 +1,13 @@
 using AutoMapper;
-using Core.Enums;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using DataAccess.Database;
-using Contracts;
 using Contracts.Testing;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Testing;
 using Domain.Enums.Testing;
-using Domain.Dtos;
-using Domain.Dtos.Common;
-using Domain.Dtos.Testing;
 using System.Linq.Expressions;
-using Services.System;
 using Core.Models;
 
 namespace Services.Testing
@@ -60,7 +53,7 @@ namespace Services.Testing
             }
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
-                var kw = searchParam.Keyword!.Trim();
+                var kw = searchParam.Keyword.Trim();
                 q = q.Where(c => (c.Name != null && c.Name.Contains(kw))
                                || (c.Code != null && c.Code.Contains(kw))
                                || (c.Description != null && c.Description.Contains(kw)));
@@ -76,11 +69,11 @@ namespace Services.Testing
             var q = BuildQuizQuery(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
-            q = LinqExtensions.OrderByBatch<Quiz>(q, "SortOrder,-Id");
+            q = LinqExtensions.OrderByBatch(q, "SortOrder,-Id");
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
 
-            var rows = await q.Select(c => new OptionDto { Id = c.Id, Name = c.Name! })
+            var rows = await q.Select(static c => new OptionDto { Id = c.Id, Name = c.Name })
                               .Take(take)
                               .AsNoTracking()
                               .ToListAsync();
@@ -103,7 +96,7 @@ namespace Services.Testing
             var query = BuildQuizQuery(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "SortOrder,-Id";
-            query = LinqExtensions.OrderByBatch<Quiz>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             // 分页（实体分页 -> DTO 映射 -> 重建分页对象，保持元信息）
             var page = await PaginationList<Quiz>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);

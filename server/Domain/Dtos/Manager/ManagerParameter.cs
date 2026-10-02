@@ -1,5 +1,3 @@
-using System;
-using System.ComponentModel.DataAnnotations;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Manager

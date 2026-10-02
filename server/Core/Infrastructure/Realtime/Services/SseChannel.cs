@@ -1,9 +1,5 @@
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
-using System.Threading.Tasks;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Models;
 using Microsoft.AspNetCore.Http;
@@ -47,7 +43,7 @@ namespace Core.Infrastructure.Realtime.Services
         public async Task AddClientAsync(RealtimeClient client)
         {
             _clients[client.Id] = client;
-            _logger.LogInformation("Client connected: {ClientId} (User: {UserId})", 
+            _logger.LogInformation("Client connected: {ClientId} (User: {UserId})",
                 client.Id, client.UserId);
             await Task.CompletedTask;
         }
@@ -91,7 +87,7 @@ namespace Core.Infrastructure.Realtime.Services
                     var message = $"event: {@event.EventName}\n" +
                                  $"id: {@event.EventId}\n" +
                                  $"data: {JsonSerializer.Serialize(@event.Data)}\n\n";
-                    
+
                     // 写入响应流并刷新
                     await client.Response.WriteAsync(message);
                     await client.Response.Body.FlushAsync();

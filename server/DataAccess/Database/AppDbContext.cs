@@ -1,15 +1,7 @@
 using Core.Enums;
-using Core.Helpers;
-using Core.Extensions;
 using Microsoft.Extensions.Options;
-using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.Learning;
-using Domain.Entities.Testing;
-using Domain.Abstractions.Entities;
-using Domain.Entities.System;
-using Domain.Entities.Manager;
 using Domain.Entities.Notification;
 using System.Reflection;
 using DataAccess.Interceptors;
@@ -106,7 +98,7 @@ namespace DataAccess.Database
         public AppDbContext(DBType? dbType, string? connectionString, AuditInterceptor? auditInterceptor = null)
         {
             _dbType = dbType ?? DBType.SqlServer; //数据库类型
-            _connectionString = connectionString ?? String.Empty; //连接字符串
+            _connectionString = connectionString ?? string.Empty; //连接字符串
             _auditInterceptor = auditInterceptor;
         }
 
@@ -129,8 +121,8 @@ namespace DataAccess.Database
         public DbSet<Managers>? Managers { get; private set; }
         public DbSet<ManagerLogs>? ManagerLogs { get; private set; }
         public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
-    
-        
+
+
         //文章
         public DbSet<Articles>? Articles { get; private set; }
         public DbSet<ArticleGroups>? ArticleGroups { get; private set; }
@@ -145,7 +137,7 @@ namespace DataAccess.Database
         public DbSet<ArticleFieldValues>? ArticleFieldValues { get; private set; }
         public DbSet<ArticleComments>? ArticleComments { get; private set; }
         public DbSet<ArticleCommentLikes>? ArticleCommentLikes { get; private set; }
-        
+
         //会员
         public DbSet<Members>? Members { get; private set; }
         public DbSet<MemberGroups>? MemberGroups { get; private set; }
@@ -192,20 +184,20 @@ namespace DataAccess.Database
         public DbSet<FileAsset>? FileAssets { get; private set; }
         public DbSet<SysApp>? SysApps { get; private set; }
         #endregion
-        
+
         #region 数据组织 (DataOrg)
         public DbSet<RefineTemplateGroup>? RefineTemplateGroups { get; private set; }
         public DbSet<RefineTemplate>? RefineTemplates { get; private set; }
         #endregion
-        
+
         #endregion
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-             // 忽略因 Identity 实体（如 UserClaim）与启用全局过滤的 ApplicationUser 之间存在必需关系而产生的警告
-             // 由于 IdentityUserClaim<int> 的 UserId 是 int 类型（必需），而 ApplicationUser 启用了 IDataScoped 全局过滤，
-             // EF Core 会警告若 User 被过滤，Claim 可能会状态不一致。此处明确忽略该警告。
-             optionsBuilder.ConfigureWarnings(w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
+            // 忽略因 Identity 实体（如 UserClaim）与启用全局过滤的 ApplicationUser 之间存在必需关系而产生的警告
+            // 由于 IdentityUserClaim<int> 的 UserId 是 int 类型（必需），而 ApplicationUser 启用了 IDataScoped 全局过滤，
+            // EF Core 会警告若 User 被过滤，Claim 可能会状态不一致。此处明确忽略该警告。
+            optionsBuilder.ConfigureWarnings(static w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
 
             if (_auditInterceptor != null)
             {
@@ -229,7 +221,7 @@ namespace DataAccess.Database
                     break;
                 default:
                     //低于SQL Server 2016需要添加兼容配置，否则出错
-                    optionsBuilder.UseSqlServer(_connectionString, o => o.UseCompatibilityLevel(120));
+                    optionsBuilder.UseSqlServer(_connectionString, static o => o.UseCompatibilityLevel(120));
                     // 禁止迁移创建外键：以工程法覆盖默认 SqlServer Migrations SQL 生成器
                     optionsBuilder.ReplaceService<IMigrationsSqlGenerator, MigrationsSqlGenerator>();
                     break;
@@ -296,7 +288,7 @@ namespace DataAccess.Database
                 {
                     // 使用反射调用泛型方法 SetDataScopeFilter
                     var method = typeof(AppDbContext)
-                        .GetMethod(nameof(SetDataScopeFilter), BindingFlags.NonPublic | BindingFlags.Instance)!
+                        .GetMethod(nameof(SetDataScopeFilter), BindingFlags.NonPublic | BindingFlags.Instance)
                         .MakeGenericMethod(entityType.ClrType);
                     method.Invoke(this, new object[] { modelBuilder });
                 }
@@ -317,7 +309,7 @@ namespace DataAccess.Database
                 || (ScopeMode == DataScopeMode.Self && e.CreateId == CurrentUserId)
                 || (
                     (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
-                    && e.OrgId.HasValue 
+                    && e.OrgId.HasValue
                     && AllowedOrgIds.Contains(e.OrgId.Value)
                    )
             );

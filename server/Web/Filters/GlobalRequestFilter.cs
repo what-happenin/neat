@@ -1,8 +1,6 @@
 using Contracts;
-using Domain.Entities;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
 using System.Diagnostics;
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -54,7 +52,7 @@ namespace Web.Filters
                     responseBodyStream.Position = 0;
                     using var reader = new StreamReader(responseBodyStream, Encoding.UTF8, leaveOpen: true);
                     responseBodyContent = await reader.ReadToEndAsync();
-                    
+
                     // 回写到原始流
                     responseBodyStream.Position = 0;
                     await responseBodyStream.CopyToAsync(originalBodyStream);
@@ -71,7 +69,7 @@ namespace Web.Filters
 
                 // 7. 记录日志 (不阻塞主线程，但为了确保 executedContext 可用，这里同步调用异步方法)
                 // 注意：如果 next() 抛出未捕获异常，executedContext 可能为 null，需要处理
-                if (executedContext != null) 
+                if (executedContext != null)
                 {
                     await LogRequestAsync(context, executedContext, sw.ElapsedMilliseconds, responseBodyContent, _managerLogService);
                 }
@@ -95,10 +93,10 @@ namespace Web.Filters
                 // A. 写操作 (POST/PUT/PATCH/DELETE)
                 // B. 响应异常 (StatusCode >= 400)
                 // C. 发生未捕获异常 (Exception != null)
-                
-                bool isWrite = method.Equals("POST", StringComparison.OrdinalIgnoreCase) 
-                            || method.Equals("PUT", StringComparison.OrdinalIgnoreCase) 
-                            || method.Equals("PATCH", StringComparison.OrdinalIgnoreCase) 
+
+                bool isWrite = method.Equals("POST", StringComparison.OrdinalIgnoreCase)
+                            || method.Equals("PUT", StringComparison.OrdinalIgnoreCase)
+                            || method.Equals("PATCH", StringComparison.OrdinalIgnoreCase)
                             || method.Equals("DELETE", StringComparison.OrdinalIgnoreCase);
                 bool isError = response.StatusCode >= 400;
                 bool isException = executedContext.Exception != null;
@@ -207,7 +205,7 @@ namespace Web.Filters
                     var headers = new StringBuilder();
                     foreach (var header in request.Headers)
                     {
-                        if (header.Key.ToLower() != "authorization" && header.Key.ToLower() != "cookie")
+                        if (header.Key.ToLower() is not "authorization" and not "cookie")
                         {
                             headers.AppendLine($"{header.Key}: {header.Value}");
                         }

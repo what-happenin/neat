@@ -1,4 +1,3 @@
-using System;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 
@@ -26,9 +25,13 @@ namespace Core.Infrastructure.Urls
 
         public string? ToPublicUrl(string? pathOrKey, HttpContext? httpContext = null)
         {
-            if (string.IsNullOrWhiteSpace(pathOrKey)) return null;
+            if (string.IsNullOrWhiteSpace(pathOrKey))
+            {
+                return null;
+            }
+
             var u = pathOrKey.Trim();
-            
+
             if (PathKeyHelper.IsAbsoluteUrl(u))
             {
                 return u;
@@ -42,7 +45,7 @@ namespace Core.Infrastructure.Urls
             var publicDomain = _config["Aliyun:Oss:PublicDomain"] ?? _config["Oss:PublicDomain"];
             if (provider == "aliyun-oss" && !string.IsNullOrWhiteSpace(publicDomain))
             {
-                return $"{publicDomain!.Trim().TrimEnd('/')}/{key}";
+                return $"{publicDomain.Trim().TrimEnd('/')}/{key}";
             }
 
             // 使用当前请求上下文的基址（如 https://host[:port][/pathbase]）

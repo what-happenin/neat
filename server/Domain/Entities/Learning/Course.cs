@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
-using System.Text;  
 using Domain.Abstractions.Entities;
 using Domain.Enums.Learning;
 using Microsoft.EntityFrameworkCore;
@@ -96,7 +93,7 @@ namespace Domain.Entities.Learning
         /// 是否启用
         /// </summary>
         [Display(Name = "是否启用")]
-        [Comment("课程是否启用")] 
+        [Comment("课程是否启用")]
         public bool IsActive { get; set; }
 
         /// <summary>

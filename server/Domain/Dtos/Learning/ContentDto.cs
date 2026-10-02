@@ -1,6 +1,4 @@
-using System;
 using System.ComponentModel.DataAnnotations;
-using System.Collections.Generic;
 using Domain.Enums.Learning;
 using Domain.Abstractions.Dtos;
 
@@ -194,7 +192,7 @@ namespace Domain.Dtos.Learning
         /// <summary>
         /// 是否包含子孙章节（用于章节筛选）。true=包含；false=仅当前章节。
         /// </summary>
-        public bool IncludeChildren { get; set; } = false;
+        public bool IncludeChildren { get; set; }
 
         /// <summary>
         /// 课程ID（可选，用于限定章节范围与内容归属）

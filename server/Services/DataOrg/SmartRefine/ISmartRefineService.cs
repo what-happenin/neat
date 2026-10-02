@@ -1,9 +1,4 @@
-using System.Threading.Tasks;
-using Domain.Dtos.DataOrg;
 using Domain.Dtos.DataOrg.SmartRefine;
-using Domain.Dtos.System;
-using Domain.Abstractions.Dtos;
-using System.Collections.Generic;
 
 namespace Services.DataOrg.SmartRefine
 {
@@ -18,7 +13,7 @@ namespace Services.DataOrg.SmartRefine
         /// 执行精炼任务 (被 BackgroundJob 调用)
         /// </summary>
         Task ExecuteRefineJobAsync(long jobId);
-        
+
         /// <summary>
         /// (可选) 单条数据预览测试
         /// </summary>
@@ -59,6 +54,6 @@ namespace Services.DataOrg.SmartRefine
         // /// </summary>
         // Task<PagedResult<SmartRefineJobDto>> GetMyJobsAsync(long userId, SmartRefineJobQuery query);
 
-        
+
     }
 }

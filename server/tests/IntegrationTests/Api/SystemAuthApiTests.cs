@@ -6,7 +6,6 @@ using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
-using Xunit;
 
 namespace IntegrationTests.Api
 {
@@ -35,7 +34,7 @@ namespace IntegrationTests.Api
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
             tokens.Should().NotBeNull();
-            tokens!.AccessToken.Should().NotBeNullOrWhiteSpace();
+            tokens.AccessToken.Should().NotBeNullOrWhiteSpace();
             tokens.RefreshToken.Should().NotBeNullOrWhiteSpace();
 
             // 带 Token 访问受保护端点
@@ -115,8 +114,8 @@ namespace IntegrationTests.Api
             }
 
             statuses.Should().Contain(HttpStatusCode.Locked, "连续密码错误应触发账号锁定");
-            statuses.TakeWhile(x => x != HttpStatusCode.Locked)
-                .Should().OnlyContain(x => x == HttpStatusCode.BadRequest, "锁定前的失败应为 400");
+            statuses.TakeWhile(static x => x != HttpStatusCode.Locked)
+                .Should().OnlyContain(static x => x == HttpStatusCode.BadRequest, "锁定前的失败应为 400");
 
             // 锁定后即使密码正确也会被拒绝（423）
             (await Auth.PostLoginAsync(user, TestPassword)).StatusCode
@@ -131,12 +130,12 @@ namespace IntegrationTests.Api
 
             var response = await Client.PostAsJsonAsync("/api/system/auth/retoken", new
             {
-                refreshToken = tokens!.RefreshToken
+                refreshToken = tokens.RefreshToken
             });
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var refreshed = await response.Content.ReadFromJsonAsync<Tokens>();
-            refreshed!.AccessToken.Should().NotBeNullOrWhiteSpace();
+            refreshed.AccessToken.Should().NotBeNullOrWhiteSpace();
             refreshed.RefreshToken.Should().NotBeNullOrWhiteSpace();
         }
 
@@ -156,7 +155,7 @@ namespace IntegrationTests.Api
         {
             var login = await Auth.PostLoginAsync(TestAuth.SuperAdminUser, TestAuth.DefaultPassword);
             var tokens = await login.Content.ReadFromJsonAsync<Tokens>();
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens!.AccessToken);
+            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
 
             var logout = await Client.PostAsync("/api/system/auth/logout", null);
             logout.StatusCode.Should().Be(HttpStatusCode.NoContent);

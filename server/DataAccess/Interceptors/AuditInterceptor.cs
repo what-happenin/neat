@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Domain.Abstractions.Entities;
 using DataAccess.Database;
 using Core.Infrastructure.Id;
 
@@ -22,11 +21,14 @@ namespace DataAccess.Interceptors
 
         private static void ApplyAudit(DbContext? context)
         {
-            if (context is not AppDbContext dbContext) return;
+            if (context is not AppDbContext dbContext)
+            {
+                return;
+            }
 
             var now = DateTime.Now;
-            var entries = dbContext.ChangeTracker.Entries().Where(e =>
-                e.State == EntityState.Added || e.State == EntityState.Modified);
+            var entries = dbContext.ChangeTracker.Entries().Where(static e =>
+                e.State is EntityState.Added or EntityState.Modified);
 
             var currentUserId = dbContext.CurrentUserId;
             var currentUserName = dbContext.CurrentUserName;
@@ -42,23 +44,33 @@ namespace DataAccess.Interceptors
                     {
                         // 创建时间/人（若为空则填充）
                         if (aud.CreatedTime == default)
+                        {
                             aud.CreatedTime = now;
+                        }
                         // 尽力填充 CreatedBy（如无法获得用户名，可用 uid:xx 兜底或保持 null）
                         if (string.IsNullOrWhiteSpace(aud.CreatedBy))
+                        {
                             aud.CreatedBy = !string.IsNullOrWhiteSpace(currentUserName) ? currentUserName : (currentUserId > 0 ? $"uid:{currentUserId}" : aud.CreatedBy);
+                        }
 
                         // 新增时也同步设置修改时间
                         aud.ModifiedTime = now;
                         if (string.IsNullOrWhiteSpace(aud.ModifiedBy))
+                        {
                             aud.ModifiedBy = !string.IsNullOrWhiteSpace(currentUserName) ? currentUserName : (currentUserId > 0 ? $"uid:{currentUserId}" : aud.ModifiedBy);
+                        }
                     }
                     else if (entry.State == EntityState.Modified)
                     {
                         aud.ModifiedTime = now;
                         if (currentUserId > 0)
+                        {
                             aud.ModifiedBy = $"uid:{currentUserId}";
+                        }
                         else if (!string.IsNullOrWhiteSpace(currentUserName))
-                             aud.ModifiedBy = currentUserName;
+                        {
+                            aud.ModifiedBy = currentUserName;
+                        }
                     }
                 }
 
@@ -68,11 +80,15 @@ namespace DataAccess.Interceptors
                     // 当 CreateId 尚未正确赋值时，自动按当前上下文用户填充
                     // 注意：允许业务层显式指定 CreateId (如：管理员代建账号场景)，此时 CreateId > 0，跳过自动填充
                     if (scoped.CreateId <= 0 && currentUserId > 0)
+                    {
                         scoped.CreateId = currentUserId;
+                    }
 
                     // 当 OrgId 尚未正确赋值时，自动按当前上下文组织填充
                     if (!scoped.OrgId.HasValue && dbContext.CurrentOrgId.HasValue)
+                    {
                         scoped.OrgId = dbContext.CurrentOrgId.Value;
+                    }
                 }
 
                 // 3) 业务雪花ID（IBusinessSnowflakeId）

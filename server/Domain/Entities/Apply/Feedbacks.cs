@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Domain.Entities.Learning;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.Apply
@@ -31,7 +30,7 @@ namespace Domain.Entities.Apply
         /// 留言内容
         /// </summary>
         [Display(Name = "留言内容")]
-        [Comment("留言内容")]   
+        [Comment("留言内容")]
         public string? Content { get; set; }
 
         /// <summary>

@@ -1,8 +1,5 @@
-using Core.Helpers;
-using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Contracts;
-using Domain.Entities;
 using Domain.WeChat;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,7 +42,7 @@ namespace Services.Payment.WeChat
             }
             // 确保证书路径是相对路径 (ObjectKey)
             model.CertPath = model.CertPath.TrimStart('/').Replace('\\', '/');
-            
+
             return model;
         }
     }

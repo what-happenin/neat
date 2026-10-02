@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Domain.Abstractions.Dtos
 {
     /// <summary>
@@ -9,7 +5,7 @@ namespace Domain.Abstractions.Dtos
     /// </summary>
     public class PageParameter
     {
-        const int maxPageSize = 100;
+        private const int maxPageSize = 100;
         private int _pageIndex = 1;
         private int _pageSize = 10;
 
@@ -18,10 +14,7 @@ namespace Domain.Abstractions.Dtos
         /// </summary>
         public int PageIndex
         {
-            get
-            {
-                return _pageIndex;
-            }
+            get => _pageIndex;
             set
             {
                 if (value >= 1)
@@ -35,10 +28,7 @@ namespace Domain.Abstractions.Dtos
         /// </summary>
         public int PageSize
         {
-            get
-            {
-                return _pageSize;
-            }
+            get => _pageSize;
             set
             {
                 if (value >= 1)

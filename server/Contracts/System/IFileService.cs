@@ -1,4 +1,3 @@
-using Domain.Dtos;
 using Microsoft.AspNetCore.Http;
 
 namespace Contracts

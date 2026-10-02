@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using HtmlAgilityPack;
 using Core.Infrastructure.Urls;
 
@@ -11,7 +9,7 @@ namespace Core.Helpers
     /// - 入库：绝对URL → 相对路径（/key）
     /// 说明：使用纯函数静态方法，便于在 AutoMapper Resolver 或服务层复用。
     /// </summary>
-    public static class HtmlHelper
+    public static partial class HtmlHelper
     {
         private static readonly string[] TargetTags = new[] { "img", "source", "video", "script", "link", "a" };
         private static readonly string[] TargetAttrs = new[] { "src", "href" };
@@ -23,11 +21,13 @@ namespace Core.Helpers
         /// <param name="length">截取长度</param>
         public static string ReplaceHtmlTag(string html, int length = 0)
         {
-            string strText = System.Text.RegularExpressions.Regex.Replace(html, "<[^>]+>", "");
-            strText = System.Text.RegularExpressions.Regex.Replace(strText, "&[^;]+;", "");
+            string strText = MyRegex().Replace(html, "");
+            strText = HtmlEntityRegex().Replace(strText, "");
 
             if (length > 0 && strText.Length > length)
+            {
                 return strText.Substring(0, length);
+            }
 
             return strText;
         }
@@ -39,25 +39,15 @@ namespace Core.Helpers
         /// <param name="len">截取长度</param>
         public static string CutString(string? inputString, int length)
         {
-            if (inputString == null) return string.Empty;
-            inputString = ReplaceHtmlTag(inputString);
-            string newString;
-            if (inputString.Length <= length)
+            if (inputString == null)
             {
-                newString = inputString;
+                return string.Empty;
             }
-            else
-            {
-                if (inputString.Length > 3)
-                {
-                    newString = inputString.Substring(0, length - 3) + "...";
-                }
-                else
-                {
-                    newString = inputString.Substring(0, length);
-                }
 
-            }
+            inputString = ReplaceHtmlTag(inputString);
+            string newString = inputString.Length <= length
+                ? inputString
+                : inputString.Length > 3 ? inputString.Substring(0, length - 3) + "..." : inputString.Substring(0, length);
             return newString;
         }
 
@@ -66,21 +56,36 @@ namespace Core.Helpers
         /// </summary>
         public static string RewriteHtmlToPublicUrls(string? html, Func<string, string?> toPublicUrl, bool handleSrcset = true)
         {
-            if (string.IsNullOrWhiteSpace(html)) return html ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return html ?? string.Empty;
+            }
+
             var doc = new HtmlDocument();
             doc.OptionFixNestedTags = true;
             doc.LoadHtml(html);
 
-            foreach (var node in doc.DocumentNode.Descendants().Where(n => TargetTags.Contains(n.Name, StringComparer.OrdinalIgnoreCase)))
+            foreach (var node in doc.DocumentNode.Descendants().Where(static n => TargetTags.Contains(n.Name, StringComparer.OrdinalIgnoreCase)))
             {
                 foreach (var attrName in TargetAttrs)
                 {
                     var attr = node.Attributes[attrName];
-                    if (attr == null) continue;
+                    if (attr == null)
+                    {
+                        continue;
+                    }
+
                     var val = attr.Value?.Trim();
-                    if (string.IsNullOrEmpty(val) || PathKeyHelper.IsAbsoluteUrl(val)) continue;
+                    if (string.IsNullOrEmpty(val) || PathKeyHelper.IsAbsoluteUrl(val))
+                    {
+                        continue;
+                    }
+
                     var publicUrl = toPublicUrl(val);
-                    if (!string.IsNullOrWhiteSpace(publicUrl)) attr.Value = publicUrl!;
+                    if (!string.IsNullOrWhiteSpace(publicUrl))
+                    {
+                        attr.Value = publicUrl;
+                    }
                 }
                 if (handleSrcset)
                 {
@@ -99,19 +104,30 @@ namespace Core.Helpers
         /// </summary>
         public static string RewriteHtmlToRelativePaths(string? html, Func<string, string> toRelativePath, bool handleSrcset = true)
         {
-            if (string.IsNullOrWhiteSpace(html)) return html ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return html ?? string.Empty;
+            }
+
             var doc = new HtmlDocument();
             doc.OptionFixNestedTags = true;
             doc.LoadHtml(html);
 
-            foreach (var node in doc.DocumentNode.Descendants().Where(n => TargetTags.Contains(n.Name, StringComparer.OrdinalIgnoreCase)))
+            foreach (var node in doc.DocumentNode.Descendants().Where(static n => TargetTags.Contains(n.Name, StringComparer.OrdinalIgnoreCase)))
             {
                 foreach (var attrName in TargetAttrs)
                 {
                     var attr = node.Attributes[attrName];
-                    if (attr == null) continue;
+                    if (attr == null)
+                    {
+                        continue;
+                    }
+
                     var val = attr.Value?.Trim();
-                    if (string.IsNullOrWhiteSpace(val)) continue;
+                    if (string.IsNullOrWhiteSpace(val))
+                    {
+                        continue;
+                    }
                     // 绝对URL或相对路径均做一次归一化（保证 /key 形式）
                     attr.Value = toRelativePath(val);
                 }
@@ -136,13 +152,23 @@ namespace Core.Helpers
                               .Select(p =>
                               {
                                   var seg = p.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                                  if (seg.Length == 0) return p; // 容错
+                                  if (seg.Length == 0)
+                                  {
+                                      return p; // 容错
+                                  }
+
                                   var url = seg[0];
                                   var rest = seg.Length > 1 ? string.Join(' ', seg.Skip(1)) : string.Empty;
                                   var newUrl = PathKeyHelper.IsAbsoluteUrl(url) ? url : (rewriter(url) ?? url);
-                                  return string.IsNullOrEmpty(rest) ? newUrl : ($"{newUrl} {rest}");
+                                  return string.IsNullOrEmpty(rest) ? newUrl : $"{newUrl} {rest}";
                               });
             return string.Join(", ", parts);
         }
+
+        [System.Text.RegularExpressions.GeneratedRegex("<[^>]+>")]
+        private static partial System.Text.RegularExpressions.Regex MyRegex();
+
+        [System.Text.RegularExpressions.GeneratedRegex("&[^;]+;")]
+        private static partial System.Text.RegularExpressions.Regex HtmlEntityRegex();
     }
 }

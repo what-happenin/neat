@@ -1,19 +1,10 @@
-using Core.Enums;
 using Core.Extensions;
-using Core.Helpers;
 using DataAccess.Database;
 using DataAccess.Extensions;
 using Contracts;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities.System;
-using Domain.Abstractions.Dtos;
-using Domain.Dtos.System;
 using System.Collections.Concurrent;
-using System.Linq;
-using System.Threading;
-using Services;
 using Core.Models;
 
 namespace Services.System
@@ -107,7 +98,11 @@ namespace Services.System
         {
             var set = _context.Set<FileAsset>();
             var entity = await set.FirstOrDefaultAsync(x => x.Id == id);
-            if (entity == null) return true;
+            if (entity == null)
+            {
+                return true;
+            }
+
             set.Remove(entity);
             await _context.SaveChangesAsync();
             return true;
@@ -120,10 +115,10 @@ namespace Services.System
             query = query.ApplyFilters(searchParam);
 
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
-            query = LinqExtensions.OrderByBatch<FileAsset>(query, orderBy);
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var page = await PaginationList<FileAsset>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
-            var dtoItems = page.Items.Select(x => new FileAssetDto
+            var dtoItems = page.Items.Select(static x => new FileAssetDto
             {
                 Id = x.Id,
                 Path = x.Path,

@@ -5,13 +5,10 @@ using Core.Extensions;
 using Core.Helpers;
 using DataAccess.Database;
 using Contracts;
-using Domain.Entities;
-using Domain.Dtos.Manager;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Security.Claims;
 using AutoMapper;
-using Services.System;
 
 using Microsoft.Extensions.Logging;
 
@@ -46,7 +43,11 @@ namespace Services.Manager
                 throw new ResponseException("无法查询到当前站点信息");
             }
             // 使用代码(标识符)代替名称(显示名称)
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
+
             var n = await _context.Set<ManagerMenus>()
                 .Where(x => !x.IsDeleted)
                 .FirstOrDefaultAsync(x => x.Code == "site_" + s.DirPath);
@@ -58,7 +59,11 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagerMenus?> GetAsync(int id)
         {
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
+
             return await _context.Set<ManagerMenus>().FindAsync(id);
         }
 
@@ -68,7 +73,10 @@ namespace Services.Manager
         public async Task<IEnumerable<ManagerMenusDto>> QueryListAsync(ManagerMenuParameter param)
         {
             //连接数据库
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
 
             var query = _context.Set<ManagerMenus>()
                 .Where(x => !x.IsDeleted)
@@ -121,7 +129,7 @@ namespace Services.Manager
             var seedList = seeds.ToList();
 
             // 3. 收集种子节点及其所有祖先 (确保树形结构完整)
-            var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seedList, x => x.Id, x => x.ParentId == 0 ? (long?)null : (long?)x.ParentId);
+            var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seedList, x => x.Id, x => x.ParentId == 0 ? null : x.ParentId);
 
             // 4. 过滤最终数据
             var listData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
@@ -129,7 +137,7 @@ namespace Services.Manager
             var dtoList = _mapper.Map<List<ManagerMenusDto>>(listData);
 
             // 5. 构建树
-            return TreeHelper.BuildTree(dtoList, rootId, x => x.ParentId == 0 ? (long?)null : (long?)x.ParentId, x => (long)x.Id, (p, c) => p.Children = c, x => x.SortOrder);
+            return TreeHelper.BuildTree(dtoList, rootId, x => x.ParentId == 0 ? null : x.ParentId, x => x.Id, (p, c) => p.Children = c, x => x.SortOrder);
         }
 
         /// <summary>
@@ -142,25 +150,31 @@ namespace Services.Manager
             bool isSuperAdmin = await _userService.IsSuperAdminAsync();
             List<Claim> claims = await _userService.GetRoleClaimsAsync();
 
-            _logger.LogInformation($"[MenuDebug] IsSuperAdmin: {isSuperAdmin}, Claims Count: {claims.Count}");
+            _logger.LogInformation("[MenuDebug] IsSuperAdmin: {IsSuperAdmin}, Claims Count: {ClaimsCount}", isSuperAdmin, claims.Count);
 
             // 2. 创建数据库上下文进行查询
             //连接数据库
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
 
             var allList = await _context.Set<ManagerMenus>()
                 .Where(x => !x.IsDeleted && x.IsActive)
                 .OrderBy(x => x.SortOrder)
                 .ToListAsync();
 
-            _logger.LogInformation($"[MenuDebug] Total Menus in DB: {allList.Count}");
+            _logger.LogInformation("[MenuDebug] Total Menus in DB: {MenuCount}", allList.Count);
 
             // 过滤逻辑
             var filteredList = allList.Where(m =>
             {
-                if (isSuperAdmin) return true;
+                if (isSuperAdmin)
+                {
+                    return true;
+                }
 
-                    // 1. 新版权限检查 (Permission字段)
+                // 1. 新版权限检查 (Permission字段)
                 if (!string.IsNullOrEmpty(m.Permission))
                 {
                     // 解析动态权限 (处理 :channelId 占位符)
@@ -180,10 +194,13 @@ namespace Services.Manager
                         string.Equals(c.Value, checkPermission, StringComparison.OrdinalIgnoreCase) ||
                         c.Value.StartsWith(checkPermission + ".", StringComparison.OrdinalIgnoreCase));
 
-                    if (hasPermission) {
-                         _logger.LogInformation($"[MenuDebug] Menu Allowed: {m.Name} ({checkPermission})");
-                    } else {
-                         _logger.LogInformation($"[MenuDebug] Menu Denied: {m.Name} ({checkPermission})");
+                    if (hasPermission)
+                    {
+                        _logger.LogInformation("[MenuDebug] Menu Allowed: {MenuName} ({Permission})", m.Name, checkPermission);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("[MenuDebug] Menu Denied: {MenuName} ({Permission})", m.Name, checkPermission);
                     }
                     return hasPermission;
                 }
@@ -191,15 +208,15 @@ namespace Services.Manager
                 // 2. 无权限标识的菜单 (通常为目录或公开菜单)
                 // 直接放行，以免阻断子菜单的树形构建 (TreeHelper 从 root=0 开始构建，如果父节点被过滤，子节点也会丢失)
                 // (前端通常会自动隐藏无子节点的目录)
-                _logger.LogInformation($"[MenuDebug] Menu Passed (No Permission): {m.Name}");
+                _logger.LogInformation("[MenuDebug] Menu Passed (No Permission): {MenuName}", m.Name);
                 return true;
             }).ToList();
 
-            _logger.LogInformation($"[MenuDebug] Filtered Menus Count: {filteredList.Count}");
+            _logger.LogInformation("[MenuDebug] Filtered Menus Count: {MenuCount}", filteredList.Count);
 
             var dtoList = _mapper.Map<List<ManagerMenusClientDto>>(filteredList);
 
-            return TreeHelper.BuildTree(dtoList, 0, x => (long?)x.ParentId, x => (long)x.Id, (p, c) => p.Children = c);
+            return TreeHelper.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
         }
 
         /// <summary>
@@ -208,7 +225,10 @@ namespace Services.Manager
         public async Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId)
         {
             //连接数据库
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
 
             //获取角色的Claim
             List<Claim> claims = [];
@@ -219,7 +239,7 @@ namespace Services.Manager
 
             var allList = await _context.Set<ManagerMenus>()
 
-                .Where(x => !x.IsDeleted && x.IsHidden == false)
+                .Where(x => !x.IsDeleted && !x.IsHidden)
                 .OrderBy(x => x.SortOrder)
                 .ToListAsync();
 
@@ -242,45 +262,45 @@ namespace Services.Manager
                 // 资源逻辑 (如果设置了权限，自动生成标准 CRUD 操作)
                 if (!string.IsNullOrEmpty(m.Permission))
                 {
-                     // 从 Resource 字段或默认值确定可用操作
-                     IEnumerable<ActionType> actions;
+                    // 从 Resource 字段或默认值确定可用操作
+                    IEnumerable<ActionType> actions;
 
-                     if (!string.IsNullOrEmpty(m.Resource))
-                     {
-                         // 解析数据库 Resource 字段中的操作 (例如 "show,view,delete")
-                         var actionList = new List<ActionType>();
-                         var parts = m.Resource.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                         foreach (var part in parts)
-                         {
-                             if (Enum.TryParse<ActionType>(part.Trim(), true, out var actionType))
-                             {
-                                 actionList.Add(actionType);
-                             }
-                         }
-                         actions = actionList.Distinct();
-                     }
-                     else
-                     {
-                         // 旧版/未配置菜单的默认回退
-                         actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
-                     }
+                    if (!string.IsNullOrEmpty(m.Resource))
+                    {
+                        // 解析数据库 Resource 字段中的操作 (例如 "show,view,delete")
+                        var actionList = new List<ActionType>();
+                        var parts = m.Resource.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                        foreach (var part in parts)
+                        {
+                            if (Enum.TryParse<ActionType>(part.Trim(), true, out var actionType))
+                            {
+                                actionList.Add(actionType);
+                            }
+                        }
+                        actions = actionList.Distinct();
+                    }
+                    else
+                    {
+                        // 旧版/未配置菜单的默认回退
+                        actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
+                    }
 
-                     // 紧急修复: 确保 'sys_role' 菜单始终有 'Auth' 操作可用于分配
-                     // 这允许通过复选框授予 'Authorize' 权限，而不是隐藏的树节点
-                     if (m.Code == "sys_role" && !actions.Contains(ActionType.Auth))
-                     {
-                         actions = actions.Append(ActionType.Auth);
-                     }
+                    // 紧急修复: 确保 'sys_role' 菜单始终有 'Auth' 操作可用于分配
+                    // 这允许通过复选框授予 'Authorize' 权限，而不是隐藏的树节点
+                    if (m.Code == "sys_role" && !actions.Contains(ActionType.Auth))
+                    {
+                        actions = actions.Append(ActionType.Auth);
+                    }
 
-                     // 解析动态权限基准 (处理 :channelId)
-                     var resolvedBasePermission = m.Permission;
-                     if (m.ChannelId > 0)
-                     {
-                         resolvedBasePermission = resolvedBasePermission.Replace(":channelId", m.ChannelId.ToString())
-                                                                      .Replace("{channelId}", m.ChannelId.ToString());
-                     }
+                    // 解析动态权限基准 (处理 :channelId)
+                    var resolvedBasePermission = m.Permission;
+                    if (m.ChannelId > 0)
+                    {
+                        resolvedBasePermission = resolvedBasePermission.Replace(":channelId", m.ChannelId.ToString())
+                                                                     .Replace("{channelId}", m.ChannelId.ToString());
+                    }
 
-                     foreach (var action in actions)
+                    foreach (var action in actions)
                     {
                         var actionName = action.ToString().ToLower();
 
@@ -288,7 +308,7 @@ namespace Services.Manager
                         string permString;
 
                         // 将 Show/View 视为基础读取权限
-                        if (action == ActionType.Show || action == ActionType.View)
+                        if (action is ActionType.Show or ActionType.View)
                         {
                             permString = resolvedBasePermission;
                         }
@@ -327,7 +347,7 @@ namespace Services.Manager
                 dtoList.Add(dto);
             }
 
-            return TreeHelper.BuildTree(dtoList, 0, x => (long?)x.ParentId, x => (long)x.Id, (p, c) => p.Children = c);
+            return TreeHelper.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
         }
 
 
@@ -336,7 +356,10 @@ namespace Services.Manager
         /// </summary>
         public async Task<ManagerMenus> AddAsync(ManagerMenus menu)
         {
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
 
             // 1. 校验父节点
             ManagerMenus? parent = null;
@@ -349,11 +372,14 @@ namespace Services.Manager
             // 2. 校验标识重复 (Code)
             if (string.IsNullOrEmpty(menu.Code))
             {
-                 throw new ResponseException("菜单标识(Name/Code)不可为空");
+                throw new ResponseException("菜单标识(Name/Code)不可为空");
             }
 
             var exists = await _context.Set<ManagerMenus>().AnyAsync(x => x.Code == menu.Code);
-            if (exists) throw new ResponseException($"菜单标识[{menu.Code}]已存在");
+            if (exists)
+            {
+                throw new ResponseException($"菜单标识[{menu.Code}]已存在");
+            }
 
             // 3. 计算 Level
             menu.Level = (parent?.Level ?? 0) + 1;
@@ -375,7 +401,10 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> UpdateAsync(ManagerMenus menu)
         {
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
 
             // 从当前上下文重新获取现有实体以确保跟踪和原始值
             var existing = await _context.Set<ManagerMenus>().FindAsync(menu.Id)
@@ -388,10 +417,25 @@ namespace Services.Manager
                 // 允许: Name (显示名称), SortOrder (排序), Icon (图标), Description (描述), IsActive (激活状态)
                 // 禁止: Code, Permission, RouterPath, Component, ParentId, LinkUrl, Controller, Resource
 
-                if (existing.Code != menu.Code) throw new ResponseException("系统菜单标识(Code)不可修改");
-                if (existing.Permission != menu.Permission) throw new ResponseException("系统菜单权限标识(Permission)不可修改");
-                if (existing.RouterPath != menu.RouterPath) throw new ResponseException("系统菜单路由路径(RouterPath)不可修改");
-                if (existing.Component != menu.Component) throw new ResponseException("系统菜单组件路径(Component)不可修改");
+                if (existing.Code != menu.Code)
+                {
+                    throw new ResponseException("系统菜单标识(Code)不可修改");
+                }
+
+                if (existing.Permission != menu.Permission)
+                {
+                    throw new ResponseException("系统菜单权限标识(Permission)不可修改");
+                }
+
+                if (existing.RouterPath != menu.RouterPath)
+                {
+                    throw new ResponseException("系统菜单路由路径(RouterPath)不可修改");
+                }
+
+                if (existing.Component != menu.Component)
+                {
+                    throw new ResponseException("系统菜单组件路径(Component)不可修改");
+                }
                 // if (existing.ParentId != menu.ParentId) throw new ResponseException("系统菜单父节点不可修改"); // 可选: 如果需要允许移动，但这有风险
             }
 
@@ -401,8 +445,11 @@ namespace Services.Manager
             // 1. 校验标识重复 (如果修改了 Code)
             if (menu.Code != existing.Code)
             {
-                 var exists = await _context.Set<ManagerMenus>().AnyAsync(x => x.Code == menu.Code && x.Id != menu.Id);
-                 if (exists) throw new ResponseException($"菜单标识[{menu.Code}]已存在");
+                var exists = await _context.Set<ManagerMenus>().AnyAsync(x => x.Code == menu.Code && x.Id != menu.Id);
+                if (exists)
+                {
+                    throw new ResponseException($"菜单标识[{menu.Code}]已存在");
+                }
             }
 
             // 更新属性
@@ -424,7 +471,10 @@ namespace Services.Manager
             // 2. 处理父级变更 -> 级联更新 Path
             if (menu.ParentId != oldParentId)
             {
-                if (menu.ParentId == menu.Id) throw new ResponseException("父级不能是自己");
+                if (menu.ParentId == menu.Id)
+                {
+                    throw new ResponseException("父级不能是自己");
+                }
 
                 existing.ParentId = menu.ParentId;
                 // ((Domain.Abstractions.Entities.CategoryEntity<int>)existing).ParentId = menu.ParentId; // 同步基类 - 不再需要，因为隐藏属性已移除
@@ -467,7 +517,10 @@ namespace Services.Manager
         /// </summary>
         private async Task UpdateChildrenPathAsync(int parentId, string? oldParentPath, string newParentPath, int newParentLevel)
         {
-            if (string.IsNullOrEmpty(oldParentPath)) return;
+            if (string.IsNullOrEmpty(oldParentPath))
+            {
+                return;
+            }
 
             // 查找所有以 oldParentPath 开头的子孙节点（不含自己）
             var children = await _context.Set<ManagerMenus>()
@@ -492,10 +545,13 @@ namespace Services.Manager
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ManagerMenus, bool>> funcWhere)
         {
-            if (_context is AppDbContext appDb) appDb.BypassQueryFilters = true;
+            if (_context is AppDbContext appDb)
+            {
+                appDb.BypassQueryFilters = true;
+            }
 
-            var listData = await _context.Set<ManagerMenus>().Where(x => !x.IsDeleted).ToListAsync();//查询所有数据
-            var list = await _context.Set<ManagerMenus>().Where(x => !x.IsDeleted).Where(funcWhere).ToListAsync();
+            var listData = await _context.Set<ManagerMenus>().Where(static x => !x.IsDeleted).ToListAsync();//查询所有数据
+            var list = await _context.Set<ManagerMenus>().Where(static x => !x.IsDeleted).Where(funcWhere).ToListAsync();
             if (list == null || list.Count == 0)
             {
                 return false;
@@ -510,7 +566,7 @@ namespace Services.Manager
                 await DeleteChilds(listData, modelt.Id);//删除子节点
                 _context.Remove(modelt);//删除当前节点
             }
-            return await this.SaveAsync();
+            return await SaveAsync();
         }
 
         #region 辅助私有方法
