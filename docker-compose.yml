@@ -7,17 +7,19 @@ services:
     image: mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
     environment:
       - ACCEPT_EULA=Y
-      # ⚠️ 生产环境请务必修改密码，或使用 .env 文件
-      - MSSQL_SA_PASSWORD=${DB_PASSWORD}
+      # ⚠️ 必须由 .env 注入：缺失时 compose 直接报错退出，不再提供弱口令兜底
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:?请在.env中设置DB_PASSWORD}
       - MSSQL_PID=Developer
       - TZ=Asia/Shanghai
     volumes:
       # 数据持久化挂载
       - ./deploy/data/mssql:/var/opt/mssql
     restart: unless-stopped
-    # 可选：对外开放 DB 端口（仅调试期间启用；生产不建议长期暴露）
-    ports:
-      - '${DB_PORT:-14333}:1433' # Win11 连接用：<服务器IP>,${DB_PORT:-14333}  用户=sa  密码=上方设置
+    # 默认不对宿主机/局域网暴露数据库端口：容器网络内（neat-api → neat-sqlserver:1433）已可互通。
+    # 需要从宿主机或局域网直连调试（如 Win11 连接 <服务器IP>,14333）时，取消下面两行注释，
+    # 并在 .env 中按需调整 DB_PORT。
+    # ports:
+    #   - '${DB_PORT:-14333}:1433'
     # 健康检查：1433 端口连通
     healthcheck:
       test: [CMD-SHELL, "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
@@ -37,7 +39,8 @@ services:
     environment:
       - ACCEPT_EULA=Y
     ports:
-      - '5341:80'
+      # 仅绑定宿主机回环地址：日志面板（可能含请求信息）不对外网/局域网暴露，本机浏览器仍可访问
+      - '127.0.0.1:${SEQ_PORT:-5341}:80'
     volumes:
       - ./deploy/data/seq:/data
     restart: unless-stopped
@@ -80,8 +83,8 @@ services:
       - TZ=Asia/Shanghai
       # JWT 签名密钥：通过 .env / 环境变量注入，禁止写入代码库（缺失或过短启动会快速失败）
       - IdentitySettings__Jwt__SecretKey=${JWT_SECRET_KEY:-}
-      - ConnectionStrings__WriteConnection=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
-      - ConnectionStrings__ReadConnectionList__0=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
+      - ConnectionStrings__WriteConnection=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:?请在.env中设置DB_PASSWORD};database=${DB_NAME:-DataOrg}
+      - ConnectionStrings__ReadConnectionList__0=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:?请在.env中设置DB_PASSWORD};database=${DB_NAME:-DataOrg}
       - FileServer=${FILE_SERVER:-aliyun-oss}
       - Aliyun__AccessKeyId=${ALIYUN_ACCESS_KEY_ID:-}
       - Aliyun__AccessKeySecret=${ALIYUN_ACCESS_KEY_SECRET:-}

@@ -97,7 +97,9 @@ docker network create service_mesh
 docker compose up -d neat-sqlserver seq
 ```
 
-数据库连接信息通过根目录 `.env` 提供（参考 `deploy/example.env`），默认宿主机端口 `14333`。
+数据库连接信息通过根目录 `.env` 提供（参考 `deploy/example.env`）：`DB_PASSWORD` 是**必填项**，缺失时 compose 会直接报错退出并提示配置方式，不再提供任何兜底弱口令。
+
+> 提示：数据库端口**默认不对宿主机暴露**（容器网络内 `neat-api → neat-sqlserver:1433` 已互通）。需要从宿主机或局域网直连调试时，取消 `docker-compose.yml` 中 `neat-sqlserver` 的 `ports` 注释，并按需调整 `.env` 的 `DB_PORT`（默认 14333）。Seq 面板已改为仅绑定 `127.0.0.1`，本机可访问、不对外暴露。
 
 ### 3. 初始化数据库结构
 
@@ -118,7 +120,9 @@ dotnet run --project server/Web
 
 后端默认监听 <http://localhost:5200>，Swagger 分组文档在 <http://localhost:5200/swagger>。
 
-> **注意**：JWT 密钥缺失或短于 32 字节时，应用会**启动即失败**（这是刻意的快速失败设计）。请在 `server/Web/appsettings.Development.json` 或环境变量 `IdentitySettings__Jwt__SecretKey` 中配置。
+> **注意**：JWT 密钥缺失或短于 32 字节、数据库连接串缺失时，应用都会**启动即失败**（这是刻意的快速失败设计）。
+> 本地开发请先把这两项写入 `server/Web/appsettings.Local.json`（该文件已被 `.gitignore` 忽略，且加载顺序最后、会覆盖其他 appsettings），
+> 或改用环境变量 `IdentitySettings__Jwt__SecretKey` / `ConnectionStrings__WriteConnection` 注入。**任何密钥都不要提交到仓库。**
 
 ### 5. 启动前端
 
@@ -175,7 +179,7 @@ dotnet test  server/Neat.sln           # IntegrationTests 需连通 SQL Server
 - **Nginx 配置**：`deploy/nginx/`（`nginx.conf` + `conf.d/{web,admin,api}.conf`）。
 - **详细流程**：见文档中心「运维手册」，含 Docker 构建、阿里云 ACR、Ubuntu 自动部署与 HTTPS 证书。
 
-> ⚠️ `.env` 与任何密钥文件**严禁提交**到仓库。`docker-compose.yml` 中连接串存在 `Qwer!234` 兜底密码，生产环境必须通过 `.env` 覆盖。
+> ⚠️ `.env` 与任何密钥文件**严禁提交**到仓库。`docker-compose.yml` 已清除全部默认口令：缺少 `DB_PASSWORD` 时 compose 直接报错退出，生产环境务必通过 `.env` 注入强随机口令（可用 `openssl rand -base64 24` 生成）。
 
 ---
 

@@ -65,9 +65,10 @@ cp deploy/example.env .env
 本地开发至少需要设置：
 
 ```bash
-DB_PASSWORD=你的强密码        # SQL Server sa 密码
+DB_PASSWORD=你的强密码        # SQL Server sa 密码（必填：缺失时 compose 直接报错退出）
+DB_USER=sa
 DB_NAME=neat
-DB_PORT=14333                # 宿主机映射端口
+DB_PORT=14333                # 宿主机映射端口（仅在启用端口映射时生效，见第 5 节）
 JWT_SECRET_KEY=至少32字节的随机长字符串
 ```
 
@@ -75,12 +76,25 @@ JWT_SECRET_KEY=至少32字节的随机长字符串
 
 > ⚠️ `.env` 已被 `.gitignore` 忽略，**严禁提交**。其中包含数据库密码、阿里云 AccessKey 与 JWT 密钥。
 
-### 4.2 后端 JWT 密钥（必须）
+### 4.2 后端本地配置（必须）
 
-后端启动时会强制校验 JWT 密钥，**缺失或短于 32 字节将直接启动失败**（刻意的快速失败设计）。二选一配置：
+后端启动时会强制校验 JWT 密钥与数据库连接串，**缺失（或 JWT 短于 32 字节）将直接启动失败**（刻意的快速失败设计）。推荐把这两项写入 `server/Web/appsettings.Local.json`：该文件已被 `.gitignore` 忽略，且加载顺序在所有 appsettings 之后，会覆盖默认值。
 
-- 在 `server/Web/appsettings.Development.json` 中设置 `IdentitySettings:Jwt:SecretKey`
-- 或设置环境变量 `IdentitySettings__Jwt__SecretKey`
+```json
+{
+  "ConnectionStrings": {
+    "WriteConnection": "server=localhost,14333;Encrypt=False;uid=sa;pwd=你的强密码;database=neat;TrustServerCertificate=true;",
+    "ReadConnectionList": [
+      "server=localhost,14333;Encrypt=False;uid=sa;pwd=你的强密码;database=neat;TrustServerCertificate=true;"
+    ]
+  },
+  "IdentitySettings": { "Jwt": { "SecretKey": "至少32字节的随机长字符串" } }
+}
+```
+
+> 提示：连接串里的 `localhost,14333` 需要宿主机可访问数据库端口，请按第 5 节启用端口映射；若不需要宿主机直连，可改为容器网络内的地址。
+
+也可以改用环境变量注入：`ConnectionStrings__WriteConnection`、`ConnectionStrings__ReadConnectionList__0`、`IdentitySettings__Jwt__SecretKey`。
 
 ---
 
@@ -96,7 +110,9 @@ docker compose up -d neat-sqlserver seq
 
 > ⚠️ **常见坑**：直接执行 `docker compose up -d` 会因找不到 external 网络 `service_mesh` 而报错。若只想跑本地依赖，请显式指定服务名（如上）；`neat-api` 与 `neat-gateway` 是生产部署用的容器，本地开发不需要启动。
 
-启动后可用宿主机端口 `14333` 连接数据库（用户 `sa`，密码为 `.env` 中的 `DB_PASSWORD`）。
+数据库端口**默认不对宿主机暴露**（容器网络内已互通，后端可正常连接）。需要从宿主机/局域网直连调试时，取消 `docker-compose.yml` 中 `neat-sqlserver` 的 `ports` 注释后再执行 `docker compose up -d neat-sqlserver`，之后即可用宿主机端口 `14333` 连接（用户 `sa`，密码为 `.env` 中的 `DB_PASSWORD`）。
+
+> 提示：Seq 面板已改为仅绑定 `127.0.0.1`，只允许宿主机访问；如需调整端口可设置 `.env` 的 `SEQ_PORT`。
 
 ---
 

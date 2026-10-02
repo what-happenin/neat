@@ -118,3 +118,42 @@ docker compose exec sqlserver /opt/mssql-tools/bin/sqlcmd \
 sudo chown -R 10001:0 deploy/data/mssql
 sudo chmod -R 755 deploy/data/mssql
 ```
+
+## 密钥治理 (Secrets)
+
+项目需要的全部敏感项及其注入方式：
+
+| 变量 | 用途 | 注入方式 |
+| :--- | :--- | :--- |
+| `DB_PASSWORD` | SQL Server `sa` 口令 | 根目录 `.env`（compose 必填） |
+| `JWT_SECRET_KEY` | JWT 签名密钥（≥32 字节） | `.env`，或后端环境变量 `IdentitySettings__Jwt__SecretKey` |
+| `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | 对象存储与 OCR | `.env` |
+| `ALIYUN_BAILIAN_API_KEY` | 百炼大模型 | `.env` |
+
+初始化 `.env` 与生成随机口令：
+
+```bash
+cp deploy/example.env .env
+openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次生成一个
+```
+
+**缺失时的行为是刻意的快速失败**：根目录没有 `.env`（或未设置 `DB_PASSWORD`）时 `docker compose` 会直接报错退出并提示配置方式；后端启动时若 JWT 密钥缺失或短于 32 字节，同样启动即失败。仓库与编排中**不存在任何内置默认口令**。
+
+**本地开发**：后端连接串与 JWT 密钥请写入 `server/Web/appsettings.Local.json`（已被 `.gitignore` 忽略，加载顺序最后、会覆盖其他 appsettings），或改用环境变量 `ConnectionStrings__WriteConnection` / `IdentitySettings__Jwt__SecretKey`。`neat-secrets.md` 是留给自己存放密钥笔记的位置，同样已被忽略。
+
+### 轮换流程 (Rotation)
+
+1. 生成新值后只写入 `.env` 或服务器上的秘密管理，不要在聊天、工单、文档里明文传递。
+2. 数据库口令：先执行 `ALTER LOGIN sa WITH PASSWORD = '新口令';`，再更新 `.env`，然后 `docker compose up -d neat-sqlserver neat-api`。
+3. JWT 密钥：更换后所有已签发 Token 立即失效，用户需重新登录；重启 `neat-api` 即生效。
+4. 阿里云 AccessKey：先在控制台创建新 Key 并更新 `.env` 验证通过，再在控制台禁用/删除旧 Key。
+
+### 若密钥曾进入 Git 历史
+
+用 `git log -S "<密钥片段>" --all --oneline` 可以确认是否发生过提交。一旦发生，**必须按已泄露处理**：立即在对应平台轮换该密钥，再用 `git filter-repo`（或 `bfg --replace-text`）重写历史并强制推送。重写会改变所有提交 SHA、需要团队统一协调，且具有破坏性，操作前务必备份仓库。
+
+## 端口暴露 (Ports)
+
+- `neat-sqlserver` 与 `neat-gateway` 的 `ports` 默认**注释掉**，仅容器网络内互通（`neat-api → neat-sqlserver:1433`）。
+- `seq` 日志面板固定绑定 `127.0.0.1`，只允许宿主机访问，不对外网/局域网暴露。
+- 需要从宿主机或局域网直连数据库调试时，取消 `docker-compose.yml` 中对应 `ports` 注释，并按需调整 `.env` 的 `DB_PORT`。
