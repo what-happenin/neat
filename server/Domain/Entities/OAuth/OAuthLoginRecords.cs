@@ -1,19 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
 
-
-
-namespace Domain.Entities.System
+namespace Domain.Entities.OAuth
 {
     /// <summary>
-    /// 开放平台授权
+    /// 开放平台授权记录
     /// </summary>
-    [Comment("开放平台授权")]
+    [Comment("开放平台授权记录")]
     [Index(nameof(OAuthId))]
     [Index(nameof(UserId))]
     [Index(nameof(OpenId))]
-    public class SiteOAuthLogins
+    public class OAuthLoginRecords
     {
         /// <summary>
         /// 自增ID
@@ -66,7 +65,7 @@ namespace Domain.Entities.System
         /// 开放平台信息
         /// </summary>
         [ForeignKey("OAuthId")]
-        public SiteOAuths? OAuth { get; set; }
+        public OAuthProviders? OAuth { get; set; }
 
         /// <summary>
         /// 用户信息

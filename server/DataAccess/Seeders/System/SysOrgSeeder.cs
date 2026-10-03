@@ -19,61 +19,16 @@ namespace DataAccess.Seeders.System
                 return;
             }
 
-            var orgs = new List<SysOrg>();
-
-            // --- A. Education ---
-
-            // 1. Neat 示范实验小学
-            var school1 = Create(100, "Neat 示范实验小学", "SCH001", null, OrgType.School);
-            orgs.Add(school1);
-
-            var s1_grade1 = Create(110, "一年级", "SCH001_G1", 100, OrgType.Department);
-            orgs.Add(s1_grade1);
-
-            orgs.Add(Create(111, "一年级1班", "SCH001_G1_C1", 110, OrgType.Class));
-            orgs.Add(Create(112, "一年级2班", "SCH001_G1_C2", 110, OrgType.Class));
-
-            // 2. 未来科技大学
-            var school2 = Create(200, "未来科技大学", "SCH002", null, OrgType.School);
-            orgs.Add(school2);
-
-            orgs.Add(Create(201, "电气1班", "SCH002_C1", 200, OrgType.Class));
-            orgs.Add(Create(202, "电气2班", "SCH002_C2", 200, OrgType.Class));
-
-            // 3. 光明职业技术学院
-            var school3 = Create(300, "光明职业技术学院", "SCH003", null, OrgType.School);
-            orgs.Add(school3);
-
-            var s3_dept1 = Create(310, "计算机系", "SCH003_D1", 300, OrgType.Department);
-            orgs.Add(s3_dept1);
-
-            orgs.Add(Create(311, "软件1班", "SCH003_D1_C1", 310, OrgType.Class));
-            orgs.Add(Create(312, "软件2班", "SCH003_D1_C2", 310, OrgType.Class));
-
-            // --- B. Enterprise ---
-
-            // 1. 简序科技
-            var comp1 = Create(1000, "简序科技", "COMP001", null, OrgType.Company);
-            orgs.Add(comp1);
-
-            orgs.Add(Create(1010, "总经办", "COMP001_GM", 1000, OrgType.Department));
-
-            var comp1_tech = Create(1020, "技术中心", "COMP001_TECH", 1000, OrgType.Department);
-            orgs.Add(comp1_tech);
-            orgs.Add(Create(1021, "研发部", "COMP001_DEV", 1020, OrgType.Department));
-            orgs.Add(Create(1022, "测试部", "COMP001_QA", 1020, OrgType.Department));
-
-            var comp1_market = Create(1030, "营销中心", "COMP001_MKT", 1000, OrgType.Department);
-            orgs.Add(comp1_market);
-
-            var comp1_east = Create(1031, "华东大区", "COMP001_EAST", 1030, OrgType.Department);
-            orgs.Add(comp1_east);
-            orgs.Add(Create(10311, "杭州分部", "COMP001_HZ", 1031, OrgType.Department));
-            orgs.Add(Create(10312, "宁波分部", "COMP001_NB", 1031, OrgType.Department));
-
-            var comp1_north = Create(1032, "北方大区", "COMP001_NORTH", 1030, OrgType.Department);
-            orgs.Add(comp1_north);
-            orgs.Add(Create(10321, "东北办事处", "COMP001_NE", 1032, OrgType.Department));
+            var orgs = new List<SysOrg>
+            {
+                Create(1000, "NEAT Platform", "NEAT_ROOT", null, OrgType.Company),
+                Create(1100, "Engineering", "NEAT_ENG", 1000, OrgType.Department),
+                Create(1110, "Platform Team", "NEAT_PLATFORM", 1100, OrgType.Department),
+                Create(1120, "Quality Team", "NEAT_QA", 1100, OrgType.Department),
+                Create(1200, "Operations", "NEAT_OPS", 1000, OrgType.Department),
+                Create(1210, "Support", "NEAT_SUPPORT", 1200, OrgType.Department),
+                Create(1300, "Sandbox", "NEAT_SANDBOX", 1000, OrgType.Department)
+            };
 
             var dict = orgs.ToDictionary(x => x.Id);
 

@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Entities.Manager;
+ #region (Member)
 using Domain.Entities.Member;
+ #endregion
 using Microsoft.EntityFrameworkCore;
 using Domain.Enums.System;
 using Core.Enums;
@@ -100,7 +102,9 @@ namespace Domain.Entities.System
         public bool ForceChangePassword { get; set; } = false;
 
         //定义导航属性
+        #region (Member)
         public virtual Members? Member { get; set; }
+        #endregion
         public virtual Managers? Manager { get; set; }
         public virtual ICollection<ApplicationUserClaim>? Claims { get; set; }
         public virtual ICollection<ApplicationUserLogin>? Logins { get; set; }

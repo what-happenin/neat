@@ -19,8 +19,12 @@ namespace DataAccess.Seeders.System
             {
                 var list = new List<MenuNode>();
                 list.AddRange(GetHomeMenus());
+                #region (Article)
                 list.AddRange(GetContentMenus());
+                #endregion
+                #region (Apply)
                 list.AddRange(GetAppMenus());
+                #endregion
                 #region 教学菜单 (Learning)
                 list.AddRange(GetLearningMenus());
                 #endregion
@@ -30,7 +34,9 @@ namespace DataAccess.Seeders.System
                 #region 数据菜单 (DataOrg)
                 list.AddRange(GetDataMenus());
                 #endregion
+                #region (Member)
                 list.AddRange(GetMemberMenus());
+                #endregion
                 list.AddRange(GetSystemMenus());
                 return list;
             }

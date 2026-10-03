@@ -53,7 +53,10 @@ namespace Web.Extensions
             var profileAssemblies = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(CanScanForProfiles)
                 .ToArray();
-            services.AddAutoMapper(profileAssemblies);
+            services.AddAutoMapper(cfg =>
+            {
+                cfg.AddMaps(profileAssemblies);
+            });
 
             // 全局异常配置
             services.AddMvc(static setupAction =>

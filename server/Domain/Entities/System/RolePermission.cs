@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
+using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
@@ -10,16 +12,8 @@ namespace Domain.Entities.System
     [Comment("角色数据权限配置")]
     [Index(nameof(RoleId))]
     [Index(nameof(EntityName))]
-    public class RolePermission
+    public class RolePermission : AuditableEntity<int>
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
         /// <summary>
         /// 角色ID
         /// </summary>
@@ -38,17 +32,10 @@ namespace Domain.Entities.System
 
         /// <summary>
         /// 数据范围规则
-        /// All: 全部数据
-        /// OwnSchool: 本校数据
-        /// OwnData: 仅自己的数据
-        /// Custom: 自定义条件
-        /// None: 无权限
         /// </summary>
         [Display(Name = "数据范围")]
         [Comment("数据范围")]
-        [Required]
-        [StringLength(50)]
-        public string DataScope { get; set; } = "None";
+        public DataScopeType DataScope { get; set; } = DataScopeType.None;
 
         /// <summary>
         /// 自定义条件(JSON格式)
@@ -59,12 +46,11 @@ namespace Domain.Entities.System
         public string? CustomCondition { get; set; }
 
         /// <summary>
-        /// 操作权限(JSON数组)
-        /// 例: ["Read", "Create", "Update", "Delete"]
+        /// 操作权限(可位或组合)
         /// </summary>
         [Display(Name = "操作权限")]
         [Comment("操作权限")]
-        public string? Operations { get; set; }
+        public OperationType Operations { get; set; } = OperationType.None;
 
         /// <summary>
         /// 字段权限(JSON数组)
@@ -82,48 +68,9 @@ namespace Domain.Entities.System
         public bool IsEnabled { get; set; } = true;
 
         /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        [Comment("创建时间")]
-        public DateTime CreateTime { get; set; } = DateTime.Now;
-
-        /// <summary>
-        /// 更新时间
-        /// </summary>
-        [Display(Name = "更新时间")]
-        [Comment("更新时间")]
-        public DateTime? UpdateTime { get; set; }
-
-        /// <summary>
         /// 角色信息
         /// </summary>
         [ForeignKey("RoleId")]
         public ApplicationRole? Role { get; set; }
-    }
-
-    /// <summary>
-    /// 数据范围枚举
-    /// </summary>
-    public static class DataScopeTypes
-    {
-        public const string All = "All";
-        public const string OwnSchool = "OwnSchool";
-        public const string OwnData = "OwnData";
-        public const string Custom = "Custom";
-        public const string None = "None";
-    }
-
-    /// <summary>
-    /// 操作类型枚举
-    /// </summary>
-    public static class OperationTypes
-    {
-        public const string Read = "Read";
-        public const string Create = "Create";
-        public const string Update = "Update";
-        public const string Delete = "Delete";
-        public const string Export = "Export";
-        public const string Import = "Import";
     }
 }

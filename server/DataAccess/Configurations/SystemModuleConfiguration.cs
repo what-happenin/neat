@@ -10,10 +10,10 @@ namespace DataAccess.Configurations
                                              IEntityTypeConfiguration<SiteChannels>,
                                              IEntityTypeConfiguration<SiteChannelFields>,
                                              IEntityTypeConfiguration<SiteDomains>,
-                                             IEntityTypeConfiguration<SiteOAuthLogins>,
-                                             IEntityTypeConfiguration<SiteOAuths>,
                                              IEntityTypeConfiguration<SitePayments>,
                                              IEntityTypeConfiguration<Payments>,
+                                             IEntityTypeConfiguration<SysUserOrg>,
+                                             IEntityTypeConfiguration<RolePermission>,
                                              IEntityTypeConfiguration<Job>,
                                              IEntityTypeConfiguration<JobItem>,
                                             IEntityTypeConfiguration<FileAsset>,
@@ -74,20 +74,6 @@ namespace DataAccess.Configurations
             #endregion
         }
 
-        public void Configure(EntityTypeBuilder<SiteOAuthLogins> builder)
-        {
-            #region SiteOAuthLogins 配置
-            builder.ToTable("SiteOAuthLogin");
-            #endregion
-        }
-
-        public void Configure(EntityTypeBuilder<SiteOAuths> builder)
-        {
-            #region SiteOAuths 配置
-            builder.ToTable("SiteOAuth");
-            #endregion
-        }
-
         public void Configure(EntityTypeBuilder<SitePayments> builder)
         {
             #region SitePayments 配置
@@ -99,6 +85,20 @@ namespace DataAccess.Configurations
         {
             #region Payments 配置
             builder.ToTable("Payment");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<SysUserOrg> builder)
+        {
+            #region SysUserOrg 配置
+            builder.ToTable("SysUserOrg");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<RolePermission> builder)
+        {
+            #region RolePermission 配置
+            builder.ToTable("RolePermission");
             #endregion
         }
 

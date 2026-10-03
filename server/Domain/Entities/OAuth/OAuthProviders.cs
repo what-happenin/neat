@@ -1,48 +1,33 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Entities.System;
+using Microsoft.EntityFrameworkCore;
 
-namespace Domain.Dtos.System
+namespace Domain.Entities.OAuth
 {
     /// <summary>
-    /// 第三方开放平台(显示)
+    /// 第三方开放平台配置
     /// </summary>
-    public class SiteOAuthsDto : SiteOAuthsEditDto
+    [Comment("第三方开放平台配置")]
+    [Index(nameof(SiteId))]
+    [Index(nameof(Provider))]
+    [Index(nameof(Type))]
+    [Index(nameof(Status))]
+    public class OAuthProviders
     {
         /// <summary>
         /// 自增ID
         /// </summary>
         [Display(Name = "自增ID")]
+        [Comment("自增ID")]
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         /// <summary>
-        /// 创建人
-        /// </summary>
-        [Display(Name = "创建人")]
-        [StringLength(128)]
-        public string? AddBy { get; set; }
-
-        /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        public DateTime? AddTime { get; set; }
-
-
-        /// <summary>
-        /// 站点信息
-        /// </summary>
-        public SitesDto? Site { get; set; }
-    }
-
-    /// <summary>
-    /// 第三方开放平台(编辑)
-    /// </summary>
-    public class SiteOAuthsEditDto
-    {
-        /// <summary>
-        /// 所属站点ID
+        /// 所属站点
         /// </summary>
         [Display(Name = "所属站点")]
-        [Required(ErrorMessage = "{0}不可为空")]
+        [Comment("所属站点ID")]
         public int SiteId { get; set; }
 
         /// <summary>
@@ -50,8 +35,8 @@ namespace Domain.Dtos.System
         /// qq|wechat
         /// </summary>
         [Display(Name = "平台标识")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        [StringLength(20)]
+        [Comment("平台标识")]
+        [StringLength(128)]
         public string? Provider { get; set; }
 
         /// <summary>
@@ -59,15 +44,15 @@ namespace Domain.Dtos.System
         /// web(网站)|mp(小程序)|app
         /// </summary>
         [Display(Name = "接口类型")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        [StringLength(20)]
+        [Comment("接口类型")]
+        [StringLength(128)]
         public string? Type { get; set; }
 
         /// <summary>
         /// 标题
         /// </summary>
         [Display(Name = "标题")]
-        [Required(ErrorMessage = "{0}不可为空")]
+        [Comment("标题")]
         [StringLength(128)]
         public string? Title { get; set; }
 
@@ -75,6 +60,7 @@ namespace Domain.Dtos.System
         /// 显示图标
         /// </summary>
         [Display(Name = "显示图标")]
+        [Comment("显示图标")]
         [StringLength(512)]
         public string? ImgUrl { get; set; }
 
@@ -82,7 +68,7 @@ namespace Domain.Dtos.System
         /// 开放平台提供的AppId
         /// </summary>
         [Display(Name = "AppId")]
-        [Required(ErrorMessage = "{0}不可为空")]
+        [Comment("AppId")]
         [StringLength(512)]
         public string? ClientId { get; set; }
 
@@ -90,7 +76,7 @@ namespace Domain.Dtos.System
         /// 开放平台提供的AppKey
         /// </summary>
         [Display(Name = "AppKey")]
-        [Required(ErrorMessage = "{0}不可为空")]
+        [Comment("AppKey")]
         [StringLength(512)]
         public string? ClientSecret { get; set; }
 
@@ -98,12 +84,36 @@ namespace Domain.Dtos.System
         /// 排序数字
         /// </summary>
         [Display(Name = "排序数字")]
+        [Comment("排序数字")]
         public int SortId { get; set; } = 99;
 
         /// <summary>
-        /// 状态(0启用1关闭)
+        /// 状态0启用1关闭
         /// </summary>
         [Display(Name = "状态")]
+        [Comment("状态")]
         public byte Status { get; set; } = 0;
+
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        [Display(Name = "创建人")]
+        [Comment("创建人")]
+        [StringLength(30)]
+        public string? AddBy { get; set; }
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        [Comment("创建时间")]
+        public DateTime AddTime { get; set; } = DateTime.Now;
+
+
+        /// <summary>
+        /// 站点信息
+        /// </summary>
+        [ForeignKey("SiteId")]
+        public Sites? Site { get; set; }
     }
 }

@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Domain.Dtos.System
+namespace Domain.Dtos.OAuth
 {
     /// <summary>
     /// 开放平台授权(显示)
     /// </summary>
-    public class SiteOAuthLoginsDto : SiteOAuthLoginsEditDto
+    public class OAuthLoginRecordsDto : OAuthLoginRecordsEditDto
     {
         /// <summary>
         /// 自增ID
@@ -35,7 +35,7 @@ namespace Domain.Dtos.System
     /// <summary>
     /// 开放平台授权(编辑)
     /// </summary>
-    public class SiteOAuthLoginsEditDto
+    public class OAuthLoginRecordsEditDto
     {
         /// <summary>
         /// 所属开放平台

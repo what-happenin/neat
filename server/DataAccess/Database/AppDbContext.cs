@@ -111,10 +111,12 @@ namespace DataAccess.Database
         public DbSet<SiteChannelFields>? SiteChannelFields { get; private set; }
         public DbSet<SitePayments>? SitePayments { get; private set; }
         public DbSet<SiteMenus>? SiteMenus { get; private set; }
-        public DbSet<SiteOAuths>? SiteOAuths { get; private set; }
-        public DbSet<SiteOAuthLogins>? SiteOAuthLogins { get; private set; }
+        public DbSet<OAuthProviders>? OAuthProviders { get; private set; }
+        public DbSet<OAuthLoginRecords>? OAuthLoginRecords { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }
         public DbSet<Payments>? Payments { get; private set; }
+        public DbSet<SysUserOrg>? SysUserOrgs { get; private set; }
+        public DbSet<RolePermission>? RolePermissions { get; private set; }
         public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
 
         //管理员
@@ -123,6 +125,7 @@ namespace DataAccess.Database
         public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
 
 
+        #region (Article)
         //文章
         public DbSet<Articles>? Articles { get; private set; }
         public DbSet<ArticleGroups>? ArticleGroups { get; private set; }
@@ -137,7 +140,9 @@ namespace DataAccess.Database
         public DbSet<ArticleFieldValues>? ArticleFieldValues { get; private set; }
         public DbSet<ArticleComments>? ArticleComments { get; private set; }
         public DbSet<ArticleCommentLikes>? ArticleCommentLikes { get; private set; }
+        #endregion
 
+        #region (Member)
         //会员
         public DbSet<Members>? Members { get; private set; }
         public DbSet<MemberGroups>? MemberGroups { get; private set; }
@@ -146,15 +151,20 @@ namespace DataAccess.Database
         public DbSet<MemberPointRecords>? MemberPointRecords { get; private set; }
         public DbSet<MemberBalanceRecords>? MemberBalanceRecords { get; private set; }
         public DbSet<MemberMessages>? MemberMessages { get; private set; }
+        #endregion
 
+        #region (Order)
         //订单
         public DbSet<OrderPayments>? OrderPayments { get; private set; }
+        #endregion
 
+        #region (Apply)
         //应用
         public DbSet<Adverts>? Adverts { get; private set; }
         public DbSet<AdvertBanners>? AdvertBanners { get; private set; }
         public DbSet<Feedbacks>? Feedbacks { get; private set; }
         public DbSet<Links>? Links { get; private set; }
+        #endregion
 
         #region 教学模块 (Learning)
         public DbSet<Course>? Courses { get; private set; }

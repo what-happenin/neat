@@ -41,27 +41,6 @@ namespace Domain.Profiles
             //站点频道,将DTO映射到源数据
             CreateMap<SiteChannelsEditDto, SiteChannels>();
             CreateMap<SiteChannelFieldsDto, SiteChannelFields>();
-
-            //授权登录,将源数据映射到DTO
-            CreateMap<SiteOAuths, SiteOAuthsDto>();
-            CreateMap<SiteOAuths, SiteOAuthsEditDto>();
-            CreateMap<SiteOAuthLogins, SiteOAuthLoginsDto>()
-                .ForMember(
-                   static dest => dest.UserName,
-                   static opt =>
-                   {
-                       opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
-                   }
-               ).ForMember(
-                   static dest => dest.OAuthTitle,
-                   static opt =>
-                   {
-                       opt.MapFrom(static src => src.OAuth != null ? src.OAuth.Title : null);
-                   }
-               );
-            //授权登录记录,将DTO映射到源数据
-            CreateMap<SiteOAuthsEditDto, SiteOAuths>();
-            CreateMap<SiteOAuthLoginsEditDto, SiteOAuthLogins>();
         }
 
     }

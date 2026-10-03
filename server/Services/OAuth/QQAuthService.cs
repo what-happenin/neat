@@ -10,12 +10,12 @@ namespace Services.OAuth
     /// <summary>
     /// QQ授权接口实现
     /// </summary>
-    public class QQAuthService(IHttpContextAccessor httpContextAccessor, ISiteOAuthService oAuthService,
-        ISiteOAuthLoginService oAuthLoginService, IMemberService menberService, HttpClientWrapper httpClient) : IQQAuthService
+    public class QQAuthService(IHttpContextAccessor httpContextAccessor, IOAuthProviderService oAuthService,
+        IOAuthLoginRecordService oAuthLoginService, IMemberService menberService, HttpClientWrapper httpClient) : IQQAuthService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-        private readonly ISiteOAuthService _oAuthService = oAuthService;
-        private readonly ISiteOAuthLoginService _oAuthLoginService = oAuthLoginService;
+        private readonly IOAuthProviderService _oAuthService = oAuthService;
+        private readonly IOAuthLoginRecordService _oAuthLoginService = oAuthLoginService;
         private readonly IMemberService _menberService = menberService;
         private readonly HttpClientWrapper _http = httpClient;
 
@@ -25,7 +25,7 @@ namespace Services.OAuth
         public async Task<string> OAuth2UrlAsync(int siteId, string? type, string? redirectUri)
         {
             //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
             if (model == null)
             {
                 throw new ResponseException("授权平台设置有误，请联系客服");
@@ -40,7 +40,7 @@ namespace Services.OAuth
         public async Task<int> OAuth2SignInAsync(int siteId, string? type, string? code, string? redirectUri)
         {
             //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
             if (model == null)
             {
                 throw new ResponseException("授权平台设置有误，请联系客服");
@@ -64,7 +64,7 @@ namespace Services.OAuth
                 throw new ResponseException($"获取用户OpenId失败，错误码：{dic?["error"]}，请联系客服");
             }
             //如果用户已授权，则直接返回
-            var loginModel = await _oAuthLoginService.QueryAsync<SiteOAuthLogins>(x => x.Provider == QQConfig.Provider && x.OpenId == openDto.OpenId);
+            var loginModel = await _oAuthLoginService.QueryAsync<OAuthLoginRecords>(x => x.Provider == QQConfig.Provider && x.OpenId == openDto.OpenId);
             if (loginModel != null)
             {
                 return loginModel.UserId ?? 0;
@@ -87,7 +87,7 @@ namespace Services.OAuth
                 Avatar = userDto.FigureUrl2
             }) ?? throw new ResponseException("开通账户失败，请联系客服");
             //第五步：关联用户授权
-            await _oAuthLoginService.AddAsync(new SiteOAuthLogins
+            await _oAuthLoginService.AddAsync(new OAuthLoginRecords
             {
                 OAuthId = model.Id,
                 Provider = model.Provider,

@@ -3413,6 +3413,127 @@ namespace DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.OAuth.OAuthLoginRecords", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<int>("OAuthId")
+                        .HasColumnType("int")
+                        .HasComment("所属平台ID");
+
+                    b.Property<string>("OpenId")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("OpenId");
+
+                    b.Property<string>("Provider")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasComment("平台标识");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OAuthId");
+
+                    b.HasIndex("OpenId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("OAuthLoginRecord", null, t =>
+                        {
+                            t.HasComment("开放平台授权记录");
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.OAuth.OAuthProviders", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AddBy")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<string>("ClientId")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("AppId");
+
+                    b.Property<string>("ClientSecret")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("AppKey");
+
+                    b.Property<string>("ImgUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("显示图标");
+
+                    b.Property<string>("Provider")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("平台标识");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int")
+                        .HasComment("所属站点ID");
+
+                    b.Property<int>("SortId")
+                        .HasColumnType("int")
+                        .HasComment("排序数字");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint")
+                        .HasComment("状态");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("标题");
+
+                    b.Property<string>("Type")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("接口类型");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Provider");
+
+                    b.HasIndex("SiteId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Type");
+
+                    b.ToTable("OAuthProvider", null, t =>
+                        {
+                            t.HasComment("第三方开放平台配置");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.Order.OrderPayments", b =>
                 {
                     b.Property<int>("Id")
@@ -4162,6 +4283,87 @@ namespace DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.System.RolePermission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<string>("CustomCondition")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("自定义条件");
+
+                    b.Property<int>("DataScope")
+                        .HasColumnType("int")
+                        .HasComment("数据范围");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("实体名称");
+
+                    b.Property<string>("FieldPermissions")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("字段权限");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit")
+                        .HasComment("是否启用");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<int>("Operations")
+                        .HasColumnType("int")
+                        .HasComment("操作权限");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int")
+                        .HasComment("角色ID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityName");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("RolePermission", null, t =>
+                        {
+                            t.HasComment("角色数据权限配置");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.System.SiteChannelFields", b =>
                 {
                     b.Property<int>("Id")
@@ -4479,127 +4681,6 @@ namespace DataAccess.Migrations
                     b.ToTable("SiteMenus", null, t =>
                         {
                             t.HasComment("站点菜单");
-                        });
-                });
-
-            modelBuilder.Entity("Domain.Entities.System.SiteOAuthLogins", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasComment("自增ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<int>("OAuthId")
-                        .HasColumnType("int")
-                        .HasComment("所属平台ID");
-
-                    b.Property<string>("OpenId")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("OpenId");
-
-                    b.Property<string>("Provider")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)")
-                        .HasComment("平台标识");
-
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int")
-                        .HasComment("所属用户ID");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OAuthId");
-
-                    b.HasIndex("OpenId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("SiteOAuthLogin", null, t =>
-                        {
-                            t.HasComment("开放平台授权");
-                        });
-                });
-
-            modelBuilder.Entity("Domain.Entities.System.SiteOAuths", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasComment("自增ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AddBy")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<string>("ClientId")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("AppId");
-
-                    b.Property<string>("ClientSecret")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("AppKey");
-
-                    b.Property<string>("ImgUrl")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("显示图标");
-
-                    b.Property<string>("Provider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("平台标识");
-
-                    b.Property<int>("SiteId")
-                        .HasColumnType("int")
-                        .HasComment("所属站点ID");
-
-                    b.Property<int>("SortId")
-                        .HasColumnType("int")
-                        .HasComment("排序数字");
-
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint")
-                        .HasComment("状态");
-
-                    b.Property<string>("Title")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("标题");
-
-                    b.Property<string>("Type")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("接口类型");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Provider");
-
-                    b.HasIndex("SiteId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("Type");
-
-                    b.ToTable("SiteOAuth", null, t =>
-                        {
-                            t.HasComment("第三方开放平台");
                         });
                 });
 
@@ -5058,6 +5139,24 @@ namespace DataAccess.Migrations
                     b.ToTable("SysOrg", t =>
                         {
                             t.HasComment("组织架构表");
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.System.SysUserOrg", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasComment("用户ID");
+
+                    b.Property<long>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID");
+
+                    b.HasKey("UserId", "OrgId");
+
+                    b.ToTable("SysUserOrg", null, t =>
+                        {
+                            t.HasComment("用户与组织关联表");
                         });
                 });
 
@@ -6797,6 +6896,34 @@ namespace DataAccess.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.OAuth.OAuthLoginRecords", b =>
+                {
+                    b.HasOne("Domain.Entities.OAuth.OAuthProviders", "OAuth")
+                        .WithMany()
+                        .HasForeignKey("OAuthId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.System.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("OAuth");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.OAuth.OAuthProviders", b =>
+                {
+                    b.HasOne("Domain.Entities.System.Sites", "Site")
+                        .WithMany()
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Site");
+                });
+
             modelBuilder.Entity("Domain.Entities.Order.OrderPayments", b =>
                 {
                     b.HasOne("Domain.Entities.System.SitePayments", "SitePayment")
@@ -6890,6 +7017,17 @@ namespace DataAccess.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.System.RolePermission", b =>
+                {
+                    b.HasOne("Domain.Entities.System.ApplicationRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+                });
+
             modelBuilder.Entity("Domain.Entities.System.SiteChannelFields", b =>
                 {
                     b.HasOne("Domain.Entities.System.SiteChannels", "Channel")
@@ -6916,34 +7054,6 @@ namespace DataAccess.Migrations
                 {
                     b.HasOne("Domain.Entities.System.Sites", "Site")
                         .WithMany("Domains")
-                        .HasForeignKey("SiteId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Site");
-                });
-
-            modelBuilder.Entity("Domain.Entities.System.SiteOAuthLogins", b =>
-                {
-                    b.HasOne("Domain.Entities.System.SiteOAuths", "OAuth")
-                        .WithMany()
-                        .HasForeignKey("OAuthId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domain.Entities.System.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
-
-                    b.Navigation("OAuth");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Domain.Entities.System.SiteOAuths", b =>
-                {
-                    b.HasOne("Domain.Entities.System.Sites", "Site")
-                        .WithMany()
                         .HasForeignKey("SiteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

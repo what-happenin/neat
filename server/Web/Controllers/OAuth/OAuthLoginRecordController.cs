@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Core.Constants;
 
-namespace Web.Controllers.Application
+namespace Web.Controllers.OAuth
 {
     /// <summary>
     /// 授权记录
@@ -17,9 +17,9 @@ namespace Web.Controllers.Application
     [Route("api/system/site-oauth-logins")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class SiteOAuthLoginController(ISiteOAuthLoginService siteOAuthLoginService, IMapper mapper) : ControllerBase
+    public class OAuthLoginRecordController(IOAuthLoginRecordService loginRecordService, IMapper mapper) : ControllerBase
     {
-        private readonly ISiteOAuthLoginService _siteOAuthLoginService = siteOAuthLoginService;
+        private readonly IOAuthLoginRecordService _loginRecordService = loginRecordService;
         private readonly IMapper _mapper = mapper;
 
         #region 管理员调用接口==========================
@@ -34,17 +34,17 @@ namespace Web.Controllers.Application
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<SiteOAuthLoginsDto>())
+                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<OAuthLoginRecordsDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
             }
-            if (!searchParam.Fields.IsPropertyExists<SiteOAuthLoginsDto>())
+            if (!searchParam.Fields.IsPropertyExists<OAuthLoginRecordsDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
 
             //获取数据列表
-            var list = await _siteOAuthLoginService.QueryPageAsync<SiteOAuthLogins>(
+            var list = await _loginRecordService.QueryPageAsync<OAuthLoginRecords>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword)
@@ -63,7 +63,7 @@ namespace Web.Controllers.Application
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
             //映射成DTO
-            var resultDto = _mapper.Map<IEnumerable<SiteOAuthLoginsDto>>(list.Items).ShapeData(searchParam.Fields);
+            var resultDto = _mapper.Map<IEnumerable<OAuthLoginRecordsDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
@@ -76,11 +76,11 @@ namespace Web.Controllers.Application
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if (!await _siteOAuthLoginService.ExistsAsync<SiteOAuthLogins>(x => x.Id == id))
+            if (!await _loginRecordService.ExistsAsync<OAuthLoginRecords>(x => x.Id == id))
             {
                 throw new ResponseException($"数据{id}不存在或已删除");
             }
-            var result = await _siteOAuthLoginService.DeleteAsync<SiteOAuthLogins>(x => x.Id == id);
+            var result = await _loginRecordService.DeleteAsync<OAuthLoginRecords>(x => x.Id == id);
 
             return NoContent();
         }
@@ -101,7 +101,7 @@ namespace Web.Controllers.Application
             //将ID列表转换成IEnumerable
             var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
             //执行批量删除操作
-            await _siteOAuthLoginService.DeleteAsync<SiteOAuthLogins>(x => listIds.Contains(x.Id));
+            await _loginRecordService.DeleteAsync<OAuthLoginRecords>(x => listIds.Contains(x.Id));
 
             return NoContent();
         }

@@ -6,6 +6,7 @@ global using Domain.Entities.Apply;
 global using Domain.Entities.Article;
 global using Domain.Entities.Manager;
 global using Domain.Entities.Member;
+global using Domain.Entities.OAuth;
 global using Domain.Entities.Order;
 global using Domain.Entities.System;
 
@@ -24,5 +25,6 @@ global using Domain.Dtos.Config;
 global using Domain.Dtos.Login;
 global using Domain.Dtos.Manager;
 global using Domain.Dtos.Member;
+global using Domain.Dtos.OAuth;
 global using Domain.Dtos.Order;
 global using Domain.Dtos.System;

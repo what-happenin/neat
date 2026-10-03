@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Core.Constants;
 
-namespace Web.Controllers.Application
+namespace Web.Controllers.OAuth
 {
     /// <summary>
     /// 授权登录
@@ -18,9 +18,9 @@ namespace Web.Controllers.Application
     [Route("api/system/site-oauths")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class SiteOAuthController(ISiteOAuthService oAuthService, IUserService userService, IMapper mapper) : ControllerBase
+    public class OAuthProviderController(IOAuthProviderService oAuthService, IUserService userService, IMapper mapper) : ControllerBase
     {
-        private readonly ISiteOAuthService _oAuthService = oAuthService;
+        private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
@@ -35,16 +35,16 @@ namespace Web.Controllers.Application
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<SiteOAuthsDto>())
+            if (!param.Fields.IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.Id == id, query => query.Include(o => o.Site))
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Id == id, query => query.Include(o => o.Site))
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var result = _mapper.Map<SiteOAuthsDto>(model).ShapeData(param.Fields);
+            var result = _mapper.Map<OAuthProvidersDto>(model).ShapeData(param.Fields);
             return Ok(result);
         }
 
@@ -59,22 +59,22 @@ namespace Web.Controllers.Application
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SiteOAuthsDto>())
+                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
             }
-            if (!searchParam.Fields.IsPropertyExists<SiteOAuthsDto>())
+            if (!searchParam.Fields.IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
             //获取数据库列表
-            var resultFrom = await _oAuthService.QueryListAsync<SiteOAuths>(top,
+            var resultFrom = await _oAuthService.QueryListAsync<OAuthProviders>(top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(o => o.Site),
                 searchParam.OrderBy ?? "SortId,Id");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<SiteOAuthsDto>>(resultFrom).ShapeData(searchParam.Fields);
+            var resultDto = _mapper.Map<IEnumerable<OAuthProvidersDto>>(resultFrom).ShapeData(searchParam.Fields);
             //返回成功200
             return Ok(resultDto);
         }
@@ -90,17 +90,17 @@ namespace Web.Controllers.Application
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<SiteOAuthsDto>())
+                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
             }
-            if (!searchParam.Fields.IsPropertyExists<SiteOAuthsDto>())
+            if (!searchParam.Fields.IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
 
             //获取数据列表
-            var list = await _oAuthService.QueryPageAsync<SiteOAuths>(
+            var list = await _oAuthService.QueryPageAsync<OAuthProviders>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
@@ -118,7 +118,7 @@ namespace Web.Controllers.Application
             Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
 
             //映射成DTO
-            var resultDto = _mapper.Map<IEnumerable<SiteOAuthsDto>>(list.Items).ShapeData(searchParam.Fields);
+            var resultDto = _mapper.Map<IEnumerable<OAuthProvidersDto>>(list.Items).ShapeData(searchParam.Fields);
             return Ok(resultDto);
         }
 
@@ -129,17 +129,17 @@ namespace Web.Controllers.Application
         [HttpPost]
 
         [PermissionAuthorize(Permissions.System.OAuth.Add)]
-        public async Task<IActionResult> Add([FromBody] SiteOAuthsEditDto modelDto)
+        public async Task<IActionResult> Add([FromBody] OAuthProvidersEditDto modelDto)
         {
             //映射成实体
-            var model = _mapper.Map<SiteOAuths>(modelDto);
+            var model = _mapper.Map<OAuthProviders>(modelDto);
             //获取当前用户名
             model.AddBy = _userService.GetUserName();
             model.AddTime = DateTime.Now;
             //写入数据库
             await _oAuthService.AddAsync(model);
             //映射成DTO再返回，否则出错
-            var result = _mapper.Map<SiteOAuthsDto>(model);
+            var result = _mapper.Map<OAuthProvidersDto>(model);
             return Ok(result);
         }
 
@@ -150,10 +150,10 @@ namespace Web.Controllers.Application
         [HttpPut("{id}")]
 
         [PermissionAuthorize(Permissions.System.OAuth.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] SiteOAuthsEditDto modelDto)
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] OAuthProvidersEditDto modelDto)
         {
             //查找记录
-            var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.Id == id, null)
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //更新操作AutoMapper替我们完成，只需要调用保存即可
@@ -163,7 +163,7 @@ namespace Web.Controllers.Application
             //由于没有调用方法，手动清空缓存
             if (result)
             {
-                await _oAuthService.RemoveCacheAsync<SiteOAuths>(true);
+                await _oAuthService.RemoveCacheAsync<OAuthProviders>(true);
             }
 
             return NoContent();
@@ -177,12 +177,12 @@ namespace Web.Controllers.Application
         [HttpPatch("{id}")]
 
         [PermissionAuthorize(Permissions.System.OAuth.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<SiteOAuthsEditDto> patchDocument)
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<OAuthProvidersEditDto> patchDocument)
         {
-            var model = await _oAuthService.QueryAsync<SiteOAuths>(x => x.Id == id, null)
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
-            var modelToPatch = _mapper.Map<SiteOAuthsEditDto>(model);
+            var modelToPatch = _mapper.Map<OAuthProvidersEditDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
             //验证数据是否合法
             if (!TryValidateModel(modelToPatch))
@@ -196,7 +196,7 @@ namespace Web.Controllers.Application
             //由于没有调用方法，手动清空缓存
             if (result)
             {
-                await _oAuthService.RemoveCacheAsync<SiteOAuths>(true);
+                await _oAuthService.RemoveCacheAsync<OAuthProviders>(true);
             }
 
             return NoContent();
@@ -211,11 +211,11 @@ namespace Web.Controllers.Application
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            if (!await _oAuthService.ExistsAsync<SiteOAuths>(x => x.Id == id))
+            if (!await _oAuthService.ExistsAsync<OAuthProviders>(x => x.Id == id))
             {
                 throw new ResponseException($"数据[{id}]不存在或已删除");
             }
-            var result = await _oAuthService.DeleteAsync<SiteOAuths>(x => x.Id == id);
+            var result = await _oAuthService.DeleteAsync<OAuthProviders>(x => x.Id == id);
 
             return NoContent();
         }
@@ -240,7 +240,7 @@ namespace Web.Controllers.Application
                 throw new ResponseException("传输参数不符合规范");
             }
             //执行批量删除操作
-            await _oAuthService.DeleteAsync<SiteOAuths>(x => listIds.Contains(x.Id));
+            await _oAuthService.DeleteAsync<OAuthProviders>(x => listIds.Contains(x.Id));
 
             return NoContent();
         }
@@ -256,11 +256,11 @@ namespace Web.Controllers.Application
         {
             //检测参数是否合法
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SiteOAuthsDto>())
+                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的排序参数");
             }
-            if (!searchParam.Fields.IsPropertyExists<SiteOAuthsDto>())
+            if (!searchParam.Fields.IsPropertyExists<OAuthProvidersDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
@@ -270,7 +270,7 @@ namespace Web.Controllers.Application
             //获取缓存Key
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
             //获取数据库列表
-            var resultFrom = await _oAuthService.QueryListAsync<SiteOAuths>(cacheKey, top,
+            var resultFrom = await _oAuthService.QueryListAsync<OAuthProviders>(cacheKey, top,
                 x => x.Status == 0
                 && (searchParam.SiteId < 0 || x.SiteId == searchParam.SiteId)
                 && (listTypes == null || listTypes.Contains(x.Type))
@@ -279,7 +279,7 @@ namespace Web.Controllers.Application
                 searchParam.OrderBy ?? "SortId,Id");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<SiteOAuthsDto>>(resultFrom).ShapeData(searchParam.Fields);
+            var resultDto = _mapper.Map<IEnumerable<OAuthProvidersDto>>(resultFrom).ShapeData(searchParam.Fields);
             //返回成功200
             return Ok(resultDto);
         }

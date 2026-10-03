@@ -23,43 +23,30 @@ namespace DataAccess.Seeders.System
             // 1. Roles
             var roles = new List<ApplicationRole>
             {
-                CreateRole(1, "SuperAdmin", "超级管理员", 1, 1), // All
-                CreateRole(2,"SystemAdmin","系统管理员", 1, 1), // All
-                CreateRole(3, "SchoolAdmin", "校级管理员", 0, 2), // DeptAndChild
-                CreateRole(4, "Teacher", "教师", 0, 4), // Self
-                CreateRole(5, "DeptManager", "部门经理", 0, 3), // Dept
-                CreateRole(6, "Employee", "普通员工", 0, 4), // Self
-                CreateRole(7, "Member", "会员", 1, 4), // Self
+                CreateRole(1, "SuperAdmin", "平台超级管理员", 1, (int)DataScopeMode.All),
+                CreateRole(2, "SystemAdmin", "系统管理员", 1, (int)DataScopeMode.All),
+                CreateRole(3, "Operator", "运维人员", 0, (int)DataScopeMode.OrgAndChild),
+                CreateRole(4, "Auditor", "审计人员", 0, (int)DataScopeMode.OrgOnly)
             };
             await SeedHelper.InsertWithIdentityAsync(_context, roles);
 
             // 2. Users
             var users = new List<ApplicationUser>
             {
-                // admin - SuperAdmin (No Org)
                 CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All),
-                // systemadmin - Org 100 (No Org)
-                CreateUser(2, "admin", "Qwe!23", null, DataScopeMode.All),
-                // schooladmin - Org 100 (示范实验小学)
-                CreateUser(3, "schooladmin", "Qwe!23", 100, DataScopeMode.OrgAndChild),
-                // teacher - Org 111 (一年级1班)
-                CreateUser(4, "teacher", "Qwe!23", 111, DataScopeMode.Self),
-                // deptleader - Org 1020 (技术中心)
-                CreateUser(5, "deptleader", "Qwe!23", 1020, DataScopeMode.OrgOnly),
-                // sales - Org 10311 (杭州分部)
-                CreateUser(6, "sales", "Qwe!23", 10311, DataScopeMode.Self)
+                CreateUser(2, "admin", "Qwe!23", 1000, DataScopeMode.All),
+                CreateUser(3, "operator", "Qwe!23", 1100, DataScopeMode.OrgAndChild),
+                CreateUser(4, "auditor", "Qwe!23", 1200, DataScopeMode.OrgOnly)
             };
             await SeedHelper.InsertWithIdentityAsync(_context, users);
 
             // 3. UserRoles
             var userRoles = new List<ApplicationUserRole>
             {
-                new() { UserId = 1, RoleId = 1 }, // superadmin - SuperAdmin
-                new() { UserId = 2, RoleId = 2 }, // admin - SystemAdmin
-                new() { UserId = 3, RoleId = 3 }, // schooladmin - SchoolAdmin
-                new() { UserId = 4, RoleId = 4 }, // teacher - Teacher
-                new() { UserId = 5, RoleId = 5 }, // deptleader - DeptManager
-                new() { UserId = 6, RoleId = 6 }  // sales - Employee
+                new() { UserId = 1, RoleId = 1 },
+                new() { UserId = 2, RoleId = 2 },
+                new() { UserId = 3, RoleId = 3 },
+                new() { UserId = 4, RoleId = 4 }
             };
             await _context.UserRoles.AddRangeAsync(userRoles);
             await _context.SaveChangesAsync();
@@ -67,12 +54,10 @@ namespace DataAccess.Seeders.System
             // 4. Managers
             var managers = new List<Managers>
             {
-                CreateManager(1, 1, "超级管理员", true),
-                CreateManager(2, 2, "系统管理员", false),
-                CreateManager(3, 3, "校管理员", false),
-                CreateManager(4, 4, "张老师", false),
-                CreateManager(5, 5, "李经理", false),
-                CreateManager(6, 6, "王销售", false)
+                CreateManager(1, 1, "NEAT 超级管理员", true),
+                CreateManager(2, 2, "NEAT 系统管理员", false),
+                CreateManager(3, 3, "NEAT 运维", false),
+                CreateManager(4, 4, "NEAT 审计员", false)
             };
             await SeedHelper.InsertWithIdentityAsync(_context, managers);
         }

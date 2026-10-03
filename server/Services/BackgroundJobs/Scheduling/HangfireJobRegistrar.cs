@@ -1,6 +1,8 @@
 using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
+// Module: Article
 using Services.BackgroundJobs.Jobs.Content;
+// Module: Member
 using Services.BackgroundJobs.Jobs.Member;
 using Services.BackgroundJobs.Jobs.System;
 
@@ -16,17 +18,21 @@ namespace Services.BackgroundJobs.Scheduling
         /// </summary>
         public static void RegisterRecurringJobs(IRecurringJobManager manager)
         {
+            #region (Article)
             // 每日 00:10 执行：统计聚合
             manager.AddOrUpdate<DailyStatsAggregationJob>(
                 JobIds.DailyStatsAggregation,
                 static job => job.ExecuteAsync(),
                 CronHelper.DailyAt(0, 10));
+            #endregion
 
+            #region (Member)
             // 每 5 分钟执行：清理过期验证码/令牌
             manager.AddOrUpdate<ClearExpiredVerificationsJob>(
                 JobIds.ClearExpiredVerifications,
                 static job => job.ExecuteAsync(),
                 CronHelper.Every5Minutes);
+            #endregion
 
             // 每日 02:00 执行：日志清理
             manager.AddOrUpdate<CleanupLogsJob>(
@@ -36,4 +42,3 @@ namespace Services.BackgroundJobs.Scheduling
         }
     }
 }
-
