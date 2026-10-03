@@ -105,12 +105,14 @@ namespace DataAccess.Database
         #region 实体到表的映射===========================
         //系统
         public DbSet<SysConfig>? SysConfigs { get; private set; }
+        #region (Site)
         public DbSet<Sites>? Sites { get; private set; }
         public DbSet<SiteDomains>? SiteDomains { get; private set; }
         public DbSet<SiteChannels>? SiteChannels { get; private set; }
         public DbSet<SiteChannelFields>? SiteChannelFields { get; private set; }
         public DbSet<SitePayments>? SitePayments { get; private set; }
         public DbSet<SiteMenus>? SiteMenus { get; private set; }
+        #endregion
         public DbSet<OAuthProviders>? OAuthProviders { get; private set; }
         public DbSet<OAuthLoginRecords>? OAuthLoginRecords { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }

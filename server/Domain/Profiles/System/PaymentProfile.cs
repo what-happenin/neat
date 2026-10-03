@@ -18,6 +18,7 @@ namespace Domain.Profiles
             //支付方式，将DTO映射到源数据
             CreateMap<PaymentsEditDto, Payments>();
 
+            #region (Site)
             //站点支付方式，将源数据映射到DTO
             CreateMap<SitePayments, SitePaymentsDto>();
             CreateMap<SitePayments, SitePaymentsEditDto>();
@@ -37,6 +38,7 @@ namespace Domain.Profiles
                 );
             //站点支付方式，将DTO映射到源数据
             CreateMap<SitePaymentsEditDto, SitePayments>();
+            #endregion
         }
     }
 }

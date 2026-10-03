@@ -5,10 +5,12 @@ namespace Domain.Abstractions.Dtos
     /// </summary>
     public class BaseParameter
     {
+        #region (Site)
         /// <summary>
         /// 所属站点
         /// </summary>
         public int SiteId { get; set; }
+        #endregion
         /// <summary>
         /// 查询关健字
         /// </summary>

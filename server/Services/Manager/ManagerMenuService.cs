@@ -29,6 +29,7 @@ namespace Services.Manager
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<ManagerMenuService> _logger = logger;
 
+        #region (Site)
         /// <summary>
         /// 通过站点ID查找导航菜单
         /// </summary>
@@ -53,6 +54,7 @@ namespace Services.Manager
                 .FirstOrDefaultAsync(x => x.Code == "site_" + s.DirPath);
             return n;
         }
+        #endregion
 
         /// <summary>
         /// 获取菜单详情 (忽略全局过滤器)

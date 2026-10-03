@@ -35,10 +35,12 @@ namespace Web.Extensions
             services.AddScoped<IDataSeeder, SysUserSeeder>();     // Order: 3 (用户与角色 - 依赖组织)
             services.AddScoped<IDataSeeder, SysConfigSeeder>();   // Order: 2 (系统参数)
 
+            #region (Site)
             // 2. 站点与栏目 (Sites & Channels)
             services.AddScoped<IDataSeeder, SitesSeeder>();
             services.AddScoped<IDataSeeder, SiteChannelsSeeder>();
             services.AddScoped<IDataSeeder, SiteMenusSeeder>();
+            #endregion
 
             // 3. 菜单与权限 (Menus & Permissions)
             // ManagerMenuSeeder 已被合并到 MenuSeeder，避免 ID 冲突
