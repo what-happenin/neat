@@ -79,7 +79,7 @@ namespace Services.System
         public async Task<bool> ImportAsync(List<AreasImportDto> listDto)
         {
             //连接数据库
-            await ImportChilds(listDto, 0);
+            await ImportChilds(listDto, 0, 0, "/");
             //删除缓存
             await RemoveCacheAsync<Areas>();
             return true;
@@ -109,15 +109,16 @@ namespace Services.System
         private async Task<List<AreasDto>> GetChilds(IEnumerable<Areas> listData, int parentId)
         {
             List<AreasDto> listDto = new();
-            IEnumerable<Areas> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortId");//查找并排序
+            IEnumerable<Areas> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortOrder");//查找并排序
             foreach (Areas modelt in models)
             {
                 AreasDto modelDto = new()
                 {
                     Id = modelt.Id,
-                    ParentId = modelt.ParentId,
-                    Title = modelt.Title,
-                    SortId = modelt.SortId
+                    ParentId = modelt.ParentId ?? 0,
+                    Name = modelt.Name,
+                    Level = modelt.Level,
+                    SortOrder = modelt.SortOrder
                 };
                 modelDto.Children.AddRange(
                     await GetChilds(listData, modelt.Id)
@@ -130,7 +131,7 @@ namespace Services.System
         /// <summary>
         /// 批量插入数据
         /// </summary>
-        private async Task ImportChilds(List<AreasImportDto> listData, int parentId)
+        private async Task ImportChilds(List<AreasImportDto> listData, int parentId, int parentLevel, string parentPath)
         {
             if (_context == null)
             {
@@ -141,13 +142,18 @@ namespace Services.System
                 Areas model = new()
                 {
                     ParentId = parentId,
-                    Title = modelDto.Name
+                    Name = modelDto.Name ?? string.Empty,
+                    Level = parentLevel + 1,
+                    Path = parentPath
                 };
                 await _context.Set<Areas>().AddAsync(model);
                 await SaveAsync();
+                // Path 依赖自增主键，落库拿到 Id 后回填 /1/2/3/ 形式的分类路径
+                model.Path = $"{parentPath}{model.Id}/";
+                await SaveAsync();
                 if (modelDto.Children != null && modelDto.Children.Count > 0)
                 {
-                    await ImportChilds(modelDto.Children, model.Id);
+                    await ImportChilds(modelDto.Children, model.Id, model.Level, model.Path);
                 }
             }
         }

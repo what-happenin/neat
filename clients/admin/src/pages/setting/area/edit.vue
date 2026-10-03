@@ -19,14 +19,14 @@ const datas = reactive({
   model: {
     id: 0,
     parentId: 0,
-    title: null,
-    sortId: 99,
+    name: '',
+    sortOrder: 99,
   },
   rules: {
-    title: [
+    name: [
       { required: true, message: '请输入地区名称', trigger: 'blur' },
     ],
-    sortId: [
+    sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
       { pattern: /^\+?(\d+)$/, message: '只能为正整数', trigger: 'blur' },
     ],
@@ -129,11 +129,11 @@ initData()
                 placeholder="请选择"
               />
             </el-form-item>
-            <el-form-item prop="title" label="地区名称">
-              <el-input v-model="datas.model.title" placeholder="必填，128字符内" />
+            <el-form-item prop="name" label="地区名称">
+              <el-input v-model="datas.model.name" placeholder="必填，100字符内" />
             </el-form-item>
-            <el-form-item prop="sortId" label="排序数字">
-              <el-input v-model="datas.model.sortId" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
           </div>
         </el-tab-pane>

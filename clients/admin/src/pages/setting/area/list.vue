@@ -172,12 +172,12 @@ initData()
         >
           <template #default="{ node, data }">
             <div class="tree-node">
-              <span>{{ data.title }}</span>
+              <span>{{ data.name }}</span>
               <div class="tools-box" style="margin-left: 0;">
                 <el-input-number
-                  v-model="data.sortId"
+                  v-model="data.sortOrder"
                   size="small"
-                  @change="updateField(scope.row.id, '/sortId', scope.row.sortId)"
+                  @change="updateField(data.id, '/sortOrder', data.sortOrder)"
                 />
                 <el-button size="small" icon="Edit" @click="$common.linkUrl(`/setting/area/edit/${data.id}`)" />
                 <el-button size="small" icon="Plus" @click="$common.linkUrl('/setting/area/edit', { parentId: data.id })" />

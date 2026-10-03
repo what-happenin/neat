@@ -72,14 +72,14 @@ namespace Web.Controllers
             var parentId = 0;
             if (searchParam.Keyword.IsNotNullOrEmpty())
             {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Equals(searchParam.Keyword));
+                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(searchParam.Keyword));
                 parentId = model != null ? model.Id : -1;
             }
             //获取数据库列表
             var resultFrom = await _areaService.QueryListAsync<Areas>(top,
                 x => x.ParentId == parentId,
                 null,
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<AreasDto>>(resultFrom).ShapeData(searchParam.Fields);
             //返回成功200
@@ -104,7 +104,7 @@ namespace Web.Controllers
             var parentId = 0; //父节点ID
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Contains(param.Keyword)) ?? throw new ResponseException("暂无查询记录");
+                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(param.Keyword)) ?? throw new ResponseException("暂无查询记录");
                 parentId = model.Id;
             }
             //获取数据库列表
@@ -127,11 +127,34 @@ namespace Web.Controllers
         {
             //映射成实体
             var model = _mapper.Map<Areas>(modelDto);
-            //写入数据库
+            //写入数据库（路径依赖自增主键，落库拿到 Id 后再回填）
             await _areaService.AddAsync(model);
+            await _areaService.SaveAsync();
+            await ApplyAreaPathAsync(model);
+            await _areaService.SaveAsync();
             //映射成DTO再返回，否则出错
             var result = _mapper.Map<AreasDto>(model);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// 按父级地区重算层级与路径（格式：/1/2/3/）
+        /// </summary>
+        private async Task ApplyAreaPathAsync(Areas model)
+        {
+            var parentId = model.ParentId ?? 0;
+            if (parentId > 0)
+            {
+                var parent = await _areaService.QueryAsync<Areas>(x => x.Id == parentId, null)
+                    ?? throw new ResponseException($"父级地区[{parentId}]不存在");
+                model.Level = parent.Level + 1;
+                model.Path = $"{parent.Path}{model.Id}/";
+            }
+            else
+            {
+                model.Level = 1;
+                model.Path = $"/{model.Id}/";
+            }
         }
 
         /// <summary>
@@ -146,8 +169,14 @@ namespace Web.Controllers
             //查找记录
             var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null)
                 ?? throw new ResponseException($"地区{areaId}不存在或已删除");
+            var oldParentId = model.ParentId ?? 0;
             //更新操作AutoMapper替我们完成，只需要调用保存即可
             _mapper.Map(modelDto, model);
+            //父级变化时重算层级与路径
+            if ((model.ParentId ?? 0) != oldParentId)
+            {
+                await ApplyAreaPathAsync(model);
+            }
             var result = await _areaService.SaveAsync();
             //由于没有调用方法，手动清空缓存
             if (result)
@@ -180,8 +209,14 @@ namespace Web.Controllers
             {
                 return ValidationProblem(ModelState);
             }
+            var oldParentId = model.ParentId ?? 0;
             //更新操作AutoMapper替我们完成，只需要调用保存即可
             _mapper.Map(modelToPatch, model);
+            //父级变化时重算层级与路径
+            if ((model.ParentId ?? 0) != oldParentId)
+            {
+                await ApplyAreaPathAsync(model);
+            }
             var result = await _areaService.SaveAsync();
 
             //由于没有调用方法，手动清空缓存
@@ -276,14 +311,14 @@ namespace Web.Controllers
             var parentId = 0;
             if (searchParam.Keyword.IsNotNullOrEmpty())
             {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Equals(searchParam.Keyword));
+                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(searchParam.Keyword));
                 parentId = model != null ? model.Id : -1;
             }
             //获取数据库列表
             var resultFrom = await _areaService.QueryListAsync<Areas>(cacheKey, top,
                 x => x.ParentId == parentId,
                 null,
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<AreasDto>>(resultFrom).ShapeData(searchParam.Fields);
             //返回成功200
@@ -306,7 +341,7 @@ namespace Web.Controllers
             var parentId = 0; //父节点ID
             if (!string.IsNullOrWhiteSpace(param.Keyword))
             {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Title != null && x.Title.Contains(param.Keyword))
+                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(param.Keyword))
                     ?? throw new ResponseException("暂无查询记录");
                 parentId = model.Id;
             }

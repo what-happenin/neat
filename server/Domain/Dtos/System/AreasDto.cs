@@ -13,6 +13,11 @@ namespace Domain.Dtos.System
         [Display(Name = "自增ID")]
         public int Id { get; set; }
 
+        /// <summary>
+        /// 层级 - 从1开始
+        /// </summary>
+        [Display(Name = "层级")]
+        public int Level { get; set; } = 1;
 
         /// <summary>
         /// 子地区列表
@@ -26,7 +31,7 @@ namespace Domain.Dtos.System
     public class AreasEditDto
     {
         /// <summary>
-        /// 父级地区ID
+        /// 父级地区ID（0 表示顶级）
         /// </summary>
         [Display(Name = "父级地区")]
         public int ParentId { get; set; } = 0;
@@ -36,15 +41,14 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "地区名称")]
         [Required(ErrorMessage = "{0}不可为空")]
-        [StringLength(128)]
-        public string? Title { get; set; }
+        [StringLength(100)]
+        public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
     }
 
     /// <summary>
@@ -57,14 +61,13 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "地区名称")]
         [Required(ErrorMessage = "{0}不可为空")]
-        [StringLength(128)]
+        [StringLength(100)]
         public string? Name { get; set; }
-
 
         /// <summary>
         /// 子地区列表
         /// </summary>
-        public List<AreasImportDto> Children { get; set; } = new List<AreasImportDto>();
+        public List<AreasImportDto> Children { get; set; } = [];
     }
 
     /// <summary>
