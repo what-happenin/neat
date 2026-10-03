@@ -1,4 +1,4 @@
-using Core.Constants;
+﻿using Core.Constants;
 
 namespace DataAccess.Seeders.System
 {
@@ -41,11 +41,11 @@ namespace DataAccess.Seeders.System
                 SortOrder = 30,
                 IsSystem = true
             };
-            var payment = new MenuNode(831, "支付方式", "payment", Permissions.System.Payment.View, "/setting/payment/list", "", "setting/payment/list.vue", "/setting/payment/list", "Payment", "show,view,add,edit,delete") { SortOrder = 20 };
-            payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", Permissions.System.Payment.Edit, "/setting/payment/edit/:id?", "", "setting/payment/edit.vue", "/setting/payment/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 10 });
+            var payment = new MenuNode(831, "支付方式", "payment", Permissions.System.Payment.View, "/payment/list", "", "payment/list.vue", "/payment/list", "Payment", "show,view,add,edit,delete") { SortOrder = 20 };
+            payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", Permissions.System.Payment.Edit, "/payment/edit/:id?", "", "payment/edit.vue", "/payment/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             #region (Site) 接入商配置（原 SitePayment）：随站点内容退出公开模板（主项目保留）
-            payment.AddChild(new MenuNode(8312, "接入配置", "payment_site", Permissions.System.Payment.View, "/setting/payee/list", "", "setting/payee/list.vue", "/setting/payee/list", "Payment", "show,view,add,edit,delete") { IsHidden = true, SortOrder = 20 });
-            payment.AddChild(new MenuNode(8313, "接入编辑", "payment_site_edit", Permissions.System.Payment.Edit, "/setting/payee/edit/:id?", "", "setting/payee/edit.vue", "/setting/payee/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 21 });
+            payment.AddChild(new MenuNode(8312, "接入配置", "payment_site", Permissions.System.Payment.View, "/payment/config/list", "", "payment/config/list.vue", "/payment/config/list", "Payment", "show,view,add,edit,delete") { IsHidden = true, SortOrder = 20 });
+            payment.AddChild(new MenuNode(8313, "接入编辑", "payment_site_edit", Permissions.System.Payment.Edit, "/payment/config/edit/:id?", "", "payment/config/edit.vue", "/payment/config/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 21 });
             #endregion (Site)
             features.AddChild(payment);
 

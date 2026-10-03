@@ -28,3 +28,17 @@ global using Domain.Dtos.Member;
 global using Domain.Dtos.OAuth;
 global using Domain.Dtos.Order;
 global using Domain.Dtos.System;
+
+// Module: Site
+global using Domain.Entities.Site;
+global using Domain.Dtos.Site;
+
+// Module: Payment
+global using Domain.Payment;
+global using Domain.Dtos.Payment;
+
+// Module: Site
+global using Contracts.Site;
+
+// Module: Payment
+global using Contracts.Payment;

@@ -155,19 +155,17 @@ EXTENSIONS_DIR = f"{WEB_PROJ}/Extensions"
 #     不作为公开内核能力发布；支付方式字典（Services/System/PaymentService）随内核保留。
 EXTRA_DROP_DIRS = [
     f"{DATAACCESS_PROJ}/Seeders/Demo",
+    # 支付域整体退出（支付执行链路 + 支付方式字典 + 站点支付绑定）
     f"{SERVICES_MODULES_DIR}/Payment",
     f"{CONTRACTS_PROJ}/Payment",
     f"{CLIENT_CONTROLLERS_DIR}/Payment",
-    # 支付业务闭环的 DTO 包（支付宝/微信/余额），随支付执行链路一起退出；保留域中已无引用
     f"{DOMAIN_PROJ}/Payment",
-    # 保留域内的站点内容退出（阶段2）：站点 / 频道 / 前台菜单页面不进入公开模板
-    f"{ADMIN_DIR}/src/pages/setting/site",
-    f"{ADMIN_DIR}/src/pages/setting/channel",
-    f"{ADMIN_DIR}/src/pages/setting/menu",
-    # 接入配置（原 SitePayment）：后端 SitePaymentController 已随站点内容退出，
-    # 页面只剩 /admin/site/payment 与 /admin/site/view 两个死接口，属"整条链路不留半截"范围。
-    # 注：支付方式字典页面（setting/payment）调 /admin/payment，由内核 System/PaymentController 提供，保留。
-    f"{ADMIN_DIR}/src/pages/setting/payee",
+    f"{DTOS_DIR}/Payment",
+    f"{PROFILES_DIR}/Payment",
+    f"{CONTROLLERS_DIR}/Payment",
+    # 站点/支付前端页面退出（原 setting/site、channel、menu、payment、payee）
+    f"{ADMIN_DIR}/src/pages/site",
+    f"{ADMIN_DIR}/src/pages/payment",
 ]
 
 # =============================================================================
@@ -208,9 +206,9 @@ ARTIFACT_VARIANTS = {
     f"{ADMIN_DIR}/src/pages/home/center.vue": f"{VARIANTS_DIR}/admin-home-center.vue",
 }
 
-# 额外丢弃的孤儿实体文件 + 保留域内的站点内容文件。
-# 站点层（Sites/SiteDomains/SiteChannels/SiteChannelFields/SiteMenus/SitePayments）虽落在保留域
-# System 内部，但不属于系统/权限内核，整条链路退出公开范围。
+# 额外丢弃的孤儿实体文件 + 站点/支付种子与生成物。
+# 站点/支付的后端模块代码已迁出 System（Site 走 Entities 域删除，Payment 走 EXTRA_DROP_DIRS），
+# 此处只保留：System 孤儿实体、站点/支付的数据种子、管理端手写/生成式 API 客户端。
 EXTRA_DROP_FILES = [
     f"{ENTITIES_DIR}/System/Platform.cs",
     f"{ENTITIES_DIR}/System/PlatformAddress.cs",
@@ -219,49 +217,17 @@ EXTRA_DROP_FILES = [
     f"{ENTITIES_DIR}/比赛模块.md",
     f"{ENTITIES_DIR}/活动报名模块.md",
     f"{ENTITIES_DIR}/证书模块.md",
-    # ---- 站点内容退出（阶段2）：实体 ----
-    f"{ENTITIES_DIR}/System/Sites.cs",
-    f"{ENTITIES_DIR}/System/SiteDomains.cs",
-    f"{ENTITIES_DIR}/System/SiteChannels.cs",
-    f"{ENTITIES_DIR}/System/SiteChannelFields.cs",
-    f"{ENTITIES_DIR}/System/SiteMenus.cs",
-    f"{ENTITIES_DIR}/System/SitePayments.cs",
-    # ---- 站点内容退出：DTO ----
-    f"{DTOS_DIR}/System/SitesDto.cs",
-    f"{DTOS_DIR}/System/SiteDomainsDto.cs",
-    f"{DTOS_DIR}/System/SiteChannelsDto.cs",
-    f"{DTOS_DIR}/System/SiteChannelFieldsDto.cs",
-    f"{DTOS_DIR}/System/SiteMenusDto.cs",
-    f"{DTOS_DIR}/System/SitePaymentsDto.cs",
-    # 注：SiteBaseConfig（平台基础配置：网站名称/LOGO/域名）不在此列。
-    # 它是单租户底座必需的平台身份配置，被系统设置页、验证码模板、忘记密码链接三处保留域代码依赖；
-    # 命名上的"Site"痕迹归入净室重写批次规范，不作为站点内容退出。
-    # ---- 站点内容退出：契约 / 服务 / Profile ----
-    f"{CONTRACTS_PROJ}/System/ISiteService.cs",
-    f"{CONTRACTS_PROJ}/System/ISiteChannelService.cs",
-    f"{CONTRACTS_PROJ}/System/ISiteMenuService.cs",
-    f"{CONTRACTS_PROJ}/System/ISitePaymentService.cs",
-    f"{CONTRACTS_PROJ}/System/IChannelMenuProvisioner.cs",
-    f"{SERVICES_MODULES_DIR}/System/SiteService.cs",
-    f"{SERVICES_MODULES_DIR}/System/SiteChannelService.cs",
-    f"{SERVICES_MODULES_DIR}/System/SiteMenuService.cs",
-    f"{SERVICES_MODULES_DIR}/System/SitePaymentService.cs",
-    f"{PROFILES_DIR}/System/SiteProfile.cs",
-    # ---- 站点内容退出：控制器 ----
-    f"{CONTROLLERS_DIR}/System/SiteController.cs",
-    f"{CONTROLLERS_DIR}/System/SiteChannelController.cs",
-    f"{CONTROLLERS_DIR}/System/SiteMenuController.cs",
-    f"{CONTROLLERS_DIR}/System/SitePaymentController.cs",
-    # ---- 站点内容退出：种子 ----
+    # ---- 站点/支付种子（数据种子层，随站点/支付内容退出）----
     f"{DATAACCESS_PROJ}/Seeders/Config/SitesSeeder.cs",
     f"{DATAACCESS_PROJ}/Seeders/Config/SiteChannelsSeeder.cs",
     f"{DATAACCESS_PROJ}/Seeders/Config/SiteMenusSeeder.cs",
-    # ---- 站点内容退出：管理端 API 客户端 ----
-    f"{ADMIN_DIR}/src/api/siteMenu.js",
+    # ---- 站点/支付管理端 API 客户端（手写 + 生成物）----
+    f"{ADMIN_DIR}/src/api/site/siteMenu.js",
     f"{ADMIN_DIR}/src/api/generated/system/api/site-api.ts",
     f"{ADMIN_DIR}/src/api/generated/system/api/site-channel-api.ts",
     f"{ADMIN_DIR}/src/api/generated/system/api/site-menu-api.ts",
     f"{ADMIN_DIR}/src/api/generated/system/api/site-payment-api.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/api/payment-api.ts",
     f"{ADMIN_DIR}/src/api/generated/system/model/site-base-config.ts",
     f"{ADMIN_DIR}/src/api/generated/system/model/site-channel-fields-dto.ts",
     f"{ADMIN_DIR}/src/api/generated/system/model/site-channels-edit-dto.ts",
@@ -269,15 +235,17 @@ EXTRA_DROP_FILES = [
     f"{ADMIN_DIR}/src/api/generated/system/model/site-menus-edit-dto.ts",
     f"{ADMIN_DIR}/src/api/generated/system/model/site-payments-edit-dto.ts",
     f"{ADMIN_DIR}/src/api/generated/system/model/sites-edit-dto.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/payment-type.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/payments-edit-dto.ts",
 ]
 
 # 保留域内需要额外清扫的 `#region (标签)` 块。
-# 说明：默认只清扫"被删除的域"对应的 region 标签；`Site` 不是扫描到的域（站点内容落在 System
-# 域内部），因此需要在这里显式登记，才能把保留域里承载多站点语义的引用一并清掉。
+# Site 已迁为独立域（Entities 下会被域发现扫描），`#region (Site)` 由删除域清扫覆盖；
+# 此处仍显式登记，处理 MenuSeeder 等保留文件里遗留的 `#region (Site)` 块。
 EXTRA_SCRUB_REGIONS = ["Site"]
 
 # 额外按行清扫：文件 -> 需要删除的整行子串清单。
-# 场景：管理端生成式 API 客户端的 barrel（api.ts / model/index.ts）仍导出已被删除的站点模块，
+# 场景：管理端生成式 API 客户端的 barrel（api.ts / model/index.ts）仍导出已被删除的站点/支付模块，
 # 不清理会导致前端构建直接失败。
 EXTRA_SCRUB_LINES = {
     f"{ADMIN_DIR}/src/api/generated/system/api.ts": [
@@ -285,6 +253,7 @@ EXTRA_SCRUB_LINES = {
         "export * from './api/site-channel-api';",
         "export * from './api/site-menu-api';",
         "export * from './api/site-payment-api';",
+        "export * from './api/payment-api';",
     ],
     f"{ADMIN_DIR}/src/api/generated/system/model/index.ts": [
         "export * from './site-base-config';",
@@ -294,6 +263,8 @@ EXTRA_SCRUB_LINES = {
         "export * from './site-menus-edit-dto';",
         "export * from './site-payments-edit-dto';",
         "export * from './sites-edit-dto';",
+        "export * from './payment-type';",
+        "export * from './payments-edit-dto';",
     ],
 }
 

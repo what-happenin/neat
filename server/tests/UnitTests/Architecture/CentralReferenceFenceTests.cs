@@ -27,7 +27,7 @@ namespace UnitTests.Architecture
                 .Select(m => m.Groups[1].Value)
                 .ToArray();
 
-            var known = TemplateFence.InfraModules.Concat(TemplateFence.DroppedDomains).ToArray();
+            var known = TemplateFence.InfraModules.Concat(TemplateFence.AllDroppedDomains).ToArray();
             var unknown = modules.Where(m => !known.Contains(m)).ToArray();
 
             unknown.Should().BeEmpty(
@@ -43,7 +43,7 @@ namespace UnitTests.Architecture
                 .Select(m => m.Groups[1].Value)
                 .ToArray();
 
-            var unknown = markers.Where(d => !TemplateFence.DroppedDomains.Contains(d)).ToArray();
+            var unknown = markers.Where(d => !TemplateFence.AllDroppedDomains.Contains(d)).ToArray();
             unknown.Should().BeEmpty(
                 $"GlobalUsings 的 // Module: {{D}} 标记只能指向删除域，出现未知/保留域：[{string.Join(", ", unknown)}]");
         }

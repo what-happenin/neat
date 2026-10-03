@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Domain.Entities.Member;
 using Domain.Entities.System;
+using Domain.Payment;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.Order

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
 import FormBox from '../../../components/layout/FormBox.vue'
 import UploadImage from '../../../components/upload/UploadImage.vue'
@@ -61,7 +61,7 @@ async function initData() {
   }
   // 加载站点列表
   await proxy.$api.request({
-    url: '/api/admin/system/sites/view/0',
+    url: '/api/admin/site/sites/view/0',
     success(res) {
       datas.siteList = res.data
     },

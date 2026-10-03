@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
 import MemberSelect from '../../../components/control/MemberSelect.vue'
 import FormBox from '../../../components/layout/FormBox.vue'
@@ -56,7 +56,7 @@ async function initData() {
   else {
     // 加载支付方式列表
     await proxy.$api.request({
-      url: '/api/admin/system/site-payments/view/0',
+      url: '/api/admin/payment/site-bindings/view/0',
       success(res) {
         datas.paymentList = res.data
       },

@@ -18,17 +18,21 @@ namespace UnitTests.Architecture
         /// <summary>按域删除集 = 扫描域 − 保留域（对应脚本打印的「删除集」）。</summary>
         public static readonly string[] DroppedDomains =
         {
-            "Apply", "Article", "DataOrg", "Learning", "Member", "Order", "Testing",
+            "Apply", "Article", "DataOrg", "Learning", "Member", "Order", "Site", "Testing",
         };
 
         /// <summary>额外整体退出、不在 Entities 扫描范围内的域（Payment 在 Domain/Payment）。</summary>
         public static readonly string[] ExtraDroppedDomains = { "Payment" };
 
-        /// <summary>Entities 下有实体、但不在保留白名单内需要被裁的域（与 DroppedDomains 一致）。</summary>
+        /// <summary>所有删除域（Entities 扫描删除集 + 额外整体退出域），供中央引用断言使用。</summary>
+        public static readonly string[] AllDroppedDomains =
+            DroppedDomains.Concat(ExtraDroppedDomains).ToArray();
+
+        /// <summary>Entities 下有实体的域（保留 + 删除；OpenApi 无实体不含在内）。</summary>
         public static readonly string[] EntityDomains =
         {
             "Apply", "Article", "DataOrg", "Learning", "Manager", "Member",
-            "Notification", "OAuth", "Order", "System", "Testing",
+            "Notification", "OAuth", "Order", "Site", "System", "Testing",
         };
 
         /// <summary>clients/ 产物基线允许的目录（对应 ARTIFACT_CLIENTS_ALLOWED）。</summary>

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { getCurrentInstance } from 'vue'
 import SiteConfig from '../../components/certer/SiteConfig.vue'
 import SiteCount from '../../components/certer/SiteCount.vue'
@@ -39,7 +39,7 @@ function getToday() {
             <el-col :xs="24" :md="10">
               <!-- 统计信息 -->
               <el-row :gutter="20" class="count-box">
-                <SiteCount :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/api/admin/system/sites/view/count" />
+                <SiteCount :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/api/admin/site/sites/view/count" />
                 <SiteCount :title="$t('dashboard.memberCount')" :unit="$t('dashboard.unit.wei')" uri="/api/admin/member/members/view/count?status=0" />
                 <SiteCount :title="$t('dashboard.todayRecharge')" :unit="$t('dashboard.unit.tiao')" :uri="`/api/admin/member/members/recharge/view/count?status=1&startTime=${getToday()}`" />
                 <SiteCount :title="$t('dashboard.todayIncome')" :unit="$t('dashboard.unit.yuan')" :uri="`/api/admin/member/members/recharge/view/amount?status=1&startTime=${getToday()}`" />

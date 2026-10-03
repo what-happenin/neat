@@ -1,4 +1,4 @@
-/* tslint:disable */
+﻿/* tslint:disable */
 /* eslint-disable */
 /**
  * 系统模块
@@ -46,7 +46,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         adminChannelChannelIdGet: async (channelId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'channelId' is not null or undefined
             assertParamExists('adminChannelChannelIdGet', 'channelId', channelId)
-            const localVarPath = `/api/admin/system/site-channels/{channelId}`
+            const localVarPath = `/api/admin/site/channels/{channelId}`
                 .replace(`{${"channelId"}}`, encodeURIComponent(String(channelId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -105,7 +105,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminChannelDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/site-channels`;
+            const localVarPath = `/api/admin/site/channels`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -150,7 +150,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminChannelGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/site-channels`;
+            const localVarPath = `/api/admin/site/channels`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -218,7 +218,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         adminChannelIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminChannelIdDelete', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}`
+            const localVarPath = `/api/admin/site/channels/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -261,7 +261,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         adminChannelIdFieldGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminChannelIdFieldGet', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}/field`
+            const localVarPath = `/api/admin/site/channels/{id}/field`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -323,7 +323,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         adminChannelIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminChannelIdPatch', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}`
+            const localVarPath = `/api/admin/site/channels/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -363,7 +363,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         adminChannelIdPut: async (id: number, siteChannelsEditDto?: SiteChannelsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminChannelIdPut', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}`
+            const localVarPath = `/api/admin/site/channels/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -400,7 +400,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminChannelPost: async (siteChannelsEditDto?: SiteChannelsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/site-channels`;
+            const localVarPath = `/api/admin/site/channels`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -444,7 +444,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         adminChannelViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminChannelViewTopGet', 'top', top)
-            const localVarPath = `/api/admin/system/site-channels/view/{top}`
+            const localVarPath = `/api/admin/site/channels/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -511,7 +511,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         apiSystemSiteChannelsChannelIdGet: async (channelId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'channelId' is not null or undefined
             assertParamExists('apiSystemSiteChannelsChannelIdGet', 'channelId', channelId)
-            const localVarPath = `/api/admin/system/site-channels/{channelId}`
+            const localVarPath = `/api/admin/site/channels/{channelId}`
                 .replace(`{${"channelId"}}`, encodeURIComponent(String(channelId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -570,7 +570,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemSiteChannelsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/site-channels`;
+            const localVarPath = `/api/admin/site/channels`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -615,7 +615,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemSiteChannelsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/site-channels`;
+            const localVarPath = `/api/admin/site/channels`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -683,7 +683,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         apiSystemSiteChannelsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteChannelsIdDelete', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}`
+            const localVarPath = `/api/admin/site/channels/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -726,7 +726,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         apiSystemSiteChannelsIdFieldGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteChannelsIdFieldGet', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}/field`
+            const localVarPath = `/api/admin/site/channels/{id}/field`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -788,7 +788,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         apiSystemSiteChannelsIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteChannelsIdPatch', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}`
+            const localVarPath = `/api/admin/site/channels/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -828,7 +828,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         apiSystemSiteChannelsIdPut: async (id: number, siteChannelsEditDto?: SiteChannelsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteChannelsIdPut', 'id', id)
-            const localVarPath = `/api/admin/system/site-channels/{id}`
+            const localVarPath = `/api/admin/site/channels/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -865,7 +865,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemSiteChannelsPost: async (siteChannelsEditDto?: SiteChannelsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/site-channels`;
+            const localVarPath = `/api/admin/site/channels`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -909,7 +909,7 @@ export const SiteChannelApiAxiosParamCreator = function (configuration?: Configu
         apiSystemSiteChannelsViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemSiteChannelsViewTopGet', 'top', top)
-            const localVarPath = `/api/admin/system/site-channels/view/{top}`
+            const localVarPath = `/api/admin/site/channels/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

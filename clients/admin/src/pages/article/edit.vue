@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
 import DropdownCheck from '../../components/control/DropdownCheck.vue'
 import Editor from '../../components/control/Editor.vue'
@@ -136,7 +136,7 @@ async function initData() {
   })
   // 获取频道信息
   await proxy.$api.request({
-    url: `/api/admin/system/site-channels/${props.channelId}`,
+    url: `/api/admin/site/channels/${props.channelId}`,
     success(res) {
       datas.form.channelModel = res.data
     },

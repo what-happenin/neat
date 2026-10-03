@@ -17,4 +17,8 @@ global using Domain.Dtos.Member;
 global using Domain.Dtos.Order;
 global using Domain.Dtos.System;
 global using Domain.Dtos.Testing;
+global using Domain.Entities.Site;
+global using Domain.Dtos.Site;
+global using Domain.Payment;
+global using Domain.Dtos.Payment;
 global using Contracts.Foundation;

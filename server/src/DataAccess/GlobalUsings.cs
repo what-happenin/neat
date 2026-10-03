@@ -9,3 +9,5 @@ global using Domain.Entities.OAuth;
 global using Domain.Entities.Order;
 global using Domain.Entities.System;
 global using Domain.Entities.Testing;
+global using Domain.Entities.Site;
+global using Domain.Payment;

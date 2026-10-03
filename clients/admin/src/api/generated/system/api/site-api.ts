@@ -1,4 +1,4 @@
-/* tslint:disable */
+﻿/* tslint:disable */
 /* eslint-disable */
 /**
  * 系统模块
@@ -38,7 +38,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminSiteDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites`;
+            const localVarPath = `/api/admin/site/sites`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -83,7 +83,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminSiteGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites`;
+            const localVarPath = `/api/admin/site/sites`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -151,7 +151,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         adminSiteIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteIdDelete', 'id', id)
-            const localVarPath = `/api/admin/system/sites/{id}`
+            const localVarPath = `/api/admin/site/sites/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -189,7 +189,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         adminSiteIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteIdPatch', 'id', id)
-            const localVarPath = `/api/admin/system/sites/{id}`
+            const localVarPath = `/api/admin/site/sites/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -229,7 +229,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         adminSiteIdPut: async (id: number, sitesEditDto?: SitesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteIdPut', 'id', id)
-            const localVarPath = `/api/admin/system/sites/{id}`
+            const localVarPath = `/api/admin/site/sites/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -266,7 +266,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminSitePost: async (sitesEditDto?: SitesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites`;
+            const localVarPath = `/api/admin/site/sites`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -310,7 +310,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         adminSiteSiteIdGet: async (siteId: number, siteId2?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
             assertParamExists('adminSiteSiteIdGet', 'siteId', siteId)
-            const localVarPath = `/api/admin/system/sites/{siteId}`
+            const localVarPath = `/api/admin/site/sites/{siteId}`
                 .replace(`{${"siteId"}}`, encodeURIComponent(String(siteId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -374,7 +374,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminSiteViewCountGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites/view/count`;
+            const localVarPath = `/api/admin/site/sites/view/count`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -440,7 +440,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         adminSiteViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminSiteViewTopGet', 'top', top)
-            const localVarPath = `/api/admin/system/sites/view/{top}`
+            const localVarPath = `/api/admin/site/sites/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -499,7 +499,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemSitesDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites`;
+            const localVarPath = `/api/admin/site/sites`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -544,7 +544,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemSitesGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites`;
+            const localVarPath = `/api/admin/site/sites`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -612,7 +612,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemSitesIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSitesIdDelete', 'id', id)
-            const localVarPath = `/api/admin/system/sites/{id}`
+            const localVarPath = `/api/admin/site/sites/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -650,7 +650,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemSitesIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSitesIdPatch', 'id', id)
-            const localVarPath = `/api/admin/system/sites/{id}`
+            const localVarPath = `/api/admin/site/sites/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -690,7 +690,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemSitesIdPut: async (id: number, sitesEditDto?: SitesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSitesIdPut', 'id', id)
-            const localVarPath = `/api/admin/system/sites/{id}`
+            const localVarPath = `/api/admin/site/sites/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -727,7 +727,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemSitesPost: async (sitesEditDto?: SitesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites`;
+            const localVarPath = `/api/admin/site/sites`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -771,7 +771,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemSitesSiteIdGet: async (siteId: number, siteId2?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
             assertParamExists('apiSystemSitesSiteIdGet', 'siteId', siteId)
-            const localVarPath = `/api/admin/system/sites/{siteId}`
+            const localVarPath = `/api/admin/site/sites/{siteId}`
                 .replace(`{${"siteId"}}`, encodeURIComponent(String(siteId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -835,7 +835,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemSitesViewCountGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/sites/view/count`;
+            const localVarPath = `/api/admin/site/sites/view/count`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -901,7 +901,7 @@ export const SiteApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemSitesViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemSitesViewTopGet', 'top', top)
-            const localVarPath = `/api/admin/system/sites/view/{top}`
+            const localVarPath = `/api/admin/site/sites/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
