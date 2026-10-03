@@ -11,8 +11,10 @@
 #   - 白名单：只定义 KEEP_DOMAINS，删除集 = 扫描到的域 − KEEP（新增业务默认被裁，fail-safe）。
 #   - 扫描“规范根目录”的按域子文件夹发现域；Foundation/Abstractions/BackgroundJobs 等基础设施不参与。
 #   - 删域文件夹 + 按 #region({D}) / // Module: {D} / Add{D}Module() 标记清理 5 类中央残留。
-#   - 保留域内部不再做实体级剔除：System 域 21 个实体整体进入公开内核（历史痕迹治理靠重构，
-#     不靠剪裁）；仅丢弃确认无引用的孤儿实体（见 EXTRA_DROP_FILES）。
+#   - 保留域内部的文件级剔除：孤儿实体（Platform/PlatformAddress）与站点内容整条链路
+#     （Sites/SiteDomains/SiteChannels/SiteChannelFields/SiteMenus/SitePayments 及其
+#     DTO/契约/服务/控制器/种子/管理端页面）不进入公开模板，见 EXTRA_DROP_FILES / EXTRA_DROP_DIRS。
+#   - 保留域里承载"多站点语义"的引用用 `#region (Site)` 标注，由 EXTRA_SCRUB_REGIONS 清扫。
 #   - 剪裁产出必须自建迁移基线：删掉主项目历史迁移，按剪裁后的模型重建 InitialCreate，
 #     否则剪裁后的迁移文件仍会引用已剪掉的实体。
 #   - 分支护栏（非 template-prune 需 --force）、幂等、UTF-8、末尾自动 dotnet build + pnpm build 校验。
@@ -105,10 +107,15 @@ EXTRA_DROP_DIRS = [
     "server/Services/Payment",
     "server/Contracts/Payment",
     "server/Web/Controllers/Payment",
+    # 保留域内的站点内容退出（阶段2）：站点 / 频道 / 前台菜单页面不进入公开模板
+    "clients/admin/src/pages/setting/site",
+    "clients/admin/src/pages/setting/channel",
+    "clients/admin/src/pages/setting/menu",
 ]
 
-# 额外丢弃的孤儿实体文件：保留域内部确认无 DbSet / 无 Service / 无 Controller 引用的历史遗留。
-# 注意：System 域其余实体整体保留（历史痕迹治理走重构，不走剪裁）。
+# 额外丢弃的孤儿实体文件 + 保留域内的站点内容文件。
+# 站点层（Sites/SiteDomains/SiteChannels/SiteChannelFields/SiteMenus/SitePayments）虽落在保留域
+# System 内部，但不属于系统/权限内核，整条链路退出公开范围。
 EXTRA_DROP_FILES = [
     "server/Domain/Entities/System/Platform.cs",
     "server/Domain/Entities/System/PlatformAddress.cs",
@@ -117,7 +124,60 @@ EXTRA_DROP_FILES = [
     "server/Domain/Entities/比赛模块.md",
     "server/Domain/Entities/活动报名模块.md",
     "server/Domain/Entities/证书模块.md",
+    # ---- 站点内容退出（阶段2）：实体 ----
+    "server/Domain/Entities/System/Sites.cs",
+    "server/Domain/Entities/System/SiteDomains.cs",
+    "server/Domain/Entities/System/SiteChannels.cs",
+    "server/Domain/Entities/System/SiteChannelFields.cs",
+    "server/Domain/Entities/System/SiteMenus.cs",
+    "server/Domain/Entities/System/SitePayments.cs",
+    # ---- 站点内容退出：DTO ----
+    "server/Domain/Dtos/System/SitesDto.cs",
+    "server/Domain/Dtos/System/SiteDomainsDto.cs",
+    "server/Domain/Dtos/System/SiteChannelsDto.cs",
+    "server/Domain/Dtos/System/SiteChannelFieldsDto.cs",
+    "server/Domain/Dtos/System/SiteMenusDto.cs",
+    "server/Domain/Dtos/System/SitePaymentsDto.cs",
+    "server/Domain/Dtos/Config/SiteBaseConfig.cs",
+    # ---- 站点内容退出：契约 / 服务 / Profile ----
+    "server/Contracts/System/ISiteService.cs",
+    "server/Contracts/System/ISiteChannelService.cs",
+    "server/Contracts/System/ISiteMenuService.cs",
+    "server/Contracts/System/ISitePaymentService.cs",
+    "server/Contracts/System/IChannelMenuProvisioner.cs",
+    "server/Services/System/SiteService.cs",
+    "server/Services/System/SiteChannelService.cs",
+    "server/Services/System/SiteMenuService.cs",
+    "server/Services/System/SitePaymentService.cs",
+    "server/Domain/Profiles/System/SiteProfile.cs",
+    # ---- 站点内容退出：控制器 ----
+    "server/Web/Controllers/System/SiteController.cs",
+    "server/Web/Controllers/System/SiteChannelController.cs",
+    "server/Web/Controllers/System/SiteMenuController.cs",
+    "server/Web/Controllers/System/SitePaymentController.cs",
+    # ---- 站点内容退出：种子 ----
+    "server/DataAccess/Seeders/Config/SitesSeeder.cs",
+    "server/DataAccess/Seeders/Config/SiteChannelsSeeder.cs",
+    "server/DataAccess/Seeders/Config/SiteMenusSeeder.cs",
+    # ---- 站点内容退出：管理端 API 客户端 ----
+    "clients/admin/src/api/siteMenu.js",
+    "clients/admin/src/api/generated/system/api/site-api.ts",
+    "clients/admin/src/api/generated/system/api/site-channel-api.ts",
+    "clients/admin/src/api/generated/system/api/site-menu-api.ts",
+    "clients/admin/src/api/generated/system/api/site-payment-api.ts",
+    "clients/admin/src/api/generated/system/model/site-base-config.ts",
+    "clients/admin/src/api/generated/system/model/site-channel-fields-dto.ts",
+    "clients/admin/src/api/generated/system/model/site-channels-edit-dto.ts",
+    "clients/admin/src/api/generated/system/model/site-domains-dto.ts",
+    "clients/admin/src/api/generated/system/model/site-menus-edit-dto.ts",
+    "clients/admin/src/api/generated/system/model/site-payments-edit-dto.ts",
+    "clients/admin/src/api/generated/system/model/sites-edit-dto.ts",
 ]
+
+# 保留域内需要额外清扫的 `#region (标签)` 块。
+# 说明：默认只清扫"被删除的域"对应的 region 标签；`Site` 不是扫描到的域（站点内容落在 System
+# 域内部），因此需要在这里显式登记，才能把保留域里承载多站点语义的引用一并清掉。
+EXTRA_SCRUB_REGIONS = ["Site"]
 
 # 迁移基线与启动工程（剪裁产出重建 InitialCreate 用）
 MIGRATIONS_DIR = "server/DataAccess/Migrations"
@@ -589,7 +649,7 @@ def main():
     # 按域命名文件清扫：删掉 Configurations/Extensions 等层里以域名命名的散落文件
     delete_domain_named_files(root, set(delete), args.dry_run)
     # 按域 region 清扫：删掉共享文件里以 `#region …({D})` 标注的代码块
-    scrub_region_blocks(root, set(delete), args.dry_run)
+    scrub_region_blocks(root, set(delete) | set(EXTRA_SCRUB_REGIONS), args.dry_run)
     # 模块标记清扫：删掉 `// Module: {D}` 标记行与标记后紧跟的 using（命名空间段与域名不一致的位置）
     scrub_module_markers(root, set(delete), args.dry_run)
     # 全仓清扫：清掉保留文件里散落的 `using <被裁域>;`（会断编译的陈旧导入）
