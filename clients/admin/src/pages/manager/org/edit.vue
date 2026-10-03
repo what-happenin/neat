@@ -1,6 +1,6 @@
 <script setup>
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { ManagerOrgApi } from '@/api/manager/org.js'
+import { ManagerOrgApi } from '@/api/admin/manager/org.js'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 

@@ -85,7 +85,7 @@ const datas = reactive({
 // 加载题库选项（轻量 options）
 async function loadBankOptions() {
   await proxy.$api.request({
-    url: `/api/testing/question-banks/options?limit=200`,
+    url: `/api/admin/testing/question-banks/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -97,7 +97,7 @@ async function loadBankOptions() {
 async function loadCategoryOptions() {
   if (!datas.searchBankId) { datas.categoryTree = []; return }
   await proxy.$api.request({
-    url: `/api/testing/question-categories/options?questionBankId=${datas.searchBankId}&includeNone=false&limit=500`,
+    url: `/api/admin/testing/question-categories/options?questionBankId=${datas.searchBankId}&includeNone=false&limit=500`,
     success(res) {
       const items = res.data?.items || []
       datas.categoryTree = items
@@ -130,7 +130,7 @@ function buildQueryParams() {
 
 // 初始化数据（带筛选；使用通用封装）
 async function initData() {
-  const baseUrl = `/api/testing/questions`
+  const baseUrl = `/api/admin/testing/questions`
   const query = buildQueryParams()
   await fetchPagedList({
     url: baseUrl,
@@ -164,7 +164,7 @@ function onSortChange({ prop, order }) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/api/testing/questions/${id}`,
+    url: `/api/admin/testing/questions/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success() { /* 本地已更新，无需刷新 */ },
@@ -181,7 +181,7 @@ async function deleteByIds(ids) {
     return
   }
   await confirmDelete({
-    url: `/api/testing/questions?ids=${ids.join(',')}`,
+    url: `/api/admin/testing/questions?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {
@@ -442,8 +442,8 @@ function handleImportSuccess(result) {
     <ImportDialog
       v-model="datas.importDialogVisible"
       title="导入题目"
-      import-url="/api/testing/questions/import"
-      template-url="/api/testing/questions/import/template"
+      import-url="/api/admin/testing/questions/import"
+      template-url="/api/admin/testing/questions/import/template"
       @success="handleImportSuccess"
     />
   </div>

@@ -2,7 +2,7 @@
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ManagerRoleApi } from '@/api/manager/role.js'
+import { ManagerRoleApi } from '@/api/admin/manager/role.js'
 import PageForm from '@/components/layout/PageForm.vue'
 
 const props = defineProps({

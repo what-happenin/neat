@@ -1,7 +1,7 @@
 <script setup>
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
-import { ManagerMenuApi } from '@/api/manager/menu.js'
+import { ManagerMenuApi } from '@/api/admin/manager/menu.js'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 

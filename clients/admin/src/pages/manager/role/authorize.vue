@@ -3,7 +3,7 @@ import * as TreeUtils from '@app/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { ManagerRoleApi } from '@/api/manager/role.js'
+import { ManagerRoleApi } from '@/api/admin/manager/role.js'
 import FormBox from '@/components/layout/FormBox.vue'
 import { useEnumStore } from '@/stores/enums'
 

@@ -24,7 +24,7 @@ const datas = reactive({
 })
 
 async function initData() {
-  const baseUrl = `/api/testing/test-papers`
+  const baseUrl = `/api/admin/testing/test-papers`
   const query = { keyword: datas.keyword, isActive: datas.searchActive }
   await fetchPagedList({
     url: baseUrl,
@@ -42,14 +42,14 @@ const handleSizeChange = val => onSizeChange(val, initData)
 const handleCurrentChange = val => onCurrentChange(val, initData)
 
 function updateField(id, path, val) {
-  proxy.$api.request({ method: 'patch', url: `/api/testing/test-papers/${id}`, data: [{ op: 'replace', path, value: val }], loading: true })
+  proxy.$api.request({ method: 'patch', url: `/api/admin/testing/test-papers/${id}`, data: [{ op: 'replace', path, value: val }], loading: true })
 }
 
 function handleSelectionChange(val) { datas.multipleSelection = val }
 
 async function deleteByIds(ids) {
   if (!ids?.length) { proxy.$message({ type: 'warning', message: '请选择要删除的记录' }); return }
-  await confirmDelete({ url: `/api/testing/test-papers?ids=${ids.join(',')}`, method: 'delete', successMsg: '已删除成功', onSuccess: () => { tableRef.value?.clearSelection?.(); initData() } })
+  await confirmDelete({ url: `/api/admin/testing/test-papers?ids=${ids.join(',')}`, method: 'delete', successMsg: '已删除成功', onSuccess: () => { tableRef.value?.clearSelection?.(); initData() } })
 }
 const deleteItem = id => deleteByIds([id])
 function deleteCheckAll() { const ids = (datas.multipleSelection || []).map(x => x.id); deleteByIds(ids) }

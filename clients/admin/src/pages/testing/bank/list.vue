@@ -10,7 +10,7 @@ import { useEnumStore } from '@/stores/enums'
 import EditPage from './edit.vue'
 
 const ENUM_ACTIVE_STATUS = 'ActiveStatus'
-const COURSE_OPTIONS_URL = '/api/learning/courses/options'
+const COURSE_OPTIONS_URL = '/api/admin/learning/courses/options'
 const DEFAULT_ORDER_BY = 'SortOrder,-Id'
 
 const { t } = useI18n()
@@ -127,7 +127,7 @@ async function deleteByIds(ids) {
     return
   }
 
-  const url = `/api/testing/question-banks?ids=${ids.join(',')}`
+  const url = `/api/admin/testing/question-banks?ids=${ids.join(',')}`
   confirmDelete({
     url,
     method: 'delete',

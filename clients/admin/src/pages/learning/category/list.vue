@@ -31,7 +31,7 @@ const datas = reactive({
 // 加载父级分类（用于筛选）
 async function loadParentList() {
   await proxy.$api.request({
-    url: `/api/learning/course-categories`,
+    url: `/api/admin/learning/course-categories`,
     data: {
       includeNone: false,
     },
@@ -43,7 +43,7 @@ async function loadParentList() {
 
 // 初始化数据（带筛选；使用通用封装）
 async function initData() {
-  const baseUrl = `/api/learning/course-categories`
+  const baseUrl = `/api/admin/learning/course-categories`
   let parentId = datas.searchParentId
   if (Array.isArray(parentId))
     parentId = parentId[parentId.length - 1]
@@ -69,7 +69,7 @@ async function deleteByIds(ids) {
     return
   }
   await confirmDelete({
-    url: `/api/learning/course-categories?ids=${ids.join(',')}`,
+    url: `/api/admin/learning/course-categories?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {
@@ -87,7 +87,7 @@ function deleteCheckAll() {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/api/learning/course-categories/${id}`,
+    url: `/api/admin/learning/course-categories/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success(res) { initData() }, // 可以在这里添加成功后的处理逻辑}

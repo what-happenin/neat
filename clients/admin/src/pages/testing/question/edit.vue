@@ -68,7 +68,7 @@ const currentId = computed(() => props.id || 0)
 // 加载题库 options（轻量）
 async function loadBankOptions() {
   await proxy.$api.request({
-    url: `/api/testing/question-banks/options?limit=200`,
+    url: `/api/admin/testing/question-banks/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       datas.bankOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -85,7 +85,7 @@ async function loadEnums() {
 async function loadCategoryOptions() {
   if (!datas.model.questionBankId) { datas.categoryTree = []; return }
   await proxy.$api.request({
-    url: `/api/testing/question-categories/options?questionBankId=${datas.model.questionBankId}&includeNone=false&limit=500`,
+    url: `/api/admin/testing/question-categories/options?questionBankId=${datas.model.questionBankId}&includeNone=false&limit=500`,
     success(res) {
       const items = res.data?.items || res.data || []
       datas.categoryTree = items
@@ -106,7 +106,7 @@ async function initData() {
   // 编辑时加载详情
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/api/testing/questions/${currentId.value}`,
+      url: `/api/admin/testing/questions/${currentId.value}`,
       loading: true,
       success(res) {
         datas.model = res.data || datas.model
@@ -135,7 +135,7 @@ function submitForm() {
     const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
     const targetId = currentId.value || payload.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/api/testing/questions/${targetId}` : `/api/testing/questions`
+    const url = isEdit ? `/api/admin/testing/questions/${targetId}` : `/api/admin/testing/questions`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

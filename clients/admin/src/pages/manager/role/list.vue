@@ -1,7 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ManagerRoleApi } from '@/api/manager/role.js'
+import { ManagerRoleApi } from '@/api/admin/manager/role.js'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'

@@ -68,7 +68,7 @@ async function initData() {
   // 编辑时先加载课程详情，确保 categoryId 被正确赋值
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/api/learning/courses/${currentId.value}`,
+      url: `/api/admin/learning/courses/${currentId.value}`,
       loading: true,
       success(res) {
         const m = res.data || {}
@@ -82,7 +82,7 @@ async function initData() {
 
   // 再加载分类树，此时 categoryId 已准备好，组件可正确回显
   await proxy.$api.request({
-    url: `/api/learning/course-categories?includeNone=false`,
+    url: `/api/admin/learning/course-categories?includeNone=false`,
     success(res) {
       datas.categoryTree = res.data || []
     },
@@ -103,7 +103,7 @@ function submitForm() {
     const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
     const targetId = currentId.value || datas.model.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/api/learning/courses/${targetId}` : `/api/learning/courses`
+    const url = isEdit ? `/api/admin/learning/courses/${targetId}` : `/api/admin/learning/courses`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

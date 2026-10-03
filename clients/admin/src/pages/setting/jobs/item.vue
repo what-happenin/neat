@@ -64,7 +64,7 @@ async function initJob() {
   if (!currentId.value)
     return
   await proxy.$api.request({
-    url: `/api/system/jobs/${currentId.value}`,
+    url: `/api/admin/system/jobs/${currentId.value}`,
     loading: true,
     success(res) {
       Object.assign(job, res.data || {})
@@ -75,7 +75,7 @@ async function initJob() {
 async function initItems() {
   if (!currentId.value)
     return
-  const baseUrl = `/api/system/jobs/${currentId.value}/items`
+  const baseUrl = `/api/admin/system/jobs/${currentId.value}/items`
   await fetchPagedList({
     url: baseUrl,
     query: buildQuery(),
@@ -154,7 +154,7 @@ async function saveItem() {
   const issuesJson = JSON.stringify(issues)
   await proxy.$api.request({
     method: 'patch',
-    url: `/api/system/jobs/items/${editForm.itemId}`,
+    url: `/api/admin/system/jobs/items/${editForm.itemId}`,
     data: { resultJson, issuesJson },
     successMsg: proxy.$t('jobs.item.messages.saved'),
     success() {

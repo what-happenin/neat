@@ -2,8 +2,8 @@
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
-import { ManagerOrgApi } from '@/api/manager/org.js'
-import { ManagerUserApi } from '@/api/manager/user.js'
+import { ManagerOrgApi } from '@/api/admin/manager/org.js'
+import { ManagerUserApi } from '@/api/admin/manager/user.js'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'

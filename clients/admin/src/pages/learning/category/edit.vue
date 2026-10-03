@@ -65,7 +65,7 @@ const currentId = computed(() => props.id || 0)
 // 加载父类列表（包含虚拟的"无父级"节点）
 async function loadParentList() {
   await proxy.$api.request({
-    url: `/api/learning/course-categories?includeNone=false`,
+    url: `/api/admin/learning/course-categories?includeNone=false`,
     success(res) {
       datas.parentList = res.data
     },
@@ -80,7 +80,7 @@ async function initData() {
   // 修改时赋值
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/api/learning/course-categories/${currentId.value}`,
+      url: `/api/admin/learning/course-categories/${currentId.value}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -117,7 +117,7 @@ function submitForm() {
     const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
     const targetId = currentId.value || payload.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/api/learning/course-categories/${targetId}` : `/api/learning/course-categories`
+    const url = isEdit ? `/api/admin/learning/course-categories/${targetId}` : `/api/admin/learning/course-categories`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

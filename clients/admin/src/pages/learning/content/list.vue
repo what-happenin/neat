@@ -25,7 +25,7 @@ const { fetchPagedList } = useListHelpers(proxy.$api)
 // 加载课程选项
 async function loadCourseOptions() {
   await proxy.$api.request({
-    url: `/api/learning/courses/options?limit=200`,
+    url: `/api/admin/learning/courses/options?limit=200`,
     success(res) {
       const items = res.data?.items || []
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -39,7 +39,7 @@ async function loadChapterOptions() {
   await proxy.$api.request({
     // 使用 options 接口，并开启 includeNone，提供“无父级”虚拟节点，便于清空为顶级
     // 注意：GET 请求不要使用 data 传参，浏览器将忽略 body；改用查询字符串或 params。
-    url: `/api/learning/chapters/options?courseId=${encodeURIComponent(datas.searchCourseId)}&includeNone=false`,
+    url: `/api/admin/learning/chapters/options?courseId=${encodeURIComponent(datas.searchCourseId)}&includeNone=false`,
     method: 'get',
     success(res) { datas.chapterOptions = (res.data?.items) || [] },
   })
@@ -72,7 +72,7 @@ const datas = reactive({
 
 // 初始化数据（带筛选）
 async function initData() {
-  const baseUrl = `/api/learning/contents`
+  const baseUrl = `/api/admin/learning/contents`
   const query = {
     keyword: datas.keyword,
     courseId: datas.searchCourseId,
@@ -100,7 +100,7 @@ async function initData() {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/api/learning/contents/${id}`,
+    url: `/api/admin/learning/contents/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success() { /* 提交成功后列表已本地更新，无需刷新 */ },
@@ -139,7 +139,7 @@ async function deleteByIds(ids) {
     return
   }
   await confirmDelete({
-    url: `/api/learning/contents?ids=${ids.join(',')}`,
+    url: `/api/admin/learning/contents?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {
