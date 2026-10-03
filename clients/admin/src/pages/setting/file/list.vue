@@ -2,7 +2,7 @@
 import { UploadFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SettingFileApi } from '@/api/setting/file.js'
+import { SettingFileApi } from '@/api/setting/file'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import Pager from '@/components/table/Pager.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'

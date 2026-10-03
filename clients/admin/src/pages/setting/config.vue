@@ -1,6 +1,6 @@
 <script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
-import { ConfigApi } from '@/api/setting/config.js'
+import { ConfigApi } from '@/api/setting/config'
 import FormBox from '@/components/layout/FormBox.vue'
 import UploadText from '@/components/upload/UploadText.vue'
 

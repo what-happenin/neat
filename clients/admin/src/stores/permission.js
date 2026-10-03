@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ManagerMenuApi } from '@/api/manager/menu.js'
+import { ManagerMenuApi } from '@/api/manager/menu'
 import router from '../router'
 
 // 导入 pages 目录下所有的 vue 文件
