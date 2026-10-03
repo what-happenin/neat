@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.System
 {
@@ -60,22 +61,19 @@ namespace Domain.Dtos.System
         /// 是否密码框
         /// </summary>
         [Display(Name = "是否密码框")]
-        [Range(0, 9)]
-        public byte IsPassword { get; set; } = 0;
+        public bool IsPassword { get; set; } = false;
 
         /// <summary>
-        /// 是否必填(0非必填1必填)
+        /// 是否必填
         /// </summary>
         [Display(Name = "是否必填")]
-        [Range(0, 9)]
-        public byte IsRequired { get; set; } = 0;
+        public bool IsRequired { get; set; } = false;
 
         /// <summary>
-        /// 编辑器(0标准型1简洁型)
+        /// 编辑器类型
         /// </summary>
         [Display(Name = "编辑器")]
-        [Range(0, 9)]
-        public byte EditorType { get; set; } = 0;
+        public ChannelEditorType EditorType { get; set; } = ChannelEditorType.Standard;
 
         /// <summary>
         /// 验证提示信息
@@ -99,10 +97,10 @@ namespace Domain.Dtos.System
         public string? ValidPattern { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
 
 
         /// <summary>

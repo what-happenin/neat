@@ -26,11 +26,11 @@ const datas = reactive({
     siteId: null,
     name: '',
     title: '',
-    isComment: 0,
-    isAlbum: 0,
-    isAttach: 0,
-    isContribute: 0,
-    sortId: 99,
+    isComment: false,
+    isAlbum: false,
+    isAttach: false,
+    isContribute: false,
+    sortOrder: 99,
     status: 0,
     fields: [],
   },
@@ -42,13 +42,13 @@ const datas = reactive({
     controlType: null,
     itemOption: null,
     defaultValue: null,
-    isPassword: 0,
-    isRequired: 0,
+    isPassword: false,
+    isRequired: false,
     editorType: 0,
     validTipMsg: null,
     validErrorMsg: null,
     validPattern: null,
-    sortId: 99,
+    sortOrder: 99,
   },
   rules: {
     siteId: [
@@ -63,7 +63,7 @@ const datas = reactive({
       { required: true, message: '请输入频道标题', trigger: 'blur' },
       { min: 2, max: 128, message: '长度在 2 到 128 个字符', trigger: 'blur' },
     ],
-    sortId: [
+    sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
     ],
     fields: {
@@ -82,7 +82,7 @@ const datas = reactive({
       itemOption: [
         { required: true, message: '请填写选择列表', trigger: 'change' },
       ],
-      sortId: [
+      sortOrder: [
         { required: true, message: '请输入排序数字', trigger: 'blur' },
       ],
     },
@@ -261,23 +261,23 @@ loadData()
             <el-form-item prop="title" label="频道标题">
               <el-input v-model="datas.model.title" placeholder="任意字符，255个字符内" />
             </el-form-item>
-            <el-form-item prop="sortId" label="排序数字">
-              <el-input v-model="datas.model.sortId" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
             <el-form-item label="是否启用">
               <el-switch v-model="datas.model.status" :active-value="0" :inactive-value="1" />
             </el-form-item>
             <el-form-item label="允许评论">
-              <el-switch v-model="datas.model.isComment" :active-value="1" :inactive-value="0" />
+              <el-switch v-model="datas.model.isComment" :active-value="true" :inactive-value="false" />
             </el-form-item>
             <el-form-item label="开启相册">
-              <el-switch v-model="datas.model.isAlbum" :active-value="1" :inactive-value="0" />
+              <el-switch v-model="datas.model.isAlbum" :active-value="true" :inactive-value="false" />
             </el-form-item>
             <el-form-item label="开启附件">
-              <el-switch v-model="datas.model.isAttach" :active-value="1" :inactive-value="0" />
+              <el-switch v-model="datas.model.isAttach" :active-value="true" :inactive-value="false" />
             </el-form-item>
             <el-form-item label="允许投稿">
-              <el-switch v-model="datas.model.isContribute" :active-value="1" :inactive-value="0" />
+              <el-switch v-model="datas.model.isContribute" :active-value="true" :inactive-value="false" />
             </el-form-item>
           </div>
         </el-tab-pane>
@@ -328,7 +328,7 @@ loadData()
                 </el-table-column>
                 <el-table-column width="80" label="必填" align="center">
                   <template #default="scope">
-                    <el-icon v-if="scope.row.isRequired === 1">
+                    <el-icon v-if="scope.row.isRequired">
                       <Check />
                     </el-icon>
                     <el-icon v-else>
@@ -392,19 +392,19 @@ loadData()
               </el-form-item>
               <el-form-item v-if="datas.field.controlType == 'editor'" label="编辑器类型">
                 <el-radio-group v-model="datas.field.editorType">
-                  <el-radio-button label="0">
+                  <el-radio-button :label="0">
                     标准型
                   </el-radio-button>
-                  <el-radio-button label="1">
+                  <el-radio-button :label="1">
                     简洁型
                   </el-radio-button>
                 </el-radio-group>
               </el-form-item>
               <el-form-item label="是否必填">
-                <el-switch v-model="datas.field.isRequired" :active-value="1" :inactive-value="0" />
+                <el-switch v-model="datas.field.isRequired" :active-value="true" :inactive-value="false" />
               </el-form-item>
               <el-form-item v-if="datas.field.controlType == 'input'" label="是否密码框">
-                <el-switch v-model="datas.field.isPassword" :active-value="1" :inactive-value="0" />
+                <el-switch v-model="datas.field.isPassword" :active-value="true" :inactive-value="false" />
               </el-form-item>
               <el-form-item v-if="datas.field.controlType == 'radio' || datas.field.controlType == 'checkbox'" label="选项列表" prop="itemOption" :rules="datas.rules.fields.itemOption">
                 <el-input v-model="datas.field.itemOption" type="textarea" placeholder="选项名称|值，以回车换行为一行。" />
@@ -412,8 +412,8 @@ loadData()
               <el-form-item label="默认值">
                 <el-input v-model="datas.field.defaultValue" :placeholder="datas.field.controlType == 'checkbox' ? '初始化默认值,多个默认值用逗号分开，例如：1,2,5' : '初始化默认值'" />
               </el-form-item>
-              <el-form-item label="排序数字" prop="sortId" :rules="datas.rules.fields.sortId">
-                <el-input v-model="datas.field.sortId" placeholder="数字越小越排前" />
+              <el-form-item label="排序数字" prop="sortOrder" :rules="datas.rules.fields.sortOrder">
+                <el-input v-model="datas.field.sortOrder" placeholder="数字越小越排前" />
               </el-form-item>
               <el-form-item label="验证提示">
                 <el-input v-model="datas.field.validTipMsg" placeholder="表单验证提示信息" />

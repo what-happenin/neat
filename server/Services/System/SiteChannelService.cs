@@ -55,8 +55,8 @@ namespace Services.System
 
             //映射成实体
             var model = _mapper.Map<SiteChannels>(modelDto);
-            model.AddBy = _userService.GetUserName();
-            model.AddTime = DateTime.Now;
+            model.CreatedBy = _userService.GetUserName();
+            model.CreatedTime = DateTime.Now;
 
             //开启事务
             using (var transaction = await _context.Database.BeginTransactionAsync())
@@ -187,7 +187,7 @@ namespace Services.System
             }
             ManagerMenus navModel;//创建导航菜单
             //查找并排序
-            var models = modelData.Where(x => x.ParentId == modelParentId).OrderBy(x => x.SortId);
+            var models = modelData.Where(x => x.ParentId == modelParentId).OrderBy(x => x.SortOrder);
             foreach (var modelt in models)
             {
                 //实例化菜单
@@ -200,7 +200,7 @@ namespace Services.System
                     SubTitle = modelt.SubTitle,
                     Icon = modelt.IconUrl,
                     LinkUrl = modelt.LinkUrl,
-                    SortOrder = modelt.SortId,
+                    SortOrder = modelt.SortOrder,
                     IsSystem = true,
                     // 权限标识统一为「小写 + 冒号」规范：存基础读取权限模板，
                     // 由 ManagerMenuService 结合菜单的 ChannelId 解析为具体权限（如 article:channel_1:view）；
@@ -208,7 +208,7 @@ namespace Services.System
                     // 既无法被角色授权逻辑接受，也无法与控制器上的动态权限模板匹配。
                     Permission = ResolveBasePermission(modelt.Controller),
                     Resource = modelt.Resource,
-                    CreatedBy = channelModel.AddBy
+                    CreatedBy = channelModel.CreatedBy
                 };
                 //保存导航菜单
                 await _context.Set<ManagerMenus>().AddAsync(navModel);
@@ -239,12 +239,12 @@ namespace Services.System
         {
             return new List<ChannelMenuTemplate>
             {
-                new() { Id = 1, ParentId = 0, Name = "manage", Controller = "Article", Resource = "Show", SortId = 99 },
-                new() { Id = 2, ParentId = 1, Name = "article", Title = "内容管理", LinkUrl = "/article/list", Controller = "Article", Resource = "Show,View,Add,Edit,Audit,Delete", SortId = 99 },
-                new() { Id = 3, ParentId = 1, Name = "category", Title = "栏目类别", LinkUrl = "/article/category/list", Controller = "ArticleCategory", Resource = "Show,View,Add,Edit,Delete", SortId = 101 },
-                new() { Id = 5, ParentId = 1, Name = "label", Title = "标签管理", LinkUrl = "/article/label/list", Controller = "ArticleLabel", Resource = "Show,View,Add,Edit,Delete", SortId = 105 },
-                new() { Id = 6, ParentId = 1, Name = "comment", Title = "评论管理", LinkUrl = "/article/comment/list", Controller = "ArticleComment", Resource = "Show,View,Add,Edit,Delete", SortId = 107 },
-                new() { Id = 7, ParentId = 1, Name = "contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", Controller = "ArticleContribute", Resource = "Show,View,Add,Edit,Delete", SortId = 109 }
+                new() { Id = 1, ParentId = 0, Name = "manage", Controller = "Article", Resource = "Show", SortOrder = 99 },
+                new() { Id = 2, ParentId = 1, Name = "article", Title = "内容管理", LinkUrl = "/article/list", Controller = "Article", Resource = "Show,View,Add,Edit,Audit,Delete", SortOrder = 99 },
+                new() { Id = 3, ParentId = 1, Name = "category", Title = "栏目类别", LinkUrl = "/article/category/list", Controller = "ArticleCategory", Resource = "Show,View,Add,Edit,Delete", SortOrder = 101 },
+                new() { Id = 5, ParentId = 1, Name = "label", Title = "标签管理", LinkUrl = "/article/label/list", Controller = "ArticleLabel", Resource = "Show,View,Add,Edit,Delete", SortOrder = 105 },
+                new() { Id = 6, ParentId = 1, Name = "comment", Title = "评论管理", LinkUrl = "/article/comment/list", Controller = "ArticleComment", Resource = "Show,View,Add,Edit,Delete", SortOrder = 107 },
+                new() { Id = 7, ParentId = 1, Name = "contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", Controller = "ArticleContribute", Resource = "Show,View,Add,Edit,Delete", SortOrder = 109 }
             };
         }
 
@@ -259,7 +259,7 @@ namespace Services.System
             public string? LinkUrl { get; set; }
             public string? Controller { get; set; }
             public string? Resource { get; set; }
-            public int SortId { get; set; }
+            public int SortOrder { get; set; }
         }
     }
 }

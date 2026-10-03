@@ -29,7 +29,7 @@ namespace Services.Article
                 ?? throw new ResponseException($"频道[{modelDto.ChannelId}]不存在或已删除");
 
             //检查是否可以投稿
-            if (siteChannel.IsContribute == 0)
+            if (!siteChannel.IsContribute)
             {
                 throw new ResponseException($"该频道不允许投稿");
             }
@@ -93,7 +93,7 @@ namespace Services.Article
                     articlesDto.ArticleFields = fieldValueAdds;
                 }
                 //相册
-                if (siteChannel.IsAlbum == 1)
+                if (siteChannel.IsAlbum)
                 {
                     var albums = JsonHelper.ToJson<List<ArticleAlbumsDto>>(model.AlbumMeta);
                     if (albums != null)
@@ -102,7 +102,7 @@ namespace Services.Article
                     }
                 }
                 //附件
-                if (siteChannel.IsAttach == 1)
+                if (siteChannel.IsAttach)
                 {
                     var attachs = JsonHelper.ToJson<List<ArticleAttachsDto>>(model.AttachMeta);
                     if (attachs != null)
@@ -133,7 +133,7 @@ namespace Services.Article
                 throw new ResponseException($"频道{modelDto.ChannelId}不存在或已删除");
             }
             //检查是否可以投稿
-            if (siteChannel.IsContribute == 0)
+            if (!siteChannel.IsContribute)
             {
                 throw new ResponseException($"该频道不允许投稿");
             }

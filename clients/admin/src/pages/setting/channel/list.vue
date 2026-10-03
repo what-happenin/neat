@@ -205,7 +205,7 @@ loadData()
           <el-table-column prop="title" label="标题" min-width="180" />
           <el-table-column prop="isComment" label="评论" width="60" align="center">
             <template #default="scope">
-              <el-icon v-if="scope.row.isComment === 1">
+              <el-icon v-if="scope.row.isComment">
                 <Check />
               </el-icon>
               <el-icon v-else>
@@ -215,7 +215,7 @@ loadData()
           </el-table-column>
           <el-table-column prop="isAlbum" label="相册" width="60" align="center">
             <template #default="scope">
-              <el-icon v-if="scope.row.isAlbum === 1">
+              <el-icon v-if="scope.row.isAlbum">
                 <Check />
               </el-icon>
               <el-icon v-else>
@@ -225,7 +225,7 @@ loadData()
           </el-table-column>
           <el-table-column prop="isAttach" label="附件" width="60" align="center">
             <template #default="scope">
-              <el-icon v-if="scope.row.isAttach === 1">
+              <el-icon v-if="scope.row.isAttach">
                 <Check />
               </el-icon>
               <el-icon v-else>
@@ -235,7 +235,7 @@ loadData()
           </el-table-column>
           <el-table-column prop="isContribute" label="投稿" width="60" align="center">
             <template #default="scope">
-              <el-icon v-if="scope.row.isContribute === 1">
+              <el-icon v-if="scope.row.isContribute">
                 <Check />
               </el-icon>
               <el-icon v-else>
@@ -246,11 +246,11 @@ loadData()
           <el-table-column label="排序" width="120">
             <template #default="scope">
               <el-input-number
-                v-model="scope.row.sortId"
+                v-model="scope.row.sortOrder"
                 size="small"
                 :min="-99999999"
                 :max="99999999"
-                @change="updateField(scope.row.id, '/sortId', scope.row.sortId)"
+                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
               />
             </template>
           </el-table-column>

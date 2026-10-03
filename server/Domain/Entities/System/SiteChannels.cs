@@ -1,27 +1,21 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
+using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
 {
     /// <summary>
-    /// 站点频道
+    /// 站点频道 - 站点下的内容栏目（新闻/图集/下载等），决定该类内容开启哪些能力
     /// </summary>
     [Comment("站点频道")]
     [Index(nameof(SiteId))]
     [Index(nameof(Name))]
     [Index(nameof(Status))]
-    [Index(nameof(SortId))]
-    public class SiteChannels
+    [Index(nameof(SortOrder))]
+    public class SiteChannels : AuditableEntity<int>
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
         /// <summary>
         /// 所属站点ID
         /// </summary>
@@ -30,7 +24,7 @@ namespace Domain.Entities.System
         public int SiteId { get; set; }
 
         /// <summary>
-        /// 频道名称
+        /// 频道名称 - 频道 URL 路由标识
         /// </summary>
         [Display(Name = "频道名称")]
         [Comment("频道名称")]
@@ -50,61 +44,42 @@ namespace Domain.Entities.System
         /// </summary>
         [Display(Name = "是否开启评论")]
         [Comment("是否开启评论")]
-        [Range(0, 9)]
-        public byte IsComment { get; set; } = 0;
+        public bool IsComment { get; set; } = false;
 
         /// <summary>
         /// 是否开启相册
         /// </summary>
         [Display(Name = "是否开启相册")]
         [Comment("是否开启相册")]
-        [Range(0, 9)]
-        public byte IsAlbum { get; set; } = 0;
+        public bool IsAlbum { get; set; } = false;
 
         /// <summary>
         /// 是否开启附件
         /// </summary>
         [Display(Name = "是否开启附件")]
         [Comment("是否开启附件")]
-        [Range(0, 9)]
-        public byte IsAttach { get; set; } = 0;
+        public bool IsAttach { get; set; } = false;
 
         /// <summary>
         /// 是否允许投稿
         /// </summary>
         [Display(Name = "是否允许投稿")]
         [Comment("是否允许投稿")]
-        [Range(0, 9)]
-        public byte IsContribute { get; set; } = 0;
+        public bool IsContribute { get; set; } = false;
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        [Comment("排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        [Comment("排序值")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态0正常1禁用
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        [Comment("状态")]
-        public byte Status { get; set; } = 0;
-
-        /// <summary>
-        /// 创建人
-        /// </summary>
-        [Display(Name = "创建人")]
-        [Comment("创建人")]
-        [StringLength(30)]
-        public string? AddBy { get; set; }
-
-        /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        [Comment("创建时间")]
-        public DateTime AddTime { get; set; } = DateTime.Now;
+        [Comment("启用状态")]
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
 
         /// <summary>
         /// 字段列表

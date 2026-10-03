@@ -38,7 +38,7 @@ namespace Domain.Profiles
                     static dest => dest.IsComment,
                     static opt =>
                     {
-                        opt.MapFrom(static src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
+                        opt.MapFrom(static src => (src.SiteChannel != null && src.SiteChannel.IsComment) ? src.IsComment : 0);
                     }
                 )
                 .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesListDto>, string?>(static src => src.ImgUrl))
@@ -66,7 +66,7 @@ namespace Domain.Profiles
                     static dest => dest.IsComment,
                     static opt =>
                     {
-                        opt.MapFrom(static src => (src.SiteChannel != null && src.SiteChannel.IsComment == 1) ? src.IsComment : 0);
+                        opt.MapFrom(static src => (src.SiteChannel != null && src.SiteChannel.IsComment) ? src.IsComment : 0);
                     }
                 )
                 .ForMember(static d => d.ImgUrl, static opt => opt.MapFrom<UrlFromPathResolver<Articles, ArticlesClientListDto>, string?>(static src => src.ImgUrl))

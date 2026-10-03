@@ -190,7 +190,7 @@ namespace Web.Controllers
                 throw new ResponseException("频道不存在或已删除");
             }
             //检查是否可以投稿
-            if (siteChannel.IsContribute == 0)
+            if (!siteChannel.IsContribute)
             {
                 throw new ResponseException("该频道不允许投稿");
             }
@@ -439,7 +439,7 @@ namespace Web.Controllers
                 throw new ResponseException("频道不存在或已删除");
             }
             //检查是否可以投稿
-            if (siteChannel.IsContribute == 0)
+            if (!siteChannel.IsContribute)
             {
                 throw new ResponseException("该频道不允许投稿");
             }

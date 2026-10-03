@@ -73,7 +73,7 @@ namespace Web.Controllers
                 x => (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(c => c.Fields),
-                searchParam.OrderBy ?? "SortId,AddTime");
+                searchParam.OrderBy ?? "SortOrder,CreatedTime");
 
             //映射成DTO，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SiteChannelsDto>>(list).ShapeData(searchParam.Fields);
@@ -108,7 +108,7 @@ namespace Web.Controllers
                 x => (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(c => c.Fields),
-                searchParam.OrderBy ?? "SortId,AddTime");
+                searchParam.OrderBy ?? "SortOrder,CreatedTime");
 
             //x-pagination
             var paginationMetadata = new
@@ -244,7 +244,7 @@ namespace Web.Controllers
             var resultFrom = await _channelService.QueryListAsync<SiteChannelFields>(0,
                 x => x.ChannelId == id,
                 null,
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //映射成DTO，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SiteChannelFieldsDto>>(resultFrom).ShapeData(searchParam.Fields);
@@ -301,7 +301,7 @@ namespace Web.Controllers
                 x => (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
-                searchParam.OrderBy ?? "SortId,AddTime");
+                searchParam.OrderBy ?? "SortOrder,CreatedTime");
 
             //映射成DTO，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SiteChannelsDto>>(resultFrom).ShapeData(searchParam.Fields);
@@ -333,7 +333,7 @@ namespace Web.Controllers
             var resultFrom = await _channelService.QueryListAsync<SiteChannelFields>(cacheKey, 0,
                 x => x.ChannelId == id,
                 null,
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //映射成DTO，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SiteChannelFieldsDto>>(resultFrom).ShapeData(searchParam.Fields);

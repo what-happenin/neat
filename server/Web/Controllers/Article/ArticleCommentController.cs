@@ -194,7 +194,7 @@ namespace Web.Controllers
                 ?? throw new ResponseException("文章不存在或已删除");
 
             //判断是否关闭评论
-            if (articleModel.IsComment == 0 || articleModel.SiteChannel?.IsComment == 0)
+            if (articleModel.IsComment == 0 || articleModel.SiteChannel?.IsComment != true)
             {
                 throw new ResponseException("该文章已关闭评论");
             }

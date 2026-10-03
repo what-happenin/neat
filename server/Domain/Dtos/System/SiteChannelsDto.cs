@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.System
 {
@@ -17,13 +18,13 @@ namespace Domain.Dtos.System
         /// 创建人
         /// </summary>
         [Display(Name = "创建人")]
-        public string? AddBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime? AddTime { get; set; }
+        public DateTime? CreatedTime { get; set; }
     }
 
     /// <summary>
@@ -57,37 +58,37 @@ namespace Domain.Dtos.System
         /// 是否开启评论
         /// </summary>
         [Display(Name = "是否开启评论")]
-        public byte IsComment { get; set; } = 0;
+        public bool IsComment { get; set; } = false;
 
         /// <summary>
         /// 是否开启相册
         /// </summary>
         [Display(Name = "是否开启相册")]
-        public byte IsAlbum { get; set; } = 0;
+        public bool IsAlbum { get; set; } = false;
 
         /// <summary>
         /// 是否开启附件
         /// </summary>
         [Display(Name = "是否开启附件")]
-        public byte IsAttach { get; set; } = 0;
+        public bool IsAttach { get; set; } = false;
 
         /// <summary>
         /// 是否允许投稿
         /// </summary>
         [Display(Name = "是否允许投稿")]
-        public byte IsContribute { get; set; } = 0;
+        public bool IsContribute { get; set; } = false;
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态0正常1禁用
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        public byte Status { get; set; } = 0;
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
 
 
         /// <summary>

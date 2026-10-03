@@ -1,25 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
+using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
 {
     /// <summary>
-    /// 频道扩展字段
+    /// 频道扩展字段 - 频道内容的附加字段定义
     /// </summary>
     [Comment("频道扩展字段")]
     [Index(nameof(ChannelId))]
     [Index(nameof(Name))]
-    public class SiteChannelFields
+    public class SiteChannelFields : AuditableEntity<int>
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
         /// <summary>
         /// 所属频道ID
         /// </summary>
@@ -71,24 +65,21 @@ namespace Domain.Entities.System
         /// </summary>
         [Display(Name = "是否密码框")]
         [Comment("是否密码框")]
-        [Range(0, 9)]
-        public byte IsPassword { get; set; } = 0;
+        public bool IsPassword { get; set; } = false;
 
         /// <summary>
-        /// 是否必填0非必填1必填
+        /// 是否必填
         /// </summary>
         [Display(Name = "是否必填")]
         [Comment("是否必填")]
-        [Range(0, 9)]
-        public byte IsRequired { get; set; } = 0;
+        public bool IsRequired { get; set; } = false;
 
         /// <summary>
-        /// 编辑器0标准型1简洁型
+        /// 编辑器类型
         /// </summary>
         [Display(Name = "编辑器")]
-        [Comment("编辑器")]
-        [Range(0, 9)]
-        public byte EditorType { get; set; } = 0;
+        [Comment("编辑器类型")]
+        public ChannelEditorType EditorType { get; set; } = ChannelEditorType.Standard;
 
         /// <summary>
         /// 验证提示信息
@@ -115,11 +106,11 @@ namespace Domain.Entities.System
         public string? ValidPattern { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int? SortId { get; set; } = 99;
-
+        [Display(Name = "排序")]
+        [Comment("排序值")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
         /// 频道信息
