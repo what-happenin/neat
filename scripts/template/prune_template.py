@@ -96,8 +96,16 @@ GLOBALUSINGS = ["server/Services/GlobalUsings.cs", "server/Web/GlobalUsings.cs"]
 PROGRAM = "server/Web/Program.cs"
 EXTENSIONS_DIR = "server/Web/Extensions"
 
-# 额外整体丢弃的目录（demo 种子数据不属于干净底座模板；DemoDataSeeder 未被 DI 注册）
-EXTRA_DROP_DIRS = ["server/DataAccess/Seeders/Demo"]
+# 额外整体丢弃的目录
+#   - Seeders/Demo：demo 种子数据不属于干净底座模板（DemoDataSeeder 未被 DI 注册）
+#   - Payment 三件套：支付执行链路（支付宝/微信/余额）与会员、订单强耦合，属业务闭环，
+#     不作为公开内核能力发布；支付方式字典（Services/System/PaymentService）随内核保留。
+EXTRA_DROP_DIRS = [
+    "server/DataAccess/Seeders/Demo",
+    "server/Services/Payment",
+    "server/Contracts/Payment",
+    "server/Web/Controllers/Payment",
+]
 
 # 额外丢弃的孤儿实体文件：保留域内部确认无 DbSet / 无 Service / 无 Controller 引用的历史遗留。
 # 注意：System 域其余实体整体保留（历史痕迹治理走重构，不走剪裁）。

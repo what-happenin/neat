@@ -113,6 +113,7 @@ namespace Web.Controllers.System
             return Ok();
         }
 
+        #region (Member)
         /// <summary>
         /// 获取会员配置
         /// </summary>
@@ -134,5 +135,6 @@ namespace Web.Controllers.System
             await _configService.SaveConfigAsync(config);
             return Ok();
         }
+        #endregion
     }
 }

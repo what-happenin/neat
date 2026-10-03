@@ -156,6 +156,7 @@ namespace Web.Controllers.System
             return NoContent();
         }
 
+        #region (Member)
         /// <summary>
         /// 修改会员配置
         /// 示例：/admin/setting/memberconfig
@@ -177,6 +178,7 @@ namespace Web.Controllers.System
             }
             return NoContent();
         }
+        #endregion
 
         /// <summary>
         /// 获取系统管理配置(缓存)
