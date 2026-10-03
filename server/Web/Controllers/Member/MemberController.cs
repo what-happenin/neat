@@ -330,9 +330,9 @@ namespace Web.Controllers
                 throw new ResponseException("所属站点不存在或已删除");
             }
             //取得会员参数设置
-            var jsonData = await _configService.QueryByTypeAsync(ConfigType.MemberConfig)
+            var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
                 ?? throw new ResponseException("会员设置参数有误，请联系管理员");
-            var memberConfig = JsonHelper.ToJson<MemberConfigDto>(jsonData.JsonData)
+            var memberConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData.JsonData)
                 ?? throw new ResponseException("会员设置参数格式有误，请联系管理员");
 
             var modelDto = _mapper.Map<MembersEditDto>(registerDto); //将注册DTO映射成修改DTO

@@ -113,28 +113,26 @@ namespace Web.Controllers.System
             return Ok();
         }
 
-        #region (Member)
         /// <summary>
-        /// 获取会员配置
+        /// 获取账户注册设置
         /// </summary>
-        [HttpGet("member")]
+        [HttpGet("register")]
         [PermissionAuthorize(Permissions.System.Setting.View)]
-        public async Task<IActionResult> GetMember()
+        public async Task<IActionResult> GetRegister()
         {
-            var config = await _configService.GetAsync<MemberConfig>();
+            var config = await _configService.GetAsync<AccountRegisterConfig>();
             return Ok(config);
         }
 
         /// <summary>
-        /// 保存会员配置
+        /// 保存账户注册设置
         /// </summary>
-        [HttpPost("member")]
+        [HttpPost("register")]
         [PermissionAuthorize(Permissions.System.Setting.Edit)]
-        public async Task<IActionResult> SaveMember([FromBody] MemberConfig config)
+        public async Task<IActionResult> SaveRegister([FromBody] AccountRegisterConfig config)
         {
             await _configService.SaveConfigAsync(config);
             return Ok();
         }
-        #endregion
     }
 }

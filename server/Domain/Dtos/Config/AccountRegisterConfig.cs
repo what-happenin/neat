@@ -3,9 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace Domain.Dtos.Config
 {
     /// <summary>
-    /// 会员设置
+    /// 账户注册设置
     /// </summary>
-    public class MemberConfig
+    public class AccountRegisterConfig
     {
         /// <summary>
         /// 新用户注册设置
@@ -91,19 +91,5 @@ namespace Domain.Dtos.Config
         /// 许可协议内容
         /// </summary>
         public string? RegRulesTxt { get; set; }
-
-        /// <summary>
-        /// 现金/积分兑换比例0禁用
-        /// </summary>
-        [Display(Name = "现金积分兑换比例")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        public decimal PointCashRate { get; set; } = 0;
-
-        /// <summary>
-        /// 每天登录获得积分
-        /// </summary>
-        [Display(Name = "每天登录积分")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        public int PointLoginNum { get; set; } = 0;
     }
 }

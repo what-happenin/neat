@@ -39,7 +39,7 @@ namespace Web.Controllers.System
         {
             // 动态权限检查
             string permission = Permissions.System.Setting.View;
-            if (type == ConfigType.MemberConfig)
+            if (type == ConfigType.AccountRegister)
             {
                 permission = Permissions.Member.Setting.View;
             }
@@ -56,9 +56,9 @@ namespace Web.Controllers.System
             {
                 return Ok(JsonHelper.ToJson<SysConfigDto>(model.JsonData));
             }
-            else if (model.Type == ConfigType.MemberConfig.ToString())
+            else if (model.Type == ConfigType.AccountRegister.ToString())
             {
-                return Ok(JsonHelper.ToJson<MemberConfigDto>(model.JsonData));
+                return Ok(JsonHelper.ToJson<AccountRegisterConfig>(model.JsonData));
             }
             throw new ResponseException($"找不到{type}配置返回类型");
         }
@@ -164,9 +164,9 @@ namespace Web.Controllers.System
         [HttpPut("memberconfig")]
         [Obsolete("请使用 ConfigController 相关接口替代")]
         [PermissionAuthorize(Permissions.Member.Setting.Edit)]
-        public async Task<IActionResult> Update([FromBody] MemberConfigDto modelDto)
+        public async Task<IActionResult> Update([FromBody] AccountRegisterConfig modelDto)
         {
-            var model = await _configService.QueryByTypeAsync(ConfigType.MemberConfig)
+            var model = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
                 ?? throw new ResponseException($"会员配置不存在或已删除");
 
             model.JsonData = JsonHelper.GetJson(modelDto);
@@ -234,8 +234,8 @@ namespace Web.Controllers.System
                     var sysConfig = JsonHelper.ToJson<SysConfigDto>(model.JsonData);
                     var uploadConfig = _mapper.Map<UploadConfigDto>(sysConfig);
                     return Ok(uploadConfig);
-                case ConfigType.MemberConfig:
-                    return Ok(JsonHelper.ToJson<MemberConfigDto>(model.JsonData));
+                case ConfigType.AccountRegister:
+                    return Ok(JsonHelper.ToJson<AccountRegisterConfig>(model.JsonData));
                 default:
                     throw new ResponseException($"找不到{type}配置返回类型");
             }

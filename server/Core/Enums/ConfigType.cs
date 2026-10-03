@@ -14,9 +14,9 @@ namespace Core.Enums
         /// </summary>
         OrderConfig,
         /// <summary>
-        /// 会员设置
+        /// 账户注册设置
         /// </summary>
-        MemberConfig,
+        AccountRegister,
         /// <summary>
         /// 商户设置
         /// </summary>

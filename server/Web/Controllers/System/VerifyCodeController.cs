@@ -94,12 +94,12 @@ namespace Web.Controllers
             }
             //取出站点和会员设置
             var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
-            var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.MemberConfig);
+            var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.AccountRegister);
             if (jsonData2 == null)
             {
                 throw new ResponseException("会员设置有误，请联系管理员");
             }
-            var memberConfig = JsonHelper.ToJson<MemberConfigDto>(jsonData2.JsonData);
+            var memberConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData2.JsonData);
             if (memberConfig == null)
             {
                 throw new ResponseException("会员设置格式有误，请联系管理员");
@@ -163,9 +163,9 @@ namespace Web.Controllers
             {
                 throw new ResponseException("邮箱账户未设置，请联系管理员");
             }
-            var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.MemberConfig)
+            var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
                 ?? throw new ResponseException("会员设置有误，请联系管理员");
-            var memberConfig = JsonHelper.ToJson<MemberConfigDto>(jsonData2.JsonData)
+            var memberConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData2.JsonData)
                 ?? throw new ResponseException("会员设置格式有误，请联系管理员");
 
             //生成验证码
