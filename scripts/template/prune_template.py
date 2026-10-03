@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # =============================================================================
-# Neat 模板裁剪脚本 · V4.0（白名单 · 保留式 · 自建迁移基线）
+# Neat 模板裁剪脚本 · V5.0（白名单 · 保留式 · 自建迁移基线 · 产物边界校验 · 结构自检）
 # =============================================================================
 # 用法（在项目根或脚本目录均可）：
 #     python scripts/template/prune_template.py --dry-run     # 预览：只打印将删/将改，不落盘
@@ -18,10 +18,17 @@
 #   - 剪裁产出必须自建迁移基线：删掉主项目历史迁移，按剪裁后的模型重建 InitialCreate，
 #     否则剪裁后的迁移文件仍会引用已剪掉的实体。
 #   - 分支护栏（非 template-prune 需 --force）、幂等、UTF-8、末尾自动 dotnet build + pnpm build 校验。
+#   - 【路径配置区】：所有路径常量集中在脚本顶部单一配置区（v5.0），目录结构变化只改这一区；
+#     配 verify_layout() 做结构锚点硬校验，锚点缺失立即报错退出——绝不允许"静默跳过"，
+#     否则会出现"跑完了但什么都没删、本该退出的代码悄悄进模板"的静默失效。
+#   - 【剪裁产物边界】：ARTIFACT_EXCLUDE_DIRS 定义"无论是否被别的规则命中，都不属于公开模板"
+#     的目录（当前为用户端 clients/web）。产物口径以"实际内容"为准，不采信文档声明；
+#     verify 由 report_artifact() 执行，clients/ 出现允许清单外的目录即判定失败并中止。
 #
 # 历史：本体承自 V2.0（黑名单），V2.0 曾因 scripts/dev/ 被删而丢失、后从 git 恢复归档；
 #       V3.0 改为白名单驱动并修正旧版误删 Jobs/Content 的 bug；
-#       V4.0 收敛边界口径（保留域不去实体）、新增剪裁产出迁移基线重建。
+#       V4.0 收敛边界口径（保留域不去实体）、新增剪裁产出迁移基线重建；
+#       V5.0 收敛发布出口：用户端出模板 + 路径配置区集中化 + 结构自检 + 产物边界校验。
 # =============================================================================
 """Neat Template Pruning Script (whitelist / keep-only-core)."""
 
@@ -39,6 +46,43 @@ try:
 except Exception:
     pass
 
+# =============================================================================
+# 【路径配置区】—— 目录结构变化时只改本区，下面的所有清单都由本区派生
+# -----------------------------------------------------------------------------
+# 1003「服务端目录结构重构」（server/* -> server/src/*）落地后：把 SERVER_DIR 改成 "server/src"。
+# 1007「控制器分域调整」（Controllers -> Areas/*/Controllers）落地后：把 CONTROLLERS_DIR 改为新路径。
+# 改完务必先跑 --dry-run：verify_layout() 会明确指出还有哪些结构锚点对不上。
+# =============================================================================
+SERVER_DIR = "server"                              # 1003 后：改为 "server/src"
+CLIENTS_DIR = "clients"
+ADMIN_DIR = f"{CLIENTS_DIR}/admin"                 # 管理端：公开模板保留
+WEB_CLIENT_DIR = f"{CLIENTS_DIR}/web"              # 用户端：公开模板必须排除（见 ARTIFACT_EXCLUDE_DIRS）
+
+CORE_PROJ = f"{SERVER_DIR}/Core"
+DOMAIN_PROJ = f"{SERVER_DIR}/Domain"
+DATAACCESS_PROJ = f"{SERVER_DIR}/DataAccess"
+CONTRACTS_PROJ = f"{SERVER_DIR}/Contracts"
+SERVICES_PROJ = f"{SERVER_DIR}/Services"
+WEB_PROJ = f"{SERVER_DIR}/Web"
+CONTROLLERS_DIR = f"{WEB_PROJ}/Controllers"        # 1007 后：改为 Areas 下的控制器目录
+ENTITIES_DIR = f"{DOMAIN_PROJ}/Entities"
+DTOS_DIR = f"{DOMAIN_PROJ}/Dtos"
+PROFILES_DIR = f"{DOMAIN_PROJ}/Profiles"
+MIGRATIONS_DIR = f"{DATAACCESS_PROJ}/Migrations"
+SOLUTION = f"{SERVER_DIR}/Neat.sln"
+
+# 结构锚点：这些路径是脚本全部假设的基础。缺失 = 目录结构已变动，必须立即报错退出
+# （绝不能静默跳过：静默跳过会让"本该被删的代码"悄悄进模板）
+LAYOUT_ANCHORS = [
+    SERVER_DIR,
+    CLIENTS_DIR,
+    DOMAIN_PROJ,
+    DATAACCESS_PROJ,
+    CONTRACTS_PROJ,
+    SERVICES_PROJ,
+    WEB_PROJ,
+]
+
 # ---------------------------------------------------------------------------
 # 白名单：底座保留域（改这里 = 改底座边界）。删除集 = 扫描到的域 − KEEP。
 # ---------------------------------------------------------------------------
@@ -49,18 +93,22 @@ KEEP_DOMAINS = {
 
 # 删除时要清扫的所有“按域”目录（其下 {D} 子目录/文件随域删除）
 DOMAIN_ROOTS = [
-    "server/Domain/Entities",
-    "server/Domain/Dtos",
-    "server/Domain/Enums",
-    "server/Domain/Profiles",
-    "server/Contracts",
-    "server/Services",
-    "server/Web/Controllers",
+    f"{DOMAIN_PROJ}/Entities",
+    f"{DOMAIN_PROJ}/Dtos",
+    f"{DOMAIN_PROJ}/Enums",
+    f"{DOMAIN_PROJ}/Profiles",
+    CONTRACTS_PROJ,
+    SERVICES_PROJ,
+    CONTROLLERS_DIR,
 ]
 
 # 域的权威判定源：一个业务域必有实体，故以 Domain/Entities 的直接子目录为准
 # （避免 Dtos/Login、Profiles/Resolvers 这类非域的辅助子目录被误判为域而误删）
-DISCOVER_ROOT = "server/Domain/Entities"
+DISCOVER_ROOT = f"{DOMAIN_PROJ}/Entities"
+
+# DISCOVER_ROOT 是域发现的唯一权威：它一旦对不上，discover_domains() 会返回空集，
+# 表现为“无按域删除项”然后脚本正常退出——这是最危险的静默失效，必须升级为致命检查。
+LAYOUT_ANCHORS.append(DISCOVER_ROOT)
 
 # 这些不是业务域，永远跳过（基础设施/构建产物）
 NON_DOMAIN = {
@@ -70,112 +118,147 @@ NON_DOMAIN = {
 
 # 每个被删域还要顺带清理的“次级位置”（{D} 为域名）
 SECONDARY_DIR_PATTERNS = [
-    "server/Services/BackgroundJobs/Jobs/{D}",
+    f"{SERVICES_PROJ}/BackgroundJobs/Jobs/{{D}}",
 ]
 
 # 某些共享目录名与域名不一致，需要额外显式清理
 DOMAIN_EXTRA_DROP_DIRS = {
-    "Article": ["server/Services/BackgroundJobs/Jobs/Content"],
-    "Member": ["server/Services/BackgroundJobs/Jobs/Member"],
+    "Article": [f"{SERVICES_PROJ}/BackgroundJobs/Jobs/Content"],
+    "Member": [f"{SERVICES_PROJ}/BackgroundJobs/Jobs/Member"],
 }
 DOMAIN_EXTRA_DROP_FILES = {
-    "Article": ["server/DataAccess/Seeders/System/MenuSeeder.Content.cs"],
+    "Article": [f"{DATAACCESS_PROJ}/Seeders/System/MenuSeeder.Content.cs"],
 }
 # 前端：{kebab}=DataOrg->data-org, {lower}=DataOrg->dataorg
 ADMIN_DIR_PATTERNS = [
-    "clients/admin/src/pages/{kebab}",
+    f"{ADMIN_DIR}/src/pages/{{kebab}}",
 ]
 ADMIN_FILE_PATTERNS = [
-    "clients/admin/src/api/{lower}.js",
-    "clients/admin/src/api/{kebab}.js",
-    "clients/admin/src/router/modules/{kebab}.js",
-    "clients/admin/src/router/modules/{lower}.js",
+    f"{ADMIN_DIR}/src/api/{{lower}}.js",
+    f"{ADMIN_DIR}/src/api/{{kebab}}.js",
+    f"{ADMIN_DIR}/src/router/modules/{{kebab}}.js",
+    f"{ADMIN_DIR}/src/router/modules/{{lower}}.js",
 ]
 
 # 中央文件（相对根）
-APPDBCTX = "server/DataAccess/Database/AppDbContext.cs"
-GLOBALUSINGS = ["server/Services/GlobalUsings.cs", "server/Web/GlobalUsings.cs"]
-PROGRAM = "server/Web/Program.cs"
-EXTENSIONS_DIR = "server/Web/Extensions"
+APPDBCTX = f"{DATAACCESS_PROJ}/Database/AppDbContext.cs"
+GLOBALUSINGS = [f"{SERVICES_PROJ}/GlobalUsings.cs", f"{WEB_PROJ}/GlobalUsings.cs"]
+PROGRAM = f"{WEB_PROJ}/Program.cs"
+EXTENSIONS_DIR = f"{WEB_PROJ}/Extensions"
 
 # 额外整体丢弃的目录
 #   - Seeders/Demo：demo 种子数据不属于干净底座模板（DemoDataSeeder 未被 DI 注册）
 #   - Payment 三件套：支付执行链路（支付宝/微信/余额）与会员、订单强耦合，属业务闭环，
 #     不作为公开内核能力发布；支付方式字典（Services/System/PaymentService）随内核保留。
 EXTRA_DROP_DIRS = [
-    "server/DataAccess/Seeders/Demo",
-    "server/Services/Payment",
-    "server/Contracts/Payment",
-    "server/Web/Controllers/Payment",
+    f"{DATAACCESS_PROJ}/Seeders/Demo",
+    f"{SERVICES_PROJ}/Payment",
+    f"{CONTRACTS_PROJ}/Payment",
+    f"{CONTROLLERS_DIR}/Payment",
     # 支付业务闭环的 DTO 包（支付宝/微信/余额），随支付执行链路一起退出；保留域中已无引用
-    "server/Domain/Payment",
+    f"{DOMAIN_PROJ}/Payment",
     # 保留域内的站点内容退出（阶段2）：站点 / 频道 / 前台菜单页面不进入公开模板
-    "clients/admin/src/pages/setting/site",
-    "clients/admin/src/pages/setting/channel",
-    "clients/admin/src/pages/setting/menu",
+    f"{ADMIN_DIR}/src/pages/setting/site",
+    f"{ADMIN_DIR}/src/pages/setting/channel",
+    f"{ADMIN_DIR}/src/pages/setting/menu",
 ]
+
+# =============================================================================
+# 【剪裁产物边界】（阶段3）：以下目录不属于公开模板，无论是否被别的规则命中。
+# 单独成表的理由：「发布范围以产物实际内容为准」，本表就是该口径的代码表达。
+# =============================================================================
+ARTIFACT_EXCLUDE_DIRS = [
+    # 用户端（阶段3 裁决：方案 A —— 剪裁排除，主项目保留）。
+    # 该端未做净室重写，其中 80 个文件与 DTcms 同源、6 个逐行同源（99.5%）；
+    # 只要它随产物发布，「100% 自研 MIT 模板」在事实层面就不成立。
+    # 注意：此处**刻意不提供"保留用户端"的开关**——用户端出模板是默认行为。
+    WEB_CLIENT_DIR,
+]
+
+# 产物基线：clients/ 下只允许出现这些子目录（由 verify_artifact() 强制校验）
+ARTIFACT_CLIENTS_ALLOWED = ["admin", "docs"]
+
+# 仅产物丢弃的文件：主项目里仍有用，但产物中已无消费方（留着就是死代码）
+ARTIFACT_DROP_FILES = [
+    # 工作台在产物中换成内核版本（见 ARTIFACT_VARIANTS），以下三个不再被任何页面引用；
+    # UserChart 还硬编码了会员域接口 /admin/member/view/report。
+    f"{ADMIN_DIR}/src/components/certer/SiteCount.vue",
+    f"{ADMIN_DIR}/src/components/certer/SiteNeed.vue",
+    f"{ADMIN_DIR}/src/components/certer/UserChart.vue",
+]
+
+# 交付形态不同的文件：主项目路径 -> 变体文件（相对根）。
+# 适用场景：同一文件在主项目与产物中职责不同（README 描述的对象不同、工作台展示的入口不同）。
+# 口径：行级清扫（EXTRA_SCRUB_LINES）只适合"删整行"；需要改变内容结构的一律用变体文件表达。
+VARIANTS_DIR = "scripts/template/variants"
+ARTIFACT_VARIANTS = {
+    # 主项目 README 描述"内核 + 业务外壳 + 用户端"；产物 README 只描述内核
+    "README.md": f"{VARIANTS_DIR}/README.md",
+    # 主项目工作台含站点/会员统计；产物工作台只列内核功能入口
+    f"{ADMIN_DIR}/src/pages/home/center.vue": f"{VARIANTS_DIR}/admin-home-center.vue",
+}
 
 # 额外丢弃的孤儿实体文件 + 保留域内的站点内容文件。
 # 站点层（Sites/SiteDomains/SiteChannels/SiteChannelFields/SiteMenus/SitePayments）虽落在保留域
 # System 内部，但不属于系统/权限内核，整条链路退出公开范围。
 EXTRA_DROP_FILES = [
-    "server/Domain/Entities/System/Platform.cs",
-    "server/Domain/Entities/System/PlatformAddress.cs",
+    f"{ENTITIES_DIR}/System/Platform.cs",
+    f"{ENTITIES_DIR}/System/PlatformAddress.cs",
     # 实体目录根下遗留的业务模块说明（团队小组/比赛/活动报名/证书），不属于系统内核
-    "server/Domain/Entities/团队小组.md",
-    "server/Domain/Entities/比赛模块.md",
-    "server/Domain/Entities/活动报名模块.md",
-    "server/Domain/Entities/证书模块.md",
+    f"{ENTITIES_DIR}/团队小组.md",
+    f"{ENTITIES_DIR}/比赛模块.md",
+    f"{ENTITIES_DIR}/活动报名模块.md",
+    f"{ENTITIES_DIR}/证书模块.md",
     # ---- 站点内容退出（阶段2）：实体 ----
-    "server/Domain/Entities/System/Sites.cs",
-    "server/Domain/Entities/System/SiteDomains.cs",
-    "server/Domain/Entities/System/SiteChannels.cs",
-    "server/Domain/Entities/System/SiteChannelFields.cs",
-    "server/Domain/Entities/System/SiteMenus.cs",
-    "server/Domain/Entities/System/SitePayments.cs",
+    f"{ENTITIES_DIR}/System/Sites.cs",
+    f"{ENTITIES_DIR}/System/SiteDomains.cs",
+    f"{ENTITIES_DIR}/System/SiteChannels.cs",
+    f"{ENTITIES_DIR}/System/SiteChannelFields.cs",
+    f"{ENTITIES_DIR}/System/SiteMenus.cs",
+    f"{ENTITIES_DIR}/System/SitePayments.cs",
     # ---- 站点内容退出：DTO ----
-    "server/Domain/Dtos/System/SitesDto.cs",
-    "server/Domain/Dtos/System/SiteDomainsDto.cs",
-    "server/Domain/Dtos/System/SiteChannelsDto.cs",
-    "server/Domain/Dtos/System/SiteChannelFieldsDto.cs",
-    "server/Domain/Dtos/System/SiteMenusDto.cs",
-    "server/Domain/Dtos/System/SitePaymentsDto.cs",
+    f"{DTOS_DIR}/System/SitesDto.cs",
+    f"{DTOS_DIR}/System/SiteDomainsDto.cs",
+    f"{DTOS_DIR}/System/SiteChannelsDto.cs",
+    f"{DTOS_DIR}/System/SiteChannelFieldsDto.cs",
+    f"{DTOS_DIR}/System/SiteMenusDto.cs",
+    f"{DTOS_DIR}/System/SitePaymentsDto.cs",
     # 注：SiteBaseConfig（平台基础配置：网站名称/LOGO/域名）不在此列。
     # 它是单租户底座必需的平台身份配置，被系统设置页、验证码模板、忘记密码链接三处保留域代码依赖；
     # 命名上的"Site"痕迹归入净室重写批次规范，不作为站点内容退出。
     # ---- 站点内容退出：契约 / 服务 / Profile ----
-    "server/Contracts/System/ISiteService.cs",
-    "server/Contracts/System/ISiteChannelService.cs",
-    "server/Contracts/System/ISiteMenuService.cs",
-    "server/Contracts/System/ISitePaymentService.cs",
-    "server/Contracts/System/IChannelMenuProvisioner.cs",
-    "server/Services/System/SiteService.cs",
-    "server/Services/System/SiteChannelService.cs",
-    "server/Services/System/SiteMenuService.cs",
-    "server/Services/System/SitePaymentService.cs",
-    "server/Domain/Profiles/System/SiteProfile.cs",
+    f"{CONTRACTS_PROJ}/System/ISiteService.cs",
+    f"{CONTRACTS_PROJ}/System/ISiteChannelService.cs",
+    f"{CONTRACTS_PROJ}/System/ISiteMenuService.cs",
+    f"{CONTRACTS_PROJ}/System/ISitePaymentService.cs",
+    f"{CONTRACTS_PROJ}/System/IChannelMenuProvisioner.cs",
+    f"{SERVICES_PROJ}/System/SiteService.cs",
+    f"{SERVICES_PROJ}/System/SiteChannelService.cs",
+    f"{SERVICES_PROJ}/System/SiteMenuService.cs",
+    f"{SERVICES_PROJ}/System/SitePaymentService.cs",
+    f"{PROFILES_DIR}/System/SiteProfile.cs",
     # ---- 站点内容退出：控制器 ----
-    "server/Web/Controllers/System/SiteController.cs",
-    "server/Web/Controllers/System/SiteChannelController.cs",
-    "server/Web/Controllers/System/SiteMenuController.cs",
-    "server/Web/Controllers/System/SitePaymentController.cs",
+    f"{CONTROLLERS_DIR}/System/SiteController.cs",
+    f"{CONTROLLERS_DIR}/System/SiteChannelController.cs",
+    f"{CONTROLLERS_DIR}/System/SiteMenuController.cs",
+    f"{CONTROLLERS_DIR}/System/SitePaymentController.cs",
     # ---- 站点内容退出：种子 ----
-    "server/DataAccess/Seeders/Config/SitesSeeder.cs",
-    "server/DataAccess/Seeders/Config/SiteChannelsSeeder.cs",
-    "server/DataAccess/Seeders/Config/SiteMenusSeeder.cs",
+    f"{DATAACCESS_PROJ}/Seeders/Config/SitesSeeder.cs",
+    f"{DATAACCESS_PROJ}/Seeders/Config/SiteChannelsSeeder.cs",
+    f"{DATAACCESS_PROJ}/Seeders/Config/SiteMenusSeeder.cs",
     # ---- 站点内容退出：管理端 API 客户端 ----
-    "clients/admin/src/api/siteMenu.js",
-    "clients/admin/src/api/generated/system/api/site-api.ts",
-    "clients/admin/src/api/generated/system/api/site-channel-api.ts",
-    "clients/admin/src/api/generated/system/api/site-menu-api.ts",
-    "clients/admin/src/api/generated/system/api/site-payment-api.ts",
-    "clients/admin/src/api/generated/system/model/site-base-config.ts",
-    "clients/admin/src/api/generated/system/model/site-channel-fields-dto.ts",
-    "clients/admin/src/api/generated/system/model/site-channels-edit-dto.ts",
-    "clients/admin/src/api/generated/system/model/site-domains-dto.ts",
-    "clients/admin/src/api/generated/system/model/site-menus-edit-dto.ts",
-    "clients/admin/src/api/generated/system/model/site-payments-edit-dto.ts",
-    "clients/admin/src/api/generated/system/model/sites-edit-dto.ts",
+    f"{ADMIN_DIR}/src/api/siteMenu.js",
+    f"{ADMIN_DIR}/src/api/generated/system/api/site-api.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/api/site-channel-api.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/api/site-menu-api.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/api/site-payment-api.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/site-base-config.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/site-channel-fields-dto.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/site-channels-edit-dto.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/site-domains-dto.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/site-menus-edit-dto.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/site-payments-edit-dto.ts",
+    f"{ADMIN_DIR}/src/api/generated/system/model/sites-edit-dto.ts",
 ]
 
 # 保留域内需要额外清扫的 `#region (标签)` 块。
@@ -187,13 +270,13 @@ EXTRA_SCRUB_REGIONS = ["Site"]
 # 场景：管理端生成式 API 客户端的 barrel（api.ts / model/index.ts）仍导出已被删除的站点模块，
 # 不清理会导致前端构建直接失败。
 EXTRA_SCRUB_LINES = {
-    "clients/admin/src/api/generated/system/api.ts": [
+    f"{ADMIN_DIR}/src/api/generated/system/api.ts": [
         "export * from './api/site-api';",
         "export * from './api/site-channel-api';",
         "export * from './api/site-menu-api';",
         "export * from './api/site-payment-api';",
     ],
-    "clients/admin/src/api/generated/system/model/index.ts": [
+    f"{ADMIN_DIR}/src/api/generated/system/model/index.ts": [
         "export * from './site-base-config';",
         "export * from './site-channel-fields-dto';",
         "export * from './site-channels-edit-dto';",
@@ -202,7 +285,22 @@ EXTRA_SCRUB_LINES = {
         "export * from './site-payments-edit-dto';",
         "export * from './sites-edit-dto';",
     ],
+    # ---- 剪裁产物口径清扫（阶段3）：产物里不能留下指向"已退出内容"的入口与说明 ----
+    # 用户端退出后，根脚本里指向它的入口必须一起去掉，否则 `pnpm dev:web` 会指向不存在的包。
+    "package.json": [
+        '"dev:web"',
+    ],
 }
+
+# 迁移重建参数（剪裁产出重建 InitialCreate 用）。路径同样由【路径配置区】派生，
+# 1003 改动 SERVER_DIR 后此处自动跟随。
+# 显式指定 Release：与末尾的 dotnet build 口径一致，且不会与本地正在运行的 Debug 实例互相占用输出目录。
+MIGRATIONS_ARGS = [
+    "--project", DATAACCESS_PROJ,
+    "--startup-project", WEB_PROJ,
+    "--context", "AppDbContext",
+    "--configuration", "Release",
+]
 
 
 def scrub_extra_lines(root, dry):
@@ -223,13 +321,7 @@ def scrub_extra_lines(root, dry):
             f.writelines(kept)
         print(f"  \u2713 已清理残留行: {rel}")
 
-# 迁移基线与启动工程（剪裁产出重建 InitialCreate 用）
-MIGRATIONS_DIR = "server/DataAccess/Migrations"
-MIGRATIONS_ARGS = [
-    "--project", "server/DataAccess",
-    "--startup-project", "server/Web",
-    "--context", "AppDbContext",
-]
+# 迁移重建的实现在下方；相关路径与参数统一在【路径配置区】定义。
 
 
 def rebuild_migrations(root, dry):
@@ -265,6 +357,75 @@ def get_project_root():
 
 def to_kebab(name):
     return re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower()
+
+
+def verify_layout(root):
+    """结构自检：脚本的全部规则都建立在【路径配置区】之上。
+
+    目录结构一旦变动（1003 把 server/* 挪到 server/src/*、1007 把控制器改成 Areas/*），
+    不做检查的最坏结果是"跑完了但什么都没删"——本该退出的代码会悄悄进模板。
+    因此对结构锚点做硬校验：缺失即报错退出，绝不静默跳过。
+    """
+    missing = [rel for rel in LAYOUT_ANCHORS
+               if not os.path.exists(os.path.join(root, rel.replace("/", os.sep)))]
+    if missing:
+        print("\u2717 目录结构自检未通过：以下结构锚点不存在 ——")
+        for rel in missing:
+            print(f"    - {rel}")
+        print("  说明：目录结构可能已变动（1003 目录重构 / 1007 控制器分域）。")
+        print("  处置：改脚本顶部【路径配置区】的 SERVER_DIR / CONTROLLERS_DIR 等常量后重跑。")
+        print("  已中止：静默跳过会让本该退出的代码进入公开模板。")
+        return False
+    print(f"\u2713 目录结构自检通过（{len(LAYOUT_ANCHORS)} 个锚点）")
+    return True
+
+
+def report_artifact(root, dry):
+    """产物范围摘要 + 边界校验。
+
+    阶段3 口径：「发布范围以产物实际内容为准」——不采信文档声明，只看产物里有什么。
+    所以这里对 clients/ 做白名单校验，用户端等已退出目录若仍存在，直接判定失败。
+    """
+    if dry:
+        for rel in ARTIFACT_EXCLUDE_DIRS:
+            print(f"  \u2736 将移出公开模板: {rel}")
+        print(f"  \u2139\ufe0f 产物基线（dry-run 不做校验）: {CLIENTS_DIR}/ 应只含 {ARTIFACT_CLIENTS_ALLOWED}")
+        return True
+    clients = os.path.join(root, CLIENTS_DIR)
+    if not os.path.isdir(clients):
+        print(f"  \u2717 未找到 {CLIENTS_DIR}/，无法校验产物边界。")
+        return False
+    present = sorted(e for e in os.listdir(clients)
+                     if os.path.isdir(os.path.join(clients, e)) and not e.startswith("."))
+    print(f"  \u2139\ufe0f 产物 {CLIENTS_DIR}/ 实际内容: {present}")
+    bad = [e for e in present if e not in ARTIFACT_CLIENTS_ALLOWED]
+    if bad:
+        print(f"  \u2717 产物边界校验失败：{CLIENTS_DIR}/ 下存在不允许的目录 {bad}")
+        print(f"     允许清单: {ARTIFACT_CLIENTS_ALLOWED}（见 ARTIFACT_CLIENTS_ALLOWED）")
+        return False
+    print(f"  \u2713 产物边界校验通过：{CLIENTS_DIR}/ 仅含 {ARTIFACT_CLIENTS_ALLOWED}")
+    return True
+
+
+def apply_variants(root, dry):
+    """用变体文件替换主项目版本：产物形态与主项目不同时使用（见 ARTIFACT_VARIANTS）。
+
+    变体文件缺失时视为失败——宁可中止，也不要把"主项目版本"当成产物发出去。
+    """
+    ok = True
+    for rel, src in ARTIFACT_VARIANTS.items():
+        src_path = os.path.join(root, src.replace("/", os.sep))
+        dst_path = os.path.join(root, rel.replace("/", os.sep))
+        if not os.path.isfile(src_path):
+            print(f"  \u2717 变体文件缺失: {src}（无法替换 {rel}）")
+            ok = False
+            continue
+        if dry:
+            print(f"  \u2736 将替换为产物版本: {rel}  <= {src}")
+            continue
+        shutil.copyfile(src_path, dst_path)
+        print(f"  \u2713 已替换为产物版本: {rel}")
+    return ok
 
 
 def discover_domains(root):
@@ -435,7 +596,7 @@ def delete_domain_named_files(root, domains, dry):
     """删掉 server/ 下以被裁域命名的散落 .cs 文件（如 Configurations/LearningModuleConfiguration.cs、
     DataAccess/Extensions/TestingModuleExtensions.cs）——这些层不按域建文件夹，故按文件名匹配。"""
     import glob as _glob
-    base = os.path.join(root, "server")
+    base = os.path.join(root, SERVER_DIR)
     count = 0
     for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
         p = path.replace("\\", "/")
@@ -459,7 +620,7 @@ def sweep_stray_usings(root, domains, dry):
     """全仓清扫：删掉保留文件里散落的 `using <被裁域命名空间>;`（会断编译的陈旧导入）。
     跳过被裁域自身文件与构建产物。"""
     import glob as _glob
-    base = os.path.join(root, "server")
+    base = os.path.join(root, SERVER_DIR)
     count = 0
     for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
         p = path.replace("\\", "/")
@@ -508,7 +669,7 @@ def scrub_region_blocks(root, domains, dry):
     """在所有保留 .cs 文件里删除 `#region …({D})…#endregion` 按域标注的代码块
     （如共享 QueryableExtensions 里的课程/题目方法）。跳过被裁域自身文件与构建产物。"""
     import glob as _glob
-    base = os.path.join(root, "server")
+    base = os.path.join(root, SERVER_DIR)
     count = 0
     for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
         p = path.replace("\\", "/")
@@ -542,7 +703,7 @@ def scrub_module_markers(root, domains, dry):
     import glob as _glob
     markers = {f"// Module: {d}" for d in domains}
     count = 0
-    for path in _glob.glob(os.path.join(root, "**", "*.cs"), recursive=True):
+    for path in _glob.glob(os.path.join(root, SERVER_DIR, "**", "*.cs"), recursive=True):
         p = path.replace("\\", "/")
         if "/obj/" in p or "/bin/" in p or _is_pruned_path(path, domains):
             continue
@@ -586,7 +747,7 @@ def scrub_demo_references(root, dry):
     仅当 EXTRA_DROP_DIRS 包含 Seeders/Demo 时有意义；按 token 精确删行。"""
     import glob as _glob
     tokens = ("DemoDataSeeder", "Seeders.Demo")
-    base = os.path.join(root, "server")
+    base = os.path.join(root, SERVER_DIR)
     count = 0
     for path in _glob.glob(os.path.join(base, "**", "*.cs"), recursive=True):
         p = path.replace("\\", "/")
@@ -618,7 +779,7 @@ def scrub_demo_references(root, dry):
 
 def run_build_check(root):
     cmds = [
-        ("dotnet build", ["dotnet", "build", "server/Neat.sln", "-c", "Release", "--nologo"]),
+        ("dotnet build", ["dotnet", "build", SOLUTION, "-c", "Release", "--nologo"]),
         ("pnpm build", ["pnpm", "build"]),
     ]
     for name, cmd in cmds:
@@ -644,11 +805,19 @@ def main():
     args = parser.parse_args()
 
     root = get_project_root()
-    if not os.path.isdir(os.path.join(root, "server")):
+    if not os.path.isdir(os.path.join(root, SERVER_DIR)):
         print(f"\u2717 未定位到 neat 根：{root}")
         sys.exit(1)
 
+    # 结构自检先行：锚点对不上就立刻停，避免"跑完了但什么也没删"的静默失效
+    if not verify_layout(root):
+        sys.exit(1)
+
     domains = discover_domains(root)
+    if not domains:
+        print(f"\u2717 域发现结果为空：{DISCOVER_ROOT} 下未找到任何域。")
+        print("  至少应能发现保留域，空结果说明结构已变动。继续执行只会产出错误产物，已中止。")
+        sys.exit(1)
     delete = sorted(domains - KEEP_DOMAINS)
     print(f"\u2702\ufe0f  Neat 模板裁剪  root={root}")
     print(f"\u2753 扫描到的域({len(domains)}): {sorted(domains)}")
@@ -688,6 +857,16 @@ def main():
     # 额外丢弃孤儿实体文件（保留域内确认无引用的历史遗留）
     for rel in EXTRA_DROP_FILES:
         delete_file(root, rel, args.dry_run)
+    # 剪裁产物边界：不属于公开模板的目录（用户端）——这是默认行为，刻意不提供保留开关
+    print("  \u2014\u2014 产物边界（不属于公开模板）——")
+    for rel in ARTIFACT_EXCLUDE_DIRS:
+        delete_dir(root, rel, args.dry_run)
+    for rel in ARTIFACT_DROP_FILES:
+        delete_file(root, rel, args.dry_run)
+    # 形态与主项目不同的文件：换用产物版本（缺变体文件即中止，防止把主项目版本当产物发出去）
+    if not apply_variants(root, args.dry_run):
+        print("\u2717 产物变体文件不完整，已中止。")
+        sys.exit(5)
     # 清理对已丢弃 Demo 种子的残留引用行（DatabaseExtensions 的 using 与 AddScoped）
     scrub_demo_references(root, args.dry_run)
     # 按域命名文件清扫：删掉 Configurations/Extensions 等层里以域名命名的散落文件
@@ -704,11 +883,17 @@ def main():
     print("-" * 60)
 
     if args.dry_run:
+        report_artifact(root, True)
         rebuild_migrations(root, True)
         print("\u2139\ufe0f dry-run 完成：以上为将执行的动作，未改动任何文件。")
         return
 
     print("\u2705 删除与清理完成。")
+
+    # 产物边界校验：不通过就不算完成（口径：发布范围以产物实际内容为准）
+    print("  \u2014\u2014 产物边界校验 ——")
+    if not report_artifact(root, False):
+        sys.exit(4)
 
     if args.no_build:
         print("\u2139\ufe0f 已跳过迁移重建与编译校验（--no-build）。请手动执行迁移重建 + dotnet build + pnpm build。")

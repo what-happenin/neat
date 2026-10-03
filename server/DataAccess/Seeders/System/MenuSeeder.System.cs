@@ -35,6 +35,7 @@ namespace DataAccess.Seeders.System
             identity.AddChild(new MenuNode(814, "后台菜单", "sys_menu_backend", Permissions.System.Menu.View, "/manager/menu/list", "", "manager/menu/list.vue", "/manager/menu/list", "ManagerMenu", "show,view,add,edit,delete") { SortOrder = 50 });
             root.AddChild(identity);
 
+            #region (Site) 站点配置：站点内容退出公开模板时整块移除（主项目保留）
             var siteConfig = new MenuNode(820, "站点配置", "site_config", Permissions.System.Site.Config, "", "", "ParentView", "", "SiteConfig", "show") { SortOrder = 20 };
             var siteList = new MenuNode(821, "站点列表", "site_list", Permissions.System.Site.View, "/setting/site/list", "", "setting/site/list.vue", "/setting/site/list", "Site", "show,view,add,edit,delete") { SortOrder = 10 };
             siteList.AddChild(new MenuNode(8211, "站点编辑", "site_edit", Permissions.System.Site.Edit, "/setting/site/edit/:id?", "", "setting/site/edit.vue", "/setting/site/edit/:id?", "Site", "view,edit,add") { IsHidden = true, SortOrder = 10 });
@@ -49,6 +50,7 @@ namespace DataAccess.Seeders.System
             siteConfig.AddChild(frontMenu);
 
             root.AddChild(siteConfig);
+            #endregion (Site)
 
             var features = new MenuNode(830, "接口集成", "feature_root", Permissions.System.Feature.View, "", "", "ParentView", "", "Plugin", "show")
             {

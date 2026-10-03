@@ -27,9 +27,9 @@ const datas = reactive({
     webVersion: '',
   },
   adminInfo: {
-    lastTime: '',
-    lastIp: '',
-    addTime: '',
+    lastLoginTime: '',
+    lastLoginIp: '',
+    createdTime: '',
   },
 })
 // 计算属性

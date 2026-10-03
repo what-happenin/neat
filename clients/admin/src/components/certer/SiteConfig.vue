@@ -27,14 +27,14 @@ const props = defineProps({
       </template>
       <div class="cinfo-box">
         <el-timeline>
-          <el-timeline-item color="#0bbd87" :timestamp="props.user.lastIp">
+          <el-timeline-item color="#0bbd87" :timestamp="props.user.lastLoginIp || '—'">
             本次登录IP
           </el-timeline-item>
-          <el-timeline-item :timestamp="props.user.lastTime">
+          <el-timeline-item :timestamp="props.user.lastLoginTime || '—'">
             本次登录时间
           </el-timeline-item>
-          <el-timeline-item :timestamp="props.user.addTime">
-            账户注册时间
+          <el-timeline-item :timestamp="props.user.createdTime || '—'">
+            账户创建时间
           </el-timeline-item>
         </el-timeline>
         <el-divider />
