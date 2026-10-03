@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Domain.Dtos.System;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.OAuth
 {
@@ -19,13 +20,13 @@ namespace Domain.Dtos.OAuth
         /// </summary>
         [Display(Name = "创建人")]
         [StringLength(128)]
-        public string? AddBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime? AddTime { get; set; }
+        public DateTime? CreatedTime { get; set; }
 
 
         /// <summary>
@@ -96,15 +97,15 @@ namespace Domain.Dtos.OAuth
         public string? ClientSecret { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态(0启用1关闭)
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        public byte Status { get; set; } = 0;
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
     }
 }

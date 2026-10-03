@@ -14,18 +14,17 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { VerifyCode } from '../model';
+import type { VerifyCode } from '../model';
 /**
  * VerifyCodeApi - axios parameter creator
- * @export
  */
 export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -37,7 +36,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesEmailEmailGet: async (email: string, check?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemVerifyCodesEmailEmailGet: async (email: string, check?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'email' is not null or undefined
             assertParamExists('apiSystemVerifyCodesEmailEmailGet', 'email', email)
             const localVarPath = `/api/system/verify-codes/email/{email}`
@@ -62,7 +61,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -78,7 +76,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemVerifyCodesGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/verify-codes`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -96,7 +94,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -114,7 +111,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesMobileMobileGet: async (mobile: string, check?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemVerifyCodesMobileMobileGet: async (mobile: string, check?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'mobile' is not null or undefined
             assertParamExists('apiSystemVerifyCodesMobileMobileGet', 'mobile', mobile)
             const localVarPath = `/api/system/verify-codes/mobile/{mobile}`
@@ -139,7 +136,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -156,7 +152,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesPost: async (verifyCode?: VerifyCode, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemVerifyCodesPost: async (verifyCode?: VerifyCode, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/verify-codes`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -173,8 +169,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -195,7 +189,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodeEmailEmailGet: async (email: string, check?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        verifyCodeEmailEmailGet: async (email: string, check?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'email' is not null or undefined
             assertParamExists('verifyCodeEmailEmailGet', 'email', email)
             const localVarPath = `/VerifyCode/email/{email}`
@@ -220,7 +214,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -236,7 +229,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodeGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        verifyCodeGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/VerifyCode`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -254,7 +247,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -272,7 +264,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodeMobileMobileGet: async (mobile: string, check?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        verifyCodeMobileMobileGet: async (mobile: string, check?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'mobile' is not null or undefined
             assertParamExists('verifyCodeMobileMobileGet', 'mobile', mobile)
             const localVarPath = `/VerifyCode/mobile/{mobile}`
@@ -297,7 +289,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -314,7 +305,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodePost: async (verifyCode?: VerifyCode, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        verifyCodePost: async (verifyCode?: VerifyCode, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/VerifyCode`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -331,8 +322,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -350,7 +339,6 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
 
 /**
  * VerifyCodeApi - functional programming interface
- * @export
  */
 export const VerifyCodeApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = VerifyCodeApiAxiosParamCreator(configuration)
@@ -363,11 +351,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemVerifyCodesEmailEmailGet(email: string, check?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemVerifyCodesEmailEmailGet(email: string, check?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemVerifyCodesEmailEmailGet(email, check, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesEmailEmailGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesEmailEmailGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -375,11 +363,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemVerifyCodesGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemVerifyCodesGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemVerifyCodesGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -389,11 +377,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemVerifyCodesMobileMobileGet(mobile: string, check?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemVerifyCodesMobileMobileGet(mobile: string, check?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemVerifyCodesMobileMobileGet(mobile, check, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesMobileMobileGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesMobileMobileGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -402,11 +390,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemVerifyCodesPost(verifyCode, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.apiSystemVerifyCodesPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -416,11 +404,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async verifyCodeEmailEmailGet(email: string, check?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async verifyCodeEmailEmailGet(email: string, check?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.verifyCodeEmailEmailGet(email, check, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.verifyCodeEmailEmailGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.verifyCodeEmailEmailGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -428,11 +416,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async verifyCodeGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async verifyCodeGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.verifyCodeGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.verifyCodeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.verifyCodeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -442,11 +430,11 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async verifyCodeMobileMobileGet(mobile: string, check?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async verifyCodeMobileMobileGet(mobile: string, check?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.verifyCodeMobileMobileGet(mobile, check, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.verifyCodeMobileMobileGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.verifyCodeMobileMobileGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -455,18 +443,17 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async verifyCodePost(verifyCode?: VerifyCode, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async verifyCodePost(verifyCode?: VerifyCode, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.verifyCodePost(verifyCode, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['VerifyCodeApi.verifyCodePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VerifyCodeApi.verifyCodePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * VerifyCodeApi - factory interface
- * @export
  */
 export const VerifyCodeApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = VerifyCodeApiFp(configuration)
@@ -479,7 +466,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesEmailEmailGet(email: string, check?: number, options?: any): AxiosPromise<void> {
+        apiSystemVerifyCodesEmailEmailGet(email: string, check?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemVerifyCodesEmailEmailGet(email, check, options).then((request) => request(axios, basePath));
         },
         /**
@@ -488,7 +475,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesGet(options?: any): AxiosPromise<void> {
+        apiSystemVerifyCodesGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemVerifyCodesGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -499,7 +486,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesMobileMobileGet(mobile: string, check?: number, options?: any): AxiosPromise<void> {
+        apiSystemVerifyCodesMobileMobileGet(mobile: string, check?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemVerifyCodesMobileMobileGet(mobile, check, options).then((request) => request(axios, basePath));
         },
         /**
@@ -509,7 +496,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: any): AxiosPromise<void> {
+        apiSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemVerifyCodesPost(verifyCode, options).then((request) => request(axios, basePath));
         },
         /**
@@ -520,7 +507,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodeEmailEmailGet(email: string, check?: number, options?: any): AxiosPromise<void> {
+        verifyCodeEmailEmailGet(email: string, check?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.verifyCodeEmailEmailGet(email, check, options).then((request) => request(axios, basePath));
         },
         /**
@@ -529,7 +516,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodeGet(options?: any): AxiosPromise<void> {
+        verifyCodeGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.verifyCodeGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -540,7 +527,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodeMobileMobileGet(mobile: string, check?: number, options?: any): AxiosPromise<void> {
+        verifyCodeMobileMobileGet(mobile: string, check?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.verifyCodeMobileMobileGet(mobile, check, options).then((request) => request(axios, basePath));
         },
         /**
@@ -550,7 +537,7 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        verifyCodePost(verifyCode?: VerifyCode, options?: any): AxiosPromise<void> {
+        verifyCodePost(verifyCode?: VerifyCode, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.verifyCodePost(verifyCode, options).then((request) => request(axios, basePath));
         },
     };
@@ -558,9 +545,6 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
 
 /**
  * VerifyCodeApi - object-oriented interface
- * @export
- * @class VerifyCodeApi
- * @extends {BaseAPI}
  */
 export class VerifyCodeApi extends BaseAPI {
     /**
@@ -570,9 +554,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @param {number} [check] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public apiSystemVerifyCodesEmailEmailGet(email: string, check?: number, options?: AxiosRequestConfig) {
+    public apiSystemVerifyCodesEmailEmailGet(email: string, check?: number, options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).apiSystemVerifyCodesEmailEmailGet(email, check, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -581,9 +564,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @summary 获取图形验证码  示例：/verifycode
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public apiSystemVerifyCodesGet(options?: AxiosRequestConfig) {
+    public apiSystemVerifyCodesGet(options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).apiSystemVerifyCodesGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -594,9 +576,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @param {number} [check] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public apiSystemVerifyCodesMobileMobileGet(mobile: string, check?: number, options?: AxiosRequestConfig) {
+    public apiSystemVerifyCodesMobileMobileGet(mobile: string, check?: number, options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).apiSystemVerifyCodesMobileMobileGet(mobile, check, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -606,9 +587,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @param {VerifyCode} [verifyCode] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public apiSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: AxiosRequestConfig) {
+    public apiSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).apiSystemVerifyCodesPost(verifyCode, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -619,9 +599,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @param {number} [check] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public verifyCodeEmailEmailGet(email: string, check?: number, options?: AxiosRequestConfig) {
+    public verifyCodeEmailEmailGet(email: string, check?: number, options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).verifyCodeEmailEmailGet(email, check, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -630,9 +609,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @summary 获取图形验证码  示例：/verifycode
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public verifyCodeGet(options?: AxiosRequestConfig) {
+    public verifyCodeGet(options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).verifyCodeGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -643,9 +621,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @param {number} [check] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public verifyCodeMobileMobileGet(mobile: string, check?: number, options?: AxiosRequestConfig) {
+    public verifyCodeMobileMobileGet(mobile: string, check?: number, options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).verifyCodeMobileMobileGet(mobile, check, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -655,9 +632,8 @@ export class VerifyCodeApi extends BaseAPI {
      * @param {VerifyCode} [verifyCode] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof VerifyCodeApi
      */
-    public verifyCodePost(verifyCode?: VerifyCode, options?: AxiosRequestConfig) {
+    public verifyCodePost(verifyCode?: VerifyCode, options?: RawAxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).verifyCodePost(verifyCode, options).then((request) => request(this.axios, this.basePath));
     }
 }

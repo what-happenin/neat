@@ -14,83 +14,18 @@
 
 
 
-/**
- * 
- * @export
- * @interface SiteBaseConfig
- */
 export interface SiteBaseConfig {
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webName': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webLogo'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webUrl': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webVersion': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webCompany'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webAddress'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webTel'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webFax'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webMail'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
-    'webCrod'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteBaseConfig
-     */
+    'webIcpRecord'?: string | null;
     'webStatus'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteBaseConfig
-     */
     'webCloseReason'?: string | null;
 }
 

@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { RealtimeEventDto } from '../model';
+import type { RealtimeEventDto } from '../model';
 // @ts-ignore
-import { RealtimeStatsDto } from '../model';
+import type { RealtimeStatsDto } from '../model';
 /**
  * RealtimeApi - axios parameter creator
- * @export
  */
 export const RealtimeApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -40,7 +39,7 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemRealtimeNotifyPost: async (userId?: string, realtimeEventDto?: RealtimeEventDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemRealtimeNotifyPost: async (userId?: string, realtimeEventDto?: RealtimeEventDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/realtime/notify`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -61,8 +60,6 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
                 localVarQueryParameter['userId'] = userId;
             }
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -82,7 +79,7 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemRealtimeStatsGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemRealtimeStatsGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/realtime/stats`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -99,8 +96,8 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'text/plain,application/json,text/json,application/xml,text/xml';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -118,7 +115,7 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemRealtimeTestPost: async (realtimeEventDto?: RealtimeEventDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemRealtimeTestPost: async (realtimeEventDto?: RealtimeEventDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/realtime/test`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -135,8 +132,6 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -154,7 +149,6 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
 
 /**
  * RealtimeApi - functional programming interface
- * @export
  */
 export const RealtimeApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = RealtimeApiAxiosParamCreator(configuration)
@@ -168,11 +162,11 @@ export const RealtimeApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemRealtimeNotifyPost(userId?: string, realtimeEventDto?: RealtimeEventDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemRealtimeNotifyPost(userId?: string, realtimeEventDto?: RealtimeEventDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemRealtimeNotifyPost(userId, realtimeEventDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['RealtimeApi.apiSystemRealtimeNotifyPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RealtimeApi.apiSystemRealtimeNotifyPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -181,11 +175,11 @@ export const RealtimeApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemRealtimeStatsGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RealtimeStatsDto>> {
+        async apiSystemRealtimeStatsGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RealtimeStatsDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemRealtimeStatsGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['RealtimeApi.apiSystemRealtimeStatsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RealtimeApi.apiSystemRealtimeStatsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -195,18 +189,17 @@ export const RealtimeApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemRealtimeTestPost(realtimeEventDto?: RealtimeEventDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemRealtimeTestPost(realtimeEventDto?: RealtimeEventDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemRealtimeTestPost(realtimeEventDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['RealtimeApi.apiSystemRealtimeTestPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RealtimeApi.apiSystemRealtimeTestPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * RealtimeApi - factory interface
- * @export
  */
 export const RealtimeApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = RealtimeApiFp(configuration)
@@ -220,7 +213,7 @@ export const RealtimeApiFactory = function (configuration?: Configuration, baseP
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemRealtimeNotifyPost(userId?: string, realtimeEventDto?: RealtimeEventDto, options?: any): AxiosPromise<void> {
+        apiSystemRealtimeNotifyPost(userId?: string, realtimeEventDto?: RealtimeEventDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemRealtimeNotifyPost(userId, realtimeEventDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -230,7 +223,7 @@ export const RealtimeApiFactory = function (configuration?: Configuration, baseP
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemRealtimeStatsGet(options?: any): AxiosPromise<RealtimeStatsDto> {
+        apiSystemRealtimeStatsGet(options?: RawAxiosRequestConfig): AxiosPromise<RealtimeStatsDto> {
             return localVarFp.apiSystemRealtimeStatsGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -241,7 +234,7 @@ export const RealtimeApiFactory = function (configuration?: Configuration, baseP
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemRealtimeTestPost(realtimeEventDto?: RealtimeEventDto, options?: any): AxiosPromise<void> {
+        apiSystemRealtimeTestPost(realtimeEventDto?: RealtimeEventDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemRealtimeTestPost(realtimeEventDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -249,9 +242,6 @@ export const RealtimeApiFactory = function (configuration?: Configuration, baseP
 
 /**
  * RealtimeApi - object-oriented interface
- * @export
- * @class RealtimeApi
- * @extends {BaseAPI}
  */
 export class RealtimeApi extends BaseAPI {
     /**
@@ -262,9 +252,8 @@ export class RealtimeApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof RealtimeApi
      */
-    public apiSystemRealtimeNotifyPost(userId?: string, realtimeEventDto?: RealtimeEventDto, options?: AxiosRequestConfig) {
+    public apiSystemRealtimeNotifyPost(userId?: string, realtimeEventDto?: RealtimeEventDto, options?: RawAxiosRequestConfig) {
         return RealtimeApiFp(this.configuration).apiSystemRealtimeNotifyPost(userId, realtimeEventDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -274,9 +263,8 @@ export class RealtimeApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof RealtimeApi
      */
-    public apiSystemRealtimeStatsGet(options?: AxiosRequestConfig) {
+    public apiSystemRealtimeStatsGet(options?: RawAxiosRequestConfig) {
         return RealtimeApiFp(this.configuration).apiSystemRealtimeStatsGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -287,9 +275,8 @@ export class RealtimeApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof RealtimeApi
      */
-    public apiSystemRealtimeTestPost(realtimeEventDto?: RealtimeEventDto, options?: AxiosRequestConfig) {
+    public apiSystemRealtimeTestPost(realtimeEventDto?: RealtimeEventDto, options?: RawAxiosRequestConfig) {
         return RealtimeApiFp(this.configuration).apiSystemRealtimeTestPost(realtimeEventDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface RealtimeEventDto
- */
 export interface RealtimeEventDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof RealtimeEventDto
-     */
     'eventName'?: string | null;
-    /**
-     * 
-     * @type {any}
-     * @memberof RealtimeEventDto
-     */
     'data'?: any | null;
-    /**
-     * 
-     * @type {{ [key: string]: string; }}
-     * @memberof RealtimeEventDto
-     */
     'tags'?: { [key: string]: string; } | null;
 }
 

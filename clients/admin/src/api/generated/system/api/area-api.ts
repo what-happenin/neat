@@ -14,22 +14,21 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { AreasEditDto } from '../model';
+import type { AreasEditDto } from '../model';
 // @ts-ignore
-import { AreasImportEditDto } from '../model';
+import type { AreasImportEditDto } from '../model';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 /**
  * AreaApi - axios parameter creator
- * @export
  */
 export const AreaApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -40,7 +39,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdDelete: async (areaId: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaAreaIdDelete: async (areaId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdDelete', 'areaId', areaId)
             const localVarPath = `/admin/area/{areaId}`
@@ -61,7 +60,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -84,7 +82,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdGet: async (areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaAreaIdGet: async (areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdGet', 'areaId', areaId)
             const localVarPath = `/admin/area/{areaId}`
@@ -129,7 +127,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -147,7 +144,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdPatch: async (areaId: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaAreaIdPatch: async (areaId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdPatch', 'areaId', areaId)
             const localVarPath = `/admin/area/{areaId}`
@@ -167,8 +164,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -189,7 +184,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdPut: async (areaId: number, areasEditDto?: AreasEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaAreaIdPut: async (areaId: number, areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdPut', 'areaId', areaId)
             const localVarPath = `/admin/area/{areaId}`
@@ -209,8 +204,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -230,7 +223,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/area`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -252,7 +245,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -274,7 +266,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/area`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -316,7 +308,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -333,7 +324,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaImportPost: async (areasImportEditDto?: AreasImportEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaImportPost: async (areasImportEditDto?: AreasImportEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/area/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -350,8 +341,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -371,7 +360,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaPost: async (areasEditDto?: AreasEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaPost: async (areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/area`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -388,8 +377,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -415,7 +402,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminAreaViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminAreaViewTopGet', 'top', top)
             const localVarPath = `/admin/area/view/{top}`
@@ -460,7 +447,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -477,7 +463,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdDelete: async (areaId: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasAreaIdDelete: async (areaId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdDelete', 'areaId', areaId)
             const localVarPath = `/api/system/areas/{areaId}`
@@ -498,7 +484,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -521,7 +506,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdGet: async (areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasAreaIdGet: async (areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdGet', 'areaId', areaId)
             const localVarPath = `/api/system/areas/{areaId}`
@@ -566,7 +551,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -584,7 +568,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdPatch: async (areaId: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasAreaIdPatch: async (areaId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdPatch', 'areaId', areaId)
             const localVarPath = `/api/system/areas/{areaId}`
@@ -604,8 +588,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -626,7 +608,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdPut: async (areaId: number, areasEditDto?: AreasEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasAreaIdPut: async (areaId: number, areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdPut', 'areaId', areaId)
             const localVarPath = `/api/system/areas/{areaId}`
@@ -646,8 +628,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -667,7 +647,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -689,7 +669,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -711,7 +690,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -753,7 +732,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -770,7 +748,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasImportPost: async (areasImportEditDto?: AreasImportEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasImportPost: async (areasImportEditDto?: AreasImportEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/areas/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -787,8 +765,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -808,7 +784,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasPost: async (areasEditDto?: AreasEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasPost: async (areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -825,8 +801,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -852,7 +826,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAreasViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemAreasViewTopGet', 'top', top)
             const localVarPath = `/api/system/areas/view/{top}`
@@ -897,7 +871,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -919,7 +892,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientAreaGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        clientAreaGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/client/area`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -961,7 +934,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -984,7 +956,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientAreaViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        clientAreaViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('clientAreaViewTopGet', 'top', top)
             const localVarPath = `/client/area/view/{top}`
@@ -1029,7 +1001,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1044,7 +1015,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
 
 /**
  * AreaApi - functional programming interface
- * @export
  */
 export const AreaApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AreaApiAxiosParamCreator(configuration)
@@ -1056,11 +1026,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaAreaIdDelete(areaId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaAreaIdDelete(areaId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaAreaIdDelete(areaId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaAreaIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaAreaIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1075,11 +1045,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaAreaIdGet(areaId, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaAreaIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaAreaIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1089,11 +1059,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaAreaIdPatch(areaId, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaAreaIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaAreaIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1103,11 +1073,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaAreaIdPut(areaId, areasEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaAreaIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaAreaIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1116,11 +1086,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1134,11 +1104,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaGet(siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1147,11 +1117,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaImportPost(areasImportEditDto?: AreasImportEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaImportPost(areasImportEditDto?: AreasImportEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaImportPost(areasImportEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaImportPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaImportPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1160,11 +1130,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaPost(areasEditDto?: AreasEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaPost(areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaPost(areasEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1179,11 +1149,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminAreaViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.adminAreaViewTopGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.adminAreaViewTopGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1192,11 +1162,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasAreaIdDelete(areaId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasAreaIdDelete(areaId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasAreaIdDelete(areaId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1211,11 +1181,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasAreaIdGet(areaId, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1225,11 +1195,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasAreaIdPatch(areaId, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1239,11 +1209,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasAreaIdPut(areaId, areasEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasAreaIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1252,11 +1222,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1270,11 +1240,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasGet(siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1283,11 +1253,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasImportPost(areasImportEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasImportPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasImportPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1296,11 +1266,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasPost(areasEditDto?: AreasEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasPost(areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasPost(areasEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1315,11 +1285,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAreasViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAreasViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAreasViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiSystemAreasViewTopGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.apiSystemAreasViewTopGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1333,11 +1303,11 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async clientAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async clientAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.clientAreaGet(siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.clientAreaGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.clientAreaGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1352,18 +1322,17 @@ export const AreaApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async clientAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async clientAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.clientAreaViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.clientAreaViewTopGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AreaApi.clientAreaViewTopGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * AreaApi - factory interface
- * @export
  */
 export const AreaApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AreaApiFp(configuration)
@@ -1375,7 +1344,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdDelete(areaId: number, options?: any): AxiosPromise<void> {
+        adminAreaAreaIdDelete(areaId: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaAreaIdDelete(areaId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1391,7 +1360,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminAreaAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaAreaIdGet(areaId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1402,7 +1371,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        adminAreaAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaAreaIdPatch(areaId, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1413,7 +1382,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: any): AxiosPromise<void> {
+        adminAreaAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaAreaIdPut(areaId, areasEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1423,7 +1392,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaDelete(ids?: string, options?: any): AxiosPromise<void> {
+        adminAreaDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1438,7 +1407,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1448,7 +1417,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaImportPost(areasImportEditDto?: AreasImportEditDto, options?: any): AxiosPromise<void> {
+        adminAreaImportPost(areasImportEditDto?: AreasImportEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaImportPost(areasImportEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1458,7 +1427,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaPost(areasEditDto?: AreasEditDto, options?: any): AxiosPromise<void> {
+        adminAreaPost(areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaPost(areasEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1474,7 +1443,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminAreaViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1484,7 +1453,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdDelete(areaId: number, options?: any): AxiosPromise<void> {
+        apiSystemAreasAreaIdDelete(areaId: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasAreaIdDelete(areaId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1500,7 +1469,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemAreasAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasAreaIdGet(areaId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1511,7 +1480,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemAreasAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasAreaIdPatch(areaId, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1522,7 +1491,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: any): AxiosPromise<void> {
+        apiSystemAreasAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasAreaIdPut(areaId, areasEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1532,7 +1501,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasDelete(ids?: string, options?: any): AxiosPromise<void> {
+        apiSystemAreasDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1547,7 +1516,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemAreasGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1557,7 +1526,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: any): AxiosPromise<void> {
+        apiSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasImportPost(areasImportEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1567,7 +1536,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasPost(areasEditDto?: AreasEditDto, options?: any): AxiosPromise<void> {
+        apiSystemAreasPost(areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasPost(areasEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1583,7 +1552,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAreasViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemAreasViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAreasViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1598,7 +1567,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        clientAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.clientAreaGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1614,7 +1583,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        clientAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.clientAreaViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
     };
@@ -1622,9 +1591,6 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
 
 /**
  * AreaApi - object-oriented interface
- * @export
- * @class AreaApi
- * @extends {BaseAPI}
  */
 export class AreaApi extends BaseAPI {
     /**
@@ -1633,9 +1599,8 @@ export class AreaApi extends BaseAPI {
      * @param {number} areaId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaAreaIdDelete(areaId: number, options?: AxiosRequestConfig) {
+    public adminAreaAreaIdDelete(areaId: number, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaAreaIdDelete(areaId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1651,9 +1616,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminAreaAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaAreaIdGet(areaId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1664,9 +1628,8 @@ export class AreaApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public adminAreaAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaAreaIdPatch(areaId, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1677,9 +1640,8 @@ export class AreaApi extends BaseAPI {
      * @param {AreasEditDto} [areasEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: AxiosRequestConfig) {
+    public adminAreaAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaAreaIdPut(areaId, areasEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1689,9 +1651,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaDelete(ids?: string, options?: AxiosRequestConfig) {
+    public adminAreaDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1706,9 +1667,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1718,9 +1678,8 @@ export class AreaApi extends BaseAPI {
      * @param {AreasImportEditDto} [areasImportEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaImportPost(areasImportEditDto?: AreasImportEditDto, options?: AxiosRequestConfig) {
+    public adminAreaImportPost(areasImportEditDto?: AreasImportEditDto, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaImportPost(areasImportEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1730,9 +1689,8 @@ export class AreaApi extends BaseAPI {
      * @param {AreasEditDto} [areasEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaPost(areasEditDto?: AreasEditDto, options?: AxiosRequestConfig) {
+    public adminAreaPost(areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaPost(areasEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1748,9 +1706,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public adminAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).adminAreaViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1760,9 +1717,8 @@ export class AreaApi extends BaseAPI {
      * @param {number} areaId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasAreaIdDelete(areaId: number, options?: AxiosRequestConfig) {
+    public apiSystemAreasAreaIdDelete(areaId: number, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasAreaIdDelete(areaId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1778,9 +1734,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemAreasAreaIdGet(areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasAreaIdGet(areaId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1791,9 +1746,8 @@ export class AreaApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemAreasAreaIdPatch(areaId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasAreaIdPatch(areaId, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1804,9 +1758,8 @@ export class AreaApi extends BaseAPI {
      * @param {AreasEditDto} [areasEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: AxiosRequestConfig) {
+    public apiSystemAreasAreaIdPut(areaId: number, areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasAreaIdPut(areaId, areasEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1816,9 +1769,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasDelete(ids?: string, options?: AxiosRequestConfig) {
+    public apiSystemAreasDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1833,9 +1785,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemAreasGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1845,9 +1796,8 @@ export class AreaApi extends BaseAPI {
      * @param {AreasImportEditDto} [areasImportEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: AxiosRequestConfig) {
+    public apiSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasImportPost(areasImportEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1857,9 +1807,8 @@ export class AreaApi extends BaseAPI {
      * @param {AreasEditDto} [areasEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasPost(areasEditDto?: AreasEditDto, options?: AxiosRequestConfig) {
+    public apiSystemAreasPost(areasEditDto?: AreasEditDto, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasPost(areasEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1875,9 +1824,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public apiSystemAreasViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemAreasViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiSystemAreasViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1892,9 +1840,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public clientAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public clientAreaGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).clientAreaGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1910,9 +1857,8 @@ export class AreaApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AreaApi
      */
-    public clientAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public clientAreaViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return AreaApiFp(this.configuration).clientAreaViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 }

@@ -14,65 +14,15 @@
 
 
 
-/**
- * 
- * @export
- * @interface SysAppReqDto
- */
 export interface SysAppReqDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof SysAppReqDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysAppReqDto
-     */
     'appKey': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysAppReqDto
-     */
     'appSecret': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysAppReqDto
-     */
     'permissions'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SysAppReqDto
-     */
     'ownerUserId'?: number | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof SysAppReqDto
-     */
     'isActive'?: boolean;
-    /**
-     * 
-     * @type {number}
-     * @memberof SysAppReqDto
-     */
     'rateLimitPerMinute'?: number | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SysAppReqDto
-     */
     'sortOrder'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysAppReqDto
-     */
     'remark'?: string | null;
 }
 

@@ -14,125 +14,25 @@
 
 
 
-/**
- * 
- * @export
- * @interface ManagerMenusEditDto
- */
 export interface ManagerMenusEditDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagerMenusEditDto
-     */
     'parentId'?: number | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagerMenusEditDto
-     */
     'channelId'?: number | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'code'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'subTitle'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'icon'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'permission'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'routerPath'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'component'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'redirect'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ManagerMenusEditDto
-     */
     'isKeepAlive'?: boolean;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ManagerMenusEditDto
-     */
     'isAffix'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'badge'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ManagerMenusEditDto
-     */
     'isHidden'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'linkUrl'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagerMenusEditDto
-     */
     'sortOrder'?: number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ManagerMenusEditDto
-     */
     'isActive'?: boolean;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ManagerMenusEditDto
-     */
     'isSystem'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerMenusEditDto
-     */
     'description'?: string | null;
 }
 

@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { OssCallbackDto } from '../model';
+import type { OssCallbackDto } from '../model';
 // @ts-ignore
-import { StringStringValuesKeyValuePair } from '../model';
+import type { StringStringValuesKeyValuePair } from '../model';
 /**
  * UploadApi - axios parameter creator
- * @export
  */
 export const UploadApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -38,7 +37,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsDelete: async (fileUri?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemUploadsDelete: async (fileUri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/uploads`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -60,7 +59,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -77,7 +75,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsOssCallbackPost: async (ossCallbackDto?: OssCallbackDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemUploadsOssCallbackPost: async (ossCallbackDto?: OssCallbackDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/uploads/oss/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -94,8 +92,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -116,7 +112,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsOssPolicyGet: async (fileName?: string, dirType?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemUploadsOssPolicyGet: async (fileName?: string, dirType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/uploads/oss/policy`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -142,7 +138,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -163,7 +158,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsPost: async (water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemUploadsPost: async (water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/uploads`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -203,10 +198,8 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
                 })
             }
 
-    
-    
             localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
-    
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -224,7 +217,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsRemoteGet: async (uri?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemUploadsRemoteGet: async (uri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/uploads/remote`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -246,7 +239,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -263,7 +255,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadDelete: async (fileUri?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadDelete: async (fileUri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/Upload`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -285,7 +277,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -302,7 +293,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadOssCallbackPost: async (ossCallbackDto?: OssCallbackDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadOssCallbackPost: async (ossCallbackDto?: OssCallbackDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/Upload/oss/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -319,8 +310,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -341,7 +330,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadOssPolicyGet: async (fileName?: string, dirType?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadOssPolicyGet: async (fileName?: string, dirType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/Upload/oss/policy`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -367,7 +356,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -388,7 +376,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadPost: async (water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadPost: async (water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/Upload`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -428,10 +416,8 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
                 })
             }
 
-    
-    
             localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
-    
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -449,7 +435,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadRemoteGet: async (uri?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadRemoteGet: async (uri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/Upload/remote`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -471,7 +457,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -486,7 +471,6 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
 
 /**
  * UploadApi - functional programming interface
- * @export
  */
 export const UploadApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = UploadApiAxiosParamCreator(configuration)
@@ -498,11 +482,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemUploadsDelete(fileUri?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemUploadsDelete(fileUri?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemUploadsDelete(fileUri, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.apiSystemUploadsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.apiSystemUploadsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -511,11 +495,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemUploadsOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemUploadsOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemUploadsOssCallbackPost(ossCallbackDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.apiSystemUploadsOssCallbackPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.apiSystemUploadsOssCallbackPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -525,11 +509,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemUploadsOssPolicyGet(fileName?: string, dirType?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemUploadsOssPolicyGet(fileName?: string, dirType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemUploadsOssPolicyGet(fileName, dirType, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.apiSystemUploadsOssPolicyGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.apiSystemUploadsOssPolicyGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -542,11 +526,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemUploadsPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemUploadsPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemUploadsPost(water, thumb, tWidth, tHeight, formCollection, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.apiSystemUploadsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.apiSystemUploadsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -555,11 +539,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemUploadsRemoteGet(uri?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemUploadsRemoteGet(uri?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemUploadsRemoteGet(uri, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.apiSystemUploadsRemoteGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.apiSystemUploadsRemoteGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -568,11 +552,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadDelete(fileUri?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async uploadDelete(fileUri?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.uploadDelete(fileUri, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.uploadDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.uploadDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -581,11 +565,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async uploadOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.uploadOssCallbackPost(ossCallbackDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.uploadOssCallbackPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.uploadOssCallbackPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -595,11 +579,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadOssPolicyGet(fileName?: string, dirType?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async uploadOssPolicyGet(fileName?: string, dirType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.uploadOssPolicyGet(fileName, dirType, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.uploadOssPolicyGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.uploadOssPolicyGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -612,11 +596,11 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async uploadPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.uploadPost(water, thumb, tWidth, tHeight, formCollection, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.uploadPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.uploadPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -625,18 +609,17 @@ export const UploadApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadRemoteGet(uri?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async uploadRemoteGet(uri?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.uploadRemoteGet(uri, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['UploadApi.uploadRemoteGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UploadApi.uploadRemoteGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * UploadApi - factory interface
- * @export
  */
 export const UploadApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = UploadApiFp(configuration)
@@ -648,7 +631,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsDelete(fileUri?: string, options?: any): AxiosPromise<void> {
+        apiSystemUploadsDelete(fileUri?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemUploadsDelete(fileUri, options).then((request) => request(axios, basePath));
         },
         /**
@@ -658,7 +641,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: any): AxiosPromise<void> {
+        apiSystemUploadsOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemUploadsOssCallbackPost(ossCallbackDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -669,7 +652,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsOssPolicyGet(fileName?: string, dirType?: string, options?: any): AxiosPromise<void> {
+        apiSystemUploadsOssPolicyGet(fileName?: string, dirType?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemUploadsOssPolicyGet(fileName, dirType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -683,7 +666,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: any): AxiosPromise<void> {
+        apiSystemUploadsPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemUploadsPost(water, thumb, tWidth, tHeight, formCollection, options).then((request) => request(axios, basePath));
         },
         /**
@@ -693,7 +676,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemUploadsRemoteGet(uri?: string, options?: any): AxiosPromise<void> {
+        apiSystemUploadsRemoteGet(uri?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemUploadsRemoteGet(uri, options).then((request) => request(axios, basePath));
         },
         /**
@@ -703,7 +686,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadDelete(fileUri?: string, options?: any): AxiosPromise<void> {
+        uploadDelete(fileUri?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.uploadDelete(fileUri, options).then((request) => request(axios, basePath));
         },
         /**
@@ -713,7 +696,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: any): AxiosPromise<void> {
+        uploadOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.uploadOssCallbackPost(ossCallbackDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -724,7 +707,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadOssPolicyGet(fileName?: string, dirType?: string, options?: any): AxiosPromise<void> {
+        uploadOssPolicyGet(fileName?: string, dirType?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.uploadOssPolicyGet(fileName, dirType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -738,7 +721,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: any): AxiosPromise<void> {
+        uploadPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.uploadPost(water, thumb, tWidth, tHeight, formCollection, options).then((request) => request(axios, basePath));
         },
         /**
@@ -748,7 +731,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadRemoteGet(uri?: string, options?: any): AxiosPromise<void> {
+        uploadRemoteGet(uri?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.uploadRemoteGet(uri, options).then((request) => request(axios, basePath));
         },
     };
@@ -756,9 +739,6 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
 
 /**
  * UploadApi - object-oriented interface
- * @export
- * @class UploadApi
- * @extends {BaseAPI}
  */
 export class UploadApi extends BaseAPI {
     /**
@@ -767,9 +747,8 @@ export class UploadApi extends BaseAPI {
      * @param {string} [fileUri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public apiSystemUploadsDelete(fileUri?: string, options?: AxiosRequestConfig) {
+    public apiSystemUploadsDelete(fileUri?: string, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).apiSystemUploadsDelete(fileUri, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -779,9 +758,8 @@ export class UploadApi extends BaseAPI {
      * @param {OssCallbackDto} [ossCallbackDto] 回调参数
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public apiSystemUploadsOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: AxiosRequestConfig) {
+    public apiSystemUploadsOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).apiSystemUploadsOssCallbackPost(ossCallbackDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -792,9 +770,8 @@ export class UploadApi extends BaseAPI {
      * @param {string} [dirType] 目录类型 (e.g. upload, avatar, document)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public apiSystemUploadsOssPolicyGet(fileName?: string, dirType?: string, options?: AxiosRequestConfig) {
+    public apiSystemUploadsOssPolicyGet(fileName?: string, dirType?: string, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).apiSystemUploadsOssPolicyGet(fileName, dirType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -808,9 +785,8 @@ export class UploadApi extends BaseAPI {
      * @param {Array<StringStringValuesKeyValuePair>} [formCollection] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public apiSystemUploadsPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: AxiosRequestConfig) {
+    public apiSystemUploadsPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).apiSystemUploadsPost(water, thumb, tWidth, tHeight, formCollection, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -820,9 +796,8 @@ export class UploadApi extends BaseAPI {
      * @param {string} [uri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public apiSystemUploadsRemoteGet(uri?: string, options?: AxiosRequestConfig) {
+    public apiSystemUploadsRemoteGet(uri?: string, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).apiSystemUploadsRemoteGet(uri, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -832,9 +807,8 @@ export class UploadApi extends BaseAPI {
      * @param {string} [fileUri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public uploadDelete(fileUri?: string, options?: AxiosRequestConfig) {
+    public uploadDelete(fileUri?: string, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).uploadDelete(fileUri, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -844,9 +818,8 @@ export class UploadApi extends BaseAPI {
      * @param {OssCallbackDto} [ossCallbackDto] 回调参数
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public uploadOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: AxiosRequestConfig) {
+    public uploadOssCallbackPost(ossCallbackDto?: OssCallbackDto, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).uploadOssCallbackPost(ossCallbackDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -857,9 +830,8 @@ export class UploadApi extends BaseAPI {
      * @param {string} [dirType] 目录类型 (e.g. upload, avatar, document)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public uploadOssPolicyGet(fileName?: string, dirType?: string, options?: AxiosRequestConfig) {
+    public uploadOssPolicyGet(fileName?: string, dirType?: string, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).uploadOssPolicyGet(fileName, dirType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -873,9 +845,8 @@ export class UploadApi extends BaseAPI {
      * @param {Array<StringStringValuesKeyValuePair>} [formCollection] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public uploadPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: AxiosRequestConfig) {
+    public uploadPost(water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).uploadPost(water, thumb, tWidth, tHeight, formCollection, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -885,9 +856,8 @@ export class UploadApi extends BaseAPI {
      * @param {string} [uri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof UploadApi
      */
-    public uploadRemoteGet(uri?: string, options?: AxiosRequestConfig) {
+    public uploadRemoteGet(uri?: string, options?: RawAxiosRequestConfig) {
         return UploadApiFp(this.configuration).uploadRemoteGet(uri, options).then((request) => request(this.axios, this.basePath));
     }
 }

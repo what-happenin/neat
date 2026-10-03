@@ -1,30 +1,24 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
 using Domain.Entities.System;
+using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.OAuth
 {
     /// <summary>
-    /// 第三方开放平台配置
+    /// 第三方开放平台配置 - 站点接入某个开放平台（QQ/微信等）所需的凭据
     /// </summary>
     [Comment("第三方开放平台配置")]
     [Index(nameof(SiteId))]
     [Index(nameof(Provider))]
     [Index(nameof(Type))]
     [Index(nameof(Status))]
-    public class OAuthProviders
+    public class OAuthProviders : AuditableEntity<int>
     {
         /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
-        /// <summary>
-        /// 所属站点
+        /// 所属站点ID
         /// </summary>
         [Display(Name = "所属站点")]
         [Comment("所属站点ID")]
@@ -81,34 +75,18 @@ namespace Domain.Entities.OAuth
         public string? ClientSecret { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        [Comment("排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        [Comment("排序值")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态0启用1关闭
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        [Comment("状态")]
-        public byte Status { get; set; } = 0;
-
-        /// <summary>
-        /// 创建人
-        /// </summary>
-        [Display(Name = "创建人")]
-        [Comment("创建人")]
-        [StringLength(30)]
-        public string? AddBy { get; set; }
-
-        /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        [Comment("创建时间")]
-        public DateTime AddTime { get; set; } = DateTime.Now;
-
+        [Comment("启用状态")]
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
 
         /// <summary>
         /// 站点信息

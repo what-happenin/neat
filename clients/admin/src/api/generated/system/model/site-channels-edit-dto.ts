@@ -15,73 +15,23 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { SiteChannelFieldsDto } from './site-channel-fields-dto';
+import type { EnableStatus } from './enable-status';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { SiteChannelFieldsDto } from './site-channel-fields-dto';
 
-/**
- * 
- * @export
- * @interface SiteChannelsEditDto
- */
 export interface SiteChannelsEditDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
     'siteId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelsEditDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelsEditDto
-     */
     'title': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
-    'isComment'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
-    'isAlbum'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
-    'isAttach'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
-    'isContribute'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
-    'sortId'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelsEditDto
-     */
-    'status'?: number;
-    /**
-     * 
-     * @type {Array<SiteChannelFieldsDto>}
-     * @memberof SiteChannelsEditDto
-     */
+    'isComment'?: boolean;
+    'isAlbum'?: boolean;
+    'isAttach'?: boolean;
+    'isContribute'?: boolean;
+    'sortOrder'?: number;
+    'status'?: EnableStatus;
     'fields'?: Array<SiteChannelFieldsDto> | null;
 }
+
+
 

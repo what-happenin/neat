@@ -183,15 +183,15 @@ initData()
               <span class="nowrap">{{ scope.row.site.title }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="addTime" label="创建时间" width="160" />
+          <el-table-column prop="createdTime" label="创建时间" width="160" />
           <el-table-column label="排序" width="120">
             <template #default="scope">
               <el-input-number
-                v-model="scope.row.sortId"
+                v-model="scope.row.sortOrder"
                 size="small"
                 :min="-99999999"
                 :max="99999999"
-                @change="updateField(scope.row.id, '/sortId', scope.row.sortId)"
+                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
               />
             </template>
           </el-table-column>

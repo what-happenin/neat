@@ -14,161 +14,31 @@
 
 
 
-/**
- * 
- * @export
- * @interface StorageConfig
- */
 export interface StorageConfig {
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'provider'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'bucketName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'publicDomain'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof StorageConfig
-     */
     'hasSecret'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'filePath'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'fileSave'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'fileRemote'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'fileExtension'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'videoExtension'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'attachSize'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'videoSize'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'imgSize'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'imgMaxHeight'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'imgMaxWidth'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'thumbnailHeight'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'thumbnailWidth'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'thumbnailMode'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'watermarkType'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'watermarkPosition'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'watermarkImgQuality'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'watermarkPic'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'watermarkTransparency'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'watermarkText'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'watermarkFont'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof StorageConfig
-     */
     'watermarkFontSize'?: number;
 }
 

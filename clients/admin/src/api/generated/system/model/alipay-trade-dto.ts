@@ -14,41 +14,11 @@
 
 
 
-/**
- * 
- * @export
- * @interface AlipayTradeDto
- */
 export interface AlipayTradeDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof AlipayTradeDto
-     */
     'outTradeNo': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AlipayTradeDto
-     */
     'description': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AlipayTradeDto
-     */
     'returnUri'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof AlipayTradeDto
-     */
     'paymentId'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof AlipayTradeDto
-     */
     'total'?: number;
 }
 

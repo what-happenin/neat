@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface LoginPhoneDto
- */
 export interface LoginPhoneDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginPhoneDto
-     */
     'codeKey': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginPhoneDto
-     */
     'codeValue': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginPhoneDto
-     */
     'phone': string;
 }
 

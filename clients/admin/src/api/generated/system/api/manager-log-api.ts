@@ -14,16 +14,15 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 /**
  * ManagerLogApi - axios parameter creator
- * @export
  */
 export const ManagerLogApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -33,7 +32,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerLogDelete: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerLogDelete: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/log`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -51,7 +50,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -83,7 +81,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerLogGet: async (startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerLogGet: async (startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/log`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -169,7 +167,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -186,7 +183,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerLogIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerLogIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerLogIdGet', 'id', id)
             const localVarPath = `/admin/manager/log/{id}`
@@ -207,7 +204,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -223,7 +219,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerLogsDelete: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerLogsDelete: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/manager-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -241,7 +237,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -273,7 +268,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerLogsGet: async (startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerLogsGet: async (startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/manager-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -359,7 +354,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -376,7 +370,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerLogsIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerLogsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerLogsIdGet', 'id', id)
             const localVarPath = `/api/system/manager-logs/{id}`
@@ -397,7 +391,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -412,7 +405,6 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
 
 /**
  * ManagerLogApi - functional programming interface
- * @export
  */
 export const ManagerLogApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ManagerLogApiAxiosParamCreator(configuration)
@@ -423,11 +415,11 @@ export const ManagerLogApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerLogDelete(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerLogDelete(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerLogDelete(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerLogApi.adminManagerLogDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerLogApi.adminManagerLogDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -451,11 +443,11 @@ export const ManagerLogApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerLogGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerLogGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerLogGet(startTime, endTime, logStatus, statusCode, controllerName, iP, method, browserInfo, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerLogApi.adminManagerLogGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerLogApi.adminManagerLogGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -464,11 +456,11 @@ export const ManagerLogApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerLogIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerLogIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerLogIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerLogApi.adminManagerLogIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerLogApi.adminManagerLogIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -476,11 +468,11 @@ export const ManagerLogApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerLogsDelete(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerLogsDelete(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerLogsDelete(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerLogApi.apiSystemManagerLogsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerLogApi.apiSystemManagerLogsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -504,11 +496,11 @@ export const ManagerLogApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerLogsGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerLogsGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerLogsGet(startTime, endTime, logStatus, statusCode, controllerName, iP, method, browserInfo, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerLogApi.apiSystemManagerLogsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerLogApi.apiSystemManagerLogsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -517,18 +509,17 @@ export const ManagerLogApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerLogsIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerLogsIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerLogsIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerLogApi.apiSystemManagerLogsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerLogApi.apiSystemManagerLogsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * ManagerLogApi - factory interface
- * @export
  */
 export const ManagerLogApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = ManagerLogApiFp(configuration)
@@ -539,7 +530,7 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerLogDelete(options?: any): AxiosPromise<void> {
+        adminManagerLogDelete(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerLogDelete(options).then((request) => request(axios, basePath));
         },
         /**
@@ -564,7 +555,7 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerLogGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        adminManagerLogGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerLogGet(startTime, endTime, logStatus, statusCode, controllerName, iP, method, browserInfo, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -574,7 +565,7 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerLogIdGet(id: number, options?: any): AxiosPromise<void> {
+        adminManagerLogIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerLogIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -583,7 +574,7 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerLogsDelete(options?: any): AxiosPromise<void> {
+        apiSystemManagerLogsDelete(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerLogsDelete(options).then((request) => request(axios, basePath));
         },
         /**
@@ -608,7 +599,7 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerLogsGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemManagerLogsGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerLogsGet(startTime, endTime, logStatus, statusCode, controllerName, iP, method, browserInfo, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -618,7 +609,7 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerLogsIdGet(id: number, options?: any): AxiosPromise<void> {
+        apiSystemManagerLogsIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerLogsIdGet(id, options).then((request) => request(axios, basePath));
         },
     };
@@ -626,9 +617,6 @@ export const ManagerLogApiFactory = function (configuration?: Configuration, bas
 
 /**
  * ManagerLogApi - object-oriented interface
- * @export
- * @class ManagerLogApi
- * @extends {BaseAPI}
  */
 export class ManagerLogApi extends BaseAPI {
     /**
@@ -636,9 +624,8 @@ export class ManagerLogApi extends BaseAPI {
      * @summary 批量删除记录  示例：/admin/manager/log
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerLogApi
      */
-    public adminManagerLogDelete(options?: AxiosRequestConfig) {
+    public adminManagerLogDelete(options?: RawAxiosRequestConfig) {
         return ManagerLogApiFp(this.configuration).adminManagerLogDelete(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -663,9 +650,8 @@ export class ManagerLogApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerLogApi
      */
-    public adminManagerLogGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public adminManagerLogGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return ManagerLogApiFp(this.configuration).adminManagerLogGet(startTime, endTime, logStatus, statusCode, controllerName, iP, method, browserInfo, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -675,9 +661,8 @@ export class ManagerLogApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerLogApi
      */
-    public adminManagerLogIdGet(id: number, options?: AxiosRequestConfig) {
+    public adminManagerLogIdGet(id: number, options?: RawAxiosRequestConfig) {
         return ManagerLogApiFp(this.configuration).adminManagerLogIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -686,9 +671,8 @@ export class ManagerLogApi extends BaseAPI {
      * @summary 批量删除记录  示例：/admin/manager/log
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerLogApi
      */
-    public apiSystemManagerLogsDelete(options?: AxiosRequestConfig) {
+    public apiSystemManagerLogsDelete(options?: RawAxiosRequestConfig) {
         return ManagerLogApiFp(this.configuration).apiSystemManagerLogsDelete(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -713,9 +697,8 @@ export class ManagerLogApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerLogApi
      */
-    public apiSystemManagerLogsGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public apiSystemManagerLogsGet(startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return ManagerLogApiFp(this.configuration).apiSystemManagerLogsGet(startTime, endTime, logStatus, statusCode, controllerName, iP, method, browserInfo, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -725,9 +708,8 @@ export class ManagerLogApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerLogApi
      */
-    public apiSystemManagerLogsIdGet(id: number, options?: AxiosRequestConfig) {
+    public apiSystemManagerLogsIdGet(id: number, options?: RawAxiosRequestConfig) {
         return ManagerLogApiFp(this.configuration).apiSystemManagerLogsIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 }

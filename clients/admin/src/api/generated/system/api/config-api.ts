@@ -14,26 +14,25 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { EmailConfig } from '../model';
+import type { EmailConfig } from '../model';
 // @ts-ignore
-import { MemberConfig } from '../model';
+import type { MemberConfig } from '../model';
 // @ts-ignore
-import { SiteBaseConfig } from '../model';
+import type { SiteBaseConfig } from '../model';
 // @ts-ignore
-import { SmsConfig } from '../model';
+import type { SmsConfig } from '../model';
 // @ts-ignore
-import { StorageConfig } from '../model';
+import type { StorageConfig } from '../model';
 /**
  * ConfigApi - axios parameter creator
- * @export
  */
 export const ConfigApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -43,7 +42,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigEmailGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigEmailGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/email`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -61,7 +60,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -78,7 +76,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigEmailPost: async (emailConfig?: EmailConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigEmailPost: async (emailConfig?: EmailConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/email`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -95,8 +93,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -115,7 +111,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigMemberGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigMemberGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/member`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -133,7 +129,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -150,7 +145,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigMemberPost: async (memberConfig?: MemberConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigMemberPost: async (memberConfig?: MemberConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/member`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -167,8 +162,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -187,7 +180,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSiteBaseGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigSiteBaseGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/site-base`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -205,7 +198,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -222,7 +214,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSiteBasePost: async (siteBaseConfig?: SiteBaseConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigSiteBasePost: async (siteBaseConfig?: SiteBaseConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/site-base`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -239,8 +231,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -259,7 +249,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSmsGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigSmsGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/sms`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -277,7 +267,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -294,7 +283,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSmsPost: async (smsConfig?: SmsConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigSmsPost: async (smsConfig?: SmsConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/sms`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -311,8 +300,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -331,7 +318,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigStorageGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigStorageGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/storage`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -349,7 +336,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -366,7 +352,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigStoragePost: async (storageConfig?: StorageConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiConfigStoragePost: async (storageConfig?: StorageConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/config/storage`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -383,8 +369,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -402,7 +386,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
 
 /**
  * ConfigApi - functional programming interface
- * @export
  */
 export const ConfigApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ConfigApiAxiosParamCreator(configuration)
@@ -413,11 +396,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigEmailGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigEmailGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigEmailGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigEmailGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigEmailGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -426,11 +409,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigEmailPost(emailConfig?: EmailConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigEmailPost(emailConfig?: EmailConfig, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigEmailPost(emailConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigEmailPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigEmailPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -438,11 +421,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigMemberGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigMemberGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigMemberGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigMemberGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigMemberGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -451,11 +434,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigMemberPost(memberConfig?: MemberConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigMemberPost(memberConfig?: MemberConfig, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigMemberPost(memberConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigMemberPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigMemberPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -463,11 +446,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigSiteBaseGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigSiteBaseGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigSiteBaseGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigSiteBaseGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigSiteBaseGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -476,11 +459,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigSiteBasePost(siteBaseConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigSiteBasePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigSiteBasePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -488,11 +471,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigSmsGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigSmsGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigSmsGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigSmsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigSmsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -501,11 +484,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigSmsPost(smsConfig?: SmsConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigSmsPost(smsConfig?: SmsConfig, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigSmsPost(smsConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigSmsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigSmsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -513,11 +496,11 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigStorageGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigStorageGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigStorageGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigStorageGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigStorageGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -526,18 +509,17 @@ export const ConfigApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiConfigStoragePost(storageConfig?: StorageConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiConfigStoragePost(storageConfig?: StorageConfig, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiConfigStoragePost(storageConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiConfigStoragePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ConfigApi.apiConfigStoragePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * ConfigApi - factory interface
- * @export
  */
 export const ConfigApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = ConfigApiFp(configuration)
@@ -548,7 +530,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigEmailGet(options?: any): AxiosPromise<void> {
+        apiConfigEmailGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigEmailGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -558,7 +540,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigEmailPost(emailConfig?: EmailConfig, options?: any): AxiosPromise<void> {
+        apiConfigEmailPost(emailConfig?: EmailConfig, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigEmailPost(emailConfig, options).then((request) => request(axios, basePath));
         },
         /**
@@ -567,7 +549,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigMemberGet(options?: any): AxiosPromise<void> {
+        apiConfigMemberGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigMemberGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -577,7 +559,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigMemberPost(memberConfig?: MemberConfig, options?: any): AxiosPromise<void> {
+        apiConfigMemberPost(memberConfig?: MemberConfig, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigMemberPost(memberConfig, options).then((request) => request(axios, basePath));
         },
         /**
@@ -586,7 +568,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSiteBaseGet(options?: any): AxiosPromise<void> {
+        apiConfigSiteBaseGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigSiteBaseGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -596,7 +578,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: any): AxiosPromise<void> {
+        apiConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigSiteBasePost(siteBaseConfig, options).then((request) => request(axios, basePath));
         },
         /**
@@ -605,7 +587,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSmsGet(options?: any): AxiosPromise<void> {
+        apiConfigSmsGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigSmsGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -615,7 +597,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigSmsPost(smsConfig?: SmsConfig, options?: any): AxiosPromise<void> {
+        apiConfigSmsPost(smsConfig?: SmsConfig, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigSmsPost(smsConfig, options).then((request) => request(axios, basePath));
         },
         /**
@@ -624,7 +606,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigStorageGet(options?: any): AxiosPromise<void> {
+        apiConfigStorageGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigStorageGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -634,7 +616,7 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiConfigStoragePost(storageConfig?: StorageConfig, options?: any): AxiosPromise<void> {
+        apiConfigStoragePost(storageConfig?: StorageConfig, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiConfigStoragePost(storageConfig, options).then((request) => request(axios, basePath));
         },
     };
@@ -642,9 +624,6 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
 
 /**
  * ConfigApi - object-oriented interface
- * @export
- * @class ConfigApi
- * @extends {BaseAPI}
  */
 export class ConfigApi extends BaseAPI {
     /**
@@ -652,9 +631,8 @@ export class ConfigApi extends BaseAPI {
      * @summary 获取邮件配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigEmailGet(options?: AxiosRequestConfig) {
+    public apiConfigEmailGet(options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigEmailGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -664,9 +642,8 @@ export class ConfigApi extends BaseAPI {
      * @param {EmailConfig} [emailConfig] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigEmailPost(emailConfig?: EmailConfig, options?: AxiosRequestConfig) {
+    public apiConfigEmailPost(emailConfig?: EmailConfig, options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigEmailPost(emailConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -675,9 +652,8 @@ export class ConfigApi extends BaseAPI {
      * @summary 获取会员配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigMemberGet(options?: AxiosRequestConfig) {
+    public apiConfigMemberGet(options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigMemberGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -687,9 +663,8 @@ export class ConfigApi extends BaseAPI {
      * @param {MemberConfig} [memberConfig] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigMemberPost(memberConfig?: MemberConfig, options?: AxiosRequestConfig) {
+    public apiConfigMemberPost(memberConfig?: MemberConfig, options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigMemberPost(memberConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -698,9 +673,8 @@ export class ConfigApi extends BaseAPI {
      * @summary 获取基础站点配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigSiteBaseGet(options?: AxiosRequestConfig) {
+    public apiConfigSiteBaseGet(options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigSiteBaseGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -710,9 +684,8 @@ export class ConfigApi extends BaseAPI {
      * @param {SiteBaseConfig} [siteBaseConfig] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: AxiosRequestConfig) {
+    public apiConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigSiteBasePost(siteBaseConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -721,9 +694,8 @@ export class ConfigApi extends BaseAPI {
      * @summary 获取短信配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigSmsGet(options?: AxiosRequestConfig) {
+    public apiConfigSmsGet(options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigSmsGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -733,9 +705,8 @@ export class ConfigApi extends BaseAPI {
      * @param {SmsConfig} [smsConfig] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigSmsPost(smsConfig?: SmsConfig, options?: AxiosRequestConfig) {
+    public apiConfigSmsPost(smsConfig?: SmsConfig, options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigSmsPost(smsConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -744,9 +715,8 @@ export class ConfigApi extends BaseAPI {
      * @summary 获取存储配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigStorageGet(options?: AxiosRequestConfig) {
+    public apiConfigStorageGet(options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigStorageGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -756,9 +726,8 @@ export class ConfigApi extends BaseAPI {
      * @param {StorageConfig} [storageConfig] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ConfigApi
      */
-    public apiConfigStoragePost(storageConfig?: StorageConfig, options?: AxiosRequestConfig) {
+    public apiConfigStoragePost(storageConfig?: StorageConfig, options?: RawAxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiConfigStoragePost(storageConfig, options).then((request) => request(this.axios, this.basePath));
     }
 }

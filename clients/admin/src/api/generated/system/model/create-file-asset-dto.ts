@@ -14,47 +14,12 @@
 
 
 
-/**
- * 
- * @export
- * @interface CreateFileAssetDto
- */
 export interface CreateFileAssetDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateFileAssetDto
-     */
     'path': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateFileAssetDto
-     */
     'storageProvider'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateFileAssetDto
-     */
     'sha256'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof CreateFileAssetDto
-     */
     'size'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateFileAssetDto
-     */
     'contentType'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateFileAssetDto
-     */
     'metaJson'?: string | null;
 }
 

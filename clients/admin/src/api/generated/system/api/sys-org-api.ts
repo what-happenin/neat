@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 // @ts-ignore
-import { SysOrgReqDto } from '../model';
+import type { SysOrgReqDto } from '../model';
 /**
  * SysOrgApi - axios parameter creator
- * @export
  */
 export const SysOrgApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -38,7 +37,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdDelete', 'id', id)
             const localVarPath = `/api/system/SysOrg/{id}`
@@ -59,7 +58,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -76,7 +74,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdGet', 'id', id)
             const localVarPath = `/api/system/SysOrg/{id}`
@@ -97,7 +95,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -115,7 +112,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdPatch', 'id', id)
             const localVarPath = `/api/system/SysOrg/{id}`
@@ -135,8 +132,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -157,7 +152,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdPut: async (id: number, sysOrgReqDto?: SysOrgReqDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgIdPut: async (id: number, sysOrgReqDto?: SysOrgReqDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdPut', 'id', id)
             const localVarPath = `/api/system/SysOrg/{id}`
@@ -177,8 +172,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -201,7 +194,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/SysOrg/options`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -235,7 +228,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -252,7 +244,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgPost: async (sysOrgReqDto?: SysOrgReqDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgPost: async (sysOrgReqDto?: SysOrgReqDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/SysOrg`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -269,8 +261,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -292,7 +282,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysOrgTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/SysOrg/tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -322,7 +312,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -337,7 +326,6 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
 
 /**
  * SysOrgApi - functional programming interface
- * @export
  */
 export const SysOrgApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SysOrgApiAxiosParamCreator(configuration)
@@ -349,11 +337,11 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -362,11 +350,11 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -376,11 +364,11 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -390,11 +378,11 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgIdPut(id: number, sysOrgReqDto?: SysOrgReqDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgIdPut(id: number, sysOrgReqDto?: SysOrgReqDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgIdPut(id, sysOrgReqDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -406,11 +394,11 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgOptionsGet(keyword, parentId, isActive, limit, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgOptionsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgOptionsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -419,11 +407,11 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgPost(sysOrgReqDto?: SysOrgReqDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgPost(sysOrgReqDto?: SysOrgReqDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgPost(sysOrgReqDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -434,18 +422,17 @@ export const SysOrgApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysOrgTreeGet(keyword, isActive, parentId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgTreeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysOrgApi.apiSystemSysOrgTreeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * SysOrgApi - factory interface
- * @export
  */
 export const SysOrgApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = SysOrgApiFp(configuration)
@@ -457,7 +444,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdDelete(id: number, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -467,7 +454,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdGet(id: number, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -478,7 +465,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -489,7 +476,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgIdPut(id: number, sysOrgReqDto?: SysOrgReqDto, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgIdPut(id: number, sysOrgReqDto?: SysOrgReqDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgIdPut(id, sysOrgReqDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -502,7 +489,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgOptionsGet(keyword, parentId, isActive, limit, options).then((request) => request(axios, basePath));
         },
         /**
@@ -512,7 +499,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgPost(sysOrgReqDto?: SysOrgReqDto, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgPost(sysOrgReqDto?: SysOrgReqDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgPost(sysOrgReqDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -524,7 +511,7 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: any): AxiosPromise<void> {
+        apiSystemSysOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysOrgTreeGet(keyword, isActive, parentId, options).then((request) => request(axios, basePath));
         },
     };
@@ -532,9 +519,6 @@ export const SysOrgApiFactory = function (configuration?: Configuration, basePat
 
 /**
  * SysOrgApi - object-oriented interface
- * @export
- * @class SysOrgApi
- * @extends {BaseAPI}
  */
 export class SysOrgApi extends BaseAPI {
     /**
@@ -543,9 +527,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgIdDelete(id: number, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -555,9 +538,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgIdGet(id: number, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgIdGet(id: number, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -568,9 +550,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -581,9 +562,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {SysOrgReqDto} [sysOrgReqDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgIdPut(id: number, sysOrgReqDto?: SysOrgReqDto, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgIdPut(id: number, sysOrgReqDto?: SysOrgReqDto, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgIdPut(id, sysOrgReqDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -596,9 +576,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {number} [limit] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgOptionsGet(keyword, parentId, isActive, limit, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -608,9 +587,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {SysOrgReqDto} [sysOrgReqDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgPost(sysOrgReqDto?: SysOrgReqDto, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgPost(sysOrgReqDto?: SysOrgReqDto, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgPost(sysOrgReqDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -622,9 +600,8 @@ export class SysOrgApi extends BaseAPI {
      * @param {number} [parentId] 父节点过滤
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysOrgApi
      */
-    public apiSystemSysOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig) {
+    public apiSystemSysOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig) {
         return SysOrgApiFp(this.configuration).apiSystemSysOrgTreeGet(keyword, isActive, parentId, options).then((request) => request(this.axios, this.basePath));
     }
 }

@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface SmsMessageDto
- */
 export interface SmsMessageDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof SmsMessageDto
-     */
     'phoneNumbers'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SmsMessageDto
-     */
     'templateId'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SmsMessageDto
-     */
     'templateParam'?: string | null;
 }
 

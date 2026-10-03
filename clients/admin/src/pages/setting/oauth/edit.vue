@@ -25,10 +25,10 @@ const datas = reactive({
     imgUrl: null,
     clientId: null,
     clientSecret: null,
-    sortId: 99,
+    sortOrder: 99,
     status: 0,
-    addBy: null,
-    addTime: null,
+    createdBy: null,
+    createdTime: null,
   },
   rules: {
     siteId: [
@@ -49,7 +49,7 @@ const datas = reactive({
     clientSecret: [
       { required: true, message: '请输入开放平台提供的AppSecret', trigger: 'blur' },
     ],
-    sortId: [
+    sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
     ],
   },
@@ -174,11 +174,11 @@ initData()
             <el-form-item prop="clientSecret" label="AppSecret">
               <el-input v-model="datas.model.clientSecret" placeholder="必填，开放平台提供的AppKey" />
             </el-form-item>
-            <el-form-item prop="sortId" label="排序数字">
-              <el-input v-model="datas.model.sortId" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
             <el-form-item v-if="datas.model.id > 0" label="创建时间">
-              {{ datas.model.addBy }} {{ datas.model.addTime }}
+              {{ datas.model.createdBy }} {{ datas.model.createdTime }}
             </el-form-item>
           </div>
         </el-tab-pane>

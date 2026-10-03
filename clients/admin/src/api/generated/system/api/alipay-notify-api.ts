@@ -14,16 +14,15 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 /**
  * AlipayNotifyApi - axios parameter creator
- * @export
  */
 export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -34,7 +33,7 @@ export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        alipayNotifyTransactionsTypePost: async (type: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        alipayNotifyTransactionsTypePost: async (type: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('alipayNotifyTransactionsTypePost', 'type', type)
             const localVarPath = `/alipay/notify/transactions/{type}`
@@ -55,7 +54,6 @@ export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Config
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -72,7 +70,7 @@ export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAlipayNotifyTransactionsTypePost: async (type: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAlipayNotifyTransactionsTypePost: async (type: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('apiSystemAlipayNotifyTransactionsTypePost', 'type', type)
             const localVarPath = `/api/system/alipay/notify/transactions/{type}`
@@ -93,7 +91,6 @@ export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Config
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -108,7 +105,6 @@ export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Config
 
 /**
  * AlipayNotifyApi - functional programming interface
- * @export
  */
 export const AlipayNotifyApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AlipayNotifyApiAxiosParamCreator(configuration)
@@ -120,11 +116,11 @@ export const AlipayNotifyApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async alipayNotifyTransactionsTypePost(type: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async alipayNotifyTransactionsTypePost(type: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.alipayNotifyTransactionsTypePost(type, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AlipayNotifyApi.alipayNotifyTransactionsTypePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlipayNotifyApi.alipayNotifyTransactionsTypePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -133,18 +129,17 @@ export const AlipayNotifyApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAlipayNotifyTransactionsTypePost(type: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAlipayNotifyTransactionsTypePost(type: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAlipayNotifyTransactionsTypePost(type, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AlipayNotifyApi.apiSystemAlipayNotifyTransactionsTypePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlipayNotifyApi.apiSystemAlipayNotifyTransactionsTypePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * AlipayNotifyApi - factory interface
- * @export
  */
 export const AlipayNotifyApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AlipayNotifyApiFp(configuration)
@@ -156,7 +151,7 @@ export const AlipayNotifyApiFactory = function (configuration?: Configuration, b
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        alipayNotifyTransactionsTypePost(type: string, options?: any): AxiosPromise<void> {
+        alipayNotifyTransactionsTypePost(type: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.alipayNotifyTransactionsTypePost(type, options).then((request) => request(axios, basePath));
         },
         /**
@@ -166,7 +161,7 @@ export const AlipayNotifyApiFactory = function (configuration?: Configuration, b
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAlipayNotifyTransactionsTypePost(type: string, options?: any): AxiosPromise<void> {
+        apiSystemAlipayNotifyTransactionsTypePost(type: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAlipayNotifyTransactionsTypePost(type, options).then((request) => request(axios, basePath));
         },
     };
@@ -174,9 +169,6 @@ export const AlipayNotifyApiFactory = function (configuration?: Configuration, b
 
 /**
  * AlipayNotifyApi - object-oriented interface
- * @export
- * @class AlipayNotifyApi
- * @extends {BaseAPI}
  */
 export class AlipayNotifyApi extends BaseAPI {
     /**
@@ -185,9 +177,8 @@ export class AlipayNotifyApi extends BaseAPI {
      * @param {string} type 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AlipayNotifyApi
      */
-    public alipayNotifyTransactionsTypePost(type: string, options?: AxiosRequestConfig) {
+    public alipayNotifyTransactionsTypePost(type: string, options?: RawAxiosRequestConfig) {
         return AlipayNotifyApiFp(this.configuration).alipayNotifyTransactionsTypePost(type, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -197,9 +188,8 @@ export class AlipayNotifyApi extends BaseAPI {
      * @param {string} type 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AlipayNotifyApi
      */
-    public apiSystemAlipayNotifyTransactionsTypePost(type: string, options?: AxiosRequestConfig) {
+    public apiSystemAlipayNotifyTransactionsTypePost(type: string, options?: RawAxiosRequestConfig) {
         return AlipayNotifyApiFp(this.configuration).apiSystemAlipayNotifyTransactionsTypePost(type, options).then((request) => request(this.axios, this.basePath));
     }
 }

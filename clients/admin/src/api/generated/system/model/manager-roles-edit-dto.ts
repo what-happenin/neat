@@ -15,55 +15,15 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { DataScopeMode } from './data-scope-mode';
+import type { DataScopeMode } from './data-scope-mode';
 
-/**
- * 
- * @export
- * @interface ManagerRolesEditDto
- */
 export interface ManagerRolesEditDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerRolesEditDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerRolesEditDto
-     */
     'title': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagerRolesEditDto
-     */
     'isSystem'?: number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ManagerRolesEditDto
-     */
     'isActive'?: boolean;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagerRolesEditDto
-     */
     'sortOrder'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerRolesEditDto
-     */
     'description'?: string | null;
-    /**
-     * 
-     * @type {DataScopeMode}
-     * @memberof ManagerRolesEditDto
-     */
     'dataScope'?: DataScopeMode;
 }
 

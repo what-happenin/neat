@@ -14,53 +14,13 @@
 
 
 
-/**
- * 
- * @export
- * @interface PasswordResetDto
- */
 export interface PasswordResetDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordResetDto
-     */
     'codeKey': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordResetDto
-     */
     'codeValue': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof PasswordResetDto
-     */
     'method': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordResetDto
-     */
     'phone'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordResetDto
-     */
     'email'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordResetDto
-     */
     'newPassword': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordResetDto
-     */
     'confirmPassword': string;
 }
 

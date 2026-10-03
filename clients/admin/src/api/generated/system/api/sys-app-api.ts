@@ -14,20 +14,23 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 // @ts-ignore
-import { SysAppReqDto } from '../model';
+import type { ProblemDetails } from '../model';
+// @ts-ignore
+import type { SysAppDto } from '../model';
+// @ts-ignore
+import type { SysAppReqDto } from '../model';
 /**
  * SysAppApi - axios parameter creator
- * @export
  */
 export const SysAppApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -38,7 +41,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/sys-apps`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -59,8 +62,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
                 localVarQueryParameter['ids'] = ids;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -87,7 +90,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsGet: async (isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsGet: async (isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/sys-apps`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -148,8 +151,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
                 localVarQueryParameter['PageSize'] = pageSize;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -166,7 +169,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysAppsIdDelete', 'id', id)
             const localVarPath = `/api/system/sys-apps/{id}`
@@ -186,8 +189,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -204,7 +207,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysAppsIdGet', 'id', id)
             const localVarPath = `/api/system/sys-apps/{id}`
@@ -224,8 +227,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -243,7 +246,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysAppsIdPatch', 'id', id)
             const localVarPath = `/api/system/sys-apps/{id}`
@@ -263,9 +266,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -285,7 +287,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdPut: async (id: number, sysAppReqDto?: SysAppReqDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsIdPut: async (id: number, sysAppReqDto?: SysAppReqDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysAppsIdPut', 'id', id)
             const localVarPath = `/api/system/sys-apps/{id}`
@@ -305,9 +307,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -334,7 +335,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsOptionsGet: async (isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsOptionsGet: async (isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/sys-apps/options`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -388,7 +389,6 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -405,7 +405,7 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsPost: async (sysAppReqDto?: SysAppReqDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSysAppsPost: async (sysAppReqDto?: SysAppReqDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/sys-apps`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -422,9 +422,8 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -441,7 +440,6 @@ export const SysAppApiAxiosParamCreator = function (configuration?: Configuratio
 
 /**
  * SysAppApi - functional programming interface
- * @export
  */
 export const SysAppApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SysAppApiAxiosParamCreator(configuration)
@@ -453,11 +451,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -476,11 +474,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<SysAppDto>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsGet(isActive, ownerUserId, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -489,11 +487,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -502,11 +500,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SysAppDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -516,11 +514,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -530,11 +528,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsIdPut(id: number, sysAppReqDto?: SysAppReqDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsIdPut(id: number, sysAppReqDto?: SysAppReqDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsIdPut(id, sysAppReqDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -551,11 +549,11 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsOptionsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsOptionsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsOptionsGet(isActive, ownerUserId, limit, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsOptionsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsOptionsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -564,18 +562,17 @@ export const SysAppApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSysAppsPost(sysAppReqDto?: SysAppReqDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSysAppsPost(sysAppReqDto?: SysAppReqDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SysAppDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSysAppsPost(sysAppReqDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SysAppApi.apiSystemSysAppsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SysAppApi.apiSystemSysAppsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * SysAppApi - factory interface
- * @export
  */
 export const SysAppApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = SysAppApiFp(configuration)
@@ -587,7 +584,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsDelete(ids?: string, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysAppsDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -607,7 +604,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<SysAppDto>> {
             return localVarFp.apiSystemSysAppsGet(isActive, ownerUserId, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -617,7 +614,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdDelete(id: number, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysAppsIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -627,7 +624,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdGet(id: number, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<SysAppDto> {
             return localVarFp.apiSystemSysAppsIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -638,7 +635,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysAppsIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -649,7 +646,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsIdPut(id: number, sysAppReqDto?: SysAppReqDto, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsIdPut(id: number, sysAppReqDto?: SysAppReqDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysAppsIdPut(id, sysAppReqDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -667,7 +664,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsOptionsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsOptionsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSysAppsOptionsGet(isActive, ownerUserId, limit, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -677,7 +674,7 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSysAppsPost(sysAppReqDto?: SysAppReqDto, options?: any): AxiosPromise<void> {
+        apiSystemSysAppsPost(sysAppReqDto?: SysAppReqDto, options?: RawAxiosRequestConfig): AxiosPromise<SysAppDto> {
             return localVarFp.apiSystemSysAppsPost(sysAppReqDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -685,9 +682,6 @@ export const SysAppApiFactory = function (configuration?: Configuration, basePat
 
 /**
  * SysAppApi - object-oriented interface
- * @export
- * @class SysAppApi
- * @extends {BaseAPI}
  */
 export class SysAppApi extends BaseAPI {
     /**
@@ -696,9 +690,8 @@ export class SysAppApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsDelete(ids?: string, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -718,9 +711,8 @@ export class SysAppApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsGet(isActive, ownerUserId, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -730,9 +722,8 @@ export class SysAppApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsIdDelete(id: number, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -742,9 +733,8 @@ export class SysAppApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsIdGet(id: number, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsIdGet(id: number, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -755,9 +745,8 @@ export class SysAppApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -768,9 +757,8 @@ export class SysAppApi extends BaseAPI {
      * @param {SysAppReqDto} [sysAppReqDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsIdPut(id: number, sysAppReqDto?: SysAppReqDto, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsIdPut(id: number, sysAppReqDto?: SysAppReqDto, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsIdPut(id, sysAppReqDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -788,9 +776,8 @@ export class SysAppApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsOptionsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsOptionsGet(isActive?: boolean, ownerUserId?: number, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsOptionsGet(isActive, ownerUserId, limit, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -800,9 +787,8 @@ export class SysAppApi extends BaseAPI {
      * @param {SysAppReqDto} [sysAppReqDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SysAppApi
      */
-    public apiSystemSysAppsPost(sysAppReqDto?: SysAppReqDto, options?: AxiosRequestConfig) {
+    public apiSystemSysAppsPost(sysAppReqDto?: SysAppReqDto, options?: RawAxiosRequestConfig) {
         return SysAppApiFp(this.configuration).apiSystemSysAppsPost(sysAppReqDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

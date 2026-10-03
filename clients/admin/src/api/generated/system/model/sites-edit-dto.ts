@@ -15,121 +15,31 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { SiteDomainsDto } from './site-domains-dto';
+import type { EnableStatus } from './enable-status';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { SiteDomainsDto } from './site-domains-dto';
 
-/**
- * 
- * @export
- * @interface SitesEditDto
- */
 export interface SitesEditDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'dirPath': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'title': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'logo'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'company'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'address'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'tel'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'fax'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'email'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
-    'crod'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
+    'icpRecord'?: string | null;
     'copyright'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'seoTitle'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'seoKeyword'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitesEditDto
-     */
     'seoDescription'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SitesEditDto
-     */
-    'sortId'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SitesEditDto
-     */
-    'isDefault'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SitesEditDto
-     */
-    'status'?: number;
-    /**
-     * 
-     * @type {Array<SiteDomainsDto>}
-     * @memberof SitesEditDto
-     */
+    'sortOrder'?: number;
+    'isDefault'?: boolean;
+    'status'?: EnableStatus;
     'domains'?: Array<SiteDomainsDto> | null;
 }
+
+
 

@@ -17,7 +17,7 @@ namespace Domain.Dtos.OAuth
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime? AddTime { get; set; }
+        public DateTime? CreatedTime { get; set; }
 
         /// <summary>
         /// 用户名

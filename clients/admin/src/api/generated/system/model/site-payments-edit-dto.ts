@@ -14,71 +14,16 @@
 
 
 
-/**
- * 
- * @export
- * @interface SitePaymentsEditDto
- */
 export interface SitePaymentsEditDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof SitePaymentsEditDto
-     */
     'siteId': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SitePaymentsEditDto
-     */
     'paymentId': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'type': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'title': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'key1'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'key2'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'key3'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'key4'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SitePaymentsEditDto
-     */
     'key5'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SitePaymentsEditDto
-     */
-    'sortId'?: number;
+    'sortOrder'?: number;
 }
 

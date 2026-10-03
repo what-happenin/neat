@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface AreasEditDto
- */
 export interface AreasEditDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof AreasEditDto
-     */
     'parentId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof AreasEditDto
-     */
-    'title': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof AreasEditDto
-     */
-    'sortId': number;
+    'name': string;
+    'sortOrder'?: number;
 }
 

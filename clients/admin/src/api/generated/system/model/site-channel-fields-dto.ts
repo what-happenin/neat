@@ -13,108 +13,28 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { ChannelEditorType } from './channel-editor-type';
 
-/**
- * 
- * @export
- * @interface SiteChannelFieldsDto
- */
 export interface SiteChannelFieldsDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelFieldsDto
-     */
     'id'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelFieldsDto
-     */
     'channelId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'title': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'controlType': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'itemOption'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'defaultValue'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelFieldsDto
-     */
-    'isPassword'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelFieldsDto
-     */
-    'isRequired'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelFieldsDto
-     */
-    'editorType'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
+    'isPassword'?: boolean;
+    'isRequired'?: boolean;
+    'editorType'?: ChannelEditorType;
     'validTipMsg'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'validErrorMsg'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteChannelFieldsDto
-     */
     'validPattern'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteChannelFieldsDto
-     */
-    'sortId'?: number;
-    /**
-     * 
-     * @type {any}
-     * @memberof SiteChannelFieldsDto
-     */
+    'sortOrder'?: number;
     'options'?: any | null;
-    /**
-     * 
-     * @type {any}
-     * @memberof SiteChannelFieldsDto
-     */
     'fieldValue'?: any | null;
 }
+
+
 

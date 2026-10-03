@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface RealtimeStatsDto
- */
 export interface RealtimeStatsDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof RealtimeStatsDto
-     */
     'totalClients'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof RealtimeStatsDto
-     */
     'activeConnections'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof RealtimeStatsDto
-     */
     'uniqueUsers'?: number;
 }
 

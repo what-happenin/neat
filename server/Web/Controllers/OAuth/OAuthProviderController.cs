@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Core.Constants;
+using Domain.Enums.System;
 
 namespace Web.Controllers.OAuth
 {
@@ -18,10 +19,9 @@ namespace Web.Controllers.OAuth
     [Route("api/system/site-oauths")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class OAuthProviderController(IOAuthProviderService oAuthService, IUserService userService, IMapper mapper) : ControllerBase
+    public class OAuthProviderController(IOAuthProviderService oAuthService, IMapper mapper) : ControllerBase
     {
         private readonly IOAuthProviderService _oAuthService = oAuthService;
-        private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
         #region 管理员调用接口==========================
@@ -71,7 +71,7 @@ namespace Web.Controllers.OAuth
             var resultFrom = await _oAuthService.QueryListAsync<OAuthProviders>(top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(o => o.Site),
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<OAuthProvidersDto>>(resultFrom).ShapeData(searchParam.Fields);
@@ -105,7 +105,7 @@ namespace Web.Controllers.OAuth
                 pageParam.PageIndex,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(o => o.Site),
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //x-pagination
             var paginationMetadata = new
@@ -133,9 +133,6 @@ namespace Web.Controllers.OAuth
         {
             //映射成实体
             var model = _mapper.Map<OAuthProviders>(modelDto);
-            //获取当前用户名
-            model.AddBy = _userService.GetUserName();
-            model.AddTime = DateTime.Now;
             //写入数据库
             await _oAuthService.AddAsync(model);
             //映射成DTO再返回，否则出错
@@ -271,12 +268,12 @@ namespace Web.Controllers.OAuth
             var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
             //获取数据库列表
             var resultFrom = await _oAuthService.QueryListAsync<OAuthProviders>(cacheKey, top,
-                x => x.Status == 0
+                x => x.Status == EnableStatus.Enabled
                 && (searchParam.SiteId < 0 || x.SiteId == searchParam.SiteId)
                 && (listTypes == null || listTypes.Contains(x.Type))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<OAuthProvidersDto>>(resultFrom).ShapeData(searchParam.Fields);

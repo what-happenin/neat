@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface Tokens
- */
 export interface Tokens {
-    /**
-     * 
-     * @type {string}
-     * @memberof Tokens
-     */
     'accessToken'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Tokens
-     */
     'refreshToken'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof Tokens
-     */
     'forceChangePassword'?: boolean;
 }
 

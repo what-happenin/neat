@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { CreateFileAssetDto } from '../model';
+import type { CreateFileAssetDto } from '../model';
 // @ts-ignore
-import { FileAssetDto } from '../model';
+import type { FileAssetDto } from '../model';
 /**
  * FileAssetApi - axios parameter creator
- * @export
  */
 export const FileAssetApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -37,7 +36,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemFileAssetsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -59,7 +58,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -84,7 +82,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsGet: async (storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemFileAssetsGet: async (storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -142,7 +140,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -158,7 +155,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemFileAssetsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemFileAssetsIdDelete', 'id', id)
             const localVarPath = `/api/system/file-assets/{id}`
@@ -179,7 +176,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -195,7 +191,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemFileAssetsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemFileAssetsIdGet', 'id', id)
             const localVarPath = `/api/system/file-assets/{id}`
@@ -216,7 +212,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -233,7 +228,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsPost: async (createFileAssetDto?: CreateFileAssetDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemFileAssetsPost: async (createFileAssetDto?: CreateFileAssetDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -250,9 +245,8 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+            localVarHeaderParameter['Accept'] = 'text/plain,application/json,text/json,application/xml,text/xml';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -270,7 +264,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemFileAssetsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -292,7 +286,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -317,7 +310,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsGet: async (storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemFileAssetsGet: async (storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -375,7 +368,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -391,7 +383,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemFileAssetsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('systemFileAssetsIdDelete', 'id', id)
             const localVarPath = `/system/file-assets/{id}`
@@ -412,7 +404,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -428,7 +419,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemFileAssetsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('systemFileAssetsIdGet', 'id', id)
             const localVarPath = `/system/file-assets/{id}`
@@ -449,7 +440,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -466,7 +456,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsPost: async (createFileAssetDto?: CreateFileAssetDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemFileAssetsPost: async (createFileAssetDto?: CreateFileAssetDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -483,9 +473,8 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+            localVarHeaderParameter['Accept'] = 'text/plain,application/json,text/json,application/xml,text/xml';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -502,7 +491,6 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
 
 /**
  * FileAssetApi - functional programming interface
- * @export
  */
 export const FileAssetApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = FileAssetApiAxiosParamCreator(configuration)
@@ -513,11 +501,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemFileAssetsDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemFileAssetsDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemFileAssetsDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -534,11 +522,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemFileAssetsGet(storageProvider, sha256, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -546,11 +534,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemFileAssetsIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemFileAssetsIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemFileAssetsIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -558,11 +546,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemFileAssetsIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemFileAssetsIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemFileAssetsIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -571,11 +559,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FileAssetDto>> {
+        async apiSystemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FileAssetDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemFileAssetsPost(createFileAssetDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.apiSystemFileAssetsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -583,11 +571,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemFileAssetsDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemFileAssetsDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemFileAssetsDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.systemFileAssetsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.systemFileAssetsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -604,11 +592,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemFileAssetsGet(storageProvider, sha256, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.systemFileAssetsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.systemFileAssetsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -616,11 +604,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemFileAssetsIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemFileAssetsIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemFileAssetsIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.systemFileAssetsIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.systemFileAssetsIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -628,11 +616,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemFileAssetsIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemFileAssetsIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemFileAssetsIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.systemFileAssetsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.systemFileAssetsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -641,18 +629,17 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FileAssetDto>> {
+        async systemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FileAssetDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemFileAssetsPost(createFileAssetDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['FileAssetApi.systemFileAssetsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FileAssetApi.systemFileAssetsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * FileAssetApi - factory interface
- * @export
  */
 export const FileAssetApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = FileAssetApiFp(configuration)
@@ -663,7 +650,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsDelete(ids?: string, options?: any): AxiosPromise<void> {
+        apiSystemFileAssetsDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemFileAssetsDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -681,7 +668,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemFileAssetsGet(storageProvider, sha256, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -690,7 +677,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsIdDelete(id: number, options?: any): AxiosPromise<void> {
+        apiSystemFileAssetsIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemFileAssetsIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -699,7 +686,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsIdGet(id: number, options?: any): AxiosPromise<void> {
+        apiSystemFileAssetsIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemFileAssetsIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -709,7 +696,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: any): AxiosPromise<FileAssetDto> {
+        apiSystemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: RawAxiosRequestConfig): AxiosPromise<FileAssetDto> {
             return localVarFp.apiSystemFileAssetsPost(createFileAssetDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -718,7 +705,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsDelete(ids?: string, options?: any): AxiosPromise<void> {
+        systemFileAssetsDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemFileAssetsDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -736,7 +723,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        systemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemFileAssetsGet(storageProvider, sha256, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -745,7 +732,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsIdDelete(id: number, options?: any): AxiosPromise<void> {
+        systemFileAssetsIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemFileAssetsIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -754,7 +741,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsIdGet(id: number, options?: any): AxiosPromise<void> {
+        systemFileAssetsIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemFileAssetsIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -764,7 +751,7 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: any): AxiosPromise<FileAssetDto> {
+        systemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: RawAxiosRequestConfig): AxiosPromise<FileAssetDto> {
             return localVarFp.systemFileAssetsPost(createFileAssetDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -772,9 +759,6 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
 
 /**
  * FileAssetApi - object-oriented interface
- * @export
- * @class FileAssetApi
- * @extends {BaseAPI}
  */
 export class FileAssetApi extends BaseAPI {
     /**
@@ -782,9 +766,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public apiSystemFileAssetsDelete(ids?: string, options?: AxiosRequestConfig) {
+    public apiSystemFileAssetsDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).apiSystemFileAssetsDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -802,9 +785,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public apiSystemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public apiSystemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).apiSystemFileAssetsGet(storageProvider, sha256, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -813,9 +795,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public apiSystemFileAssetsIdDelete(id: number, options?: AxiosRequestConfig) {
+    public apiSystemFileAssetsIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).apiSystemFileAssetsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -824,9 +805,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public apiSystemFileAssetsIdGet(id: number, options?: AxiosRequestConfig) {
+    public apiSystemFileAssetsIdGet(id: number, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).apiSystemFileAssetsIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -836,9 +816,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {CreateFileAssetDto} [createFileAssetDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public apiSystemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: AxiosRequestConfig) {
+    public apiSystemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).apiSystemFileAssetsPost(createFileAssetDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -847,9 +826,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public systemFileAssetsDelete(ids?: string, options?: AxiosRequestConfig) {
+    public systemFileAssetsDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).systemFileAssetsDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -867,9 +845,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public systemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public systemFileAssetsGet(storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).systemFileAssetsGet(storageProvider, sha256, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -878,9 +855,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public systemFileAssetsIdDelete(id: number, options?: AxiosRequestConfig) {
+    public systemFileAssetsIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).systemFileAssetsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -889,9 +865,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public systemFileAssetsIdGet(id: number, options?: AxiosRequestConfig) {
+    public systemFileAssetsIdGet(id: number, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).systemFileAssetsIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -901,9 +876,8 @@ export class FileAssetApi extends BaseAPI {
      * @param {CreateFileAssetDto} [createFileAssetDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof FileAssetApi
      */
-    public systemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: AxiosRequestConfig) {
+    public systemFileAssetsPost(createFileAssetDto?: CreateFileAssetDto, options?: RawAxiosRequestConfig) {
         return FileAssetApiFp(this.configuration).systemFileAssetsPost(createFileAssetDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

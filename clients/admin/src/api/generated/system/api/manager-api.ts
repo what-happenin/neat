@@ -14,30 +14,29 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { BatchStatusDto } from '../model';
+import type { BatchStatusDto } from '../model';
 // @ts-ignore
-import { ForgotPasswordDto } from '../model';
+import type { ForgotPasswordDto } from '../model';
 // @ts-ignore
-import { ManagerRegisterDto } from '../model';
+import type { ManagerRegisterDto } from '../model';
 // @ts-ignore
-import { ManagersEditDto } from '../model';
+import type { ManagersEditDto } from '../model';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 // @ts-ignore
-import { PasswordDto } from '../model';
+import type { PasswordDto } from '../model';
 // @ts-ignore
-import { ResetPasswordByEmailDto } from '../model';
+import type { ResetPasswordByEmailDto } from '../model';
 /**
  * ManagerApi - axios parameter creator
- * @export
  */
 export const ManagerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -48,7 +47,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerForgotPasswordPost: async (forgotPasswordDto?: ForgotPasswordDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        accountManagerForgotPasswordPost: async (forgotPasswordDto?: ForgotPasswordDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/account/manager/forgot-password`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -65,8 +64,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -91,7 +88,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerInfoGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        accountManagerInfoGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/account/manager/info`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -133,7 +130,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -150,7 +146,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerPasswordPut: async (passwordDto?: PasswordDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        accountManagerPasswordPut: async (passwordDto?: PasswordDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/account/manager/password`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -167,8 +163,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -188,7 +182,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerRegisterPost: async (managerRegisterDto?: ManagerRegisterDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        accountManagerRegisterPost: async (managerRegisterDto?: ManagerRegisterDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/account/manager/register`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -205,8 +199,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -226,7 +218,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerResetPasswordPut: async (resetPasswordByEmailDto?: ResetPasswordByEmailDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        accountManagerResetPasswordPut: async (resetPasswordByEmailDto?: ResetPasswordByEmailDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/account/manager/reset-password`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -243,8 +235,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -264,7 +254,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerBatchDelete: async (ids?: Array<number>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -286,7 +276,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -316,7 +305,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/export`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -398,7 +387,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -430,7 +418,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -520,7 +508,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -537,7 +524,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdDelete', 'id', id)
             const localVarPath = `/admin/manager/{id}`
@@ -558,7 +545,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -581,7 +567,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdGet', 'id', id)
             const localVarPath = `/admin/manager/{id}`
@@ -626,7 +612,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -644,7 +629,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdPatch', 'id', id)
             const localVarPath = `/admin/manager/{id}`
@@ -664,8 +649,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -686,7 +669,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdPut: async (id: number, managersEditDto?: ManagersEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerIdPut: async (id: number, managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdPut', 'id', id)
             const localVarPath = `/admin/manager/{id}`
@@ -706,8 +689,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -727,7 +708,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdUnlockPost: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerIdUnlockPost: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdUnlockPost', 'id', id)
             const localVarPath = `/admin/manager/{id}/unlock`
@@ -748,7 +729,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -765,7 +745,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerImportPost: async (file?: File, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerImportPost: async (file?: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -787,10 +767,8 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             if (file !== undefined) { 
                 localVarFormParams.append('file', file as any);
             }
-    
-    
             localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
-    
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -808,7 +786,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerImportTemplateGet: async (format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerImportTemplateGet: async (format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/import/template`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -830,7 +808,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -847,7 +824,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerPost: async (managersEditDto?: ManagersEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerPost: async (managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -864,8 +841,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -885,7 +860,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerStatusBatchPatch: async (batchStatusDto?: BatchStatusDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerStatusBatchPatch: async (batchStatusDto?: BatchStatusDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/status/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -902,8 +877,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -923,7 +896,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersBatchDelete: async (ids?: Array<number>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -945,7 +918,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -975,7 +947,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers/export`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1057,7 +1029,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1089,7 +1060,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1179,7 +1150,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1196,7 +1166,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdDelete', 'id', id)
             const localVarPath = `/api/system/managers/{id}`
@@ -1217,7 +1187,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1240,7 +1209,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdGet', 'id', id)
             const localVarPath = `/api/system/managers/{id}`
@@ -1285,7 +1254,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1303,7 +1271,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdPatch', 'id', id)
             const localVarPath = `/api/system/managers/{id}`
@@ -1323,8 +1291,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -1345,7 +1311,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdPut: async (id: number, managersEditDto?: ManagersEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersIdPut: async (id: number, managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdPut', 'id', id)
             const localVarPath = `/api/system/managers/{id}`
@@ -1365,8 +1331,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -1386,7 +1350,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdUnlockPost: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersIdUnlockPost: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdUnlockPost', 'id', id)
             const localVarPath = `/api/system/managers/{id}/unlock`
@@ -1407,7 +1371,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1424,7 +1387,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersImportPost: async (file?: File, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersImportPost: async (file?: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1446,10 +1409,8 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             if (file !== undefined) { 
                 localVarFormParams.append('file', file as any);
             }
-    
-    
             localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
-    
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1467,7 +1428,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersImportTemplateGet: async (format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersImportTemplateGet: async (format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers/import/template`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1489,7 +1450,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -1506,7 +1466,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersPost: async (managersEditDto?: ManagersEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersPost: async (managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1523,8 +1483,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -1544,7 +1502,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersStatusBatchPatch: async (batchStatusDto?: BatchStatusDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagersStatusBatchPatch: async (batchStatusDto?: BatchStatusDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/managers/status/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1561,8 +1519,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -1580,7 +1536,6 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
 
 /**
  * ManagerApi - functional programming interface
- * @export
  */
 export const ManagerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ManagerApiAxiosParamCreator(configuration)
@@ -1592,11 +1547,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async accountManagerForgotPasswordPost(forgotPasswordDto?: ForgotPasswordDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async accountManagerForgotPasswordPost(forgotPasswordDto?: ForgotPasswordDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.accountManagerForgotPasswordPost(forgotPasswordDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.accountManagerForgotPasswordPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.accountManagerForgotPasswordPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1610,11 +1565,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async accountManagerInfoGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async accountManagerInfoGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.accountManagerInfoGet(siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.accountManagerInfoGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.accountManagerInfoGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1623,11 +1578,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async accountManagerPasswordPut(passwordDto?: PasswordDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async accountManagerPasswordPut(passwordDto?: PasswordDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.accountManagerPasswordPut(passwordDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.accountManagerPasswordPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.accountManagerPasswordPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1636,11 +1591,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async accountManagerRegisterPost(managerRegisterDto?: ManagerRegisterDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async accountManagerRegisterPost(managerRegisterDto?: ManagerRegisterDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.accountManagerRegisterPost(managerRegisterDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.accountManagerRegisterPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.accountManagerRegisterPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1649,11 +1604,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async accountManagerResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async accountManagerResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.accountManagerResetPasswordPut(resetPasswordByEmailDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.accountManagerResetPasswordPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.accountManagerResetPasswordPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1662,11 +1617,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerBatchDelete(ids?: Array<number>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerBatchDelete(ids?: Array<number>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerBatchDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerBatchDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerBatchDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1688,11 +1643,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerExportGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerExportGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1716,11 +1671,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1729,11 +1684,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1748,11 +1703,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerIdGet(id, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1762,11 +1717,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1776,11 +1731,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerIdPut(id: number, managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerIdPut(id: number, managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerIdPut(id, managersEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1789,11 +1744,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerIdUnlockPost(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerIdUnlockPost(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerIdUnlockPost(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerIdUnlockPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerIdUnlockPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1802,11 +1757,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerImportPost(file?: File, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerImportPost(file?: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerImportPost(file, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerImportPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerImportPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1815,11 +1770,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerImportTemplateGet(format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerImportTemplateGet(format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerImportTemplateGet(format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerImportTemplateGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerImportTemplateGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1828,11 +1783,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerPost(managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerPost(managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerPost(managersEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1841,11 +1796,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerStatusBatchPatch(batchStatusDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.adminManagerStatusBatchPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.adminManagerStatusBatchPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1854,11 +1809,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersBatchDelete(ids?: Array<number>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersBatchDelete(ids?: Array<number>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersBatchDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersBatchDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersBatchDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1880,11 +1835,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersExportGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersExportGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1908,11 +1863,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1921,11 +1876,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1940,11 +1895,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersIdGet(id, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1954,11 +1909,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1968,11 +1923,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersIdPut(id: number, managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersIdPut(id: number, managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersIdPut(id, managersEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1981,11 +1936,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersIdUnlockPost(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersIdUnlockPost(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersIdUnlockPost(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersIdUnlockPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersIdUnlockPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1994,11 +1949,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersImportPost(file?: File, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersImportPost(file?: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersImportPost(file, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersImportPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersImportPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -2007,11 +1962,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersImportTemplateGet(format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersImportTemplateGet(format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersImportTemplateGet(format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersImportTemplateGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersImportTemplateGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -2020,11 +1975,11 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersPost(managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersPost(managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersPost(managersEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -2033,18 +1988,17 @@ export const ManagerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagersStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagersStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagersStatusBatchPatch(batchStatusDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerApi.apiSystemManagersStatusBatchPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerApi.apiSystemManagersStatusBatchPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * ManagerApi - factory interface
- * @export
  */
 export const ManagerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = ManagerApiFp(configuration)
@@ -2056,7 +2010,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerForgotPasswordPost(forgotPasswordDto?: ForgotPasswordDto, options?: any): AxiosPromise<void> {
+        accountManagerForgotPasswordPost(forgotPasswordDto?: ForgotPasswordDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.accountManagerForgotPasswordPost(forgotPasswordDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2071,7 +2025,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerInfoGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        accountManagerInfoGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.accountManagerInfoGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2081,7 +2035,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerPasswordPut(passwordDto?: PasswordDto, options?: any): AxiosPromise<void> {
+        accountManagerPasswordPut(passwordDto?: PasswordDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.accountManagerPasswordPut(passwordDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2091,7 +2045,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerRegisterPost(managerRegisterDto?: ManagerRegisterDto, options?: any): AxiosPromise<void> {
+        accountManagerRegisterPost(managerRegisterDto?: ManagerRegisterDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.accountManagerRegisterPost(managerRegisterDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2101,7 +2055,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: any): AxiosPromise<void> {
+        accountManagerResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.accountManagerResetPasswordPut(resetPasswordByEmailDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2111,7 +2065,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerBatchDelete(ids?: Array<number>, options?: any): AxiosPromise<void> {
+        adminManagerBatchDelete(ids?: Array<number>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerBatchDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2134,7 +2088,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminManagerExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2159,7 +2113,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        adminManagerGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2169,7 +2123,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdDelete(id: number, options?: any): AxiosPromise<void> {
+        adminManagerIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2185,7 +2139,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminManagerIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2196,7 +2150,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        adminManagerIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2207,7 +2161,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdPut(id: number, managersEditDto?: ManagersEditDto, options?: any): AxiosPromise<void> {
+        adminManagerIdPut(id: number, managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerIdPut(id, managersEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2217,7 +2171,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerIdUnlockPost(id: number, options?: any): AxiosPromise<void> {
+        adminManagerIdUnlockPost(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerIdUnlockPost(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2227,7 +2181,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerImportPost(file?: File, options?: any): AxiosPromise<void> {
+        adminManagerImportPost(file?: File, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerImportPost(file, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2237,7 +2191,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerImportTemplateGet(format?: string, options?: any): AxiosPromise<void> {
+        adminManagerImportTemplateGet(format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerImportTemplateGet(format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2247,7 +2201,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerPost(managersEditDto?: ManagersEditDto, options?: any): AxiosPromise<void> {
+        adminManagerPost(managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerPost(managersEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2257,7 +2211,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: any): AxiosPromise<void> {
+        adminManagerStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerStatusBatchPatch(batchStatusDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2267,7 +2221,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersBatchDelete(ids?: Array<number>, options?: any): AxiosPromise<void> {
+        apiSystemManagersBatchDelete(ids?: Array<number>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersBatchDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2290,7 +2244,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemManagersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2315,7 +2269,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemManagersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2325,7 +2279,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdDelete(id: number, options?: any): AxiosPromise<void> {
+        apiSystemManagersIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2341,7 +2295,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemManagersIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2352,7 +2306,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemManagersIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2363,7 +2317,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdPut(id: number, managersEditDto?: ManagersEditDto, options?: any): AxiosPromise<void> {
+        apiSystemManagersIdPut(id: number, managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersIdPut(id, managersEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2373,7 +2327,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersIdUnlockPost(id: number, options?: any): AxiosPromise<void> {
+        apiSystemManagersIdUnlockPost(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersIdUnlockPost(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2383,7 +2337,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersImportPost(file?: File, options?: any): AxiosPromise<void> {
+        apiSystemManagersImportPost(file?: File, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersImportPost(file, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2393,7 +2347,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersImportTemplateGet(format?: string, options?: any): AxiosPromise<void> {
+        apiSystemManagersImportTemplateGet(format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersImportTemplateGet(format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2403,7 +2357,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersPost(managersEditDto?: ManagersEditDto, options?: any): AxiosPromise<void> {
+        apiSystemManagersPost(managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersPost(managersEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2413,7 +2367,7 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagersStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: any): AxiosPromise<void> {
+        apiSystemManagersStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagersStatusBatchPatch(batchStatusDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -2421,9 +2375,6 @@ export const ManagerApiFactory = function (configuration?: Configuration, basePa
 
 /**
  * ManagerApi - object-oriented interface
- * @export
- * @class ManagerApi
- * @extends {BaseAPI}
  */
 export class ManagerApi extends BaseAPI {
     /**
@@ -2432,9 +2383,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ForgotPasswordDto} [forgotPasswordDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public accountManagerForgotPasswordPost(forgotPasswordDto?: ForgotPasswordDto, options?: AxiosRequestConfig) {
+    public accountManagerForgotPasswordPost(forgotPasswordDto?: ForgotPasswordDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).accountManagerForgotPasswordPost(forgotPasswordDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2449,9 +2399,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public accountManagerInfoGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public accountManagerInfoGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).accountManagerInfoGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2461,9 +2410,8 @@ export class ManagerApi extends BaseAPI {
      * @param {PasswordDto} [passwordDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public accountManagerPasswordPut(passwordDto?: PasswordDto, options?: AxiosRequestConfig) {
+    public accountManagerPasswordPut(passwordDto?: PasswordDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).accountManagerPasswordPut(passwordDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2473,9 +2421,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ManagerRegisterDto} [managerRegisterDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public accountManagerRegisterPost(managerRegisterDto?: ManagerRegisterDto, options?: AxiosRequestConfig) {
+    public accountManagerRegisterPost(managerRegisterDto?: ManagerRegisterDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).accountManagerRegisterPost(managerRegisterDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2485,9 +2432,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ResetPasswordByEmailDto} [resetPasswordByEmailDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public accountManagerResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: AxiosRequestConfig) {
+    public accountManagerResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).accountManagerResetPasswordPut(resetPasswordByEmailDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2497,9 +2443,8 @@ export class ManagerApi extends BaseAPI {
      * @param {Array<number>} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerBatchDelete(ids?: Array<number>, options?: AxiosRequestConfig) {
+    public adminManagerBatchDelete(ids?: Array<number>, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerBatchDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2522,9 +2467,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminManagerExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2549,9 +2493,8 @@ export class ManagerApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public adminManagerGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2561,9 +2504,8 @@ export class ManagerApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerIdDelete(id: number, options?: AxiosRequestConfig) {
+    public adminManagerIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2579,9 +2521,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminManagerIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2592,9 +2533,8 @@ export class ManagerApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public adminManagerIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2605,9 +2545,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ManagersEditDto} [managersEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerIdPut(id: number, managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig) {
+    public adminManagerIdPut(id: number, managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerIdPut(id, managersEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2617,9 +2556,8 @@ export class ManagerApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerIdUnlockPost(id: number, options?: AxiosRequestConfig) {
+    public adminManagerIdUnlockPost(id: number, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerIdUnlockPost(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2629,9 +2567,8 @@ export class ManagerApi extends BaseAPI {
      * @param {File} [file] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerImportPost(file?: File, options?: AxiosRequestConfig) {
+    public adminManagerImportPost(file?: File, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerImportPost(file, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2641,9 +2578,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerImportTemplateGet(format?: string, options?: AxiosRequestConfig) {
+    public adminManagerImportTemplateGet(format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerImportTemplateGet(format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2653,9 +2589,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ManagersEditDto} [managersEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerPost(managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig) {
+    public adminManagerPost(managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerPost(managersEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2665,9 +2600,8 @@ export class ManagerApi extends BaseAPI {
      * @param {BatchStatusDto} [batchStatusDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public adminManagerStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: AxiosRequestConfig) {
+    public adminManagerStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).adminManagerStatusBatchPatch(batchStatusDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2677,9 +2611,8 @@ export class ManagerApi extends BaseAPI {
      * @param {Array<number>} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersBatchDelete(ids?: Array<number>, options?: AxiosRequestConfig) {
+    public apiSystemManagersBatchDelete(ids?: Array<number>, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersBatchDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2702,9 +2635,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemManagersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2729,9 +2661,8 @@ export class ManagerApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public apiSystemManagersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2741,9 +2672,8 @@ export class ManagerApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersIdDelete(id: number, options?: AxiosRequestConfig) {
+    public apiSystemManagersIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2759,9 +2689,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemManagersIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2772,9 +2701,8 @@ export class ManagerApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemManagersIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2785,9 +2713,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ManagersEditDto} [managersEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersIdPut(id: number, managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig) {
+    public apiSystemManagersIdPut(id: number, managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersIdPut(id, managersEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2797,9 +2724,8 @@ export class ManagerApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersIdUnlockPost(id: number, options?: AxiosRequestConfig) {
+    public apiSystemManagersIdUnlockPost(id: number, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersIdUnlockPost(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2809,9 +2735,8 @@ export class ManagerApi extends BaseAPI {
      * @param {File} [file] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersImportPost(file?: File, options?: AxiosRequestConfig) {
+    public apiSystemManagersImportPost(file?: File, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersImportPost(file, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2821,9 +2746,8 @@ export class ManagerApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersImportTemplateGet(format?: string, options?: AxiosRequestConfig) {
+    public apiSystemManagersImportTemplateGet(format?: string, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersImportTemplateGet(format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2833,9 +2757,8 @@ export class ManagerApi extends BaseAPI {
      * @param {ManagersEditDto} [managersEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersPost(managersEditDto?: ManagersEditDto, options?: AxiosRequestConfig) {
+    public apiSystemManagersPost(managersEditDto?: ManagersEditDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersPost(managersEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2845,9 +2768,8 @@ export class ManagerApi extends BaseAPI {
      * @param {BatchStatusDto} [batchStatusDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerApi
      */
-    public apiSystemManagersStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: AxiosRequestConfig) {
+    public apiSystemManagersStatusBatchPatch(batchStatusDto?: BatchStatusDto, options?: RawAxiosRequestConfig) {
         return ManagerApiFp(this.configuration).apiSystemManagersStatusBatchPatch(batchStatusDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

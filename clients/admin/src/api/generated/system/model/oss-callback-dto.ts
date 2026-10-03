@@ -14,41 +14,11 @@
 
 
 
-/**
- * 
- * @export
- * @interface OssCallbackDto
- */
 export interface OssCallbackDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof OssCallbackDto
-     */
     'objectKey'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof OssCallbackDto
-     */
     'originalName'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof OssCallbackDto
-     */
     'fileSize'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof OssCallbackDto
-     */
     'contentType'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof OssCallbackDto
-     */
     'sha256'?: string | null;
 }
 

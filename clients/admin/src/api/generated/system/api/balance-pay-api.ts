@@ -14,18 +14,17 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { BalancePayDto } from '../model';
+import type { BalancePayDto } from '../model';
 /**
  * BalancePayApi - axios parameter creator
- * @export
  */
 export const BalancePayApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -36,7 +35,7 @@ export const BalancePayApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemBalancePayPost: async (balancePayDto?: BalancePayDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemBalancePayPost: async (balancePayDto?: BalancePayDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/balance-pay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -53,8 +52,6 @@ export const BalancePayApiAxiosParamCreator = function (configuration?: Configur
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -74,7 +71,7 @@ export const BalancePayApiAxiosParamCreator = function (configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        balancePayPost: async (balancePayDto?: BalancePayDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        balancePayPost: async (balancePayDto?: BalancePayDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/BalancePay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -91,8 +88,6 @@ export const BalancePayApiAxiosParamCreator = function (configuration?: Configur
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -110,7 +105,6 @@ export const BalancePayApiAxiosParamCreator = function (configuration?: Configur
 
 /**
  * BalancePayApi - functional programming interface
- * @export
  */
 export const BalancePayApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = BalancePayApiAxiosParamCreator(configuration)
@@ -122,11 +116,11 @@ export const BalancePayApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemBalancePayPost(balancePayDto?: BalancePayDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemBalancePayPost(balancePayDto?: BalancePayDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemBalancePayPost(balancePayDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['BalancePayApi.apiSystemBalancePayPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BalancePayApi.apiSystemBalancePayPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -135,18 +129,17 @@ export const BalancePayApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async balancePayPost(balancePayDto?: BalancePayDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async balancePayPost(balancePayDto?: BalancePayDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.balancePayPost(balancePayDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['BalancePayApi.balancePayPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BalancePayApi.balancePayPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * BalancePayApi - factory interface
- * @export
  */
 export const BalancePayApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = BalancePayApiFp(configuration)
@@ -158,7 +151,7 @@ export const BalancePayApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemBalancePayPost(balancePayDto?: BalancePayDto, options?: any): AxiosPromise<void> {
+        apiSystemBalancePayPost(balancePayDto?: BalancePayDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemBalancePayPost(balancePayDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -168,7 +161,7 @@ export const BalancePayApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        balancePayPost(balancePayDto?: BalancePayDto, options?: any): AxiosPromise<void> {
+        balancePayPost(balancePayDto?: BalancePayDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.balancePayPost(balancePayDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -176,9 +169,6 @@ export const BalancePayApiFactory = function (configuration?: Configuration, bas
 
 /**
  * BalancePayApi - object-oriented interface
- * @export
- * @class BalancePayApi
- * @extends {BaseAPI}
  */
 export class BalancePayApi extends BaseAPI {
     /**
@@ -187,9 +177,8 @@ export class BalancePayApi extends BaseAPI {
      * @param {BalancePayDto} [balancePayDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof BalancePayApi
      */
-    public apiSystemBalancePayPost(balancePayDto?: BalancePayDto, options?: AxiosRequestConfig) {
+    public apiSystemBalancePayPost(balancePayDto?: BalancePayDto, options?: RawAxiosRequestConfig) {
         return BalancePayApiFp(this.configuration).apiSystemBalancePayPost(balancePayDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -199,9 +188,8 @@ export class BalancePayApi extends BaseAPI {
      * @param {BalancePayDto} [balancePayDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof BalancePayApi
      */
-    public balancePayPost(balancePayDto?: BalancePayDto, options?: AxiosRequestConfig) {
+    public balancePayPost(balancePayDto?: BalancePayDto, options?: RawAxiosRequestConfig) {
         return BalancePayApiFp(this.configuration).balancePayPost(balancePayDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

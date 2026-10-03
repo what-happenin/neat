@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface PasswordDto
- */
 export interface PasswordDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordDto
-     */
     'password': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordDto
-     */
     'newPassword': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PasswordDto
-     */
     'confirmPassword': string;
 }
 

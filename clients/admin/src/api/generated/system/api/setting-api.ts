@@ -14,26 +14,25 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { ConfigType } from '../model';
+import type { ConfigType } from '../model';
 // @ts-ignore
-import { MemberConfigDto } from '../model';
+import type { MemberConfigDto } from '../model';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 // @ts-ignore
-import { SmsMessageDto } from '../model';
+import type { SmsMessageDto } from '../model';
 // @ts-ignore
-import { SysConfigDto } from '../model';
+import type { SysConfigDto } from '../model';
 /**
  * SettingApi - axios parameter creator
- * @export
  */
 export const SettingApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -44,7 +43,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingCenterConfigGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSettingCenterConfigGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/setting/center/config`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -62,7 +61,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -80,7 +78,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingMemberconfigPut: async (memberConfigDto?: MemberConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSettingMemberconfigPut: async (memberConfigDto?: MemberConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/setting/memberconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -97,8 +95,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -119,7 +115,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingSmsAccountTestPost: async (smsMessageDto?: SmsMessageDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSettingSmsAccountTestPost: async (smsMessageDto?: SmsMessageDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/setting/sms/account/test`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -136,8 +132,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -158,7 +152,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingSysconfigPatch: async (operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSettingSysconfigPatch: async (operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/setting/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -175,8 +169,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -197,7 +189,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingSysconfigPut: async (sysConfigDto?: SysConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSettingSysconfigPut: async (sysConfigDto?: SysConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/setting/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -214,8 +206,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -236,7 +226,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingTypeGet: async (type: ConfigType, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSettingTypeGet: async (type: ConfigType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('adminSettingTypeGet', 'type', type)
             const localVarPath = `/admin/setting/{type}`
@@ -257,7 +247,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -274,7 +263,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsCenterConfigGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSettingsCenterConfigGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/settings/center/config`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -292,7 +281,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -310,7 +298,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsMemberconfigPut: async (memberConfigDto?: MemberConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSettingsMemberconfigPut: async (memberConfigDto?: MemberConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/settings/memberconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -327,8 +315,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -349,7 +335,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsSmsAccountTestPost: async (smsMessageDto?: SmsMessageDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSettingsSmsAccountTestPost: async (smsMessageDto?: SmsMessageDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/settings/sms/account/test`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -366,8 +352,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -388,7 +372,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsSysconfigPatch: async (operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSettingsSysconfigPatch: async (operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/settings/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -405,8 +389,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -427,7 +409,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsSysconfigPut: async (sysConfigDto?: SysConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSettingsSysconfigPut: async (sysConfigDto?: SysConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/settings/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -444,8 +426,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -466,7 +446,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsTypeGet: async (type: ConfigType, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSettingsTypeGet: async (type: ConfigType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('apiSystemSettingsTypeGet', 'type', type)
             const localVarPath = `/api/system/settings/{type}`
@@ -487,7 +467,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -505,7 +484,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @deprecated
          * @throws {RequiredError}
          */
-        clientSettingTypeGet: async (type: ConfigType, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        clientSettingTypeGet: async (type: ConfigType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('clientSettingTypeGet', 'type', type)
             const localVarPath = `/client/setting/{type}`
@@ -526,7 +505,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -541,7 +519,6 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
 
 /**
  * SettingApi - functional programming interface
- * @export
  */
 export const SettingApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SettingApiAxiosParamCreator(configuration)
@@ -553,11 +530,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async adminSettingCenterConfigGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSettingCenterConfigGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSettingCenterConfigGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.adminSettingCenterConfigGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.adminSettingCenterConfigGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -567,11 +544,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async adminSettingMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSettingMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSettingMemberconfigPut(memberConfigDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.adminSettingMemberconfigPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.adminSettingMemberconfigPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -581,11 +558,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async adminSettingSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSettingSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSettingSmsAccountTestPost(smsMessageDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.adminSettingSmsAccountTestPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.adminSettingSmsAccountTestPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -595,11 +572,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async adminSettingSysconfigPatch(operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSettingSysconfigPatch(operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSettingSysconfigPatch(operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.adminSettingSysconfigPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.adminSettingSysconfigPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -609,11 +586,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async adminSettingSysconfigPut(sysConfigDto?: SysConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSettingSysconfigPut(sysConfigDto?: SysConfigDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSettingSysconfigPut(sysConfigDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.adminSettingSysconfigPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.adminSettingSysconfigPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -623,11 +600,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async adminSettingTypeGet(type: ConfigType, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSettingTypeGet(type: ConfigType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSettingTypeGet(type, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.adminSettingTypeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.adminSettingTypeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -636,11 +613,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemSettingsCenterConfigGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSettingsCenterConfigGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSettingsCenterConfigGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.apiSystemSettingsCenterConfigGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.apiSystemSettingsCenterConfigGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -650,11 +627,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemSettingsMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSettingsMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSettingsMemberconfigPut(memberConfigDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.apiSystemSettingsMemberconfigPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.apiSystemSettingsMemberconfigPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -664,11 +641,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemSettingsSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSettingsSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSettingsSmsAccountTestPost(smsMessageDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.apiSystemSettingsSmsAccountTestPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.apiSystemSettingsSmsAccountTestPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -678,11 +655,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemSettingsSysconfigPatch(operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSettingsSysconfigPatch(operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSettingsSysconfigPatch(operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.apiSystemSettingsSysconfigPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.apiSystemSettingsSysconfigPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -692,11 +669,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemSettingsSysconfigPut(sysConfigDto?: SysConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSettingsSysconfigPut(sysConfigDto?: SysConfigDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSettingsSysconfigPut(sysConfigDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.apiSystemSettingsSysconfigPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.apiSystemSettingsSysconfigPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -706,11 +683,11 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async apiSystemSettingsTypeGet(type: ConfigType, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSettingsTypeGet(type: ConfigType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSettingsTypeGet(type, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.apiSystemSettingsTypeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.apiSystemSettingsTypeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -720,18 +697,17 @@ export const SettingApiFp = function(configuration?: Configuration) {
          * @deprecated
          * @throws {RequiredError}
          */
-        async clientSettingTypeGet(type: ConfigType, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async clientSettingTypeGet(type: ConfigType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.clientSettingTypeGet(type, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SettingApi.clientSettingTypeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingApi.clientSettingTypeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * SettingApi - factory interface
- * @export
  */
 export const SettingApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = SettingApiFp(configuration)
@@ -743,7 +719,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingCenterConfigGet(options?: any): AxiosPromise<void> {
+        adminSettingCenterConfigGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSettingCenterConfigGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -754,7 +730,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: any): AxiosPromise<void> {
+        adminSettingMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSettingMemberconfigPut(memberConfigDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -765,7 +741,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: any): AxiosPromise<void> {
+        adminSettingSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSettingSmsAccountTestPost(smsMessageDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -776,7 +752,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingSysconfigPatch(operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        adminSettingSysconfigPatch(operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSettingSysconfigPatch(operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -787,7 +763,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingSysconfigPut(sysConfigDto?: SysConfigDto, options?: any): AxiosPromise<void> {
+        adminSettingSysconfigPut(sysConfigDto?: SysConfigDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSettingSysconfigPut(sysConfigDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -798,7 +774,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        adminSettingTypeGet(type: ConfigType, options?: any): AxiosPromise<void> {
+        adminSettingTypeGet(type: ConfigType, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSettingTypeGet(type, options).then((request) => request(axios, basePath));
         },
         /**
@@ -808,7 +784,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsCenterConfigGet(options?: any): AxiosPromise<void> {
+        apiSystemSettingsCenterConfigGet(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSettingsCenterConfigGet(options).then((request) => request(axios, basePath));
         },
         /**
@@ -819,7 +795,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: any): AxiosPromise<void> {
+        apiSystemSettingsMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSettingsMemberconfigPut(memberConfigDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -830,7 +806,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: any): AxiosPromise<void> {
+        apiSystemSettingsSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSettingsSmsAccountTestPost(smsMessageDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -841,7 +817,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsSysconfigPatch(operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemSettingsSysconfigPatch(operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSettingsSysconfigPatch(operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -852,7 +828,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsSysconfigPut(sysConfigDto?: SysConfigDto, options?: any): AxiosPromise<void> {
+        apiSystemSettingsSysconfigPut(sysConfigDto?: SysConfigDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSettingsSysconfigPut(sysConfigDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -863,7 +839,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        apiSystemSettingsTypeGet(type: ConfigType, options?: any): AxiosPromise<void> {
+        apiSystemSettingsTypeGet(type: ConfigType, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSettingsTypeGet(type, options).then((request) => request(axios, basePath));
         },
         /**
@@ -874,7 +850,7 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
          * @deprecated
          * @throws {RequiredError}
          */
-        clientSettingTypeGet(type: ConfigType, options?: any): AxiosPromise<void> {
+        clientSettingTypeGet(type: ConfigType, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.clientSettingTypeGet(type, options).then((request) => request(axios, basePath));
         },
     };
@@ -882,9 +858,6 @@ export const SettingApiFactory = function (configuration?: Configuration, basePa
 
 /**
  * SettingApi - object-oriented interface
- * @export
- * @class SettingApi
- * @extends {BaseAPI}
  */
 export class SettingApi extends BaseAPI {
     /**
@@ -893,9 +866,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public adminSettingCenterConfigGet(options?: AxiosRequestConfig) {
+    public adminSettingCenterConfigGet(options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).adminSettingCenterConfigGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -906,9 +878,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public adminSettingMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: AxiosRequestConfig) {
+    public adminSettingMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).adminSettingMemberconfigPut(memberConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -919,9 +890,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public adminSettingSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: AxiosRequestConfig) {
+    public adminSettingSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).adminSettingSmsAccountTestPost(smsMessageDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -932,9 +902,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public adminSettingSysconfigPatch(operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public adminSettingSysconfigPatch(operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).adminSettingSysconfigPatch(operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -945,9 +914,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public adminSettingSysconfigPut(sysConfigDto?: SysConfigDto, options?: AxiosRequestConfig) {
+    public adminSettingSysconfigPut(sysConfigDto?: SysConfigDto, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).adminSettingSysconfigPut(sysConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -958,9 +926,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public adminSettingTypeGet(type: ConfigType, options?: AxiosRequestConfig) {
+    public adminSettingTypeGet(type: ConfigType, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).adminSettingTypeGet(type, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -970,9 +937,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public apiSystemSettingsCenterConfigGet(options?: AxiosRequestConfig) {
+    public apiSystemSettingsCenterConfigGet(options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).apiSystemSettingsCenterConfigGet(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -983,9 +949,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public apiSystemSettingsMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: AxiosRequestConfig) {
+    public apiSystemSettingsMemberconfigPut(memberConfigDto?: MemberConfigDto, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).apiSystemSettingsMemberconfigPut(memberConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -996,9 +961,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public apiSystemSettingsSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: AxiosRequestConfig) {
+    public apiSystemSettingsSmsAccountTestPost(smsMessageDto?: SmsMessageDto, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).apiSystemSettingsSmsAccountTestPost(smsMessageDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1009,9 +973,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public apiSystemSettingsSysconfigPatch(operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemSettingsSysconfigPatch(operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).apiSystemSettingsSysconfigPatch(operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1022,9 +985,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public apiSystemSettingsSysconfigPut(sysConfigDto?: SysConfigDto, options?: AxiosRequestConfig) {
+    public apiSystemSettingsSysconfigPut(sysConfigDto?: SysConfigDto, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).apiSystemSettingsSysconfigPut(sysConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1035,9 +997,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public apiSystemSettingsTypeGet(type: ConfigType, options?: AxiosRequestConfig) {
+    public apiSystemSettingsTypeGet(type: ConfigType, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).apiSystemSettingsTypeGet(type, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1048,9 +1009,8 @@ export class SettingApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @deprecated
      * @throws {RequiredError}
-     * @memberof SettingApi
      */
-    public clientSettingTypeGet(type: ConfigType, options?: AxiosRequestConfig) {
+    public clientSettingTypeGet(type: ConfigType, options?: RawAxiosRequestConfig) {
         return SettingApiFp(this.configuration).clientSettingTypeGet(type, options).then((request) => request(this.axios, this.basePath));
     }
 }

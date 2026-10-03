@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 // @ts-ignore
-import { SiteMenusEditDto } from '../model';
+import type { SiteMenusEditDto } from '../model';
 /**
  * SiteMenuApi - axios parameter creator
- * @export
  */
 export const SiteMenuApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -38,7 +37,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/site/menu`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -60,7 +59,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -77,7 +75,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteMenuIdDelete', 'id', id)
             const localVarPath = `/admin/site/menu/{id}`
@@ -98,7 +96,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -121,7 +118,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteMenuIdGet', 'id', id)
             const localVarPath = `/admin/site/menu/{id}`
@@ -166,7 +163,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -184,7 +180,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteMenuIdPatch', 'id', id)
             const localVarPath = `/admin/site/menu/{id}`
@@ -204,8 +200,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -226,7 +220,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdPut: async (id: number, siteMenusEditDto?: SiteMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuIdPut: async (id: number, siteMenusEditDto?: SiteMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteMenuIdPut', 'id', id)
             const localVarPath = `/admin/site/menu/{id}`
@@ -246,8 +240,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -270,7 +262,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/site/menu/options`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -304,7 +296,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -321,7 +312,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuPost: async (siteMenusEditDto?: SiteMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuPost: async (siteMenusEditDto?: SiteMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/site/menu`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -338,8 +329,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -361,7 +350,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteMenuTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/site/menu/tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -391,7 +380,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -408,7 +396,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/site-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -430,7 +418,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -447,7 +434,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteMenusIdDelete', 'id', id)
             const localVarPath = `/api/system/site-menus/{id}`
@@ -468,7 +455,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -491,7 +477,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteMenusIdGet', 'id', id)
             const localVarPath = `/api/system/site-menus/{id}`
@@ -536,7 +522,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -554,7 +539,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteMenusIdPatch', 'id', id)
             const localVarPath = `/api/system/site-menus/{id}`
@@ -574,8 +559,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -596,7 +579,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdPut: async (id: number, siteMenusEditDto?: SiteMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusIdPut: async (id: number, siteMenusEditDto?: SiteMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteMenusIdPut', 'id', id)
             const localVarPath = `/api/system/site-menus/{id}`
@@ -616,8 +599,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -640,7 +621,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/site-menus/options`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -674,7 +655,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -691,7 +671,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusPost: async (siteMenusEditDto?: SiteMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusPost: async (siteMenusEditDto?: SiteMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/site-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -708,8 +688,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -731,7 +709,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteMenusTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/site-menus/tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -761,7 +739,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -784,7 +761,7 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientSiteMenuParentIdGet: async (parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        clientSiteMenuParentIdGet: async (parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'parentId' is not null or undefined
             assertParamExists('clientSiteMenuParentIdGet', 'parentId', parentId)
             const localVarPath = `/client/site/menu/{parentId}`
@@ -829,7 +806,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -844,7 +820,6 @@ export const SiteMenuApiAxiosParamCreator = function (configuration?: Configurat
 
 /**
  * SiteMenuApi - functional programming interface
- * @export
  */
 export const SiteMenuApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SiteMenuApiAxiosParamCreator(configuration)
@@ -856,11 +831,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -869,11 +844,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -888,11 +863,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuIdGet(id, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -902,11 +877,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -916,11 +891,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuIdPut(id, siteMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -932,11 +907,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuOptionsGet(keyword, parentId, isActive, limit, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuOptionsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuOptionsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -945,11 +920,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuPost(siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuPost(siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuPost(siteMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -960,11 +935,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteMenuTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteMenuTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteMenuTreeGet(keyword, isActive, parentId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.adminSiteMenuTreeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.adminSiteMenuTreeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -973,11 +948,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -986,11 +961,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1005,11 +980,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusIdGet(id, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1019,11 +994,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1033,11 +1008,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusIdPut(id, siteMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1049,11 +1024,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusOptionsGet(keyword, parentId, isActive, limit, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusOptionsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusOptionsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1062,11 +1037,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusPost(siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusPost(siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusPost(siteMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1077,11 +1052,11 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteMenusTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteMenusTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteMenusTreeGet(keyword, isActive, parentId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusTreeGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.apiSystemSiteMenusTreeGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1096,18 +1071,17 @@ export const SiteMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async clientSiteMenuParentIdGet(parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async clientSiteMenuParentIdGet(parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.clientSiteMenuParentIdGet(parentId, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteMenuApi.clientSiteMenuParentIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SiteMenuApi.clientSiteMenuParentIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * SiteMenuApi - factory interface
- * @export
  */
 export const SiteMenuApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = SiteMenuApiFp(configuration)
@@ -1119,7 +1093,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuDelete(ids?: string, options?: any): AxiosPromise<void> {
+        adminSiteMenuDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1129,7 +1103,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdDelete(id: number, options?: any): AxiosPromise<void> {
+        adminSiteMenuIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1145,7 +1119,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminSiteMenuIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1156,7 +1130,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        adminSiteMenuIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1167,7 +1141,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: any): AxiosPromise<void> {
+        adminSiteMenuIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuIdPut(id, siteMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1180,7 +1154,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: any): AxiosPromise<void> {
+        adminSiteMenuOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuOptionsGet(keyword, parentId, isActive, limit, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1190,7 +1164,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuPost(siteMenusEditDto?: SiteMenusEditDto, options?: any): AxiosPromise<void> {
+        adminSiteMenuPost(siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuPost(siteMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1202,7 +1176,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteMenuTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: any): AxiosPromise<void> {
+        adminSiteMenuTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteMenuTreeGet(keyword, isActive, parentId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1212,7 +1186,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusDelete(ids?: string, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1222,7 +1196,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdDelete(id: number, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1238,7 +1212,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1249,7 +1223,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1260,7 +1234,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusIdPut(id, siteMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1273,7 +1247,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusOptionsGet(keyword, parentId, isActive, limit, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1283,7 +1257,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusPost(siteMenusEditDto?: SiteMenusEditDto, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusPost(siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusPost(siteMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1295,7 +1269,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteMenusTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: any): AxiosPromise<void> {
+        apiSystemSiteMenusTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteMenusTreeGet(keyword, isActive, parentId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1311,7 +1285,7 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientSiteMenuParentIdGet(parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        clientSiteMenuParentIdGet(parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.clientSiteMenuParentIdGet(parentId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
     };
@@ -1319,9 +1293,6 @@ export const SiteMenuApiFactory = function (configuration?: Configuration, baseP
 
 /**
  * SiteMenuApi - object-oriented interface
- * @export
- * @class SiteMenuApi
- * @extends {BaseAPI}
  */
 export class SiteMenuApi extends BaseAPI {
     /**
@@ -1330,9 +1301,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuDelete(ids?: string, options?: AxiosRequestConfig) {
+    public adminSiteMenuDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1342,9 +1312,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuIdDelete(id: number, options?: AxiosRequestConfig) {
+    public adminSiteMenuIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1360,9 +1329,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminSiteMenuIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1373,9 +1341,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public adminSiteMenuIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1386,9 +1353,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {SiteMenusEditDto} [siteMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig) {
+    public adminSiteMenuIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuIdPut(id, siteMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1401,9 +1367,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {number} [limit] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: AxiosRequestConfig) {
+    public adminSiteMenuOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuOptionsGet(keyword, parentId, isActive, limit, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1413,9 +1378,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {SiteMenusEditDto} [siteMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuPost(siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig) {
+    public adminSiteMenuPost(siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuPost(siteMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1427,9 +1391,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {number} [parentId] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public adminSiteMenuTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig) {
+    public adminSiteMenuTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).adminSiteMenuTreeGet(keyword, isActive, parentId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1439,9 +1402,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusDelete(ids?: string, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1451,9 +1413,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusIdDelete(id: number, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusIdDelete(id: number, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1469,9 +1430,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1482,9 +1442,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1495,9 +1454,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {SiteMenusEditDto} [siteMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusIdPut(id: number, siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusIdPut(id, siteMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1510,9 +1468,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {number} [limit] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusOptionsGet(keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusOptionsGet(keyword, parentId, isActive, limit, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1522,9 +1479,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {SiteMenusEditDto} [siteMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusPost(siteMenusEditDto?: SiteMenusEditDto, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusPost(siteMenusEditDto?: SiteMenusEditDto, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusPost(siteMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1536,9 +1492,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {number} [parentId] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public apiSystemSiteMenusTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig) {
+    public apiSystemSiteMenusTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).apiSystemSiteMenusTreeGet(keyword, isActive, parentId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1554,9 +1509,8 @@ export class SiteMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteMenuApi
      */
-    public clientSiteMenuParentIdGet(parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public clientSiteMenuParentIdGet(parentId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return SiteMenuApiFp(this.configuration).clientSiteMenuParentIdGet(parentId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 }

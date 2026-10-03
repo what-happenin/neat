@@ -14,59 +14,14 @@
 
 
 
-/**
- * 
- * @export
- * @interface CodeGenConfigDto
- */
 export interface CodeGenConfigDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof CodeGenConfigDto
-     */
     'entityName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof CodeGenConfigDto
-     */
     'moduleName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof CodeGenConfigDto
-     */
     'featureName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof CodeGenConfigDto
-     */
     'chineseName'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof CodeGenConfigDto
-     */
     'generateService'?: boolean;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof CodeGenConfigDto
-     */
     'generateController'?: boolean;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof CodeGenConfigDto
-     */
     'generateVueApi'?: boolean;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof CodeGenConfigDto
-     */
     'generateVuePages'?: boolean;
 }
 

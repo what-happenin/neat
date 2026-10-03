@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface ResetPasswordByEmailDto
- */
 export interface ResetPasswordByEmailDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof ResetPasswordByEmailDto
-     */
     'email': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ResetPasswordByEmailDto
-     */
     'token': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ResetPasswordByEmailDto
-     */
     'newPassword': string;
 }
 

@@ -15,121 +15,26 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { JobStatus } from './job-status';
+import type { JobStatus } from './job-status';
 
-/**
- * 
- * @export
- * @interface Job
- */
 export interface Job {
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'id'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'createdTime'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'createdBy'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'createId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'modifiedTime'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'modifiedBy'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'orgId'?: number | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof Job
-     */
     'isDeleted'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'deletedTime'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'jobCategory': string;
-    /**
-     * 
-     * @type {JobStatus}
-     * @memberof Job
-     */
     'status'?: JobStatus;
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'total'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'succeeded'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'failed'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof Job
-     */
     'progress'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'startedAt'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'finishedAt'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Job
-     */
     'metaJson'?: string | null;
 }
 

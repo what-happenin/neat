@@ -14,18 +14,17 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 /**
- * SiteOAuthLoginApi - axios parameter creator
- * @export
+ * OAuthLoginRecordApi - axios parameter creator
  */
-export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Configuration) {
+export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
          * 
@@ -34,7 +33,7 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthLoginDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteOauthLoginDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/site/oauth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -56,7 +55,6 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -80,7 +78,7 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthLoginGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteOauthLoginGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/site/oauth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -130,7 +128,6 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -147,7 +144,7 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthLoginIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSiteOauthLoginIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteOauthLoginIdDelete', 'id', id)
             const localVarPath = `/admin/site/oauth/login/{id}`
@@ -168,7 +165,6 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -185,7 +181,7 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteOauthLoginsDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteOauthLoginsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/site-oauth-logins`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -207,7 +203,6 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -231,7 +226,7 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteOauthLoginsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteOauthLoginsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/site-oauth-logins`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -281,7 +276,6 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -298,7 +292,7 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteOauthLoginsIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemSiteOauthLoginsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteOauthLoginsIdDelete', 'id', id)
             const localVarPath = `/api/system/site-oauth-logins/{id}`
@@ -319,7 +313,6 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -333,11 +326,10 @@ export const SiteOAuthLoginApiAxiosParamCreator = function (configuration?: Conf
 };
 
 /**
- * SiteOAuthLoginApi - functional programming interface
- * @export
+ * OAuthLoginRecordApi - functional programming interface
  */
-export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = SiteOAuthLoginApiAxiosParamCreator(configuration)
+export const OAuthLoginRecordApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = OAuthLoginRecordApiAxiosParamCreator(configuration)
     return {
         /**
          * 
@@ -346,11 +338,11 @@ export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthLoginDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteOauthLoginDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthLoginDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthLoginApi.adminSiteOauthLoginDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthLoginRecordApi.adminSiteOauthLoginDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -366,11 +358,11 @@ export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthLoginGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteOauthLoginGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthLoginGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthLoginApi.adminSiteOauthLoginGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthLoginRecordApi.adminSiteOauthLoginGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -379,11 +371,11 @@ export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthLoginIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminSiteOauthLoginIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthLoginIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthLoginApi.adminSiteOauthLoginIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthLoginRecordApi.adminSiteOauthLoginIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -392,11 +384,11 @@ export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteOauthLoginsDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteOauthLoginsDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthLoginsDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthLoginApi.apiSystemSiteOauthLoginsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthLoginRecordApi.apiSystemSiteOauthLoginsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -412,11 +404,11 @@ export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteOauthLoginsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteOauthLoginsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthLoginsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthLoginApi.apiSystemSiteOauthLoginsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthLoginRecordApi.apiSystemSiteOauthLoginsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -425,21 +417,20 @@ export const SiteOAuthLoginApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemSiteOauthLoginsIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemSiteOauthLoginsIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthLoginsIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthLoginApi.apiSystemSiteOauthLoginsIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthLoginRecordApi.apiSystemSiteOauthLoginsIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
- * SiteOAuthLoginApi - factory interface
- * @export
+ * OAuthLoginRecordApi - factory interface
  */
-export const SiteOAuthLoginApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = SiteOAuthLoginApiFp(configuration)
+export const OAuthLoginRecordApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = OAuthLoginRecordApiFp(configuration)
     return {
         /**
          * 
@@ -448,7 +439,7 @@ export const SiteOAuthLoginApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthLoginDelete(ids?: string, options?: any): AxiosPromise<void> {
+        adminSiteOauthLoginDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteOauthLoginDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -465,7 +456,7 @@ export const SiteOAuthLoginApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthLoginGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        adminSiteOauthLoginGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteOauthLoginGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -475,7 +466,7 @@ export const SiteOAuthLoginApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthLoginIdDelete(id: number, options?: any): AxiosPromise<void> {
+        adminSiteOauthLoginIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminSiteOauthLoginIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -485,7 +476,7 @@ export const SiteOAuthLoginApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteOauthLoginsDelete(ids?: string, options?: any): AxiosPromise<void> {
+        apiSystemSiteOauthLoginsDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteOauthLoginsDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -502,7 +493,7 @@ export const SiteOAuthLoginApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteOauthLoginsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemSiteOauthLoginsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteOauthLoginsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -512,29 +503,25 @@ export const SiteOAuthLoginApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemSiteOauthLoginsIdDelete(id: number, options?: any): AxiosPromise<void> {
+        apiSystemSiteOauthLoginsIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemSiteOauthLoginsIdDelete(id, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
- * SiteOAuthLoginApi - object-oriented interface
- * @export
- * @class SiteOAuthLoginApi
- * @extends {BaseAPI}
+ * OAuthLoginRecordApi - object-oriented interface
  */
-export class SiteOAuthLoginApi extends BaseAPI {
+export class OAuthLoginRecordApi extends BaseAPI {
     /**
      * 
      * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth/login?ids=1,2,3
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthLoginApi
      */
-    public adminSiteOauthLoginDelete(ids?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthLoginApiFp(this.configuration).adminSiteOauthLoginDelete(ids, options).then((request) => request(this.axios, this.basePath));
+    public adminSiteOauthLoginDelete(ids?: string, options?: RawAxiosRequestConfig) {
+        return OAuthLoginRecordApiFp(this.configuration).adminSiteOauthLoginDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -550,10 +537,9 @@ export class SiteOAuthLoginApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthLoginApi
      */
-    public adminSiteOauthLoginGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return SiteOAuthLoginApiFp(this.configuration).adminSiteOauthLoginGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public adminSiteOauthLoginGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return OAuthLoginRecordApiFp(this.configuration).adminSiteOauthLoginGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -562,10 +548,9 @@ export class SiteOAuthLoginApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthLoginApi
      */
-    public adminSiteOauthLoginIdDelete(id: number, options?: AxiosRequestConfig) {
-        return SiteOAuthLoginApiFp(this.configuration).adminSiteOauthLoginIdDelete(id, options).then((request) => request(this.axios, this.basePath));
+    public adminSiteOauthLoginIdDelete(id: number, options?: RawAxiosRequestConfig) {
+        return OAuthLoginRecordApiFp(this.configuration).adminSiteOauthLoginIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -574,10 +559,9 @@ export class SiteOAuthLoginApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthLoginApi
      */
-    public apiSystemSiteOauthLoginsDelete(ids?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthLoginApiFp(this.configuration).apiSystemSiteOauthLoginsDelete(ids, options).then((request) => request(this.axios, this.basePath));
+    public apiSystemSiteOauthLoginsDelete(ids?: string, options?: RawAxiosRequestConfig) {
+        return OAuthLoginRecordApiFp(this.configuration).apiSystemSiteOauthLoginsDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -593,10 +577,9 @@ export class SiteOAuthLoginApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthLoginApi
      */
-    public apiSystemSiteOauthLoginsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return SiteOAuthLoginApiFp(this.configuration).apiSystemSiteOauthLoginsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public apiSystemSiteOauthLoginsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return OAuthLoginRecordApiFp(this.configuration).apiSystemSiteOauthLoginsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -605,10 +588,9 @@ export class SiteOAuthLoginApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthLoginApi
      */
-    public apiSystemSiteOauthLoginsIdDelete(id: number, options?: AxiosRequestConfig) {
-        return SiteOAuthLoginApiFp(this.configuration).apiSystemSiteOauthLoginsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
+    public apiSystemSiteOauthLoginsIdDelete(id: number, options?: RawAxiosRequestConfig) {
+        return OAuthLoginRecordApiFp(this.configuration).apiSystemSiteOauthLoginsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

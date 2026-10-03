@@ -2,6 +2,7 @@ using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
 using Domain.OAuth.QQ;
+using Domain.Enums.System;
 using Microsoft.AspNetCore.Http;
 using Core.Infrastructure.Http;
 
@@ -25,7 +26,7 @@ namespace Services.OAuth
         public async Task<string> OAuth2UrlAsync(int siteId, string? type, string? redirectUri)
         {
             //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
             if (model == null)
             {
                 throw new ResponseException("授权平台设置有误，请联系客服");
@@ -40,7 +41,7 @@ namespace Services.OAuth
         public async Task<int> OAuth2SignInAsync(int siteId, string? type, string? code, string? redirectUri)
         {
             //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == 0);
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == QQConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
             if (model == null)
             {
                 throw new ResponseException("授权平台设置有误，请联系客服");

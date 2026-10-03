@@ -14,47 +14,12 @@
 
 
 
-/**
- * 
- * @export
- * @interface WeChatPayDto
- */
 export interface WeChatPayDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof WeChatPayDto
-     */
     'outTradeNo': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof WeChatPayDto
-     */
     'description': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof WeChatPayDto
-     */
     'paymentId'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof WeChatPayDto
-     */
     'total'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof WeChatPayDto
-     */
     'returnUri'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof WeChatPayDto
-     */
     'code'?: string | null;
 }
 

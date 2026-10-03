@@ -14,32 +14,31 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 // @ts-ignore
-import { SiteOAuthsEditDto } from '../model';
+import type { SitePaymentsEditDto } from '../model';
 /**
- * SiteOAuthApi - axios parameter creator
- * @export
+ * SitePaymentApi - axios parameter creator
  */
-export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configuration) {
+export const SitePaymentApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
+         * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth`;
+        adminSitePaymentDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/admin/site/payment`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -60,7 +59,6 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -72,7 +70,8 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
+         * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+         * @param {string} [types] 
          * @param {number} [siteId] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -84,8 +83,8 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth`;
+        adminSitePaymentGet: async (types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/admin/site/payment`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -100,6 +99,10 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             // authentication Bearer required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (types !== undefined) {
+                localVarQueryParameter['Types'] = types;
+            }
 
             if (siteId !== undefined) {
                 localVarQueryParameter['SiteId'] = siteId;
@@ -134,7 +137,6 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -146,15 +148,15 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 删除一条记录  示例：/admin/site/oauth/1
+         * @summary 删除一条记录  示例：/admin/site/payment/1
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSitePaymentIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('adminSiteOauthIdDelete', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            assertParamExists('adminSitePaymentIdDelete', 'id', id)
+            const localVarPath = `/admin/site/payment/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -172,7 +174,6 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -184,8 +185,9 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 根据ID获取数据  示例：/admin/site/oauth/1
+         * @summary 根据ID获取数据  示例：/admin/site/payment/1
          * @param {number} id 
+         * @param {string} [types] 
          * @param {number} [siteId] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -195,10 +197,10 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSitePaymentIdGet: async (id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('adminSiteOauthIdGet', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            assertParamExists('adminSitePaymentIdGet', 'id', id)
+            const localVarPath = `/admin/site/payment/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -214,6 +216,10 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             // authentication Bearer required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (types !== undefined) {
+                localVarQueryParameter['Types'] = types;
+            }
 
             if (siteId !== undefined) {
                 localVarQueryParameter['SiteId'] = siteId;
@@ -240,7 +246,6 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -252,16 +257,16 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+         * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSitePaymentIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('adminSiteOauthIdPatch', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            assertParamExists('adminSitePaymentIdPatch', 'id', id)
+            const localVarPath = `/admin/site/payment/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -278,8 +283,6 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -294,16 +297,16 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 修改一条记录  示例：/admin/site/oauth/1
+         * @summary 修改一条记录  示例：/admin/site/payment/1
          * @param {number} id 
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdPut: async (id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSitePaymentIdPut: async (id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('adminSiteOauthIdPut', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            assertParamExists('adminSitePaymentIdPut', 'id', id)
+            const localVarPath = `/admin/site/payment/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -320,14 +323,12 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(siteOAuthsEditDto, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(sitePaymentsEditDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -336,13 +337,13 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 添加一条记录  示例：/admin/site/oauth/
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+         * @summary 添加一条记录  示例：/admin/site/payment
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthPost: async (siteOAuthsEditDto?: SiteOAuthsEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth`;
+        adminSitePaymentPost: async (sitePaymentsEditDto?: SitePaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/admin/site/payment`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -358,14 +359,12 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(siteOAuthsEditDto, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(sitePaymentsEditDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -374,484 +373,7 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-         * @param {number} top 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        adminSiteOauthViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'top' is not null or undefined
-            assertParamExists('adminSiteOauthViewTopGet', 'top', top)
-            const localVarPath = `/admin/site/oauth/view/{top}`
-                .replace(`{${"top"}}`, encodeURIComponent(String(top)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            if (siteId !== undefined) {
-                localVarQueryParameter['SiteId'] = siteId;
-            }
-
-            if (keyword !== undefined) {
-                localVarQueryParameter['Keyword'] = keyword;
-            }
-
-            if (status !== undefined) {
-                localVarQueryParameter['Status'] = status;
-            }
-
-            if (orderBy !== undefined) {
-                localVarQueryParameter['OrderBy'] = orderBy;
-            }
-
-            if (fields !== undefined) {
-                localVarQueryParameter['Fields'] = fields;
-            }
-
-            if (format !== undefined) {
-                localVarQueryParameter['Format'] = format;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
-         * @param {string} [ids] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauths`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            if (ids !== undefined) {
-                localVarQueryParameter['Ids'] = ids;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {number} [pageIndex] 
-         * @param {number} [pageSize] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauths`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            if (siteId !== undefined) {
-                localVarQueryParameter['SiteId'] = siteId;
-            }
-
-            if (keyword !== undefined) {
-                localVarQueryParameter['Keyword'] = keyword;
-            }
-
-            if (status !== undefined) {
-                localVarQueryParameter['Status'] = status;
-            }
-
-            if (orderBy !== undefined) {
-                localVarQueryParameter['OrderBy'] = orderBy;
-            }
-
-            if (fields !== undefined) {
-                localVarQueryParameter['Fields'] = fields;
-            }
-
-            if (format !== undefined) {
-                localVarQueryParameter['Format'] = format;
-            }
-
-            if (pageIndex !== undefined) {
-                localVarQueryParameter['PageIndex'] = pageIndex;
-            }
-
-            if (pageSize !== undefined) {
-                localVarQueryParameter['PageSize'] = pageSize;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 删除一条记录  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdDelete: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('apiSystemSiteOauthsIdDelete', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 根据ID获取数据  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('apiSystemSiteOauthsIdGet', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            if (siteId !== undefined) {
-                localVarQueryParameter['SiteId'] = siteId;
-            }
-
-            if (keyword !== undefined) {
-                localVarQueryParameter['Keyword'] = keyword;
-            }
-
-            if (status !== undefined) {
-                localVarQueryParameter['Status'] = status;
-            }
-
-            if (orderBy !== undefined) {
-                localVarQueryParameter['OrderBy'] = orderBy;
-            }
-
-            if (fields !== undefined) {
-                localVarQueryParameter['Fields'] = fields;
-            }
-
-            if (format !== undefined) {
-                localVarQueryParameter['Format'] = format;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
-         * @param {number} id 
-         * @param {Array<Operation>} [operation] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdPatch: async (id: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('apiSystemSiteOauthsIdPatch', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(operation, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 修改一条记录  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdPut: async (id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('apiSystemSiteOauthsIdPut', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(siteOAuthsEditDto, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 添加一条记录  示例：/admin/site/oauth/
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsPost: async (siteOAuthsEditDto?: SiteOAuthsEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauths`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(siteOAuthsEditDto, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-         * @param {number} top 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'top' is not null or undefined
-            assertParamExists('apiSystemSiteOauthsViewTopGet', 'top', top)
-            const localVarPath = `/api/system/site-oauths/view/{top}`
-                .replace(`{${"top"}}`, encodeURIComponent(String(top)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            if (siteId !== undefined) {
-                localVarQueryParameter['SiteId'] = siteId;
-            }
-
-            if (keyword !== undefined) {
-                localVarQueryParameter['Keyword'] = keyword;
-            }
-
-            if (status !== undefined) {
-                localVarQueryParameter['Status'] = status;
-            }
-
-            if (orderBy !== undefined) {
-                localVarQueryParameter['OrderBy'] = orderBy;
-            }
-
-            if (fields !== undefined) {
-                localVarQueryParameter['Fields'] = fields;
-            }
-
-            if (format !== undefined) {
-                localVarQueryParameter['Format'] = format;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 获取指定数量列表(缓存)  示例：/client/site/oauth/view/10
+         * @summary 获取列表  示例：/admin/site/payment/view/10
          * @param {number} top 
          * @param {string} [types] 
          * @param {number} [siteId] 
@@ -863,10 +385,10 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientSiteOauthViewTopGet: async (top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminSitePaymentViewTopGet: async (top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
-            assertParamExists('clientSiteOauthViewTopGet', 'top', top)
-            const localVarPath = `/client/site/oauth/view/{top}`
+            assertParamExists('adminSitePaymentViewTopGet', 'top', top)
+            const localVarPath = `/admin/site/payment/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -912,7 +434,491 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
             }
 
 
-    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
+         * @param {string} [ids] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/system/site-payments`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (ids !== undefined) {
+                localVarQueryParameter['Ids'] = ids;
+            }
+
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsGet: async (types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/system/site-payments`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (types !== undefined) {
+                localVarQueryParameter['Types'] = types;
+            }
+
+            if (siteId !== undefined) {
+                localVarQueryParameter['SiteId'] = siteId;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['Keyword'] = keyword;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['Status'] = status;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['OrderBy'] = orderBy;
+            }
+
+            if (fields !== undefined) {
+                localVarQueryParameter['Fields'] = fields;
+            }
+
+            if (format !== undefined) {
+                localVarQueryParameter['Format'] = format;
+            }
+
+            if (pageIndex !== undefined) {
+                localVarQueryParameter['PageIndex'] = pageIndex;
+            }
+
+            if (pageSize !== undefined) {
+                localVarQueryParameter['PageSize'] = pageSize;
+            }
+
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 删除一条记录  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiSystemSitePaymentsIdDelete', 'id', id)
+            const localVarPath = `/api/system/site-payments/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 根据ID获取数据  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdGet: async (id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiSystemSitePaymentsIdGet', 'id', id)
+            const localVarPath = `/api/system/site-payments/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (types !== undefined) {
+                localVarQueryParameter['Types'] = types;
+            }
+
+            if (siteId !== undefined) {
+                localVarQueryParameter['SiteId'] = siteId;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['Keyword'] = keyword;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['Status'] = status;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['OrderBy'] = orderBy;
+            }
+
+            if (fields !== undefined) {
+                localVarQueryParameter['Fields'] = fields;
+            }
+
+            if (format !== undefined) {
+                localVarQueryParameter['Format'] = format;
+            }
+
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+         * @param {number} id 
+         * @param {Array<Operation>} [operation] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiSystemSitePaymentsIdPatch', 'id', id)
+            const localVarPath = `/api/system/site-payments/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(operation, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 修改一条记录  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdPut: async (id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiSystemSitePaymentsIdPut', 'id', id)
+            const localVarPath = `/api/system/site-payments/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(sitePaymentsEditDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 添加一条记录  示例：/admin/site/payment
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsPost: async (sitePaymentsEditDto?: SitePaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/system/site-payments`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(sitePaymentsEditDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取列表  示例：/admin/site/payment/view/10
+         * @param {number} top 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsViewTopGet: async (top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'top' is not null or undefined
+            assertParamExists('apiSystemSitePaymentsViewTopGet', 'top', top)
+            const localVarPath = `/api/system/site-payments/view/{top}`
+                .replace(`{${"top"}}`, encodeURIComponent(String(top)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (types !== undefined) {
+                localVarQueryParameter['Types'] = types;
+            }
+
+            if (siteId !== undefined) {
+                localVarQueryParameter['SiteId'] = siteId;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['Keyword'] = keyword;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['Status'] = status;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['OrderBy'] = orderBy;
+            }
+
+            if (fields !== undefined) {
+                localVarQueryParameter['Fields'] = fields;
+            }
+
+            if (format !== undefined) {
+                localVarQueryParameter['Format'] = format;
+            }
+
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取列表(缓存)  示例：/client/payment/view/10
+         * @param {number} top 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        clientPaymentViewTopGet: async (top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'top' is not null or undefined
+            assertParamExists('clientPaymentViewTopGet', 'top', top)
+            const localVarPath = `/client/payment/view/{top}`
+                .replace(`{${"top"}}`, encodeURIComponent(String(top)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (types !== undefined) {
+                localVarQueryParameter['Types'] = types;
+            }
+
+            if (siteId !== undefined) {
+                localVarQueryParameter['SiteId'] = siteId;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['Keyword'] = keyword;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['Status'] = status;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['OrderBy'] = orderBy;
+            }
+
+            if (fields !== undefined) {
+                localVarQueryParameter['Fields'] = fields;
+            }
+
+            if (format !== undefined) {
+                localVarQueryParameter['Format'] = format;
+            }
+
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -926,28 +932,28 @@ export const SiteOAuthApiAxiosParamCreator = function (configuration?: Configura
 };
 
 /**
- * SiteOAuthApi - functional programming interface
- * @export
+ * SitePaymentApi - functional programming interface
  */
-export const SiteOAuthApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = SiteOAuthApiAxiosParamCreator(configuration)
+export const SitePaymentApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SitePaymentApiAxiosParamCreator(configuration)
     return {
         /**
          * 
-         * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
+         * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentDelete(ids, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
+         * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+         * @param {string} [types] 
          * @param {number} [siteId] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -959,29 +965,30 @@ export const SiteOAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentGet(types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentGet(types, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 删除一条记录  示例：/admin/site/oauth/1
+         * @summary 删除一条记录  示例：/admin/site/payment/1
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentIdDelete(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 根据ID获取数据  示例：/admin/site/oauth/1
+         * @summary 根据ID获取数据  示例：/admin/site/payment/1
          * @param {number} id 
+         * @param {string} [types] 
          * @param {number} [siteId] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -991,200 +998,56 @@ export const SiteOAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthIdGet(id, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentIdGet(id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentIdGet(id, types, siteId, keyword, status, orderBy, fields, format, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+         * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentIdPatch(id, operation, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 修改一条记录  示例：/admin/site/oauth/1
+         * @summary 修改一条记录  示例：/admin/site/payment/1
          * @param {number} id 
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthIdPut(id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthIdPut(id, siteOAuthsEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentIdPut(id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentIdPut(id, sitePaymentsEditDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 添加一条记录  示例：/admin/site/oauth/
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+         * @summary 添加一条记录  示例：/admin/site/payment
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminSiteOauthPost(siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthPost(siteOAuthsEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentPost(sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentPost(sitePaymentsEditDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-         * @param {number} top 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async adminSiteOauthViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSiteOauthViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.adminSiteOauthViewTopGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
-         * @param {string} [ids] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {number} [pageIndex] 
-         * @param {number} [pageSize] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 删除一条记录  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsIdDelete(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsIdDelete(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 根据ID获取数据  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsIdGet(id, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
-         * @param {number} id 
-         * @param {Array<Operation>} [operation] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsIdPatch(id, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 修改一条记录  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsIdPut(id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsIdPut(id, siteOAuthsEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 添加一条记录  示例：/admin/site/oauth/
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsPost(siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsPost(siteOAuthsEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-         * @param {number} top 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiSystemSiteOauthsViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSiteOauthsViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.apiSystemSiteOauthsViewTopGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 获取指定数量列表(缓存)  示例：/client/site/oauth/view/10
+         * @summary 获取列表  示例：/admin/site/payment/view/10
          * @param {number} top 
          * @param {string} [types] 
          * @param {number} [siteId] 
@@ -1196,35 +1059,183 @@ export const SiteOAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async clientSiteOauthViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.clientSiteOauthViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['SiteOAuthApi.clientSiteOauthViewTopGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        async adminSitePaymentViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminSitePaymentViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.adminSitePaymentViewTopGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
+         * @param {string} [ids] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsDelete(ids, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsGet(types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsGet(types, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 删除一条记录  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsIdDelete(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsIdDelete(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 根据ID获取数据  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsIdGet(id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsIdGet(id, types, siteId, keyword, status, orderBy, fields, format, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+         * @param {number} id 
+         * @param {Array<Operation>} [operation] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsIdPatch(id, operation, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 修改一条记录  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsIdPut(id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsIdPut(id, sitePaymentsEditDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 添加一条记录  示例：/admin/site/payment
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsPost(sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsPost(sitePaymentsEditDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 获取列表  示例：/admin/site/payment/view/10
+         * @param {number} top 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiSystemSitePaymentsViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemSitePaymentsViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.apiSystemSitePaymentsViewTopGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 获取列表(缓存)  示例：/client/payment/view/10
+         * @param {number} top 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async clientPaymentViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.clientPaymentViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SitePaymentApi.clientPaymentViewTopGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
- * SiteOAuthApi - factory interface
- * @export
+ * SitePaymentApi - factory interface
  */
-export const SiteOAuthApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = SiteOAuthApiFp(configuration)
+export const SitePaymentApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SitePaymentApiFp(configuration)
     return {
         /**
          * 
-         * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
+         * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthDelete(ids?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthDelete(ids, options).then((request) => request(axios, basePath));
+        adminSitePaymentDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
+         * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+         * @param {string} [types] 
          * @param {number} [siteId] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1236,23 +1247,24 @@ export const SiteOAuthApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        adminSitePaymentGet(types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentGet(types, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 删除一条记录  示例：/admin/site/oauth/1
+         * @summary 删除一条记录  示例：/admin/site/payment/1
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdDelete(id: number, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthIdDelete(id, options).then((request) => request(axios, basePath));
+        adminSitePaymentIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentIdDelete(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 根据ID获取数据  示例：/admin/site/oauth/1
+         * @summary 根据ID获取数据  示例：/admin/site/payment/1
          * @param {number} id 
+         * @param {string} [types] 
          * @param {number} [siteId] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1262,161 +1274,44 @@ export const SiteOAuthApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        adminSitePaymentIdGet(id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentIdGet(id, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+         * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthIdPatch(id, operation, options).then((request) => request(axios, basePath));
+        adminSitePaymentIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentIdPatch(id, operation, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 修改一条记录  示例：/admin/site/oauth/1
+         * @summary 修改一条记录  示例：/admin/site/payment/1
          * @param {number} id 
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthIdPut(id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthIdPut(id, siteOAuthsEditDto, options).then((request) => request(axios, basePath));
+        adminSitePaymentIdPut(id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentIdPut(id, sitePaymentsEditDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 添加一条记录  示例：/admin/site/oauth/
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+         * @summary 添加一条记录  示例：/admin/site/payment
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminSiteOauthPost(siteOAuthsEditDto?: SiteOAuthsEditDto, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthPost(siteOAuthsEditDto, options).then((request) => request(axios, basePath));
+        adminSitePaymentPost(sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentPost(sitePaymentsEditDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-         * @param {number} top 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        adminSiteOauthViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.adminSiteOauthViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
-         * @param {string} [ids] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsDelete(ids?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsDelete(ids, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {number} [pageIndex] 
-         * @param {number} [pageSize] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 删除一条记录  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdDelete(id: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsIdDelete(id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 根据ID获取数据  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
-         * @param {number} id 
-         * @param {Array<Operation>} [operation] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdPatch(id: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsIdPatch(id, operation, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 修改一条记录  示例：/admin/site/oauth/1
-         * @param {number} id 
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsIdPut(id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsIdPut(id, siteOAuthsEditDto, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 添加一条记录  示例：/admin/site/oauth/
-         * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsPost(siteOAuthsEditDto?: SiteOAuthsEditDto, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsPost(siteOAuthsEditDto, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-         * @param {number} top 
-         * @param {number} [siteId] 
-         * @param {string} [keyword] 
-         * @param {number} [status] 
-         * @param {string} [orderBy] 
-         * @param {string} [fields] 
-         * @param {string} [format] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiSystemSiteOauthsViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiSystemSiteOauthsViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 获取指定数量列表(缓存)  示例：/client/site/oauth/view/10
+         * @summary 获取列表  示例：/admin/site/payment/view/10
          * @param {number} top 
          * @param {string} [types] 
          * @param {number} [siteId] 
@@ -1428,34 +1323,152 @@ export const SiteOAuthApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        clientSiteOauthViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.clientSiteOauthViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        adminSitePaymentViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminSitePaymentViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
+         * @param {string} [ids] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsDelete(ids, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsGet(types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsGet(types, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 删除一条记录  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdDelete(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsIdDelete(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 根据ID获取数据  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdGet(id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsIdGet(id, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+         * @param {number} id 
+         * @param {Array<Operation>} [operation] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsIdPatch(id, operation, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 修改一条记录  示例：/admin/site/payment/1
+         * @param {number} id 
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsIdPut(id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsIdPut(id, sitePaymentsEditDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 添加一条记录  示例：/admin/site/payment
+         * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsPost(sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsPost(sitePaymentsEditDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取列表  示例：/admin/site/payment/view/10
+         * @param {number} top 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiSystemSitePaymentsViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.apiSystemSitePaymentsViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取列表(缓存)  示例：/client/payment/view/10
+         * @param {number} top 
+         * @param {string} [types] 
+         * @param {number} [siteId] 
+         * @param {string} [keyword] 
+         * @param {number} [status] 
+         * @param {string} [orderBy] 
+         * @param {string} [fields] 
+         * @param {string} [format] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        clientPaymentViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.clientPaymentViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
- * SiteOAuthApi - object-oriented interface
- * @export
- * @class SiteOAuthApi
- * @extends {BaseAPI}
+ * SitePaymentApi - object-oriented interface
  */
-export class SiteOAuthApi extends BaseAPI {
+export class SitePaymentApi extends BaseAPI {
     /**
      * 
-     * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
+     * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthDelete(ids?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthDelete(ids, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentDelete(ids?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
+     * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+     * @param {string} [types] 
      * @param {number} [siteId] 
      * @param {string} [keyword] 
      * @param {number} [status] 
@@ -1466,28 +1479,27 @@ export class SiteOAuthApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentGet(types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentGet(types, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 删除一条记录  示例：/admin/site/oauth/1
+     * @summary 删除一条记录  示例：/admin/site/payment/1
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthIdDelete(id: number, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthIdDelete(id, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentIdDelete(id: number, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentIdDelete(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 根据ID获取数据  示例：/admin/site/oauth/1
+     * @summary 根据ID获取数据  示例：/admin/site/payment/1
      * @param {number} id 
+     * @param {string} [types] 
      * @param {number} [siteId] 
      * @param {string} [keyword] 
      * @param {number} [status] 
@@ -1496,188 +1508,49 @@ export class SiteOAuthApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentIdGet(id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentIdGet(id, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+     * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
      * @param {number} id 
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 修改一条记录  示例：/admin/site/oauth/1
+     * @summary 修改一条记录  示例：/admin/site/payment/1
      * @param {number} id 
-     * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+     * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthIdPut(id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthIdPut(id, siteOAuthsEditDto, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentIdPut(id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentIdPut(id, sitePaymentsEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 添加一条记录  示例：/admin/site/oauth/
-     * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
+     * @summary 添加一条记录  示例：/admin/site/payment
+     * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public adminSiteOauthPost(siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthPost(siteOAuthsEditDto, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentPost(sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentPost(sitePaymentsEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-     * @param {number} top 
-     * @param {number} [siteId] 
-     * @param {string} [keyword] 
-     * @param {number} [status] 
-     * @param {string} [orderBy] 
-     * @param {string} [fields] 
-     * @param {string} [format] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public adminSiteOauthViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).adminSiteOauthViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 批量删除记录(级联数据)  示例：/admin/site/oauth?ids=1,2,3
-     * @param {string} [ids] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsDelete(ids?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsDelete(ids, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 获取分页列表  示例：/admin/site/oauth?pageSize=10&pageIndex=1
-     * @param {number} [siteId] 
-     * @param {string} [keyword] 
-     * @param {number} [status] 
-     * @param {string} [orderBy] 
-     * @param {string} [fields] 
-     * @param {string} [format] 
-     * @param {number} [pageIndex] 
-     * @param {number} [pageSize] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsGet(siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 删除一条记录  示例：/admin/site/oauth/1
-     * @param {number} id 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsIdDelete(id: number, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 根据ID获取数据  示例：/admin/site/oauth/1
-     * @param {number} id 
-     * @param {number} [siteId] 
-     * @param {string} [keyword] 
-     * @param {number} [status] 
-     * @param {string} [orderBy] 
-     * @param {string} [fields] 
-     * @param {string} [format] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsIdGet(id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsIdGet(id, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 局部更新一条记录  示例：/admin/site/oauth/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
-     * @param {number} id 
-     * @param {Array<Operation>} [operation] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsIdPatch(id: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 修改一条记录  示例：/admin/site/oauth/1
-     * @param {number} id 
-     * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsIdPut(id: number, siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsIdPut(id, siteOAuthsEditDto, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 添加一条记录  示例：/admin/site/oauth/
-     * @param {SiteOAuthsEditDto} [siteOAuthsEditDto] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsPost(siteOAuthsEditDto?: SiteOAuthsEditDto, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsPost(siteOAuthsEditDto, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 获取指定数量列表  示例：/admin/site/oauth/view/10
-     * @param {number} top 
-     * @param {number} [siteId] 
-     * @param {string} [keyword] 
-     * @param {number} [status] 
-     * @param {string} [orderBy] 
-     * @param {string} [fields] 
-     * @param {string} [format] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof SiteOAuthApi
-     */
-    public apiSystemSiteOauthsViewTopGet(top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).apiSystemSiteOauthsViewTopGet(top, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 获取指定数量列表(缓存)  示例：/client/site/oauth/view/10
+     * @summary 获取列表  示例：/admin/site/payment/view/10
      * @param {number} top 
      * @param {string} [types] 
      * @param {number} [siteId] 
@@ -1688,10 +1561,139 @@ export class SiteOAuthApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof SiteOAuthApi
      */
-    public clientSiteOauthViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return SiteOAuthApiFp(this.configuration).clientSiteOauthViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public adminSitePaymentViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).adminSitePaymentViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 批量删除记录  示例：//admin/site/payment?ids=1,2,3
+     * @param {string} [ids] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsDelete(ids?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsDelete(ids, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取分页列表  示例：/admin/site/payment?pageSize=10&pageIndex=1
+     * @param {string} [types] 
+     * @param {number} [siteId] 
+     * @param {string} [keyword] 
+     * @param {number} [status] 
+     * @param {string} [orderBy] 
+     * @param {string} [fields] 
+     * @param {string} [format] 
+     * @param {number} [pageIndex] 
+     * @param {number} [pageSize] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsGet(types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsGet(types, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 删除一条记录  示例：/admin/site/payment/1
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsIdDelete(id: number, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsIdDelete(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 根据ID获取数据  示例：/admin/site/payment/1
+     * @param {number} id 
+     * @param {string} [types] 
+     * @param {number} [siteId] 
+     * @param {string} [keyword] 
+     * @param {number} [status] 
+     * @param {string} [orderBy] 
+     * @param {string} [fields] 
+     * @param {string} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsIdGet(id: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsIdGet(id, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 局部更新一条记录  示例：/admin/site/payment/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
+     * @param {number} id 
+     * @param {Array<Operation>} [operation] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsIdPatch(id: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsIdPatch(id, operation, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 修改一条记录  示例：/admin/site/payment/1
+     * @param {number} id 
+     * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsIdPut(id: number, sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsIdPut(id, sitePaymentsEditDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 添加一条记录  示例：/admin/site/payment
+     * @param {SitePaymentsEditDto} [sitePaymentsEditDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsPost(sitePaymentsEditDto?: SitePaymentsEditDto, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsPost(sitePaymentsEditDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取列表  示例：/admin/site/payment/view/10
+     * @param {number} top 
+     * @param {string} [types] 
+     * @param {number} [siteId] 
+     * @param {string} [keyword] 
+     * @param {number} [status] 
+     * @param {string} [orderBy] 
+     * @param {string} [fields] 
+     * @param {string} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public apiSystemSitePaymentsViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).apiSystemSitePaymentsViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取列表(缓存)  示例：/client/payment/view/10
+     * @param {number} top 
+     * @param {string} [types] 
+     * @param {number} [siteId] 
+     * @param {string} [keyword] 
+     * @param {number} [status] 
+     * @param {string} [orderBy] 
+     * @param {string} [fields] 
+     * @param {string} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public clientPaymentViewTopGet(top: number, types?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
+        return SitePaymentApiFp(this.configuration).clientPaymentViewTopGet(top, types, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

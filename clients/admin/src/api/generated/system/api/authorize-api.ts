@@ -14,24 +14,23 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { LoginDto } from '../model';
+import type { LoginDto } from '../model';
 // @ts-ignore
-import { LoginPhoneDto } from '../model';
+import type { LoginPhoneDto } from '../model';
 // @ts-ignore
-import { PasswordResetDto } from '../model';
+import type { PasswordResetDto } from '../model';
 // @ts-ignore
-import { Tokens } from '../model';
+import type { Tokens } from '../model';
 /**
  * AuthorizeApi - axios parameter creator
- * @export
  */
 export const AuthorizeApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -42,7 +41,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthLoginPhonePost: async (loginPhoneDto?: LoginPhoneDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAuthLoginPhonePost: async (loginPhoneDto?: LoginPhoneDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/auth/login/phone`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -59,8 +58,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -80,7 +77,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthLoginPost: async (loginDto?: LoginDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAuthLoginPost: async (loginDto?: LoginDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/auth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -97,8 +94,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -117,7 +112,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthLogoutPost: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAuthLogoutPost: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/auth/logout`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -135,7 +130,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -152,7 +146,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthResetPost: async (passwordResetDto?: PasswordResetDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAuthResetPost: async (passwordResetDto?: PasswordResetDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/auth/reset`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -169,8 +163,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -190,7 +182,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthRetokenPost: async (tokens?: Tokens, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemAuthRetokenPost: async (tokens?: Tokens, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/auth/retoken`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -207,8 +199,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -228,7 +218,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLoginPhonePost: async (loginPhoneDto?: LoginPhoneDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authLoginPhonePost: async (loginPhoneDto?: LoginPhoneDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/auth/login/phone`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -245,8 +235,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -266,7 +254,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLoginPost: async (loginDto?: LoginDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authLoginPost: async (loginDto?: LoginDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/auth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -283,8 +271,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -303,7 +289,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLogoutPost: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authLogoutPost: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/auth/logout`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -321,7 +307,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -338,7 +323,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authResetPost: async (passwordResetDto?: PasswordResetDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authResetPost: async (passwordResetDto?: PasswordResetDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/auth/reset`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -355,8 +340,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -376,7 +359,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authRetokenPost: async (tokens?: Tokens, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authRetokenPost: async (tokens?: Tokens, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/auth/retoken`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -393,8 +376,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -412,7 +393,6 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
 
 /**
  * AuthorizeApi - functional programming interface
- * @export
  */
 export const AuthorizeApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AuthorizeApiAxiosParamCreator(configuration)
@@ -424,11 +404,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAuthLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAuthLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAuthLoginPhonePost(loginPhoneDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.apiSystemAuthLoginPhonePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.apiSystemAuthLoginPhonePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -437,11 +417,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAuthLoginPost(loginDto?: LoginDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAuthLoginPost(loginDto?: LoginDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAuthLoginPost(loginDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.apiSystemAuthLoginPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.apiSystemAuthLoginPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -449,11 +429,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAuthLogoutPost(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAuthLogoutPost(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAuthLogoutPost(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.apiSystemAuthLogoutPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.apiSystemAuthLogoutPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -462,11 +442,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAuthResetPost(passwordResetDto?: PasswordResetDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAuthResetPost(passwordResetDto?: PasswordResetDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAuthResetPost(passwordResetDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.apiSystemAuthResetPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.apiSystemAuthResetPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -475,11 +455,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemAuthRetokenPost(tokens?: Tokens, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemAuthRetokenPost(tokens?: Tokens, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemAuthRetokenPost(tokens, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.apiSystemAuthRetokenPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.apiSystemAuthRetokenPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -488,11 +468,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async authLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authLoginPhonePost(loginPhoneDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.authLoginPhonePost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.authLoginPhonePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -501,11 +481,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authLoginPost(loginDto?: LoginDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async authLoginPost(loginDto?: LoginDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authLoginPost(loginDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.authLoginPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.authLoginPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -513,11 +493,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authLogoutPost(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async authLogoutPost(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authLogoutPost(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.authLogoutPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.authLogoutPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -526,11 +506,11 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authResetPost(passwordResetDto?: PasswordResetDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async authResetPost(passwordResetDto?: PasswordResetDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authResetPost(passwordResetDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.authResetPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.authResetPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -539,18 +519,17 @@ export const AuthorizeApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authRetokenPost(tokens?: Tokens, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async authRetokenPost(tokens?: Tokens, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authRetokenPost(tokens, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AuthorizeApi.authRetokenPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthorizeApi.authRetokenPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * AuthorizeApi - factory interface
- * @export
  */
 export const AuthorizeApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AuthorizeApiFp(configuration)
@@ -562,7 +541,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: any): AxiosPromise<void> {
+        apiSystemAuthLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAuthLoginPhonePost(loginPhoneDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -572,7 +551,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthLoginPost(loginDto?: LoginDto, options?: any): AxiosPromise<void> {
+        apiSystemAuthLoginPost(loginDto?: LoginDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAuthLoginPost(loginDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -581,7 +560,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthLogoutPost(options?: any): AxiosPromise<void> {
+        apiSystemAuthLogoutPost(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAuthLogoutPost(options).then((request) => request(axios, basePath));
         },
         /**
@@ -591,7 +570,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthResetPost(passwordResetDto?: PasswordResetDto, options?: any): AxiosPromise<void> {
+        apiSystemAuthResetPost(passwordResetDto?: PasswordResetDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAuthResetPost(passwordResetDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -601,7 +580,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemAuthRetokenPost(tokens?: Tokens, options?: any): AxiosPromise<void> {
+        apiSystemAuthRetokenPost(tokens?: Tokens, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemAuthRetokenPost(tokens, options).then((request) => request(axios, basePath));
         },
         /**
@@ -611,7 +590,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: any): AxiosPromise<void> {
+        authLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.authLoginPhonePost(loginPhoneDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -621,7 +600,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLoginPost(loginDto?: LoginDto, options?: any): AxiosPromise<void> {
+        authLoginPost(loginDto?: LoginDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.authLoginPost(loginDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -630,7 +609,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLogoutPost(options?: any): AxiosPromise<void> {
+        authLogoutPost(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.authLogoutPost(options).then((request) => request(axios, basePath));
         },
         /**
@@ -640,7 +619,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authResetPost(passwordResetDto?: PasswordResetDto, options?: any): AxiosPromise<void> {
+        authResetPost(passwordResetDto?: PasswordResetDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.authResetPost(passwordResetDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -650,7 +629,7 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authRetokenPost(tokens?: Tokens, options?: any): AxiosPromise<void> {
+        authRetokenPost(tokens?: Tokens, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.authRetokenPost(tokens, options).then((request) => request(axios, basePath));
         },
     };
@@ -658,9 +637,6 @@ export const AuthorizeApiFactory = function (configuration?: Configuration, base
 
 /**
  * AuthorizeApi - object-oriented interface
- * @export
- * @class AuthorizeApi
- * @extends {BaseAPI}
  */
 export class AuthorizeApi extends BaseAPI {
     /**
@@ -669,9 +645,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {LoginPhoneDto} [loginPhoneDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public apiSystemAuthLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: AxiosRequestConfig) {
+    public apiSystemAuthLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).apiSystemAuthLoginPhonePost(loginPhoneDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -681,9 +656,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {LoginDto} [loginDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public apiSystemAuthLoginPost(loginDto?: LoginDto, options?: AxiosRequestConfig) {
+    public apiSystemAuthLoginPost(loginDto?: LoginDto, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).apiSystemAuthLoginPost(loginDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -692,9 +666,8 @@ export class AuthorizeApi extends BaseAPI {
      * @summary 注销登录（清除服务器端登录状态）
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public apiSystemAuthLogoutPost(options?: AxiosRequestConfig) {
+    public apiSystemAuthLogoutPost(options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).apiSystemAuthLogoutPost(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -704,9 +677,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {PasswordResetDto} [passwordResetDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public apiSystemAuthResetPost(passwordResetDto?: PasswordResetDto, options?: AxiosRequestConfig) {
+    public apiSystemAuthResetPost(passwordResetDto?: PasswordResetDto, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).apiSystemAuthResetPost(passwordResetDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -716,9 +688,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {Tokens} [tokens] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public apiSystemAuthRetokenPost(tokens?: Tokens, options?: AxiosRequestConfig) {
+    public apiSystemAuthRetokenPost(tokens?: Tokens, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).apiSystemAuthRetokenPost(tokens, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -728,9 +699,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {LoginPhoneDto} [loginPhoneDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public authLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: AxiosRequestConfig) {
+    public authLoginPhonePost(loginPhoneDto?: LoginPhoneDto, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).authLoginPhonePost(loginPhoneDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -740,9 +710,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {LoginDto} [loginDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public authLoginPost(loginDto?: LoginDto, options?: AxiosRequestConfig) {
+    public authLoginPost(loginDto?: LoginDto, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).authLoginPost(loginDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -751,9 +720,8 @@ export class AuthorizeApi extends BaseAPI {
      * @summary 注销登录（清除服务器端登录状态）
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public authLogoutPost(options?: AxiosRequestConfig) {
+    public authLogoutPost(options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).authLogoutPost(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -763,9 +731,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {PasswordResetDto} [passwordResetDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public authResetPost(passwordResetDto?: PasswordResetDto, options?: AxiosRequestConfig) {
+    public authResetPost(passwordResetDto?: PasswordResetDto, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).authResetPost(passwordResetDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -775,9 +742,8 @@ export class AuthorizeApi extends BaseAPI {
      * @param {Tokens} [tokens] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthorizeApi
      */
-    public authRetokenPost(tokens?: Tokens, options?: AxiosRequestConfig) {
+    public authRetokenPost(tokens?: Tokens, options?: RawAxiosRequestConfig) {
         return AuthorizeApiFp(this.configuration).authRetokenPost(tokens, options).then((request) => request(this.axios, this.basePath));
     }
 }

@@ -14,53 +14,13 @@
 
 
 
-/**
- * 
- * @export
- * @interface EmailConfig
- */
 export interface EmailConfig {
-    /**
-     * 
-     * @type {string}
-     * @memberof EmailConfig
-     */
     'emailSmtp'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof EmailConfig
-     */
     'emailSSL'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof EmailConfig
-     */
     'emailPort'?: number | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof EmailConfig
-     */
     'emailFrom'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof EmailConfig
-     */
     'emailUserName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof EmailConfig
-     */
     'emailNickname'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof EmailConfig
-     */
     'hasPassword'?: boolean;
 }
 

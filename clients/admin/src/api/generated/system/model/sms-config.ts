@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface SmsConfig
- */
 export interface SmsConfig {
-    /**
-     * 
-     * @type {number}
-     * @memberof SmsConfig
-     */
     'smsProvider'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SmsConfig
-     */
     'smsSignTxt'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof SmsConfig
-     */
     'hasSecret'?: boolean;
 }
 

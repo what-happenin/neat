@@ -14,23 +14,8 @@
 
 
 
-/**
- * 
- * @export
- * @interface StringStringValuesKeyValuePair
- */
 export interface StringStringValuesKeyValuePair {
-    /**
-     * 
-     * @type {string}
-     * @memberof StringStringValuesKeyValuePair
-     */
     'key'?: string | null;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof StringStringValuesKeyValuePair
-     */
     'value'?: Array<string>;
 }
 

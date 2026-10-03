@@ -14,23 +14,8 @@
 
 
 
-/**
- * 
- * @export
- * @interface ManagerRegisterDto
- */
 export interface ManagerRegisterDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerRegisterDto
-     */
     'userName': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagerRegisterDto
-     */
     'password': string;
 }
 

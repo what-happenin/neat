@@ -3418,13 +3418,29 @@ namespace DataAccess.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasComment("自增ID");
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("AddTime")
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
                         .HasColumnType("datetime2")
                         .HasComment("创建时间");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
 
                     b.Property<int>("OAuthId")
                         .HasColumnType("int")
@@ -3434,6 +3450,10 @@ namespace DataAccess.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("OpenId");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
 
                     b.Property<string>("Provider")
                         .HasMaxLength(20)
@@ -3452,6 +3472,12 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
                     b.ToTable("OAuthLoginRecord", null, t =>
                         {
                             t.HasComment("开放平台授权记录");
@@ -3463,18 +3489,9 @@ namespace DataAccess.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasComment("自增ID");
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AddBy")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
 
                     b.Property<string>("ClientId")
                         .HasMaxLength(512)
@@ -3486,10 +3503,34 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(512)")
                         .HasComment("AppKey");
 
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
                     b.Property<string>("ImgUrl")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("显示图标");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
 
                     b.Property<string>("Provider")
                         .HasMaxLength(128)
@@ -3500,13 +3541,13 @@ namespace DataAccess.Migrations
                         .HasColumnType("int")
                         .HasComment("所属站点ID");
 
-                    b.Property<int>("SortId")
+                    b.Property<int>("SortOrder")
                         .HasColumnType("int")
-                        .HasComment("排序数字");
+                        .HasComment("排序值");
 
                     b.Property<byte>("Status")
                         .HasColumnType("tinyint")
-                        .HasComment("状态");
+                        .HasComment("启用状态");
 
                     b.Property<string>("Title")
                         .HasMaxLength(128)
@@ -3527,6 +3568,12 @@ namespace DataAccess.Migrations
                     b.HasIndex("Status");
 
                     b.HasIndex("Type");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
                     b.ToTable("OAuthProvider", null, t =>
                         {

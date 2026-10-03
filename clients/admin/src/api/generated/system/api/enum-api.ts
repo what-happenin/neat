@@ -14,16 +14,15 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 /**
  * EnumApi - axios parameter creator
- * @export
  */
 export const EnumApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -34,7 +33,7 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiCommonEnumsBatchGet: async (names?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiCommonEnumsBatchGet: async (names?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/common/enums/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -56,7 +55,6 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -73,7 +71,7 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiCommonEnumsNameGet: async (name: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiCommonEnumsNameGet: async (name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'name' is not null or undefined
             assertParamExists('apiCommonEnumsNameGet', 'name', name)
             const localVarPath = `/api/common/enums/{name}`
@@ -94,7 +92,6 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -111,7 +108,7 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemEnumsBatchGet: async (names?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemEnumsBatchGet: async (names?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/enums/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -133,7 +130,6 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -150,7 +146,7 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemEnumsNameGet: async (name: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemEnumsNameGet: async (name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'name' is not null or undefined
             assertParamExists('apiSystemEnumsNameGet', 'name', name)
             const localVarPath = `/api/system/enums/{name}`
@@ -171,7 +167,6 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -186,7 +181,6 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
 
 /**
  * EnumApi - functional programming interface
- * @export
  */
 export const EnumApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = EnumApiAxiosParamCreator(configuration)
@@ -198,11 +192,11 @@ export const EnumApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiCommonEnumsBatchGet(names?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiCommonEnumsBatchGet(names?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiCommonEnumsBatchGet(names, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['EnumApi.apiCommonEnumsBatchGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['EnumApi.apiCommonEnumsBatchGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -211,11 +205,11 @@ export const EnumApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiCommonEnumsNameGet(name: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiCommonEnumsNameGet(name: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiCommonEnumsNameGet(name, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['EnumApi.apiCommonEnumsNameGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['EnumApi.apiCommonEnumsNameGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -224,11 +218,11 @@ export const EnumApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemEnumsBatchGet(names?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemEnumsBatchGet(names?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemEnumsBatchGet(names, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['EnumApi.apiSystemEnumsBatchGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['EnumApi.apiSystemEnumsBatchGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -237,18 +231,17 @@ export const EnumApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemEnumsNameGet(name: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemEnumsNameGet(name: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemEnumsNameGet(name, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['EnumApi.apiSystemEnumsNameGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['EnumApi.apiSystemEnumsNameGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * EnumApi - factory interface
- * @export
  */
 export const EnumApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = EnumApiFp(configuration)
@@ -260,7 +253,7 @@ export const EnumApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiCommonEnumsBatchGet(names?: string, options?: any): AxiosPromise<void> {
+        apiCommonEnumsBatchGet(names?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiCommonEnumsBatchGet(names, options).then((request) => request(axios, basePath));
         },
         /**
@@ -270,7 +263,7 @@ export const EnumApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiCommonEnumsNameGet(name: string, options?: any): AxiosPromise<void> {
+        apiCommonEnumsNameGet(name: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiCommonEnumsNameGet(name, options).then((request) => request(axios, basePath));
         },
         /**
@@ -280,7 +273,7 @@ export const EnumApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemEnumsBatchGet(names?: string, options?: any): AxiosPromise<void> {
+        apiSystemEnumsBatchGet(names?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemEnumsBatchGet(names, options).then((request) => request(axios, basePath));
         },
         /**
@@ -290,7 +283,7 @@ export const EnumApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemEnumsNameGet(name: string, options?: any): AxiosPromise<void> {
+        apiSystemEnumsNameGet(name: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemEnumsNameGet(name, options).then((request) => request(axios, basePath));
         },
     };
@@ -298,9 +291,6 @@ export const EnumApiFactory = function (configuration?: Configuration, basePath?
 
 /**
  * EnumApi - object-oriented interface
- * @export
- * @class EnumApi
- * @extends {BaseAPI}
  */
 export class EnumApi extends BaseAPI {
     /**
@@ -309,9 +299,8 @@ export class EnumApi extends BaseAPI {
      * @param {string} [names] 逗号分隔的枚举名称
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof EnumApi
      */
-    public apiCommonEnumsBatchGet(names?: string, options?: AxiosRequestConfig) {
+    public apiCommonEnumsBatchGet(names?: string, options?: RawAxiosRequestConfig) {
         return EnumApiFp(this.configuration).apiCommonEnumsBatchGet(names, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -321,9 +310,8 @@ export class EnumApi extends BaseAPI {
      * @param {string} name 枚举名称 (e.g. QuestionType)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof EnumApi
      */
-    public apiCommonEnumsNameGet(name: string, options?: AxiosRequestConfig) {
+    public apiCommonEnumsNameGet(name: string, options?: RawAxiosRequestConfig) {
         return EnumApiFp(this.configuration).apiCommonEnumsNameGet(name, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -333,9 +321,8 @@ export class EnumApi extends BaseAPI {
      * @param {string} [names] 逗号分隔的枚举名称
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof EnumApi
      */
-    public apiSystemEnumsBatchGet(names?: string, options?: AxiosRequestConfig) {
+    public apiSystemEnumsBatchGet(names?: string, options?: RawAxiosRequestConfig) {
         return EnumApiFp(this.configuration).apiSystemEnumsBatchGet(names, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -345,9 +332,8 @@ export class EnumApi extends BaseAPI {
      * @param {string} name 枚举名称 (e.g. QuestionType)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof EnumApi
      */
-    public apiSystemEnumsNameGet(name: string, options?: AxiosRequestConfig) {
+    public apiSystemEnumsNameGet(name: string, options?: RawAxiosRequestConfig) {
         return EnumApiFp(this.configuration).apiSystemEnumsNameGet(name, options).then((request) => request(this.axios, this.basePath));
     }
 }

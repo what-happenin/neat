@@ -14,35 +14,12 @@
 
 
 
-/**
- * 
- * @export
- * @interface SiteDomainsDto
- */
 export interface SiteDomainsDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteDomainsDto
-     */
     'id'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteDomainsDto
-     */
     'siteId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteDomainsDto
-     */
     'domain'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteDomainsDto
-     */
     'remark'?: string | null;
+    'createdBy'?: string | null;
+    'createdTime'?: string;
 }
 

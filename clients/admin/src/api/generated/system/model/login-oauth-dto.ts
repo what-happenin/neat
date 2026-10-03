@@ -14,71 +14,16 @@
 
 
 
-/**
- * 
- * @export
- * @interface LoginOAuthDto
- */
 export interface LoginOAuthDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof LoginOAuthDto
-     */
     'siteId': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'provider': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'type'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'code'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'redirectUri'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'realName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'avatar'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof LoginOAuthDto
-     */
     'isMobile'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'encryptedData'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginOAuthDto
-     */
     'encryptIv'?: string | null;
 }
 

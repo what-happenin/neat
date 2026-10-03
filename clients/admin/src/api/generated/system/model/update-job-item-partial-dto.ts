@@ -14,23 +14,8 @@
 
 
 
-/**
- * 
- * @export
- * @interface UpdateJobItemPartialDto
- */
 export interface UpdateJobItemPartialDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateJobItemPartialDto
-     */
     'resultJson'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateJobItemPartialDto
-     */
     'issuesJson'?: string | null;
 }
 

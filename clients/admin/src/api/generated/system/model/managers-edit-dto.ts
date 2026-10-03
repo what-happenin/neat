@@ -15,73 +15,18 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { UserAccountStatus } from './user-account-status';
+import type { UserAccountStatus } from './user-account-status';
 
-/**
- * 
- * @export
- * @interface ManagersEditDto
- */
 export interface ManagersEditDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagersEditDto
-     */
     'userName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagersEditDto
-     */
     'email'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagersEditDto
-     */
     'phone'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagersEditDto
-     */
     'password'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagersEditDto
-     */
     'roleId'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagersEditDto
-     */
     'orgId'?: number | null;
-    /**
-     * 
-     * @type {UserAccountStatus}
-     * @memberof ManagersEditDto
-     */
     'status'?: UserAccountStatus;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagersEditDto
-     */
     'avatar'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof ManagersEditDto
-     */
     'realName'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof ManagersEditDto
-     */
     'isAudit'?: number;
 }
 

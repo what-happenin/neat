@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { ManagerMenusEditDto } from '../model';
+import type { ManagerMenusEditDto } from '../model';
 // @ts-ignore
-import { Operation } from '../model';
+import type { Operation } from '../model';
 /**
  * ManagerMenuApi - axios parameter creator
- * @export
  */
 export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -43,7 +42,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerMenuGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        accountManagerMenuGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/account/manager/menu`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -85,7 +84,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -102,7 +100,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/menu`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -124,7 +122,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -148,7 +145,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuGet: async (parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuGet: async (parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/menu`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -198,7 +195,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -215,7 +211,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdDelete: async (navId: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuNavIdDelete: async (navId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdDelete', 'navId', navId)
             const localVarPath = `/admin/manager/menu/{navId}`
@@ -236,7 +232,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -259,7 +254,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdGet: async (navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuNavIdGet: async (navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdGet', 'navId', navId)
             const localVarPath = `/admin/manager/menu/{navId}`
@@ -304,7 +299,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -322,7 +316,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdPatch: async (navId: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuNavIdPatch: async (navId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdPatch', 'navId', navId)
             const localVarPath = `/admin/manager/menu/{navId}`
@@ -342,8 +336,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -364,7 +356,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdPut: async (navId: number, managerMenusEditDto?: ManagerMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuNavIdPut: async (navId: number, managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdPut', 'navId', navId)
             const localVarPath = `/admin/manager/menu/{navId}`
@@ -384,8 +376,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -405,7 +395,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuPost: async (managerMenusEditDto?: ManagerMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        adminManagerMenuPost: async (managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/admin/manager/menu`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -422,8 +412,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -443,7 +431,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusDelete: async (ids?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -465,7 +453,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -489,7 +476,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusGet: async (parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusGet: async (parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -539,7 +526,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -556,7 +542,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdDelete: async (navId: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusNavIdDelete: async (navId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdDelete', 'navId', navId)
             const localVarPath = `/api/system/manager-menus/{navId}`
@@ -577,7 +563,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -600,7 +585,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdGet: async (navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusNavIdGet: async (navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdGet', 'navId', navId)
             const localVarPath = `/api/system/manager-menus/{navId}`
@@ -645,7 +630,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -663,7 +647,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdPatch: async (navId: number, operation?: Array<Operation>, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusNavIdPatch: async (navId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdPatch', 'navId', navId)
             const localVarPath = `/api/system/manager-menus/{navId}`
@@ -683,8 +667,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -705,7 +687,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdPut: async (navId: number, managerMenusEditDto?: ManagerMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusNavIdPut: async (navId: number, managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdPut', 'navId', navId)
             const localVarPath = `/api/system/manager-menus/{navId}`
@@ -725,8 +707,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -746,7 +726,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusPost: async (managerMenusEditDto?: ManagerMenusEditDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemManagerMenusPost: async (managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -763,8 +743,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -782,7 +760,6 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
 
 /**
  * ManagerMenuApi - functional programming interface
- * @export
  */
 export const ManagerMenuApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ManagerMenuApiAxiosParamCreator(configuration)
@@ -799,11 +776,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async accountManagerMenuGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async accountManagerMenuGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.accountManagerMenuGet(siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.accountManagerMenuGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.accountManagerMenuGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -812,11 +789,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -832,11 +809,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuGet(parentId, isIncludeHidden, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -845,11 +822,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuNavIdDelete(navId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuNavIdDelete(navId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuNavIdDelete(navId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -864,11 +841,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuNavIdGet(navId, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -878,11 +855,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuNavIdPatch(navId: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuNavIdPatch(navId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuNavIdPatch(navId, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -892,11 +869,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuNavIdPut(navId, managerMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuNavIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -905,11 +882,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminManagerMenuPost(managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminManagerMenuPost(managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminManagerMenuPost(managerMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.adminManagerMenuPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -918,11 +895,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusDelete(ids?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusDelete(ids?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusDelete(ids, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -938,11 +915,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusGet(parentId, isIncludeHidden, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -951,11 +928,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusNavIdDelete(navId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusNavIdDelete(navId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusNavIdDelete(navId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdDelete']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdDelete']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -970,11 +947,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusNavIdGet(navId, siteId, keyword, status, orderBy, fields, format, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -984,11 +961,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusNavIdPatch(navId: number, operation?: Array<Operation>, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusNavIdPatch(navId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusNavIdPatch(navId, operation, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -998,11 +975,11 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusNavIdPut(navId, managerMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdPut']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusNavIdPut']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -1011,18 +988,17 @@ export const ManagerMenuApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemManagerMenusPost(managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemManagerMenusPost(managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemManagerMenusPost(managerMenusEditDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ManagerMenuApi.apiSystemManagerMenusPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * ManagerMenuApi - factory interface
- * @export
  */
 export const ManagerMenuApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = ManagerMenuApiFp(configuration)
@@ -1039,7 +1015,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        accountManagerMenuGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        accountManagerMenuGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.accountManagerMenuGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1049,7 +1025,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuDelete(ids?: string, options?: any): AxiosPromise<void> {
+        adminManagerMenuDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1066,7 +1042,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminManagerMenuGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuGet(parentId, isIncludeHidden, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1076,7 +1052,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdDelete(navId: number, options?: any): AxiosPromise<void> {
+        adminManagerMenuNavIdDelete(navId: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuNavIdDelete(navId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1092,7 +1068,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        adminManagerMenuNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuNavIdGet(navId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1103,7 +1079,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdPatch(navId: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        adminManagerMenuNavIdPatch(navId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuNavIdPatch(navId, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1114,7 +1090,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: any): AxiosPromise<void> {
+        adminManagerMenuNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuNavIdPut(navId, managerMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1124,7 +1100,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminManagerMenuPost(managerMenusEditDto?: ManagerMenusEditDto, options?: any): AxiosPromise<void> {
+        adminManagerMenuPost(managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.adminManagerMenuPost(managerMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1134,7 +1110,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusDelete(ids?: string, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusDelete(ids?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusDelete(ids, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1151,7 +1127,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusGet(parentId, isIncludeHidden, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1161,7 +1137,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdDelete(navId: number, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusNavIdDelete(navId: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusNavIdDelete(navId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1177,7 +1153,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusNavIdGet(navId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1188,7 +1164,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdPatch(navId: number, operation?: Array<Operation>, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusNavIdPatch(navId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusNavIdPatch(navId, operation, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1199,7 +1175,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusNavIdPut(navId, managerMenusEditDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -1209,7 +1185,7 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemManagerMenusPost(managerMenusEditDto?: ManagerMenusEditDto, options?: any): AxiosPromise<void> {
+        apiSystemManagerMenusPost(managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemManagerMenusPost(managerMenusEditDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -1217,9 +1193,6 @@ export const ManagerMenuApiFactory = function (configuration?: Configuration, ba
 
 /**
  * ManagerMenuApi - object-oriented interface
- * @export
- * @class ManagerMenuApi
- * @extends {BaseAPI}
  */
 export class ManagerMenuApi extends BaseAPI {
     /**
@@ -1233,9 +1206,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public accountManagerMenuGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public accountManagerMenuGet(siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).accountManagerMenuGet(siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1245,9 +1217,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuDelete(ids?: string, options?: AxiosRequestConfig) {
+    public adminManagerMenuDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1264,9 +1235,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminManagerMenuGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuGet(parentId, isIncludeHidden, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1276,9 +1246,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {number} navId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuNavIdDelete(navId: number, options?: AxiosRequestConfig) {
+    public adminManagerMenuNavIdDelete(navId: number, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuNavIdDelete(navId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1294,9 +1263,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public adminManagerMenuNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuNavIdGet(navId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1307,9 +1275,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuNavIdPatch(navId: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public adminManagerMenuNavIdPatch(navId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuNavIdPatch(navId, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1320,9 +1287,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {ManagerMenusEditDto} [managerMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig) {
+    public adminManagerMenuNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuNavIdPut(navId, managerMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1332,9 +1298,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {ManagerMenusEditDto} [managerMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public adminManagerMenuPost(managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig) {
+    public adminManagerMenuPost(managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).adminManagerMenuPost(managerMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1344,9 +1309,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusDelete(ids?: string, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusDelete(ids?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusDelete(ids, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1363,9 +1327,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusGet(parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusGet(parentId, isIncludeHidden, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1375,9 +1338,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {number} navId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusNavIdDelete(navId: number, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusNavIdDelete(navId: number, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusNavIdDelete(navId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1393,9 +1355,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {string} [format] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusNavIdGet(navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusNavIdGet(navId, siteId, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1406,9 +1367,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusNavIdPatch(navId: number, operation?: Array<Operation>, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusNavIdPatch(navId: number, operation?: Array<Operation>, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusNavIdPatch(navId, operation, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1419,9 +1379,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {ManagerMenusEditDto} [managerMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusNavIdPut(navId: number, managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusNavIdPut(navId, managerMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1431,9 +1390,8 @@ export class ManagerMenuApi extends BaseAPI {
      * @param {ManagerMenusEditDto} [managerMenusEditDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof ManagerMenuApi
      */
-    public apiSystemManagerMenusPost(managerMenusEditDto?: ManagerMenusEditDto, options?: AxiosRequestConfig) {
+    public apiSystemManagerMenusPost(managerMenusEditDto?: ManagerMenusEditDto, options?: RawAxiosRequestConfig) {
         return ManagerMenuApiFp(this.configuration).apiSystemManagerMenusPost(managerMenusEditDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

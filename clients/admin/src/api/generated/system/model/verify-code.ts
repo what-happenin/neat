@@ -14,23 +14,8 @@
 
 
 
-/**
- * 
- * @export
- * @interface VerifyCode
- */
 export interface VerifyCode {
-    /**
-     * 
-     * @type {string}
-     * @memberof VerifyCode
-     */
     'codeKey': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof VerifyCode
-     */
     'codeValue': string;
 }
 

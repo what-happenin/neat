@@ -14,65 +14,15 @@
 
 
 
-/**
- * 
- * @export
- * @interface FileAssetDto
- */
 export interface FileAssetDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof FileAssetDto
-     */
     'id'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'path'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof FileAssetDto
-     */
     'size'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'contentType'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'originalName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'fileExtension'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'storageProvider'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'sha256'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof FileAssetDto
-     */
     'createdTime'?: string;
 }
 

@@ -14,29 +14,9 @@
 
 
 
-/**
- * 
- * @export
- * @interface WeChatPayOAuthDto
- */
 export interface WeChatPayOAuthDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof WeChatPayOAuthDto
-     */
     'outTradeNo': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof WeChatPayOAuthDto
-     */
     'redirectUri': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof WeChatPayOAuthDto
-     */
     'paymentId'?: number;
 }
 

@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { Job } from '../model';
+import type { Job } from '../model';
 // @ts-ignore
-import { UpdateJobItemPartialDto } from '../model';
+import type { UpdateJobItemPartialDto } from '../model';
 /**
  * JobApi - axios parameter creator
- * @export
  */
 export const JobApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -48,7 +47,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsGet: async (category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemJobsGet: async (category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/jobs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -114,7 +113,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -131,7 +129,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemJobsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemJobsIdGet', 'id', id)
             const localVarPath = `/api/system/jobs/{id}`
@@ -151,8 +149,8 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'text/plain,application/json,text/json,application/xml,text/xml';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -179,7 +177,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsIdItemsGet: async (id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemJobsIdItemsGet: async (id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemJobsIdItemsGet', 'id', id)
             const localVarPath = `/api/system/jobs/{id}/items`
@@ -244,7 +242,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -262,7 +259,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsItemsItemIdPatch: async (itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemJobsItemsItemIdPatch: async (itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'itemId' is not null or undefined
             assertParamExists('apiSystemJobsItemsItemIdPatch', 'itemId', itemId)
             const localVarPath = `/api/system/jobs/items/{itemId}`
@@ -282,8 +279,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -313,7 +308,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsGet: async (category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemJobsGet: async (category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/system/jobs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -379,7 +374,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -396,7 +390,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsIdGet: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemJobsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('systemJobsIdGet', 'id', id)
             const localVarPath = `/system/jobs/{id}`
@@ -416,8 +410,8 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'text/plain,application/json,text/json,application/xml,text/xml';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -444,7 +438,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsIdItemsGet: async (id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemJobsIdItemsGet: async (id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('systemJobsIdItemsGet', 'id', id)
             const localVarPath = `/system/jobs/{id}/items`
@@ -509,7 +503,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -527,7 +520,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsItemsItemIdPatch: async (itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        systemJobsItemsItemIdPatch: async (itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'itemId' is not null or undefined
             assertParamExists('systemJobsItemsItemIdPatch', 'itemId', itemId)
             const localVarPath = `/system/jobs/items/{itemId}`
@@ -547,8 +540,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -566,7 +557,6 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
 
 /**
  * JobApi - functional programming interface
- * @export
  */
 export const JobApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = JobApiAxiosParamCreator(configuration)
@@ -588,11 +578,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemJobsGet(category, startedAtStart, startedAtEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.apiSystemJobsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.apiSystemJobsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -601,11 +591,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemJobsIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Job>> {
+        async apiSystemJobsIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Job>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemJobsIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.apiSystemJobsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.apiSystemJobsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -624,11 +614,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemJobsIdItemsGet(id, finishedTimeStart, finishedTimeEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.apiSystemJobsIdItemsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.apiSystemJobsIdItemsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -638,11 +628,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemJobsItemsItemIdPatch(itemId, updateJobItemPartialDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.apiSystemJobsItemsItemIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.apiSystemJobsItemsItemIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -661,11 +651,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemJobsGet(category, startedAtStart, startedAtEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.systemJobsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.systemJobsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -674,11 +664,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemJobsIdGet(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Job>> {
+        async systemJobsIdGet(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Job>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemJobsIdGet(id, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.systemJobsIdGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.systemJobsIdGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -697,11 +687,11 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemJobsIdItemsGet(id, finishedTimeStart, finishedTimeEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.systemJobsIdItemsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.systemJobsIdItemsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -711,18 +701,17 @@ export const JobApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async systemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async systemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.systemJobsItemsItemIdPatch(itemId, updateJobItemPartialDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['JobApi.systemJobsItemsItemIdPatch']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['JobApi.systemJobsItemsItemIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * JobApi - factory interface
- * @export
  */
 export const JobApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = JobApiFp(configuration)
@@ -744,7 +733,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemJobsGet(category, startedAtStart, startedAtEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -754,7 +743,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsIdGet(id: number, options?: any): AxiosPromise<Job> {
+        apiSystemJobsIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<Job> {
             return localVarFp.apiSystemJobsIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -774,7 +763,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        apiSystemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemJobsIdItemsGet(id, finishedTimeStart, finishedTimeEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -785,7 +774,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: any): AxiosPromise<void> {
+        apiSystemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemJobsItemsItemIdPatch(itemId, updateJobItemPartialDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -805,7 +794,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        systemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemJobsGet(category, startedAtStart, startedAtEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -815,7 +804,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsIdGet(id: number, options?: any): AxiosPromise<Job> {
+        systemJobsIdGet(id: number, options?: RawAxiosRequestConfig): AxiosPromise<Job> {
             return localVarFp.systemJobsIdGet(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -835,7 +824,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+        systemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemJobsIdItemsGet(id, finishedTimeStart, finishedTimeEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
@@ -846,7 +835,7 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        systemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: any): AxiosPromise<void> {
+        systemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.systemJobsItemsItemIdPatch(itemId, updateJobItemPartialDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -854,9 +843,6 @@ export const JobApiFactory = function (configuration?: Configuration, basePath?:
 
 /**
  * JobApi - object-oriented interface
- * @export
- * @class JobApi
- * @extends {BaseAPI}
  */
 export class JobApi extends BaseAPI {
     /**
@@ -875,9 +861,8 @@ export class JobApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public apiSystemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public apiSystemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).apiSystemJobsGet(category, startedAtStart, startedAtEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -887,9 +872,8 @@ export class JobApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public apiSystemJobsIdGet(id: number, options?: AxiosRequestConfig) {
+    public apiSystemJobsIdGet(id: number, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).apiSystemJobsIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -909,9 +893,8 @@ export class JobApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public apiSystemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public apiSystemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).apiSystemJobsIdItemsGet(id, finishedTimeStart, finishedTimeEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -922,9 +905,8 @@ export class JobApi extends BaseAPI {
      * @param {UpdateJobItemPartialDto} [updateJobItemPartialDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public apiSystemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: AxiosRequestConfig) {
+    public apiSystemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).apiSystemJobsItemsItemIdPatch(itemId, updateJobItemPartialDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -944,9 +926,8 @@ export class JobApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public systemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public systemJobsGet(category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).systemJobsGet(category, startedAtStart, startedAtEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -956,9 +937,8 @@ export class JobApi extends BaseAPI {
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public systemJobsIdGet(id: number, options?: AxiosRequestConfig) {
+    public systemJobsIdGet(id: number, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).systemJobsIdGet(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -978,9 +958,8 @@ export class JobApi extends BaseAPI {
      * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public systemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+    public systemJobsIdItemsGet(id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).systemJobsIdItemsGet(id, finishedTimeStart, finishedTimeEnd, siteId, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -991,9 +970,8 @@ export class JobApi extends BaseAPI {
      * @param {UpdateJobItemPartialDto} [updateJobItemPartialDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof JobApi
      */
-    public systemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: AxiosRequestConfig) {
+    public systemJobsItemsItemIdPatch(itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options?: RawAxiosRequestConfig) {
         return JobApiFp(this.configuration).systemJobsItemsItemIdPatch(itemId, updateJobItemPartialDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

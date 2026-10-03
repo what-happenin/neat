@@ -14,17 +14,7 @@
 
 
 
-/**
- * 
- * @export
- * @interface BalancePayDto
- */
 export interface BalancePayDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof BalancePayDto
-     */
     'outTradeNo': string;
 }
 

@@ -14,20 +14,19 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { WeChatPayDto } from '../model';
+import type { WeChatPayDto } from '../model';
 // @ts-ignore
-import { WeChatPayOAuthDto } from '../model';
+import type { WeChatPayOAuthDto } from '../model';
 /**
  * WeChatPayApi - axios parameter creator
- * @export
  */
 export const WeChatPayApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -38,7 +37,7 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemWechatPayOauthPost: async (weChatPayOAuthDto?: WeChatPayOAuthDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemWechatPayOauthPost: async (weChatPayOAuthDto?: WeChatPayOAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/wechat-pay/oauth`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -55,8 +54,6 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -76,7 +73,7 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemWechatPayPost: async (weChatPayDto?: WeChatPayDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemWechatPayPost: async (weChatPayDto?: WeChatPayDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/wechat-pay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -93,8 +90,6 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -114,7 +109,7 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        weChatPayOauthPost: async (weChatPayOAuthDto?: WeChatPayOAuthDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        weChatPayOauthPost: async (weChatPayOAuthDto?: WeChatPayOAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/WeChatPay/oauth`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -131,8 +126,6 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -152,7 +145,7 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        weChatPayPost: async (weChatPayDto?: WeChatPayDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        weChatPayPost: async (weChatPayDto?: WeChatPayDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/WeChatPay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -169,8 +162,6 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -188,7 +179,6 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
 
 /**
  * WeChatPayApi - functional programming interface
- * @export
  */
 export const WeChatPayApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = WeChatPayApiAxiosParamCreator(configuration)
@@ -200,11 +190,11 @@ export const WeChatPayApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemWechatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemWechatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemWechatPayOauthPost(weChatPayOAuthDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['WeChatPayApi.apiSystemWechatPayOauthPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WeChatPayApi.apiSystemWechatPayOauthPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -213,11 +203,11 @@ export const WeChatPayApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemWechatPayPost(weChatPayDto?: WeChatPayDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemWechatPayPost(weChatPayDto?: WeChatPayDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemWechatPayPost(weChatPayDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['WeChatPayApi.apiSystemWechatPayPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WeChatPayApi.apiSystemWechatPayPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -226,11 +216,11 @@ export const WeChatPayApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async weChatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async weChatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.weChatPayOauthPost(weChatPayOAuthDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['WeChatPayApi.weChatPayOauthPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WeChatPayApi.weChatPayOauthPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -239,18 +229,17 @@ export const WeChatPayApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async weChatPayPost(weChatPayDto?: WeChatPayDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async weChatPayPost(weChatPayDto?: WeChatPayDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.weChatPayPost(weChatPayDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['WeChatPayApi.weChatPayPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WeChatPayApi.weChatPayPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * WeChatPayApi - factory interface
- * @export
  */
 export const WeChatPayApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = WeChatPayApiFp(configuration)
@@ -262,7 +251,7 @@ export const WeChatPayApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemWechatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: any): AxiosPromise<void> {
+        apiSystemWechatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemWechatPayOauthPost(weChatPayOAuthDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -272,7 +261,7 @@ export const WeChatPayApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemWechatPayPost(weChatPayDto?: WeChatPayDto, options?: any): AxiosPromise<void> {
+        apiSystemWechatPayPost(weChatPayDto?: WeChatPayDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemWechatPayPost(weChatPayDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -282,7 +271,7 @@ export const WeChatPayApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        weChatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: any): AxiosPromise<void> {
+        weChatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.weChatPayOauthPost(weChatPayOAuthDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -292,7 +281,7 @@ export const WeChatPayApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        weChatPayPost(weChatPayDto?: WeChatPayDto, options?: any): AxiosPromise<void> {
+        weChatPayPost(weChatPayDto?: WeChatPayDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.weChatPayPost(weChatPayDto, options).then((request) => request(axios, basePath));
         },
     };
@@ -300,9 +289,6 @@ export const WeChatPayApiFactory = function (configuration?: Configuration, base
 
 /**
  * WeChatPayApi - object-oriented interface
- * @export
- * @class WeChatPayApi
- * @extends {BaseAPI}
  */
 export class WeChatPayApi extends BaseAPI {
     /**
@@ -311,9 +297,8 @@ export class WeChatPayApi extends BaseAPI {
      * @param {WeChatPayOAuthDto} [weChatPayOAuthDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof WeChatPayApi
      */
-    public apiSystemWechatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: AxiosRequestConfig) {
+    public apiSystemWechatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: RawAxiosRequestConfig) {
         return WeChatPayApiFp(this.configuration).apiSystemWechatPayOauthPost(weChatPayOAuthDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -323,9 +308,8 @@ export class WeChatPayApi extends BaseAPI {
      * @param {WeChatPayDto} [weChatPayDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof WeChatPayApi
      */
-    public apiSystemWechatPayPost(weChatPayDto?: WeChatPayDto, options?: AxiosRequestConfig) {
+    public apiSystemWechatPayPost(weChatPayDto?: WeChatPayDto, options?: RawAxiosRequestConfig) {
         return WeChatPayApiFp(this.configuration).apiSystemWechatPayPost(weChatPayDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -335,9 +319,8 @@ export class WeChatPayApi extends BaseAPI {
      * @param {WeChatPayOAuthDto} [weChatPayOAuthDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof WeChatPayApi
      */
-    public weChatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: AxiosRequestConfig) {
+    public weChatPayOauthPost(weChatPayOAuthDto?: WeChatPayOAuthDto, options?: RawAxiosRequestConfig) {
         return WeChatPayApiFp(this.configuration).weChatPayOauthPost(weChatPayOAuthDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -347,9 +330,8 @@ export class WeChatPayApi extends BaseAPI {
      * @param {WeChatPayDto} [weChatPayDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof WeChatPayApi
      */
-    public weChatPayPost(weChatPayDto?: WeChatPayDto, options?: AxiosRequestConfig) {
+    public weChatPayPost(weChatPayDto?: WeChatPayDto, options?: RawAxiosRequestConfig) {
         return WeChatPayApiFp(this.configuration).weChatPayPost(weChatPayDto, options).then((request) => request(this.axios, this.basePath));
     }
 }

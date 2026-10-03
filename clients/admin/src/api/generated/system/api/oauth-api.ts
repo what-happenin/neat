@@ -14,18 +14,17 @@
 
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { LoginOAuthDto } from '../model';
+import type { LoginOAuthDto } from '../model';
 /**
  * OAuthApi - axios parameter creator
- * @export
  */
 export const OAuthApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -36,7 +35,7 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemOauthLoginPost: async (loginOAuthDto?: LoginOAuthDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemOauthLoginPost: async (loginOAuthDto?: LoginOAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/oauth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -53,8 +52,6 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -77,7 +74,7 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemOauthRedirectGet: async (siteId?: number, provider?: string, type?: string, redirectUri?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiSystemOauthRedirectGet: async (siteId?: number, provider?: string, type?: string, redirectUri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/system/oauth/redirect`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -111,7 +108,6 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -128,7 +124,7 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        oAuthLoginPost: async (loginOAuthDto?: LoginOAuthDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        oAuthLoginPost: async (loginOAuthDto?: LoginOAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/OAuth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -145,8 +141,6 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -169,7 +163,7 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        oAuthRedirectGet: async (siteId?: number, provider?: string, type?: string, redirectUri?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        oAuthRedirectGet: async (siteId?: number, provider?: string, type?: string, redirectUri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/OAuth/redirect`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -203,7 +197,6 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
             }
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -218,7 +211,6 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
 
 /**
  * OAuthApi - functional programming interface
- * @export
  */
 export const OAuthApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = OAuthApiAxiosParamCreator(configuration)
@@ -230,11 +222,11 @@ export const OAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemOauthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemOauthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemOauthLoginPost(loginOAuthDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['OAuthApi.apiSystemOauthLoginPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthApi.apiSystemOauthLoginPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -246,11 +238,11 @@ export const OAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiSystemOauthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async apiSystemOauthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiSystemOauthRedirectGet(siteId, provider, type, redirectUri, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['OAuthApi.apiSystemOauthRedirectGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthApi.apiSystemOauthRedirectGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -259,11 +251,11 @@ export const OAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async oAuthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async oAuthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.oAuthLoginPost(loginOAuthDto, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['OAuthApi.oAuthLoginPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthApi.oAuthLoginPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -275,18 +267,17 @@ export const OAuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async oAuthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async oAuthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.oAuthRedirectGet(siteId, provider, type, redirectUri, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['OAuthApi.oAuthRedirectGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OAuthApi.oAuthRedirectGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * OAuthApi - factory interface
- * @export
  */
 export const OAuthApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = OAuthApiFp(configuration)
@@ -298,7 +289,7 @@ export const OAuthApiFactory = function (configuration?: Configuration, basePath
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemOauthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: any): AxiosPromise<void> {
+        apiSystemOauthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemOauthLoginPost(loginOAuthDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -311,7 +302,7 @@ export const OAuthApiFactory = function (configuration?: Configuration, basePath
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiSystemOauthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: any): AxiosPromise<void> {
+        apiSystemOauthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.apiSystemOauthRedirectGet(siteId, provider, type, redirectUri, options).then((request) => request(axios, basePath));
         },
         /**
@@ -321,7 +312,7 @@ export const OAuthApiFactory = function (configuration?: Configuration, basePath
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        oAuthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: any): AxiosPromise<void> {
+        oAuthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.oAuthLoginPost(loginOAuthDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -334,7 +325,7 @@ export const OAuthApiFactory = function (configuration?: Configuration, basePath
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        oAuthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: any): AxiosPromise<void> {
+        oAuthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.oAuthRedirectGet(siteId, provider, type, redirectUri, options).then((request) => request(axios, basePath));
         },
     };
@@ -342,9 +333,6 @@ export const OAuthApiFactory = function (configuration?: Configuration, basePath
 
 /**
  * OAuthApi - object-oriented interface
- * @export
- * @class OAuthApi
- * @extends {BaseAPI}
  */
 export class OAuthApi extends BaseAPI {
     /**
@@ -353,9 +341,8 @@ export class OAuthApi extends BaseAPI {
      * @param {LoginOAuthDto} [loginOAuthDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof OAuthApi
      */
-    public apiSystemOauthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: AxiosRequestConfig) {
+    public apiSystemOauthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: RawAxiosRequestConfig) {
         return OAuthApiFp(this.configuration).apiSystemOauthLoginPost(loginOAuthDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -368,9 +355,8 @@ export class OAuthApi extends BaseAPI {
      * @param {string} [redirectUri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof OAuthApi
      */
-    public apiSystemOauthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: AxiosRequestConfig) {
+    public apiSystemOauthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: RawAxiosRequestConfig) {
         return OAuthApiFp(this.configuration).apiSystemOauthRedirectGet(siteId, provider, type, redirectUri, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -380,9 +366,8 @@ export class OAuthApi extends BaseAPI {
      * @param {LoginOAuthDto} [loginOAuthDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof OAuthApi
      */
-    public oAuthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: AxiosRequestConfig) {
+    public oAuthLoginPost(loginOAuthDto?: LoginOAuthDto, options?: RawAxiosRequestConfig) {
         return OAuthApiFp(this.configuration).oAuthLoginPost(loginOAuthDto, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -395,9 +380,8 @@ export class OAuthApi extends BaseAPI {
      * @param {string} [redirectUri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof OAuthApi
      */
-    public oAuthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: AxiosRequestConfig) {
+    public oAuthRedirectGet(siteId?: number, provider?: string, type?: string, redirectUri?: string, options?: RawAxiosRequestConfig) {
         return OAuthApiFp(this.configuration).oAuthRedirectGet(siteId, provider, type, redirectUri, options).then((request) => request(this.axios, this.basePath));
     }
 }

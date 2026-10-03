@@ -14,35 +14,10 @@
 
 
 
-/**
- * 
- * @export
- * @interface LoginDto
- */
 export interface LoginDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginDto
-     */
     'codeKey': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginDto
-     */
     'codeValue': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginDto
-     */
     'userName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginDto
-     */
     'password'?: string | null;
 }
 

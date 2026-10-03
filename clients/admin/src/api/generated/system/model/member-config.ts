@@ -14,95 +14,20 @@
 
 
 
-/**
- * 
- * @export
- * @interface MemberConfig
- */
 export interface MemberConfig {
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regStatus': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regVerify': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regMsgStatus': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof MemberConfig
-     */
     'regMsgTxt'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof MemberConfig
-     */
     'regKeywords': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regCtrl': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regCodeCtrl': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regCodeLength': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regSmsExpired': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regEmailExpired': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'regRules': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof MemberConfig
-     */
     'regRulesTxt'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'pointCashRate': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MemberConfig
-     */
     'pointLoginNum': number;
 }
 

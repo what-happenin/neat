@@ -13,60 +13,23 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { EnableStatus } from './enable-status';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { PaymentType } from './payment-type';
 
-/**
- * 
- * @export
- * @interface PaymentsEditDto
- */
 export interface PaymentsEditDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof PaymentsEditDto
-     */
     'title': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PaymentsEditDto
-     */
     'imgUrl'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof PaymentsEditDto
-     */
     'remark'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof PaymentsEditDto
-     */
-    'type': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof PaymentsEditDto
-     */
+    'type': PaymentType;
     'payUrl'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof PaymentsEditDto
-     */
     'notifyUrl'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof PaymentsEditDto
-     */
-    'sortId'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof PaymentsEditDto
-     */
-    'status'?: number;
+    'sortOrder'?: number;
+    'status': EnableStatus;
 }
+
+
 

@@ -14,17 +14,7 @@
 
 
 
-/**
- * 
- * @export
- * @interface AreasImportEditDto
- */
 export interface AreasImportEditDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof AreasImportEditDto
-     */
     'jsonData': string;
 }
 

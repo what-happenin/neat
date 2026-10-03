@@ -15,31 +15,11 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { DataScopeMode } from './data-scope-mode';
+import type { DataScopeMode } from './data-scope-mode';
 
-/**
- * 
- * @export
- * @interface RoleAuthorizeDto
- */
 export interface RoleAuthorizeDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof RoleAuthorizeDto
-     */
     'roleId'?: number;
-    /**
-     * 
-     * @type {DataScopeMode}
-     * @memberof RoleAuthorizeDto
-     */
     'dataScope'?: DataScopeMode;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof RoleAuthorizeDto
-     */
     'menuIds'?: Array<string> | null;
 }
 

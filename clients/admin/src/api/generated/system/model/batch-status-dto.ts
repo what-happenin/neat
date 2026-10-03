@@ -14,23 +14,8 @@
 
 
 
-/**
- * 
- * @export
- * @interface BatchStatusDto
- */
 export interface BatchStatusDto {
-    /**
-     * 
-     * @type {Array<number>}
-     * @memberof BatchStatusDto
-     */
     'ids'?: Array<number> | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof BatchStatusDto
-     */
     'status'?: number;
 }
 

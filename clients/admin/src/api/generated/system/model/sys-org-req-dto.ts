@@ -15,73 +15,18 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { OrgType } from './org-type';
+import type { OrgType } from './org-type';
 
-/**
- * 
- * @export
- * @interface SysOrgReqDto
- */
 export interface SysOrgReqDto {
-    /**
-     * 
-     * @type {string}
-     * @memberof SysOrgReqDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysOrgReqDto
-     */
     'code'?: string | null;
-    /**
-     * 
-     * @type {OrgType}
-     * @memberof SysOrgReqDto
-     */
     'type': OrgType;
-    /**
-     * 
-     * @type {number}
-     * @memberof SysOrgReqDto
-     */
     'parentId'?: number | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SysOrgReqDto
-     */
     'sortOrder'?: number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof SysOrgReqDto
-     */
     'isActive'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysOrgReqDto
-     */
     'leader'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysOrgReqDto
-     */
     'phone'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysOrgReqDto
-     */
     'address'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SysOrgReqDto
-     */
     'description'?: string | null;
 }
 

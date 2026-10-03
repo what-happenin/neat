@@ -14,59 +14,14 @@
 
 
 
-/**
- * 
- * @export
- * @interface SiteMenusEditDto
- */
 export interface SiteMenusEditDto {
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteMenusEditDto
-     */
     'parentId'?: number | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteMenusEditDto
-     */
     'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteMenusEditDto
-     */
     'subTitle'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteMenusEditDto
-     */
     'iconUrl'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteMenusEditDto
-     */
     'linkUrl'?: string | null;
-    /**
-     * 
-     * @type {number}
-     * @memberof SiteMenusEditDto
-     */
     'sortOrder'?: number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof SiteMenusEditDto
-     */
     'isActive'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof SiteMenusEditDto
-     */
     'remark'?: string | null;
 }
 

@@ -15,43 +15,13 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import { OperationType } from './operation-type';
+import type { OperationType } from './operation-type';
 
-/**
- * 
- * @export
- * @interface Operation
- */
 export interface Operation {
-    /**
-     * 
-     * @type {OperationType}
-     * @memberof Operation
-     */
     'operationType'?: OperationType;
-    /**
-     * 
-     * @type {string}
-     * @memberof Operation
-     */
     'path'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Operation
-     */
     'op'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Operation
-     */
     'from'?: string | null;
-    /**
-     * 
-     * @type {any}
-     * @memberof Operation
-     */
     'value'?: any | null;
 }
 
