@@ -71,7 +71,7 @@ namespace Services.Manager
             // 排序
             query = !string.IsNullOrWhiteSpace(searchParam.OrderBy)
                 ? LinqExtensions.OrderByBatch(query, searchParam.OrderBy)
-                : query.OrderByDescending(static x => x.AddTime).ThenByDescending(static x => x.Id);
+                : query.OrderByDescending(static x => x.CreatedTime).ThenByDescending(static x => x.Id);
 
             // 分页
             var page = await PaginationList<Managers>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
@@ -106,7 +106,7 @@ namespace Services.Manager
             }
             else
             {
-                query = query.OrderByDescending(x => x.AddTime).ThenByDescending(x => x.Id);
+                query = query.OrderByDescending(x => x.CreatedTime).ThenByDescending(x => x.Id);
             }
 
             // Take limit
@@ -178,7 +178,7 @@ namespace Services.Manager
                     Avatar = modelDto.Avatar,
                     RealName = modelDto.RealName,
                     IsAudit = modelDto.IsAudit,
-                    AddTime = DateTime.Now,
+                    CreatedTime = DateTime.Now,
                     OrgId = modelDto.OrgId
                 };
                 //HASH密码，保存用户
@@ -515,7 +515,7 @@ namespace Services.Manager
                 {
                     UserId = user.Id,
                     RealName = item.RealName,
-                    AddTime = DateTime.Now,
+                    CreatedTime = DateTime.Now,
                     IsAudit = 0,
                     IsSuperAdmin = false
                 };
@@ -720,11 +720,11 @@ namespace Services.Manager
             // 创建时间范围
             if (searchParam.CreateTimeStart.HasValue)
             {
-                q = q.Where(x => x.AddTime >= searchParam.CreateTimeStart.Value);
+                q = q.Where(x => x.CreatedTime >= searchParam.CreateTimeStart.Value);
             }
             if (searchParam.CreateTimeEnd.HasValue)
             {
-                q = q.Where(x => x.AddTime <= searchParam.CreateTimeEnd.Value);
+                q = q.Where(x => x.CreatedTime <= searchParam.CreateTimeEnd.Value);
             }
 
             // 登录时间范围

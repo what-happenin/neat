@@ -46,15 +46,6 @@ namespace Domain.Entities.Manager
         public byte IsAudit { get; set; } = 0;
 
         /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        [Comment("创建时间")]
-        [Obsolete("已过时")]
-
-        public DateTime AddTime { get; set; } = DateTime.Now;
-
-        /// <summary>
         /// 是否超级管理员
         /// </summary>
         [Display(Name = "是否超级管理员")]

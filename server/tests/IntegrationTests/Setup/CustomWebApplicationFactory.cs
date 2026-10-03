@@ -180,8 +180,7 @@ namespace IntegrationTests.Setup
                     RealName = "Super Admin",
                     IsSuperAdmin = true,
                     ManagerCode = "M0001",
-                    CreatedTime = DateTime.UtcNow,
-                    AddTime = DateTime.Now
+                    CreatedTime = DateTime.UtcNow
                 });
 
                 db.SaveChanges();

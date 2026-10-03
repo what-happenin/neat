@@ -112,6 +112,11 @@ EXTRA_DROP_DIRS = [
 EXTRA_DROP_FILES = [
     "server/Domain/Entities/System/Platform.cs",
     "server/Domain/Entities/System/PlatformAddress.cs",
+    # 实体目录根下遗留的业务模块说明（团队小组/比赛/活动报名/证书），不属于系统内核
+    "server/Domain/Entities/团队小组.md",
+    "server/Domain/Entities/比赛模块.md",
+    "server/Domain/Entities/活动报名模块.md",
+    "server/Domain/Entities/证书模块.md",
 ]
 
 # 迁移基线与启动工程（剪裁产出重建 InitialCreate 用）

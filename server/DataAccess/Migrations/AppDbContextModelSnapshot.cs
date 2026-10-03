@@ -2660,10 +2660,6 @@ namespace DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("AddTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
                     b.Property<string>("Avatar")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")

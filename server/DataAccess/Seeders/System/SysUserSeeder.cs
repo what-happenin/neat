@@ -115,7 +115,6 @@ namespace DataAccess.Seeders.System
                 IsSuperAdmin = isSuper,
                 IsAudit = 0,
                 ManagerCode = $"M{id:D4}",
-                AddTime = DateTime.Now,
                 OrgId = orgId,
                 CreateId = userId,
                 CreatedBy = "system",

@@ -74,7 +74,6 @@ namespace IntegrationTests.Data
                 IsSuperAdmin = superAdmin,
                 IsAudit = 0,
                 ManagerCode = "T" + user.Id,
-                AddTime = DateTime.Now,
                 OrgId = orgId,
                 CreateId = user.Id,
                 CreatedBy = "test",
