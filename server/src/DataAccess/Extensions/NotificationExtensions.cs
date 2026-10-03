@@ -15,9 +15,9 @@ namespace DataAccess.Extensions
                 return query;
             }
 
-            if (searchParam.Status.HasValue)
+            if (searchParam.AnnouncementStatus.HasValue)
             {
-                query = query.Where(x => x.Status == searchParam.Status.Value);
+                query = query.Where(x => x.Status == searchParam.AnnouncementStatus.Value);
             }
 
             if (searchParam.Scope.HasValue)

@@ -109,7 +109,10 @@ namespace Domain.Dtos.Notification
     /// </summary>
     public class AnnouncementParameter : BaseParameter
     {
-        public AnnouncementStatus? Status { get; set; }
+        /// <summary>
+        /// 公告状态（避免与基类 BaseParameter.Status 同名，消除 Swagger 反射歧义）
+        /// </summary>
+        public AnnouncementStatus? AnnouncementStatus { get; set; }
         public AnnouncementScope? Scope { get; set; }
         public string? Title { get; set; }
 
