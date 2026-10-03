@@ -25,7 +25,7 @@
 
 ```text
 neat/
-├─ clients/                 # 前端（pnpm workspace）
+├─ clients/                 # 前端应用（各自独立安装与启动）
 │  ├─ admin/                # 管理后台：Vue 3 + Vite + Element Plus + Pinia
 │  └─ docs/                 # 文档中心：VitePress
 ├─ server/                  # 后端：.NET 8 Clean Architecture
@@ -37,11 +37,9 @@ neat/
 │  ├─ Core/                 # 常量 / 助手 / 权限码 / 基础设施
 │  ├─ tests/                # UnitTests + IntegrationTests
 │  └─ Neat.sln
-├─ packages/shared/         # 前端共享工具
 ├─ database/                # SQL 脚本
 ├─ deploy/                  # Nginx 配置、example.env、部署脚本
 ├─ docker-compose.yml       # sqlserver + seq + api + gateway 编排
-└─ pnpm-workspace.yaml
 ```
 
 ---
@@ -54,7 +52,7 @@ neat/
 | **管理端** | Vue 3、Vite、Pinia、Element Plus、vue-i18n |
 | **文档站** | VitePress |
 | **数据库** | SQL Server 2019（Docker），读写分离（WriteConnection + ReadConnectionList） |
-| **工程化** | pnpm 9 workspace、ESLint（@antfu/eslint-config）、husky + lint-staged |
+| **工程化** | pnpm、ESLint（@antfu/eslint-config） |
 
 ---
 
@@ -68,8 +66,11 @@ neat/
 
 ### 1. 安装依赖
 
+admin 与 docs 各自独立安装：
+
 ```bash
-pnpm install
+cd clients/admin && pnpm install   # 管理后台
+cd clients/docs && pnpm install    # 文档中心
 ```
 
 ### 2. 启动数据库
@@ -102,9 +103,11 @@ dotnet run --project server/Web
 
 ### 5. 启动管理端与文档
 
+各自独立启动：
+
 ```bash
-pnpm dev:admin    # 管理后台 → http://localhost:5173
-pnpm dev:docs     # 文档中心 → http://localhost:5184
+cd clients/admin && pnpm dev    # 管理后台 → http://localhost:5173
+cd clients/docs && pnpm dev     # 文档中心 → http://localhost:5184
 ```
 
 ---
@@ -112,7 +115,7 @@ pnpm dev:docs     # 文档中心 → http://localhost:5184
 ## 从模板启动一个新项目
 
 1. **重命名**：全局替换 `Neat` → `MyProject`，改 `server/src/Web/appsettings.json` 连接串
-2. **初始化**：`pnpm install` → `dotnet restore` → `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext`
+2. **初始化**：`cd clients/admin && pnpm install` → `dotnet restore` → `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext`
 3. **开发**：在此之上新增业务域（遵守 `clients/docs/architecture/standards/domain-module-convention.md` 的域与模块裁剪约定，将来也能被干净移除）
 
 ---

@@ -17,7 +17,7 @@
 #   - 保留域里承载"多站点语义"的引用用 `#region (Site)` 标注，由 EXTRA_SCRUB_REGIONS 清扫。
 #   - 剪裁产出必须自建迁移基线：删掉主项目历史迁移，按剪裁后的模型重建 InitialCreate，
 #     否则剪裁后的迁移文件仍会引用已剪掉的实体。
-#   - 分支护栏（非 template-prune 需 --force）、幂等、UTF-8、末尾自动 dotnet build + pnpm build 校验。
+#   - 分支护栏（非 template-prune 需 --force）、幂等、UTF-8、末尾自动 dotnet build + admin pnpm build 校验。
 #   - 【路径配置区】：所有路径常量集中在脚本顶部单一配置区（v5.0），目录结构变化只改这一区；
 #     配 verify_layout() 做结构锚点硬校验，锚点缺失立即报错退出——绝不允许"静默跳过"，
 #     否则会出现"跑完了但什么都没删、本该退出的代码悄悄进模板"的静默失效。
@@ -294,11 +294,6 @@ EXTRA_SCRUB_LINES = {
         "export * from './site-menus-edit-dto';",
         "export * from './site-payments-edit-dto';",
         "export * from './sites-edit-dto';",
-    ],
-    # ---- 剪裁产物口径清扫（阶段3）：产物里不能留下指向"已退出内容"的入口与说明 ----
-    # 用户端退出后，根脚本里指向它的入口必须一起去掉，否则 `pnpm dev:web` 会指向不存在的包。
-    "package.json": [
-        '"dev:web"',
     ],
 }
 
@@ -809,13 +804,13 @@ def scrub_demo_references(root, dry):
 
 def run_build_check(root):
     cmds = [
-        ("dotnet build", ["dotnet", "build", SOLUTION, "-c", "Release", "--nologo"]),
-        ("pnpm build", ["pnpm", "build"]),
+        ("dotnet build", ["dotnet", "build", SOLUTION, "-c", "Release", "--nologo"], root),
+        ("pnpm build (admin)", ["pnpm", "build"], os.path.join(root, ADMIN_DIR)),
     ]
-    for name, cmd in cmds:
+    for name, cmd, cwd in cmds:
         print(f"\n[\u6821\u9a8c] {name} ...")
         try:
-            rc = subprocess.call(cmd, cwd=root, shell=(os.name == "nt"))
+            rc = subprocess.call(cmd, cwd=cwd, shell=(os.name == "nt"))
         except Exception as e:
             print(f"  \u2717 无法执行 {name}: {e}")
             rc = 1
@@ -935,7 +930,7 @@ def main():
         sys.exit(4)
 
     if args.no_build:
-        print("\u2139\ufe0f 已跳过迁移重建与编译校验（--no-build）。请手动执行迁移重建 + dotnet build + pnpm build。")
+        print("\u2139\ufe0f 已跳过迁移重建与编译校验（--no-build）。请手动执行迁移重建 + dotnet build + clients/admin pnpm build。")
         return
 
     # 剪裁产出必须自建数据库基线（主项目历史迁移保持不变）
