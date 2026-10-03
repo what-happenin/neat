@@ -68,24 +68,26 @@ lastUpdated: true
     * `List<string> list = [];`
 * **主构造函数**：推荐在 Controller 和 Service 中使用主构造函数注入依赖。
 
-### 2.7 Model 层规范 (Refactored Structure)
+### 2.7 Model 层规范 (Model Layer)
 
-遵循 `03_model层目录规范和命名空间迁移.md` 的重构成果：
+模型层按**域**组织（详见《域与模块裁剪约定》与《实体与数据建模规范》）：
 
 * **Entities (实体)**：
-    * **位置**：`Model/Entities`
-    * **命名空间**：`Model.Entities.{模块名}` (e.g., `Model.Entities.System`)
-    * **用途**：数据库表映射对象，**严禁**直接作为 API 参数或返回值。
-* **DTOs (数据传输对象)**：
-    * **位置**：`Model/Dtos`
-    * **命名空间**：`Model.Dtos.{模块名}` (e.g., `Model.Dtos.System`)
+    * **位置**：`server/Domain/Entities/{域}`
+    * **命名空间**：`Domain.Entities.{域}` (e.g., `Domain.Entities.System`)
+    * **用途**：数据库表映射对象，必须继承 `Domain/Abstractions/Entities` 下的基类，**严禁**直接作为 API 参数或返回值。
+* **DTOs (传输对象)**：
+    * **位置**：`server/Domain/Dtos/{域}`
+    * **命名空间**：`Domain.Dtos.{域}` (e.g., `Domain.Dtos.System`)
     * **用途**：API 输入 (Input) / 输出 (Output) 对象，通常对应 ViewModel。
 * **Parameters (参数类)**：
-    * **基础参数**：`Model/Abstractions/Dtos` (如 `PageParameter`)。
-    * **业务参数**：`Model/Dtos/{模块名}`。
+    * **基础参数**：`Domain/Abstractions/Dtos` (如 `PageParameter`)。
+    * **业务参数**：`Domain/Dtos/{域}`。
+* **Profiles (映射)**：`server/Domain/Profiles/{域}`，AutoMapper `Profile` 子类，由程序集扫描自动注册。
 * **Enums (枚举)**：
-    * **业务枚举**：`Model/Enums` (特定业务逻辑使用)。
-    * **通用枚举**：`Common/Enums` (全局通用，如 `StatusEnum`)。
+    * **域枚举**：`server/Domain/Enums/{域}`。
+    * **通用枚举**：`server/Domain/Enums/System`（如 `EnableStatus`）。
+* **表映射配置**：`server/DataAccess/Configurations/{域}ModuleConfiguration.cs`，实现 `IEntityTypeConfiguration<T>`，由 `ApplyConfigurationsFromAssembly` 自动加载。
 
 ---
 
@@ -126,9 +128,13 @@ lastUpdated: true
 
 ## 4. 数据库规范
 
-* **表名**：复数形式，`PascalCase` 或 `snake_case` (保持现有项目统一，目前看是 `PascalCase` 如 `QuestionBank`)。
-* **主键**：统一为 `Id` (Long/BigInt)。
-* **必有字段**：`CreatedBy`, `CreatedTime`, `UpdatedBy`, `UpdatedTime`, `IsDeleted` (软删除)。
+实体建模细则以《实体与数据建模规范》为准，这里只列与数据库直接相关的硬约束：
+
+* **表名**：在 `{域}ModuleConfiguration` 中显式 `ToTable("Xxx")`，采用**单数 PascalCase**（如 `Site`、`ManagerMenu`、`OAuthProvider`），且**不带域前缀**。
+* **主键**：统一命名 `Id`，类型写在实体基类泛型参数上（默认 `int`，数据量大时用 `long`）。
+* **审计字段**：由 `AuditableEntity` / `FullAuditableEntity` 统一提供（`CreatedTime`、`CreatedBy`、`CreateId`、`ModifiedTime`、`ModifiedBy`、`OrgId`、`IsDeleted`、`DeletedTime`），实体中**禁止**再手写 `AddBy` / `AddTime` / `UpdateTime` 之类字段。
+* **状态与布尔**：布尔用 `bool`；状态用枚举（如 `EnableStatus`，落库 `tinyint`），禁止裸 `byte` / `int`。
+* **迁移**：只追加、不修改历史迁移；数据库基线的重置只发生在模板剪裁产物内。
 
 ---
 

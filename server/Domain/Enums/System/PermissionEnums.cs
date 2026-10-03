@@ -1,40 +1,46 @@
-using System.ComponentModel.DataAnnotations;
+using System.ComponentModel;
+using Core.Attributes;
 
 namespace Domain.Enums.System
 {
     /// <summary>
     /// 数据范围枚举 - 角色可访问的数据边界
     /// </summary>
-    public enum DataScopeType
+    public enum DataScopeType : byte
     {
         /// <summary>
         /// 无权限
         /// </summary>
-        [Display(Name = "无权限")]
+        [Description("无权限")]
+        [EnumMeta(TagType = "info")]
         None = 0,
 
         /// <summary>
         /// 仅本人数据
         /// </summary>
-        [Display(Name = "仅本人数据")]
+        [Description("仅本人数据")]
+        [EnumMeta(TagType = "warning")]
         OwnData = 10,
 
         /// <summary>
         /// 本组织数据
         /// </summary>
-        [Display(Name = "本组织数据")]
+        [Description("本组织数据")]
+        [EnumMeta(TagType = "warning")]
         OwnOrg = 20,
 
         /// <summary>
         /// 全部数据
         /// </summary>
-        [Display(Name = "全部数据")]
+        [Description("全部数据")]
+        [EnumMeta(TagType = "danger")]
         All = 100,
 
         /// <summary>
         /// 自定义条件
         /// </summary>
-        [Display(Name = "自定义条件")]
+        [Description("自定义条件")]
+        [EnumMeta(TagType = "info")]
         Custom = 200
     }
 
@@ -42,48 +48,55 @@ namespace Domain.Enums.System
     /// 操作权限枚举 - 可位或组合
     /// </summary>
     [Flags]
-    public enum OperationType
+    public enum OperationType : byte
     {
         /// <summary>
         /// 无操作权限
         /// </summary>
-        [Display(Name = "无")]
+        [Description("无")]
+        [EnumMeta(TagType = "info")]
         None = 0,
 
         /// <summary>
         /// 读取
         /// </summary>
-        [Display(Name = "读取")]
+        [Description("读取")]
+        [EnumMeta(TagType = "info")]
         Read = 1 << 0,
 
         /// <summary>
         /// 新增
         /// </summary>
-        [Display(Name = "新增")]
+        [Description("新增")]
+        [EnumMeta(TagType = "success")]
         Create = 1 << 1,
 
         /// <summary>
         /// 更新
         /// </summary>
-        [Display(Name = "更新")]
+        [Description("更新")]
+        [EnumMeta(TagType = "warning")]
         Update = 1 << 2,
 
         /// <summary>
         /// 删除
         /// </summary>
-        [Display(Name = "删除")]
+        [Description("删除")]
+        [EnumMeta(TagType = "danger")]
         Delete = 1 << 3,
 
         /// <summary>
         /// 导出
         /// </summary>
-        [Display(Name = "导出")]
+        [Description("导出")]
+        [EnumMeta(TagType = "info")]
         Export = 1 << 4,
 
         /// <summary>
         /// 导入
         /// </summary>
-        [Display(Name = "导入")]
+        [Description("导入")]
+        [EnumMeta(TagType = "info")]
         Import = 1 << 5
     }
 }
