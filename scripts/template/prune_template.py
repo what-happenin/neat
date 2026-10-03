@@ -140,7 +140,9 @@ EXTRA_DROP_FILES = [
     "server/Domain/Dtos/System/SiteChannelFieldsDto.cs",
     "server/Domain/Dtos/System/SiteMenusDto.cs",
     "server/Domain/Dtos/System/SitePaymentsDto.cs",
-    "server/Domain/Dtos/Config/SiteBaseConfig.cs",
+    # 注：SiteBaseConfig（平台基础配置：网站名称/LOGO/域名）不在此列。
+    # 它是单租户底座必需的平台身份配置，被系统设置页、验证码模板、忘记密码链接三处保留域代码依赖；
+    # 命名上的"Site"痕迹归入净室重写批次规范，不作为站点内容退出。
     # ---- 站点内容退出：契约 / 服务 / Profile ----
     "server/Contracts/System/ISiteService.cs",
     "server/Contracts/System/ISiteChannelService.cs",
