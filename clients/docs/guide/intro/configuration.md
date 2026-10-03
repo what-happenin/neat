@@ -79,6 +79,6 @@ appsettings.Production.json   # 生产环境覆盖
 
 ## 6. 关联文档
 
-- [目录结构说明](./directory-structure.md) —— Monorepo 与后端分层
+- [目录结构说明](./directory-structure.md) —— 目录结构与后端分层
 - [配置管理规范](../../architecture/standards/configuration-spec.md) —— 配置口径与命名约定
 - [配置系统架构设计](../infrastructure/configuration/configuration-architecture.md) —— 混合策略实现细节

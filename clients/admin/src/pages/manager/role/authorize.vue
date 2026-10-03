@@ -1,5 +1,5 @@
 <script setup>
-import * as TreeUtils from '@app/shared'
+import * as TreeUtils from '@/utils/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'

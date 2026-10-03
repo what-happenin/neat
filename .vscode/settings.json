@@ -63,7 +63,7 @@
   // --- 禁用冲突插件 ---
   "prettier.enable": false,
 
-  // --- Monorepo 配置 ---
+  // --- ESLint 工作目录 ---
   "eslint.workingDirectories": [
     { "mode": "auto" }
   ],

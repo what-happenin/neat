@@ -23,10 +23,10 @@ Neat 采用**双层结构**：
   基于预设模板，将非结构化文件（文档、表格、图片 OCR）清洗为标准数据结构，接入阿里云百炼大模型。
 
 - 📱 **多端协同**
-  管理后台（Vue 3 + Vite）、用户端（Nuxt 3 SSR）、文档中心（VitePress），三端通过 OpenAPI 生成的客户端调用后端。
+  管理后台（Vue 3 + Vite）与文档中心（VitePress），通过 OpenAPI 生成的客户端调用后端；用户端（Nuxt 3 SSR）已废弃。
 
 - 📦 **前后端契约自动生成**
-  后端 Swagger 分组输出 → `openapi-generator-cli` 生成 TypeScript 客户端（admin 用 axios，web 用 fetch）。**生成物不手改**，契约变更改后端后重新生成。
+  后端 Swagger 分组输出 → `openapi-generator-cli` 生成 TypeScript 客户端（admin 用 axios）。**生成物不手改**，契约变更改后端后重新生成。
 
 ---
 
@@ -34,9 +34,9 @@ Neat 采用**双层结构**：
 
 ```text
 neat/
-├─ clients/                 # 前端三端（pnpm workspace）
+├─ clients/                 # 前端应用（各自独立安装与启动）
 │  ├─ admin/                # 管理后台：Vue 3 + Vite + Element Plus + Pinia
-│  ├─ web/                  # 用户端：Nuxt 3 SSR
+│  ├─ web/                  # 用户端：Nuxt 3 SSR（已废弃，不再维护）
 │  └─ docs/                 # 文档中心：VitePress
 ├─ server/                  # 后端：.NET 8 Clean Architecture
 │  ├─ Web/                  # 启动项目与 API（Controller / Filters / Extensions）
@@ -47,11 +47,9 @@ neat/
 │  ├─ Core/                 # 常量 / 助手 / 权限码 / 基础设施
 │  ├─ tests/                # UnitTests + IntegrationTests
 │  └─ Neat.sln
-├─ packages/shared/         # 前端共享工具（tree / validator）
 ├─ database/                # SQL 脚本：scripts/{release,ops,版本} + seeds + backups
 ├─ deploy/                  # Nginx 配置、example.env、部署脚本
 ├─ docker-compose.yml       # sqlserver + seq + api + gateway 编排
-└─ pnpm-workspace.yaml
 ```
 
 ---
@@ -66,7 +64,7 @@ neat/
 | **文档站** | VitePress |
 | **数据库** | SQL Server 2019（Docker），读写分离（WriteConnection + ReadConnectionList） |
 | **存储与 AI** | 阿里云 OSS、阿里云百炼大模型、阿里云 OCR |
-| **工程化** | pnpm 9 workspace、ESLint（@antfu/eslint-config）、husky + lint-staged |
+| **工程化** | pnpm、ESLint（@antfu/eslint-config） |
 
 ---
 
@@ -82,9 +80,11 @@ neat/
 
 ### 1. 安装依赖
 
+admin 与 docs 各自独立管理依赖，进入对应目录分别安装：
+
 ```bash
-# 在仓库根目录执行一次，即可装完 clients/* 与 packages/* 的全部依赖
-pnpm install
+cd clients/admin && pnpm install   # 管理后台
+cd clients/docs && pnpm install    # 文档中心
 ```
 
 ### 2. 启动数据库
@@ -126,12 +126,11 @@ dotnet run --project server/src/Web
 
 ### 5. 启动前端
 
+admin 与 docs 各自独立启动，进入对应目录执行：
+
 ```bash
-pnpm dev          # 并行启动 admin + web + docs 三端
-# 或按需单独启动
-pnpm dev:admin    # 管理后台 → http://localhost:5173
-pnpm dev:web      # 用户端   → http://localhost:3000
-pnpm dev:docs     # 文档中心 → http://localhost:5184
+cd clients/admin && pnpm dev    # 管理后台 → http://localhost:5173
+cd clients/docs && pnpm dev     # 文档中心 → http://localhost:5184
 ```
 
 ### 本地服务地址一览
@@ -140,7 +139,6 @@ pnpm dev:docs     # 文档中心 → http://localhost:5184
 | :--- | :--- |
 | 后端 API / Swagger | <http://localhost:5200/swagger> |
 | 管理后台 admin | <http://localhost:5173> |
-| 用户端 web | <http://localhost:3000> |
 | 文档中心 docs | <http://localhost:5184> |
 | Seq 日志 | <http://localhost:5341> |
 
@@ -149,15 +147,15 @@ pnpm dev:docs     # 文档中心 → http://localhost:5184
 ## 常用命令 (Commands)
 
 ```bash
-pnpm lint         # ESLint 检查全仓库
-pnpm build        # 构建 clients/* 全部前端
+cd clients/admin && pnpm lint          # 管理后台 ESLint 检查
+cd clients/admin && pnpm build         # 构建管理后台
+cd clients/docs && pnpm build          # 构建文档中心
 ```
 
 后端契约变更后重新生成前端客户端（需后端已在 5200 运行）：
 
 ```bash
-pnpm --filter @app/admin gen:system    # admin：typescript-axios
-pnpm --filter @app/web   gen:system    # web：typescript-fetch
+cd clients/admin && pnpm gen:system    # admin：typescript-axios
 ```
 
 后端测试：
@@ -193,7 +191,7 @@ dotnet test  server/Neat.sln           # IntegrationTests 需连通 SQL Server
 - **业务模块 (Modules)** —— Identity、System、DataOrg 等模块设计
 - **运维手册 (Ops)** —— 部署、HTTPS、故障排查
 
-本地阅读：`pnpm dev:docs` → <http://localhost:5184>。
+本地阅读：`cd clients/docs && pnpm dev` → <http://localhost:5184>。
 
 ---
 

@@ -6,7 +6,7 @@ lastUpdated: true
 
 # 快速开始 (Getting Started)
 
-本文带你在本地把 **Neat** 完整跑起来：数据库 → 后端 → 三个前端。按顺序执行即可，全程约 10-15 分钟（不含依赖下载）。
+本文带你在本地把 **Neat** 完整跑起来：数据库 → 后端 → 两个前端（admin / docs）。按顺序执行即可，全程约 10-15 分钟（不含依赖下载）。
 
 > **提示**：Neat 是双层项目——内核是企业级 .NET 8 + Vue 3 全栈底座，外壳是「简序」内容+学习+考试 SaaS。本文覆盖的是**完整仓库**的本地启动；若你只想用底座启动新项目，请改看[项目模板化实施手册](../../architecture/template/project-template-sop.md)。
 
@@ -17,11 +17,11 @@ lastUpdated: true
 | 组件 | 版本 | 说明 |
 | :-- | :-- | :-- |
 | **.NET SDK** | 8.0+ | 后端运行时与构建 |
-| **Node.js** | 18+ | 前端三端 |
-| **pnpm** | 9+ | Monorepo 包管理器，**不要用 npm/yarn** |
+| **Node.js** | 18+ | 前端 admin 与 docs |
+| **pnpm** | 9+ | 前端包管理器，**不要用 npm/yarn** |
 | **Docker Desktop** | 任意近期版本 | 提供 SQL Server 2019 与 Seq |
 
-启用 pnpm（Node 自带 corepack，仓库已声明 `packageManager: pnpm@9.15.0`）：
+启用 pnpm（Node 自带 corepack）：
 
 ```bash
 corepack enable
@@ -42,13 +42,12 @@ cd neat
 
 ## 3. 安装前端依赖
 
-在**仓库根目录**执行一次即可，pnpm workspace 会装完 `clients/*` 与 `packages/*` 的全部依赖：
+admin 与 docs 各自独立管理依赖，进入对应目录分别安装：
 
 ```bash
-pnpm install
+cd clients/admin && pnpm install   # 管理后台
+cd clients/docs && pnpm install    # 文档中心
 ```
-
-> **注意**：不需要 `cd clients/admin` 再单独安装。workspace 范围为 `clients/*` 与 `packages/*`（见 `pnpm-workspace.yaml`）。
 
 ---
 
@@ -169,17 +168,11 @@ dotnet run --project server/src/Web
 
 ## 8. 启动前端
 
-```bash
-# 并行启动 admin + web + docs 三端
-pnpm dev
-```
-
-也可按需单独启动：
+admin 与 docs 各自独立启动，进入对应目录执行：
 
 ```bash
-pnpm dev:admin    # 管理后台
-pnpm dev:web      # 用户端
-pnpm dev:docs     # 文档中心
+cd clients/admin && pnpm dev    # 管理后台
+cd clients/docs && pnpm dev     # 文档中心
 ```
 
 ---
@@ -190,7 +183,6 @@ pnpm dev:docs     # 文档中心
 | :-- | :-- | :-- |
 | 后端 API / Swagger | <http://localhost:5200/swagger> | 分组文档 |
 | 管理后台 admin | <http://localhost:5173> | Vite 默认端口，用 `superadmin` 登录 |
-| 用户端 web | <http://localhost:3000> | Nuxt 默认端口 |
 | 文档中心 docs | <http://localhost:5184> | 显式指定端口 |
 | Seq 日志 | <http://localhost:5341> | 结构化日志查询 |
 
@@ -200,7 +192,6 @@ admin 端通过 `clients/admin/.env.development` 的 `VITE_BASE_API=http://local
 
 - [ ] <http://localhost:5200/swagger> 能打开并列出接口分组
 - [ ] <http://localhost:5173> 能用 `superadmin` / `Qwe!23` 登录并看到后台菜单
-- [ ] <http://localhost:3000> 能打开用户端首页
 - [ ] <http://localhost:5341> 能看到后端启动日志
 
 ---

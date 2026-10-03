@@ -6,7 +6,7 @@ lastUpdated: true
 
 # 域与模块裁剪约定
 
-> 适用：neat 底座（.NET 8 + Vue 3 monorepo）｜目的：让"白名单式模板裁剪"长期可靠
+> 适用：neat 底座（.NET 8 + Vue 3）｜目的：让"白名单式模板裁剪"长期可靠
 
 本约定规定**业务域在代码库中如何摆放、跨域如何解耦、中央引用如何标记**，使 `scripts/template/prune_template.py` 能把 `KEEP_DOMAINS` 之外的一切裁干净，并保证剪裁产物**开箱即编译**。核心思想一句话：**每个域自带边界，每个引用可定位，任何跨域耦合都要经得起"删掉一个域"的验证。**
 
@@ -109,7 +109,7 @@ clients/admin/src/pages/{kebab}           （前端页面，kebab-case）
 - **页面**：放 `clients/admin/src/pages/{kebab}`；路由由后端菜单驱动，删页面文件夹不影响构建。
 - **菜单**：由后端 `MenuSeeder` 驱动；删除域的菜单在组件缺失时优雅跳过，不报错、不白屏。
 - **API 封装**：手写封装放 `clients/admin/src/api/{d}.js`；删除前先确认没有被其它文件静态 `import`。
-- **生成物**：`clients/admin/src/api/generated/**` 是 OpenAPI 生成物，页面不直接 import，裁剪时无需处理；改动接口模型后重新执行 `pnpm --filter @app/admin gen:system` 即可（需后端在跑）。
+- **生成物**：`clients/admin/src/api/generated/**` 是 OpenAPI 生成物，页面不直接 import，裁剪时无需处理；改动接口模型后重新执行 `cd clients/admin && pnpm gen:system` 即可（需后端在跑）。
 
 ---
 
@@ -122,7 +122,7 @@ clients/admin/src/pages/{kebab}           （前端页面，kebab-case）
 3. **清中央引用**：`AppDbContext` 的 region/using、四个 `GlobalUsings` 段、`Program.cs` 单行、`{D}Extensions.cs`。
 4. **二次清扫**：按域命名的散落文件（`*ModuleConfiguration.cs`、`MenuSeeder.{D}.cs`、`Permissions.{D}.cs` 等）、按域 `#region`、`// Module: {D}` 标记、散落的 `using`、已丢弃种子的引用行。
 5. **重建库基线**：清空**剪裁产物**的 `Migrations/` 并重新生成单一 `InitialCreate`（`main` 的历史迁移完全不动）。
-6. **收尾校验**：`dotnet build` + `pnpm build` 双绿，任一失败即报错退出，便于按报错补标记后重跑（脚本幂等）。
+6. **收尾校验**：`dotnet build` + `cd clients/admin && pnpm build` 双绿，任一失败即报错退出，便于按报错补标记后重跑（脚本幂等）。
 
 **因此：新增一个垂直域，只要遵守 §2/§3/§4 摆放，就自动可裁、无需改脚本。**
 

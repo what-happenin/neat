@@ -48,9 +48,9 @@ Neat 是**双层项目**，回答"这段代码属于哪一层"能避免大量误
 - **复用**：
     - 列表页必须使用 `clients/admin/src/composables/useListHelpers.js`（提供 `useListHelpers` / `usePagination` / `useConfirmDelete` / `usePatchField` / `buildOrderByFromSort`）。
     - API 请求使用 `clients/admin/src/request/index.js` 封装的 axios 实例。
-    - 跨端通用工具（树、校验器、格式化）来自 monorepo 共享包 `@app/shared`（源码在 `packages/shared/`），**不要在各端重复实现**。
+    - 跨端通用工具（树、校验器、格式化）集中在 `clients/admin/src/utils/shared/`，**不要在各端重复实现**。
 - **组件**：使用 Element Plus；滚动区域强制使用 `<el-scrollbar>` 替代原生滚动条。
-- **包管理**：统一使用 **pnpm**（workspace 根一次 `pnpm install`）。不要引入 `package-lock.json` 或 `yarn.lock`。
+- **包管理**：统一使用 **pnpm**（admin / docs 各自目录 `pnpm install`）。不要引入 `package-lock.json` 或 `yarn.lock`。
 
 ## 5. 关键文件路径
 

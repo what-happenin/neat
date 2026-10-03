@@ -1,5 +1,5 @@
 <script setup>
-import { Validators } from '@app/shared'
+import { Validators } from '@/utils/shared'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { ManagerOrgApi } from '@/api/manager/org.js'

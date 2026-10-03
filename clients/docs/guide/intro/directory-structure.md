@@ -2,28 +2,24 @@
 title: 目录结构说明
 order: 999
 lastUpdated: true
-tags: [neat, 目录结构, monorepo, 底座]
-summary: "Neat pnpm monorepo 的底座级目录职责说明：server 后端分层、clients 前端应用、packages 共享包与 database/deploy/scripts 等顶层目录的定位；不涉及任何具体业务模块。"
+tags: [neat, 目录结构, 底座]
+summary: "Neat 的底座级目录职责说明：server 后端分层、clients 前端应用与 database/deploy/scripts 等顶层目录的定位；不涉及任何具体业务模块。"
 ---
 
 # 目录结构说明
 
-Neat 是一个基于 **pnpm workspace** 的 Monorepo：后端 (.NET 8)、多前端应用、文档站与共享包在同一仓库内统一管理。本文只说明**底座级**目录职责与分层约定，帮助新成员快速定位代码，**不涉及任何具体业务模块**的实现细节。
+Neat 是「后端 (.NET 8) + 前端应用 + 文档站」的单仓库项目，前端 admin 与 docs 各自独立安装与启动。本文只说明**底座级**目录职责与分层约定，帮助新成员快速定位代码，**不涉及任何具体业务模块**的实现细节。
 
 ## 1. 顶层结构
 
 ```text
 neat/
 ├── server/              # 后端服务 (.NET 8, Clean Architecture 分层)
-├── clients/             # 前端应用集合 (admin / web / docs)
-├── packages/            # 前端共享包 (@app/shared)
+├── clients/             # 前端应用集合 (admin / docs；web 已废弃)
 ├── database/            # 数据库资源 (backups / scripts / seeds)
 ├── deploy/              # 部署资源 (docker / nginx / env 模板)
 ├── scripts/             # 仓库级工具脚本
 ├── docker-compose.yml   # 本地/服务器容器编排
-├── pnpm-workspace.yaml  # pnpm 工作区定义
-├── package.json         # 工作区根清单
-├── .husky/              # Git 钩子 (lint-staged 提交前校验)
 └── .env                 # 本地/容器环境变量 (真实密钥不入库)
 ```
 
@@ -48,11 +44,11 @@ neat/
 
 | 目录 | 技术栈 | 定位 |
 | :-- | :-- | :-- |
-| `admin/` | Vue 3 + Vite + Element Plus | 管理后台 (`@app/admin`) |
-| `web/` | Nuxt 3 | 用户端站点 |
-| `docs/` | VitePress | 本文档站 (`@app/docs`) |
+| `admin/` | Vue 3 + Vite + Element Plus | 管理后台 |
+| `web/` | Nuxt 3 | 用户端站点（已废弃） |
+| `docs/` | VitePress | 本文档站 |
 
-三个前端通过 `packages/shared` (`@app/shared`) 复用公共代码；`admin` / `web` 均用 `openapi-generator` 从后端 Swagger 生成类型化 API 客户端。
+`admin` 用 `openapi-generator` 从后端 Swagger 生成类型化 API 客户端；原共享工具已内联进 `clients/admin/src/utils/shared/`。
 
 ## 4. 支撑目录
 
