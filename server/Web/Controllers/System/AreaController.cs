@@ -11,7 +11,7 @@ using Core.Constants;
 namespace Web.Controllers
 {
     /// <summary>
-    /// 省市区接口
+    /// 省市区接口 - 行政区划的查询、维护与批量导入
     /// </summary>
     [Route("admin/area")]
     [Route("api/system/areas")]
@@ -22,339 +22,258 @@ namespace Web.Controllers
         private readonly IAreaService _areaService = areaService;
         private readonly IMapper _mapper = mapper;
 
-        #region 管理员调用接口==========================
         /// <summary>
-        /// 根据ID获取地区
+        /// 按 ID 取单个地区
         /// 示例：/admin/area/1
         /// </summary>
         [HttpGet("{areaId}")]
-
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
-            //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-            //查询数据库获取实体
-            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null);
-            if (model == null)
-            {
-                throw new ResponseException($"数据[{areaId}]不存在或已删除");
-            }
-            //使用AutoMapper转换成ViewModel
-            //根据字段进行塑形
-            var result = _mapper.Map<AreasDto>(model).ShapeData(param.Fields);
-            return Ok(result);
+            EnsureFieldsValid(param);
+            var model = await RequireAreaAsync(areaId, $"数据[{areaId}]不存在或已删除");
+            return Ok(_mapper.Map<AreasDto>(model).ShapeData(param.Fields));
         }
 
         /// <summary>
-        /// 根据父节点获取一级列表
+        /// 取某父节点下的一级列表
         /// 示例：/admin/area/view/0
         /// </summary>
         [HttpGet("view/{top}")]
-
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-            //获取一条数据
-            var parentId = 0;
-            if (searchParam.Keyword.IsNotNullOrEmpty())
-            {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(searchParam.Keyword));
-                parentId = model != null ? model.Id : -1;
-            }
-            //获取数据库列表
-            var resultFrom = await _areaService.QueryListAsync<Areas>(top,
+            EnsureOrderValid(searchParam);
+            EnsureFieldsValid(searchParam);
+
+            var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
+            var list = await _areaService.QueryListAsync<Areas>(top,
                 x => x.ParentId == parentId,
                 null,
                 searchParam.OrderBy ?? "SortOrder,Id");
-            //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<AreasDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //返回成功200
-            return Ok(resultDto);
+            return Ok(_mapper.Map<IEnumerable<AreasDto>>(list).ShapeData(searchParam.Fields));
         }
 
         /// <summary>
-        /// 获取地区树目录列表
+        /// 取地区树目录列表
         /// 示例：/admin/area/
         /// </summary>
         [HttpGet]
-
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
-            //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-            //如果有查询关健字
-            var parentId = 0; //父节点ID
-            if (!string.IsNullOrWhiteSpace(param.Keyword))
-            {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(param.Keyword)) ?? throw new ResponseException("暂无查询记录");
-                parentId = model.Id;
-            }
-            //获取数据库列表
-            var resultFrom = await _areaService.QueryListAsync(parentId);
-            //使用AutoMapper转换成ViewModel
-            //根据字段进行塑形
-            var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //返回成功200
-            return Ok(resultDto);
+            EnsureFieldsValid(param);
+            var parentId = await RequireParentIdByKeywordAsync(param.Keyword);
+            var tree = await _areaService.QueryListAsync(parentId);
+            return Ok(tree.AsEnumerable().ShapeData(param.Fields));
         }
 
         /// <summary>
-        /// 添加一条记录
+        /// 新增一条地区
         /// 示例：/admin/area/
         /// </summary>
         [HttpPost]
-
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
-            //映射成实体
             var model = _mapper.Map<Areas>(modelDto);
-            //写入数据库（路径依赖自增主键，落库拿到 Id 后再回填）
+            // 路径依赖自增主键，需先落库拿到 Id 再回填层级与路径
             await _areaService.AddAsync(model);
             await _areaService.SaveAsync();
             await ApplyAreaPathAsync(model);
             await _areaService.SaveAsync();
-            //映射成DTO再返回，否则出错
-            var result = _mapper.Map<AreasDto>(model);
-            return Ok(result);
+            return Ok(_mapper.Map<AreasDto>(model));
         }
 
         /// <summary>
-        /// 按父级地区重算层级与路径（格式：/1/2/3/）
-        /// </summary>
-        private async Task ApplyAreaPathAsync(Areas model)
-        {
-            var parentId = model.ParentId ?? 0;
-            if (parentId > 0)
-            {
-                var parent = await _areaService.QueryAsync<Areas>(x => x.Id == parentId, null)
-                    ?? throw new ResponseException($"父级地区[{parentId}]不存在");
-                model.Level = parent.Level + 1;
-                model.Path = $"{parent.Path}{model.Id}/";
-            }
-            else
-            {
-                model.Level = 1;
-                model.Path = $"/{model.Id}/";
-            }
-        }
-
-        /// <summary>
-        /// 修改一条记录
+        /// 整体更新一条地区
         /// 示例：/admin/area/1
         /// </summary>
         [HttpPut("{areaId}")]
-
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
-            //查找记录
-            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null)
-                ?? throw new ResponseException($"地区{areaId}不存在或已删除");
-            var oldParentId = model.ParentId ?? 0;
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
+            var model = await RequireAreaAsync(areaId, $"地区{areaId}不存在或已删除");
+            var previousParentId = model.ParentId ?? 0;
             _mapper.Map(modelDto, model);
-            //父级变化时重算层级与路径
-            if ((model.ParentId ?? 0) != oldParentId)
+            if ((model.ParentId ?? 0) != previousParentId)
             {
                 await ApplyAreaPathAsync(model);
             }
-            var result = await _areaService.SaveAsync();
-            //由于没有调用方法，手动清空缓存
-            if (result)
-            {
-                await _areaService.RemoveCacheAsync<Areas>(true);
-            }
+            await SaveWithCacheClearAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// 局部更新一条记录
+        /// 局部更新一条地区
         /// 示例：/admin/area/1
-        /// Body：[{"op":"replace","path":"/title","value":"new title"}]
+        /// Body：[{"op":"replace","path":"/name","value":"新名称"}]
         /// </summary>
         [HttpPatch("{areaId}")]
-
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] JsonPatchDocument<AreasEditDto> patchDocument)
         {
-            var model = await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null);
-            if (model == null)
-            {
-                throw new ResponseException($"数据{areaId}不存在或已删除");
-            }
+            var model = await RequireAreaAsync(areaId, $"数据{areaId}不存在或已删除");
 
-            var modelToPatch = _mapper.Map<AreasEditDto>(model);
-            patchDocument.ApplyTo(modelToPatch, ModelState);
-            //验证数据是否合法
-            if (!TryValidateModel(modelToPatch))
+            var patched = _mapper.Map<AreasEditDto>(model);
+            patchDocument.ApplyTo(patched, ModelState);
+            if (!TryValidateModel(patched))
             {
                 return ValidationProblem(ModelState);
             }
-            var oldParentId = model.ParentId ?? 0;
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
-            _mapper.Map(modelToPatch, model);
-            //父级变化时重算层级与路径
-            if ((model.ParentId ?? 0) != oldParentId)
+
+            var previousParentId = model.ParentId ?? 0;
+            _mapper.Map(patched, model);
+            if ((model.ParentId ?? 0) != previousParentId)
             {
                 await ApplyAreaPathAsync(model);
             }
-            var result = await _areaService.SaveAsync();
-
-            //由于没有调用方法，手动清空缓存
-            if (result)
-            {
-                await _areaService.RemoveCacheAsync<Areas>(true);
-            }
-
+            await SaveWithCacheClearAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// 删除一条记录
+        /// 删除一条地区（连带其下级）
         /// 示例：/admin/area/1
         /// </summary>
         [HttpDelete("{areaId}")]
-
         [PermissionAuthorize(Permissions.System.Area.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int areaId)
         {
-            if (!await _areaService.ExistsAsync<Areas>(x => x.Id == areaId))
-            {
-                throw new ResponseException($"数据[{areaId}]不存在或已删除");
-            }
-            var result = await _areaService.DeleteAsync(x => x.Id == areaId);
-
-            return NoContent();
+            var removed = await _areaService.DeleteAsync(x => x.Id == areaId);
+            return removed ? NoContent() : throw new ResponseException($"数据[{areaId}]不存在或已删除");
         }
 
         /// <summary>
-        /// 批量删除记录(级联数据)
+        /// 批量删除地区（连带下级）
         /// 示例：/admin/area?ids=1,2,3
         /// </summary>
         [HttpDelete]
-
         [PermissionAuthorize(Permissions.System.Area.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
-            if (Ids == null)
+            if (string.IsNullOrWhiteSpace(Ids))
             {
                 throw new ResponseException("传输参数不可为空");
             }
-            //将ID列表转换成IEnumerable
-            var areaIds = Ids.ToIEnumerable<int>();
-            if (areaIds == null)
-            {
-                throw new ResponseException("传输参数不符合规范");
-            }
-            //执行批量删除操作
+            var areaIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
             await _areaService.DeleteAsync(x => areaIds.Contains(x.Id));
-
             return NoContent();
         }
 
         /// <summary>
-        /// 批量导入数据
+        /// 批量导入行政区划
         /// 示例：/admin/area/import
         /// </summary>
         [HttpPost("import")]
-
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
-            var list = JsonHelper.ToJson<List<AreasImportDto>>(modelDto.JsonData) ?? throw new ResponseException("数据格式有误，请检查重试");
+            var list = JsonHelper.ToJson<List<AreasImportDto>>(modelDto.JsonData)
+                ?? throw new ResponseException("数据格式有误，请检查重试");
             await _areaService.ImportAsync(list);
             return NoContent();
         }
-        #endregion
 
-        #region 前台调用接口============================
         /// <summary>
-        /// 根据父节点获取一级列表(缓存)
+        /// 前台：取某父节点下的一级列表（带缓存）
         /// 示例：/client/area/view/0
         /// </summary>
         [HttpGet("/client/area/view/{top}")]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
+            EnsureOrderValid(searchParam);
+            EnsureFieldsValid(searchParam);
 
-            //获取缓存Key
-            var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //获取一条数据
-            var parentId = 0;
-            if (searchParam.Keyword.IsNotNullOrEmpty())
-            {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(searchParam.Keyword));
-                parentId = model != null ? model.Id : -1;
-            }
-            //获取数据库列表
-            var resultFrom = await _areaService.QueryListAsync<Areas>(cacheKey, top,
+            var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
+            var list = await _areaService.QueryListAsync<Areas>(BuildCacheKey(), top,
                 x => x.ParentId == parentId,
                 null,
                 searchParam.OrderBy ?? "SortOrder,Id");
-            //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<AreasDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //返回成功200
-            return Ok(resultDto);
+            return Ok(_mapper.Map<IEnumerable<AreasDto>>(list).ShapeData(searchParam.Fields));
         }
 
         /// <summary>
-        /// 获取地区树目录列表(缓存)
+        /// 前台：取地区树目录列表（带缓存）
         /// 示例：/client/area
         /// </summary>
         [HttpGet("/client/area")]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter param)
         {
-            //检测参数是否合法
+            EnsureFieldsValid(param);
+            var parentId = await RequireParentIdByKeywordAsync(param.Keyword);
+            var tree = await _areaService.QueryListAsync(BuildCacheKey(), parentId);
+            return Ok(tree.AsEnumerable().ShapeData(param.Fields));
+        }
+
+        /// <summary>按父级地区重算层级与路径（格式：/1/2/3/）</summary>
+        private async Task ApplyAreaPathAsync(Areas model)
+        {
+            var parentId = model.ParentId ?? 0;
+            if (parentId <= 0)
+            {
+                model.Level = 1;
+                model.Path = $"/{model.Id}/";
+                return;
+            }
+            var parent = await _areaService.QueryAsync<Areas>(x => x.Id == parentId, null)
+                ?? throw new ResponseException($"父级地区[{parentId}]不存在");
+            model.Level = parent.Level + 1;
+            model.Path = $"{parent.Path}{model.Id}/";
+        }
+
+        private async Task<Areas> RequireAreaAsync(int areaId, string message)
+            => await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null) ?? throw new ResponseException(message);
+
+        /// <summary>关键字精确匹配地区；未命中返回 -1，表示查不出任何下级</summary>
+        private async Task<int> ResolveExactParentIdAsync(string? keyword)
+        {
+            if (!keyword.IsNotNullOrEmpty())
+            {
+                return 0;
+            }
+            var matched = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(keyword));
+            return matched?.Id ?? -1;
+        }
+
+        /// <summary>关键字模糊匹配地区；未命中直接提示无记录</summary>
+        private async Task<int> RequireParentIdByKeywordAsync(string? keyword)
+        {
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return 0;
+            }
+            var matched = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(keyword))
+                ?? throw new ResponseException("暂无查询记录");
+            return matched.Id;
+        }
+
+        /// <summary>提交变更并失效地区缓存（服务层未走带缓存的方法，需手动清理）</summary>
+        private async Task SaveWithCacheClearAsync()
+        {
+            if (await _areaService.SaveAsync())
+            {
+                await _areaService.RemoveCacheAsync<Areas>(true);
+            }
+        }
+
+        private string BuildCacheKey()
+            => $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
+
+        private static void EnsureFieldsValid(BaseParameter param)
+        {
             if (!param.Fields.IsPropertyExists<AreasDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            //如果有查询关健字
-            var parentId = 0; //父节点ID
-            if (!string.IsNullOrWhiteSpace(param.Keyword))
-            {
-                var model = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(param.Keyword))
-                    ?? throw new ResponseException("暂无查询记录");
-                parentId = model.Id;
-            }
-
-            //获取缓存Key
-            var cacheKey = $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-            //获取数据库列表
-            var resultFrom = await _areaService.QueryListAsync(cacheKey, parentId);
-            //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = resultFrom.AsEnumerable().ShapeData(param.Fields);
-            //返回成功200
-            return Ok(resultDto);
         }
-        #endregion
+
+        private static void EnsureOrderValid(BaseParameter searchParam)
+        {
+            if (searchParam.OrderBy != null && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
+            {
+                throw new ResponseException("请输入正确的排序参数");
+            }
+        }
     }
 }
