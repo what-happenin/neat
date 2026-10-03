@@ -595,7 +595,7 @@ namespace Common.Infrastructure.IO.Excel.Import
 #### QuestionExportConfig.cs
 
 ```csharp
-namespace Services.Testing.Config
+namespace Services.Modules.Testing.Config
 {
     /// <summary>
     /// 题目导出配置

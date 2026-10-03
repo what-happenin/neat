@@ -27,7 +27,7 @@ lastUpdated: true
 
 ### Fixed
 
-- 修正 `migration/dev-workflow.md` 中失效的工程名（`server/DBFactory` → `server/DataAccess`、`server/API` → `server/Web`、`server/Model` → `server/Domain`）。
+- 修正 `migration/dev-workflow.md` 中失效的工程名（`server/DBFactory` → `server/src/DataAccess`、`server/API` → `server/src/Web`、`server/Model` → `server/src/Domain`）。
 - 修复 `ops/deployment/project-migration-guide.md` 中畸形代码围栏导致的整页围栏配对错乱。
 
 ### Removed

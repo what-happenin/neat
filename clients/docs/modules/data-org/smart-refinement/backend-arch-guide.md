@@ -32,7 +32,7 @@ title: 智能精炼服务 (Smart Refine) 架构设计与开发指南
 
 ## 2. 目录结构说明
 
-代码位于 `server/Services/DataOrg/SmartRefine/`，结构如下：
+代码位于 `server/src/Services/DataOrg/SmartRefine/`，结构如下：
 
 ```text
 SmartRefine/

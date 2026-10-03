@@ -305,11 +305,11 @@ venv/
 
 # Secrets——只放密钥，不要在此堆放构建产物
 neat-secrets.md
-/server/Web/appsettings.Local.json
+/server/src/Web/appsettings.Local.json
 
 # 运行时产物：用户上传物与数据库备份，一律不入库
 # 上传物应通过 docker volume 挂载（.dockerignore 已声明它不该进镜像）。
 # 注意：不要改成忽略整个 wwwroot/——watermark.png 与 swagger-custom.js 是必须入库的静态资源。
-server/Web/wwwroot/upload/
+server/src/Web/wwwroot/upload/
 database/backups/
 *.bak

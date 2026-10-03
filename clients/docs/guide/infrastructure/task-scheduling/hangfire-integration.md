@@ -123,7 +123,7 @@ namespace Common.Infrastructure.BackgroundJobs
 using Common.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
-namespace Services.BackgroundJobs.Jobs.System
+namespace Services.Shared.BackgroundJobs.Jobs.System
 {
     public class CleanupLogsJob(ILogger<CleanupLogsJob> logger)
     {
@@ -142,7 +142,7 @@ namespace Services.BackgroundJobs.Jobs.System
 using Common.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
-namespace Services.BackgroundJobs.Jobs.Member
+namespace Services.Shared.BackgroundJobs.Jobs.Member
 {
     public class ClearExpiredVerificationsJob(ILogger<ClearExpiredVerificationsJob> logger)
     {
@@ -161,7 +161,7 @@ namespace Services.BackgroundJobs.Jobs.Member
 using Common.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 
-namespace Services.BackgroundJobs.Jobs.Content
+namespace Services.Shared.BackgroundJobs.Jobs.Content
 {
     public class DailyStatsAggregationJob(ILogger<DailyStatsAggregationJob> logger)
     {
@@ -181,11 +181,11 @@ namespace Services.BackgroundJobs.Jobs.Content
 ```csharp
 using Common.Infrastructure.BackgroundJobs;
 using Hangfire;
-using Services.BackgroundJobs.Jobs.Content;
-using Services.BackgroundJobs.Jobs.Member;
-using Services.BackgroundJobs.Jobs.System;
+using Services.Shared.BackgroundJobs.Jobs.Content;
+using Services.Shared.BackgroundJobs.Jobs.Member;
+using Services.Shared.BackgroundJobs.Jobs.System;
 
-namespace Services.BackgroundJobs.Scheduling
+namespace Services.Shared.BackgroundJobs.Scheduling
 {
     public static class HangfireJobRegistrar
     {
@@ -217,7 +217,7 @@ namespace Services.BackgroundJobs.Scheduling
 ```csharp
 using Hangfire;
 using Hangfire.SqlServer;
-using Services.BackgroundJobs.Scheduling;
+using Services.Shared.BackgroundJobs.Scheduling;
 
 var builder = WebApplication.CreateBuilder(args);
 

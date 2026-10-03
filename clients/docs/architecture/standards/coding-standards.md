@@ -73,21 +73,21 @@ lastUpdated: true
 模型层按**域**组织（详见《域与模块裁剪约定》与《实体与数据建模规范》）：
 
 * **Entities (实体)**：
-    * **位置**：`server/Domain/Entities/{域}`
+    * **位置**：`server/src/Domain/Entities/{域}`
     * **命名空间**：`Domain.Entities.{域}` (e.g., `Domain.Entities.System`)
     * **用途**：数据库表映射对象，必须继承 `Domain/Abstractions/Entities` 下的基类，**严禁**直接作为 API 参数或返回值。
 * **DTOs (传输对象)**：
-    * **位置**：`server/Domain/Dtos/{域}`
+    * **位置**：`server/src/Domain/Dtos/{域}`
     * **命名空间**：`Domain.Dtos.{域}` (e.g., `Domain.Dtos.System`)
     * **用途**：API 输入 (Input) / 输出 (Output) 对象，通常对应 ViewModel。
 * **Parameters (参数类)**：
     * **基础参数**：`Domain/Abstractions/Dtos` (如 `PageParameter`)。
     * **业务参数**：`Domain/Dtos/{域}`。
-* **Profiles (映射)**：`server/Domain/Profiles/{域}`，AutoMapper `Profile` 子类，由程序集扫描自动注册。
+* **Profiles (映射)**：`server/src/Domain/Profiles/{域}`，AutoMapper `Profile` 子类，由程序集扫描自动注册。
 * **Enums (枚举)**：
-    * **域枚举**：`server/Domain/Enums/{域}`。
-    * **通用枚举**：`server/Domain/Enums/System`（如 `EnableStatus`）。
-* **表映射配置**：`server/DataAccess/Configurations/{域}ModuleConfiguration.cs`，实现 `IEntityTypeConfiguration<T>`，由 `ApplyConfigurationsFromAssembly` 自动加载。
+    * **域枚举**：`server/src/Domain/Enums/{域}`。
+    * **通用枚举**：`server/src/Domain/Enums/System`（如 `EnableStatus`）。
+* **表映射配置**：`server/src/DataAccess/Configurations/{域}ModuleConfiguration.cs`，实现 `IEntityTypeConfiguration<T>`，由 `ApplyConfigurationsFromAssembly` 自动加载。
 
 ---
 

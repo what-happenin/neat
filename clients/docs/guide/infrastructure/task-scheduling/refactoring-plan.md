@@ -11,11 +11,11 @@ order: 10
 
 当前代码结构如下：
 
-- **Core Infrastructure** (`server/Core/Infrastructure/BackgroundJobs`)
+- **Core Infrastructure** (`server/src/Core/Infrastructure/BackgroundJobs`)
     - `SafeJobRunner.cs`: 包装器，用于异常捕获和日志记录。
     - `CronHelper.cs`: Cron 表达式助手。
     - `JobIds.cs`: 任务 ID 常量。
-- **Services** (`server/Services/BackgroundJobs`)
+- **Services** (`server/src/Services/Shared/BackgroundJobs`)
     - `Jobs/`: 具体的 Job 实现类（如 `SmartRefineJob`）。
     - `Scheduling/HangfireJobRegistrar.cs`: 手动注册 Recurring Jobs 的入口。
 - **Web**

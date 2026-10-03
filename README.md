@@ -109,19 +109,19 @@ docker compose up -d neat-sqlserver seq
 dotnet tool install --global dotnet-ef   # 仅首次
 
 # -c 必填：项目中存在多个 DbContext
-dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
+dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext
 ```
 
 ### 4. 启动后端
 
 ```bash
-dotnet run --project server/Web
+dotnet run --project server/src/Web
 ```
 
 后端默认监听 <http://localhost:5200>，Swagger 分组文档在 <http://localhost:5200/swagger>。
 
 > **注意**：JWT 密钥缺失或短于 32 字节、数据库连接串缺失时，应用都会**启动即失败**（这是刻意的快速失败设计）。
-> 本地开发请先把这两项写入 `server/Web/appsettings.Local.json`（该文件已被 `.gitignore` 忽略，且加载顺序最后、会覆盖其他 appsettings），
+> 本地开发请先把这两项写入 `server/src/Web/appsettings.Local.json`（该文件已被 `.gitignore` 忽略，且加载顺序最后、会覆盖其他 appsettings），
 > 或改用环境变量 `IdentitySettings__Jwt__SecretKey` / `ConnectionStrings__WriteConnection` 注入。**任何密钥都不要提交到仓库。**
 
 ### 5. 启动前端

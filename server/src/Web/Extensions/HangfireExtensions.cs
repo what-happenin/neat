@@ -1,0 +1,64 @@
+using Web.Filters;
+using Core.Infrastructure.BackgroundJobs;
+using Hangfire;
+using Hangfire.SqlServer;
+using Services.Shared.BackgroundJobs.Scheduling;
+
+namespace Web.Extensions
+{
+    public static class HangfireExtensions
+    {
+        public static IServiceCollection AddHangfireModule(this IServiceCollection services, IConfiguration configuration)
+        {
+            // Hangfire 定时任务注册：使用与业务相同的 DefaultConnection（无需单独数据库）
+            services.AddHangfire(cfg =>
+            {
+                cfg.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                   .UseSimpleAssemblyNameTypeSerializer()
+                   .UseRecommendedSerializerSettings()
+                   .UseSqlServerStorage(configuration.GetConnectionString("WriteConnection"), new SqlServerStorageOptions
+                   {
+                       QueuePollInterval = TimeSpan.FromSeconds(15),
+                       SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+                       CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+                       UseRecommendedIsolationLevel = true,
+                       //UsePageLocksOnDequeue = true,
+                       DisableGlobalLocks = true
+                   });
+            });
+
+            // 启动 Hangfire Server（可按需配置队列与并发工作线程数）
+            services.AddHangfireServer(options =>
+            {
+                options.WorkerCount = Environment.ProcessorCount;
+                options.Queues = new[] { "default" };
+            });
+
+            return services;
+        }
+
+        public static IApplicationBuilder UseHangfireModule(this IApplicationBuilder app, IConfiguration configuration, IWebHostEnvironment environment)
+        {
+            // 挂载 Hangfire Dashboard（JWT 鉴权 + 仅 SuperAdmin 放行），路径：/admin/hangfire
+            app.UseHangfireDashboard("/admin/hangfire", new DashboardOptions
+            {
+                Authorization = new[] { new HangfireDashboardAuthorizationFilter(configuration, environment) }
+            });
+
+            // 注册 Hangfire 全局过滤器：后台作业统一注入数据权限作用域（Bypass 行级过滤）
+            GlobalJobFilters.Filters.Add(new BackgroundDataScopeFilter(app.ApplicationServices));
+
+            // 注册全局异常日志过滤器 (替代 SafeJobRunner)
+            GlobalJobFilters.Filters.Add(new LogFailureFilter(app.ApplicationServices.GetRequiredService<ILogger<LogFailureFilter>>()));
+
+            // 应用启动时注册周期性任务
+            using (var scope = app.ApplicationServices.CreateScope())
+            {
+                var recurring = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+                HangfireJobRegistrar.RegisterRecurringJobs(recurring);
+            }
+
+            return app;
+        }
+    }
+}

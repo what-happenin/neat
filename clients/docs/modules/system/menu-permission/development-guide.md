@@ -19,13 +19,13 @@ lastUpdated: true
 - **菜单配置**：`ManagerMenus.Permission` 存该菜单的**基础读取权限**（可含 `{channelId}` 占位符），`ManagerMenus.Resource` 存可选动作清单（如 `Show,View,Add,Edit,Delete`）。
 - **角色授权**：`PUT /admin/manager/role/{id}/authorize` 写入的 `menuIds` 即权限码，落到角色的 `Permission` Claim 上，并在签发 JWT 时写入 Token。
 
-校验实现位于 `server/Web/Filters/PermissionAuthorizeAttribute.cs`，规则为：未认证 → 401；`SuperAdmin` 角色直通；其余按用户 Claim 值严格匹配（忽略大小写）→ 不匹配返回 **403**。
+校验实现位于 `server/src/Web/Filters/PermissionAuthorizeAttribute.cs`，规则为：未认证 → 401；`SuperAdmin` 角色直通；其余按用户 Claim 值严格匹配（忽略大小写）→ 不匹配返回 **403**。
 
 ---
 
 ## 2. 给接口加权限 (Controller)
 
-先到 `server/Core/Constants/Permissions.<模块>.cs` 定义或复用常量，再在方法上引用常量（**不要在控制器里写裸字符串**）。
+先到 `server/src/Core/Constants/Permissions.<模块>.cs` 定义或复用常量，再在方法上引用常量（**不要在控制器里写裸字符串**）。
 
 ```csharp
 [HttpPost]
@@ -92,6 +92,6 @@ public async Task<IActionResult> GetById([FromRoute] long id) { }
 
 ## 参考资料 (References)
 
-- 过滤器实现：`server/Web/Filters/PermissionAuthorizeAttribute.cs`（校验顺序与占位符解析）。
-- 权限码常量：`server/Core/Constants/Permissions.*.cs`（按模块拆分，`Permissions.System.cs` / `Permissions.Article.cs` 等）。
+- 过滤器实现：`server/src/Web/Filters/PermissionAuthorizeAttribute.cs`（校验顺序与占位符解析）。
+- 权限码常量：`server/src/Core/Constants/Permissions.*.cs`（按模块拆分，`Permissions.System.cs` / `Permissions.Article.cs` 等）。
 - 动态权限设计规范：[内容管理动态权限设计规范](../../../architecture/template/content-permission-guidelines.md)。

@@ -86,7 +86,7 @@ public class AliyunOptions
 
 #### 1. 定义 DTO
 
-在 `server/Domain/Dtos/Config/` 下创建 `PointConfig.cs`：
+在 `server/src/Domain/Dtos/Config/` 下创建 `PointConfig.cs`：
 
 ```csharp
 public class PointConfig

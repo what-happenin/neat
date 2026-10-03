@@ -21,7 +21,7 @@ Neat 采用 **「文件 + 数据库」混合配置策略**，结合 ASP.NET Core
 
 ## 2. 后端多环境配置 (appsettings)
 
-配置文件位于 `server/Web/`，按环境拆分，由 `ASPNETCORE_ENVIRONMENT` 选择：
+配置文件位于 `server/src/Web/`，按环境拆分，由 `ASPNETCORE_ENVIRONMENT` 选择：
 
 ```text
 appsettings.json              # 基础配置 (所有环境共用)
@@ -66,7 +66,7 @@ appsettings.Production.json   # 生产环境覆盖
 
 - **来源**：生产/容器环境通过环境变量注入密钥，模板见 `deploy/example.env`（含 `DB_PASSWORD`、`DB_NAME`、`WEB_PORT`、`ADMIN_PORT`、`ALIYUN_ACCESS_KEY_ID/SECRET`、`ALIYUN_BAILIAN_API_KEY`、`JWT_SECRET_KEY` 等）。
 - **约定**：`.env` 只放非敏感或占位值；真实密钥不入库。仓库根 `.env` 供 `docker-compose` 使用。
-- **强类型绑定**：静态配置统一走 `Options` 模式——在 `server/Core/Options` 定义配置类，在 `server/Web/Extensions` 绑定配置节，服务中注入 `IOptions<T>` 使用。
+- **强类型绑定**：静态配置统一走 `Options` 模式——在 `server/src/Core/Options` 定义配置类，在 `server/src/Web/Extensions` 绑定配置节，服务中注入 `IOptions<T>` 使用。
 
 ## 4. 前端配置
 

@@ -60,7 +60,7 @@ summary: "针对 Neat 项目自动化部署脚本与手动部署流程的逻辑�
 ### 3.1 更新后端 (.NET/Java 类似)
 
 1. **本地构建**: 在 VS 中点击“发布 (Publish)”，得到包含 `Web.dll` 的文件夹。
-2. **打包上传**: 将文件夹内容压缩，上传至服务器 `/srv/app/neat/server/Web/`。
+2. **打包上传**: 将文件夹内容压缩，上传至服务器 `/srv/app/neat/server/src/Web/`。
 3. **手动重启**:
 
     ```bash
