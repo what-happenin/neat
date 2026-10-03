@@ -11,10 +11,7 @@ export default antfu({
     '**/assets',
     '**/.output',
     '**/.nuxt',
-    '**/clients/web/api/test-manual',
     'ink',
-    'server',
-    '**/docs',
   ],
   rules: {
     'no-console': 'off',

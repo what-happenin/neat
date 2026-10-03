@@ -7,7 +7,7 @@ tags: [neat, 项目全景, 现状基线, 底座, 架构]
 
 # 项目全景与现状基线
 
-本文是 Neat 的**一页式总览**：定位、技术栈、monorepo 分层、底座能力矩阵、当前版本与建设进度、2.0 迭代规划。新人先读这篇建立全局认知，再进入[快速开始](./getting-started.md)动手。
+本文是 Neat 的**一页式总览**：定位、技术栈、分层结构、底座能力矩阵、当前版本与建设进度、2.0 迭代规划。新人先读这篇建立全局认知，再进入[快速开始](./getting-started.md)动手。
 
 > **一句话概览**：**Neat 是一个「.NET 8 + Vue 3 全栈开发底座」**（单人维护）。13 个业务域按可复用性分三类——**底座核心域 + 通用业务域保留、垂直业务域（DataOrg/Learning/Testing）可裁剪**；裁剪出的 `neat-template` 是纯净底座快照。作为能跑的项目功能已超 1.0；作为可复现交付的底座，模板裁剪流水线已跑通、`v0.0.7-template` 已发布，**当前版本（1.x）的能力矩阵已全部达成**。有意不做进本版的能力（消息队列、测试隔离、授权覆盖、限流挂载等）见第 5 节。
 
@@ -26,13 +26,13 @@ tags: [neat, 项目全景, 现状基线, 底座, 架构]
 | **垂直业务域** | DataOrg、Learning、Testing | 可裁剪 | 不投入 |
 
 - **后端栈**：.NET 8 / ASP.NET Core + EF Core + Autofac + Hangfire + Serilog + Seq + RateLimit；数据库 SQL Server 2019（Docker）；缓存抽象 `ICacheService`（InMemory / Redis 双实现，Redis 连接失败可按配置回退内存）；文件存阿里云 OSS。
-- **前端栈**：Nuxt 3（web，SSR）+ Vite + Vue 3（admin）+ VitePress（docs）；Element Plus + Pinia；pnpm 9 workspace + eslint(antfu) + husky。
+- **前端栈**：Vite + Vue 3（admin）+ VitePress（docs）；Element Plus + Pinia；pnpm + eslint(antfu)。web（Nuxt 3 SSR）已废弃。
 - **契约**：前后端靠 **OpenAPI 生成**（swagger → typescript-fetch/axios），生成物在 `clients/*/api/generated/`。
 - **交付物形态**：Neat = 底座活体开发仓（持续开发核心域与通用业务域）；`neat-template` = 裁剪出的纯净快照（冻结的生成物，只在裁剪后调试确认能编译能跑，不手改）。
 
 ---
 
-## 2. Monorepo 结构与规模 (Layering & Scale)
+## 2. 结构与规模 (Layering & Scale)
 
 **server（.NET 8 Clean Architecture，不含 Migrations/generated）：**
 
@@ -46,7 +46,7 @@ tags: [neat, 项目全景, 现状基线, 底座, 架构]
 | Contracts | DTO 契约 | 69 文件 / ~2.5k 行 |
 
 - **依赖方向**：Web → Services → DataAccess → Domain，Contracts/Core 横切。方向正确、分层清晰。
-- **前端三端**：`clients/admin`（管理后台）、`clients/web`（C 端 Nuxt SSR）、`clients/docs`（本 VitePress 文档站）、`packages/shared`（`@app/shared`，`workspace:^`）。
+- **前端**：`clients/admin`（管理后台）、`clients/docs`（本 VitePress 文档站）；`clients/web`（C 端 Nuxt SSR）已废弃，原共享包 `packages/shared` 已内联进 admin。
 - **业务域分布（13 域，反映重心）**：System(19) > Testing(9) > Member(7) > Article(6) > Learning(5)=Payment(5) > Apply(4)=Manager(4) > DataOrg(3)=Notification(3) > OpenApi(2) > OAuth(1)=Order(1)；另有 `Areas/Dev`（代码生成器）。详见[目录结构说明](./directory-structure.md)。
 
 ---
@@ -63,7 +63,7 @@ tags: [neat, 项目全景, 现状基线, 底座, 架构]
 | 后台作业 / 实时 | Hangfire(Cron+失败过滤)、SSE + SignalR | ✅ |
 | 存储 / IO | 本地+阿里云 OSS、Excel/CSV/Zip 导入导出、OCR/PDF/Word 解析 | ✅ |
 | 可观测性 | Serilog+Seq 结构化日志、双探针健康检查（`/health` 就绪 + `/health/live` 存活） | ✅ |
-| 前端 + 契约 | 三端齐全、OpenAPI 生成、内部代码生成器 `Dev/CodeGen` | ✅ |
+| 前端 + 契约 | 管理端 + 文档站、OpenAPI 生成、内部代码生成器 `Dev/CodeGen` | ✅ |
 | 分布式缓存 | `AddCacheModule` 支持 `Provider=InMemory\|Redis`，`RedisCacheService` 提供读写、SCAN 游标模式清理与故障回退，编排含 `neat-redis` | ✅ |
 | 回归安全网 | 集成测试底座（真实库 + 事务框架）+ Manager/System 两大模块 P0 冒烟用例（集成 79 条 + 单元 3 条全绿） | ✅ |
 | 模板裁剪流水线 | 白名单脚本 V3 已落地，一键产出双绿快照，`v0.0.7-template` 已发布 | ✅ |
@@ -77,7 +77,7 @@ tags: [neat, 项目全景, 现状基线, 底座, 架构]
 - **版本线**：主干最新 tag 为 `v0.0.6`（`v0.0.7` 未打）；`main` 已含 v0.0.7 全部工作量 + 白名单裁剪脚本；模板快照 tag `v0.0.7-template` 已发布到 `neat-template` 仓。
 - **仓库卫生**：经历史改写，`.git` pack 从 39.21 MiB 瘦身至 7.13 MiB（-82%），工作树哈希不变（零代码丢失）；`deploy-neat.ps1` 已移除 `git add .` 自动提交。
 - **安全基线**：编排内**不再有任何默认口令**（缺少 `DB_PASSWORD` 时 `docker compose` 直接报错退出并给出提示）；数据库端口默认不对宿主机暴露、Seq 面板仅绑定回环地址；开发环境的明文连接串已从 `appsettings.Development.json` 移出；密钥生成、轮换与「历史泄露」处理流程见 `deploy/README.md`。
-- **文档站**：一级导航精简为 5 项（开发指南 / 架构与规范 / 业务模块 / 运维手册 / 更新日志）；过程稿已清理；新增[域与模块裁剪约定](../../architecture/standards/domain-module-convention.md)；**死链门禁已恢复**——`ignoreDeadLinks` 由全局 `true` 收紧为「仅豁免 localhost」的精准白名单，178 篇文档零断链构建（`pnpm build:docs`）。
+- **文档站**：一级导航精简为 5 项（开发指南 / 架构与规范 / 业务模块 / 运维手册 / 更新日志）；过程稿已清理；新增[域与模块裁剪约定](../../architecture/standards/domain-module-convention.md)；**死链门禁已恢复**——`ignoreDeadLinks` 由全局 `true` 收紧为「仅豁免 localhost」的精准白名单，178 篇文档零断链构建（`cd clients/docs && pnpm build`）。
 
 **底座建设里程碑**：
 
@@ -121,7 +121,7 @@ tags: [neat, 项目全景, 现状基线, 底座, 架构]
 ## 6. 延伸阅读 (Related Docs)
 
 - [快速开始](./getting-started.md)：本地把 Neat 完整跑起来。
-- [目录结构说明](./directory-structure.md)：Monorepo 布局与后端分层职责。
+- [目录结构说明](./directory-structure.md)：目录布局与后端分层职责。
 - [域与模块裁剪约定](../../architecture/standards/domain-module-convention.md)：业务域如何摆放才能被干净裁剪。
 - [项目模板化实施手册 (SOP)](../../architecture/template/project-template-sop.md)：如何一键裁剪产出 `neat-template` 快照。
 - [更新日志](../../changes/changelog.md)：各版本变更。

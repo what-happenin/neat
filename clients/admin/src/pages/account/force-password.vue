@@ -1,5 +1,5 @@
 <script setup>
-import { Validators } from '@app/shared'
+import { Validators } from '@/utils/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user.js'

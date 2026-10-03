@@ -1,5 +1,5 @@
 <script setup>
-import { Validators } from '@app/shared'
+import { Validators } from '@/utils/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import FormBox from '../../components/layout/FormBox.vue'
 import { useUserStore } from '../../stores/user.js'
