@@ -50,7 +50,7 @@ except Exception:
 # 【路径配置区】—— 目录结构变化时只改本区，下面的所有清单都由本区派生
 # -----------------------------------------------------------------------------
 # 1003「服务端目录结构重构」已落地：SERVER_DIR = "server/src"，业务模块收口 Services/Modules/。
-# 1007「控制器分域调整」（Controllers -> Areas/*/Controllers）落地后：把 CONTROLLERS_DIR 改为新路径。
+# 1007「控制器分域调整」已落地：控制器归位到 Areas/{Admin,Client,OpenApi,Callback}/Controllers。
 # 改完务必先跑 --dry-run：verify_layout() 会明确指出还有哪些结构锚点对不上。
 # =============================================================================
 SERVER_DIR = "server/src"                          # 1003 已落地：server/* -> server/src/*
@@ -66,7 +66,8 @@ SERVICES_PROJ = f"{SERVER_DIR}/Services"
 SERVICES_MODULES_DIR = f"{SERVICES_PROJ}/Modules"  # 1003 后业务模块收口到 Services/Modules/
 SERVICES_SHARED_DIR = f"{SERVICES_PROJ}/Shared"    # 1003 后共享能力收口到 Services/Shared/
 WEB_PROJ = f"{SERVER_DIR}/Web"
-CONTROLLERS_DIR = f"{WEB_PROJ}/Controllers"        # 1007 后：改为 Areas 下的控制器目录
+CONTROLLERS_DIR = f"{WEB_PROJ}/Areas/Admin/Controllers"  # 1007 已落地：非底座域控制器收口到 Admin
+CLIENT_CONTROLLERS_DIR = f"{WEB_PROJ}/Areas/Client/Controllers"
 ENTITIES_DIR = f"{DOMAIN_PROJ}/Entities"
 DTOS_DIR = f"{DOMAIN_PROJ}/Dtos"
 PROFILES_DIR = f"{DOMAIN_PROJ}/Profiles"
@@ -156,7 +157,7 @@ EXTRA_DROP_DIRS = [
     f"{DATAACCESS_PROJ}/Seeders/Demo",
     f"{SERVICES_MODULES_DIR}/Payment",
     f"{CONTRACTS_PROJ}/Payment",
-    f"{CONTROLLERS_DIR}/Payment",
+    f"{CLIENT_CONTROLLERS_DIR}/Payment",
     # 支付业务闭环的 DTO 包（支付宝/微信/余额），随支付执行链路一起退出；保留域中已无引用
     f"{DOMAIN_PROJ}/Payment",
     # 保留域内的站点内容退出（阶段2）：站点 / 频道 / 前台菜单页面不进入公开模板
