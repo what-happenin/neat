@@ -8,13 +8,6 @@ namespace Domain.Dtos.Login
     public class LoginOAuthDto
     {
         /// <summary>
-        /// 站点ID
-        /// </summary>
-        [Display(Name = "所属站点")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        public int SiteId { get; set; }
-
-        /// <summary>
         /// 授权平台标识
         /// </summary>
         [Display(Name = "授权平台标识")]

@@ -13,6 +13,11 @@ namespace Services.Member
     /// </remarks>
     public class MemberAccountProvisionService(IMemberService memberService) : IOAuthAccountProvisioner
     {
+        /// <summary>
+        /// 第三方登录开户不再携带站点维度，会员统一归属默认站点
+        /// </summary>
+        private const int DefaultSiteId = 1;
+
         private readonly IMemberService _memberService = memberService;
 
         /// <inheritdoc />
@@ -20,7 +25,7 @@ namespace Services.Member
         {
             var member = await _memberService.AddAsync(new MembersEditDto
             {
-                SiteId = context.SiteId,
+                SiteId = DefaultSiteId,
                 UserName = UtilConvert.GetGuidToString(),
                 Password = context.OpenId?.ToLower(),
                 RealName = context.NickName,

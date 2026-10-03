@@ -32,30 +32,32 @@ namespace Services.OAuth
         /// <summary>
         /// OAuth2生成授权跳转链接
         /// </summary>
-        public async Task<string> OAuth2UrlAsync(int siteId, string? type, string? redirectUri)
+        public async Task<string> OAuth2UrlAsync(string? type, string? redirectUri)
         {
             //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
             if (model == null)
             {
                 throw new ResponseException("授权平台设置有误，请联系客服");
             }
+            //state 仅作为回跳校验占位，不再携带站点信息
+            var state = Guid.NewGuid().ToString("N");
             //检查是公众号还是PC
             if (type == "h5")
             {
-                return $"{WeChatConfig.OAuthH5Endpoint}?appid={model.ClientId}&redirect_uri={redirectUri}&response_type=code&scope=snsapi_userinfo&state={siteId}#wechat_redirect";
+                return $"{WeChatConfig.OAuthH5Endpoint}?appid={model.ClientId}&redirect_uri={redirectUri}&response_type=code&scope=snsapi_userinfo&state={state}#wechat_redirect";
             }
-            return $"{WeChatConfig.OAuthEndpoint}?appid={model.ClientId}&redirect_uri={redirectUri}&response_type=code&scope=snsapi_login&state={siteId}#wechat_redirect";
+            return $"{WeChatConfig.OAuthEndpoint}?appid={model.ClientId}&redirect_uri={redirectUri}&response_type=code&scope=snsapi_login&state={state}#wechat_redirect";
 
         }
 
         /// <summary>
         /// OAuth2授权账户
         /// </summary>
-        public async Task<int> OAuth2SignInAsync(int siteId, string? type, string? code)
+        public async Task<int> OAuth2SignInAsync(string? type, string? code)
         {
             //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.SiteId == siteId && x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
             if (model == null)
             {
                 throw new ResponseException("授权平台设置有误，请联系客服");
@@ -86,7 +88,7 @@ namespace Services.OAuth
             }
             //第三步：交由业务侧开户（会员体系通过 IOAuthAccountProvisioner 接入）
             var userId = await OAuthAccountProvision.ProvisionAsync(
-                _accountProvisioner, siteId, model.Provider, userDto.OpenId, userDto.NickName, userDto.HeadImgUrl)
+                _accountProvisioner, model.Provider, userDto.OpenId, userDto.NickName, userDto.HeadImgUrl)
                 ?? throw new ResponseException("开通账户失败，请联系客服");
             //第四步：关联用户授权
             await _oAuthLoginService.AddAsync(new OAuthLoginRecords

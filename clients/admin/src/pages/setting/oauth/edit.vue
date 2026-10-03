@@ -15,10 +15,8 @@ const editFormRef = ref(null)
 // 定义页面属性
 const datas = reactive({
   loading: false,
-  siteList: [],
   model: {
     id: 0,
-    siteId: null,
     provider: null,
     type: null,
     title: null,
@@ -31,9 +29,6 @@ const datas = reactive({
     createdTime: null,
   },
   rules: {
-    siteId: [
-      { required: true, message: '请选择所属站点', trigger: 'change' },
-    ],
     provider: [
       { required: true, message: '请选择接入平台', trigger: 'change' },
     ],
@@ -57,13 +52,6 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  // 加载站点列表
-  await proxy.$api.request({
-    url: '/admin/site/view/0',
-    success(res) {
-      datas.siteList = res.data
-    },
-  })
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
@@ -134,16 +122,6 @@ initData()
           <div class="tab-content">
             <el-form-item label="是否启用">
               <el-switch v-model="datas.model.status" :active-value="0" :inactive-value="1" />
-            </el-form-item>
-            <el-form-item prop="siteId" label="所属站点">
-              <el-select v-model="datas.model.siteId" placeholder="请选择...">
-                <el-option
-                  v-for="item in datas.siteList"
-                  :key="item.id"
-                  :label="item.title"
-                  :value="item.id"
-                />
-              </el-select>
             </el-form-item>
             <el-form-item prop="provider" label="开放平台">
               <el-radio-group v-model="datas.model.provider">

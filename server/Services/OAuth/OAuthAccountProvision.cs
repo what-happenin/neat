@@ -14,7 +14,6 @@ namespace Services.OAuth
         /// </summary>
         internal static async Task<int?> ProvisionAsync(
             IOAuthAccountProvisioner? provisioner,
-            int siteId,
             string? provider,
             string? openId,
             string? nickName,
@@ -27,7 +26,6 @@ namespace Services.OAuth
 
             return await provisioner.ProvisionAsync(new OAuthProvisionContext
             {
-                SiteId = siteId,
                 Provider = provider,
                 OpenId = openId,
                 NickName = nickName,

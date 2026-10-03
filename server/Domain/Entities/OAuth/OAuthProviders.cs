@@ -1,29 +1,19 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
-using Domain.Entities.System;
 using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.OAuth
 {
     /// <summary>
-    /// 第三方开放平台配置 - 站点接入某个开放平台（QQ/微信等）所需的凭据
+    /// 第三方开放平台配置 - 接入某个开放平台（QQ/微信等）所需的凭据
     /// </summary>
     [Comment("第三方开放平台配置")]
-    [Index(nameof(SiteId))]
     [Index(nameof(Provider))]
     [Index(nameof(Type))]
     [Index(nameof(Status))]
     public class OAuthProviders : AuditableEntity<int>
     {
-        /// <summary>
-        /// 所属站点ID
-        /// </summary>
-        [Display(Name = "所属站点")]
-        [Comment("所属站点ID")]
-        public int SiteId { get; set; }
-
         /// <summary>
         /// 平台标识
         /// qq|wechat
@@ -87,11 +77,5 @@ namespace Domain.Entities.OAuth
         [Display(Name = "状态")]
         [Comment("启用状态")]
         public EnableStatus Status { get; set; } = EnableStatus.Enabled;
-
-        /// <summary>
-        /// 站点信息
-        /// </summary>
-        [ForeignKey("SiteId")]
-        public Sites? Site { get; set; }
     }
 }

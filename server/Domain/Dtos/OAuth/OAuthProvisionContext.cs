@@ -6,11 +6,6 @@ namespace Domain.Dtos.OAuth
     public class OAuthProvisionContext
     {
         /// <summary>
-        /// 所属站点ID
-        /// </summary>
-        public int SiteId { get; set; }
-
-        /// <summary>
         /// 平台标识
         /// qq|wechat
         /// </summary>

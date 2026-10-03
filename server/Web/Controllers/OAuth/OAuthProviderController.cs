@@ -40,7 +40,7 @@ namespace Web.Controllers.OAuth
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Id == id, query => query.Include(o => o.Site))
+            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Id == id)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -70,7 +70,7 @@ namespace Web.Controllers.OAuth
             //获取数据库列表
             var resultFrom = await _oAuthService.QueryListAsync<OAuthProviders>(top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
-                query => query.Include(o => o.Site),
+                null,
                 searchParam.OrderBy ?? "SortOrder,Id");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
@@ -104,7 +104,7 @@ namespace Web.Controllers.OAuth
                 pageParam.PageSize,
                 pageParam.PageIndex,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
-                query => query.Include(o => o.Site),
+                null,
                 searchParam.OrderBy ?? "SortOrder,Id");
 
             //x-pagination
@@ -269,7 +269,6 @@ namespace Web.Controllers.OAuth
             //获取数据库列表
             var resultFrom = await _oAuthService.QueryListAsync<OAuthProviders>(cacheKey, top,
                 x => x.Status == EnableStatus.Enabled
-                && (searchParam.SiteId < 0 || x.SiteId == searchParam.SiteId)
                 && (listTypes == null || listTypes.Contains(x.Type))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,

@@ -27,12 +27,6 @@ namespace Domain.Dtos.OAuth
         /// </summary>
         [Display(Name = "创建时间")]
         public DateTime? CreatedTime { get; set; }
-
-
-        /// <summary>
-        /// 站点信息
-        /// </summary>
-        public SitesDto? Site { get; set; }
     }
 
     /// <summary>
@@ -40,13 +34,6 @@ namespace Domain.Dtos.OAuth
     /// </summary>
     public class OAuthProvidersEditDto
     {
-        /// <summary>
-        /// 所属站点ID
-        /// </summary>
-        [Display(Name = "所属站点")]
-        [Required(ErrorMessage = "{0}不可为空")]
-        public int SiteId { get; set; }
-
         /// <summary>
         /// 平台标识
         /// qq|wechat

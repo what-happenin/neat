@@ -23,7 +23,7 @@ namespace Web.Controllers
         ///  OAuth2生成授权跳转链接
         /// </summary>
         [HttpGet("redirect")]
-        public async Task<IActionResult> Redirect([FromQuery] int siteId, [FromQuery] string provider, [FromQuery] string? type, [FromQuery] string redirectUri)
+        public async Task<IActionResult> Redirect([FromQuery] string provider, [FromQuery] string? type, [FromQuery] string redirectUri)
         {
             //检查参数
             redirectUri = WebUtility.UrlEncode(redirectUri);
@@ -34,12 +34,12 @@ namespace Web.Controllers
             //检查授权平台
             if (provider == Domain.OAuth.QQ.QQConfig.Provider)
             {
-                var result = await _qqAuthExecute.OAuth2UrlAsync(siteId, type, redirectUri);
+                var result = await _qqAuthExecute.OAuth2UrlAsync(type, redirectUri);
                 return Ok(result);
             }
             else if (provider == Domain.OAuth.WeChat.WeChatConfig.Provider)
             {
-                var result = await _wechatAuthExecute.OAuth2UrlAsync(siteId, type, redirectUri);
+                var result = await _wechatAuthExecute.OAuth2UrlAsync(type, redirectUri);
                 return Ok(result);
             }
             throw new ResponseException("暂无该授权登录方式");
@@ -58,13 +58,13 @@ namespace Web.Controllers
                 case Domain.OAuth.QQ.QQConfig.Provider:
                     if (loginDto.Type is "web" or "h5")
                     {
-                        userId = await _qqAuthExecute.OAuth2SignInAsync(loginDto.SiteId, loginDto.Type, loginDto.Code, loginDto.RedirectUri);
+                        userId = await _qqAuthExecute.OAuth2SignInAsync(loginDto.Type, loginDto.Code, loginDto.RedirectUri);
                     }
                     break;
                 case Domain.OAuth.WeChat.WeChatConfig.Provider:
                     if (loginDto.Type is "web" or "h5")
                     {
-                        userId = await _wechatAuthExecute.OAuth2SignInAsync(loginDto.SiteId, loginDto.Type, loginDto.Code);
+                        userId = await _wechatAuthExecute.OAuth2SignInAsync(loginDto.Type, loginDto.Code);
                     }
                     break;
                 default:
