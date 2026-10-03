@@ -1,24 +1,9 @@
 // Auto-generated GlobalUsings for Contracts
 global using Domain.Abstractions.Dtos;
-global using Domain.Entities.Apply;
-global using Domain.Entities.Article;
-global using Domain.Entities.Learning;
 global using Domain.Entities.Manager;
-global using Domain.Entities.Member;
-global using Domain.Entities.Order;
 global using Domain.Entities.System;
-global using Domain.Entities.Testing;
-global using Domain.Dtos.Article;
 global using Domain.Dtos.Common;
-global using Domain.Dtos.Learning;
 global using Domain.Dtos.Login;
 global using Domain.Dtos.Manager;
-global using Domain.Dtos.Member;
-global using Domain.Dtos.Order;
 global using Domain.Dtos.System;
-global using Domain.Dtos.Testing;
-global using Domain.Entities.Site;
-global using Domain.Dtos.Site;
-global using Domain.Payment;
-global using Domain.Dtos.Payment;
 global using Contracts.Foundation;

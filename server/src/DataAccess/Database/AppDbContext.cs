@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
 using System.Reflection;
 using DataAccess.Interceptors;
-using Domain.Entities.DataOrg;
 using DataAccess.Abstractions;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -105,18 +104,9 @@ namespace DataAccess.Database
         #region 实体到表的映射===========================
         //系统
         public DbSet<SysConfig>? SysConfigs { get; private set; }
-        #region (Site)
-        public DbSet<Sites>? Sites { get; private set; }
-        public DbSet<SiteDomains>? SiteDomains { get; private set; }
-        public DbSet<SiteChannels>? SiteChannels { get; private set; }
-        public DbSet<SiteChannelFields>? SiteChannelFields { get; private set; }
-        public DbSet<SitePayments>? SitePayments { get; private set; }
-        public DbSet<SiteMenus>? SiteMenus { get; private set; }
-        #endregion
         public DbSet<OAuthProviders>? OAuthProviders { get; private set; }
         public DbSet<OAuthLoginRecords>? OAuthLoginRecords { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }
-        public DbSet<Payments>? Payments { get; private set; }
         public DbSet<SysUserOrg>? SysUserOrgs { get; private set; }
         public DbSet<RolePermission>? RolePermissions { get; private set; }
         public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
@@ -127,67 +117,11 @@ namespace DataAccess.Database
         public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
 
 
-        #region (Article)
-        //文章
-        public DbSet<Articles>? Articles { get; private set; }
-        public DbSet<ArticleGroups>? ArticleGroups { get; private set; }
-        public DbSet<ArticleCategorys>? ArticleCategorys { get; private set; }
-        public DbSet<ArticleCategoryRelations>? ArticleCategoryRelations { get; private set; }
-        public DbSet<ArticleLabels>? ArticleLabels { get; private set; }
-        public DbSet<ArticleLabelRelations>? ArticleLabelRelations { get; private set; }
-        public DbSet<ArticleAlbums>? ArticleAlbums { get; private set; }
-        public DbSet<ArticleAttachs>? ArticleAttachs { get; private set; }
-        public DbSet<ArticleLikes>? ArticleLikes { get; private set; }
-        public DbSet<ArticleContributes>? ArticleContributes { get; private set; }
-        public DbSet<ArticleFieldValues>? ArticleFieldValues { get; private set; }
-        public DbSet<ArticleComments>? ArticleComments { get; private set; }
-        public DbSet<ArticleCommentLikes>? ArticleCommentLikes { get; private set; }
-        #endregion
 
-        #region (Member)
-        //会员
-        public DbSet<Members>? Members { get; private set; }
-        public DbSet<MemberGroups>? MemberGroups { get; private set; }
-        public DbSet<MemberRecharges>? MemberRecharges { get; private set; }
-        public DbSet<MemberAttachRecords>? MemberAttachRecords { get; private set; }
-        public DbSet<MemberPointRecords>? MemberPointRecords { get; private set; }
-        public DbSet<MemberBalanceRecords>? MemberBalanceRecords { get; private set; }
-        public DbSet<MemberMessages>? MemberMessages { get; private set; }
-        #endregion
 
-        #region (Order)
-        //订单
-        public DbSet<OrderPayments>? OrderPayments { get; private set; }
-        #endregion
 
-        #region (Apply)
-        //应用
-        public DbSet<Adverts>? Adverts { get; private set; }
-        public DbSet<AdvertBanners>? AdvertBanners { get; private set; }
-        public DbSet<Feedbacks>? Feedbacks { get; private set; }
-        public DbSet<Links>? Links { get; private set; }
-        #endregion
 
-        #region 教学模块 (Learning)
-        public DbSet<Course>? Courses { get; private set; }
-        public DbSet<CourseCategory>? CourseCategories { get; private set; }
-        public DbSet<Chapter>? Chapters { get; private set; }
-        public DbSet<Content>? Contents { get; private set; }
-        public DbSet<Resource>? Resources { get; private set; }
-        public DbSet<CourseResourceMap>? CourseResourceMaps { get; private set; }
-        #endregion
 
-        #region 测评模块 (Testing)
-        public DbSet<QuestionBank>? QuestionBanks { get; private set; }
-        public DbSet<QuestionCategory>? QuestionCategories { get; private set; }
-        public DbSet<Question>? Questions { get; private set; }
-        public DbSet<TestPaper>? TestPapers { get; private set; }
-        public DbSet<TestPaperQuestion>? TestPaperQuestions { get; private set; }
-        public DbSet<TestPaperStrategy>? TestPaperStrategies { get; private set; }
-        public DbSet<Quiz>? Quizzes { get; private set; }
-        public DbSet<AnswerSheet>? AnswerSheets { get; private set; }
-        public DbSet<AnswerSheetItem>? AnswerSheetItems { get; private set; }
-        #endregion
 
         #region 基础模块 (System/Assets)
         // 系统通用任务与文件资产
@@ -197,10 +131,6 @@ namespace DataAccess.Database
         public DbSet<SysApp>? SysApps { get; private set; }
         #endregion
 
-        #region 数据组织 (DataOrg)
-        public DbSet<RefineTemplateGroup>? RefineTemplateGroups { get; private set; }
-        public DbSet<RefineTemplate>? RefineTemplates { get; private set; }
-        #endregion
 
         #endregion
 

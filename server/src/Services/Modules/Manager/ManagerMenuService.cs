@@ -29,32 +29,6 @@ namespace Services.Modules.Manager
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<ManagerMenuService> _logger = logger;
 
-        #region (Site)
-        /// <summary>
-        /// 通过站点ID查找导航菜单
-        /// </summary>
-        public async Task<ManagerMenus?> QueryBySiteIdAsync(int siteId)
-        {
-            //连接数据库
-
-            //兼容MYSQL的写法
-            var s = await _context.Set<Sites>().FirstOrDefaultAsync(x => x.Id == siteId);
-            if (s == null)
-            {
-                throw new ResponseException("无法查询到当前站点信息");
-            }
-            // 使用代码(标识符)代替名称(显示名称)
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
-
-            var n = await _context.Set<ManagerMenus>()
-                .Where(x => !x.IsDeleted)
-                .FirstOrDefaultAsync(x => x.Code == "site_" + s.DirPath);
-            return n;
-        }
-        #endregion
 
         /// <summary>
         /// 获取菜单详情 (忽略全局过滤器)

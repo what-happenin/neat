@@ -37,12 +37,6 @@ namespace Web.Areas.Admin.Controllers.System
         {
             // 账户注册设置归属于会员模块，权限也随模块走
             string permission = Permissions.System.Setting.View;
-            #region (Member)
-            if (type == ConfigType.AccountRegister)
-            {
-                permission = Permissions.Member.Setting.View;
-            }
-            #endregion
             await RequirePermissionAsync(permission);
 
             var model = await _configService.QueryAsync<SysConfig>(x => x.Type != null && x.Type == type.ToString(), null)
@@ -87,20 +81,6 @@ namespace Web.Areas.Admin.Controllers.System
             return problem ?? NoContent();
         }
 
-        #region (Member)
-        /// <summary>
-        /// 保存账户注册设置
-        /// 示例：/admin/setting/accountregister
-        /// </summary>
-        [HttpPut("accountregister")]
-        [Obsolete("请使用 ConfigController 相关接口替代")]
-        [PermissionAuthorize(Permissions.Member.Setting.Edit)]
-        public async Task<IActionResult> Update([FromBody] AccountRegisterConfig modelDto)
-        {
-            await PersistJsonAsync(ConfigType.AccountRegister, JsonHelper.GetJson(modelDto), "会员配置不存在或已删除");
-            return NoContent();
-        }
-        #endregion
 
         /// <summary>
         /// 获取系统管理配置（缓存）

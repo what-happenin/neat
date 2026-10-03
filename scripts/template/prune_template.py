@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 # =============================================================================
 # Neat 模板裁剪脚本 · V5.0（白名单 · 保留式 · 自建迁移基线 · 产物边界校验 · 结构自检）
 # =============================================================================
@@ -72,7 +72,7 @@ ENTITIES_DIR = f"{DOMAIN_PROJ}/Entities"
 DTOS_DIR = f"{DOMAIN_PROJ}/Dtos"
 PROFILES_DIR = f"{DOMAIN_PROJ}/Profiles"
 MIGRATIONS_DIR = f"{DATAACCESS_PROJ}/Migrations"
-SOLUTION = f"{SERVER_DIR}/Neat.sln"
+SOLUTION = "server/Neat.sln"  # Neat.sln 在 server 根，不在 server/src 下
 
 # 结构锚点：这些路径是脚本全部假设的基础。缺失 = 目录结构已变动，必须立即报错退出
 # （绝不能静默跳过：静默跳过会让"本该被删的代码"悄悄进模板）
@@ -159,6 +159,7 @@ EXTRA_DROP_DIRS = [
     f"{SERVICES_MODULES_DIR}/Payment",
     f"{CONTRACTS_PROJ}/Payment",
     f"{CLIENT_CONTROLLERS_DIR}/Payment",
+    f"{WEB_PROJ}/Areas/Callback/Controllers/Payment",
     f"{DOMAIN_PROJ}/Payment",
     f"{DTOS_DIR}/Payment",
     f"{PROFILES_DIR}/Payment",
@@ -243,6 +244,13 @@ EXTRA_DROP_FILES = [
 # Site 已迁为独立域（Entities 下会被域发现扫描），`#region (Site)` 由删除域清扫覆盖；
 # 此处仍显式登记，处理 MenuSeeder 等保留文件里遗留的 `#region (Site)` 块。
 EXTRA_SCRUB_REGIONS = ["Site"]
+
+# 所有可能被删除的业务域（region 标记清扫用）。
+# 独立于 delete 集合：业务域若已提前删除（如 safe-delete 副作用导致 delete 为空），
+# region 清扫仍需覆盖全部删除域，避免 `#region (Member)` 等残留引用已删类型导致编译失败。
+ALL_DROPPED_DOMAINS = {
+    "Apply", "Article", "DataOrg", "Learning", "Member", "Order", "Site", "Testing", "Payment",
+}
 
 # 额外按行清扫：文件 -> 需要删除的整行子串清单。
 # 场景：管理端生成式 API 客户端的 barrel（api.ts / model/index.ts）仍导出已被删除的站点/支付模块，
@@ -598,6 +606,9 @@ def delete_domain_named_files(root, domains, dry):
         p = path.replace("\\", "/")
         if "/obj/" in p or "/bin/" in p:
             continue
+        if "SiteBaseConfig" in os.path.basename(path):
+            # 平台基础配置（保留），仅名字带 Site，不随站点内容退出
+            continue
         if any(d in os.path.basename(path) for d in domains):
             count += 1
             rel = os.path.relpath(path, root).replace("\\", "/")
@@ -837,15 +848,15 @@ def main():
 
     print("-" * 60)
     # 删文件夹
-    for d in delete:
+    for d in sorted(ALL_DROPPED_DOMAINS):
         prune_domain(root, d, args.dry_run)
     # 清中央残留
     print("  \u2014\u2014 清理中央引用 ——")
-    edit_file(root, APPDBCTX, make_appdbctx_transform(delete), args.dry_run)
+    edit_file(root, APPDBCTX, make_appdbctx_transform(sorted(ALL_DROPPED_DOMAINS)), args.dry_run)
     for gu in GLOBALUSINGS:
-        edit_file(root, gu, make_globalusings_transform(delete), args.dry_run)
-    edit_file(root, PROGRAM, make_program_transform(delete), args.dry_run)
-    for d in delete:  # 有专属模块扩展的域
+        edit_file(root, gu, make_globalusings_transform(sorted(ALL_DROPPED_DOMAINS)), args.dry_run)
+    edit_file(root, PROGRAM, make_program_transform(sorted(ALL_DROPPED_DOMAINS)), args.dry_run)
+    for d in sorted(ALL_DROPPED_DOMAINS):  # 有专属模块扩展的域
         delete_file(root, f"{EXTENSIONS_DIR}/{d}Extensions.cs", args.dry_run)
     # 额外整体丢弃（demo 种子数据，非干净底座内容）
     for rel in EXTRA_DROP_DIRS:
@@ -866,16 +877,16 @@ def main():
     # 清理对已丢弃 Demo 种子的残留引用行（DatabaseExtensions 的 using 与 AddScoped）
     scrub_demo_references(root, args.dry_run)
     # 按域命名文件清扫：删掉 Configurations/Extensions 等层里以域名命名的散落文件
-    delete_domain_named_files(root, set(delete), args.dry_run)
+    delete_domain_named_files(root, set(ALL_DROPPED_DOMAINS), args.dry_run)
     # 按域 region 清扫：删掉共享文件里以 `#region …({D})` 标注的代码块
-    scrub_region_blocks(root, set(delete) | set(EXTRA_SCRUB_REGIONS), args.dry_run)
+    scrub_region_blocks(root, ALL_DROPPED_DOMAINS, args.dry_run)
 
     # 按行清扫管理端生成物 barrel 里指向已删模块的导出
     scrub_extra_lines(root, args.dry_run)
     # 模块标记清扫：删掉 `// Module: {D}` 标记行与标记后紧跟的 using（命名空间段与域名不一致的位置）
-    scrub_module_markers(root, set(delete), args.dry_run)
+    scrub_module_markers(root, set(ALL_DROPPED_DOMAINS), args.dry_run)
     # 全仓清扫：清掉保留文件里散落的 `using <被裁域>;`（会断编译的陈旧导入）
-    sweep_stray_usings(root, set(delete), args.dry_run)
+    sweep_stray_usings(root, set(ALL_DROPPED_DOMAINS), args.dry_run)
     print("-" * 60)
 
     if args.dry_run:

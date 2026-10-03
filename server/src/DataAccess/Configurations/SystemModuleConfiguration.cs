@@ -5,15 +5,6 @@ namespace DataAccess.Configurations
 {
     public class SystemModuleConfiguration : IEntityTypeConfiguration<SysConfig>,
                                              IEntityTypeConfiguration<Areas>,
-                                             #region (Site)
-                                             IEntityTypeConfiguration<SiteMenus>,
-                                             IEntityTypeConfiguration<Sites>,
-                                             IEntityTypeConfiguration<SiteChannels>,
-                                             IEntityTypeConfiguration<SiteChannelFields>,
-                                             IEntityTypeConfiguration<SiteDomains>,
-                                             IEntityTypeConfiguration<SitePayments>,
-                                             #endregion
-                                             IEntityTypeConfiguration<Payments>,
                                              IEntityTypeConfiguration<SysUserOrg>,
                                              IEntityTypeConfiguration<RolePermission>,
                                              IEntityTypeConfiguration<Job>,
@@ -41,44 +32,6 @@ namespace DataAccess.Configurations
             #endregion
         }
 
-        #region (Site)
-        public void Configure(EntityTypeBuilder<SiteMenus> builder)
-        {
-            builder.ToTable("SiteMenus");
-        }
-
-        public void Configure(EntityTypeBuilder<Sites> builder)
-        {
-            builder.ToTable("Site");
-        }
-
-        public void Configure(EntityTypeBuilder<SiteChannels> builder)
-        {
-            builder.ToTable("Channel");
-        }
-
-        public void Configure(EntityTypeBuilder<SiteChannelFields> builder)
-        {
-            builder.ToTable("SiteChannelField");
-        }
-
-        public void Configure(EntityTypeBuilder<SiteDomains> builder)
-        {
-            builder.ToTable("SiteDomain");
-        }
-
-        public void Configure(EntityTypeBuilder<SitePayments> builder)
-        {
-            builder.ToTable("SitePayment");
-        }
-        #endregion
-
-        public void Configure(EntityTypeBuilder<Payments> builder)
-        {
-            #region Payments 配置
-            builder.ToTable("Payment");
-            #endregion
-        }
 
         public void Configure(EntityTypeBuilder<SysUserOrg> builder)
         {

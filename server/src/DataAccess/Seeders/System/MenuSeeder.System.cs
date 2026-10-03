@@ -43,10 +43,6 @@ namespace DataAccess.Seeders.System
             };
             var payment = new MenuNode(831, "支付方式", "payment", Permissions.System.Payment.View, "/payment/list", "", "payment/list.vue", "/payment/list", "Payment", "show,view,add,edit,delete") { SortOrder = 20 };
             payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", Permissions.System.Payment.Edit, "/payment/edit/:id?", "", "payment/edit.vue", "/payment/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 10 });
-            #region (Site) 接入商配置（原 SitePayment）：随站点内容退出公开模板（主项目保留）
-            payment.AddChild(new MenuNode(8312, "接入配置", "payment_site", Permissions.System.Payment.View, "/payment/config/list", "", "payment/config/list.vue", "/payment/config/list", "Payment", "show,view,add,edit,delete") { IsHidden = true, SortOrder = 20 });
-            payment.AddChild(new MenuNode(8313, "接入编辑", "payment_site_edit", Permissions.System.Payment.Edit, "/payment/config/edit/:id?", "", "payment/config/edit.vue", "/payment/config/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 21 });
-            #endregion (Site)
             features.AddChild(payment);
 
             var oauth = new MenuNode(832, "授权管理", "oauth", Permissions.System.OAuth.View, "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };

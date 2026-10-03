@@ -7,12 +7,6 @@ namespace Contracts
     /// </summary>
     public interface IManagerMenuService : IBaseService
     {
-        #region (Site)
-        /// <summary>
-        /// 通过站点ID查找菜单
-        /// </summary>
-        Task<ManagerMenus?> QueryBySiteIdAsync(int siteId);
-        #endregion
 
         /// <summary>
         /// 获取菜单详情 (忽略全局过滤器)

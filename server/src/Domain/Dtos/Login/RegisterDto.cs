@@ -7,13 +7,6 @@ namespace Domain.Dtos.Login
     /// </summary>
     public class RegisterDto : VerifyCode
     {
-        #region (Site)
-        /// <summary>
-        /// 所属站点ID
-        /// </summary>
-        [Display(Name = "所属站点")]
-        public int SiteId { get; set; }
-        #endregion
 
         /// <summary>
         /// 注册方式
