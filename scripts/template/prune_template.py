@@ -49,11 +49,11 @@ except Exception:
 # =============================================================================
 # 【路径配置区】—— 目录结构变化时只改本区，下面的所有清单都由本区派生
 # -----------------------------------------------------------------------------
-# 1003「服务端目录结构重构」（server/* -> server/src/*）落地后：把 SERVER_DIR 改成 "server/src"。
+# 1003「服务端目录结构重构」已落地：SERVER_DIR = "server/src"，业务模块收口 Services/Modules/。
 # 1007「控制器分域调整」（Controllers -> Areas/*/Controllers）落地后：把 CONTROLLERS_DIR 改为新路径。
 # 改完务必先跑 --dry-run：verify_layout() 会明确指出还有哪些结构锚点对不上。
 # =============================================================================
-SERVER_DIR = "server"                              # 1003 后：改为 "server/src"
+SERVER_DIR = "server/src"                          # 1003 已落地：server/* -> server/src/*
 CLIENTS_DIR = "clients"
 ADMIN_DIR = f"{CLIENTS_DIR}/admin"                 # 管理端：公开模板保留
 WEB_CLIENT_DIR = f"{CLIENTS_DIR}/web"              # 用户端：公开模板必须排除（见 ARTIFACT_EXCLUDE_DIRS）
@@ -63,6 +63,8 @@ DOMAIN_PROJ = f"{SERVER_DIR}/Domain"
 DATAACCESS_PROJ = f"{SERVER_DIR}/DataAccess"
 CONTRACTS_PROJ = f"{SERVER_DIR}/Contracts"
 SERVICES_PROJ = f"{SERVER_DIR}/Services"
+SERVICES_MODULES_DIR = f"{SERVICES_PROJ}/Modules"  # 1003 后业务模块收口到 Services/Modules/
+SERVICES_SHARED_DIR = f"{SERVICES_PROJ}/Shared"    # 1003 后共享能力收口到 Services/Shared/
 WEB_PROJ = f"{SERVER_DIR}/Web"
 CONTROLLERS_DIR = f"{WEB_PROJ}/Controllers"        # 1007 后：改为 Areas 下的控制器目录
 ENTITIES_DIR = f"{DOMAIN_PROJ}/Entities"
@@ -98,7 +100,7 @@ DOMAIN_ROOTS = [
     f"{DOMAIN_PROJ}/Enums",
     f"{DOMAIN_PROJ}/Profiles",
     CONTRACTS_PROJ,
-    SERVICES_PROJ,
+    SERVICES_MODULES_DIR,
     CONTROLLERS_DIR,
 ]
 
@@ -118,13 +120,13 @@ NON_DOMAIN = {
 
 # 每个被删域还要顺带清理的“次级位置”（{D} 为域名）
 SECONDARY_DIR_PATTERNS = [
-    f"{SERVICES_PROJ}/BackgroundJobs/Jobs/{{D}}",
+    f"{SERVICES_SHARED_DIR}/BackgroundJobs/Jobs/{{D}}",
 ]
 
 # 某些共享目录名与域名不一致，需要额外显式清理
 DOMAIN_EXTRA_DROP_DIRS = {
-    "Article": [f"{SERVICES_PROJ}/BackgroundJobs/Jobs/Content"],
-    "Member": [f"{SERVICES_PROJ}/BackgroundJobs/Jobs/Member"],
+    "Article": [f"{SERVICES_SHARED_DIR}/BackgroundJobs/Jobs/Content"],
+    "Member": [f"{SERVICES_SHARED_DIR}/BackgroundJobs/Jobs/Member"],
 }
 DOMAIN_EXTRA_DROP_FILES = {
     "Article": [f"{DATAACCESS_PROJ}/Seeders/System/MenuSeeder.Content.cs"],
@@ -152,7 +154,7 @@ EXTENSIONS_DIR = f"{WEB_PROJ}/Extensions"
 #     不作为公开内核能力发布；支付方式字典（Services/System/PaymentService）随内核保留。
 EXTRA_DROP_DIRS = [
     f"{DATAACCESS_PROJ}/Seeders/Demo",
-    f"{SERVICES_PROJ}/Payment",
+    f"{SERVICES_MODULES_DIR}/Payment",
     f"{CONTRACTS_PROJ}/Payment",
     f"{CONTROLLERS_DIR}/Payment",
     # 支付业务闭环的 DTO 包（支付宝/微信/余额），随支付执行链路一起退出；保留域中已无引用
@@ -239,10 +241,10 @@ EXTRA_DROP_FILES = [
     f"{CONTRACTS_PROJ}/System/ISiteMenuService.cs",
     f"{CONTRACTS_PROJ}/System/ISitePaymentService.cs",
     f"{CONTRACTS_PROJ}/System/IChannelMenuProvisioner.cs",
-    f"{SERVICES_PROJ}/System/SiteService.cs",
-    f"{SERVICES_PROJ}/System/SiteChannelService.cs",
-    f"{SERVICES_PROJ}/System/SiteMenuService.cs",
-    f"{SERVICES_PROJ}/System/SitePaymentService.cs",
+    f"{SERVICES_MODULES_DIR}/System/SiteService.cs",
+    f"{SERVICES_MODULES_DIR}/System/SiteChannelService.cs",
+    f"{SERVICES_MODULES_DIR}/System/SiteMenuService.cs",
+    f"{SERVICES_MODULES_DIR}/System/SitePaymentService.cs",
     f"{PROFILES_DIR}/System/SiteProfile.cs",
     # ---- 站点内容退出：控制器 ----
     f"{CONTROLLERS_DIR}/System/SiteController.cs",
