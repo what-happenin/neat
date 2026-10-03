@@ -1,26 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
 {
     /// <summary>
-    /// 站点支付方式
+    /// 站点支付方式 - 站点对某个支付方式的接入配置
     /// </summary>
     [Comment("站点支付方式")]
     [Index(nameof(SiteId))]
     [Index(nameof(PaymentId))]
     [Index(nameof(Type))]
-    public class SitePayments
+    public class SitePayments : AuditableEntity<int>
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
         /// <summary>
         /// 所属站点ID
         /// </summary>
@@ -80,7 +73,7 @@ namespace Domain.Entities.System
         public string? Key3 { get; set; }
 
         /// <summary>
-        /// 通讯密钥3
+        /// 通讯密钥4
         /// </summary>
         [Display(Name = "通讯密钥4")]
         [Comment("通讯密钥4")]
@@ -96,27 +89,11 @@ namespace Domain.Entities.System
         public string? Key5 { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        [Comment("排序数字")]
-        public int SortId { get; set; } = 99;
-
-        /// <summary>
-        /// 创建人
-        /// </summary>
-        [Display(Name = "创建人")]
-        [Comment("创建人")]
-        [StringLength(30)]
-        public string? AddBy { get; set; }
-
-        /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        [Comment("创建时间")]
-        public DateTime AddTime { get; set; } = DateTime.Now;
-
+        [Display(Name = "排序")]
+        [Comment("排序值")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
         /// 站点信息

@@ -28,9 +28,9 @@ const datas = reactive({
     key3: null,
     key4: null,
     key5: null,
-    sortId: 99,
-    addBy: null,
-    addTime: null,
+    sortOrder: 99,
+    createdBy: null,
+    createdTime: null,
   },
   rules: {
     siteId: [
@@ -45,7 +45,7 @@ const datas = reactive({
     type: [
       { required: true, message: '请选择接口类型', trigger: 'change' },
     ],
-    sortId: [
+    sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
     ],
   },
@@ -214,11 +214,11 @@ initData()
             <el-form-item v-if="datas.currPaymentType == 3" label="应用私钥">
               <el-input v-model="datas.model.key3" type="textarea" :rows="3" placeholder="支付宝开放平台开发助手生成的应用私钥" />
             </el-form-item>
-            <el-form-item prop="sortId" label="排序数字">
-              <el-input v-model="datas.model.sortId" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
             <el-form-item v-if="datas.model.id > 0" label="创建时间">
-              {{ datas.model.addBy }} {{ datas.model.addTime }}
+              {{ datas.model.createdBy }} {{ datas.model.createdTime }}
             </el-form-item>
           </div>
         </el-tab-pane>

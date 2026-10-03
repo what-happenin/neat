@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.System
 {
@@ -17,13 +18,13 @@ namespace Domain.Dtos.System
         /// 创建人
         /// </summary>
         [Display(Name = "创建人")]
-        public string? AddBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime AddTime { get; set; }
+        public DateTime CreatedTime { get; set; }
 
 
         /// <summary>
@@ -107,10 +108,10 @@ namespace Domain.Dtos.System
         public string? Key5 { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
     }
 
     /// <summary>
@@ -137,10 +138,10 @@ namespace Domain.Dtos.System
         public int PaymentId { get; set; }
 
         /// <summary>
-        /// 接口类型(0线下1余额2微信3支付宝)
+        /// 收款类型
         /// </summary>
         [Display(Name = "收款类型")]
-        public byte PaymentType { get; set; }
+        public PaymentType PaymentType { get; set; } = PaymentType.Offline;
 
         /// <summary>
         /// 接口类型
@@ -177,15 +178,15 @@ namespace Domain.Dtos.System
         public string? PayUrl { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime AddTime { get; set; }
+        public DateTime CreatedTime { get; set; }
     }
 }

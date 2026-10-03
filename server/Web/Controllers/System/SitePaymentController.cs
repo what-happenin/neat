@@ -19,10 +19,9 @@ namespace Web.Controllers
     [Route("api/system/site-payments")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "system")]
-    public class SitePaymentsController(ISitePaymentService sitePaymentService, IUserService userService, IMapper mapper) : ControllerBase
+    public class SitePaymentController(ISitePaymentService sitePaymentService, IMapper mapper) : ControllerBase
     {
         private readonly ISitePaymentService _sitePaymentService = sitePaymentService;
-        private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
         #region 管理员调用接口==========================
@@ -78,7 +77,7 @@ namespace Web.Controllers
                 && (searchParam.Status < 0 || (x.Payment != null && x.Payment.Status == (EnableStatus)searchParam.Status))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(p => p.Payment).Include(p => p.Site),
-                searchParam.OrderBy ?? "AddTime");
+                searchParam.OrderBy ?? "CreatedTime");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SitePaymentsDto>>(list).ShapeData(searchParam.Fields);
@@ -117,7 +116,7 @@ namespace Web.Controllers
                 && (searchParam.Status < 0 || (x.Payment != null && x.Payment.Status == (EnableStatus)searchParam.Status))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(p => p.Payment).Include(p => p.Site),
-                searchParam.OrderBy ?? "-AddTime,-Id");
+                searchParam.OrderBy ?? "-CreatedTime,-Id");
 
             //x-pagination
             var paginationMetadata = new
@@ -145,9 +144,6 @@ namespace Web.Controllers
         {
             //映射成实体
             var model = _mapper.Map<SitePayments>(modelDto);
-            //查找用户名
-            model.AddBy = _userService.GetUserName();
-            model.AddTime = DateTime.Now;
             //写入数据库
             await _sitePaymentService.AddAsync(model);
             //映射成DTO再返回，否则出错
@@ -286,7 +282,7 @@ namespace Web.Controllers
                 && (listTypes == null || listTypes.Contains(x.Type))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(p => p.Payment).Include(p => p.Site),
-                searchParam.OrderBy ?? "AddTime");
+                searchParam.OrderBy ?? "CreatedTime");
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SitePaymentsClientDto>>(resultFrom).ShapeData(searchParam.Fields);

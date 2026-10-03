@@ -1,6 +1,7 @@
 using AutoMapper;
 using Domain.Entities.System;
 using Domain.Dtos.System;
+using Domain.Enums.System;
 
 namespace Domain.Profiles
 {
@@ -23,7 +24,7 @@ namespace Domain.Profiles
             CreateMap<SitePayments, SitePaymentsClientDto>()
                 .ForMember(
                     static dest => dest.PaymentType,
-                    static opt => opt.MapFrom(static src => src.Payment == null ? 0 : src.Payment.Type))
+                    static opt => opt.MapFrom(static src => src.Payment == null ? PaymentType.Offline : src.Payment.Type))
                 .ForMember(
                     static dest => dest.ImgUrl,
                     static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.ImgUrl))
