@@ -183,6 +183,46 @@ EXTRA_DROP_FILES = [
 # 域内部），因此需要在这里显式登记，才能把保留域里承载多站点语义的引用一并清掉。
 EXTRA_SCRUB_REGIONS = ["Site"]
 
+# 额外按行清扫：文件 -> 需要删除的整行子串清单。
+# 场景：管理端生成式 API 客户端的 barrel（api.ts / model/index.ts）仍导出已被删除的站点模块，
+# 不清理会导致前端构建直接失败。
+EXTRA_SCRUB_LINES = {
+    "clients/admin/src/api/generated/system/api.ts": [
+        "export * from './api/site-api';",
+        "export * from './api/site-channel-api';",
+        "export * from './api/site-menu-api';",
+        "export * from './api/site-payment-api';",
+    ],
+    "clients/admin/src/api/generated/system/model/index.ts": [
+        "export * from './site-base-config';",
+        "export * from './site-channel-fields-dto';",
+        "export * from './site-channels-edit-dto';",
+        "export * from './site-domains-dto';",
+        "export * from './site-menus-edit-dto';",
+        "export * from './site-payments-edit-dto';",
+        "export * from './sites-edit-dto';",
+    ],
+}
+
+
+def scrub_extra_lines(root, dry):
+    """删除指定文件里含指定子串的整行（剪裁产出里的残留导出/引用）。"""
+    for rel, needles in EXTRA_SCRUB_LINES.items():
+        p = os.path.join(root, rel.replace("/", os.sep))
+        if not os.path.exists(p):
+            continue
+        with open(p, "r", encoding="utf-8-sig") as f:
+            lines = f.readlines()
+        kept = [ln for ln in lines if not any(n in ln for n in needles)]
+        if len(kept) == len(lines):
+            continue
+        if dry:
+            print(f"  \u2736 将清理残留行: {rel}")
+            continue
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.writelines(kept)
+        print(f"  \u2713 已清理残留行: {rel}")
+
 # 迁移基线与启动工程（剪裁产出重建 InitialCreate 用）
 MIGRATIONS_DIR = "server/DataAccess/Migrations"
 MIGRATIONS_ARGS = [
@@ -654,6 +694,9 @@ def main():
     delete_domain_named_files(root, set(delete), args.dry_run)
     # 按域 region 清扫：删掉共享文件里以 `#region …({D})` 标注的代码块
     scrub_region_blocks(root, set(delete) | set(EXTRA_SCRUB_REGIONS), args.dry_run)
+
+    # 按行清扫管理端生成物 barrel 里指向已删模块的导出
+    scrub_extra_lines(root, args.dry_run)
     # 模块标记清扫：删掉 `// Module: {D}` 标记行与标记后紧跟的 using（命名空间段与域名不一致的位置）
     scrub_module_markers(root, set(delete), args.dry_run)
     # 全仓清扫：清掉保留文件里散落的 `using <被裁域>;`（会断编译的陈旧导入）
