@@ -1,25 +1,28 @@
 using AutoMapper;
-using Domain.Entities.System;
+using Domain.Dtos.Config;
 using Domain.Dtos.System;
+using Domain.Entities.System;
 using Domain.Enums.System;
 
 namespace Domain.Profiles
 {
     /// <summary>
-    /// 支付方式实体映射
+    /// 系统域映射 - 平台基础配置、支付方式字典等内核对象的投影规则
     /// </summary>
-    public class PaymentProfile : Profile
+    public class SystemProfile : Profile
     {
-        public PaymentProfile()
+        public SystemProfile()
         {
-            //支付方式，将源数据映射到DTO
+            // 平台基础配置：从系统配置投影出上传相关配置
+            CreateMap<SysConfigDto, UploadConfigDto>();
+
+            // 支付方式字典
             CreateMap<Payments, PaymentsDto>();
             CreateMap<Payments, PaymentsEditDto>();
-            //支付方式，将DTO映射到源数据
             CreateMap<PaymentsEditDto, Payments>();
 
+            // 站点支付接入配置（站点能力不对外发布，剪裁时整块移除）
             #region (Site)
-            //站点支付方式，将源数据映射到DTO
             CreateMap<SitePayments, SitePaymentsDto>();
             CreateMap<SitePayments, SitePaymentsEditDto>();
             CreateMap<SitePayments, SitePaymentsClientDto>()
@@ -34,9 +37,7 @@ namespace Domain.Profiles
                     static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.Remark))
                 .ForMember(
                     static dest => dest.PayUrl,
-                    static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.PayUrl)
-                );
-            //站点支付方式，将DTO映射到源数据
+                    static opt => opt.MapFrom(static src => src.Payment == null ? null : src.Payment.PayUrl));
             CreateMap<SitePaymentsEditDto, SitePayments>();
             #endregion
         }
