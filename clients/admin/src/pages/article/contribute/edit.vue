@@ -87,21 +87,21 @@ async function initData() {
   })
   // 频道信息
   await proxy.$api.request({
-    url: `/admin/channel/${props.channelId}`,
+    url: `/api/admin/system/site-channels/${props.channelId}`,
     success(res) {
       datas.channelModel = res.data
     },
   })
   // 获取频道列表
   await proxy.$api.request({
-    url: `/admin/channel/view/0?siteId=${datas.channelModel.siteId}`,
+    url: `/api/admin/system/site-channels/view/0?siteId=${datas.channelModel.siteId}`,
     success(res) {
       datas.channelList = res.data
     },
   })
   // 获取分类列表
   await proxy.$api.request({
-    url: `/admin/article/category/${props.channelId}`,
+    url: `/api/admin/article/articles/category/${props.channelId}`,
     success(res) {
       datas.form.categoryList = res.data
     },
@@ -109,7 +109,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/article/contribute/${props.channelId}/${props.id}/view`,
+      url: `/api/admin/article/articles/contribute/${props.channelId}/${props.id}/view`,
       success(res) {
         // 赋值给model
         datas.model = res.data
@@ -198,7 +198,7 @@ function submitForm() {
       if (model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/article/contribute/${model.channelId}/${model.id}`,
+          url: `/api/admin/article/articles/contribute/${model.channelId}/${model.id}`,
           data: model,
           successMsg: '投稿修改成功',
           beforeSend() {
@@ -215,7 +215,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: `/admin/article/contribute/${datas.channelId}`,
+          url: `/api/admin/article/articles/contribute/${datas.channelId}`,
           data: model,
           successMsg: '投稿新增成功',
           beforeSend() {
@@ -246,7 +246,7 @@ function handleChannelChange(val) {
 // 获得频道信息
 function getChannelModel(id) {
   proxy.$api.request({
-    url: `/admin/channel/${id}`,
+    url: `/api/admin/system/site-channels/${id}`,
     success(res) {
       datas.channelModel = res.data
       datas.model.fields = datas.channelModel.fields

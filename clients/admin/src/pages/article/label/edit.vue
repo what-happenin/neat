@@ -39,7 +39,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/article/label/${props.channelId}/${props.id}`,
+      url: `/api/admin/article/articles/label/${props.channelId}/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -56,7 +56,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/article/label/${props.channelId}/${datas.model.id}`,
+          url: `/api/admin/article/articles/label/${props.channelId}/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改标签已成功',
           beforeSend() {
@@ -73,7 +73,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: `/admin/article/label/${props.channelId}`,
+          url: `/api/admin/article/articles/label/${props.channelId}`,
           data: datas.model,
           successMsg: '新增标签已成功',
           beforeSend() {

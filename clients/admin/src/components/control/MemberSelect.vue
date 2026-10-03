@@ -32,7 +32,7 @@ const datas = reactive({
 
 // 会员分页列表
 function initData() {
-  let sendUrl = `/admin/member?status=0&pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/member/members?status=0&pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
@@ -101,7 +101,7 @@ watch(() => props.modelValue, (newVal) => {
     if (datas.isLoad)
       return
     proxy.$api.request({
-      url: `/admin/member/${newVal}`,
+      url: `/api/admin/member/members/${newVal}`,
       success(res) {
         datas.title = res.data.userName
         datas.isLoad = true

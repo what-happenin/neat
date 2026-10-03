@@ -42,7 +42,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         adminAreaAreaIdDelete: async (areaId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdDelete', 'areaId', areaId)
-            const localVarPath = `/admin/area/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -85,7 +85,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         adminAreaAreaIdGet: async (areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdGet', 'areaId', areaId)
-            const localVarPath = `/admin/area/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -147,7 +147,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         adminAreaAreaIdPatch: async (areaId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdPatch', 'areaId', areaId)
-            const localVarPath = `/admin/area/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -187,7 +187,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         adminAreaAreaIdPut: async (areaId: number, areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('adminAreaAreaIdPut', 'areaId', areaId)
-            const localVarPath = `/admin/area/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -224,7 +224,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminAreaDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/area`;
+            const localVarPath = `/api/admin/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -267,7 +267,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminAreaGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/area`;
+            const localVarPath = `/api/admin/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -325,7 +325,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminAreaImportPost: async (areasImportEditDto?: AreasImportEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/area/import`;
+            const localVarPath = `/api/admin/system/areas/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -361,7 +361,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         adminAreaPost: async (areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/area`;
+            const localVarPath = `/api/admin/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -405,7 +405,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         adminAreaViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminAreaViewTopGet', 'top', top)
-            const localVarPath = `/admin/area/view/{top}`
+            const localVarPath = `/api/admin/system/areas/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -466,7 +466,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemAreasAreaIdDelete: async (areaId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdDelete', 'areaId', areaId)
-            const localVarPath = `/api/system/areas/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -509,7 +509,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemAreasAreaIdGet: async (areaId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdGet', 'areaId', areaId)
-            const localVarPath = `/api/system/areas/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -571,7 +571,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemAreasAreaIdPatch: async (areaId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdPatch', 'areaId', areaId)
-            const localVarPath = `/api/system/areas/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -611,7 +611,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemAreasAreaIdPut: async (areaId: number, areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'areaId' is not null or undefined
             assertParamExists('apiSystemAreasAreaIdPut', 'areaId', areaId)
-            const localVarPath = `/api/system/areas/{areaId}`
+            const localVarPath = `/api/admin/system/areas/{areaId}`
                 .replace(`{${"areaId"}}`, encodeURIComponent(String(areaId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -648,7 +648,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemAreasDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/areas`;
+            const localVarPath = `/api/admin/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -691,7 +691,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemAreasGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/areas`;
+            const localVarPath = `/api/admin/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -749,7 +749,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemAreasImportPost: async (areasImportEditDto?: AreasImportEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/areas/import`;
+            const localVarPath = `/api/admin/system/areas/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -785,7 +785,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemAreasPost: async (areasEditDto?: AreasEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/areas`;
+            const localVarPath = `/api/admin/system/areas`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -829,7 +829,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemAreasViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemAreasViewTopGet', 'top', top)
-            const localVarPath = `/api/system/areas/view/{top}`
+            const localVarPath = `/api/admin/system/areas/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

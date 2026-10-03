@@ -39,10 +39,10 @@ function getToday() {
             <el-col :xs="24" :md="10">
               <!-- 统计信息 -->
               <el-row :gutter="20" class="count-box">
-                <SiteCount :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/admin/site/view/count" />
-                <SiteCount :title="$t('dashboard.memberCount')" :unit="$t('dashboard.unit.wei')" uri="/admin/member/view/count?status=0" />
-                <SiteCount :title="$t('dashboard.todayRecharge')" :unit="$t('dashboard.unit.tiao')" :uri="`/admin/member/recharge/view/count?status=1&startTime=${getToday()}`" />
-                <SiteCount :title="$t('dashboard.todayIncome')" :unit="$t('dashboard.unit.yuan')" :uri="`/admin/member/recharge/view/amount?status=1&startTime=${getToday()}`" />
+                <SiteCount :title="$t('dashboard.siteCount')" :unit="$t('dashboard.unit.ge')" uri="/api/admin/system/sites/view/count" />
+                <SiteCount :title="$t('dashboard.memberCount')" :unit="$t('dashboard.unit.wei')" uri="/api/admin/member/members/view/count?status=0" />
+                <SiteCount :title="$t('dashboard.todayRecharge')" :unit="$t('dashboard.unit.tiao')" :uri="`/api/admin/member/members/recharge/view/count?status=1&startTime=${getToday()}`" />
+                <SiteCount :title="$t('dashboard.todayIncome')" :unit="$t('dashboard.unit.yuan')" :uri="`/api/admin/member/members/recharge/view/amount?status=1&startTime=${getToday()}`" />
               </el-row>
               <!-- /统计信息 -->
             </el-col>
@@ -57,10 +57,10 @@ function getToday() {
                 </template>
                 <div class="ibtn-box">
                   <el-row :gutter="20">
-                    <SiteNeed :title="$t('dashboard.pendingMember')" icon="User" link="/member/audit" uri="/admin/member/view/count?status=2" />
-                    <SiteNeed :title="$t('dashboard.pendingArticle')" icon="Memo" uri="/admin/article/view/count?status=1" />
-                    <SiteNeed :title="$t('dashboard.pendingContribute')" icon="ChatDotSquare" uri="/admin/article/contribute/view/count?status=0" />
-                    <SiteNeed :title="$t('dashboard.pendingPay')" icon="CreditCard" link="/member/recharge/list" uri="/admin/member/recharge/view/count?status=0" />
+                    <SiteNeed :title="$t('dashboard.pendingMember')" icon="User" link="/member/audit" uri="/api/admin/member/members/view/count?status=2" />
+                    <SiteNeed :title="$t('dashboard.pendingArticle')" icon="Memo" uri="/api/admin/article/articles/view/count?status=1" />
+                    <SiteNeed :title="$t('dashboard.pendingContribute')" icon="ChatDotSquare" uri="/api/admin/article/articles/contribute/view/count?status=0" />
+                    <SiteNeed :title="$t('dashboard.pendingPay')" icon="CreditCard" link="/member/recharge/list" uri="/api/admin/member/members/recharge/view/count?status=0" />
                   </el-row>
                 </div>
               </el-card>

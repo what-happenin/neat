@@ -44,7 +44,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/member/message/${props.id}`,
+      url: `/api/admin/member/members/message/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -61,7 +61,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/member/message/${datas.model.id}`,
+          url: `/api/admin/member/members/message/${datas.model.id}`,
           data: datas.model,
           successMsg: '消息已修改成功',
           beforeSend() {
@@ -78,7 +78,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/member/message',
+          url: '/api/admin/member/members/message',
           data: datas.model,
           successMsg: '消息已发送成功',
           beforeSend() {

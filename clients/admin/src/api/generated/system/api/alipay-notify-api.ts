@@ -73,7 +73,7 @@ export const AlipayNotifyApiAxiosParamCreator = function (configuration?: Config
         apiSystemAlipayNotifyTransactionsTypePost: async (type: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('apiSystemAlipayNotifyTransactionsTypePost', 'type', type)
-            const localVarPath = `/api/system/alipay/notify/transactions/{type}`
+            const localVarPath = `/api/admin/system/alipay/notify/transactions/{type}`
                 .replace(`{${"type"}}`, encodeURIComponent(String(type)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

@@ -101,7 +101,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerMenuDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/menu`;
+            const localVarPath = `/api/admin/manager/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -146,7 +146,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerMenuGet: async (parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/menu`;
+            const localVarPath = `/api/admin/manager/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -214,7 +214,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         adminManagerMenuNavIdDelete: async (navId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdDelete', 'navId', navId)
-            const localVarPath = `/admin/manager/menu/{navId}`
+            const localVarPath = `/api/admin/manager/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -257,7 +257,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         adminManagerMenuNavIdGet: async (navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdGet', 'navId', navId)
-            const localVarPath = `/admin/manager/menu/{navId}`
+            const localVarPath = `/api/admin/manager/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -319,7 +319,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         adminManagerMenuNavIdPatch: async (navId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdPatch', 'navId', navId)
-            const localVarPath = `/admin/manager/menu/{navId}`
+            const localVarPath = `/api/admin/manager/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -359,7 +359,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         adminManagerMenuNavIdPut: async (navId: number, managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('adminManagerMenuNavIdPut', 'navId', navId)
-            const localVarPath = `/admin/manager/menu/{navId}`
+            const localVarPath = `/api/admin/manager/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -396,7 +396,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerMenuPost: async (managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/menu`;
+            const localVarPath = `/api/admin/manager/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -432,7 +432,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerMenusDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-menus`;
+            const localVarPath = `/api/admin/system/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -477,7 +477,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerMenusGet: async (parentId?: number, isIncludeHidden?: boolean, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-menus`;
+            const localVarPath = `/api/admin/system/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -545,7 +545,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerMenusNavIdDelete: async (navId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdDelete', 'navId', navId)
-            const localVarPath = `/api/system/manager-menus/{navId}`
+            const localVarPath = `/api/admin/system/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -588,7 +588,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerMenusNavIdGet: async (navId: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdGet', 'navId', navId)
-            const localVarPath = `/api/system/manager-menus/{navId}`
+            const localVarPath = `/api/admin/system/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -650,7 +650,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerMenusNavIdPatch: async (navId: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdPatch', 'navId', navId)
-            const localVarPath = `/api/system/manager-menus/{navId}`
+            const localVarPath = `/api/admin/system/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -690,7 +690,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerMenusNavIdPut: async (navId: number, managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'navId' is not null or undefined
             assertParamExists('apiSystemManagerMenusNavIdPut', 'navId', navId)
-            const localVarPath = `/api/system/manager-menus/{navId}`
+            const localVarPath = `/api/admin/system/manager-menus/{navId}`
                 .replace(`{${"navId"}}`, encodeURIComponent(String(navId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -727,7 +727,7 @@ export const ManagerMenuApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerMenusPost: async (managerMenusEditDto?: ManagerMenusEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-menus`;
+            const localVarPath = `/api/admin/system/manager-menus`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

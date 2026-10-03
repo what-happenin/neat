@@ -46,7 +46,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/member/recharge/${props.id}`,
+      url: `/api/admin/member/members/recharge/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -56,7 +56,7 @@ async function initData() {
   else {
     // 加载支付方式列表
     await proxy.$api.request({
-      url: '/admin/site/payment/view/0',
+      url: '/api/admin/system/site-payments/view/0',
       success(res) {
         datas.paymentList = res.data
       },
@@ -70,7 +70,7 @@ function submitForm() {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: `/admin/member/recharge`,
+        url: `/api/admin/member/members/recharge`,
         data: datas.model,
         successMsg: '新增充值记录已成功',
         beforeSend() {

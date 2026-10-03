@@ -43,7 +43,7 @@ async function initData() {
   // 赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/member/balance/${props.id}`,
+      url: `/api/admin/member/members/balance/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -58,7 +58,7 @@ function submitForm() {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/admin/member/balance',
+        url: '/api/admin/member/members/balance',
         data: datas.model,
         successMsg: '消费记录添加成功',
         beforeSend() {

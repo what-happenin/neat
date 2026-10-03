@@ -40,7 +40,7 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
          * @throws {RequiredError}
          */
         apiSystemRealtimeNotifyPost: async (userId?: string, realtimeEventDto?: RealtimeEventDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/realtime/notify`;
+            const localVarPath = `/api/admin/system/realtime/notify`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -80,7 +80,7 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
          * @throws {RequiredError}
          */
         apiSystemRealtimeStatsGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/realtime/stats`;
+            const localVarPath = `/api/admin/system/realtime/stats`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -116,7 +116,7 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
          * @throws {RequiredError}
          */
         apiSystemRealtimeTestPost: async (realtimeEventDto?: RealtimeEventDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/realtime/test`;
+            const localVarPath = `/api/admin/system/realtime/test`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

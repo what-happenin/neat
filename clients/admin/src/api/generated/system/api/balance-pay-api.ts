@@ -36,7 +36,7 @@ export const BalancePayApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         apiSystemBalancePayPost: async (balancePayDto?: BalancePayDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/balance-pay`;
+            const localVarPath = `/api/admin/system/balance-pay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

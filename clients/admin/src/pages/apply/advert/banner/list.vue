@@ -22,7 +22,7 @@ const datas = reactive({
 async function loadData() {
   // 加载广告位列表
   await proxy.$api.request({
-    url: '/admin/advert/view/0',
+    url: '/api/admin/application/adverts/view/0',
     success(res) {
       datas.advertList = res.data
     },
@@ -32,7 +32,7 @@ async function loadData() {
 }
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/advert/banner?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/application/advert-banners?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.advertId > 0) {
     sendUrl += `&parentId=${datas.advertId}`
   }
@@ -78,7 +78,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/advert/banner?ids=${ids.toString()}`,
+      url: `/api/admin/application/advert-banners?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -98,7 +98,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/advert/banner/${val}`,
+      url: `/api/admin/application/advert-banners/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -111,7 +111,7 @@ function deleteItem(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/advert/banner/${id}`,
+    url: `/api/admin/application/advert-banners/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })

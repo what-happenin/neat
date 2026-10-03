@@ -44,7 +44,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminSettingCenterConfigGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/setting/center/config`;
+            const localVarPath = `/api/admin/system/settings/center/config`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -79,7 +79,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminSettingMemberconfigPut: async (memberConfigDto?: MemberConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/setting/memberconfig`;
+            const localVarPath = `/api/admin/system/settings/memberconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -116,7 +116,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminSettingSmsAccountTestPost: async (smsMessageDto?: SmsMessageDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/setting/sms/account/test`;
+            const localVarPath = `/api/admin/system/settings/sms/account/test`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -153,7 +153,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminSettingSysconfigPatch: async (operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/setting/sysconfig`;
+            const localVarPath = `/api/admin/system/settings/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -190,7 +190,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminSettingSysconfigPut: async (sysConfigDto?: SysConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/setting/sysconfig`;
+            const localVarPath = `/api/admin/system/settings/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -229,7 +229,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
         adminSettingTypeGet: async (type: ConfigType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('adminSettingTypeGet', 'type', type)
-            const localVarPath = `/admin/setting/{type}`
+            const localVarPath = `/api/admin/system/settings/{type}`
                 .replace(`{${"type"}}`, encodeURIComponent(String(type)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -264,7 +264,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemSettingsCenterConfigGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/settings/center/config`;
+            const localVarPath = `/api/admin/system/settings/center/config`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -299,7 +299,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemSettingsMemberconfigPut: async (memberConfigDto?: MemberConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/settings/memberconfig`;
+            const localVarPath = `/api/admin/system/settings/memberconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -336,7 +336,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemSettingsSmsAccountTestPost: async (smsMessageDto?: SmsMessageDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/settings/sms/account/test`;
+            const localVarPath = `/api/admin/system/settings/sms/account/test`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -373,7 +373,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemSettingsSysconfigPatch: async (operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/settings/sysconfig`;
+            const localVarPath = `/api/admin/system/settings/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -410,7 +410,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemSettingsSysconfigPut: async (sysConfigDto?: SysConfigDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/settings/sysconfig`;
+            const localVarPath = `/api/admin/system/settings/sysconfig`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -449,7 +449,7 @@ export const SettingApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemSettingsTypeGet: async (type: ConfigType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'type' is not null or undefined
             assertParamExists('apiSystemSettingsTypeGet', 'type', type)
-            const localVarPath = `/api/system/settings/{type}`
+            const localVarPath = `/api/admin/system/settings/{type}`
                 .replace(`{${"type"}}`, encodeURIComponent(String(type)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

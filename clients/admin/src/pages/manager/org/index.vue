@@ -1,6 +1,6 @@
 <script setup>
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
-import { ManagerOrgApi } from '@/api/admin/manager/org.js'
+import { ManagerOrgApi } from '@/api/manager/org.js'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'

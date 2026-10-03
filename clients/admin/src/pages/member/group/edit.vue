@@ -52,7 +52,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/member/group/${props.id}`,
+      url: `/api/admin/member/members/group/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -69,7 +69,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/member/group/${datas.model.id}`,
+          url: `/api/admin/member/members/group/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改会员组已成功',
           beforeSend() {
@@ -86,7 +86,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/member/group',
+          url: '/api/admin/member/members/group',
           data: datas.model,
           successMsg: '新增会员组已成功',
           beforeSend() {

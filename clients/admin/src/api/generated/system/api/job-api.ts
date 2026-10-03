@@ -48,7 +48,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
          * @throws {RequiredError}
          */
         apiSystemJobsGet: async (category?: string, startedAtStart?: string, startedAtEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/jobs`;
+            const localVarPath = `/api/admin/system/jobs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -132,7 +132,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
         apiSystemJobsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemJobsIdGet', 'id', id)
-            const localVarPath = `/api/system/jobs/{id}`
+            const localVarPath = `/api/admin/system/jobs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -180,7 +180,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
         apiSystemJobsIdItemsGet: async (id: number, finishedTimeStart?: string, finishedTimeEnd?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemJobsIdItemsGet', 'id', id)
-            const localVarPath = `/api/system/jobs/{id}/items`
+            const localVarPath = `/api/admin/system/jobs/{id}/items`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -262,7 +262,7 @@ export const JobApiAxiosParamCreator = function (configuration?: Configuration) 
         apiSystemJobsItemsItemIdPatch: async (itemId: number, updateJobItemPartialDto?: UpdateJobItemPartialDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'itemId' is not null or undefined
             assertParamExists('apiSystemJobsItemsItemIdPatch', 'itemId', itemId)
-            const localVarPath = `/api/system/jobs/items/{itemId}`
+            const localVarPath = `/api/admin/system/jobs/items/{itemId}`
                 .replace(`{${"itemId"}}`, encodeURIComponent(String(itemId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

@@ -42,7 +42,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemAuthLoginPhonePost: async (loginPhoneDto?: LoginPhoneDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/auth/login/phone`;
+            const localVarPath = `/api/admin/system/auth/login/phone`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -78,7 +78,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemAuthLoginPost: async (loginDto?: LoginDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/auth/login`;
+            const localVarPath = `/api/admin/system/auth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -113,7 +113,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemAuthLogoutPost: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/auth/logout`;
+            const localVarPath = `/api/admin/system/auth/logout`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -147,7 +147,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemAuthResetPost: async (passwordResetDto?: PasswordResetDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/auth/reset`;
+            const localVarPath = `/api/admin/system/auth/reset`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -183,7 +183,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemAuthRetokenPost: async (tokens?: Tokens, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/auth/retoken`;
+            const localVarPath = `/api/admin/system/auth/retoken`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -290,7 +290,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         authLogoutPost: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/auth/logout`;
+            const localVarPath = `/api/client/v1/auth/logout`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -360,7 +360,7 @@ export const AuthorizeApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         authRetokenPost: async (tokens?: Tokens, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/auth/retoken`;
+            const localVarPath = `/api/client/v1/auth/retoken`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

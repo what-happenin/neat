@@ -34,7 +34,7 @@ export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Co
          * @throws {RequiredError}
          */
         adminSiteOauthLoginDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth/login`;
+            const localVarPath = `/api/admin/oauth/login-records`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -79,7 +79,7 @@ export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Co
          * @throws {RequiredError}
          */
         adminSiteOauthLoginGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth/login`;
+            const localVarPath = `/api/admin/oauth/login-records`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -147,7 +147,7 @@ export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Co
         adminSiteOauthLoginIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteOauthLoginIdDelete', 'id', id)
-            const localVarPath = `/admin/site/oauth/login/{id}`
+            const localVarPath = `/api/admin/oauth/login-records/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -182,7 +182,7 @@ export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Co
          * @throws {RequiredError}
          */
         apiSystemSiteOauthLoginsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauth-logins`;
+            const localVarPath = `/api/admin/system/site-oauth-logins`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -227,7 +227,7 @@ export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Co
          * @throws {RequiredError}
          */
         apiSystemSiteOauthLoginsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauth-logins`;
+            const localVarPath = `/api/admin/system/site-oauth-logins`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -295,7 +295,7 @@ export const OAuthLoginRecordApiAxiosParamCreator = function (configuration?: Co
         apiSystemSiteOauthLoginsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteOauthLoginsIdDelete', 'id', id)
-            const localVarPath = `/api/system/site-oauth-logins/{id}`
+            const localVarPath = `/api/admin/system/site-oauth-logins/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

@@ -20,7 +20,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/site?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/system/sites?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
@@ -63,7 +63,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/site?ids=${ids.toString()}`,
+      url: `/api/admin/system/sites?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -84,7 +84,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/site/${val}`,
+      url: `/api/admin/system/sites/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -98,7 +98,7 @@ function deleteItem(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/site/${id}`,
+    url: `/api/admin/system/sites/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })

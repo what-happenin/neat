@@ -43,7 +43,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/member/point/${props.id}`,
+      url: `/api/admin/member/members/point/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -58,7 +58,7 @@ function submitForm() {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/admin/member/point',
+        url: '/api/admin/member/members/point',
         data: datas.model,
         successMsg: '积分记录添加成功',
         beforeSend() {

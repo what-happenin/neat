@@ -52,7 +52,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/link/${props.id}`,
+      url: `/api/admin/application/links/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -61,7 +61,7 @@ async function initData() {
   }
   // 加载站点列表
   await proxy.$api.request({
-    url: '/admin/site/view/0',
+    url: '/api/admin/system/sites/view/0',
     success(res) {
       datas.siteList = res.data
     },
@@ -76,7 +76,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/link/${datas.model.id}`,
+          url: `/api/admin/application/links/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改友情链接已成功',
           beforeSend() {
@@ -93,7 +93,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/link',
+          url: '/api/admin/application/links',
           data: datas.model,
           successMsg: '新增友情链接已成功',
           beforeSend() {

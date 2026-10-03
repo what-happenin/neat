@@ -19,7 +19,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/member/message?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/member/members/message?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
@@ -62,7 +62,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/member/message?ids=${ids.toString()}`,
+      url: `/api/admin/member/members/message?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -82,7 +82,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/member/message/${val}`,
+      url: `/api/admin/member/members/message/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {

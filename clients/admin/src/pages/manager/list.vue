@@ -2,8 +2,8 @@
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
-import { ManagerOrgApi } from '@/api/admin/manager/org.js'
-import { ManagerUserApi } from '@/api/admin/manager/user.js'
+import { ManagerOrgApi } from '@/api/manager/org.js'
+import { ManagerUserApi } from '@/api/manager/user.js'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
@@ -148,7 +148,7 @@ async function initData() {
 // 导出
 async function handleExport(format = 'xlsx') {
   await exportFile({
-    url: '/admin/manager/export',
+    url: '/api/admin/manager/managers/export',
     params: { ...buildListParams(), Format: format },
     onBefore: () => { datas.exportLoading = true },
     onSuccess: (fileName) => {
@@ -513,8 +513,8 @@ function getStatusType(val) {
     <ImportDialog
       v-model="datas.importDialogVisible"
       title="导入管理员"
-      import-url="/admin/manager/import"
-      template-url="/admin/manager/import/template"
+      import-url="/api/admin/manager/managers/import"
+      template-url="/api/admin/manager/managers/import/template"
       @success="handleImportSuccess"
     />
 

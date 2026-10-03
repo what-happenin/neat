@@ -36,7 +36,7 @@ export const WeChatPayNotifyApiAxiosParamCreator = function (configuration?: Con
         apiSystemWechatPayNotifyTransactionsPaymentIdPost: async (paymentId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'paymentId' is not null or undefined
             assertParamExists('apiSystemWechatPayNotifyTransactionsPaymentIdPost', 'paymentId', paymentId)
-            const localVarPath = `/api/system/wechat-pay/notify/transactions/{paymentId}`
+            const localVarPath = `/api/admin/system/wechat-pay/notify/transactions/{paymentId}`
                 .replace(`{${"paymentId"}}`, encodeURIComponent(String(paymentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

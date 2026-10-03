@@ -61,7 +61,7 @@ async function initData() {
   })
   // 加载广告位列表
   await proxy.$api.request({
-    url: '/admin/advert/view/0',
+    url: '/api/admin/application/adverts/view/0',
     success(res) {
       datas.advertList = res.data
     },
@@ -69,7 +69,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/advert/banner/${props.id}`,
+      url: `/api/admin/application/advert-banners/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -86,7 +86,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/advert/banner/${datas.model.id}`,
+          url: `/api/admin/application/advert-banners/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改广告内容已成功',
           beforeSend() {
@@ -103,7 +103,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/advert/banner',
+          url: '/api/admin/application/advert-banners',
           data: datas.model,
           successMsg: '新增广告内容已成功',
           beforeSend() {

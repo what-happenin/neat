@@ -19,7 +19,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/member/recharge?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/member/members/recharge?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
@@ -62,7 +62,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/member/recharge?ids=${ids.toString()}`,
+      url: `/api/admin/member/members/recharge?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -82,7 +82,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/member/recharge/${val}`,
+      url: `/api/admin/member/members/recharge/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -109,7 +109,7 @@ function completeCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'put',
-      url: `/admin/member/recharge?ids=${ids.toString()}`,
+      url: `/api/admin/member/members/recharge?ids=${ids.toString()}`,
       loading: true,
       successMsg: '充值已完成',
       success(res) {
