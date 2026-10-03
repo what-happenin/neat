@@ -35,7 +35,7 @@ async function initData() {
   const parentId = proxy.$route.query.parentId
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/area/${props.id}`,
+      url: `/api/admin/system/areas/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -47,7 +47,7 @@ async function initData() {
   }
 
   await proxy.$api.request({
-    url: '/admin/area',
+    url: '/api/admin/system/areas',
     loading: true,
     success(res) {
       datas.listData = res.data
@@ -73,7 +73,7 @@ function submitForm() {
     const isUpdate = datas.model.id > 0
     proxy.$api.request({
       method: isUpdate ? 'put' : 'post',
-      url: isUpdate ? `/admin/area/${datas.model.id}` : '/admin/area',
+      url: isUpdate ? `/api/admin/system/areas/${datas.model.id}` : '/api/admin/system/areas',
       data: datas.model,
       successMsg: isUpdate ? '修改地区已成功' : '新增地区已成功',
       beforeSend() {

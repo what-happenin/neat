@@ -62,7 +62,7 @@ const currentId = computed(() => props.id || 0)
 // API: 加载课程下拉列表
 async function loadCourseOptions() {
   await proxy.$api.request({
-    url: `/api/learning/courses/options?limit=100`,
+    url: `/api/admin/learning/courses/options?limit=100`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))

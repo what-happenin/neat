@@ -118,7 +118,7 @@ async function createQoJob() {
     const jobRes = await new Promise((resolve, reject) => {
       proxy.$api.request({
         method: 'post',
-        url: '/api/testing/qo/jobs',
+        url: '/api/admin/testing/qo/jobs',
         data: { fileAssetIds },
         success(res) { resolve(res) },
         error(err) { reject(err) },

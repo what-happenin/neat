@@ -20,7 +20,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/article/category/${props.channelId}`
+  let sendUrl = `/api/admin/article/articles/category/${props.channelId}`
   if (datas.keyword.length > 0) {
     sendUrl += `?keyword=${encodeURI(datas.keyword)}`
   }
@@ -59,7 +59,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/article/category/${props.channelId}?ids=${ids.toString()}`,
+      url: `/api/admin/article/articles/category/${props.channelId}?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -79,7 +79,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/article/category/${props.channelId}/${val}`,
+      url: `/api/admin/article/articles/category/${props.channelId}/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -92,7 +92,7 @@ function deleteItem(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/article/category/${props.channelId}/${id}`,
+    url: `/api/admin/article/articles/category/${props.channelId}/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })

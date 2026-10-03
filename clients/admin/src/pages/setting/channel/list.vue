@@ -23,7 +23,7 @@ const datas = reactive({
 // 加载数据
 async function loadData() {
   await proxy.$api.request({
-    url: '/admin/site/view/0',
+    url: '/api/admin/system/sites/view/0',
     success(res) {
       datas.siteList = res.data
     },
@@ -33,7 +33,7 @@ async function loadData() {
 }
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/channel?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/system/site-channels?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.siteId) {
     sendUrl += `&siteId=${datas.siteId}`
   }
@@ -79,7 +79,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/channel?ids=${ids.toString()}`,
+      url: `/api/admin/system/site-channels?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -100,7 +100,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/channel/${val}`,
+      url: `/api/admin/system/site-channels/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -114,7 +114,7 @@ function deleteItem(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/channel/${id}`,
+    url: `/api/admin/system/site-channels/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })

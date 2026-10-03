@@ -38,7 +38,7 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemWechatPayOauthPost: async (weChatPayOAuthDto?: WeChatPayOAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/wechat-pay/oauth`;
+            const localVarPath = `/api/admin/system/wechat-pay/oauth`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -74,7 +74,7 @@ export const WeChatPayApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemWechatPayPost: async (weChatPayDto?: WeChatPayDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/wechat-pay`;
+            const localVarPath = `/api/admin/system/wechat-pay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

@@ -109,7 +109,7 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
          * @throws {RequiredError}
          */
         apiSystemEnumsBatchGet: async (names?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/enums/batch`;
+            const localVarPath = `/api/admin/system/enums/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -149,7 +149,7 @@ export const EnumApiAxiosParamCreator = function (configuration?: Configuration)
         apiSystemEnumsNameGet: async (name: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'name' is not null or undefined
             assertParamExists('apiSystemEnumsNameGet', 'name', name)
-            const localVarPath = `/api/system/enums/{name}`
+            const localVarPath = `/api/admin/system/enums/{name}`
                 .replace(`{${"name"}}`, encodeURIComponent(String(name)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

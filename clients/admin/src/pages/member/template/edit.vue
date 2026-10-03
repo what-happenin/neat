@@ -45,7 +45,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/notify/template/${props.id}`,
+      url: `/api/admin/notification/templates/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -62,7 +62,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/notify/template/${datas.model.id}`,
+          url: `/api/admin/notification/templates/${datas.model.id}`,
           data: datas.model,
           successMsg: '消息模板修改成功',
           beforeSend() {
@@ -79,7 +79,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/notify/template',
+          url: '/api/admin/notification/templates',
           data: datas.model,
           successMsg: '消息模板添加成功',
           beforeSend() {

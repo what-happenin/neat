@@ -12,14 +12,15 @@ using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 using Microsoft.AspNetCore.JsonPatch;
 
-namespace Web.Controllers.{{ ModuleName }}
+namespace Web.Areas.Admin.Controllers.{{ ModuleName }}
 {
     /// <summary>
     /// {{ ChineseName }}管理
     /// </summary>
-    [Route("api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s")]
+    [Area("Admin")]
+    [Route("api/admin/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase | string.replace "sys" "sys-" }}s")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "{{ ModuleName | string.downcase }}")]
+    [ApiExplorerSettings(GroupName = "admin")]
     [Produces("application/json")]
     public class {{ FeatureName }}Controller : ControllerBase
     {

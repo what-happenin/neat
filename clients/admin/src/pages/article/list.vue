@@ -37,7 +37,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/article/${props.channelId}?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/article/articles/${props.channelId}?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   sendUrl += `&categoryId=${datas.categoryId}&labelId=${datas.labelId}`
   if (datas.dateRange && datas.dateRange.length > 0) {
     sendUrl += `&startDate=${datas.dateRange[0]}&endDate=${datas.dateRange[1]}`
@@ -73,14 +73,14 @@ async function initData() {
 function initLoad() {
   // 加载分类列表
   proxy.$api.request({
-    url: `/admin/article/category/${props.channelId}`,
+    url: `/api/admin/article/articles/category/${props.channelId}`,
     success(res) {
       datas.categoryList = res.data
     },
   })
   // 加载标签
   proxy.$api.request({
-    url: `/admin/article/label/view/${props.channelId}/100?status=0`,
+    url: `/api/admin/article/articles/label/view/${props.channelId}/100?status=0`,
     success(res) {
       datas.labelList = res.data
     },
@@ -134,7 +134,7 @@ function auditCheckAll() {
   }).then(() => {
     proxy.$api.request({
       method: 'put',
-      url: `/admin/article/${props.channelId}?ids=${listIds.toString()}`,
+      url: `/api/admin/article/articles/${props.channelId}?ids=${listIds.toString()}`,
       loading: true,
       successMsg: '批量审核完成',
       success(res) {
@@ -167,7 +167,7 @@ function deleteCheckAll() {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/article/${props.channelId}?ids=${listIds.toString()}`,
+      url: `/api/admin/article/articles/${props.channelId}?ids=${listIds.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -186,7 +186,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/article/${props.channelId}/${val}`,
+      url: `/api/admin/article/articles/${props.channelId}/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -224,7 +224,7 @@ function handleCurrentChange(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/article/${props.channelId}/${id}`,
+    url: `/api/admin/article/articles/${props.channelId}/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })

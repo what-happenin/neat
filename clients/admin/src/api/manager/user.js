@@ -9,7 +9,7 @@ export const ManagerUserApi = {
    * @param {object} params 查询参数
    */
   getManagers(params) {
-    return http.get('/admin/manager', {
+    return http.get('/api/admin/manager/managers', {
       params,
       returnRaw: true, // 需要获取 x-pagination 头
     })
@@ -20,7 +20,7 @@ export const ManagerUserApi = {
    * @param {number} id 管理员ID
    */
   getManager(id) {
-    return http.get(`/admin/manager/${id}`)
+    return http.get(`/api/admin/manager/managers/${id}`)
   },
 
   /**
@@ -28,7 +28,7 @@ export const ManagerUserApi = {
    * @param {object} data 管理员对象
    */
   createManager(data) {
-    return http.post('/admin/manager', data)
+    return http.post('/api/admin/manager/managers', data)
   },
 
   /**
@@ -37,7 +37,7 @@ export const ManagerUserApi = {
    * @param {object} data 管理员对象
    */
   updateManager(id, data) {
-    return http.put(`/admin/manager/${id}`, data)
+    return http.put(`/api/admin/manager/managers/${id}`, data)
   },
 
   /**
@@ -47,7 +47,7 @@ export const ManagerUserApi = {
   deleteManagers(ids) {
     // 手动将数组转换为后端期望的 ids=1&ids=2 格式
     const queryString = ids.map(id => `ids=${id}`).join('&')
-    return http.delete(`/admin/manager/batch?${queryString}`)
+    return http.delete(`/api/admin/manager/managers/batch?${queryString}`)
   },
 
   /**
@@ -55,7 +55,7 @@ export const ManagerUserApi = {
    * @param {number} id 管理员ID
    */
   unlockManager(id) {
-    return http.post(`/admin/manager/${id}/unlock`)
+    return http.post(`/api/admin/manager/managers/${id}/unlock`)
   },
 
   /**
@@ -64,7 +64,7 @@ export const ManagerUserApi = {
    * @param {number} status 状态值
    */
   updateStatusBatch(ids, status) {
-    return http.patch(`/admin/manager/status/batch`, {
+    return http.patch(`/api/admin/manager/managers/status/batch`, {
       ids: ids.join(','),
       status,
     })
@@ -75,7 +75,7 @@ export const ManagerUserApi = {
    * @param {object} params 查询参数
    */
   exportManagers(params) {
-    return http.get('/admin/manager/export', {
+    return http.get('/api/admin/manager/managers/export', {
       params,
       responseType: 'blob',
       returnRaw: true,
@@ -86,6 +86,6 @@ export const ManagerUserApi = {
    * 获取管理员角色选项
    */
   getRoleOptions() {
-    return http.get('/admin/manager/role/view/0')
+    return http.get('/api/admin/manager/manager-roles/view/0')
   },
 }

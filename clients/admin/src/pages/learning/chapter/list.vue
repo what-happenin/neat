@@ -34,7 +34,7 @@ const datas = reactive({
 // 加载课程选项
 async function loadCourseOptions() {
   await proxy.$api.request({
-    url: `/api/learning/courses/options?limit=200`,
+    url: `/api/admin/learning/courses/options?limit=200`,
     success(res) {
       const items = res.data?.items || []
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -46,7 +46,7 @@ async function loadCourseOptions() {
 async function loadParentList() {
   if (!datas.searchCourseId) { datas.parentList = []; datas.searchParentId = null; return }
   await proxy.$api.request({
-    url: `/api/learning/chapters`,
+    url: `/api/admin/learning/chapters`,
     data: { courseId: datas.searchCourseId, includeNone: false },
     success(res) { datas.parentList = res.data || [] },
   })
@@ -54,7 +54,7 @@ async function loadParentList() {
 
 // 初始化数据（树结构）
 async function initData() {
-  const baseUrl = `/api/learning/chapters`
+  const baseUrl = `/api/admin/learning/chapters`
   let parentId = datas.searchParentId
   if (Array.isArray(parentId))
     parentId = parentId[parentId.length - 1]
@@ -88,7 +88,7 @@ async function deleteByIds(ids) {
     return
   }
   await confirmDelete({
-    url: `/api/learning/chapters?ids=${ids.join(',')}`,
+    url: `/api/admin/learning/chapters?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {
@@ -108,7 +108,7 @@ function deleteCheckAll() {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/api/learning/chapters/${id}`,
+    url: `/api/admin/learning/chapters/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success() { initData()/* 成功后本地已更新 */ },

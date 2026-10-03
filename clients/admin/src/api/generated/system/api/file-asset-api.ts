@@ -37,7 +37,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemFileAssetsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/file-assets`;
+            const localVarPath = `/api/admin/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -83,7 +83,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemFileAssetsGet: async (storageProvider?: string, sha256?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/file-assets`;
+            const localVarPath = `/api/admin/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -158,7 +158,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
         apiSystemFileAssetsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemFileAssetsIdDelete', 'id', id)
-            const localVarPath = `/api/system/file-assets/{id}`
+            const localVarPath = `/api/admin/system/file-assets/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -194,7 +194,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
         apiSystemFileAssetsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemFileAssetsIdGet', 'id', id)
-            const localVarPath = `/api/system/file-assets/{id}`
+            const localVarPath = `/api/admin/system/file-assets/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -229,7 +229,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @throws {RequiredError}
          */
         apiSystemFileAssetsPost: async (createFileAssetDto?: CreateFileAssetDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/file-assets`;
+            const localVarPath = `/api/admin/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

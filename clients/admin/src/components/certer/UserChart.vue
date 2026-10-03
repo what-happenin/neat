@@ -22,7 +22,7 @@ const datas = reactive({
 // 初始化数据
 function initData() {
   proxy.$api.request({
-    url: '/admin/member/view/report',
+    url: '/api/admin/member/members/view/report',
     beforeSend() {
       datas.loading = true
     },

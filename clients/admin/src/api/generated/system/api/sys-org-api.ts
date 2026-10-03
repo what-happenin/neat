@@ -40,7 +40,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
         apiSystemSysOrgIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdDelete', 'id', id)
-            const localVarPath = `/api/system/SysOrg/{id}`
+            const localVarPath = `/api/admin/system/SysOrg/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -77,7 +77,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
         apiSystemSysOrgIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdGet', 'id', id)
-            const localVarPath = `/api/system/SysOrg/{id}`
+            const localVarPath = `/api/admin/system/SysOrg/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -115,7 +115,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
         apiSystemSysOrgIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdPatch', 'id', id)
-            const localVarPath = `/api/system/SysOrg/{id}`
+            const localVarPath = `/api/admin/system/SysOrg/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -155,7 +155,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
         apiSystemSysOrgIdPut: async (id: number, sysOrgReqDto?: SysOrgReqDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSysOrgIdPut', 'id', id)
-            const localVarPath = `/api/system/SysOrg/{id}`
+            const localVarPath = `/api/admin/system/SysOrg/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -195,7 +195,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemSysOrgOptionsGet: async (keyword?: string, parentId?: number, isActive?: boolean, limit?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/SysOrg/options`;
+            const localVarPath = `/api/admin/system/SysOrg/options`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -245,7 +245,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemSysOrgPost: async (sysOrgReqDto?: SysOrgReqDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/SysOrg`;
+            const localVarPath = `/api/admin/system/SysOrg`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -283,7 +283,7 @@ export const SysOrgApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemSysOrgTreeGet: async (keyword?: string, isActive?: boolean, parentId?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/SysOrg/tree`;
+            const localVarPath = `/api/admin/system/SysOrg/tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

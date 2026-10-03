@@ -10,7 +10,7 @@ export const SiteMenuApi = {
    */
   getTree(params) {
     return request.request({
-      url: '/admin/site/menu/tree',
+      url: '/api/admin/system/site-menus/tree',
       method: 'get',
       params,
     })
@@ -22,7 +22,7 @@ export const SiteMenuApi = {
    */
   getOptions(params) {
     return request.request({
-      url: '/admin/site/menu/options',
+      url: '/api/admin/system/site-menus/options',
       method: 'get',
       params,
     })
@@ -34,7 +34,7 @@ export const SiteMenuApi = {
    */
   get(id) {
     return request.request({
-      url: `/admin/site/menu/${id}`,
+      url: `/api/admin/system/site-menus/${id}`,
       method: 'get',
     })
   },
@@ -45,7 +45,7 @@ export const SiteMenuApi = {
    */
   create(data) {
     return request.request({
-      url: '/admin/site/menu',
+      url: '/api/admin/system/site-menus',
       method: 'post',
       data,
     })
@@ -58,7 +58,7 @@ export const SiteMenuApi = {
    */
   update(id, data) {
     return request.request({
-      url: `/admin/site/menu/${id}`,
+      url: `/api/admin/system/site-menus/${id}`,
       method: 'put',
       data,
     })
@@ -71,7 +71,7 @@ export const SiteMenuApi = {
    */
   patch(id, patchOps) {
     return request.request({
-      url: `/admin/site/menu/${id}`,
+      url: `/api/admin/system/site-menus/${id}`,
       method: 'patch',
       data: patchOps,
     })
@@ -83,7 +83,7 @@ export const SiteMenuApi = {
    */
   delete(id) {
     return request.request({
-      url: `/admin/site/menu/${id}`,
+      url: `/api/admin/system/site-menus/${id}`,
       method: 'delete',
     })
   },
@@ -94,7 +94,7 @@ export const SiteMenuApi = {
    */
   batchDelete(ids) {
     return request.request({
-      url: `/admin/site/menu?ids=${ids.join(',')}`,
+      url: `/api/admin/system/site-menus?ids=${ids.join(',')}`,
       method: 'delete',
     })
   },

@@ -25,7 +25,7 @@ const { fetchPagedList } = useListHelpers(proxy.$api)
 // 课程选项加载（供筛选使用，单选）
 async function loadCourseOptions() {
   await proxy.$api.request({
-    url: `/api/learning/courses/options?limit=200`,
+    url: `/api/admin/learning/courses/options?limit=200`,
     success(res) {
       const items = (res.data?.items) || []
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -58,7 +58,7 @@ const datas = reactive({
 
 // 初始化数据（带筛选）
 async function initData() {
-  const baseUrl = `/api/learning/resources`
+  const baseUrl = `/api/admin/learning/resources`
   const query = {
     keyword: datas.keyword,
     courseId: datas.searchCourseId,
@@ -84,7 +84,7 @@ async function initData() {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/api/learning/resources/${id}`,
+    url: `/api/admin/learning/resources/${id}`,
     data: [{ op: 'replace', path, value: val }],
     loading: true,
     success() { /* 提交成功后列表已本地更新，无需刷新 */ },
@@ -117,7 +117,7 @@ async function deleteByIds(ids) {
     return
   }
   await confirmDelete({
-    url: `/api/learning/resources?ids=${ids.join(',')}`,
+    url: `/api/admin/learning/resources?ids=${ids.join(',')}`,
     method: 'delete',
     successMsg: '已删除成功',
     onSuccess: () => {

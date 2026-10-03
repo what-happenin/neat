@@ -92,7 +92,7 @@ const datas = reactive({
 // 加载数据
 async function loadData() {
   await proxy.$api.request({
-    url: '/admin/site/view/0',
+    url: '/api/admin/system/sites/view/0',
     loading: true,
     success(res) {
       datas.siteList = res.data
@@ -106,7 +106,7 @@ async function initData() {
   // 赋值表单
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/channel/${props.id}`,
+      url: `/api/admin/system/site-channels/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -123,7 +123,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/channel/${datas.model.id}`,
+          url: `/api/admin/system/site-channels/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改频道已成功',
           beforeSend() {
@@ -141,7 +141,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/channel',
+          url: '/api/admin/system/site-channels',
           data: datas.model,
           successMsg: '新增频道已成功',
           beforeSend() {

@@ -26,7 +26,7 @@ const datas = reactive({
 
 // 加载数据
 function initData() {
-  let sendUrl = '/admin/area'
+  let sendUrl = '/api/admin/system/areas'
   if (datas.keyword.length > 0) {
     sendUrl += `?keyword=${encodeURI(datas.keyword)}`
   }
@@ -64,7 +64,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/area?ids=${ids.toString()}`,
+      url: `/api/admin/system/areas?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -83,7 +83,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/area/${val}`,
+      url: `/api/admin/system/areas/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -96,7 +96,7 @@ function deleteItem(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/area/${id}`,
+    url: `/api/admin/system/areas/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })
@@ -108,7 +108,7 @@ function submitImport() {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/admin/area/import',
+        url: '/api/admin/system/areas/import',
         data: datas.importModel,
         loading: true,
         successMsg: '批量导入已成功',

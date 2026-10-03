@@ -72,7 +72,7 @@ export const AlipayApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemAlipayPost: async (alipayTradeDto?: AlipayTradeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/alipay`;
+            const localVarPath = `/api/admin/system/alipay`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

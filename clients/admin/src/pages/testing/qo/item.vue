@@ -63,7 +63,7 @@ async function initJob() {
   if (!currentId.value)
     return
   await proxy.$api.request({
-    url: `/api/system/jobs/${currentId.value}`,
+    url: `/api/admin/system/jobs/${currentId.value}`,
     loading: true,
     success(res) {
       Object.assign(job, res.data || {})
@@ -74,7 +74,7 @@ async function initJob() {
 async function initItems() {
   if (!currentId.value)
     return
-  const baseUrl = `/api/system/jobs/${currentId.value}/items`
+  const baseUrl = `/api/admin/system/jobs/${currentId.value}/items`
   await fetchPagedList({
     url: baseUrl,
     query: buildQuery(),
@@ -170,7 +170,7 @@ async function saveItem() {
   const issuesJson = JSON.stringify(issues)
   await proxy.$api.request({
     method: 'patch',
-    url: `/api/system/jobs/items/${editForm.itemId}`,
+    url: `/api/admin/system/jobs/items/${editForm.itemId}`,
     data: { resultJson, issuesJson },
     successMsg: '已保存',
     success() {
@@ -222,7 +222,7 @@ const importCategoryTree = ref([]) // 分类树下拉
 // 加载题库 options（与题目编辑页相同接口）
 async function loadImportBankOptions() {
   await proxy.$api.request({
-    url: `/api/testing/question-banks/options?limit=200`,
+    url: `/api/admin/testing/question-banks/options?limit=200`,
     success(res) {
       const items = (res.data && res.data.items) ? res.data.items : (res.data || [])
       importBankOptions.value = items.map(x => ({ id: x.id, name: x.name }))
@@ -233,7 +233,7 @@ async function loadImportBankOptions() {
 async function loadImportCategoryOptions() {
   if (!importForm.questionBankId) { importCategoryTree.value = []; return }
   await proxy.$api.request({
-    url: `/api/testing/question-categories/options?questionBankId=${importForm.questionBankId}&includeNone=false&limit=500`,
+    url: `/api/admin/testing/question-categories/options?questionBankId=${importForm.questionBankId}&includeNone=false&limit=500`,
     success(res) {
       const items = res.data?.items || res.data || []
       importCategoryTree.value = items
@@ -275,7 +275,7 @@ async function confirmImport() {
   try {
     const res = await proxy.$api.request({
       method: 'post',
-      url: `/api/testing/qo/jobs/${currentId.value}/import`,
+      url: `/api/admin/testing/qo/jobs/${currentId.value}/import`,
       data: { questionBankId: importForm.questionBankId, categoryId: importForm.categoryId },
       loading: true,
     })

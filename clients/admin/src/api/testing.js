@@ -15,7 +15,7 @@ export const TestingApi = {
    */
   getBanks(params) {
     return request.request({
-      url: '/api/testing/question-banks',
+      url: '/api/admin/testing/question-banks',
       method: 'get',
       data: params,
     })
@@ -27,7 +27,7 @@ export const TestingApi = {
    */
   getBank(id) {
     return request.request({
-      url: `/api/testing/question-banks/${id}`,
+      url: `/api/admin/testing/question-banks/${id}`,
       method: 'get',
     })
   },
@@ -38,7 +38,7 @@ export const TestingApi = {
    */
   createBank(data) {
     return request.request({
-      url: '/api/testing/question-banks',
+      url: '/api/admin/testing/question-banks',
       method: 'post',
       data,
     })
@@ -51,7 +51,7 @@ export const TestingApi = {
    */
   updateBank(id, data) {
     return request.request({
-      url: `/api/testing/question-banks/${id}`,
+      url: `/api/admin/testing/question-banks/${id}`,
       method: 'put',
       data,
     })
@@ -64,7 +64,7 @@ export const TestingApi = {
    */
   patchBank(id, patchOps) {
     return request.request({
-      url: `/api/testing/question-banks/${id}`,
+      url: `/api/admin/testing/question-banks/${id}`,
       method: 'patch',
       data: patchOps,
     })
@@ -76,7 +76,7 @@ export const TestingApi = {
    */
   deleteBanks(ids) {
     return request.request({
-      url: `/api/testing/question-banks?ids=${ids.join(',')}`,
+      url: `/api/admin/testing/question-banks?ids=${ids.join(',')}`,
       method: 'delete',
     })
   },
@@ -87,7 +87,7 @@ export const TestingApi = {
    */
   getBankOptions(params) {
     return request.request({
-      url: '/api/testing/question-banks/options',
+      url: '/api/admin/testing/question-banks/options',
       method: 'get',
       params,
     })
@@ -103,7 +103,7 @@ export const TestingApi = {
    */
   getCategories(params) {
     return request.request({
-      url: '/api/testing/question-categories',
+      url: '/api/admin/testing/question-categories',
       method: 'get',
       params,
     })
@@ -115,7 +115,7 @@ export const TestingApi = {
    */
   getCategory(id) {
     return request.request({
-      url: `/api/testing/question-categories/${id}`,
+      url: `/api/admin/testing/question-categories/${id}`,
       method: 'get',
     })
   },
@@ -126,7 +126,7 @@ export const TestingApi = {
    */
   createCategory(data) {
     return request.request({
-      url: '/api/testing/question-categories',
+      url: '/api/admin/testing/question-categories',
       method: 'post',
       data,
     })
@@ -139,7 +139,7 @@ export const TestingApi = {
    */
   updateCategory(id, data) {
     return request.request({
-      url: `/api/testing/question-categories/${id}`,
+      url: `/api/admin/testing/question-categories/${id}`,
       method: 'put',
       data,
     })
@@ -152,7 +152,7 @@ export const TestingApi = {
    */
   patchCategory(id, patchOps) {
     return request.request({
-      url: `/api/testing/question-categories/${id}`,
+      url: `/api/admin/testing/question-categories/${id}`,
       method: 'patch',
       data: patchOps,
     })
@@ -164,7 +164,7 @@ export const TestingApi = {
    */
   deleteCategories(ids) {
     return request.request({
-      url: `/api/testing/question-categories?ids=${ids.join(',')}`,
+      url: `/api/admin/testing/question-categories?ids=${ids.join(',')}`,
       method: 'delete',
     })
   },
@@ -175,7 +175,7 @@ export const TestingApi = {
    */
   getCategoryOptions(params) {
     return request.request({
-      url: '/api/testing/question-categories/options',
+      url: '/api/admin/testing/question-categories/options',
       method: 'get',
       params,
     })
@@ -191,7 +191,7 @@ export const TestingApi = {
    */
   getPapers(params) {
     return request.request({
-      url: '/api/testing/test-papers',
+      url: '/api/admin/testing/test-papers',
       method: 'get',
       params,
     })
@@ -203,7 +203,7 @@ export const TestingApi = {
    */
   getPaper(id) {
     return request.request({
-      url: `/api/testing/test-papers/${id}`,
+      url: `/api/admin/testing/test-papers/${id}`,
       method: 'get',
     })
   },
@@ -214,7 +214,7 @@ export const TestingApi = {
    */
   createPaper(data) {
     return request.request({
-      url: '/api/testing/test-papers',
+      url: '/api/admin/testing/test-papers',
       method: 'post',
       data,
     })
@@ -227,7 +227,7 @@ export const TestingApi = {
    */
   updatePaper(id, data) {
     return request.request({
-      url: `/api/testing/test-papers/${id}`,
+      url: `/api/admin/testing/test-papers/${id}`,
       method: 'put',
       data,
     })
@@ -240,7 +240,7 @@ export const TestingApi = {
    */
   patchPaper(id, patchOps) {
     return request.request({
-      url: `/api/testing/test-papers/${id}`,
+      url: `/api/admin/testing/test-papers/${id}`,
       method: 'patch',
       data: patchOps,
     })
@@ -252,7 +252,7 @@ export const TestingApi = {
    */
   deletePapers(ids) {
     return request.request({
-      url: `/api/testing/test-papers?ids=${ids.join(',')}`,
+      url: `/api/admin/testing/test-papers?ids=${ids.join(',')}`,
       method: 'delete',
     })
   },

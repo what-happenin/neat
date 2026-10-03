@@ -36,7 +36,7 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
          * @throws {RequiredError}
          */
         apiSystemOauthLoginPost: async (loginOAuthDto?: LoginOAuthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/oauth/login`;
+            const localVarPath = `/api/admin/system/oauth/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -75,7 +75,7 @@ export const OAuthApiAxiosParamCreator = function (configuration?: Configuration
          * @throws {RequiredError}
          */
         apiSystemOauthRedirectGet: async (siteId?: number, provider?: string, type?: string, redirectUri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/oauth/redirect`;
+            const localVarPath = `/api/admin/system/oauth/redirect`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

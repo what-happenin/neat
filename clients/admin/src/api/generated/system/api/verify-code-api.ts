@@ -39,7 +39,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
         apiSystemVerifyCodesEmailEmailGet: async (email: string, check?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'email' is not null or undefined
             assertParamExists('apiSystemVerifyCodesEmailEmailGet', 'email', email)
-            const localVarPath = `/api/system/verify-codes/email/{email}`
+            const localVarPath = `/api/admin/system/verify-codes/email/{email}`
                 .replace(`{${"email"}}`, encodeURIComponent(String(email)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -77,7 +77,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         apiSystemVerifyCodesGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/verify-codes`;
+            const localVarPath = `/api/admin/system/verify-codes`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -114,7 +114,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
         apiSystemVerifyCodesMobileMobileGet: async (mobile: string, check?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'mobile' is not null or undefined
             assertParamExists('apiSystemVerifyCodesMobileMobileGet', 'mobile', mobile)
-            const localVarPath = `/api/system/verify-codes/mobile/{mobile}`
+            const localVarPath = `/api/admin/system/verify-codes/mobile/{mobile}`
                 .replace(`{${"mobile"}}`, encodeURIComponent(String(mobile)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -153,7 +153,7 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         apiSystemVerifyCodesPost: async (verifyCode?: VerifyCode, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/verify-codes`;
+            const localVarPath = `/api/admin/system/verify-codes`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

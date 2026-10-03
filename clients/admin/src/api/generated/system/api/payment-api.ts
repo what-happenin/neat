@@ -38,7 +38,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminPaymentDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/payment`;
+            const localVarPath = `/api/admin/system/payment-configs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -83,7 +83,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminPaymentGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/payment`;
+            const localVarPath = `/api/admin/system/payment-configs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -151,7 +151,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         adminPaymentIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminPaymentIdDelete', 'id', id)
-            const localVarPath = `/admin/payment/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -194,7 +194,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         adminPaymentIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminPaymentIdGet', 'id', id)
-            const localVarPath = `/admin/payment/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -256,7 +256,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         adminPaymentIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminPaymentIdPatch', 'id', id)
-            const localVarPath = `/admin/payment/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -296,7 +296,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         adminPaymentIdPut: async (id: number, paymentsEditDto?: PaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminPaymentIdPut', 'id', id)
-            const localVarPath = `/admin/payment/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -333,7 +333,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminPaymentPost: async (paymentsEditDto?: PaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/payment`;
+            const localVarPath = `/api/admin/system/payment-configs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -377,7 +377,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         adminPaymentViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminPaymentViewTopGet', 'top', top)
-            const localVarPath = `/admin/payment/view/{top}`
+            const localVarPath = `/api/admin/system/payment-configs/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -436,7 +436,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemPaymentConfigsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/payment-configs`;
+            const localVarPath = `/api/admin/system/payment-configs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -481,7 +481,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemPaymentConfigsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/payment-configs`;
+            const localVarPath = `/api/admin/system/payment-configs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -549,7 +549,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemPaymentConfigsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemPaymentConfigsIdDelete', 'id', id)
-            const localVarPath = `/api/system/payment-configs/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -592,7 +592,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemPaymentConfigsIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemPaymentConfigsIdGet', 'id', id)
-            const localVarPath = `/api/system/payment-configs/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -654,7 +654,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemPaymentConfigsIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemPaymentConfigsIdPatch', 'id', id)
-            const localVarPath = `/api/system/payment-configs/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -694,7 +694,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemPaymentConfigsIdPut: async (id: number, paymentsEditDto?: PaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemPaymentConfigsIdPut', 'id', id)
-            const localVarPath = `/api/system/payment-configs/{id}`
+            const localVarPath = `/api/admin/system/payment-configs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -731,7 +731,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemPaymentConfigsPost: async (paymentsEditDto?: PaymentsEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/payment-configs`;
+            const localVarPath = `/api/admin/system/payment-configs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -775,7 +775,7 @@ export const PaymentApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemPaymentConfigsViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemPaymentConfigsViewTopGet', 'top', top)
-            const localVarPath = `/api/system/payment-configs/view/{top}`
+            const localVarPath = `/api/admin/system/payment-configs/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

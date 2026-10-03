@@ -40,7 +40,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerRoleBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/role/batch`;
+            const localVarPath = `/api/admin/manager/manager-roles/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -87,7 +87,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerRoleGet: async (isActive?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/role`;
+            const localVarPath = `/api/admin/manager/manager-roles`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -163,7 +163,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleIdAuthorizeGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerRoleIdAuthorizeGet', 'id', id)
-            const localVarPath = `/admin/manager/role/{id}/authorize`
+            const localVarPath = `/api/admin/manager/manager-roles/{id}/authorize`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -201,7 +201,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleIdAuthorizePut: async (id: number, roleAuthorizeDto?: RoleAuthorizeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerRoleIdAuthorizePut', 'id', id)
-            const localVarPath = `/admin/manager/role/{id}/authorize`
+            const localVarPath = `/api/admin/manager/manager-roles/{id}/authorize`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -240,7 +240,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerRoleIdDelete', 'id', id)
-            const localVarPath = `/admin/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -283,7 +283,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerRoleIdGet', 'id', id)
-            const localVarPath = `/admin/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -345,7 +345,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerRoleIdPatch', 'id', id)
-            const localVarPath = `/admin/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -385,7 +385,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleIdPut: async (id: number, managerRolesEditDto?: ManagerRolesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerRoleIdPut', 'id', id)
-            const localVarPath = `/admin/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -421,7 +421,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerRoleMenuTreeGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/role/menu-tree`;
+            const localVarPath = `/api/admin/manager/manager-roles/menu-tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -455,7 +455,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         adminManagerRolePost: async (managerRolesEditDto?: ManagerRolesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/role`;
+            const localVarPath = `/api/admin/manager/manager-roles`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -501,7 +501,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         adminManagerRoleViewTopGet: async (top: number, isActive?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminManagerRoleViewTopGet', 'top', top)
-            const localVarPath = `/admin/manager/role/view/{top}`
+            const localVarPath = `/api/admin/manager/manager-roles/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -568,7 +568,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiManagerRoleBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/manager/role/batch`;
+            const localVarPath = `/api/admin/manager/role/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -615,7 +615,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiManagerRoleGet: async (isActive?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/manager/role`;
+            const localVarPath = `/api/admin/manager/role`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -691,7 +691,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleIdAuthorizeGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiManagerRoleIdAuthorizeGet', 'id', id)
-            const localVarPath = `/api/manager/role/{id}/authorize`
+            const localVarPath = `/api/admin/manager/role/{id}/authorize`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -729,7 +729,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleIdAuthorizePut: async (id: number, roleAuthorizeDto?: RoleAuthorizeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiManagerRoleIdAuthorizePut', 'id', id)
-            const localVarPath = `/api/manager/role/{id}/authorize`
+            const localVarPath = `/api/admin/manager/role/{id}/authorize`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -768,7 +768,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiManagerRoleIdDelete', 'id', id)
-            const localVarPath = `/api/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/role/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -811,7 +811,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiManagerRoleIdGet', 'id', id)
-            const localVarPath = `/api/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/role/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -873,7 +873,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiManagerRoleIdPatch', 'id', id)
-            const localVarPath = `/api/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/role/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -913,7 +913,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleIdPut: async (id: number, managerRolesEditDto?: ManagerRolesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiManagerRoleIdPut', 'id', id)
-            const localVarPath = `/api/manager/role/{id}`
+            const localVarPath = `/api/admin/manager/role/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -949,7 +949,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiManagerRoleMenuTreeGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/manager/role/menu-tree`;
+            const localVarPath = `/api/admin/manager/role/menu-tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -983,7 +983,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiManagerRolePost: async (managerRolesEditDto?: ManagerRolesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/manager/role`;
+            const localVarPath = `/api/admin/manager/role`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1029,7 +1029,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiManagerRoleViewTopGet: async (top: number, isActive?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiManagerRoleViewTopGet', 'top', top)
-            const localVarPath = `/api/manager/role/view/{top}`
+            const localVarPath = `/api/admin/manager/role/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1096,7 +1096,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerRolesBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-roles/batch`;
+            const localVarPath = `/api/admin/system/manager-roles/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1143,7 +1143,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerRolesGet: async (isActive?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-roles`;
+            const localVarPath = `/api/admin/system/manager-roles`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1219,7 +1219,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesIdAuthorizeGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerRolesIdAuthorizeGet', 'id', id)
-            const localVarPath = `/api/system/manager-roles/{id}/authorize`
+            const localVarPath = `/api/admin/system/manager-roles/{id}/authorize`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1257,7 +1257,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesIdAuthorizePut: async (id: number, roleAuthorizeDto?: RoleAuthorizeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerRolesIdAuthorizePut', 'id', id)
-            const localVarPath = `/api/system/manager-roles/{id}/authorize`
+            const localVarPath = `/api/admin/system/manager-roles/{id}/authorize`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1296,7 +1296,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerRolesIdDelete', 'id', id)
-            const localVarPath = `/api/system/manager-roles/{id}`
+            const localVarPath = `/api/admin/system/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1339,7 +1339,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerRolesIdGet', 'id', id)
-            const localVarPath = `/api/system/manager-roles/{id}`
+            const localVarPath = `/api/admin/system/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1401,7 +1401,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerRolesIdPatch', 'id', id)
-            const localVarPath = `/api/system/manager-roles/{id}`
+            const localVarPath = `/api/admin/system/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1441,7 +1441,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesIdPut: async (id: number, managerRolesEditDto?: ManagerRolesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerRolesIdPut', 'id', id)
-            const localVarPath = `/api/system/manager-roles/{id}`
+            const localVarPath = `/api/admin/system/manager-roles/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1477,7 +1477,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerRolesMenuTreeGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-roles/menu-tree`;
+            const localVarPath = `/api/admin/system/manager-roles/menu-tree`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1511,7 +1511,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
          * @throws {RequiredError}
          */
         apiSystemManagerRolesPost: async (managerRolesEditDto?: ManagerRolesEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-roles`;
+            const localVarPath = `/api/admin/system/manager-roles`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1557,7 +1557,7 @@ export const ManagerRoleApiAxiosParamCreator = function (configuration?: Configu
         apiSystemManagerRolesViewTopGet: async (top: number, isActive?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemManagerRolesViewTopGet', 'top', top)
-            const localVarPath = `/api/system/manager-roles/view/{top}`
+            const localVarPath = `/api/admin/system/manager-roles/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

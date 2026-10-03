@@ -61,7 +61,7 @@ const currentId = computed(() => props.id || 0)
 
 async function loadCourseOptions() {
   await proxy.$api.request({
-    url: `/api/learning/courses/options?limit=200`,
+    url: `/api/admin/learning/courses/options?limit=200`,
     success(res) {
       const items = res.data?.items || []
       datas.courseOptions = items.map(x => ({ id: x.id, name: x.name }))
@@ -75,7 +75,7 @@ async function loadParentList() {
   await proxy.$api.request({
     // 使用 options 接口，并开启 includeNone，提供“无父级”虚拟节点，便于清空为顶级
     // 注意：GET 请求不要使用 data 传参，浏览器将忽略 body；改用查询字符串或 params。
-    url: `/api/learning/chapters/options?courseId=${encodeURIComponent(datas.model.courseId)}&includeNone=false`,
+    url: `/api/admin/learning/chapters/options?courseId=${encodeURIComponent(datas.model.courseId)}&includeNone=false`,
     method: 'get',
     success(res) { datas.parentList = (res.data?.items) || [] },
   })
@@ -84,7 +84,7 @@ async function loadParentList() {
 async function initData() {
   if (currentId.value) {
     await proxy.$api.request({
-      url: `/api/learning/chapters/${currentId.value}`,
+      url: `/api/admin/learning/chapters/${currentId.value}`,
       loading: true,
       success(res) {
         const m = res.data || {}
@@ -137,7 +137,7 @@ function submitForm() {
     const isEdit = Boolean(currentId.value || (payload.id && payload.id > 0))
     const targetId = currentId.value || payload.id || 0
     const method = isEdit ? 'put' : 'post'
-    const url = isEdit ? `/api/learning/chapters/${targetId}` : `/api/learning/chapters`
+    const url = isEdit ? `/api/admin/learning/chapters/${targetId}` : `/api/admin/learning/chapters`
     const successMsg = isEdit ? '修改成功' : '新增成功'
 
     proxy.$api.request({

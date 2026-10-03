@@ -19,7 +19,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/admin/feedback?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/application/feedbacks?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
@@ -62,7 +62,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/feedback?ids=${ids.toString()}`,
+      url: `/api/admin/application/feedbacks?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -82,7 +82,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/admin/feedback/${val}`,
+      url: `/api/admin/application/feedbacks/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -95,7 +95,7 @@ function deleteItem(val) {
 function updateField(id, path, val) {
   proxy.$api.request({
     method: 'patch',
-    url: `/admin/feedback/${id}`,
+    url: `/api/admin/application/feedbacks/${id}`,
     data: [{ op: 'replace', path, value: val }],
     success(res) { },
   })

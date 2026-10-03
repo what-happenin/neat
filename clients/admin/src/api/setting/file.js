@@ -11,7 +11,7 @@ export const SettingFileApi = {
    */
   getFileAssets(params) {
     return request.request({
-      url: '/api/system/file-assets',
+      url: '/api/admin/system/file-assets',
       method: 'get',
       data: params,
     })
@@ -23,7 +23,7 @@ export const SettingFileApi = {
    */
   getFileAsset(id) {
     return request.request({
-      url: `/api/system/file-assets/${id}`,
+      url: `/api/admin/system/file-assets/${id}`,
       method: 'get',
     })
   },
@@ -34,7 +34,7 @@ export const SettingFileApi = {
    */
   deleteFileAssets(ids) {
     return request.request({
-      url: `/api/system/file-assets?ids=${ids.join(',')}`,
+      url: `/api/admin/system/file-assets?ids=${ids.join(',')}`,
       method: 'delete',
     })
   },

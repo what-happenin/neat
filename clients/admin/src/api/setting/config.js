@@ -7,41 +7,41 @@ import request from '@/request/index.js'
 export const ConfigApi = {
   // --- 基础站点配置 ---
   getSiteBase() {
-    return request.request({ url: '/api/config/site-base', method: 'get' })
+    return request.request({ url: '/api/admin/system/config/site-base', method: 'get' })
   },
   saveSiteBase(data) {
-    return request.request({ url: '/api/config/site-base', method: 'post', data })
+    return request.request({ url: '/api/admin/system/config/site-base', method: 'post', data })
   },
 
   // --- 邮件服务配置 ---
   getEmail() {
-    return request.request({ url: '/api/config/email', method: 'get' })
+    return request.request({ url: '/api/admin/system/config/email', method: 'get' })
   },
   saveEmail(data) {
-    return request.request({ url: '/api/config/email', method: 'post', data })
+    return request.request({ url: '/api/admin/system/config/email', method: 'post', data })
   },
 
   // --- 短信服务配置 ---
   getSms() {
-    return request.request({ url: '/api/config/sms', method: 'get' })
+    return request.request({ url: '/api/admin/system/config/sms', method: 'get' })
   },
   saveSms(data) {
-    return request.request({ url: '/api/config/sms', method: 'post', data })
+    return request.request({ url: '/api/admin/system/config/sms', method: 'post', data })
   },
 
   // --- 存储服务配置 ---
   getStorage() {
-    return request.request({ url: '/api/config/storage', method: 'get' })
+    return request.request({ url: '/api/admin/system/config/storage', method: 'get' })
   },
   saveStorage(data) {
-    return request.request({ url: '/api/config/storage', method: 'post', data })
+    return request.request({ url: '/api/admin/system/config/storage', method: 'post', data })
   },
 
   // --- 会员配置 ---
   getMember() {
-    return request.request({ url: '/api/config/member', method: 'get' })
+    return request.request({ url: '/api/admin/system/config/member', method: 'get' })
   },
   saveMember(data) {
-    return request.request({ url: '/api/config/member', method: 'post', data })
+    return request.request({ url: '/api/admin/system/config/member', method: 'post', data })
   },
 }

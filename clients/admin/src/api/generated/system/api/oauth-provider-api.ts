@@ -38,7 +38,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
          * @throws {RequiredError}
          */
         adminSiteOauthDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth`;
+            const localVarPath = `/api/admin/oauth/providers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -83,7 +83,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
          * @throws {RequiredError}
          */
         adminSiteOauthGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth`;
+            const localVarPath = `/api/admin/oauth/providers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -151,7 +151,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         adminSiteOauthIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteOauthIdDelete', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            const localVarPath = `/api/admin/oauth/providers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -194,7 +194,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         adminSiteOauthIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteOauthIdGet', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            const localVarPath = `/api/admin/oauth/providers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -256,7 +256,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         adminSiteOauthIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteOauthIdPatch', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            const localVarPath = `/api/admin/oauth/providers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -296,7 +296,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         adminSiteOauthIdPut: async (id: number, oAuthProvidersEditDto?: OAuthProvidersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminSiteOauthIdPut', 'id', id)
-            const localVarPath = `/admin/site/oauth/{id}`
+            const localVarPath = `/api/admin/oauth/providers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -333,7 +333,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
          * @throws {RequiredError}
          */
         adminSiteOauthPost: async (oAuthProvidersEditDto?: OAuthProvidersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/site/oauth`;
+            const localVarPath = `/api/admin/oauth/providers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -377,7 +377,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         adminSiteOauthViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('adminSiteOauthViewTopGet', 'top', top)
-            const localVarPath = `/admin/site/oauth/view/{top}`
+            const localVarPath = `/api/admin/oauth/providers/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -436,7 +436,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
          * @throws {RequiredError}
          */
         apiSystemSiteOauthsDelete: async (ids?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauths`;
+            const localVarPath = `/api/admin/system/site-oauths`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -481,7 +481,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
          * @throws {RequiredError}
          */
         apiSystemSiteOauthsGet: async (siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauths`;
+            const localVarPath = `/api/admin/system/site-oauths`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -549,7 +549,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         apiSystemSiteOauthsIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteOauthsIdDelete', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
+            const localVarPath = `/api/admin/system/site-oauths/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -592,7 +592,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         apiSystemSiteOauthsIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteOauthsIdGet', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
+            const localVarPath = `/api/admin/system/site-oauths/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -654,7 +654,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         apiSystemSiteOauthsIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteOauthsIdPatch', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
+            const localVarPath = `/api/admin/system/site-oauths/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -694,7 +694,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         apiSystemSiteOauthsIdPut: async (id: number, oAuthProvidersEditDto?: OAuthProvidersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemSiteOauthsIdPut', 'id', id)
-            const localVarPath = `/api/system/site-oauths/{id}`
+            const localVarPath = `/api/admin/system/site-oauths/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -731,7 +731,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
          * @throws {RequiredError}
          */
         apiSystemSiteOauthsPost: async (oAuthProvidersEditDto?: OAuthProvidersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/site-oauths`;
+            const localVarPath = `/api/admin/system/site-oauths`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -775,7 +775,7 @@ export const OAuthProviderApiAxiosParamCreator = function (configuration?: Confi
         apiSystemSiteOauthsViewTopGet: async (top: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiSystemSiteOauthsViewTopGet', 'top', top)
-            const localVarPath = `/api/system/site-oauths/view/{top}`
+            const localVarPath = `/api/admin/system/site-oauths/view/{top}`
                 .replace(`{${"top"}}`, encodeURIComponent(String(top)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

@@ -33,7 +33,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         adminManagerLogDelete: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/log`;
+            const localVarPath = `/api/admin/manager/manager-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -82,7 +82,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         adminManagerLogGet: async (startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/log`;
+            const localVarPath = `/api/admin/manager/manager-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -186,7 +186,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
         adminManagerLogIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerLogIdGet', 'id', id)
-            const localVarPath = `/admin/manager/log/{id}`
+            const localVarPath = `/api/admin/manager/manager-logs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -220,7 +220,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         apiSystemManagerLogsDelete: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-logs`;
+            const localVarPath = `/api/admin/system/manager-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -269,7 +269,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
          * @throws {RequiredError}
          */
         apiSystemManagerLogsGet: async (startTime?: string, endTime?: string, logStatus?: string, statusCode?: string, controllerName?: string, iP?: string, method?: string, browserInfo?: string, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/manager-logs`;
+            const localVarPath = `/api/admin/system/manager-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -373,7 +373,7 @@ export const ManagerLogApiAxiosParamCreator = function (configuration?: Configur
         apiSystemManagerLogsIdGet: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagerLogsIdGet', 'id', id)
-            const localVarPath = `/api/system/manager-logs/{id}`
+            const localVarPath = `/api/admin/system/manager-logs/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);

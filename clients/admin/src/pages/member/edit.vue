@@ -76,7 +76,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/member/${props.id}`,
+      url: `/api/admin/member/members/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -85,14 +85,14 @@ async function initData() {
   }
   // 加载站点列表
   await proxy.$api.request({
-    url: '/admin/site/view/0',
+    url: '/api/admin/system/sites/view/0',
     success(res) {
       datas.siteList = res.data
     },
   })
   // 加载会员组列表
   await proxy.$api.request({
-    url: '/admin/member/group/view/0',
+    url: '/api/admin/member/members/group/view/0',
     success(res) {
       datas.groupList = res.data
     },
@@ -107,7 +107,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/member/${datas.model.userId}`,
+          url: `/api/admin/member/members/${datas.model.userId}`,
           data: datas.model,
           successMsg: '修改会员已成功',
           beforeSend() {
@@ -124,7 +124,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/member',
+          url: '/api/admin/member/members',
           data: datas.model,
           successMsg: '新增会员已成功',
           beforeSend() {

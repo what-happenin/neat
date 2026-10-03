@@ -67,7 +67,7 @@ async function initData() {
   // 赋值表单
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/site/${props.id}`,
+      url: `/api/admin/system/sites/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -84,7 +84,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/site/${datas.model.id}`,
+          url: `/api/admin/system/sites/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改站点已成功',
           beforeSend() {
@@ -102,7 +102,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/site',
+          url: '/api/admin/system/sites',
           data: datas.model,
           successMsg: '新增站点已成功',
           beforeSend() {

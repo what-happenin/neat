@@ -9,7 +9,7 @@ export const ManagerLogApi = {
    * @param {object} params 查询参数
    */
   getLogs(params) {
-    return http.get('/admin/manager/log', {
+    return http.get('/api/admin/manager/manager-logs', {
       params,
       returnRaw: true,
     })
@@ -20,7 +20,7 @@ export const ManagerLogApi = {
    * @param {number} id 日志ID
    */
   getLog(id) {
-    return http.get(`/admin/manager/log/${id}`)
+    return http.get(`/api/admin/manager/manager-logs/${id}`)
   },
 
   /**
@@ -28,7 +28,7 @@ export const ManagerLogApi = {
    * @param {number} daysAgo 保留天数
    */
   deleteLogs(daysAgo = 30) {
-    return http.delete(`/admin/manager/log`, {
+    return http.delete(`/api/admin/manager/manager-logs`, {
       params: { daysAgo },
     })
   },

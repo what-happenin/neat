@@ -129,28 +129,28 @@ async function initData() {
   })
   // 获取可用标签
   await proxy.$api.request({
-    url: `/admin/article/label/view/${datas.model.channelId}/100?status=0`,
+    url: `/api/admin/article/articles/label/view/${datas.model.channelId}/100?status=0`,
     success(res) {
       datas.form.labelList = res.data
     },
   })
   // 获取频道信息
   await proxy.$api.request({
-    url: `/admin/channel/${props.channelId}`,
+    url: `/api/admin/system/site-channels/${props.channelId}`,
     success(res) {
       datas.form.channelModel = res.data
     },
   })
   // 获取会员组列表
   await proxy.$api.request({
-    url: '/admin/member/group?status=0',
+    url: '/api/admin/member/members/group?status=0',
     success(res) {
       datas.form.groupList = res.data
     },
   })
   // 获取分类列表
   await proxy.$api.request({
-    url: `/admin/article/category/${props.channelId}`,
+    url: `/api/admin/article/articles/category/${props.channelId}`,
     success(res) {
       datas.form.categoryList = res.data
     },
@@ -159,7 +159,7 @@ async function initData() {
   // 修改时赋值
   if (articleId) {
     await proxy.$api.request({
-      url: `/admin/article/${props.channelId}/${articleId}`,
+      url: `/api/admin/article/articles/${props.channelId}/${articleId}`,
       success(res) {
         datas.model = res.data
         // 如果是复制，将ID设置为0
@@ -406,7 +406,7 @@ function submitForm() {
       if (model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/article/${props.channelId}/${model.id}`,
+          url: `/api/admin/article/articles/${props.channelId}/${model.id}`,
           data: model,
           successMsg: '修改文章已成功',
           beforeSend() {
@@ -423,7 +423,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: `/admin/article/${props.channelId}`,
+          url: `/api/admin/article/articles/${props.channelId}`,
           data: model,
           successMsg: '新增文章已成功',
           beforeSend() {

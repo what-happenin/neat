@@ -245,7 +245,7 @@ function sendSmsMessage() {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/admin/setting/sms/account/test',
+        url: '/api/admin/system/settings/sms/account/test',
         data: datas.smsModel,
         successMsg: '短信已提交成功',
         beforeSend() {

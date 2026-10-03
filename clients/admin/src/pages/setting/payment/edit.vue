@@ -55,14 +55,14 @@ const datas = reactive({
 async function initData() {
   // 加载支付平台列表
   await proxy.$api.request({
-    url: '/admin/payment/view/0',
+    url: '/api/admin/system/payment-configs/view/0',
     success(res) {
       datas.paymentList = res.data
     },
   })
   // 加载站点列表
   await proxy.$api.request({
-    url: '/admin/site/view/0',
+    url: '/api/admin/system/sites/view/0',
     success(res) {
       datas.siteList = res.data
     },
@@ -70,7 +70,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/site/payment/${props.id}`,
+      url: `/api/admin/system/site-payments/${props.id}`,
       loading: true,
       success(res) {
         // 赋值给model
@@ -90,7 +90,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/site/payment/${datas.model.id}`,
+          url: `/api/admin/system/site-payments/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改支付方式已成功',
           beforeSend() {
@@ -108,7 +108,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/site/payment',
+          url: '/api/admin/system/site-payments',
           data: datas.model,
           successMsg: '新增支付方式已成功',
           beforeSend() {

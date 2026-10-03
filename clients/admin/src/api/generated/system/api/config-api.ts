@@ -43,7 +43,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigEmailGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/email`;
+            const localVarPath = `/api/admin/system/config/email`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -77,7 +77,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigEmailPost: async (emailConfig?: EmailConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/email`;
+            const localVarPath = `/api/admin/system/config/email`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -112,7 +112,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigMemberGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/member`;
+            const localVarPath = `/api/admin/system/config/member`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -146,7 +146,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigMemberPost: async (memberConfig?: MemberConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/member`;
+            const localVarPath = `/api/admin/system/config/member`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -181,7 +181,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigSiteBaseGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/site-base`;
+            const localVarPath = `/api/admin/system/config/site-base`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -215,7 +215,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigSiteBasePost: async (siteBaseConfig?: SiteBaseConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/site-base`;
+            const localVarPath = `/api/admin/system/config/site-base`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -250,7 +250,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigSmsGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/sms`;
+            const localVarPath = `/api/admin/system/config/sms`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -284,7 +284,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigSmsPost: async (smsConfig?: SmsConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/sms`;
+            const localVarPath = `/api/admin/system/config/sms`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -319,7 +319,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigStorageGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/storage`;
+            const localVarPath = `/api/admin/system/config/storage`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -353,7 +353,7 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiConfigStoragePost: async (storageConfig?: StorageConfig, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/config/storage`;
+            const localVarPath = `/api/admin/system/config/storage`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

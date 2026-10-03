@@ -44,7 +44,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     proxy.$api.request({
-      url: `/admin/payment/${props.id}`,
+      url: `/api/admin/system/payment-configs/${props.id}`,
       loading: true,
       success(res) {
         // 赋值给model
@@ -62,7 +62,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/payment/${datas.model.id}`,
+          url: `/api/admin/system/payment-configs/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改支付平台已成功',
           beforeSend() {
@@ -80,7 +80,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/payment',
+          url: '/api/admin/system/payment-configs',
           data: datas.model,
           successMsg: '新增支付平台已成功',
           beforeSend() {

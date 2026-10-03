@@ -8,7 +8,7 @@ export const ManagerMenuApi = {
    * 获取所有菜单
    */
   getAllMenus() {
-    return http.get('/admin/manager/menu')
+    return http.get('/api/admin/manager/manager-menus')
   },
 
   /**
@@ -24,7 +24,7 @@ export const ManagerMenuApi = {
    * @param {object} params 查询参数 (keyword, isActive)
    */
   getMenuTree(params) {
-    return http.get('/admin/manager/menu', { params })
+    return http.get('/api/admin/manager/manager-menus', { params })
   },
 
   /**
@@ -32,7 +32,7 @@ export const ManagerMenuApi = {
    * @param {number} id 菜单ID
    */
   getMenu(id) {
-    return http.get(`/admin/manager/menu/${id}`)
+    return http.get(`/api/admin/manager/manager-menus/${id}`)
   },
 
   /**
@@ -40,7 +40,7 @@ export const ManagerMenuApi = {
    * @param {object} data 菜单对象
    */
   createMenu(data) {
-    return http.post('/admin/manager/menu', data)
+    return http.post('/api/admin/manager/manager-menus', data)
   },
 
   /**
@@ -49,7 +49,7 @@ export const ManagerMenuApi = {
    * @param {object} data 菜单对象
    */
   updateMenu(id, data) {
-    return http.put(`/admin/manager/menu/${id}`, data)
+    return http.put(`/api/admin/manager/manager-menus/${id}`, data)
   },
 
   /**
@@ -58,7 +58,7 @@ export const ManagerMenuApi = {
    * @param {Array} patchDoc JSON Patch Document
    */
   patchMenu(id, patchDoc) {
-    return http.patch(`/admin/manager/menu/${id}`, patchDoc)
+    return http.patch(`/api/admin/manager/manager-menus/${id}`, patchDoc)
   },
 
   /**
@@ -66,7 +66,7 @@ export const ManagerMenuApi = {
    * @param {number} id 菜单ID
    */
   deleteMenu(id) {
-    return http.delete(`/admin/manager/menu/${id}`)
+    return http.delete(`/api/admin/manager/manager-menus/${id}`)
   },
 
   /**
@@ -74,13 +74,13 @@ export const ManagerMenuApi = {
    * @param {Array<number>} ids 菜单ID数组
    */
   deleteMenus(ids) {
-    return http.delete(`/admin/manager/menu?ids=${ids.toString()}`)
+    return http.delete(`/api/admin/manager/manager-menus?ids=${ids.toString()}`)
   },
 
   /**
    * 获取上级菜单选项 (用于下拉框)
    */
   getMenuOptions() {
-    return http.get('/admin/manager/menu')
+    return http.get('/api/admin/manager/manager-menus')
   },
 }

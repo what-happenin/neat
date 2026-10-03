@@ -69,7 +69,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/article/category/${props.channelId}/${props.id}`,
+      url: `/api/admin/article/articles/category/${props.channelId}/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -82,7 +82,7 @@ async function initData() {
 
   // 加载父类列表
   await proxy.$api.request({
-    url: `/admin/article/category/${props.channelId}`,
+    url: `/api/admin/article/articles/category/${props.channelId}`,
     success(res) {
       datas.parentList = res.data
     },
@@ -101,7 +101,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/article/category/${props.channelId}/${datas.model.id}`,
+          url: `/api/admin/article/articles/category/${props.channelId}/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改类别已成功',
           beforeSend() {
@@ -118,7 +118,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: `/admin/article/category/${props.channelId}`,
+          url: `/api/admin/article/articles/category/${props.channelId}`,
           data: datas.model,
           successMsg: '新增类别已成功',
           beforeSend() {

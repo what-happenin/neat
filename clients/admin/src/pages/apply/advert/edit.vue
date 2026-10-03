@@ -47,7 +47,7 @@ async function initData() {
   // 修改时赋值
   if (props.id) {
     await proxy.$api.request({
-      url: `/admin/advert/${props.id}`,
+      url: `/api/admin/application/adverts/${props.id}`,
       loading: true,
       success(res) {
         datas.model = res.data
@@ -56,7 +56,7 @@ async function initData() {
   }
   // 加载站点列表
   await proxy.$api.request({
-    url: '/admin/site/view/0',
+    url: '/api/admin/system/sites/view/0',
     success(res) {
       datas.siteList = res.data
     },
@@ -71,7 +71,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         proxy.$api.request({
           method: 'put',
-          url: `/admin/advert/${datas.model.id}`,
+          url: `/api/admin/application/adverts/${datas.model.id}`,
           data: datas.model,
           successMsg: '修改广告位已成功',
           beforeSend() {
@@ -88,7 +88,7 @@ function submitForm() {
       else {
         proxy.$api.request({
           method: 'post',
-          url: '/admin/advert',
+          url: '/api/admin/application/adverts',
           data: datas.model,
           successMsg: '新增广告位已成功',
           beforeSend() {

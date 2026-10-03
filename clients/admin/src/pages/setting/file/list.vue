@@ -21,7 +21,7 @@ const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
 const { fetchApiList } = useListHelpers(proxy.$api)
 
-const uploadUrl = '/api/system/uploads'
+const uploadUrl = '/api/admin/system/uploads'
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${userStore.token.accessToken}`,
 }))
@@ -87,7 +87,7 @@ async function deleteByIds(ids) {
     return
   }
 
-  const url = `/api/system/file-assets?ids=${ids.join(',')}`
+  const url = `/api/admin/system/file-assets?ids=${ids.join(',')}`
   confirmDelete({
     url,
     method: 'delete',

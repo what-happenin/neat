@@ -38,7 +38,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemUploadsDelete: async (fileUri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/uploads`;
+            const localVarPath = `/api/admin/system/uploads`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -76,7 +76,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemUploadsOssCallbackPost: async (ossCallbackDto?: OssCallbackDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/uploads/oss/callback`;
+            const localVarPath = `/api/admin/system/uploads/oss/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -113,7 +113,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemUploadsOssPolicyGet: async (fileName?: string, dirType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/uploads/oss/policy`;
+            const localVarPath = `/api/admin/system/uploads/oss/policy`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -159,7 +159,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemUploadsPost: async (water?: number, thumb?: number, tWidth?: number, tHeight?: number, formCollection?: Array<StringStringValuesKeyValuePair>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/uploads`;
+            const localVarPath = `/api/admin/system/uploads`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -218,7 +218,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
          * @throws {RequiredError}
          */
         apiSystemUploadsRemoteGet: async (uri?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/uploads/remote`;
+            const localVarPath = `/api/admin/system/uploads/remote`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;

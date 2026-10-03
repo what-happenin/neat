@@ -255,7 +255,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/batch`;
+            const localVarPath = `/api/admin/manager/managers/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -306,7 +306,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/export`;
+            const localVarPath = `/api/admin/manager/managers/export`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -419,7 +419,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager`;
+            const localVarPath = `/api/admin/manager/managers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -527,7 +527,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         adminManagerIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdDelete', 'id', id)
-            const localVarPath = `/admin/manager/{id}`
+            const localVarPath = `/api/admin/manager/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -570,7 +570,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         adminManagerIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdGet', 'id', id)
-            const localVarPath = `/admin/manager/{id}`
+            const localVarPath = `/api/admin/manager/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -632,7 +632,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         adminManagerIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdPatch', 'id', id)
-            const localVarPath = `/admin/manager/{id}`
+            const localVarPath = `/api/admin/manager/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -672,7 +672,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         adminManagerIdPut: async (id: number, managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdPut', 'id', id)
-            const localVarPath = `/admin/manager/{id}`
+            const localVarPath = `/api/admin/manager/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -711,7 +711,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         adminManagerIdUnlockPost: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('adminManagerIdUnlockPost', 'id', id)
-            const localVarPath = `/admin/manager/{id}/unlock`
+            const localVarPath = `/api/admin/manager/managers/{id}/unlock`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -746,7 +746,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerImportPost: async (file?: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/import`;
+            const localVarPath = `/api/admin/manager/managers/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -787,7 +787,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerImportTemplateGet: async (format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/import/template`;
+            const localVarPath = `/api/admin/manager/managers/import/template`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -825,7 +825,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerPost: async (managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager`;
+            const localVarPath = `/api/admin/manager/managers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -861,7 +861,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         adminManagerStatusBatchPatch: async (batchStatusDto?: BatchStatusDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/admin/manager/status/batch`;
+            const localVarPath = `/api/admin/manager/managers/status/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -897,7 +897,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersBatchDelete: async (ids?: Array<number>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers/batch`;
+            const localVarPath = `/api/admin/system/managers/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -948,7 +948,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers/export`;
+            const localVarPath = `/api/admin/system/managers/export`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1061,7 +1061,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers`;
+            const localVarPath = `/api/admin/system/managers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1169,7 +1169,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemManagersIdDelete: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdDelete', 'id', id)
-            const localVarPath = `/api/system/managers/{id}`
+            const localVarPath = `/api/admin/system/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1212,7 +1212,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemManagersIdGet: async (id: number, siteId?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdGet', 'id', id)
-            const localVarPath = `/api/system/managers/{id}`
+            const localVarPath = `/api/admin/system/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1274,7 +1274,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemManagersIdPatch: async (id: number, operation?: Array<Operation>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdPatch', 'id', id)
-            const localVarPath = `/api/system/managers/{id}`
+            const localVarPath = `/api/admin/system/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1314,7 +1314,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemManagersIdPut: async (id: number, managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdPut', 'id', id)
-            const localVarPath = `/api/system/managers/{id}`
+            const localVarPath = `/api/admin/system/managers/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1353,7 +1353,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
         apiSystemManagersIdUnlockPost: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('apiSystemManagersIdUnlockPost', 'id', id)
-            const localVarPath = `/api/system/managers/{id}/unlock`
+            const localVarPath = `/api/admin/system/managers/{id}/unlock`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1388,7 +1388,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersImportPost: async (file?: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers/import`;
+            const localVarPath = `/api/admin/system/managers/import`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1429,7 +1429,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersImportTemplateGet: async (format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers/import/template`;
+            const localVarPath = `/api/admin/system/managers/import/template`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1467,7 +1467,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersPost: async (managersEditDto?: ManagersEditDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers`;
+            const localVarPath = `/api/admin/system/managers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1503,7 +1503,7 @@ export const ManagerApiAxiosParamCreator = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         apiSystemManagersStatusBatchPatch: async (batchStatusDto?: BatchStatusDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/system/managers/status/batch`;
+            const localVarPath = `/api/admin/system/managers/status/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
