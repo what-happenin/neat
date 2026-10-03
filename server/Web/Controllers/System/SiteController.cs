@@ -4,6 +4,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
+using Domain.Enums.System;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -58,7 +59,7 @@ namespace Web.Controllers
         [Authorize]
         public async Task<IActionResult> GetCount([FromQuery] BaseParameter searchParam)
         {
-            var result = await _siteService.CountAsync<Sites>(x => searchParam.Status < 0 || x.Status == searchParam.Status);
+            var result = await _siteService.CountAsync<Sites>(x => searchParam.Status < 0 || x.Status == (EnableStatus)searchParam.Status);
             //返回成功200
             return Ok(result);
         }
@@ -87,7 +88,7 @@ namespace Web.Controllers
             var resultFrom = await _siteService.QueryListAsync<Sites>(top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(s => s.Domains),
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //映射成DTO，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SitesDto>>(resultFrom).ShapeData(searchParam.Fields);
@@ -120,7 +121,7 @@ namespace Web.Controllers
                 pageParam.PageIndex,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(s => s.Domains),
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //x-pagination
             var paginationMetadata = new
@@ -290,7 +291,7 @@ namespace Web.Controllers
 
             //查询数据库获取实体
             Sites? model = await _siteService.QueryAsync<Sites>(host,
-                    x => x.Domains.Any(d => d.Domain != null && d.Domain.Equals(host)) || x.IsDefault == 1,
+                    x => x.Domains.Any(d => d.Domain != null && d.Domain.Equals(host)) || x.IsDefault,
                     query => query.Include(s => s.Domains));
             //查询数据库获取实体
             if (model == null)
@@ -326,7 +327,7 @@ namespace Web.Controllers
             var resultFrom = await _siteService.QueryListAsync<Sites>(cacheKey, top,
                 x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
                 query => query.Include(s => s.Domains),
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
 
             //映射成DTO，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<SitesDto>>(resultFrom).ShapeData(searchParam.Fields);

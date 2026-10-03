@@ -1,28 +1,22 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
+using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
 {
     /// <summary>
-    /// 站点列表
+    /// 站点列表 - 一个站点就是一个独立的前台门户配置单元
     /// </summary>
     [Comment("站点列表")]
     [Index(nameof(Name))]
     [Index(nameof(Status))]
     [Index(nameof(IsDefault))]
-    public class Sites
+    public class Sites : AuditableEntity<int>
     {
         /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
-        /// <summary>
-        /// 站点英文名
+        /// 站点英文名 - 站点 URL 路由标识
         /// </summary>
         [Display(Name = "站点英文名")]
         [Comment("站点英文名")]
@@ -102,7 +96,7 @@ namespace Domain.Entities.System
         [Display(Name = "备案号")]
         [Comment("备案号")]
         [StringLength(30)]
-        public string? Crod { get; set; }
+        public string? IcpRecord { get; set; }
 
         /// <summary>
         /// 版权信息
@@ -137,40 +131,25 @@ namespace Domain.Entities.System
         public string? SeoDescription { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        [Comment("排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        [Comment("排序值")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 是否默认站
+        /// 是否默认站点
         /// </summary>
-        [Display(Name = "是否默认站")]
-        [Comment("是否默认站")]
-        public byte IsDefault { get; set; } = 0;
+        [Display(Name = "默认站点")]
+        [Comment("是否默认站点")]
+        public bool IsDefault { get; set; } = false;
 
         /// <summary>
-        /// 状态0正常1禁用
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        [Comment("状态")]
-        public byte Status { get; set; } = 0;
-
-        /// <summary>
-        /// 创建人
-        /// </summary>
-        [Display(Name = "创建人")]
-        [Comment("创建人")]
-        [StringLength(30)]
-        public string? AddBy { get; set; }
-
-        /// <summary>
-        /// 创建时间
-        /// </summary>
-        [Display(Name = "创建时间")]
-        [Comment("创建时间")]
-        public DateTime? AddTime { get; set; } = DateTime.Now;
+        [Comment("启用状态")]
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
 
         /// <summary>
         /// 域名列表

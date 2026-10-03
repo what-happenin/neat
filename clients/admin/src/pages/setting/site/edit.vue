@@ -23,19 +23,19 @@ const datas = reactive({
     name: '',
     title: '',
     dirPath: '',
-    isDefault: 0,
+    isDefault: false,
     logo: '',
     company: '',
     address: '',
     tel: '',
     fax: '',
     email: '',
-    crod: '',
+    icpRecord: '',
     copyright: '',
     seoTitle: '',
     seoKeyword: '',
     seoDescription: '',
-    sortId: 99,
+    sortOrder: 99,
     status: 0,
     domains: [],
   },
@@ -53,7 +53,7 @@ const datas = reactive({
       { required: true, message: '请输入模板目录名', trigger: 'blur' },
       { pattern: /^\w+$/, message: '只能字母数字下划线', trigger: 'blur' },
     ],
-    sortId: [
+    sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
     ],
     domain: [
@@ -170,7 +170,7 @@ initData()
               <el-switch v-model="datas.model.status" :active-value="0" :inactive-value="1" />
             </el-form-item>
             <el-form-item label="是否默认">
-              <el-switch v-model="datas.model.isDefault" :active-value="1" :inactive-value="0" />
+              <el-switch v-model="datas.model.isDefault" :active-value="true" :inactive-value="false" />
             </el-form-item>
             <el-form-item prop="name" label="站点标识">
               <el-input v-model="datas.model.name" placeholder="英文字母,站点URL路由标识" />
@@ -178,11 +178,11 @@ initData()
             <el-form-item prop="dirPath" label="模板目录名">
               <el-input v-model="datas.model.dirPath" placeholder="对应模板目录名" />
             </el-form-item>
-            <el-form-item prop="sortId" label="排序数字">
-              <el-input v-model="datas.model.sortId" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
             <el-form-item v-if="datas.model.id > 0" label="创建时间">
-              {{ datas.model.addBy }}  {{ datas.model.addTime }}
+              {{ datas.model.createdBy }}  {{ datas.model.createdTime }}
             </el-form-item>
           </div>
         </el-tab-pane>
@@ -210,7 +210,7 @@ initData()
               <el-input v-model="datas.model.email" />
             </el-form-item>
             <el-form-item label="网站备案号">
-              <el-input v-model="datas.model.crod" />
+              <el-input v-model="datas.model.icpRecord" />
             </el-form-item>
             <el-form-item label="首页SEO标题">
               <el-input v-model="datas.model.seoTitle" placeholder="自定义的首页标题" />

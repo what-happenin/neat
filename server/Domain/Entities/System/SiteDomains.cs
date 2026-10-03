@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
@@ -10,16 +11,8 @@ namespace Domain.Entities.System
     [Comment("站点域名")]
     [Index(nameof(SiteId))]
     [Index(nameof(Domain))]
-    public class SiteDomains
+    public class SiteDomains : AuditableEntity<int>
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
         /// <summary>
         /// 所属站点ID
         /// </summary>
@@ -43,7 +36,6 @@ namespace Domain.Entities.System
         [Comment("备注说明")]
         [StringLength(512)]
         public string? Remark { get; set; }
-
 
         /// <summary>
         /// 站点信息

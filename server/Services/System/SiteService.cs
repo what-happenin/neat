@@ -37,10 +37,10 @@ namespace Services.System
                 throw new ResponseException($"站点名称[{modelDto.Name}]已存在", ErrorCode.RepeatField);
             }
 
-            //映射成实体
+            //映射成实体（审计字段由 AuditInterceptor 统一填充，这里显式保留创建人以供同事务内引用）
             var model = _mapper.Map<Sites>(modelDto);
-            model.AddBy = _userService.GetUserName();
-            model.AddTime = DateTime.Now;
+            model.CreatedBy = _userService.GetUserName();
+            model.CreatedTime = DateTime.Now;
 
             //开启事务
             using (var transaction = await _context.Database.BeginTransactionAsync())
@@ -62,7 +62,7 @@ namespace Services.System
                         // 无法被角色授权逻辑接受，也无法与控制器上的权限码匹配）
                         Permission = Permissions.System.Site.View,
                         Resource = "Show",
-                        CreatedBy = model.AddBy,
+                        CreatedBy = model.CreatedBy,
                         CreatedTime = DateTime.Now
                     };
                     await _context.Set<ManagerMenus>().AddAsync(navModel);

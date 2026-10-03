@@ -171,7 +171,7 @@ initData()
           <el-table-column prop="title" label="网站名称" min-width="180" />
           <el-table-column prop="isDefault" label="默认" width="80" align="center">
             <template #default="scope">
-              <el-icon v-if="scope.row.isDefault == 1">
+              <el-icon v-if="scope.row.isDefault">
                 <Check />
               </el-icon>
               <el-icon v-else>
@@ -182,11 +182,11 @@ initData()
           <el-table-column label="排序" width="120">
             <template #default="scope">
               <el-input-number
-                v-model="scope.row.sortId"
+                v-model="scope.row.sortOrder"
                 size="small"
                 :min="-99999999"
                 :max="99999999"
-                @change="updateField(scope.row.id, '/sortId', scope.row.sortId)"
+                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
               />
             </template>
           </el-table-column>

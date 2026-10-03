@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using DataAccess.Database;
+using Domain.Enums.System;
 
 namespace DataAccess.Seeders.Config
 {
@@ -23,20 +24,21 @@ namespace DataAccess.Seeders.Config
                     Id = 1,
                     Name = "default",
                     DirPath = "main",
-                    Title = "简序 · Neat - 数字资产智能整理工作台",
-                    IsDefault = 1,
-                    Company = "简序科技",
+                    Title = "NEAT 底座 - 默认站点",
+                    IsDefault = true,
+                    Company = "NEAT",
                     Address = "",
                     Tel = "",
-                    Email = "support@neat.tools",
-                    Crod = "浙ICP备18047156号",
-                    Copyright = "版权所有 © 2024-2026 简序 · Neat. All Rights Reserved. 浙公网安备33070202666835号",
-                    SeoTitle = "简序 · Neat - 数字资产智能整理,数据清洗,文件整理,知识体系构建",
-                    SeoKeyword = "简序,Neat,数据整理,数据清洗,Excel处理,AI数据分析,数字资产管理",
-                    SeoDescription = "简序（Neat）是一个将杂乱数据与非结构化内容，轻松整理为清晰、有序、可复用结构的轻量整理工具。",
-                    SortId = 99,
-                    AddBy = "admin",
-                    AddTime = DateTime.Parse("2024-04-01 09:30:54")
+                    Email = "",
+                    IcpRecord = "",
+                    Copyright = "版权所有 © 2024-2026 NEAT. All Rights Reserved.",
+                    SeoTitle = "NEAT 底座 - 默认站点",
+                    SeoKeyword = "NEAT,底座,管理系统",
+                    SeoDescription = "NEAT 底座默认站点配置，可在后台系统设置中按需修改。",
+                    SortOrder = 99,
+                    Status = EnableStatus.Enabled,
+                    CreatedBy = "admin",
+                    CreatedTime = DateTime.Parse("2024-04-01 09:30:54")
                 }
             };
 

@@ -64,7 +64,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 网站备案号
         /// </summary>
-        public string? WebCrod { get; set; }
+        public string? WebIcpRecord { get; set; }
 
         /// <summary>
         /// 是否关闭网站
@@ -348,7 +348,7 @@ namespace Domain.Dtos.Config
         /// <summary>
         /// 网站备案号
         /// </summary>
-        public string? WebCrod { get; set; }
+        public string? WebIcpRecord { get; set; }
 
         /// <summary>
         /// 是否关闭网站

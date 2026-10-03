@@ -27,5 +27,17 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "备注说明")]
         public string? Remark { get; set; }
+
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        [Display(Name = "创建人")]
+        public string? CreatedBy { get; set; }
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        public DateTime CreatedTime { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.System
 {
@@ -17,13 +18,13 @@ namespace Domain.Dtos.System
         /// 创建人
         /// </summary>
         [Display(Name = "创建人")]
-        public string? AddBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
-        public DateTime AddTime { get; set; } = DateTime.Now;
+        public DateTime CreatedTime { get; set; } = DateTime.Now;
     }
 
     /// <summary>
@@ -99,7 +100,7 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "备案号")]
         [StringLength(30)]
-        public string? Crod { get; set; }
+        public string? IcpRecord { get; set; }
 
         /// <summary>
         /// 版权信息
@@ -130,22 +131,22 @@ namespace Domain.Dtos.System
         public string? SeoDescription { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 默认站点
+        /// 是否默认站点
         /// </summary>
         [Display(Name = "默认站点")]
-        public byte IsDefault { get; set; } = 0;
+        public bool IsDefault { get; set; } = false;
 
         /// <summary>
-        /// 状态(0正常1禁用)
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        public byte Status { get; set; } = 0;
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
 
         /// <summary>
         /// 域名列表

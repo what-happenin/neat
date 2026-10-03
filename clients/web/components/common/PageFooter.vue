@@ -86,7 +86,7 @@ if (listRef.value) {
       <ClientOnly>
         <div class="copyright">
           <span v-html="siteConfig.copyright" />
-          <a target="_blank" href="https://beian.miit.gov.cn">{{ siteConfig.crod }}</a>
+          <a target="_blank" href="https://beian.miit.gov.cn">{{ siteConfig.icpRecord }}</a>
         </div>
       </ClientOnly>
     </div>

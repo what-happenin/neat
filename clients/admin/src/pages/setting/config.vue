@@ -115,7 +115,7 @@ async function saveTab(tabName) {
         webTel: datas.model.webTel,
         webFax: datas.model.webFax,
         webMail: datas.model.webMail,
-        webCrod: datas.model.webCrod,
+        webIcpRecord: datas.model.webIcpRecord,
         webStatus: datas.model.webStatus,
         webCloseReason: datas.model.webCloseReason,
       }
@@ -301,7 +301,7 @@ initData()
               <el-input v-model="datas.model.webMail" placeholder="可空，电子邮箱格式" />
             </el-form-item>
             <el-form-item label="主站备案号">
-              <el-input v-model="datas.model.webCrod" placeholder="可空，控制在128字符内" />
+              <el-input v-model="datas.model.webIcpRecord" placeholder="可空，控制在128字符内" />
             </el-form-item>
             <el-form-item label="网站运行状态">
               <el-switch v-model="datas.model.webStatus" :active-value="0" :inactive-value="1" />
