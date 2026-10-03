@@ -1,6 +1,5 @@
 using Core.Extensions;
 using Core.Infrastructure.Cache;
-using Core.Exceptions;
 using DataAccess.Database;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -9,154 +8,133 @@ using System.Linq.Expressions;
 namespace Services.System
 {
     /// <summary>
-    /// 全国省市区接口实现
+    /// 全国省市区服务 - 行政区划的树形查询、级联删除与批量导入
     /// </summary>
     /// <remarks>
     /// [L0 基础服务]
-    /// 1. 负责行政区划数据
+    /// 1. 只负责行政区划数据本身
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
     public class AreaService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), IAreaService
     {
-        /// <summary>
-        /// 从缓存中返回所有地区目录树
-        /// </summary>
+        /// <inheritdoc />
         public async Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId)
         {
-            string className = nameof(Areas); //获取类名的字符串
-            string classKey = $"{className}:List:{cacheKey}";
-
-            return await _cacheService.GetOrSetAsync(classKey, async () =>
+            return await _cacheService.GetOrSetAsync(ListCacheKey(cacheKey), async () =>
             {
-                //连接数据库
-                var listData = await _context.Set<Areas>().ToListAsync();
-                //调用递归重新生成目录树
-                return await GetChilds(listData, parentId);
+                var all = await LoadAllAsync();
+                return BuildTree(IndexByParent(all), parentId);
             }) ?? [];
         }
 
-        /// <summary>
-        /// 返回所有地区目录树
-        /// </summary>
+        /// <inheritdoc />
         public async Task<IEnumerable<AreasDto>> QueryListAsync(int parentId)
         {
-            //连接数据库
-            var listData = await _context.Set<Areas>().ToListAsync();
-            //调用递归重新生成目录树
-            List<AreasDto> result = await GetChilds(listData, parentId);
-            return result;
+            var all = await LoadAllAsync();
+            return BuildTree(IndexByParent(all), parentId);
         }
 
-        /// <summary>
-        /// 根据条件删除数据(迭代删除)
-        /// </summary>
+        /// <inheritdoc />
         public async Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere)
         {
-            //连接数据库
-            var listData = await _context.Set<Areas>().ToListAsync();//查询所有数据
-            var list = await _context.Set<Areas>().Where(funcWhere).ToListAsync();
-            if (list == null)
+            var all = await LoadAllAsync();
+            var byParent = IndexByParent(all);
+            foreach (var target in all.AsQueryable().Where(funcWhere).ToList())
             {
-                return false;
+                // 命中节点连同其全部后代一起移除，避免先查存在再逐层删
+                _context.RemoveRange(CollectSubtree(byParent, target));
             }
-            foreach (var modelt in list)
-            {
-                await DeleteChilds(listData, modelt.Id);//删除子节点
-                _context.RemoveRange(modelt);//删除当前节点
-            }
-            var result = await SaveAsync();
-            //删除缓存
-            if (result)
-            {
-                await RemoveCacheAsync<Areas>();
-            }
-            return result;
+            return await SaveWithCacheAsync();
         }
 
-        /// <summary>
-        /// 批量导入数据
-        /// </summary>
+        /// <inheritdoc />
         public async Task<bool> ImportAsync(List<AreasImportDto> listDto)
         {
-            //连接数据库
-            await ImportChilds(listDto, 0, 0, "/");
-            //删除缓存
+            await ImportNodesAsync(listDto, parentId: 0, level: 1, parentPath: "/");
             await RemoveCacheAsync<Areas>();
             return true;
         }
 
-        #region 辅助私有方法
-        /// <summary>
-        /// 迭代循环删除
-        /// </summary>
-        private async Task DeleteChilds(IEnumerable<Areas> listData, int parentId)
-        {
-            if (_context == null)
-            {
-                throw new ResponseException("请先连接到数据库");
-            }
-            IEnumerable<Areas> models = listData.Where(x => x.ParentId == parentId);
-            foreach (var modelt in models)
-            {
-                await DeleteChilds(listData, modelt.Id);//迭代
-                _context.RemoveRange(modelt);
-            }
-        }
+        private static string ListCacheKey(string scope) => $"{nameof(Areas)}:List:{scope}";
 
-        /// <summary>
-        /// 迭代循环返回目录树(私有方法)
-        /// </summary>
-        private async Task<List<AreasDto>> GetChilds(IEnumerable<Areas> listData, int parentId)
+        private async Task<List<Areas>> LoadAllAsync()
+            => await _context.Set<Areas>().ToListAsync();
+
+        /// <summary>按父级建立索引；ParentId 为空的历史数据不参与树形组织</summary>
+        private static ILookup<int, Areas> IndexByParent(IEnumerable<Areas> all)
+            => all.Where(static a => a.ParentId.HasValue).ToLookup(static a => a.ParentId!.Value);
+
+        /// <summary>自根节点向下拼装目录树（子节点按排序值升序）</summary>
+        private static List<AreasDto> BuildTree(ILookup<int, Areas> byParent, int parentId)
         {
-            List<AreasDto> listDto = new();
-            IEnumerable<Areas> models = listData.Where(x => x.ParentId == parentId).OrderByBatch("SortOrder");//查找并排序
-            foreach (Areas modelt in models)
+            var nodes = new List<AreasDto>();
+            foreach (var model in byParent[parentId].OrderByBatch("SortOrder"))
             {
-                AreasDto modelDto = new()
+                var node = new AreasDto
                 {
-                    Id = modelt.Id,
-                    ParentId = modelt.ParentId ?? 0,
-                    Name = modelt.Name,
-                    Level = modelt.Level,
-                    SortOrder = modelt.SortOrder
+                    Id = model.Id,
+                    ParentId = model.ParentId ?? 0,
+                    Name = model.Name,
+                    Level = model.Level,
+                    SortOrder = model.SortOrder
                 };
-                modelDto.Children.AddRange(
-                    await GetChilds(listData, modelt.Id)
-                );
-                listDto.Add(modelDto);
+                node.Children.AddRange(BuildTree(byParent, model.Id));
+                nodes.Add(node);
             }
-            return listDto;
+            return nodes;
         }
 
-        /// <summary>
-        /// 批量插入数据
-        /// </summary>
-        private async Task ImportChilds(List<AreasImportDto> listData, int parentId, int parentLevel, string parentPath)
+        /// <summary>广度优先收集某节点及其全部后代</summary>
+        private static List<Areas> CollectSubtree(ILookup<int, Areas> byParent, Areas root)
         {
-            if (_context == null)
+            var collected = new List<Areas> { root };
+            var pending = new Queue<Areas>();
+            pending.Enqueue(root);
+            while (pending.Count > 0)
             {
-                throw new ResponseException("请先连接到数据库");
+                foreach (var child in byParent[pending.Dequeue().Id])
+                {
+                    collected.Add(child);
+                    pending.Enqueue(child);
+                }
             }
-            foreach (AreasImportDto modelDto in listData)
+            return collected;
+        }
+
+        /// <summary>按层级递归写入行政区划，Path 形如 /1/2/3/，依赖自增主键回填</summary>
+        private async Task ImportNodesAsync(List<AreasImportDto> nodes, int parentId, int level, string parentPath)
+        {
+            foreach (var node in nodes)
             {
-                Areas model = new()
+                var model = new Areas
                 {
                     ParentId = parentId,
-                    Name = modelDto.Name ?? string.Empty,
-                    Level = parentLevel + 1,
+                    Name = node.Name ?? string.Empty,
+                    Level = level,
                     Path = parentPath
                 };
                 await _context.Set<Areas>().AddAsync(model);
                 await SaveAsync();
-                // Path 依赖自增主键，落库拿到 Id 后回填 /1/2/3/ 形式的分类路径
+
                 model.Path = $"{parentPath}{model.Id}/";
                 await SaveAsync();
-                if (modelDto.Children != null && modelDto.Children.Count > 0)
+
+                if (node.Children is { Count: > 0 })
                 {
-                    await ImportChilds(modelDto.Children, model.Id, model.Level, model.Path);
+                    await ImportNodesAsync(node.Children, model.Id, level + 1, model.Path);
                 }
             }
         }
-        #endregion
+
+        /// <summary>提交变更，成功则同步清空地区缓存</summary>
+        private async Task<bool> SaveWithCacheAsync()
+        {
+            var saved = await SaveAsync();
+            if (saved)
+            {
+                await RemoveCacheAsync<Areas>();
+            }
+            return saved;
+        }
     }
 }

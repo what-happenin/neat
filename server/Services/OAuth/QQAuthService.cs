@@ -3,96 +3,114 @@ using Core.Exceptions;
 using Contracts;
 using Domain.OAuth.QQ;
 using Domain.Enums.System;
-using Microsoft.AspNetCore.Http;
 using Core.Infrastructure.Http;
 
 namespace Services.OAuth
 {
     /// <summary>
-    /// QQ授权接口实现
+    /// QQ 互联授权服务
     /// </summary>
-    public class QQAuthService(IHttpContextAccessor httpContextAccessor, IOAuthProviderService oAuthService,
-        IOAuthLoginRecordService oAuthLoginService, IEnumerable<IOAuthAccountProvisioner> accountProvisioners, HttpClientWrapper httpClient) : IQQAuthService
+    public class QQAuthService(IOAuthProviderService oAuthService,
+        IOAuthLoginRecordService oAuthLoginService, IEnumerable<IOAuthAccountProvisioner> accountProvisioners,
+        HttpClientWrapper httpClient) : IQQAuthService
     {
-        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IOAuthLoginRecordService _oAuthLoginService = oAuthLoginService;
         private readonly IOAuthAccountProvisioner? _accountProvisioner = accountProvisioners.FirstOrDefault();
         private readonly HttpClientWrapper _http = httpClient;
 
-        /// <summary>
-        /// OAuth2生成授权跳转链接
-        /// </summary>
+        /// <inheritdoc />
         public async Task<string> OAuth2UrlAsync(string? type, string? redirectUri)
         {
-            //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Provider == QQConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
-            if (model == null)
-            {
-                throw new ResponseException("授权平台设置有误，请联系客服");
-            }
-            //state 仅作为回跳校验占位，不再携带站点信息
+            var provider = await RequireProviderAsync(type);
+            // state 仅作为回跳校验占位，不再携带站点信息
             var state = Guid.NewGuid().ToString("N");
-            return $"{QQConfig.OAuthEndpoint}?response_type=code&client_id={model.ClientId}&redirect_uri={redirectUri}&state={state}";
-
+            return $"{QQConfig.OAuthEndpoint}?response_type=code&client_id={provider.ClientId}&redirect_uri={redirectUri}&state={state}";
         }
 
-        /// <summary>
-        /// OAuth2授权账户
-        /// </summary>
+        /// <inheritdoc />
         public async Task<int> OAuth2SignInAsync(string? type, string? code, string? redirectUri)
         {
-            //取得开放平台信息
-            var model = await _oAuthService.QueryAsync<OAuthProviders>(x => x.Provider == QQConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled);
-            if (model == null)
+            var provider = await RequireProviderAsync(type);
+            var accessToken = await ExchangeTokenAsync(provider, code, redirectUri);
+            var openId = await ResolveOpenIdAsync(accessToken);
+
+            // 已授权过的账号直接复用，避免重复开户
+            var record = await _oAuthLoginService.QueryAsync<OAuthLoginRecords>(
+                x => x.Provider == QQConfig.Provider && x.OpenId == openId);
+            if (record != null)
             {
-                throw new ResponseException("授权平台设置有误，请联系客服");
+                return record.UserId ?? 0;
             }
-            //第一步：通过Authorization Code获取Access Token
-            var tokenUrl = $"{QQConfig.TokenEndpoint}?grant_type=authorization_code&client_id={model.ClientId}&client_secret={model.ClientSecret}&code={code}&redirect_uri={redirectUri}&fmt=json";
-            var tokenResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = tokenUrl });
-            var tokenDto = JsonHelper.ToJson<TokenResultDto>(tokenResp.Content);
-            if (tokenDto?.AccessToken == null)
+
+            return await ProvisionAndBindAsync(provider, openId, accessToken);
+        }
+
+        /// <summary>取当前启用的 QQ 开放平台配置</summary>
+        private async Task<OAuthProviders> RequireProviderAsync(string? type)
+            => await _oAuthService.QueryAsync<OAuthProviders>(
+                   x => x.Provider == QQConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled)
+               ?? throw new ResponseException("授权平台设置有误，请联系客服");
+
+        /// <summary>第一步：用授权 code 换取 AccessToken</summary>
+        private async Task<string> ExchangeTokenAsync(OAuthProviders provider, string? code, string? redirectUri)
+        {
+            var url = $"{QQConfig.TokenEndpoint}?grant_type=authorization_code&client_id={provider.ClientId}&client_secret={provider.ClientSecret}&code={code}&redirect_uri={redirectUri}&fmt=json";
+            var (token, body) = await GetJsonAsync<TokenResultDto>(url);
+            if (token?.AccessToken == null)
             {
-                var dic = JsonHelper.ToJson<Dictionary<string, string>>(tokenResp.Content);
-                throw new ResponseException($"获取AccessToken失败，错误码：{dic?["error"]}，请联系客服");
+                throw RemoteFailure("获取AccessToken失败", ReadErrorCode(body));
             }
-            //第二步：获取用户OpenID
-            var openUrl = $"{QQConfig.UserIdentityEndpoint}?access_token={tokenDto.AccessToken}&fmt=json";
-            var openResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = openUrl });
-            var openDto = JsonHelper.ToJson<OpenIdResultDto>(openResp.Content);
-            if (openDto?.OpenId == null)
+            return token.AccessToken;
+        }
+
+        /// <summary>第二步：用 AccessToken 换取用户 OpenId</summary>
+        private async Task<string> ResolveOpenIdAsync(string accessToken)
+        {
+            var url = $"{QQConfig.UserIdentityEndpoint}?access_token={accessToken}&fmt=json";
+            var (identity, body) = await GetJsonAsync<OpenIdResultDto>(url);
+            if (identity?.OpenId == null)
             {
-                var dic = JsonHelper.ToJson<Dictionary<string, string>>(openResp.Content);
-                throw new ResponseException($"获取用户OpenId失败，错误码：{dic?["error"]}，请联系客服");
+                throw RemoteFailure("获取用户OpenId失败", ReadErrorCode(body));
             }
-            //如果用户已授权，则直接返回
-            var loginModel = await _oAuthLoginService.QueryAsync<OAuthLoginRecords>(x => x.Provider == QQConfig.Provider && x.OpenId == openDto.OpenId);
-            if (loginModel != null)
+            return identity.OpenId;
+        }
+
+        /// <summary>第三步：拉取用户资料、交由业务侧开户并登记授权关系</summary>
+        private async Task<int> ProvisionAndBindAsync(OAuthProviders provider, string openId, string accessToken)
+        {
+            var url = $"{QQConfig.UserInfoEndpoint}?access_token={accessToken}&oauth_consumer_key={provider.ClientId}&openid={openId}";
+            var (profile, _) = await GetJsonAsync<UserInfoResultDto>(url);
+            if (profile == null || profile.Ret != "0")
             {
-                return loginModel.UserId ?? 0;
+                throw new ResponseException($"获取用户信息失败，错误码：{profile?.Ret}，错误消息：{profile?.Msg}，请联系客服");
             }
-            //第三步：获取用户信息
-            var userUrl = $"{QQConfig.UserInfoEndpoint}?access_token={tokenDto.AccessToken}&oauth_consumer_key={model.ClientId}&openid={openDto.OpenId}";
-            var userResp = await _http.SendAsync(new Core.Infrastructure.Http.HttpRequest { Url = userUrl });
-            var userDto = JsonHelper.ToJson<UserInfoResultDto>(userResp.Content);
-            if (userDto?.Ret != "0")
-            {
-                throw new ResponseException($"获取用户信息失败，错误码：{userDto?.Ret}，错误消息：{userDto?.Msg}，请联系客服");
-            }
-            //第四步：交由业务侧开户（会员体系通过 IOAuthAccountProvisioner 接入）
+
             var userId = await OAuthAccountProvision.ProvisionAsync(
-                _accountProvisioner, model.Provider, openDto.OpenId, userDto.NickName, userDto.FigureUrl2)
+                _accountProvisioner, provider.Provider, openId, profile.NickName, profile.FigureUrl2)
                 ?? throw new ResponseException("开通账户失败，请联系客服");
-            //第五步：关联用户授权
+
             await _oAuthLoginService.AddAsync(new OAuthLoginRecords
             {
-                OAuthId = model.Id,
-                Provider = model.Provider,
+                OAuthId = provider.Id,
+                Provider = provider.Provider,
                 UserId = userId,
-                OpenId = openDto.OpenId
+                OpenId = openId
             });
             return userId;
         }
+
+        /// <summary>发起 GET 请求并反序列化响应体（同时回传原文用于提取错误码）</summary>
+        private async Task<(T? Data, string? Body)> GetJsonAsync<T>(string url)
+        {
+            var response = await _http.SendAsync(new HttpRequest { Url = url });
+            return (JsonHelper.ToJson<T>(response.Content), response.Content);
+        }
+
+        private static string? ReadErrorCode(string? body)
+            => JsonHelper.ToJson<Dictionary<string, string>>(body)?["error"];
+
+        private static ResponseException RemoteFailure(string stage, string? code)
+            => new($"{stage}，错误码：{code}，请联系客服");
     }
 }
