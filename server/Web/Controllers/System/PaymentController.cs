@@ -8,6 +8,7 @@ using Domain.Enums.System;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using System.Linq.Expressions;
 
 namespace Web.Controllers
 {
@@ -23,220 +24,188 @@ namespace Web.Controllers
         private readonly IPaymentService _paymentService = paymentService;
         private readonly IMapper _mapper = mapper;
 
-        #region 管理员调用接口==========================
         /// <summary>
-        /// 获取列表
+        /// 取启用中的支付方式列表
         /// 示例：/admin/payment/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-
         [PermissionAuthorize(Permissions.System.Payment.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<PaymentsDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<PaymentsDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-            //获取数据库列表
-            var resultFrom = await _paymentService.QueryListAsync<Payments>(top,
-                x => x.Status == EnableStatus.Enabled
-                && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
+            EnsureOrderValid(searchParam, trimLeadingDashOnly: false);
+            EnsureFieldsValid(searchParam);
+
+            var list = await _paymentService.QueryListAsync<Payments>(top,
+                BuildEnabledKeywordFilter(searchParam.Keyword),
                 null,
                 searchParam.OrderBy ?? "SortOrder,Id");
-            //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var resultDto = _mapper.Map<IEnumerable<PaymentsDto>>(resultFrom).ShapeData(searchParam.Fields);
-            //返回成功200
-            return Ok(resultDto);
+            return Ok(_mapper.Map<IEnumerable<PaymentsDto>>(list).ShapeData(searchParam.Fields));
         }
 
         /// <summary>
-        /// 获取分页列表
+        /// 分页查询支付方式（含停用项）
         /// 示例：/admin/payment?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-
         [PermissionAuthorize(Permissions.System.Payment.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<PaymentsDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<PaymentsDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
+            EnsureOrderValid(searchParam, trimLeadingDashOnly: true);
+            EnsureFieldsValid(searchParam);
 
-            //获取数据列表
-            var list = await _paymentService.QueryPageAsync<Payments>(
+            var page = await _paymentService.QueryPageAsync<Payments>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
-                x => string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword)),
+                BuildKeywordFilter(searchParam.Keyword),
                 null,
                 searchParam.OrderBy ?? "Id");
 
-            //x-pagination
-            var paginationMetadata = new
-            {
-                totalCount = list.TotalCount,
-                pageSize = list.PageSize,
-                pageIndex = list.PageIndex,
-                totalPages = list.TotalPages
-            };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
-
-            //映射成DTO
-            var resultDto = _mapper.Map<IEnumerable<PaymentsDto>>(list.Items).ShapeData(searchParam.Fields);
-            return Ok(resultDto);
+            AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
+            return Ok(_mapper.Map<IEnumerable<PaymentsDto>>(page.Items).ShapeData(searchParam.Fields));
         }
 
         /// <summary>
-        /// 根据ID获取数据
+        /// 按 ID 取一条支付方式
         /// 示例：/admin/payment/1
         /// </summary>
         [HttpGet("{id}")]
-
         [PermissionAuthorize(Permissions.System.Payment.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            //检测参数是否合法
+            EnsureFieldsValid(param);
+            var model = await RequirePaymentAsync(id, $"数据[{id}]不存在或已删除");
+            return Ok(_mapper.Map<PaymentsDto>(model).ShapeData(param.Fields));
+        }
+
+        /// <summary>
+        /// 新增一条支付方式
+        /// 示例：/admin/payment/
+        /// </summary>
+        [HttpPost]
+        [PermissionAuthorize(Permissions.System.Payment.Add)]
+        public async Task<IActionResult> Add([FromBody] PaymentsEditDto modelDto)
+        {
+            var model = _mapper.Map<Payments>(modelDto);
+            await _paymentService.AddAsync(model);
+            return Ok(_mapper.Map<PaymentsDto>(model));
+        }
+
+        /// <summary>
+        /// 整体更新一条支付方式
+        /// 示例：/admin/payment/1
+        /// </summary>
+        [HttpPut("{id}")]
+        [PermissionAuthorize(Permissions.System.Payment.Edit)]
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] PaymentsEditDto modelDto)
+        {
+            var model = await RequirePaymentAsync(id, $"数据{id}不存在或已删除");
+            _mapper.Map(modelDto, model);
+            await SaveWithCacheClearAsync();
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 局部更新一条支付方式
+        /// 示例：/admin/payment/1
+        /// Body：[{"op":"replace","path":"/title","value":"新标题"}]
+        /// </summary>
+        [HttpPatch("{id}")]
+        [PermissionAuthorize(Permissions.System.Payment.Edit)]
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<PaymentsEditDto> patchDocument)
+        {
+            var model = await RequirePaymentAsync(id, $"数据{id}不存在或已删除");
+
+            var patched = _mapper.Map<PaymentsEditDto>(model);
+            patchDocument.ApplyTo(patched, ModelState);
+            if (!TryValidateModel(patched))
+            {
+                return ValidationProblem(ModelState);
+            }
+            _mapper.Map(patched, model);
+            await SaveWithCacheClearAsync();
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 删除一条支付方式
+        /// 示例：/admin/payment/1
+        /// </summary>
+        [HttpDelete("{id}")]
+        [PermissionAuthorize(Permissions.System.Payment.Delete)]
+        public async Task<IActionResult> Delete([FromRoute] int id)
+        {
+            // 删除同时会清理该支付方式下的站点接入配置，需先确认记录存在
+            await RequirePaymentAsync(id, $"数据[{id}]不存在或已删除");
+            await _paymentService.DeleteAsync(x => x.Id == id);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 批量删除支付方式（级联清理站点接入配置）
+        /// 示例：/admin/payment?ids=1,2,3
+        /// </summary>
+        [HttpDelete]
+        [PermissionAuthorize(Permissions.System.Payment.Delete)]
+        public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
+        {
+            if (string.IsNullOrWhiteSpace(Ids))
+            {
+                throw new ResponseException("传输参数不可为空");
+            }
+            var paymentIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
+            await _paymentService.DeleteAsync(x => paymentIds.Contains(x.Id));
+            return NoContent();
+        }
+
+        private async Task<Payments> RequirePaymentAsync(int id, string message)
+            => await _paymentService.QueryAsync<Payments>(x => x.Id == id, null) ?? throw new ResponseException(message);
+
+        /// <summary>提交变更并失效支付方式缓存（未走服务层带缓存的方法，需手动清理）</summary>
+        private async Task SaveWithCacheClearAsync()
+        {
+            if (await _paymentService.SaveAsync())
+            {
+                await _paymentService.RemoveCacheAsync<Payments>(true);
+            }
+        }
+
+        private static Expression<Func<Payments, bool>> BuildKeywordFilter(string? keyword)
+            => x => string.IsNullOrWhiteSpace(keyword) || (x.Title != null && x.Title.Contains(keyword));
+
+        /// <summary>前台列表只暴露启用中的支付方式</summary>
+        private static Expression<Func<Payments, bool>> BuildEnabledKeywordFilter(string? keyword)
+            => x => x.Status == EnableStatus.Enabled
+                    && (string.IsNullOrWhiteSpace(keyword) || (x.Title != null && x.Title.Contains(keyword)));
+
+        private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
+            => Response.Headers.Append("x-pagination", JsonHelper.ToJson(new
+            {
+                totalCount,
+                pageSize,
+                pageIndex,
+                totalPages
+            }));
+
+        private static void EnsureFieldsValid(BaseParameter param)
+        {
             if (!param.Fields.IsPropertyExists<PaymentsDto>())
             {
                 throw new ResponseException("请输入正确的属性参数");
             }
-            //查询数据库获取实体
-            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null)
-                ?? throw new ResponseException($"数据[{id}]不存在或已删除");
-
-            //使用AutoMapper转换成ViewModel，根据字段进行塑形
-            var result = _mapper.Map<PaymentsDto>(model).ShapeData(param.Fields);
-            return Ok(result);
         }
 
-        /// <summary>
-        /// 添加一条记录
-        /// 示例：/admin/payment/
-        /// </summary>
-        [HttpPost]
-
-        [PermissionAuthorize(Permissions.System.Payment.Add)]
-        public async Task<IActionResult> Add([FromBody] PaymentsEditDto modelDto)
+        /// <summary>校验排序字段；两种列表接口沿用各自原有的横线前缀处理方式</summary>
+        private static void EnsureOrderValid(BaseParameter searchParam, bool trimLeadingDashOnly)
         {
-            //映射成实体
-            var model = _mapper.Map<Payments>(modelDto);
-            //写入数据库
-            await _paymentService.AddAsync(model);
-            //映射成DTO再返回，否则出错
-            var result = _mapper.Map<PaymentsDto>(model);
-            return Ok(result);
-        }
-
-        /// <summary>
-        /// 修改一条记录
-        /// 示例：/admin/payment/1
-        /// </summary>
-        [HttpPut("{id}")]
-
-        [PermissionAuthorize(Permissions.System.Payment.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] PaymentsEditDto modelDto)
-        {
-            //查找记录
-            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null)
-                ?? throw new ResponseException($"数据{id}不存在或已删除");
-
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
-            _mapper.Map(modelDto, model);
-            var result = await _paymentService.SaveAsync();
-
-            //手动删除缓存
-            if (result)
+            if (searchParam.OrderBy == null)
             {
-                await _paymentService.RemoveCacheAsync<Payments>(true);
+                return;
             }
-
-            return NoContent();
-        }
-
-        /// <summary>
-        /// 局部更新一条记录
-        /// 示例：/admin/payment/1
-        /// Body：[{"op":"replace","path":"/title","value":"new title"}]
-        /// </summary>
-        [HttpPatch("{id}")]
-
-        [PermissionAuthorize(Permissions.System.Payment.Edit)]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<PaymentsEditDto> patchDocument)
-        {
-            var model = await _paymentService.QueryAsync<Payments>(x => x.Id == id, null)
-                ?? throw new ResponseException($"数据{id}不存在或已删除");
-
-            var modelToPatch = _mapper.Map<PaymentsEditDto>(model);
-            patchDocument.ApplyTo(modelToPatch, ModelState);
-            //验证数据是否合法
-            if (!TryValidateModel(modelToPatch))
+            var field = trimLeadingDashOnly ? searchParam.OrderBy.TrimStart('-') : searchParam.OrderBy.Replace("-", "");
+            if (!field.IsPropertyExists<PaymentsDto>())
             {
-                return ValidationProblem(ModelState);
+                throw new ResponseException("请输入正确的排序参数");
             }
-            //更新操作AutoMapper替我们完成，只需要调用保存即可
-            _mapper.Map(modelToPatch, model);
-            var result = await _paymentService.SaveAsync();
-
-            //手动删除缓存
-            if (result)
-            {
-                await _paymentService.RemoveCacheAsync<Payments>(true);
-            }
-
-            return NoContent();
         }
-
-        /// <summary>
-        /// 删除一条记录
-        /// 示例：/admin/payment/1
-        /// </summary>
-        [HttpDelete("{id}")]
-
-        [PermissionAuthorize(Permissions.System.Payment.Delete)]
-        public async Task<IActionResult> Delete([FromRoute] int id)
-        {
-            if (!await _paymentService.ExistsAsync<Payments>(x => x.Id == id))
-            {
-                throw new ResponseException($"数据[{id}]不存在或已删除");
-            }
-            var result = await _paymentService.DeleteAsync(x => x.Id == id);
-
-            return NoContent();
-        }
-
-        /// <summary>
-        /// 批量删除记录(级联数据)
-        /// 示例：/admin/payment?ids=1,2,3
-        /// </summary>
-        [HttpDelete]
-
-        [PermissionAuthorize(Permissions.System.Payment.Delete)]
-        public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
-        {
-            if (Ids == null)
-            {
-                throw new ResponseException("传输参数不可为空");
-            }
-            //将ID列表转换成IEnumerable
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
-            //执行批量删除操作
-            await _paymentService.DeleteAsync(x => listIds.Contains(x.Id));
-
-            return NoContent();
-        }
-        #endregion
     }
 }
-

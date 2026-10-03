@@ -38,8 +38,13 @@ namespace Services.System
         public async Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere)
         {
             var all = await LoadAllAsync();
+            var targets = all.AsQueryable().Where(funcWhere).ToList();
+            if (targets.Count == 0)
+            {
+                return false;
+            }
             var byParent = IndexByParent(all);
-            foreach (var target in all.AsQueryable().Where(funcWhere).ToList())
+            foreach (var target in targets)
             {
                 // 命中节点连同其全部后代一起移除，避免先查存在再逐层删
                 _context.RemoveRange(CollectSubtree(byParent, target));
