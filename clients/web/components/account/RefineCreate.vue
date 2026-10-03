@@ -24,7 +24,7 @@ import SmartRefineStepResult from '@/components/account/refine/wizard/StepResult
 import { useRefineMember } from '~/composables/refine/useRefineMember'
 
 // 获取用户信息 (Nuxt useState)
-const userInfo = useState('dtcms_web_user_info')
+const userInfo = useState('neat_web_user_info')
 
 // --- 业务逻辑 Hook (Business Logic) ---
 // 使用会员版 Hook，封装了状态管理和 API 交互

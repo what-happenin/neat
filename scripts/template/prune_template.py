@@ -1,21 +1,25 @@
 # -*- coding: utf-8 -*-
 # =============================================================================
-# Neat 模板裁剪脚本 · V3.0（白名单 · 保留式）
+# Neat 模板裁剪脚本 · V4.0（白名单 · 保留式 · 自建迁移基线）
 # =============================================================================
 # 用法（在项目根或脚本目录均可）：
 #     python scripts/template/prune_template.py --dry-run     # 预览：只打印将删/将改，不落盘
 #     python scripts/template/prune_template.py               # 正式执行（需当前分支为 template-prune）
-#     python scripts/template/prune_template.py --no-build    # 跳过末尾的编译校验
+#     python scripts/template/prune_template.py --no-build    # 跳过末尾的编译校验与迁移重建
 #
 # 设计（详见 clients/docs/architecture/{standards/domain-module-convention,template/project-template-sop}.md）：
 #   - 白名单：只定义 KEEP_DOMAINS，删除集 = 扫描到的域 − KEEP（新增业务默认被裁，fail-safe）。
 #   - 扫描“规范根目录”的按域子文件夹发现域；Foundation/Abstractions/BackgroundJobs 等基础设施不参与。
 #   - 删域文件夹 + 按 #region({D}) / // Module: {D} / Add{D}Module() 标记清理 5 类中央残留。
+#   - 保留域内部不再做实体级剔除：System 域 21 个实体整体进入公开内核（历史痕迹治理靠重构，
+#     不靠剪裁）；仅丢弃确认无引用的孤儿实体（见 EXTRA_DROP_FILES）。
+#   - 剪裁产出必须自建迁移基线：删掉主项目历史迁移，按剪裁后的模型重建 InitialCreate，
+#     否则剪裁后的迁移文件仍会引用已剪掉的实体。
 #   - 分支护栏（非 template-prune 需 --force）、幂等、UTF-8、末尾自动 dotnet build + pnpm build 校验。
-#   - ⚠️ 保留 Jobs/Content：它不是垂直域，HangfireJobRegistrar 依赖其 DailyStatsAggregationJob。
 #
 # 历史：本体承自 V2.0（黑名单），V2.0 曾因 scripts/dev/ 被删而丢失、后从 git 恢复归档；
-#       V3.0 改为白名单驱动并修正旧版误删 Jobs/Content 的 bug。
+#       V3.0 改为白名单驱动并修正旧版误删 Jobs/Content 的 bug；
+#       V4.0 收敛边界口径（保留域不去实体）、新增剪裁产出迁移基线重建。
 # =============================================================================
 """Neat Template Pruning Script (whitelist / keep-only-core)."""
 
@@ -39,8 +43,6 @@ except Exception:
 KEEP_DOMAINS = {
     # 系统/权限内核
     "System", "Manager", "OAuth", "Notification", "OpenApi",
-    # 通用可复用业务积木
-    "Member", "Payment", "Article", "Order", "Apply",
 }
 
 # 删除时要清扫的所有“按域”目录（其下 {D} 子目录/文件随域删除）
@@ -68,6 +70,15 @@ NON_DOMAIN = {
 SECONDARY_DIR_PATTERNS = [
     "server/Services/BackgroundJobs/Jobs/{D}",
 ]
+
+# 某些共享目录名与域名不一致，需要额外显式清理
+DOMAIN_EXTRA_DROP_DIRS = {
+    "Article": ["server/Services/BackgroundJobs/Jobs/Content"],
+    "Member": ["server/Services/BackgroundJobs/Jobs/Member"],
+}
+DOMAIN_EXTRA_DROP_FILES = {
+    "Article": ["server/DataAccess/Seeders/System/MenuSeeder.Content.cs"],
+}
 # 前端：{kebab}=DataOrg->data-org, {lower}=DataOrg->dataorg
 ADMIN_DIR_PATTERNS = [
     "clients/admin/src/pages/{kebab}",
@@ -87,6 +98,46 @@ EXTENSIONS_DIR = "server/Web/Extensions"
 
 # 额外整体丢弃的目录（demo 种子数据不属于干净底座模板；DemoDataSeeder 未被 DI 注册）
 EXTRA_DROP_DIRS = ["server/DataAccess/Seeders/Demo"]
+
+# 额外丢弃的孤儿实体文件：保留域内部确认无 DbSet / 无 Service / 无 Controller 引用的历史遗留。
+# 注意：System 域其余实体整体保留（历史痕迹治理走重构，不走剪裁）。
+EXTRA_DROP_FILES = [
+    "server/Domain/Entities/System/Platform.cs",
+    "server/Domain/Entities/System/PlatformAddress.cs",
+]
+
+# 迁移基线与启动工程（剪裁产出重建 InitialCreate 用）
+MIGRATIONS_DIR = "server/DataAccess/Migrations"
+MIGRATIONS_ARGS = [
+    "--project", "server/DataAccess",
+    "--startup-project", "server/Web",
+    "--context", "AppDbContext",
+]
+
+
+def rebuild_migrations(root, dry):
+    """剪裁产出的数据库基线必须自建：删掉主项目历史迁移，按剪裁后的模型重建 InitialCreate。
+    主项目的历史迁移保持不变（剪裁是单向快照，不回头影响主干）。"""
+    if not os.path.isdir(os.path.join(root, MIGRATIONS_DIR.replace("/", os.sep))):
+        print(f"  \u2139\ufe0f 未找到迁移目录 {MIGRATIONS_DIR}，跳过迁移重建。")
+        return True
+    if dry:
+        print(f"  \u2736 将清空迁移目录并重建 InitialCreate: {MIGRATIONS_DIR}")
+        return True
+    shutil.rmtree(os.path.join(root, MIGRATIONS_DIR.replace("/", os.sep)))
+    print(f"  \u2713 已清空迁移目录: {MIGRATIONS_DIR}")
+    cmd = ["dotnet", "ef", "migrations", "add", "InitialCreate"] + MIGRATIONS_ARGS
+    print(f"  \u2026 重建迁移基线: {' '.join(cmd)}")
+    try:
+        rc = subprocess.call(cmd, cwd=root, shell=(os.name == "nt"))
+    except Exception as e:
+        print(f"  \u2717 迁移重建无法执行: {e}")
+        return False
+    if rc != 0:
+        print("  \u2717 InitialCreate 重建失败。请确认已安装 dotnet-ef（dotnet tool install -g dotnet-ef）。")
+        return False
+    print("  \u2713 迁移基线已重建为单个 InitialCreate")
+    return True
 
 
 def get_project_root():
@@ -228,7 +279,9 @@ def prune_domain(root, d, dry):
     dirs = {f"{rel}/{d}" for rel in DOMAIN_ROOTS}
     dirs |= {p.format(D=d, kebab=to_kebab(d), lower=d.lower()) for p in SECONDARY_DIR_PATTERNS}
     dirs |= {p.format(D=d, kebab=to_kebab(d), lower=d.lower()) for p in ADMIN_DIR_PATTERNS}
+    dirs |= set(DOMAIN_EXTRA_DROP_DIRS.get(d, []))
     files = {p.format(D=d, kebab=to_kebab(d), lower=d.lower()) for p in ADMIN_FILE_PATTERNS}
+    files |= set(DOMAIN_EXTRA_DROP_FILES.get(d, []))
     acted = False
     for rel in sorted(dirs):
         acted |= delete_dir(root, rel, dry)
@@ -466,6 +519,9 @@ def main():
     # 额外整体丢弃（demo 种子数据，非干净底座内容）
     for rel in EXTRA_DROP_DIRS:
         delete_dir(root, rel, args.dry_run)
+    # 额外丢弃孤儿实体文件（保留域内确认无引用的历史遗留）
+    for rel in EXTRA_DROP_FILES:
+        delete_file(root, rel, args.dry_run)
     # 清理对已丢弃 Demo 种子的残留引用行（DatabaseExtensions 的 using 与 AddScoped）
     scrub_demo_references(root, args.dry_run)
     # 按域命名文件清扫：删掉 Configurations/Extensions 等层里以域名命名的散落文件
@@ -477,17 +533,25 @@ def main():
     print("-" * 60)
 
     if args.dry_run:
+        rebuild_migrations(root, True)
         print("\u2139\ufe0f dry-run 完成：以上为将执行的动作，未改动任何文件。")
         return
 
     print("\u2705 删除与清理完成。")
-    if not args.no_build:
-        ok = run_build_check(root)
-        if not ok:
-            sys.exit(2)
-        print("\n\u2705 编译双绿：可提交并 git push template template-prune:main --force，打 tag。")
-    else:
-        print("\u2139\ufe0f 已跳过编译校验（--no-build）。请手动 dotnet build + pnpm build 确认。")
+
+    if args.no_build:
+        print("\u2139\ufe0f 已跳过迁移重建与编译校验（--no-build）。请手动执行迁移重建 + dotnet build + pnpm build。")
+        return
+
+    # 剪裁产出必须自建数据库基线（主项目历史迁移保持不变）
+    print("  \u2014\u2014 重建迁移基线 ——")
+    if not rebuild_migrations(root, False):
+        sys.exit(3)
+
+    ok = run_build_check(root)
+    if not ok:
+        sys.exit(2)
+    print("\n\u2705 编译双绿：可提交并 git push template template-prune:main --force，打 tag。")
 
 
 if __name__ == "__main__":

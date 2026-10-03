@@ -47,7 +47,7 @@ title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 ```js
 const httpConfig = {
   baseApi: config.baseApi,
-  tokenKey: 'dtcms_admin_token', // Token 存取的 key
+  tokenKey: 'neat_admin_token', // Token 存取的 key
   isRefreshing: false,
   requests: [] // 刷新中的重试队列
 }
@@ -82,7 +82,7 @@ function removeToken() {
 ```
 
 也就是说：
-**Token 是以 JSON 字符串的形式保存在 `localStorage["dtcms_admin_token"]` 里**，里面有两个字段：
+**Token 是以 JSON 字符串的形式保存在 `localStorage["neat_admin_token"]` 里**，里面有两个字段：
 
 ```json
 { "accessToken": "xxx", "refreshToken": "yyy" }

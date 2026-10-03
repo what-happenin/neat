@@ -2,7 +2,7 @@
 export async function useSite(type) {
   // 当前站点信息
   const siteState = async () => {
-    const state = useState('dtcms_web_site')
+    const state = useState('neat_web_site')
     if (!state.value) {
       let host = ''
       if (process.server) {
@@ -26,7 +26,7 @@ export async function useSite(type) {
 
   // 上传配置信息
   const uploadState = async () => {
-    const state = useState('dtcms_web_upload')
+    const state = useState('neat_web_upload')
     if (!state.value) {
       const { data: res } = await useAsyncData('upload', () => useHttp({ url: `/client/setting/uploadconfig` }), { server: false })
       if (res.value) {
@@ -44,7 +44,7 @@ export async function useSite(type) {
 
   // 会员配置信息
   const memberState = async () => {
-    const state = useState('dtcms_web_member')
+    const state = useState('neat_web_member')
     if (!state.value) {
       const { data: res } = await useAsyncData('member', () => useHttp({ url: `/client/setting/memberconfig` }), { server: false })
       if (res.value) {
@@ -62,7 +62,7 @@ export async function useSite(type) {
 
   // 系统配置信息
   const configState = async () => {
-    const state = useState('dtcms_web_config')
+    const state = useState('neat_web_config')
     if (!state.value) {
       const { data: res } = await useAsyncData('config', () => useHttp({ url: `/client/setting/sysconfig` }), { server: false })
       if (res.value) {

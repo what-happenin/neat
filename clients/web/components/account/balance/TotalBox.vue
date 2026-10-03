@@ -13,7 +13,7 @@ const props = defineProps({
   },
 })
 // 获取当前用户信息
-const userInfo = useState('dtcms_web_user_info')
+const userInfo = useState('neat_web_user_info')
 // 声明变量
 const datas = reactive({
   loading: true,

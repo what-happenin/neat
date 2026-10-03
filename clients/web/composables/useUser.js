@@ -2,7 +2,7 @@
 export async function useUser(type) {
   // 当前用户信息
   const infoState = async () => {
-    const state = useState('dtcms_web_user_info')
+    const state = useState('neat_web_user_info')
     if (!state.value) {
       try {
         const res = await fetchApi('/account/member/info')
@@ -19,7 +19,7 @@ export async function useUser(type) {
 
   // 清空用户信息
   const clearState = async () => {
-    const state = useState('dtcms_web_user_info')
+    const state = useState('neat_web_user_info')
     state.value = null
   }
 

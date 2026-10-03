@@ -1,5 +1,5 @@
 // Token 存储的 Key，必须与 request/index.js 中的 httpConfig.tokenKey 保持一致
-const TokenKey = 'dtcms_admin_token'
+const TokenKey = 'neat_admin_token'
 
 /**
  * 获取 Token 对象

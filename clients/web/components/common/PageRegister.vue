@@ -176,7 +176,7 @@ function submitForm() {
   formObj.validate((valid) => {
     if (valid) {
       // 取得推荐人的ID
-      const refId = useState('dtcms_web_ref').value
+      const refId = useState('neat_web_ref').value
       let sendUrl = `/account/member/register`
       if (refId) {
         sendUrl += `?rid=${refId}`

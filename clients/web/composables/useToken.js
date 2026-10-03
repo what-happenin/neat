@@ -1,6 +1,6 @@
 // 获取或写入Token
 export function useToken() {
-  const tokenKey = 'dtcms_web_token'
+  const tokenKey = 'neat_web_token'
   const tokenObj = useCookie(tokenKey, { maxAge: 60 * 60 * 24 * 30 })
 
   // 获取Token

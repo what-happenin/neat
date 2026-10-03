@@ -17,7 +17,7 @@ function resolveIcon(iconName) {
 }
 
 // 获取当前用户信息 (改为非阻塞模式，避免页面卡顿)
-const userInfo = useState('dtcms_web_user_info')
+const userInfo = useState('neat_web_user_info')
 
 // DEBUG: 打印详细日志排查菜单显示问题
 console.log('=== Navbar Debug Start ===')

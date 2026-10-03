@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 // 返回首页
 function backHome() {
-  localStorage.removeItem('dtcms_admin_menu_url')
+  localStorage.removeItem('neat_admin_menu_url')
   router.push('/')
 }
 </script>

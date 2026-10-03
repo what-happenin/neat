@@ -202,7 +202,8 @@ dotnet test  server/Neat.sln           # IntegrationTests 需连通 SQL Server
 底座会以精简快照发布到独立模板仓库，用于快速启动新项目：
 
 - **模板仓库**：<https://gitee.com/allenhong/neat-template>
-- **裁剪策略**：保留 `System`/`Manager`/`OAuth`/`Member`/`Payment`/`Article`/`Order`/`Apply`；删除垂直业务 `DataOrg`/`Learning`/`Testing`
+- **裁剪策略**：只保留系统/权限内核 `System`/`Manager`/`OAuth`/`Notification`/`OpenApi`；`Member`/`Payment`/`Article`/`Order`/`Apply`/`DataOrg`/`Learning`/`Testing` 等业务模块一律不进公开模板
+- **数据库基线**：剪裁产出自建迁移基线（清空历史迁移后重建 `InitialCreate`），主项目历史迁移不受影响
 - **操作流程**：见 `clients/docs/architecture/template/project-template-sop.md`
 
 > 裁剪在临时分支 `template-prune` 上进行，**严禁合并回主干**。
@@ -212,3 +213,5 @@ dotnet test  server/Neat.sln           # IntegrationTests 需连通 SQL Server
 ## 许可证 (License)
 
 MIT License — Copyright © 2024-2026 **简序 · Neat**
+
+发布范围与第三方组件的说明，见 [NOTICE](./NOTICE)。

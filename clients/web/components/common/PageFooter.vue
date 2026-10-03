@@ -77,7 +77,7 @@ if (listRef.value) {
           </div>
         </ClientOnly>
         <div class="btn-box">
-          <a target="_blank" href="http://www.dtcms.net">
+          <a target="_blank" href="https://neatu.com">
             <el-icon><ElIconDownload /></el-icon>
             <span>下载源码</span>
           </a>
