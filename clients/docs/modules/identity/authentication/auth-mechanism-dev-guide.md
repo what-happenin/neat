@@ -11,22 +11,22 @@ title: 身份认证开发文档（Neat 项目）
 ## 1. 模块定位与边界
 
 - 本模块负责：
-  - 用户如何证明“我是我”（用户名密码、手机验证码、第三方登录）；
-  - 系统如何签发与校验 Token（JWT + RefreshToken）；
-  - Token 在什么情况下生效 / 失效；
-  - 密码如何设置 / 重置（策略目前偏基础，可后续增强）。
+    - 用户如何证明“我是我”（用户名密码、手机验证码、第三方登录）；
+    - 系统如何签发与校验 Token（JWT + RefreshToken）；
+    - Token 在什么情况下生效 / 失效；
+    - 密码如何设置 / 重置（策略目前偏基础，可后续增强）。
 - 不负责：
-  - 用户 / 管理员列表、增删改查（由 ManagerService 等模块负责）；
-  - 菜单权限、数据权限、组织架构的具体规则（见对应模块文档）。
+    - 用户 / 管理员列表、增删改查（由 ManagerService 等模块负责）；
+    - 菜单权限、数据权限、组织架构的具体规则（见对应模块文档）。
 
 主要涉及代码：
 
 - 控制器（对外接口）：
-  - `AuthorizeController`
+    - `AuthorizeController`
 - 认证服务：
-  - `JwtTokenService`
+    - `JwtTokenService`
 - 身份模型（只提到关键点）：
-  - `ApplicationUser`、`ApplicationRole`、Identity 相关表（定义在 Model 层与 AppDbContext 中）。
+    - `ApplicationUser`、`ApplicationRole`、Identity 相关表（定义在 Model 层与 AppDbContext 中）。
 
 ---
 
@@ -35,18 +35,18 @@ title: 身份认证开发文档（Neat 项目）
 ### 2.1 使用的框架与库
 
 - ASP.NET Core Identity
-  - 负责：用户模型、密码 Hash、登录验证、锁定策略、密码重置 Token 等。
-  - 核心类型：
-    - `UserManager<ApplicationUser>`
-    - `SignInManager<ApplicationUser>`
-    - `RoleManager<ApplicationRole>`
+    - 负责：用户模型、密码 Hash、登录验证、锁定策略、密码重置 Token 等。
+    - 核心类型：
+        - `UserManager<ApplicationUser>`
+        - `SignInManager<ApplicationUser>`
+        - `RoleManager<ApplicationRole>`
 - JWT（JSON Web Token）
-  - 用作访问接口的凭证（AccessToken）；
-  - 使用对称加密密钥（HMAC-SHA256）签名。
+    - 用作访问接口的凭证（AccessToken）；
+    - 使用对称加密密钥（HMAC-SHA256）签名。
 - 自定义认证服务
-  - `JwtTokenService` 实现 `ITokenService`：
-    - 统一封装登录 / 刷新 / 重置密码 / 生成 Token 等操作；
-    - 使用项目统一的 `IDbContextFactory` + `_context` 访问数据库。
+    - `JwtTokenService` 实现 `ITokenService`：
+        - 统一封装登录 / 刷新 / 重置密码 / 生成 Token 等操作；
+        - 使用项目统一的 `IDbContextFactory` + `_context` 访问数据库。
 
 ### 2.2 配置项
 
@@ -138,9 +138,9 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 
 - 暂未对外暴露独立 API，在服务层提供统一入口；
 - 预期用法：第三方登录完成后，已在本地定位到 userId，直接调用此方法：
-  - 根据 userId 查 `ApplicationUser`；
-  - 校验账号状态；
-  - 调用 `CreateTokenAsync(user.Id)` 生成 Token。
+    - 根据 userId 查 `ApplicationUser`；
+    - 校验账号状态；
+    - 调用 `CreateTokenAsync(user.Id)` 生成 Token。
 
 后续建议（见文末 P1/P2）：
 
@@ -219,8 +219,8 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 - RefreshToken 是**单值模型**（用户只有一个 refreshToken），每次刷新都会生成新的 RefreshToken 并覆盖旧值；
 - AccessToken 的有效期由 JWT 的 `exp` 控制，过期后必须通过 RefreshToken 或重新登录获取新 Token；
 - 未实现：
-  - 多设备 RefreshToken（按设备区分）；
-  - RefreshToken 显式过期时间字段（目前依赖 `LastLoginTime` 和自定义逻辑）。
+    - 多设备 RefreshToken（按设备区分）；
+    - RefreshToken 显式过期时间字段（目前依赖 `LastLoginTime` 和自定义逻辑）。
 
 ---
 
@@ -242,20 +242,20 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 在现有设计下：
 
 - 如果前端使用的是**纯前后端分离 + JWT**：
-  - 登出行为主要是前端删除本地存储的 AccessToken / RefreshToken；
-  - `SignOutAsync` 更多是为 Cookie 身份方案兼容保留（如将来引入 Cookie 认证）。
+    - 登出行为主要是前端删除本地存储的 AccessToken / RefreshToken；
+    - `SignOutAsync` 更多是为 Cookie 身份方案兼容保留（如将来引入 Cookie 认证）。
 
 ### 6.2 Token 失效策略（当前状态）
 
 结合前面逻辑，现在的 Token 失效主要依赖：
 
 - AccessToken：
-  - 通过 JWT 的 `exp` 控制；
-  - 后端中间件在验证 JWT 时会自动拒绝过期 Token（标准行为）。
+    - 通过 JWT 的 `exp` 控制；
+    - 后端中间件在验证 JWT 时会自动拒绝过期 Token（标准行为）。
 - RefreshToken：
-  - 只在数据库中保存当前有效的 RefreshToken；
-  - 刷新时通过 `LastLoginTime` 与当前时间间接限制刷新窗口；
-  - 并没有显式的“刷新 Token 过期时间字段”。
+    - 只在数据库中保存当前有效的 RefreshToken；
+    - 刷新时通过 `LastLoginTime` 与当前时间间接限制刷新窗口；
+    - 并没有显式的“刷新 Token 过期时间字段”。
 
 尚未实现（可作为后续优化）：
 
@@ -325,21 +325,21 @@ JWT 相关配置通过 `IConfiguration` 注入，常见键如下（读取路径�
 结合上文，当前“身份认证”维度已具备：
 
 - 登录：
-  - 用户名 + 密码登录（含图形验证码）；
-  - 手机验证码登录；
-  - 预留第三方 OAuth 登录入口（服务层）。
+    - 用户名 + 密码登录（含图形验证码）；
+    - 手机验证码登录；
+    - 预留第三方 OAuth 登录入口（服务层）。
 - Token 管理：
-  - 使用 JWT AccessToken（携带基本用户 Id、用户名、角色列表）；
-  - RefreshToken 持久化到用户表，每次刷新都会换新的 RefreshToken；
-  - AccessToken 通过标准 JWT `exp` 字段控制有效期。
+    - 使用 JWT AccessToken（携带基本用户 Id、用户名、角色列表）；
+    - RefreshToken 持久化到用户表，每次刷新都会换新的 RefreshToken；
+    - AccessToken 通过标准 JWT `exp` 字段控制有效期。
 - 刷新与会话：
-  - 刷新接口 `/auth/retoken`；
-  - 基于 `LastLoginTime` 实现简单的“刷新窗口”控制；
-  - 登录成功时更新 `LastLoginIp`、`LastLoginTime`。
+    - 刷新接口 `/auth/retoken`；
+    - 基于 `LastLoginTime` 实现简单的“刷新窗口”控制；
+    - 登录成功时更新 `LastLoginIp`、`LastLoginTime`。
 - 密码相关：
-  - 手机 / 邮箱验证码找回密码；
-  - 使用 Identity Token 重置密码；
-  - 具体密码复杂度依赖 Identity 配置。
+    - 手机 / 邮箱验证码找回密码；
+    - 使用 Identity Token 重置密码；
+    - 具体密码复杂度依赖 Identity 配置。
 - 登出：
-  - 通过 `SignInManager.SignOutAsync()` 支持 Cookie 模式；
-  - JWT 模式下主要依赖前端删除 Token。
+    - 通过 `SignInManager.SignOutAsync()` 支持 Cookie 模式；
+    - JWT 模式下主要依赖前端删除 Token。

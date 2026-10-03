@@ -8,6 +8,7 @@ lastUpdated: true
 
 ## 1. 背景与目标
 随着业务发展，大文件（如高清图片、PDF、Excel）上传requirements增加。传统的“后端中转上传”（Proxy Upload）模式存在以下瓶颈：
+
 - **带宽消耗**：文件流经服务器，占用服务器上行带宽，易成为并发瓶颈。
 - **性能损耗**：大文件占用服务器内存和 CPU 资源。
 - **用户体验**：上传速度受限于服务器带宽，而非用户本地网络与 OSS 之间的链路。
@@ -41,6 +42,7 @@ sequenceDiagram
 ```
 
 ### 2.2 适用场景
+
 - **智能精炼 (Smart Refine)**：上传 Excel/PDF 源文件（通常 > 10MB）。
 - **稿件管理**：上传高清图片/视频素材。
 - **通用上传**：逐步替代现有的 `/api/system/uploads` 代理上传。
@@ -54,9 +56,10 @@ sequenceDiagram
 
 - **Endpoint**: `GET /api/system/uploads/oss/policy`
 - **Request**:
-  - `fileName` (string, 必须): 原始文件名（用于生成后缀）。
-  - `dirType` (string, 可选): 目录类型（如 `avatar`, `document`, `smart-refine`），用于区分存储路径。
+    - `fileName` (string, 必须): 原始文件名（用于生成后缀）。
+    - `dirType` (string, 可选): 目录类型（如 `avatar`, `document`, `smart-refine`），用于区分存储路径。
 - **Response**:
+
   ```json
   {
     "accessid": "LTAI5t7...", // OSS AccessKeyId
@@ -74,6 +77,7 @@ sequenceDiagram
 
 - **Endpoint**: `POST /api/system/uploads/oss/callback`
 - **Request**:
+
   ```json
   {
     "objectKey": "upload/202405/01/uuid.xlsx", // 第一步获取的 Key
@@ -83,6 +87,7 @@ sequenceDiagram
     "sha256": "..." // (可选) 前端计算的 Hash，用于防抖
   }
   ```
+
 - **Response**: 返回与原 `UploadController.UpLoadFile` 一致的 `FileDto` 结构。
 
 ---
@@ -96,6 +101,7 @@ sequenceDiagram
 *利用 Aliyun.OSS.SDK 的 `GeneratePostPolicy` 方法。*
 
 **关键逻辑**:
+
 1. **Policy 约束**:
    - `expiration`: 设置短时效（如 5分钟）。
    - `content-length-range`: 限制文件大小（如 1B - 1GB）。
@@ -110,6 +116,7 @@ sequenceDiagram
 
 #### C. 接口抽象 (避免 OSS 强耦合)
 为了兼容未来可能接入的 COS/S3，建议采用以下方式之一扩展接口：
+
 - **方案**: 在 `IFileStorage` 中增加 `GeneratePostPolicy` 方法，并提供默认实现（抛出 `NotSupportedException`）。这样 LocalStorage 不需要改动，仅 OSS 实现该逻辑。
 
 ### 4.2 前端实现 (Vue 3 + Element Plus)
@@ -118,6 +125,7 @@ sequenceDiagram
 不建议直接修改 `StepUpload.vue` 的业务逻辑，而是封装一个支持直传的 Upload 适配器。
 
 **核心逻辑**:
+
 1. **拦截上传 (`before-upload` 或 `http-request`)**:
    - 阻止默认的 Axios POST。
    - 调用 `Pre-sign API` 获取签名。
@@ -151,8 +159,8 @@ sequenceDiagram
 
 - **平滑过渡**: 系统同时支持 `Proxy Upload`（旧接口）和 `Direct Upload`（新接口）。
 - **配置开关**: 在 `appsettings.json` 中配置 `UploadMode: "Local" | "OssProxy" | "OssDirect"`。
-  - 若配置为 `Local`，前端组件回退到普通上传。
-  - 若配置为 `OssDirect`，前端组件启用直传逻辑。
+    - 若配置为 `Local`，前端组件回退到普通上传。
+    - 若配置为 `OssDirect`，前端组件启用直传逻辑。
 - **开发环境**: 本地开发如果没有 OSS，可继续使用 Local 模式，代码层通过 `IFileStorage` 接口隔离，不受影响。
 
 ## 6. 任务分解 (TODO)

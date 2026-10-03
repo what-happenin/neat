@@ -22,9 +22,9 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 典型结构：`{header}.{payload}.{signature}`，三个部分都用 Base64Url 编码。
 
 - Header（头部）：说明这是个 JWT，用什么算法签名，例如：
-  - `{ "alg": "HS256", "typ": "JWT" }`
+    - `{ "alg": "HS256", "typ": "JWT" }`
 - Payload（负载）：实际携带的数据（Claims），例如：
-  - 用户 Id、用户名、角色、签发时间、过期时间等；
+    - 用户 Id、用户名、角色、签发时间、过期时间等；
 - Signature（签名）：服务端用 SecretKey 对前两部分做 HMAC-SHA256，防篡改。
 
 在 Neat 里，生成逻辑在：
@@ -54,14 +54,14 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 在 `CreateTokenAsync` 里构造了这些 Claim：
 
 - 标准时间字段：
-  - `nbf`（Not Before）：当前时间；
-  - `exp`（Expires）：当前时间 + `Authentication:Expired` 分钟（配置）。
+    - `nbf`（Not Before）：当前时间；
+    - `exp`（Expires）：当前时间 + `Authentication:Expired` 分钟（配置）。
 - 用户相关：
-  - `NameIdentifier`：用户 Id；
-  - `Name`：用户名。
+    - `NameIdentifier`：用户 Id；
+    - `Name`：用户名。
 - 角色相关：
-  - 使用 `_userManager.GetRolesAsync(user)` 获取角色名集合；
-  - 每个角色名写一条 `ClaimTypes.Role`。
+    - 使用 `_userManager.GetRolesAsync(user)` 获取角色名集合；
+    - 每个角色名写一条 `ClaimTypes.Role`。
 
 **没有**直接写组织、数据权限等信息：
 这些信息在接口执行时，再通过数据库+中间件计算（例如 DataScopeMiddleware）。
@@ -71,13 +71,13 @@ title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
 在 Neat 里：
 
 - AccessToken：
-  - 就是上面说的 JWT；
-  - 短期有效（用 `exp` 控制）；
-  - 不存数据库。
+    - 就是上面说的 JWT；
+    - 短期有效（用 `exp` 控制）；
+    - 不存数据库。
 - RefreshToken：
-  - 一串随机字符串（用 `RandomNumberGenerator` 生成）；
-  - 存在 `ApplicationUser.RefreshToken` 字段里；
-  - 用于在 AccessToken 过期后换取新 Token。
+    - 一串随机字符串（用 `RandomNumberGenerator` 生成）；
+    - 存在 `ApplicationUser.RefreshToken` 字段里；
+    - 用于在 AccessToken 过期后换取新 Token。
 
 刷新逻辑在：
 `JwtTokenService.GetRefreshTokenAsync`
@@ -101,12 +101,12 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 （具体定义在 Model 层与 AppDbContext，这里只说角色）
 
 - `ApplicationUser`：
-  - Identity 的用户表；
-  - 存储：用户名、邮箱、手机、密码 Hash、锁定信息、状态、OrgId、DataScope 等。
+    - Identity 的用户表；
+    - 存储：用户名、邮箱、手机、密码 Hash、锁定信息、状态、OrgId、DataScope 等。
 - `ApplicationRole`：
-  - Identity 的角色表（如 SuperAdmin、SystemAdmin、SchoolAdmin、Teacher 等）。
+    - Identity 的角色表（如 SuperAdmin、SystemAdmin、SchoolAdmin、Teacher 等）。
 - `ApplicationUserRole`：
-  - 用户与角色之间的多对多关系表。
+    - 用户与角色之间的多对多关系表。
 
 你可以把它们当作“认证基础数据”，上面再叠加你自己的管理员表、菜单表、数据权限表等。
 
@@ -115,11 +115,11 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 在 Neat 的服务层中，经常看到这些注入：
 
 - `UserManager<ApplicationUser>`：
-  - 管理用户相关操作（创建、修改密码、设置邮箱/手机、锁定、解锁、获取角色等）。
+    - 管理用户相关操作（创建、修改密码、设置邮箱/手机、锁定、解锁、获取角色等）。
 - `SignInManager<ApplicationUser>`：
-  - 处理登录逻辑（检查密码是否正确、是否锁定、记录登录失败次数等）。
+    - 处理登录逻辑（检查密码是否正确、是否锁定、记录登录失败次数等）。
 - `RoleManager<ApplicationRole>`：
-  - 负责创建、修改角色，以及查询角色信息。
+    - 负责创建、修改角色，以及查询角色信息。
 
 这些服务都由框架自动注入（通过 DI），不用你自己 new。
 
@@ -137,20 +137,20 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 - 不要自己去比对 `PasswordHash`，一律交给 `SignInManager`；
 - 登录失败次数、锁定策略等，Identity 会根据配置自动执行；
 - 如果你想知道失败原因，可以看返回的 `SignInResult`：
-  - `Succeeded`、`IsLockedOut`、`RequiresTwoFactor` 等。
+    - `Succeeded`、`IsLockedOut`、`RequiresTwoFactor` 等。
 
 ### 4.2 创建用户：只调用 UserManager
 
 典型用法（在 ManagerService.AddAsync 中已有类似逻辑）：
 
 - 创建用户：
-  - `var result = await _userManager.CreateAsync(user, plainPassword);`
-  - 会自动：
-    - 生成密码 Hash；
-    - 校验密码复杂度；
-    - 检查用户名/邮箱是否重复（根据配置）。
+    - `var result = await _userManager.CreateAsync(user, plainPassword);`
+    - 会自动：
+        - 生成密码 Hash；
+        - 校验密码复杂度；
+        - 检查用户名/邮箱是否重复（根据配置）。
 - 设置角色：
-  - `await _userManager.AddToRoleAsync(user, roleName);`
+    - `await _userManager.AddToRoleAsync(user, roleName);`
 
 关键点：
 
@@ -182,8 +182,8 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 
 - 先根据手机/邮箱 + 验证码找到用户；
 - 使用：
-  - `var token = await _userManager.GeneratePasswordResetTokenAsync(user);`
-  - `await _userManager.ResetPasswordAsync(user, token, newPassword);`
+    - `var token = await _userManager.GeneratePasswordResetTokenAsync(user);`
+    - `await _userManager.ResetPasswordAsync(user, token, newPassword);`
 
 Identity 会：
 
@@ -209,16 +209,16 @@ Identity 会：
 总结一下 Neat 当前的设计：
 
 - **Identity** 负责：
-  - 账号的“真伪”：密码对不对、账号有没有被锁；
-  - 账号的“属性”：用户名、邮箱、角色、状态。
+    - 账号的“真伪”：密码对不对、账号有没有被锁；
+    - 账号的“属性”：用户名、邮箱、角色、状态。
 - **JWT** 负责：
-  - 把这些“已经确认过的身份信息”打包成一张签名的票；
-  - 令牌在一段时间内可重复使用，减少数据库压力。
+    - 把这些“已经确认过的身份信息”打包成一张签名的票；
+    - 令牌在一段时间内可重复使用，减少数据库压力。
 - **自定义的 JwtTokenService** 负责把二者串起来：
-  - 登录时 → 调 Identity 先确认账号；
-  - 通过后 → 手工构造 JWT（带上用户 Id 和角色）；
-  - 同时生成 RefreshToken 并更新用户表；
-  - 刷新时 → 通过 RefreshToken + LastLoginTime 再发一张新票。
+    - 登录时 → 调 Identity 先确认账号；
+    - 通过后 → 手工构造 JWT（带上用户 Id 和角色）；
+    - 同时生成 RefreshToken 并更新用户表；
+    - 刷新时 → 通过 RefreshToken + LastLoginTime 再发一张新票。
 
 从使用角度，如果你要在项目里加一个新的登录方式（比如“扫码登录”）：
 
