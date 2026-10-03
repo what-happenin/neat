@@ -39,10 +39,12 @@ namespace Web.Controllers.System
         {
             // 动态权限检查
             string permission = Permissions.System.Setting.View;
+            #region (Member)
             if (type == ConfigType.AccountRegister)
             {
                 permission = Permissions.Member.Setting.View;
             }
+            #endregion
 
             var authResult = await _authorizationService.AuthorizeAsync(User, null, new OperationAuthorizationRequirement() { Name = permission });
             if (!authResult.Succeeded)
