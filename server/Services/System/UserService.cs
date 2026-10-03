@@ -10,13 +10,13 @@ using System.Security.Claims;
 namespace Services.System
 {
     /// <summary>
-    /// Identity用户接口实现
+    /// Identity 用户上下文服务 - 只回答三件事：当前请求是谁、拥有什么权限、凭据如何变更
     /// </summary>
     /// <remarks>
     /// [L0 基础服务]
-    /// 1. 位于基础层，允许引用 Config, File
-    /// 2. 严禁引用 L1 业务模块 ( Member, Article)
-    /// 3. 禁止在 UserService 中处理业务逻辑（如发放会员卡）
+    /// 1. 位于基础层，可以引用 Config、File
+    /// 2. 严禁引用 L1 业务模块（Member、Article）
+    /// 3. 不在本类内承载业务规则（发卡、计息、积分等一律下沉到对应业务模块）
     /// </remarks>
     public class UserService(AppDbContext context,
         UserManager<ApplicationUser> userManager,
@@ -24,52 +24,33 @@ namespace Services.System
         IHttpContextAccessor httpContextAccessor,
         ICacheService cacheService) : BaseService(context, cacheService), IUserService
     {
+        /// <summary>超级管理员角色标识</summary>
+        private const string SuperAdminRole = "SuperAdmin";
+
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
-        /// <summary>
-        /// 获取当前登录用户ID
-        /// </summary>
+        /// <inheritdoc />
         public int GetUserId()
+            => int.TryParse(ReadClaim(ClaimTypes.NameIdentifier), out var userId) ? userId : 0;
+
+        /// <inheritdoc />
+        public string? GetUserName() => ReadClaim(ClaimTypes.Name);
+
+        /// <inheritdoc />
+        public async Task<ApplicationUser?> GetUserAsync()
         {
-            var strUserId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (int.TryParse(strUserId, out int userId))
-            {
-                return userId;
-            }
-            return 0;
+            var userId = ReadClaim(ClaimTypes.NameIdentifier);
+            return userId == null ? null : await _userManager.FindByIdAsync(userId);
         }
 
-        /// <summary>
-        /// 获取当前登录用户名
-        /// </summary>
-        public string? GetUserName()
-        {
-            return _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.Name)?.Value;
-        }
-
-        /// <summary>
-        /// 判断当前登录用户是否超管
-        /// </summary>
+        /// <inheritdoc />
         public async Task<bool> IsSuperAdminAsync()
         {
-            //获得当前用户组
-            var claimsList = _httpContextAccessor.HttpContext.User.Claims.Where(static t => t.Type == ClaimTypes.Role).ToList();
-            if (claimsList == null)
+            foreach (var roleName in ReadRoleNames())
             {
-                return false;
-            }
-            //遍历用户所拥有的角色
-            foreach (var claim in claimsList)
-            {
-                var role = await _roleManager.FindByNameAsync(claim.Value);
-                if (role == null)
-                {
-                    continue;
-                }
-                //如果是超级管理员则直接允许访问
-                if (role.Name.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
+                if (await IsSuperAdminRoleAsync(roleName))
                 {
                     return true;
                 }
@@ -77,124 +58,116 @@ namespace Services.System
             return false;
         }
 
-        /// <summary>
-        /// 获取当前登录用户信息
-        /// </summary>
-        public async Task<ApplicationUser?> GetUserAsync()
-        {
-            if (_httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier) == null)
-            {
-                return null;
-            }
-            var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (userId == null)
-            {
-                return null;
-            }
-            return await _userManager.FindByIdAsync(userId);
-        }
-
-        /// <summary>
-        /// 获取当前登录用户角色所有Claims
-        /// </summary>
+        /// <inheritdoc />
         public async Task<List<Claim>> GetRoleClaimsAsync()
         {
-            List<Claim> claimList = [];
-            //获得当前用户组
-            List<Claim> claimRoleList = _httpContextAccessor.HttpContext.User.Claims.Where(t => t.Type == ClaimTypes.Role).ToList();
-            if (claimRoleList == null)
+            var bag = NewClaimBag();
+            foreach (var roleName in ReadRoleNames())
             {
-                return claimList;
-            }
-            //遍历用户所拥有的角色
-            foreach (var claimRole in claimRoleList)
-            {
-                var role = await _roleManager.FindByNameAsync(claimRole.Value);
-                if (role == null)
+                var role = await _roleManager.FindByNameAsync(roleName);
+                if (role != null)
                 {
-                    continue;
-                }
-                //验证角色的权限是否一致
-                IList<Claim> roleClaims = await _roleManager.GetClaimsAsync(role);
-                if (roleClaims == null)
-                {
-                    continue;
-                }
-                foreach (var claim in roleClaims)
-                {
-                    if (claimList.Any(x => x.Type == claim.Type && x.Value == claim.Value))
-                    {
-                        continue;
-                    }
-                    claimList.Add(claim);
+                    MergeClaims(bag, await _roleManager.GetClaimsAsync(role));
                 }
             }
-            return claimList;
+            return bag;
         }
 
-        /// <summary>
-        /// 获取指定角色所有Claims
-        /// </summary>
-        [Obsolete("这里要重构不要使用UserService里面的用户信息")]
+        /// <inheritdoc />
+        [Obsolete("请改用管理端角色权限查询，本方法仅作兼容保留")]
         public async Task<List<Claim>> GetRoleClaimsAsync(int roleId)
         {
-            List<Claim> claimList = [];
-            //获取角色的Claims
+            var bag = NewClaimBag();
             var role = await _roleManager.FindByIdAsync(roleId.ToString());
-            if (role == null)
+            if (role != null)
             {
-                return claimList;
+                MergeClaims(bag, await _roleManager.GetClaimsAsync(role));
             }
-            IList<Claim> roleClaims = await _roleManager.GetClaimsAsync(role);
-            if (roleClaims == null)
-            {
-                return claimList;
-            }
-            foreach (var claim in roleClaims)
-            {
-                if (claimList.Any(x => x.Type == claim.Type && x.Value == claim.Value))
-                {
-                    continue;
-                }
-                claimList.Add(claim);
-            }
-            return claimList;
+            return bag;
         }
 
-        /// <summary>
-        /// 修改当前用户密码
-        /// </summary>
+        /// <inheritdoc />
         public async Task<bool> UpdatePasswordAsync(PasswordDto modelDto)
         {
-            var userId = (_httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value) ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
-            var model = await _userManager.FindByIdAsync(userId) ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+            var user = await RequireCurrentUserAsync();
+            var (oldPassword, newPassword) = ValidatePasswordChange(modelDto);
+
+            if (!await _userManager.CheckPasswordAsync(user, oldPassword))
+            {
+                throw new ResponseException("旧密码不正确，请重试");
+            }
+
+            var changeResult = await _userManager.ChangePasswordAsync(user, oldPassword, newPassword);
+            if (!changeResult.Succeeded)
+            {
+                throw new ResponseException($"错误代码：{changeResult.Errors.FirstOrDefault()?.Code}");
+            }
+
+            // 改密后强制下线：作废刷新令牌并刷新安全戳，旧令牌立即失效
+            user.RefreshToken = null;
+            user.RefreshTokenExpiredTime = null;
+            user.ForceChangePassword = false;
+            await _userManager.UpdateSecurityStampAsync(user);
+            return true;
+        }
+
+        /// <summary>读取当前请求携带的声明值</summary>
+        private string? ReadClaim(string claimType)
+            => _httpContextAccessor.HttpContext?.User?.FindFirst(claimType)?.Value;
+
+        /// <summary>读取当前请求令牌里的角色名（未回查角色表）</summary>
+        private List<string> ReadRoleNames()
+            => _httpContextAccessor.HttpContext?.User?.Claims
+                .Where(static c => c.Type == ClaimTypes.Role)
+                .Select(static c => c.Value)
+                .ToList() ?? [];
+
+        /// <summary>回查角色表判断该角色是否为超级管理员</summary>
+        private async Task<bool> IsSuperAdminRoleAsync(string roleName)
+        {
+            var role = await _roleManager.FindByNameAsync(roleName);
+            return string.Equals(role?.Name, SuperAdminRole, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>新建声明集合，同一 Type + Value 只保留一条</summary>
+        private static List<Claim> NewClaimBag() => [];
+
+        private static void MergeClaims(List<Claim> bag, IEnumerable<Claim>? claims)
+        {
+            if (claims == null)
+            {
+                return;
+            }
+            foreach (var claim in claims)
+            {
+                if (!bag.Any(x => x.Type == claim.Type && x.Value == claim.Value))
+                {
+                    bag.Add(claim);
+                }
+            }
+        }
+
+        /// <summary>取当前登录用户，未登录或已超时直接抛令牌过期</summary>
+        private async Task<ApplicationUser> RequireCurrentUserAsync()
+        {
+            var userId = ReadClaim(ClaimTypes.NameIdentifier)
+                ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+            return await _userManager.FindByIdAsync(userId)
+                ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+        }
+
+        /// <summary>校验改密入参，返回已确认非空的旧密码与新密码</summary>
+        private static (string OldPassword, string NewPassword) ValidatePasswordChange(PasswordDto modelDto)
+        {
             if (modelDto.Password == null)
             {
                 throw new ResponseException("请输入旧密码");
             }
             if (modelDto.NewPassword == null || modelDto.NewPassword != modelDto.ConfirmPassword)
             {
-                throw new ResponseException("两次输入的密码不一至，请重试");
+                throw new ResponseException("两次输入的密码不一致，请重试");
             }
-            if (!await _userManager.CheckPasswordAsync(model, modelDto.Password))
-            {
-                throw new ResponseException("旧密码不正确，请重试");
-            }
-
-            var result = await _userManager.ChangePasswordAsync(model, modelDto.Password, modelDto.NewPassword);
-            if (!result.Succeeded)
-            {
-                throw new ResponseException($"错误代码：{result.Errors.FirstOrDefault()?.Code}");
-            }
-
-            // 强制下线：清空刷新令牌并更新SecurityStamp
-            model.RefreshToken = null;
-            model.RefreshTokenExpiredTime = null;
-            model.ForceChangePassword = false;
-            await _userManager.UpdateSecurityStampAsync(model);
-
-            return true;
+            return (modelDto.Password, modelDto.NewPassword);
         }
-
     }
 }
