@@ -44,7 +44,7 @@ Neat 项目基于 .NET Core，遵循标准的配置加载顺序。配置项会�
 **errors示例 (❌ Don't do this)**:
 
 ```json
-"AccessKeyId": "LTAI5t8P4avuqzyGWnaJATLX"  // 严禁硬编码真实 Key！
+"AccessKeyId": "LTAI5tPLACEHOLDERNOTAREALKEY"  // 严禁硬编码真实 Key！
 ```
 
 **正确示例 (✅ Do this)**:
