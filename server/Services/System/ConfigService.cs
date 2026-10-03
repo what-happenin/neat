@@ -58,19 +58,6 @@ namespace Services.System
                     return JsonHelper.ToJson<T>(entity.JsonData) ?? new T();
                 }
 
-                // 懒迁移逻辑：如果新结构不存在，尝试从旧的 monolithic SysConfig 读取并映射
-                var legacyEntity = await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == "SysConfig");
-                if (legacyEntity != null && !string.IsNullOrEmpty(legacyEntity.JsonData))
-                {
-                    var legacyDto = JsonHelper.ToJson<SysConfigDto>(legacyEntity.JsonData);
-                    if (legacyDto != null)
-                    {
-                        // 鸭子类型映射：通过 JSON 序列化/反序列化，提取 T 所需字段
-                        string legacyJson = JsonHelper.ToJson(legacyDto);
-                        return JsonHelper.ToJson<T>(legacyJson) ?? new T();
-                    }
-                }
-
                 return new T();
             }) ?? new T();
         }

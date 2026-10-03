@@ -91,20 +91,12 @@ namespace DataAccess.Seeders.System
                         }
                         else
                         {
-                            // 存在则更新
+                            // 存在则更新（写回 CategoryEntity 的字段）
                             existingMenu.ParentId = menu.ParentId;
-                            // Update base CategoryEntity properties
-                            existingMenu.ParentId = menu.ParentId;
-
                             existingMenu.ChannelId = menu.ChannelId;
-                            existingMenu.Name = menu.Name; // Title -> Name
+                            existingMenu.Name = menu.Name;
                             existingMenu.Code = menu.Code;
                             existingMenu.Permission = menu.Permission;
-
-                            // Legacy properties (mapped to new ones or kept for compatibility)
-                            // existingMenu.Title = menu.Title; // Title is Name now
-                            // existingMenu.SubTitle = menu.SubTitle;
-
                             existingMenu.Icon = menu.Icon;
                             existingMenu.LinkUrl = menu.LinkUrl;
                             existingMenu.Component = menu.Component;
@@ -119,7 +111,7 @@ namespace DataAccess.Seeders.System
                             existingMenu.Level = menu.Level;
                             existingMenu.Path = menu.Path;
 
-                            // Legacy mapping
+                            // 旧的菜单权限模型字段（新授权走 Permission）
                             existingMenu.Controller = menu.Controller;
                             existingMenu.Resource = menu.Resource;
 

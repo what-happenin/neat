@@ -14,9 +14,9 @@ namespace DataAccess.Seeders.System
         public string RouterPath { get; set; }
         public bool IsSystem { get; set; }
         public bool IsHidden { get; set; }
-        public int SortId { get; set; }
+        public int SortOrder { get; set; }
 
-        // Legacy support
+        // 旧的菜单权限模型字段（新授权走 Permission，这里仅保留菜单落库所需的兼容字段）
         public string Controller { get; set; }
         public string Resource { get; set; }
 
@@ -63,9 +63,9 @@ namespace DataAccess.Seeders.System
             var menu = new ManagerMenus
             {
                 Id = Id,
-                ParentId = parentId ?? 0, // Legacy int ParentId
+                ParentId = parentId ?? 0,
                 Code = Code,
-                Name = Title, // Title maps to base.Name
+                Name = Title,
                 Permission = Permission,
                 LinkUrl = LinkUrl,
                 Icon = Icon,
@@ -73,14 +73,12 @@ namespace DataAccess.Seeders.System
                 RouterPath = RouterPath,
                 IsSystem = IsSystem,
                 IsHidden = IsHidden,
-                SortOrder = SortId,
+                SortOrder = SortOrder,
                 IsActive = true,
                 Level = parentId == null ? 1 : parentPath.Split('/', StringSplitOptions.RemoveEmptyEntries).Length + 1,
                 Path = $"{parentPath}{Id}/",
-
-                // Legacy
                 Controller = Controller,
-                // Resource = Resource // Moved logic below to handle cleanup
+                // Resource 由下方逻辑统一处理（含 ChannelId 解析）
             };
 
             // Parse ChannelId from Resource (e.g., "Article@1")

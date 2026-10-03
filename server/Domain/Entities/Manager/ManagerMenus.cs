@@ -120,7 +120,7 @@ namespace Domain.Entities.Manager
         public bool IsHidden { get; set; } = false;
         #endregion
 
-        // Legacy Fields (To be deprecated)
+        // 旧的菜单权限模型字段：新授权统一走 Permission，这两个字段仅用于兼容菜单落库数据
         [Obsolete("Use Permission instead")]
         [Display(Name = "控制器")]
         [Comment("控制器")]
