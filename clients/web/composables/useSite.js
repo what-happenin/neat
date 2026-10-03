@@ -42,18 +42,18 @@ export async function useSite(type) {
     return state.value
   }
 
-  // 会员配置信息
-  const memberState = async () => {
-    const state = useState('neat_web_member')
+  // 账户注册设置
+  const accountRegisterState = async () => {
+    const state = useState('neat_web_account_register')
     if (!state.value) {
-      const { data: res } = await useAsyncData('member', () => useHttp({ url: `/client/setting/memberconfig` }), { server: false })
+      const { data: res } = await useAsyncData('accountRegister', () => useHttp({ url: `/client/setting/accountregister` }), { server: false })
       if (res.value) {
         state.value = res.value.data
       }
       else {
         throw createError({
           statusCode: 500,
-          statusMessage: '无法找到会员配置信息，请联系管理员。',
+          statusMessage: '无法找到账户注册设置，请联系管理员。',
         })
       }
     }
@@ -83,8 +83,8 @@ export async function useSite(type) {
       return await siteState()
     case 'upload':
       return await uploadState()
-    case 'member':
-      return await memberState()
+    case 'accountRegister':
+      return await accountRegisterState()
     default:
       return await configState()
   }

@@ -79,7 +79,7 @@ const datas = reactive({
 async function initData() {
   // 修改时赋值
   await proxy.$api.request({
-    url: `/admin/setting/memberconfig`,
+    url: `/admin/setting/accountregister`,
     success(res) {
       datas.model = res.data
     },
@@ -93,7 +93,7 @@ function submitForm() {
       // Id大于0则修改，否则添加
       proxy.$api.request({
         method: 'put',
-        url: `/admin/setting/memberconfig`,
+        url: `/admin/setting/accountregister`,
         data: datas.model,
         successMsg: '会员设置已修改成功',
         beforeSend() {

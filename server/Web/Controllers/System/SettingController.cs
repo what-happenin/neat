@@ -160,10 +160,10 @@ namespace Web.Controllers.System
 
         #region (Member)
         /// <summary>
-        /// 修改会员配置
-        /// 示例：/admin/setting/memberconfig
+        /// 修改账户注册设置
+        /// 示例：/admin/setting/accountregister
         /// </summary>
-        [HttpPut("memberconfig")]
+        [HttpPut("accountregister")]
         [Obsolete("请使用 ConfigController 相关接口替代")]
         [PermissionAuthorize(Permissions.Member.Setting.Edit)]
         public async Task<IActionResult> Update([FromBody] AccountRegisterConfig modelDto)

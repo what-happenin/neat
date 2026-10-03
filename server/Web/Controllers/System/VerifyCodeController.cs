@@ -99,21 +99,21 @@ namespace Web.Controllers
             {
                 throw new ResponseException("会员设置有误，请联系管理员");
             }
-            var memberConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData2.JsonData);
-            if (memberConfig == null)
+            var registerConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData2.JsonData);
+            if (registerConfig == null)
             {
                 throw new ResponseException("会员设置格式有误，请联系管理员");
             }
             //生成验证码
-            var code = UtilConvert.Number(memberConfig.RegCodeLength);
+            var code = UtilConvert.Number(registerConfig.RegCodeLength);
             //替换模板变量
             var smsContent = template.Content;
             smsContent = smsContent.Replace("{webname}", siteConfig.WebName);
             smsContent = smsContent.Replace("{weburl}", siteConfig.WebUrl);
             smsContent = smsContent.Replace("{webtel}", siteConfig.WebTel);
             smsContent = smsContent.Replace("{code}", code);
-            smsContent = smsContent.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
-            smsContent = smsContent.Replace("{min}", memberConfig.RegSmsExpired.ToString());
+            smsContent = smsContent.Replace("{valid}", registerConfig.RegSmsExpired.ToString());
+            smsContent = smsContent.Replace("{min}", registerConfig.RegSmsExpired.ToString());
 
             //开始发送短信
             await _smsService.Send(new SmsMessageDto
@@ -125,8 +125,8 @@ namespace Web.Controllers
             //写入缓存
             var key = Guid.NewGuid().ToString(); //获取缓存Key
             var secret = _md5HashingService.Hash32(mobile + code); //将key和手机号码加密放入缓存中，保证一致性
-            await _cacheService.SetAsync(cacheKey, mobile, TimeSpan.FromMinutes(memberConfig.RegCodeCtrl)); //设置请求间隔限制
-            await _cacheService.SetAsync(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
+            await _cacheService.SetAsync(cacheKey, mobile, TimeSpan.FromMinutes(registerConfig.RegCodeCtrl)); //设置请求间隔限制
+            await _cacheService.SetAsync(key, secret, TimeSpan.FromMinutes(registerConfig.RegSmsExpired));
             return Ok(new
             {
                 CodeKey = key
@@ -165,18 +165,18 @@ namespace Web.Controllers
             }
             var jsonData2 = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
                 ?? throw new ResponseException("会员设置有误，请联系管理员");
-            var memberConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData2.JsonData)
+            var registerConfig = JsonHelper.ToJson<AccountRegisterConfig>(jsonData2.JsonData)
                 ?? throw new ResponseException("会员设置格式有误，请联系管理员");
 
             //生成验证码
-            var code = UtilConvert.GetCheckCode(memberConfig.RegCodeLength);
+            var code = UtilConvert.GetCheckCode(registerConfig.RegCodeLength);
             //替换模板变量
             string content = template.Content;
             content = content.Replace("{webname}", siteConfig.WebName);
             content = content.Replace("{weburl}", siteConfig.WebUrl);
             content = content.Replace("{webtel}", siteConfig.WebTel);
             content = content.Replace("{code}", code);
-            content = content.Replace("{valid}", memberConfig.RegSmsExpired.ToString());
+            content = content.Replace("{valid}", registerConfig.RegSmsExpired.ToString());
             //发送邮件
             try
             {
@@ -199,7 +199,7 @@ namespace Web.Controllers
             //写入缓存
             var key = Guid.NewGuid().ToString(); //获取缓存Key
             var secret = _md5HashingService.Hash32(email + code); //将邮箱+验证码加密放入缓存中，保证一致性
-            await _cacheService.SetAsync(key, secret, TimeSpan.FromMinutes(memberConfig.RegSmsExpired));
+            await _cacheService.SetAsync(key, secret, TimeSpan.FromMinutes(registerConfig.RegSmsExpired));
             return Ok(new
             {
                 CodeKey = key

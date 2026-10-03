@@ -21,7 +21,7 @@ const phoneFormRef = ref(null)
 const emailFormRef = ref(null)
 // 获取当前站点信息
 const siteConfig = await useSite('site')
-const memberConfig = await useSite('member')
+const registerConfig = await useSite('accountRegister')
 // 声明变量
 const datas = reactive({
   activeName: 'name',
@@ -153,7 +153,7 @@ function handleAgree(val) {
 }
 // 提交表单
 function submitForm() {
-  if (memberConfig.regRules === 1 && !datas.agree) {
+  if (registerConfig.regRules === 1 && !datas.agree) {
     ElMessage.warning('提示，请先阅读并同意隐私协议')
     return
   }
@@ -241,7 +241,7 @@ initData()
               </template>
             </el-input>
           </el-form-item>
-          <div v-if="memberConfig.regRules === 1" class="foot-box">
+          <div v-if="registerConfig.regRules === 1" class="foot-box">
             <el-checkbox v-model="datas.agree" label="同意隐私协议" />
             <a @click="datas.agreeDialog = true">《用户隐私全文》</a>
           </div>
@@ -270,7 +270,7 @@ initData()
               </template>
             </el-input>
           </el-form-item>
-          <div v-if="memberConfig.regRules === 1" class="foot-box">
+          <div v-if="registerConfig.regRules === 1" class="foot-box">
             <el-checkbox v-model="datas.agree" label="同意隐私协议" />
             <a @click="datas.agreeDialog = true">《用户隐私全文》</a>
           </div>
@@ -299,7 +299,7 @@ initData()
               </template>
             </el-input>
           </el-form-item>
-          <div v-if="memberConfig.regRules === 1" class="foot-box">
+          <div v-if="registerConfig.regRules === 1" class="foot-box">
             <el-checkbox v-model="datas.agree" label="同意隐私协议" />
             <a @click="datas.agreeDialog = true">《用户隐私全文》</a>
           </div>
@@ -314,7 +314,7 @@ initData()
   </div>
   <!-- 协议全文 -->
   <el-dialog v-model="datas.agreeDialog" title="用户隐私协议" width="80%" draggable :fullscreen="false">
-    <div style="max-height:70vh;overflow-y:auto;" v-html="memberConfig.regRulesTxt" />
+    <div style="max-height:70vh;overflow-y:auto;" v-html="registerConfig.regRulesTxt" />
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="handleAgree(0)">
