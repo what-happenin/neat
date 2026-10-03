@@ -9,7 +9,7 @@ export const ManagerRoleApi = {
    * @param {object} params 查询参数
    */
   getRoles(params) {
-    return http.get('/api/admin/system/manager-roles', {
+    return http.get('/api/admin/manager/manager-roles', {
       params,
       returnRaw: true,
     })
@@ -20,7 +20,7 @@ export const ManagerRoleApi = {
    * @param {number} id 角色ID
    */
   getRole(id) {
-    return http.get(`/api/admin/system/manager-roles/${id}`)
+    return http.get(`/api/admin/manager/manager-roles/${id}`)
   },
 
   /**
@@ -28,7 +28,7 @@ export const ManagerRoleApi = {
    * @param {object} data 角色对象
    */
   createRole(data) {
-    return http.post('/api/admin/system/manager-roles', data)
+    return http.post('/api/admin/manager/manager-roles', data)
   },
 
   /**
@@ -37,7 +37,7 @@ export const ManagerRoleApi = {
    * @param {object} data 角色对象
    */
   updateRole(id, data) {
-    return http.put(`/api/admin/system/manager-roles/${id}`, data)
+    return http.put(`/api/admin/manager/manager-roles/${id}`, data)
   },
 
   /**
@@ -46,7 +46,7 @@ export const ManagerRoleApi = {
    * @param {Array} patchDoc JSON Patch Document
    */
   patchRole(id, patchDoc) {
-    return http.patch(`/api/admin/system/manager-roles/${id}`, patchDoc)
+    return http.patch(`/api/admin/manager/manager-roles/${id}`, patchDoc)
   },
 
   /**
@@ -55,7 +55,7 @@ export const ManagerRoleApi = {
    */
   deleteRoles(ids) {
     const queryString = ids.map(id => `ids=${id}`).join('&')
-    return http.delete(`/api/admin/system/manager-roles/batch?${queryString}`)
+    return http.delete(`/api/admin/manager/manager-roles/batch?${queryString}`)
   },
 
   /**
@@ -63,14 +63,7 @@ export const ManagerRoleApi = {
    * Used in authorize.vue
    */
   getRoleMenuTree() {
-    return http.get('/api/admin/system/manager-roles/menu-tree')
-  },
-
-  /**
-   * 保存角色权限 (Old endpoint, kept for compatibility)
-   */
-  saveRoleMenus(roleId, menuIds) {
-    return http.post(`/api/admin/system/manager-roles/${roleId}/menus`, menuIds)
+    return http.get('/api/admin/manager/manager-roles/menu-tree')
   },
 
   /**
@@ -78,7 +71,7 @@ export const ManagerRoleApi = {
    * @param {number} id 角色ID
    */
   getAuthorize(id) {
-    return http.get(`/api/admin/system/manager-roles/${id}/authorize`)
+    return http.get(`/api/admin/manager/manager-roles/${id}/authorize`)
   },
 
   /**
@@ -87,6 +80,6 @@ export const ManagerRoleApi = {
    * @param {object} data { roleId, dataScope, menuIds }
    */
   saveAuthorize(id, data) {
-    return http.put(`/api/admin/system/manager-roles/${id}/authorize`, data)
+    return http.put(`/api/admin/manager/manager-roles/${id}/authorize`, data)
   },
 }

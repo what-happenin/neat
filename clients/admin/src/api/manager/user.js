@@ -86,6 +86,6 @@ export const ManagerUserApi = {
    * 获取管理员角色选项
    */
   getRoleOptions() {
-    return http.get('/api/admin/manager/manager-roles/view/0')
+    return http.get('/api/admin/manager/manager-roles/view/500')
   },
 }

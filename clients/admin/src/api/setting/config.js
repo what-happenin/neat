@@ -39,9 +39,9 @@ export const ConfigApi = {
 
   // --- 会员配置 ---
   getMember() {
-    return request.request({ url: '/api/admin/system/config/member', method: 'get' })
+    return request.request({ url: '/api/admin/system/config/register', method: 'get' })
   },
   saveMember(data) {
-    return request.request({ url: '/api/admin/system/config/member', method: 'post', data })
+    return request.request({ url: '/api/admin/system/config/register', method: 'post', data })
   },
 }

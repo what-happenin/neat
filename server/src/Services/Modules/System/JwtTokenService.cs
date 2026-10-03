@@ -10,6 +10,7 @@ using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -30,6 +31,7 @@ namespace Services.Modules.System
     public class JwtTokenService(AppDbContext context,
         IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor,
+        IHostEnvironment hostEnvironment,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         RoleManager<ApplicationRole> roleManager,
@@ -38,6 +40,7 @@ namespace Services.Modules.System
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+        private readonly IHostEnvironment _hostEnvironment = hostEnvironment;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
@@ -50,14 +53,17 @@ namespace Services.Modules.System
         {
             //连接数据库
 
-            //检查验证码
-            var code = await _cacheService.GetAsync<string>(loginDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
-            if (code.ToString()?.ToLower() != loginDto.CodeValue?.ToLower())
+            //检查验证码（开发/本地环境豁免，方便自动化测试；生产环境强制校验）
+            if (!IsVerificationBypassed())
             {
-                throw new ResponseException("验证码有误，请重试");
+                var code = await _cacheService.GetAsync<string>(loginDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
+                if (code.ToString()?.ToLower() != loginDto.CodeValue?.ToLower())
+                {
+                    throw new ResponseException("验证码有误，请重试");
+                }
+                //验证完毕，删除验证码
+                await _cacheService.RemoveAsync(loginDto.CodeKey ?? string.Empty);
             }
-            //验证完毕，删除验证码
-            await _cacheService.RemoveAsync(loginDto.CodeKey ?? string.Empty);
 
             var user = await FindUserForPasswordLoginAsync(loginDto);
 
@@ -83,6 +89,14 @@ namespace Services.Modules.System
             //生成Token
             return await CreateTokenAsync(user.Id);
         }
+
+        /// <summary>
+        /// 是否豁免图形验证码校验：开发(Development)或本地(Local)环境为 true，便于自动化/AI 测试。
+        /// 生产环境返回 false，仍强制校验验证码。
+        /// </summary>
+        private bool IsVerificationBypassed()
+            => _hostEnvironment.IsDevelopment()
+               || _hostEnvironment.EnvironmentName.Equals("Local", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// 手机验证码登录

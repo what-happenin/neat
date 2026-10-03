@@ -33,7 +33,7 @@ const datas = reactive({
 // 初始化数据
 function initData() {
   proxy.$api.request({
-    url: '/verifycode',
+    url: '/api/admin/system/verify-codes',
     success(res) {
       datas.model.codeKey = res.data.key
       datas.imgSrc = res.data.data
@@ -49,7 +49,7 @@ function submitForm(formName) {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/auth/login',
+        url: '/api/client/v1/auth/login',
         data: datas.model,
         beforeSend() {
           datas.btnLoading = true

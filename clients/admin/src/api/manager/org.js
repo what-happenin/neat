@@ -9,7 +9,7 @@ export const ManagerOrgApi = {
    * @param {object} params { keyword, isActive, parentId }
    */
   getOrgTree(params) {
-    return http.get('/api/admin/system/sysorg/tree', { params })
+    return http.get('/api/admin/system/sys-org/tree', { params })
   },
 
   /**
@@ -17,7 +17,7 @@ export const ManagerOrgApi = {
    * @param {object} params { keyword, isActive, parentId }
    */
   getOrgOptions(params) {
-    return http.get('/api/admin/system/sysorg/options', { params })
+    return http.get('/api/admin/system/sys-org/options', { params })
   },
 
   /**
@@ -25,7 +25,7 @@ export const ManagerOrgApi = {
    * @param {number} id
    */
   getOrg(id) {
-    return http.get(`/api/admin/system/sysorg/${id}`)
+    return http.get(`/api/admin/system/sys-org/${id}`)
   },
 
   /**
@@ -33,7 +33,7 @@ export const ManagerOrgApi = {
    * @param {object} data
    */
   createOrg(data) {
-    return http.post('/api/admin/system/sysorg', data)
+    return http.post('/api/admin/system/sys-org', data)
   },
 
   /**
@@ -42,7 +42,7 @@ export const ManagerOrgApi = {
    * @param {object} data
    */
   updateOrg(id, data) {
-    return http.put(`/api/admin/system/sysorg/${id}`, data)
+    return http.put(`/api/admin/system/sys-org/${id}`, data)
   },
 
   /**
@@ -51,7 +51,7 @@ export const ManagerOrgApi = {
    * @param {Array} patchDoc JSON Patch Document
    */
   patchOrg(id, patchDoc) {
-    return http.patch(`/api/admin/system/sysorg/${id}`, patchDoc)
+    return http.patch(`/api/admin/system/sys-org/${id}`, patchDoc)
   },
 
   /**
@@ -59,7 +59,7 @@ export const ManagerOrgApi = {
    * @param {number} id
    */
   deleteOrg(id) {
-    return http.delete(`/api/admin/system/sysorg/${id}`)
+    return http.delete(`/api/admin/system/sys-org/${id}`)
   },
 
   /**
