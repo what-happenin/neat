@@ -415,6 +415,55 @@ def scrub_region_blocks(root, domains, dry):
     return count
 
 
+def scrub_module_markers(root, domains, dry):
+    """清理 `// Module: {D}` 模块标记行，以及标记后紧跟的 using 行。
+
+    标记行是给剪裁用的“待清扫”信号：有些位置（如 HangfireJobRegistrar 里
+    `// Module: Article` + `using Services.BackgroundJobs.Jobs.Content;`）的命名空间段
+    与域名并不一致（Content vs Article），纯 using 规则扫不到，必须靠标记清扫。
+    标记自身也不该留在公开产物里。"""
+    import glob as _glob
+    markers = {f"// Module: {d}" for d in domains}
+    count = 0
+    for path in _glob.glob(os.path.join(root, "**", "*.cs"), recursive=True):
+        p = path.replace("\\", "/")
+        if "/obj/" in p or "/bin/" in p or _is_pruned_path(path, domains):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                lines = f.read().splitlines(keepends=True)
+        except (UnicodeDecodeError, OSError):
+            continue
+        out = []
+        changed = False
+        skip_next_using = False
+        for line in lines:
+            s = line.strip()
+            if s in markers:
+                changed = True
+                skip_next_using = True
+                continue
+            if skip_next_using:
+                if s == "":
+                    out.append(line)
+                    continue
+                skip_next_using = False
+                if s.startswith("using ") and s.endswith(";"):
+                    changed = True
+                    continue
+            out.append(line)
+        if changed:
+            count += 1
+            rel = os.path.relpath(path, root).replace("\\", "/")
+            if dry:
+                print(f"  \u2736 将清理模块标记: {rel}")
+            else:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("".join(out))
+                print(f"  \u2713 已清理模块标记: {rel}")
+    return count
+
+
 def scrub_demo_references(root, dry):
     """删除对已丢弃 Demo 种子的残留引用行：`using ...Seeders.Demo;` 与 `AddScoped<...DemoDataSeeder>()`。
     仅当 EXTRA_DROP_DIRS 包含 Seeders/Demo 时有意义；按 token 精确删行。"""
@@ -528,6 +577,8 @@ def main():
     delete_domain_named_files(root, set(delete), args.dry_run)
     # 按域 region 清扫：删掉共享文件里以 `#region …({D})` 标注的代码块
     scrub_region_blocks(root, set(delete), args.dry_run)
+    # 模块标记清扫：删掉 `// Module: {D}` 标记行与标记后紧跟的 using（命名空间段与域名不一致的位置）
+    scrub_module_markers(root, set(delete), args.dry_run)
     # 全仓清扫：清掉保留文件里散落的 `using <被裁域>;`（会断编译的陈旧导入）
     sweep_stray_usings(root, set(delete), args.dry_run)
     print("-" * 60)

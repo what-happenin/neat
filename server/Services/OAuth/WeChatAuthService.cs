@@ -16,16 +16,16 @@ namespace Services.OAuth
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IOAuthProviderService _oAuthService;
         private readonly IOAuthLoginRecordService _oAuthLoginService;
-        private readonly IMemberService _menberService;
+        private readonly IOAuthAccountProvisioner? _accountProvisioner;
         private readonly HttpClientWrapper _http;
 
         public WeChatAuthService(IHttpContextAccessor httpContextAccessor, IOAuthProviderService oAuthService,
-            IOAuthLoginRecordService oAuthLoginService, IMemberService menberService, HttpClientWrapper httpClient)
+            IOAuthLoginRecordService oAuthLoginService, IEnumerable<IOAuthAccountProvisioner> accountProvisioners, HttpClientWrapper httpClient)
         {
             _httpContextAccessor = httpContextAccessor;
             _oAuthService = oAuthService;
             _oAuthLoginService = oAuthLoginService;
-            _menberService = menberService;
+            _accountProvisioner = accountProvisioners.FirstOrDefault();
             _http = httpClient;
         }
 
@@ -84,25 +84,19 @@ namespace Services.OAuth
                 var dic = JsonHelper.ToJson<Dictionary<string, string>>(userResp.Content);
                 throw new ResponseException($"获取用户信息失败，错误码：{dic?["errcode"]}，错误消息：{dic?["errmsg"]}，请联系客服");
             }
-            //第三步：新增会员
-            var userName = UtilConvert.GetGuidToString();
-            var memberModel = await _menberService.AddAsync(new MembersEditDto
-            {
-                SiteId = siteId,
-                UserName = userName,
-                Password = userDto.OpenId.ToLower(),
-                RealName = userDto.NickName,
-                Avatar = userDto.HeadImgUrl
-            }) ?? throw new ResponseException("开通账户失败，请联系客服");
-            //第五步：关联用户授权
+            //第三步：交由业务侧开户（会员体系通过 IOAuthAccountProvisioner 接入）
+            var userId = await OAuthAccountProvision.ProvisionAsync(
+                _accountProvisioner, siteId, model.Provider, userDto.OpenId, userDto.NickName, userDto.HeadImgUrl)
+                ?? throw new ResponseException("开通账户失败，请联系客服");
+            //第四步：关联用户授权
             await _oAuthLoginService.AddAsync(new OAuthLoginRecords
             {
                 OAuthId = model.Id,
                 Provider = model.Provider,
-                UserId = memberModel.UserId,
+                UserId = userId,
                 OpenId = userDto.OpenId
             });
-            return memberModel.UserId ?? 0;
+            return userId;
         }
     }
 }

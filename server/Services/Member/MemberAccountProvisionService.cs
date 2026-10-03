@@ -1,0 +1,32 @@
+using Contracts;
+using Core.Helpers;
+using Domain.Dtos.OAuth;
+
+namespace Services.Member
+{
+    /// <summary>
+    /// 第三方登录开户实现（会员体系）
+    /// </summary>
+    /// <remarks>
+    /// 会员模块通过实现 <see cref="IOAuthAccountProvisioner"/> 接入开放平台登录：
+    /// OAuth 侧只依赖抽象，不再直接依赖会员模块，二者可在剪裁发布时各自独立。
+    /// </remarks>
+    public class MemberAccountProvisionService(IMemberService memberService) : IOAuthAccountProvisioner
+    {
+        private readonly IMemberService _memberService = memberService;
+
+        /// <inheritdoc />
+        public async Task<int?> ProvisionAsync(OAuthProvisionContext context)
+        {
+            var member = await _memberService.AddAsync(new MembersEditDto
+            {
+                SiteId = context.SiteId,
+                UserName = UtilConvert.GetGuidToString(),
+                Password = context.OpenId?.ToLower(),
+                RealName = context.NickName,
+                Avatar = context.Avatar
+            });
+            return member?.UserId;
+        }
+    }
+}

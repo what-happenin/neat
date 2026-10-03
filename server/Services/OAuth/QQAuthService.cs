@@ -12,12 +12,12 @@ namespace Services.OAuth
     /// QQ授权接口实现
     /// </summary>
     public class QQAuthService(IHttpContextAccessor httpContextAccessor, IOAuthProviderService oAuthService,
-        IOAuthLoginRecordService oAuthLoginService, IMemberService menberService, HttpClientWrapper httpClient) : IQQAuthService
+        IOAuthLoginRecordService oAuthLoginService, IEnumerable<IOAuthAccountProvisioner> accountProvisioners, HttpClientWrapper httpClient) : IQQAuthService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IOAuthLoginRecordService _oAuthLoginService = oAuthLoginService;
-        private readonly IMemberService _menberService = menberService;
+        private readonly IOAuthAccountProvisioner? _accountProvisioner = accountProvisioners.FirstOrDefault();
         private readonly HttpClientWrapper _http = httpClient;
 
         /// <summary>
@@ -78,24 +78,19 @@ namespace Services.OAuth
             {
                 throw new ResponseException($"获取用户信息失败，错误码：{userDto?.Ret}，错误消息：{userDto?.Msg}，请联系客服");
             }
-            //第四步：新增会员
-            var memberModel = await _menberService.AddAsync(new MembersEditDto
-            {
-                SiteId = siteId,
-                UserName = UtilConvert.GetGuidToString(),
-                Password = openDto.OpenId.ToLower(),
-                RealName = userDto.NickName,
-                Avatar = userDto.FigureUrl2
-            }) ?? throw new ResponseException("开通账户失败，请联系客服");
+            //第四步：交由业务侧开户（会员体系通过 IOAuthAccountProvisioner 接入）
+            var userId = await OAuthAccountProvision.ProvisionAsync(
+                _accountProvisioner, siteId, model.Provider, openDto.OpenId, userDto.NickName, userDto.FigureUrl2)
+                ?? throw new ResponseException("开通账户失败，请联系客服");
             //第五步：关联用户授权
             await _oAuthLoginService.AddAsync(new OAuthLoginRecords
             {
                 OAuthId = model.Id,
                 Provider = model.Provider,
-                UserId = memberModel.UserId,
+                UserId = userId,
                 OpenId = openDto.OpenId
             });
-            return memberModel.UserId ?? 0;
+            return userId;
         }
     }
 }
