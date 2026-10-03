@@ -23,7 +23,7 @@ const datas = reactive({
     type: 0,
     payUrl: null,
     notifyUrl: null,
-    sortId: 99,
+    sortOrder: 99,
     status: 0,
   },
   rules: {
@@ -33,7 +33,7 @@ const datas = reactive({
     type: [
       { required: true, message: '请选择收款类型', trigger: 'change' },
     ],
-    sortId: [
+    sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
     ],
   },
@@ -135,8 +135,8 @@ initData()
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
-            <el-form-item prop="sortId" label="排序数字">
-              <el-input v-model="datas.model.sortId" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
             <el-form-item label="支付接口">
               <el-input v-model="datas.model.payUrl" placeholder="可空，512字符内" />

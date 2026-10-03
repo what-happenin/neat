@@ -4,6 +4,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
+using Domain.Enums.System;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
@@ -44,10 +45,10 @@ namespace Web.Controllers
             }
             //获取数据库列表
             var resultFrom = await _paymentService.QueryListAsync<Payments>(top,
-                x => x.Status == 0
+                x => x.Status == EnableStatus.Enabled
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 null,
-                searchParam.OrderBy ?? "SortId,Id");
+                searchParam.OrderBy ?? "SortOrder,Id");
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var resultDto = _mapper.Map<IEnumerable<PaymentsDto>>(resultFrom).ShapeData(searchParam.Fields);
             //返回成功200

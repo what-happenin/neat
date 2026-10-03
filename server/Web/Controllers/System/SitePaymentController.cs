@@ -4,6 +4,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
+using Domain.Enums.System;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -74,7 +75,7 @@ namespace Web.Controllers
             var list = await _sitePaymentService.QueryListAsync<SitePayments>(top,
                 x => (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (listTypes == null || listTypes.Contains(x.Type))
-                && (searchParam.Status < 0 || (x.Payment != null && x.Payment.Status == searchParam.Status))
+                && (searchParam.Status < 0 || (x.Payment != null && x.Payment.Status == (EnableStatus)searchParam.Status))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(p => p.Payment).Include(p => p.Site),
                 searchParam.OrderBy ?? "AddTime");
@@ -113,7 +114,7 @@ namespace Web.Controllers
                 pageParam.PageIndex,
                 x => (searchParam.SiteId <= 0 || x.SiteId == searchParam.SiteId)
                 && (listTypes == null || listTypes.Contains(x.Type))
-                && (searchParam.Status < 0 || (x.Payment != null && x.Payment.Status == searchParam.Status))
+                && (searchParam.Status < 0 || (x.Payment != null && x.Payment.Status == (EnableStatus)searchParam.Status))
                 && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
                 query => query.Include(p => p.Payment).Include(p => p.Site),
                 searchParam.OrderBy ?? "-AddTime,-Id");

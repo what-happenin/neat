@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Abstractions.Entities;
+using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.System
@@ -10,17 +11,9 @@ namespace Domain.Entities.System
     [Comment("支付方式")]
     [Index(nameof(Type))]
     [Index(nameof(Status))]
-    [Index(nameof(SortId))]
-    public class Payments
+    [Index(nameof(SortOrder))]
+    public class Payments : AuditableEntity<int>
     {
-        /// <summary>
-        /// 自增ID
-        /// </summary>
-        [Display(Name = "自增ID")]
-        [Comment("自增ID")]
-        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int Id { get; set; }
-
         /// <summary>
         /// 支付名称
         /// </summary>
@@ -47,12 +40,11 @@ namespace Domain.Entities.System
         public string? Remark { get; set; }
 
         /// <summary>
-        /// 收款类型0线下1余额2微信3支付宝
+        /// 收款类型
         /// </summary>
         [Display(Name = "收款类型")]
         [Comment("收款类型")]
-        [Range(0, 9)]
-        public byte Type { get; set; } = 0;
+        public PaymentType Type { get; set; } = PaymentType.Offline;
 
         /// <summary>
         /// 支付接口页面
@@ -71,17 +63,17 @@ namespace Domain.Entities.System
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        [Comment("排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        [Comment("排序值")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态0启用1关闭
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        [Comment("状态")]
-        public byte Status { get; set; } = 0;
+        [Comment("启用状态")]
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
     }
 }

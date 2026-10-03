@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.System
 {
@@ -12,6 +13,18 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "自增ID")]
         public int Id { get; set; }
+
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        [Display(Name = "创建人")]
+        public string? CreatedBy { get; set; }
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        public DateTime CreatedTime { get; set; }
     }
 
     /// <summary>
@@ -42,12 +55,11 @@ namespace Domain.Dtos.System
         public string? Remark { get; set; }
 
         /// <summary>
-        /// 接口类型(0线下1余额2微信3支付宝)
+        /// 收款类型
         /// </summary>
         [Display(Name = "收款类型")]
         [Required(ErrorMessage = "{0}不可为空")]
-        [Range(0, 9, ErrorMessage = "{0}只允许{1}-{2}整数")]
-        public byte Type { get; set; } = 0;
+        public PaymentType Type { get; set; } = PaymentType.Offline;
 
         /// <summary>
         /// 支付接口页面
@@ -64,15 +76,16 @@ namespace Domain.Dtos.System
         public string? NotifyUrl { get; set; }
 
         /// <summary>
-        /// 排序数字
+        /// 排序值 - 数值越小越靠前
         /// </summary>
-        [Display(Name = "排序数字")]
-        public int SortId { get; set; } = 99;
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 99;
 
         /// <summary>
-        /// 状态(0启用1关闭)
+        /// 启用状态
         /// </summary>
         [Display(Name = "状态")]
-        public byte Status { get; set; } = 0;
+        [Required(ErrorMessage = "{0}不可为空")]
+        public EnableStatus Status { get; set; } = EnableStatus.Enabled;
     }
 }
