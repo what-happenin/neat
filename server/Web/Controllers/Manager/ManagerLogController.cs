@@ -10,7 +10,7 @@ using Core.Constants;
 namespace Web.Controllers.Manager
 {
     /// <summary>
-    /// 管理日志
+    /// 管理日志 - 查询后台操作记录并定期清理
     /// </summary>
     [Route("admin/manager/log")]
     [Route("api/system/manager-logs")]
@@ -18,78 +18,77 @@ namespace Web.Controllers.Manager
     [ApiExplorerSettings(GroupName = "system")]
     public class ManagerLogController(IManagerLogService managerLogService, IMapper mapper) : ControllerBase
     {
+        /// <summary>日志默认保留天数</summary>
+        private const int RetainDays = 30;
+
         private readonly IManagerLogService _managerLogService = managerLogService;
         private readonly IMapper _mapper = mapper;
 
-        #region 管理员调用接口==========================
         /// <summary>
-        /// 获取分页列表
+        /// 分页查询管理日志
         /// 示例：/admin/manager/log?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
         [PermissionAuthorize(Permissions.System.Log.View)]
         public async Task<IActionResult> GetList([FromQuery] ManagerLogParameter searchParam, [FromQuery] PageParameter pageParam)
         {
-            //检测参数是否合法
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ManagerLogsDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<ManagerLogsDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
+            EnsureOrderValid(searchParam);
+            EnsureFieldsValid(searchParam);
 
-            // 调用 Service 获取分页数据
-            var list = await _managerLogService.GetPagedListAsync(searchParam, pageParam);
-
-            //x-pagination
-            var paginationMetadata = new
-            {
-                totalCount = list.TotalCount,
-                pageSize = list.PageSize,
-                pageIndex = list.PageIndex,
-                totalPages = list.TotalPages
-            };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
-
-            //映射成DTO
-            var resultDto = _mapper.Map<IEnumerable<ManagerLogsDto>>(list.Items).ShapeData(searchParam.Fields);
-            return Ok(resultDto);
+            var page = await _managerLogService.GetPagedListAsync(searchParam, pageParam);
+            AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
+            return Ok(_mapper.Map<IEnumerable<ManagerLogsDto>>(page.Items).ShapeData(searchParam.Fields));
         }
 
         /// <summary>
-        /// 获取日志详情
+        /// 查询单条日志详情
+        /// 示例：/admin/manager/log/1
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
         [HttpGet("{id}")]
         [PermissionAuthorize(Permissions.System.Log.View)]
         public async Task<IActionResult> Get(int id)
         {
             var entity = await _managerLogService.GetDetailAsync(id);
-            if (entity == null)
-            {
-                return NotFound();
-            }
-            return Ok(_mapper.Map<ManagerLogsDto>(entity));
+            return entity == null
+                ? NotFound()
+                : Ok(_mapper.Map<ManagerLogsDto>(entity));
         }
 
         /// <summary>
-        /// 批量删除记录
-        /// 示例：/admin/manager/log
+        /// 清理超出保留期的历史日志
+        /// 示例：DELETE /admin/manager/log
         /// </summary>
         [HttpDelete]
         [PermissionAuthorize(Permissions.System.Log.Delete)]
         public async Task<IActionResult> Delete()
         {
-            // 调用 Service 清理 30 天前的日志
-            // TODO: 参数可改为从配置读取
-            await _managerLogService.CleanupLogsAsync(30);
+            await _managerLogService.CleanupLogsAsync(RetainDays);
             return NoContent();
         }
-        #endregion
+
+        private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
+            => Response.Headers.Append("x-pagination", JsonHelper.ToJson(new
+            {
+                totalCount,
+                pageSize,
+                pageIndex,
+                totalPages
+            }));
+
+        private static void EnsureFieldsValid(BaseParameter searchParam)
+        {
+            if (!searchParam.Fields.IsPropertyExists<ManagerLogsDto>())
+            {
+                throw new ResponseException("请输入正确的属性参数");
+            }
+        }
+
+        private static void EnsureOrderValid(BaseParameter searchParam)
+        {
+            if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ManagerLogsDto>())
+            {
+                throw new ResponseException("请输入正确的排序参数");
+            }
+        }
     }
 }
-
