@@ -1,15 +1,16 @@
+using Core.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Domain.Dtos.OpenApi;
 using Contracts;
 
-namespace Web.Controllers.OpenApi
+namespace Web.Areas.OpenApi.Controllers.V1
 {
     /// <summary>
     /// 开放平台认证
     /// </summary>
-    [Route("openapi/auth")]
-    [Route("api/openapi/token")]
+    [Area("OpenApi")]
+    [Route($"api/openapi/{ApiRouteVersions.V1}/auth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "openapi")]
     public class OpenApiAuthController(ITokenService tokenService) : ControllerBase
@@ -19,7 +20,7 @@ namespace Web.Controllers.OpenApi
         /// <summary>
         /// 获取访问令牌（Client Credentials）
         /// </summary>
-        [HttpPost]
+        [HttpPost("token")]
         [AllowAnonymous]
         public async Task<IActionResult> Token([FromBody] TokenRequestDto req)
         {

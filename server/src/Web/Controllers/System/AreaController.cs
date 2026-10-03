@@ -7,6 +7,8 @@ using Contracts;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+// 业务实体 Areas（地区）与 ASP.NET Core 的 Areas 命名空间重名，用别名消除歧义
+using AreaEntity = Domain.Entities.System.Areas;
 
 namespace Web.Controllers
 {
@@ -47,7 +49,7 @@ namespace Web.Controllers
             EnsureFieldsValid(searchParam);
 
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
-            var list = await _areaService.QueryListAsync<Areas>(top,
+            var list = await _areaService.QueryListAsync<AreaEntity>(top,
                 x => x.ParentId == parentId,
                 null,
                 searchParam.OrderBy ?? "SortOrder,Id");
@@ -76,7 +78,7 @@ namespace Web.Controllers
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
-            var model = _mapper.Map<Areas>(modelDto);
+            var model = _mapper.Map<AreaEntity>(modelDto);
             // 路径依赖自增主键，需先落库拿到 Id 再回填层级与路径
             await _areaService.AddAsync(model);
             await _areaService.SaveAsync();
@@ -186,7 +188,7 @@ namespace Web.Controllers
             EnsureFieldsValid(searchParam);
 
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
-            var list = await _areaService.QueryListAsync<Areas>(BuildCacheKey(), top,
+            var list = await _areaService.QueryListAsync<AreaEntity>(BuildCacheKey(), top,
                 x => x.ParentId == parentId,
                 null,
                 searchParam.OrderBy ?? "SortOrder,Id");
@@ -207,7 +209,7 @@ namespace Web.Controllers
         }
 
         /// <summary>按父级地区重算层级与路径（格式：/1/2/3/）</summary>
-        private async Task ApplyAreaPathAsync(Areas model)
+        private async Task ApplyAreaPathAsync(AreaEntity model)
         {
             var parentId = model.ParentId ?? 0;
             if (parentId <= 0)
@@ -216,14 +218,14 @@ namespace Web.Controllers
                 model.Path = $"/{model.Id}/";
                 return;
             }
-            var parent = await _areaService.QueryAsync<Areas>(x => x.Id == parentId, null)
+            var parent = await _areaService.QueryAsync<AreaEntity>(x => x.Id == parentId, null)
                 ?? throw new ResponseException($"父级地区[{parentId}]不存在");
             model.Level = parent.Level + 1;
             model.Path = $"{parent.Path}{model.Id}/";
         }
 
-        private async Task<Areas> RequireAreaAsync(int areaId, string message)
-            => await _areaService.QueryAsync<Areas>(x => x.Id == areaId, null) ?? throw new ResponseException(message);
+        private async Task<AreaEntity> RequireAreaAsync(int areaId, string message)
+            => await _areaService.QueryAsync<AreaEntity>(x => x.Id == areaId, null) ?? throw new ResponseException(message);
 
         /// <summary>关键字精确匹配地区；未命中返回 -1，表示查不出任何下级</summary>
         private async Task<int> ResolveExactParentIdAsync(string? keyword)
@@ -232,7 +234,7 @@ namespace Web.Controllers
             {
                 return 0;
             }
-            var matched = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(keyword));
+            var matched = await _areaService.QueryAsync<AreaEntity>(x => x.Name != null && x.Name.Equals(keyword));
             return matched?.Id ?? -1;
         }
 
@@ -243,7 +245,7 @@ namespace Web.Controllers
             {
                 return 0;
             }
-            var matched = await _areaService.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(keyword))
+            var matched = await _areaService.QueryAsync<AreaEntity>(x => x.Name != null && x.Name.Contains(keyword))
                 ?? throw new ResponseException("暂无查询记录");
             return matched.Id;
         }
@@ -253,7 +255,7 @@ namespace Web.Controllers
         {
             if (await _areaService.SaveAsync())
             {
-                await _areaService.RemoveCacheAsync<Areas>(true);
+                await _areaService.RemoveCacheAsync<AreaEntity>(true);
             }
         }
 

@@ -12,19 +12,11 @@ namespace Web.Extensions
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen(static options =>
             {
-                // 新版分组配置
-                options.SwaggerDoc("system", new OpenApiInfo { Version = "v1.0", Title = "系统模块" });
-                options.SwaggerDoc("member", new OpenApiInfo { Version = "v1.0", Title = "会员模块" });
-                options.SwaggerDoc("learning", new OpenApiInfo { Version = "v1.0", Title = "学习模块" });
-                options.SwaggerDoc("testing", new OpenApiInfo { Version = "v1.0", Title = "测评模块" });
-                options.SwaggerDoc("article", new OpenApiInfo { Version = "v1.0", Title = "文章模块" });
-                options.SwaggerDoc("order", new OpenApiInfo { Version = "v1.0", Title = "订单模块" });
-                options.SwaggerDoc("application", new OpenApiInfo { Version = "v1.0", Title = "应用模块" });
+                // 1007 控制器分域调整：Swagger 分组按访问面组织，与 Area 分组一致
+                options.SwaggerDoc("admin", new OpenApiInfo { Version = "v1.0", Title = "后台管理端" });
+                options.SwaggerDoc("client", new OpenApiInfo { Version = "v1.0", Title = "客户端" });
                 options.SwaggerDoc("openapi", new OpenApiInfo { Version = "v1.0", Title = "开放平台" });
-
-                // 保留 v8/admin 以兼容未迁移的模块 (可选，如果想彻底隐藏旧的可以注释掉)
-                // options.SwaggerDoc("v8", new OpenApiInfo { Version = "v8.0", Title = $"默认模块" });
-                // options.SwaggerDoc("admin", new OpenApiInfo { Version = "v1.0", Title = $"后台管理模块" });
+                options.SwaggerDoc("callback", new OpenApiInfo { Version = "v1.0", Title = "第三方回调" });
 
                 //获取应用程序所在目录(绝对,不受工作目录影响，建议采用此方法获取路径)
                 string basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? string.Empty;
@@ -78,10 +70,8 @@ namespace Web.Extensions
                         return groupName.Equals(docName, StringComparison.OrdinalIgnoreCase);
                     }
 
-                    // 2. 如果没有分组 (Legacy Code)，默认归入 'system'
-                    // 注意：这里假设未标记的都是系统模块。如果 Learning/Member 也没标记，也会进 System，
-                    // 但我们后续会给 Member/Testing 加标记。
-                    if (docName == "system")
+                    // 2. 如果没有分组 (Legacy Code)，默认归入 'admin'
+                    if (docName == "admin")
                     {
                         return true;
                     }
@@ -103,14 +93,10 @@ namespace Web.Extensions
             app.UseSwagger();
             app.UseSwaggerUI(static c =>
             {
-                c.SwaggerEndpoint($"/swagger/system/swagger.json", "系统模块");
-                c.SwaggerEndpoint($"/swagger/member/swagger.json", "会员模块");
-                c.SwaggerEndpoint($"/swagger/learning/swagger.json", "学习模块");
-                c.SwaggerEndpoint($"/swagger/testing/swagger.json", "测评模块");
-                c.SwaggerEndpoint($"/swagger/article/swagger.json", "文章模块");
-                c.SwaggerEndpoint($"/swagger/order/swagger.json", "订单模块");
-                c.SwaggerEndpoint($"/swagger/application/swagger.json", "应用模块");
+                c.SwaggerEndpoint($"/swagger/admin/swagger.json", "后台管理端");
+                c.SwaggerEndpoint($"/swagger/client/swagger.json", "客户端");
                 c.SwaggerEndpoint($"/swagger/openapi/swagger.json", "开放平台");
+                c.SwaggerEndpoint($"/swagger/callback/swagger.json", "第三方回调");
 
                 //访问路径为 根域名/swagger/index.html
                 c.RoutePrefix = "swagger";

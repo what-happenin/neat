@@ -3,15 +3,15 @@ using Contracts.WeChat;
 using Domain.WeChat;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Web.Controllers
+namespace Web.Areas.Callback.Controllers.Payment
 {
     /// <summary>
     /// 微信支付回调
     /// </summary>
-    [Route("wechatpay/notify")]
-    [Route("api/system/wechat-pay/notify")]
+    [Area("Callback")]
+    [Route("api/callback/payment/wechat-pay/notify")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "callback")]
     public class WeChatPayNotifyController(IWeChatNotifyService weChatNotifyService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly IWeChatNotifyService _weChatNotifyService = weChatNotifyService;
@@ -19,7 +19,7 @@ namespace Web.Controllers
 
         /// <summary>
         /// 支付成功回调
-        /// 示例：/wechatpay/notify/transactions/1
+        /// 示例：/api/callback/payment/wechat-pay/notify/transactions/1
         /// </summary>
         [HttpPost("transactions/{paymentId}")]
         public async Task<IActionResult> Transactions([FromRoute] int paymentId)

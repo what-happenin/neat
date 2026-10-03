@@ -2,15 +2,15 @@ using Contracts;
 using Contracts.Alipay;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Web.Controllers
+namespace Web.Areas.Callback.Controllers.Payment
 {
     /// <summary>
     /// 支付宝支付回调
     /// </summary>
-    [Route("alipay/notify")]
-    [Route("api/system/alipay/notify")]
+    [Area("Callback")]
+    [Route("api/callback/payment/alipay/notify")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "callback")]
     public class AlipayNotifyController(IAlipayNotifyService alipayNotifyService, IOrderPaymentService orderPaymentService) : ControllerBase
     {
         private readonly IAlipayNotifyService _alipayNotifyService = alipayNotifyService;
@@ -18,7 +18,7 @@ namespace Web.Controllers
 
         /// <summary>
         /// 支付成功回调
-        /// 示例：/alipay/notify/transactions/app
+        /// 示例：/api/callback/payment/alipay/notify/transactions/app
         /// </summary>
         [HttpPost("transactions/{type}")]
         public async Task<IActionResult> Transactions([FromRoute] string type)

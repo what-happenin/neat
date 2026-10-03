@@ -12,14 +12,15 @@ using Core.Helpers;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 
-namespace Web.Controllers.Notification
+namespace Web.Areas.Admin.Controllers.Notification
 {
     /// <summary>
     /// 站内信管理
     /// </summary>
-    [Route("api/notification/user-messages")]
+    [Area("Admin")]
+    [Route("api/admin/notification/user-messages")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "notification")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class UserMessageController(IUserMessageService userMessageService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         private readonly IUserMessageService _userMessageService = userMessageService;

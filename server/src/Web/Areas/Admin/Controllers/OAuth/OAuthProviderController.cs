@@ -10,15 +10,15 @@ using Core.Constants;
 using Domain.Enums.System;
 using System.Linq.Expressions;
 
-namespace Web.Controllers.OAuth
+namespace Web.Areas.Admin.Controllers.OAuth
 {
     /// <summary>
     /// 第三方开放平台配置
     /// </summary>
-    [Route("admin/site/oauth")]
-    [Route("api/system/site-oauths")]
+    [Area("Admin")]
+    [Route("api/admin/oauth/providers")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class OAuthProviderController(IOAuthProviderService oAuthService, IMapper mapper) : ControllerBase
     {
         private readonly IOAuthProviderService _oAuthService = oAuthService;

@@ -9,15 +9,15 @@ using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 
-namespace Web.Controllers.Manager
+namespace Web.Areas.Admin.Controllers.Manager
 {
     /// <summary>
     /// 后台导航菜单 - 管理端维护接口与当前登录账号的菜单树
     /// </summary>
-    [Route("admin/manager/menu")]
-    [Route("api/system/manager-menus")]
+    [Area("Admin")]
+    [Route("api/admin/manager/manager-menus")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class ManagerMenuController(IManagerMenuService managerMenuService, IUserService userService, IMapper mapper) : ControllerBase
     {
         private readonly IManagerMenuService _managerMenuService = managerMenuService;

@@ -8,16 +8,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Constants;
 
-namespace Web.Controllers.Manager
+namespace Web.Areas.Admin.Controllers.Manager
 {
     /// <summary>
     /// 管理角色
     /// </summary>
-    [Route("admin/manager/role")]
-    [Route("api/system/manager-roles")]
-    [Route("api/manager/role")]
+    [Area("Admin")]
+    [Route("api/admin/manager/manager-roles")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class ManagerRoleController(IManagerRoleService managerRoleService, IManagerMenuService managerMenuService) : ControllerBase
     {
         private readonly IManagerRoleService _managerRoleService = managerRoleService;

@@ -7,15 +7,15 @@ using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 
-namespace Web.Controllers.Manager
+namespace Web.Areas.Admin.Controllers.Manager
 {
     /// <summary>
     /// 管理日志 - 查询后台操作记录并定期清理
     /// </summary>
-    [Route("admin/manager/log")]
-    [Route("api/system/manager-logs")]
+    [Area("Admin")]
+    [Route("api/admin/manager/manager-logs")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class ManagerLogController(IManagerLogService managerLogService, IMapper mapper) : ControllerBase
     {
         /// <summary>日志默认保留天数</summary>

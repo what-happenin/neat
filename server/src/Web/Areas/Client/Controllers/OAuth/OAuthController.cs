@@ -1,18 +1,19 @@
+using Core.Constants;
 using Core.Exceptions;
 using Core.Extensions;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
-namespace Web.Controllers
+namespace Web.Areas.Client.Controllers.OAuth
 {
     /// <summary>
     /// 第三方授权接口 - 负责跳转链接生成与授权回调换令牌
     /// </summary>
-    [Route("[controller]")]
-    [Route("api/system/oauth")]
+    [Area("Client")]
+    [Route($"api/client/{ApiRouteVersions.V1}/oauth")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "client")]
     public class OAuthController(ITokenService tokenService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
     {
         private readonly ITokenService _tokenService = tokenService;

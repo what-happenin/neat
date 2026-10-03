@@ -12,15 +12,15 @@ using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using Core.Constants;
 
-namespace Web.Controllers.Manager
+namespace Web.Areas.Admin.Controllers.Manager
 {
     /// <summary>
     /// 管理员
     /// </summary>
-    [Route("admin/manager")]
-    [Route("api/system/managers")]
+    [Area("Admin")]
+    [Route("api/admin/manager/managers")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")] // 指定该控制器属于'admin'分组
+    [ApiExplorerSettings(GroupName = "admin")]
     public class ManagerController(IManagerService managerService, IUserService userService, IMapper mapper
         , ILogger<ManagerController> logger
         , DataExporterFactory exporterFactory) : ControllerBase

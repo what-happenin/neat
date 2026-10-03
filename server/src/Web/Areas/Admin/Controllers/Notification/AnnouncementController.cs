@@ -12,14 +12,15 @@ using Core.Helpers;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 
-namespace Web.Controllers.Notification
+namespace Web.Areas.Admin.Controllers.Notification
 {
     /// <summary>
     /// 系统公告管理
     /// </summary>
-    [Route("api/notification/announcements")]
+    [Area("Admin")]
+    [Route("api/admin/notification/announcements")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "notification")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class AnnouncementController(IAnnouncementService announcementService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         private readonly IAnnouncementService _announcementService = announcementService;

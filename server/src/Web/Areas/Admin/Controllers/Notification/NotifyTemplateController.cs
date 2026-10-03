@@ -11,14 +11,15 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Server.Core.Infrastructure.Localization.Abstractions;
 
-namespace Web.Controllers.Notification
+namespace Web.Areas.Admin.Controllers.Notification
 {
     /// <summary>
     /// 消息模板
     /// </summary>
-    [Route("api/notification/templates")]
+    [Area("Admin")]
+    [Route("api/admin/notification/templates")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "notification")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class NotifyTemplateController(INotifyTemplateService notifyTemplateService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;

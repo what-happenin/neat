@@ -1,13 +1,15 @@
+using Core.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Web.Controllers.OpenApi
+namespace Web.Areas.OpenApi.Controllers.V1
 {
     /// <summary>
     /// 开放平台基础接口
     /// </summary>
-    [Route("api/openapi/v1/ping")]
+    [Area("OpenApi")]
+    [Route($"api/openapi/{ApiRouteVersions.V1}/ping")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "openapi")]
     [Authorize]

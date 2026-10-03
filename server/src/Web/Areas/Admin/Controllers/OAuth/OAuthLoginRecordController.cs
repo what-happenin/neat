@@ -9,15 +9,15 @@ using Microsoft.EntityFrameworkCore;
 using Core.Constants;
 using System.Linq.Expressions;
 
-namespace Web.Controllers.OAuth
+namespace Web.Areas.Admin.Controllers.OAuth
 {
     /// <summary>
     /// 第三方授权记录
     /// </summary>
-    [Route("admin/site/oauth/login")]
-    [Route("api/system/site-oauth-logins")]
+    [Area("Admin")]
+    [Route("api/admin/oauth/login-records")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "system")]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class OAuthLoginRecordController(IOAuthLoginRecordService loginRecordService, IMapper mapper) : ControllerBase
     {
         private readonly IOAuthLoginRecordService _loginRecordService = loginRecordService;
