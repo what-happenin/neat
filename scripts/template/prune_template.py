@@ -107,6 +107,8 @@ EXTRA_DROP_DIRS = [
     "server/Services/Payment",
     "server/Contracts/Payment",
     "server/Web/Controllers/Payment",
+    # 支付业务闭环的 DTO 包（支付宝/微信/余额），随支付执行链路一起退出；保留域中已无引用
+    "server/Domain/Payment",
     # 保留域内的站点内容退出（阶段2）：站点 / 频道 / 前台菜单页面不进入公开模板
     "clients/admin/src/pages/setting/site",
     "clients/admin/src/pages/setting/channel",

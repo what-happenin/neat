@@ -17,6 +17,7 @@ namespace IntegrationTests.Api
         {
         }
 
+        #region (Site)
         [Fact]
         public async Task SiteBaseConfig_SaveThenGet_ShouldRoundTripAndRefreshCache()
         {
@@ -160,6 +161,7 @@ namespace IntegrationTests.Api
             var delete = await Client.DeleteAsync($"/api/system/sites?Ids={siteId}");
             delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
+        #endregion
 
         [Theory]
         [InlineData("email")]
