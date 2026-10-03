@@ -161,6 +161,10 @@ EXTRA_DROP_DIRS = [
     f"{ADMIN_DIR}/src/pages/setting/site",
     f"{ADMIN_DIR}/src/pages/setting/channel",
     f"{ADMIN_DIR}/src/pages/setting/menu",
+    # 接入配置（原 SitePayment）：后端 SitePaymentController 已随站点内容退出，
+    # 页面只剩 /admin/site/payment 与 /admin/site/view 两个死接口，属"整条链路不留半截"范围。
+    # 注：支付方式字典页面（setting/payment）调 /admin/payment，由内核 System/PaymentController 提供，保留。
+    f"{ADMIN_DIR}/src/pages/setting/payee",
 ]
 
 # =============================================================================
@@ -185,6 +189,9 @@ ARTIFACT_DROP_FILES = [
     f"{ADMIN_DIR}/src/components/certer/SiteCount.vue",
     f"{ADMIN_DIR}/src/components/certer/SiteNeed.vue",
     f"{ADMIN_DIR}/src/components/certer/UserChart.vue",
+    # 会员选择器：全仓零引用（主项目亦然），且硬编码了 /admin/member 接口。
+    # 产物里留着它就是留一个指向已退出域的死引用。
+    f"{ADMIN_DIR}/src/components/control/MemberSelect.vue",
 ]
 
 # 交付形态不同的文件：主项目路径 -> 变体文件（相对根）。
@@ -448,26 +455,46 @@ def current_branch(root):
         return "unknown"
 
 
+# 运行期收集删除失败项（如目录被开发服务器占用）。非空即中止：
+# 绝不允许"删一半就继续"，否则产物会停在半剪裁状态，而外表看起来"脚本跑完了"。
+DELETE_FAILURES = []
+
+
 def delete_dir(root, rel, dry):
+    """删除目录。失败时记录到 DELETE_FAILURES，由 main 统一中止。
+
+    典型失败原因是开发服务器 / 编辑器 / 终端占用了该目录（Windows 表现为 WinError 32）。
+    """
     full = os.path.join(root, rel.replace("/", os.sep))
     if not os.path.exists(full):
         return False
     if dry:
         print(f"  \u2736 将删除目录: {rel}")
         return True
-    shutil.rmtree(full)
+    try:
+        shutil.rmtree(full)
+    except OSError as e:
+        print(f"  \u2717 删除目录失败: {rel}  ({e.__class__.__name__}: {e})")
+        DELETE_FAILURES.append(rel)
+        return False
     print(f"  \u2713 已删除目录: {rel}")
     return True
 
 
 def delete_file(root, rel, dry):
+    """删除文件。失败处理同 delete_dir：记录并中止，绝不静默跳过。"""
     full = os.path.join(root, rel.replace("/", os.sep))
     if not os.path.isfile(full):
         return False
     if dry:
         print(f"  \u2736 将删除文件: {rel}")
         return True
-    os.remove(full)
+    try:
+        os.remove(full)
+    except OSError as e:
+        print(f"  \u2717 删除文件失败: {rel}  ({e.__class__.__name__}: {e})")
+        DELETE_FAILURES.append(rel)
+        return False
     print(f"  \u2713 已删除文件: {rel}")
     return True
 
@@ -889,6 +916,15 @@ def main():
         return
 
     print("\u2705 删除与清理完成。")
+
+    # 删除失败 = 产物停在半剪裁状态，必须中止（不允许"看起来跑完了"）
+    if DELETE_FAILURES:
+        print("\u2717 以下路径删除失败，产物处于半剪裁状态，已中止：")
+        for rel in DELETE_FAILURES:
+            print(f"    - {rel}")
+        print("  常见原因：开发服务器 / 编辑器 / 终端正占用这些目录。")
+        print("  处置：停止相关进程后重跑本脚本（幂等）。")
+        sys.exit(6)
 
     # 产物边界校验：不通过就不算完成（口径：发布范围以产物实际内容为准）
     print("  \u2014\u2014 产物边界校验 ——")

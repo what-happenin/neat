@@ -36,16 +36,16 @@ lastUpdated: true
 
 **只定义"保留哪些核心域"，其余一律裁掉。** 好处：将来新增业务域**默认被排除**，不会泄漏进模板（fail-safe）。
 
-- **保留白名单 `KEEP_DOMAINS`**（底座核心 + 通用可复用业务）：
+- **保留白名单 `KEEP_DOMAINS`**（只保留系统/权限内核）：
 
     ```text
     系统/权限内核:  System, Manager, OAuth, Notification, OpenApi
-    通用业务积木:   Member, Payment, Article, Order, Apply
     基础设施(非域):  Core, DataAccess, Domain.Abstractions, Contracts.Foundation, Services.Foundation, Web(Areas/Dev 脚手架)
     ```
 
-- **删除集 = 全部业务域 − `KEEP_DOMAINS`**（当前 = `DataOrg`、`Learning`、`Testing`）。
-- ⚠️ **`Services/BackgroundJobs/Jobs/Content` 属保留**：它不是这三个垂直域，且 `HangfireJobRegistrar` 依赖其 `DailyStatsAggregationJob`——旧脚本误删会断编译，务必保留。
+- **删除集 = 全部业务域 − `KEEP_DOMAINS`**（当前 = `Apply`、`Article`、`DataOrg`、`Learning`、`Member`、`Order`、`Testing`）。
+- **保留域内的进一步剔除**：站点内容（`Sites`/`SiteDomains`/`SiteChannels`/`SiteChannelFields`/`SiteMenus`/`SitePayments`）虽落在 `System` 内部，但整条链路（实体/DTO/契约/服务/控制器/种子/管理端页面）不进入公开模板，见脚本的 `EXTRA_DROP_DIRS` / `EXTRA_DROP_FILES`。
+- **发布范围以产物实际内容为准**：不采信任何文档声明。脚本的 `ARTIFACT_EXCLUDE_DIRS` 定义"无论是否被别的规则命中都不属于公开模板"的目录（当前为用户端 `clients/web`），`clients/` 下只允许出现 `admin` 与 `docs`。
 - 域的摆放须遵守《[域与模块裁剪约定](../standards/domain-module-convention.md)》：每域每层同名文件夹 + 中央引用带 `#region ({D})`/`// Module: {D}` 标记，脚本才能自动清理。
 
 ---
@@ -70,7 +70,11 @@ git switch -c template-prune  # 临时裁剪分支（护栏要求当前分支必
 python scripts/template/prune_template.py --dry-run
 ```
 
-核对"将删除的域文件夹"与"将清理的中央引用"清单符合预期（删除集应只含 DataOrg/Learning/Testing）。
+dry-run 会先做**目录结构自检**（`verify_layout`）：结构锚点对不上会直接报错退出，而不是"跑完了却什么都没删"。请核对：
+
+- "扫描到的域"与"删除集"是否符合预期（删除集应等于全部业务域）
+- "将移出公开模板"是否包含用户端 `clients/web`
+- "将替换为产物版本"是否列出了需要换形态的文件（README / 工作台）
 
 ### Step 3：执行裁剪 + 自动清理 + 构建校验
 
@@ -80,13 +84,21 @@ python scripts/template/prune_template.py
 
 脚本会自动完成：
 
-1. 删除未保留域的各层文件夹；
-2. 清理中央引用（5 类残留）：
+1. **结构自检**（`verify_layout`）：结构锚点缺失立即中止（这是防止"静默不删"的护栏）；
+2. 删除未保留域的各层文件夹；
+3. 清理中央引用（5 类残留）：
    - `DataAccess/Database/AppDbContext.cs`：删该域的 `using` + `#region ({D})` DbSet 块；
    - `Services/GlobalUsings.cs`、`Web/GlobalUsings.cs`：删 `// Module: {D}` 段；
    - `Web/Extensions/{D}Extensions.cs`：删整文件（如 DataOrg）；
    - `Web/Program.cs`：删 `builder.Services.Add{D}Module();` 一行。
-3. 自动跑 `dotnet build server/Neat.sln -c Release` 与 `pnpm build`，**红则打印错误并中止、绿则报告可发布**。
+4. **产物边界处置**：删除 `ARTIFACT_EXCLUDE_DIRS`（用户端 `clients/web`）与 `ARTIFACT_DROP_FILES`（产物中已无消费方的文件）；
+5. **替换产物变体**：按 `ARTIFACT_VARIANTS` 把 `README`、工作台换成交付形态（缺变体文件即中止）；
+6. **产物边界校验**（`report_artifact`）：`clients/` 下出现允许清单外的目录即判定失败；
+7. 重建迁移基线（清空历史迁移，按剪裁后模型重建 `InitialCreate`）；
+8. 自动跑 `dotnet build server/Neat.sln -c Release` 与 `pnpm build`，**红则打印错误并中止、绿则报告可发布**。
+
+> ⚠️ **执行前请停止本机的开发服务器与编辑器进程**：Windows 下被占用的目录无法删除，
+> 脚本会明确报出失败的路径并中止（退出码 6），不会留下"看起来跑完了"的半剪裁产物。
 
 > 若校验报红：多为跨模块组件引用等"需人判断"的残留，按报错逐个处理后重跑脚本（幂等）。目标是把残留收敛到脚本可自动处理，逼近"零手工修改"。
 
@@ -131,7 +143,12 @@ git clone https://gitee.com/allenhong/neat-template.git MyNewProject
 
 ## 六、脚本与残留（实现细节）
 
-裁剪脚本的完整设计（`KEEP_DOMAINS` 驱动、分支护栏、幂等、UTF-8、构建校验）见 `scripts/template/prune_template.py` 头部与《Neat 模板裁剪流水线复活方案》《Neat 目录重构评估与保留式裁剪方案》。旧脚本的 `Jobs/Content` 误删 bug 已在本版纠正。
+裁剪脚本的完整设计（`KEEP_DOMAINS` 驱动、分支护栏、幂等、UTF-8、构建校验）见 `scripts/template/prune_template.py` 头部。
+
+脚本 V5.0 起有两条约定，改动脚本前务必了解：
+
+- **【路径配置区】**：全部路径常量集中在脚本顶部单一配置区，其余清单由其派生。目录结构发生变化时（例如后续的目录重构或控制器分域调整），**只改这一区**；改完先跑 `--dry-run`，`verify_layout` 会指出还有哪些锚点对不上。任何路径都不能散落在处理函数里。
+- **产物变体文件**：主项目与产物形态不同的文件，用 `scripts/template/variants/` 下的变体文件表达（当前为 `README.md` 与工作台 `center.vue`），由 `ARTIFACT_VARIANTS` 声明。行级清扫只适合"删整行"，需要改变内容结构的一律用变体文件，不要在脚本里做行级拼装。
 
 ---
 

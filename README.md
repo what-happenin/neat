@@ -4,7 +4,7 @@
 
 Neat 采用**双层结构**：
 
-- **内核（底座）** —— 可复用的企业级全栈开发底座：Clean Architecture 分层、EF Core 数据访问基座（仓储 + 工作单元 + 审计拦截器）、JWT + 基于资源的权限体系、多站点多租户、OpenAPI 契约生成、Docker 编排。这一层会以**精简快照**的形式发布到模板仓库，供快速启动新项目。
+- **内核（底座）** —— 可复用的企业级全栈开发底座：Clean Architecture 分层、EF Core 数据访问基座（仓储 + 工作单元 + 审计拦截器）、JWT + 基于资源的权限体系（含组织与行级数据权限）、OpenAPI 契约生成、Docker 编排。这一层会以**精简快照**的形式发布到模板仓库，供快速启动新项目；快照只含系统/权限内核，不含任何业务模块与用户端。
 - **外壳（简序 SaaS）** —— 底座能力的参考实现：内容、学习、考试测评三大业务域，配会员、订单与微信/支付宝支付，构成完整商业闭环。
 
 **核心理念**：Neat 是唯一的"活体"项目，Template 只是它在特定阶段的"精简快照"——单向流动，Bug 一律回主干修，再择机重新发布快照。
@@ -203,6 +203,7 @@ dotnet test  server/Neat.sln           # IntegrationTests 需连通 SQL Server
 
 - **模板仓库**：<https://gitee.com/allenhong/neat-template>
 - **裁剪策略**：只保留系统/权限内核 `System`/`Manager`/`OAuth`/`Notification`/`OpenApi`；`Member`/`Payment`/`Article`/`Order`/`Apply`/`DataOrg`/`Learning`/`Testing` 等业务模块一律不进公开模板
+- **范围口径**：快照只含 `server` + `clients/admin` + `clients/docs`；**用户端 `clients/web` 不随快照发布**（发布范围以剪裁产物实际内容为准）
 - **数据库基线**：剪裁产出自建迁移基线（清空历史迁移后重建 `InitialCreate`），主项目历史迁移不受影响
 - **操作流程**：见 `clients/docs/architecture/template/project-template-sop.md`
 

@@ -35,22 +35,6 @@ namespace DataAccess.Seeders.System
             identity.AddChild(new MenuNode(814, "后台菜单", "sys_menu_backend", Permissions.System.Menu.View, "/manager/menu/list", "", "manager/menu/list.vue", "/manager/menu/list", "ManagerMenu", "show,view,add,edit,delete") { SortOrder = 50 });
             root.AddChild(identity);
 
-            #region (Site) 站点配置：站点内容退出公开模板时整块移除（主项目保留）
-            var siteConfig = new MenuNode(820, "站点配置", "site_config", Permissions.System.Site.Config, "", "", "ParentView", "", "SiteConfig", "show") { SortOrder = 20 };
-            var siteList = new MenuNode(821, "站点列表", "site_list", Permissions.System.Site.View, "/setting/site/list", "", "setting/site/list.vue", "/setting/site/list", "Site", "show,view,add,edit,delete") { SortOrder = 10 };
-            siteList.AddChild(new MenuNode(8211, "站点编辑", "site_edit", Permissions.System.Site.Edit, "/setting/site/edit/:id?", "", "setting/site/edit.vue", "/setting/site/edit/:id?", "Site", "view,edit,add") { IsHidden = true, SortOrder = 10 });
-            siteConfig.AddChild(siteList);
-
-            var channelList = new MenuNode(822, "频道管理", "channel_list", Permissions.System.Channel.View, "/setting/channel/list", "", "setting/channel/list.vue", "/setting/channel/list", "Channel", "show,view,add,edit,delete") { SortOrder = 20 };
-            channelList.AddChild(new MenuNode(8221, "频道编辑", "channel_edit", Permissions.System.Channel.Edit, "/setting/channel/edit/:id?", "", "setting/channel/edit.vue", "/setting/channel/edit/:id?", "Channel", "view,edit,add") { IsHidden = true, SortOrder = 10 });
-            siteConfig.AddChild(channelList);
-
-            var frontMenu = new MenuNode(824, "前台菜单", "sys_menu_frontend", Permissions.System.SiteMenu.View, "/setting/menu/list", "", "setting/menu/list.vue", "/setting/menu/list", "SiteMenu", "show,view,add,edit,delete") { SortOrder = 40 };
-            frontMenu.AddChild(new MenuNode(8241, "菜单编辑", "sys_menu_frontend_edit", Permissions.System.SiteMenu.Edit, "/setting/menu/edit/:id?", "", "setting/menu/edit.vue", "/setting/menu/edit/:id?", "SiteMenu", "view,edit,add") { IsHidden = true, SortOrder = 10 });
-            siteConfig.AddChild(frontMenu);
-
-            root.AddChild(siteConfig);
-            #endregion (Site)
 
             var features = new MenuNode(830, "接口集成", "feature_root", Permissions.System.Feature.View, "", "", "ParentView", "", "Plugin", "show")
             {
@@ -59,9 +43,10 @@ namespace DataAccess.Seeders.System
             };
             var payment = new MenuNode(831, "支付方式", "payment", Permissions.System.Payment.View, "/setting/payment/list", "", "setting/payment/list.vue", "/setting/payment/list", "Payment", "show,view,add,edit,delete") { SortOrder = 20 };
             payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", Permissions.System.Payment.Edit, "/setting/payment/edit/:id?", "", "setting/payment/edit.vue", "/setting/payment/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 10 });
-            // Add Payee (SitePayment) - 接入商配置
+            #region (Site) 接入商配置（原 SitePayment）：随站点内容退出公开模板（主项目保留）
             payment.AddChild(new MenuNode(8312, "接入配置", "payment_site", Permissions.System.Payment.View, "/setting/payee/list", "", "setting/payee/list.vue", "/setting/payee/list", "Payment", "show,view,add,edit,delete") { IsHidden = true, SortOrder = 20 });
             payment.AddChild(new MenuNode(8313, "接入编辑", "payment_site_edit", Permissions.System.Payment.Edit, "/setting/payee/edit/:id?", "", "setting/payee/edit.vue", "/setting/payee/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 21 });
+            #endregion (Site)
             features.AddChild(payment);
 
             var oauth = new MenuNode(832, "授权管理", "oauth", Permissions.System.OAuth.View, "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };
