@@ -3,16 +3,13 @@ import { getCurrentInstance, reactive, ref } from 'vue'
 import DropdownSelect from '../../../components/control/DropdownSelect.vue'
 import FormBox from '../../../components/layout/FormBox.vue'
 
-// 接收props传值
 const props = defineProps({
   id: { type: Number, default: 0 },
 })
-// 获取全局属性
+
 const { proxy } = getCurrentInstance()
-// Ref对象
 const editFormRef = ref(null)
 
-// 定义页面属性
 const datas = reactive({
   loading: false,
   listData: [],
@@ -33,10 +30,9 @@ const datas = reactive({
   },
 })
 
-// 初始化数据
+// 加载待编辑记录与可选父级地区
 async function initData() {
-  const parentId = proxy.$route.query.parentId // 获取父ID
-  // 修改时赋值
+  const parentId = proxy.$route.query.parentId
   if (props.id) {
     await proxy.$api.request({
       url: `/admin/area/${props.id}`,
@@ -50,7 +46,6 @@ async function initData() {
     datas.model.parentId = Number.parseInt(parentId)
   }
 
-  // 加载全部地区
   await proxy.$api.request({
     url: '/admin/area',
     loading: true,
@@ -59,58 +54,48 @@ async function initData() {
     },
   })
 }
-// 提交表单
+
+// 级联选择器回传的是数组，提交前压平成单个父级 ID
+function flattenParentId() {
+  const { parentId } = datas.model
+  if (Array.isArray(parentId)) {
+    datas.model.parentId = parentId[parentId.length - 1]
+  }
+}
+
 function submitForm() {
-  // 调用组件验证表单
   editFormRef.value.form.validate((valid) => {
-    if (valid) {
-      // 如果是数组则取最后一个值
-      if (Array.isArray(datas.model.parentId)) {
-        datas.model.parentId = datas.model.parentId[datas.model.parentId.length - 1]
-      }
-      // Id大于0则修改，否则添加
-      if (datas.model.id > 0) {
-        proxy.$api.request({
-          method: 'put',
-          url: `/admin/area/${datas.model.id}`,
-          data: datas.model,
-          successMsg: '修改地区已成功',
-          beforeSend() {
-            datas.loading = true
-          },
-          success(res) {
-            // 跳转加列表页
-            proxy.$common.linkUrl('/setting/area/list')
-          },
-          complete() {
-            datas.loading = false
-          },
-        })
-      }
-      else {
-        proxy.$api.request({
-          method: 'post',
-          url: '/admin/area',
-          data: datas.model,
-          successMsg: '新增地区已成功',
-          beforeSend() {
-            datas.loading = true
-          },
-          success(res) {
-            // 重置表单
-            editFormRef.value.form.resetFields()
-            initData()
-          },
-          complete() {
-            datas.loading = false
-          },
-        })
-      }
+    if (!valid) {
+      return
     }
+
+    flattenParentId()
+    const isUpdate = datas.model.id > 0
+    proxy.$api.request({
+      method: isUpdate ? 'put' : 'post',
+      url: isUpdate ? `/admin/area/${datas.model.id}` : '/admin/area',
+      data: datas.model,
+      successMsg: isUpdate ? '修改地区已成功' : '新增地区已成功',
+      beforeSend() {
+        datas.loading = true
+      },
+      success() {
+        // 修改后回列表；新增后留在当前页继续录入
+        if (isUpdate) {
+          proxy.$common.linkUrl('/setting/area/list')
+        }
+        else {
+          editFormRef.value.form.resetFields()
+          initData()
+        }
+      },
+      complete() {
+        datas.loading = false
+      },
+    })
   })
 }
 
-// 运行初始化
 initData()
 </script>
 
