@@ -85,7 +85,7 @@ docker compose up -d neat-sqlserver seq
 
 ```bash
 dotnet tool install --global dotnet-ef   # 仅首次
-dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
+dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext
 ```
 
 ### 4. 启动后端
@@ -97,7 +97,7 @@ dotnet run --project server/Web
 后端默认监听 <http://localhost:5200>，Swagger 分组文档在 <http://localhost:5200/swagger>。
 
 > **注意**：JWT 密钥缺失或短于 32 字节、数据库连接串缺失时，应用都会**启动即失败**（刻意的快速失败设计）。
-> 本地开发请把这两项写入 `server/Web/appsettings.Local.json`（已被 `.gitignore` 忽略），
+> 本地开发请把这两项写入 `server/src/Web/appsettings.Local.json`（已被 `.gitignore` 忽略），
 > 或改用环境变量 `IdentitySettings__Jwt__SecretKey` / `ConnectionStrings__WriteConnection` 注入。
 
 ### 5. 启动管理端与文档
@@ -111,8 +111,8 @@ pnpm dev:docs     # 文档中心 → http://localhost:5184
 
 ## 从模板启动一个新项目
 
-1. **重命名**：全局替换 `Neat` → `MyProject`，改 `server/Web/appsettings.json` 连接串
-2. **初始化**：`pnpm install` → `dotnet restore` → `dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext`
+1. **重命名**：全局替换 `Neat` → `MyProject`，改 `server/src/Web/appsettings.json` 连接串
+2. **初始化**：`pnpm install` → `dotnet restore` → `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext`
 3. **开发**：在此之上新增业务域（遵守 `clients/docs/architecture/standards/domain-module-convention.md` 的域与模块裁剪约定，将来也能被干净移除）
 
 ---

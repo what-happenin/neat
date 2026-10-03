@@ -22,10 +22,10 @@ dotnet tool install --global dotnet-ef
 
 | 操作 | 命令 | 说明 |
 | :--- | :--- | :--- |
-| **创建迁移** | `dotnet ef migrations add <Name> -p server/DataAccess -s server/Web -c AppDbContext` | 修改实体后生成迁移文件 |
-| **更新数据库** | `dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext` | 将迁移应用到本地数据库 |
-| **移除迁移** | `dotnet ef migrations remove -p server/DataAccess -s server/Web -c AppDbContext` | 撤销最近一次未应用的迁移 |
-| **生成脚本** | `dotnet ef migrations script -p server/DataAccess -s server/Web -c AppDbContext` | 生成 SQL 脚本 (详见部署文档) |
+| **创建迁移** | `dotnet ef migrations add <Name> -p server/src/DataAccess -s server/src/Web -c AppDbContext` | 修改实体后生成迁移文件 |
+| **更新数据库** | `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext` | 将迁移应用到本地数据库 |
+| **移除迁移** | `dotnet ef migrations remove -p server/src/DataAccess -s server/src/Web -c AppDbContext` | 撤销最近一次未应用的迁移 |
+| **生成脚本** | `dotnet ef migrations script -p server/src/DataAccess -s server/src/Web -c AppDbContext` | 生成 SQL 脚本 (详见部署文档) |
 
 > **参数说明**：
 >
@@ -36,21 +36,21 @@ dotnet tool install --global dotnet-ef
 ## 3. 标准开发流程
 
 ### 步骤 1: 修改实体模型 (Entity)
-在 `server/Domain` 或 `server/DataAccess` 中修改实体类、配置类 (`IEntityTypeConfiguration`)。
+在 `server/src/Domain` 或 `server/src/DataAccess` 中修改实体类、配置类 (`IEntityTypeConfiguration`)。
 
 ### 步骤 2: 生成迁移文件
 
 ```powershell
 # 命名规范: 动词+名词，如 AddSysOrg, UpdateUserSchema
-dotnet ef migrations add UpdateOrgStructure -p server/DataAccess -s server/Web -c AppDbContext
+dotnet ef migrations add UpdateOrgStructure -p server/src/DataAccess -s server/src/Web -c AppDbContext
 ```
 
-检查 `server/DataAccess/Migrations` 下生成的新文件，确认 `Up` 和 `Down` 方法符合预期。
+检查 `server/src/DataAccess/Migrations` 下生成的新文件，确认 `Up` 和 `Down` 方法符合预期。
 
 ### 步骤 3: 验证本地数据库
 
 ```powershell
-dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
+dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext
 ```
 
 检查本地数据库表结构是否正确更新。

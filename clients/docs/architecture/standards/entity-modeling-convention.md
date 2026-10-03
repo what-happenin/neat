@@ -16,7 +16,7 @@ lastUpdated: true
 
 ## 1. 基类选择 (Base Entities)
 
-所有实体继承 `server/Domain/Abstractions/Entities` 下的基类，**不再手写主键与审计字段**：
+所有实体继承 `server/src/Domain/Abstractions/Entities` 下的基类，**不再手写主键与审计字段**：
 
 | 基类 | 追加提供的字段 | 适用场景 |
 | :-- | :-- | :-- |
@@ -57,7 +57,7 @@ lastUpdated: true
 
 ## 4. 枚举 (Enums)
 
-- **位置**：`server/Domain/Enums/{D}/{名称}Enums.cs`；跨域通用的枚举放内核域的 `Domain/Enums/System/`。
+- **位置**：`server/src/Domain/Enums/{D}/{名称}Enums.cs`；跨域通用的枚举放内核域的 `Domain/Enums/System/`。
 - **注解**：每个成员带 `[Description("中文名")]` 与 `[EnumMeta(TagType = "success|warning|info|danger")]`（`Core.Attributes`），供前端按标签色渲染。
 - **取值显式赋值**，不依赖默认递增；留出扩展间隙（如 `10/20/100`），并把语义写进注释。
 - **底层类型按需显式声明**：状态类用 `: byte`（落库 `tinyint`）；组合权限用 `[Flags]`。
@@ -89,7 +89,7 @@ public enum EnableStatus : byte
 
 ## 6. 迁移 (Migrations)
 
-- **新增迁移**：`dotnet ef migrations add <Name> --project server/DataAccess --startup-project server/Web --context AppDbContext`。
+- **新增迁移**：`dotnet ef migrations add <Name> --project server/src/DataAccess --startup-project server/src/Web --context AppDbContext`。
 - **禁止手改已提交的历史迁移**；需要修正就追加新迁移。
 - **基线重置只发生在剪裁产物**：`prune_template.py` 会清空 Template 的 `Migrations/` 并重建单一 `InitialCreate`，`main` 的历史迁移不受影响。因此**主项目不要为了"让模板干净"而删历史迁移**。
 - 改动模型后必须确保主项目能编译，否则剪裁产物重建基线会直接失败（脚本会以此报错退出）。

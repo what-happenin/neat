@@ -78,7 +78,7 @@ JWT_SECRET_KEY=至少32字节的随机长字符串
 
 ### 4.2 后端本地配置（必须）
 
-后端启动时会强制校验 JWT 密钥与数据库连接串，**缺失（或 JWT 短于 32 字节）将直接启动失败**（刻意的快速失败设计）。推荐把这两项写入 `server/Web/appsettings.Local.json`：该文件已被 `.gitignore` 忽略，且加载顺序在所有 appsettings 之后，会覆盖默认值。
+后端启动时会强制校验 JWT 密钥与数据库连接串，**缺失（或 JWT 短于 32 字节）将直接启动失败**（刻意的快速失败设计）。推荐把这两项写入 `server/src/Web/appsettings.Local.json`：该文件已被 `.gitignore` 忽略，且加载顺序在所有 appsettings 之后，会覆盖默认值。
 
 ```json
 {
@@ -125,16 +125,16 @@ docker compose up -d neat-sqlserver seq
 dotnet tool install --global dotnet-ef
 
 # 应用迁移到数据库
-dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
+dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext
 ```
 
 参数说明：
 
-- `-p server/DataAccess`：包含 `AppDbContext` 与 `Migrations` 的项目
-- `-s server/Web`：启动项目，用于解析配置与连接串
+- `-p server/src/DataAccess`：包含 `AppDbContext` 与 `Migrations` 的项目
+- `-s server/src/Web`：启动项目，用于解析配置与连接串
 - `-c AppDbContext`：**必填**，项目中存在多个 DbContext（另有对接老库的 `ExamDbContext`、`TeachingDbContext`）
 
-设计时连接串按以下顺序解析：`server/Web/appsettings.json` 的 `ConnectionStrings:WriteConnection` → `appsettings.Development.json` → 环境变量 `NEAT_DESIGNTIME_CONNECTION` → 代码内兜底值。建议显式配置前两者之一。
+设计时连接串按以下顺序解析：`server/src/Web/appsettings.json` 的 `ConnectionStrings:WriteConnection` → `appsettings.Development.json` → 环境变量 `NEAT_DESIGNTIME_CONNECTION` → 代码内兜底值。建议显式配置前两者之一。
 
 迁移命令的完整说明见[迁移开发工作流](../../architecture/data-access/migration/dev-workflow.md)。
 
@@ -143,7 +143,7 @@ dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext
 ## 7. 启动后端
 
 ```bash
-dotnet run --project server/Web
+dotnet run --project server/src/Web
 ```
 
 后端监听 <http://localhost:5200>，Swagger 分组文档：<http://localhost:5200/swagger>。

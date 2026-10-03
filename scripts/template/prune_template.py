@@ -724,7 +724,7 @@ def scrub_module_markers(root, domains, dry):
     """清理 `// Module: {D}` 模块标记行，以及标记后紧跟的 using 行。
 
     标记行是给剪裁用的“待清扫”信号：有些位置（如 HangfireJobRegistrar 里
-    `// Module: Article` + `using Services.BackgroundJobs.Jobs.Content;`）的命名空间段
+    `// Module: Article` + `using Services.Shared.BackgroundJobs.Jobs.Content;`）的命名空间段
     与域名并不一致（Content vs Article），纯 using 规则扫不到，必须靠标记清扫。
     标记自身也不该留在公开产物里。"""
     import glob as _glob

@@ -93,7 +93,7 @@ graph TD
 为保持 `Program.cs` 整洁，我们将 Serilog 初始化逻辑封装在 `SerilogExtensions.cs` 中：
 
 ```csharp
-// server/Web/Extensions/SerilogExtensions.cs
+// server/src/Web/Extensions/SerilogExtensions.cs
 public static void AddSerilogLogging(this WebApplicationBuilder builder)
 {
     builder.Host.UseSerilog((context, services, configuration) => configuration

@@ -30,24 +30,24 @@ lastUpdated: true
 每个业务域 `{D}` 在每一层用**同名文件夹**，让脚本"遍历每层的每个子文件夹"即可判定去留：
 
 ```text
-server/Domain/Entities/{D}
-server/Domain/Dtos/{D}
-server/Domain/Enums/{D}
-server/Domain/Profiles/{D}
-server/Contracts/{D}
-server/Services/{D}
-server/Web/Controllers/{D}
-server/Services/BackgroundJobs/Jobs/{D}   （仅当该域有周期/后台作业时）
+server/src/Domain/Entities/{D}
+server/src/Domain/Dtos/{D}
+server/src/Domain/Enums/{D}
+server/src/Domain/Profiles/{D}
+server/src/Contracts/{D}
+server/src/Services/{D}
+server/src/Web/Controllers/{D}
+server/src/Services/Shared/BackgroundJobs/Jobs/{D}   （仅当该域有周期/后台作业时）
 clients/admin/src/pages/{kebab}           （前端页面，kebab-case）
 ```
 
-- **域的唯一判定源是 `server/Domain/Entities/{D}`**：一个域必须在此拥有实体目录，否则脚本不会把它的其它层目录当成"这个域的一部分"。
+- **域的唯一判定源是 `server/src/Domain/Entities/{D}`**：一个域必须在此拥有实体目录，否则脚本不会把它的其它层目录当成"这个域的一部分"。
 - **非域的基础目录**（永远保留、不参与"按域"判定）：`Domain/Abstractions`、`Services/Foundation`、`Contracts/Foundation`、`Web/Areas/Dev`（脚手架）等。
 - **业务闭环不得散落在非域目录**：若某业务能力（如支付执行链路）没有独立域名、却又有自己的 Service/Controller 目录，脚本既不会自动裁它、它又会依赖其它域。这类目录必须收敛成正式域，或显式登记进脚本的丢弃清单。
 
 ### 2.1 现状待归一项 (Known Deviation)
 
-`server/Domain/OAuth/`（QQ/WeChat 平台配置类）与 `server/Domain/Payment/`（支付宝/微信/余额支付报文与配置）目前平级放在 `Domain/` 顶层，不属 `{D}` 形态：
+`server/src/Domain/OAuth/`（QQ/WeChat 平台配置类）与 `server/src/Domain/Payment/`（支付宝/微信/余额支付报文与配置）目前平级放在 `Domain/` 顶层，不属 `{D}` 形态：
 
 - `Domain/OAuth/{QQ,WeChat}`：`OAuth` 是保留域，其实体已归一为 `Domain/Entities/OAuth`，因此这里属"保留域下的 provider 配置"，**建议**再收拢为 `Domain/Entities/OAuth/Providers/`。
 - `Domain/Payment/{Alipay,WeChat,Balance}`：支付执行链路已从公开内核剔除（脚本按目录丢弃），这部分随之退出模板；主项目中是否归一为 `Domain/Entities/Payment/` 属待定项。
@@ -68,7 +68,7 @@ clients/admin/src/pages/{kebab}           （前端页面，kebab-case）
 两条清理规则的分工：
 
 - **`#region ({D})`**：块内一切（含 using、注册、属性、分支）在剪裁时整体消失。
-- **`// Module: {D}`**：标记行与**其后紧跟的 `using` 行**一起消失。用于**命名空间段与域名不一致**的情形——例如 Article 域的作业类放在 `Services.BackgroundJobs.Jobs.Content`，光靠 `using Services.*.Content` 的字符串规则扫不出来，必须靠标记。
+- **`// Module: {D}`**：标记行与**其后紧跟的 `using` 行**一起消失。用于**命名空间段与域名不一致**的情形——例如 Article 域的作业类放在 `Services.Shared.BackgroundJobs.Jobs.Content`，光靠 `using Services.*.Content` 的字符串规则扫不出来，必须靠标记。
 
 ---
 

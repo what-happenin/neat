@@ -18,7 +18,7 @@ lastUpdated: true
 **现象**: 编译报错 `CS0234: 命名空间“Model.Entities”中不存在类型或命名空间名“Learning”`。
 **操作**:
 
-* 检查 `server/Services/GlobalUsings.cs`
+* 检查 `server/src/Services/GlobalUsings.cs`
 * 检查 `server/API/GlobalUsings.cs`
 * **Action**: 删除所有 `using Model.Entities.Learning;`, `using Model.Entities.Testing;` 等已删除模块的命名空间。
 
@@ -48,7 +48,7 @@ lastUpdated: true
 **现象**: 编译报错，找不到 `DailyStatsAggregationJob` 等 Job 类型。
 **操作**:
 
-* 打开 `server/Services/BackgroundJobs/Scheduling/HangfireJobRegistrar.cs`。
+* 打开 `server/src/Services/Shared/BackgroundJobs/Scheduling/HangfireJobRegistrar.cs`。
 * **Action**: 删除相关 Job 的 `AddOrUpdate` 注册代码。
 
 ---

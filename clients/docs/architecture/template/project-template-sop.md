@@ -40,7 +40,7 @@ lastUpdated: true
 
     ```text
     系统/权限内核:  System, Manager, OAuth, Notification, OpenApi
-    基础设施(非域):  Core, DataAccess, Domain.Abstractions, Contracts.Foundation, Services.Foundation, Web(Areas/Dev 脚手架)
+    基础设施(非域):  Core, DataAccess, Domain.Abstractions, Contracts.Foundation, Services.Shared.Foundation, Web(Areas/Dev 脚手架)
     ```
 
 - **删除集 = 全部业务域 − `KEEP_DOMAINS`**（当前 = `Apply`、`Article`、`DataOrg`、`Learning`、`Member`、`Order`、`Testing`）。
@@ -127,8 +127,8 @@ git branch -D template-prune       # 删除临时分支，人工确认：千万�
 git clone https://gitee.com/allenhong/neat-template.git MyNewProject
 ```
 
-1. **重命名**：全局替换解决方案名（`Neat` → `MyProject`），改 `server/Web/appsettings.json` 连接串。
-2. **初始化**：`pnpm install` → `dotnet restore` → `dotnet ef database update -p server/DataAccess -s server/Web -c AppDbContext`（生成纯净系统表）。
+1. **重命名**：全局替换解决方案名（`Neat` → `MyProject`），改 `server/src/Web/appsettings.json` 连接串。
+2. **初始化**：`pnpm install` → `dotnet restore` → `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext`（生成纯净系统表）。
 3. **开发**：在此之上加新业务域（遵守裁剪约定，将来也能被干净移除）。
 
 ---
@@ -152,6 +152,6 @@ git clone https://gitee.com/allenhong/neat-template.git MyNewProject
 
 ---
 
-**结论**：本 SOP 从 V2.0 的"黑名单删业务 + 手工修残留"升级为 V3.0 的"**白名单保留核心 + 脚本自动清理 + 内置构建校验**"，路径全部对齐现行布局（`server/Web`/`server/Domain`/`server/DataAccess`/`clients/admin`/`pnpm build`），目标是"一条命令、零手工修改、编译双绿"的模板快照。
+**结论**：本 SOP 从 V2.0 的"黑名单删业务 + 手工修残留"升级为 V3.0 的"**白名单保留核心 + 脚本自动清理 + 内置构建校验**"，路径全部对齐现行布局（`server/src/Web`/`server/src/Domain`/`server/src/DataAccess`/`clients/admin`/`pnpm build`），目标是"一条命令、零手工修改、编译双绿"的模板快照。
 
 **状态**：本手册已更新为白名单口径；实施前请先读《域与模块裁剪约定》，并确认目录结构已稳定。
