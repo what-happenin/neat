@@ -15,10 +15,10 @@ namespace Services.System
     /// 站点频道接口实现
     /// </summary>
     public class SiteChannelService(AppDbContext context, ICacheService cacheService,
-        IManagerMenuService navigationService, IUserService userService, IMapper mapper)
+        IEnumerable<IChannelMenuProvisioner> menuProvisioners, IUserService userService, IMapper mapper)
         : BaseService(context, cacheService), ISiteChannelService
     {
-        private readonly IManagerMenuService _navigationService = navigationService;
+        private readonly IChannelMenuProvisioner? _menuProvisioner = menuProvisioners.FirstOrDefault();
         private readonly IUserService _userService = userService;
         private readonly IMapper _mapper = mapper;
 
@@ -46,13 +46,6 @@ namespace Services.System
             {
                 throw new ResponseException($"站点不存在或已删除");
             }
-            //联合查询站点菜单
-            var navModel = await _navigationService.QueryBySiteIdAsync(modelDto.SiteId)
-                ?? throw new ResponseException("站点菜单不存在或已删除");
-
-            // 定义频道菜单模板 (原 ManagerMenuModels 数据)
-            var modelList = GetChannelMenuTemplates();
-
             //映射成实体
             var model = _mapper.Map<SiteChannels>(modelDto);
             model.CreatedBy = _userService.GetUserName();
@@ -66,8 +59,11 @@ namespace Services.System
                     //1.添加频道
                     await _context.Set<SiteChannels>().AddAsync(model);
                     await SaveAsync();
-                    //2.查找菜单模型，添加相应的导航
-                    await AddNavigation(modelList, model, navModel.Name ?? string.Empty, navModel.Id, 0);
+                    //2.由内容侧同步频道菜单（未接入内容模块时跳过）
+                    if (_menuProvisioner != null)
+                    {
+                        await _menuProvisioner.ProvisionAsync(model);
+                    }
                     //提交事务
                     await transaction.CommitAsync();
                 }
@@ -107,21 +103,14 @@ namespace Services.System
             {
                 throw new ResponseException($"所属站点不可更改", ErrorCode.ParamError);
             }
-            //联合查询站点菜单
-            var siteNavModel = await _navigationService.QueryBySiteIdAsync(modelDto.SiteId)
-                ?? throw new ResponseException("站点菜单不存在或已删除");
-
-            //修改菜单
-            var navModel = await _context.Set<ManagerMenus>()
-                .FirstOrDefaultAsync(x => x.ParentId == siteNavModel.Id && x.ChannelId == model.Id);
-            if (navModel != null)
-            {
-                navModel.Name = modelDto.Title ?? string.Empty;
-                _context.Set<ManagerMenus>().Update(navModel);
-            }
             //将DTO映射到源数据,修改站点信息
             _mapper.Map(modelDto, model);
             _context.Set<SiteChannels>().Update(model);
+            //由内容侧同步菜单显示名（未接入内容模块时跳过）
+            if (_menuProvisioner != null)
+            {
+                await _menuProvisioner.SyncAsync(model);
+            }
             //保存到数据库
             var result = await SaveAsync();
 
@@ -175,91 +164,5 @@ namespace Services.System
             return result;
         }
 
-        /// <summary>
-        /// 迭代添加导航菜单(私有方法)
-        /// </summary>
-        private async Task AddNavigation(IEnumerable<ChannelMenuTemplate> modelData, SiteChannels channelModel,
-            string navParentName, int navParentId, int modelParentId)
-        {
-            if (_context == null)
-            {
-                throw new ResponseException($"请选连接数据库");
-            }
-            ManagerMenus navModel;//创建导航菜单
-            //查找并排序
-            var models = modelData.Where(x => x.ParentId == modelParentId).OrderBy(x => x.SortOrder);
-            foreach (var modelt in models)
-            {
-                //实例化菜单
-                navModel = new ManagerMenus
-                {
-                    ParentId = navParentId,
-                    ChannelId = channelModel.Id,
-                    Code = $"{navParentName}_{channelModel.Name}_{modelt.Name}",
-                    Name = (modelParentId == 0 ? channelModel.Title : modelt.Title) ?? string.Empty,
-                    SubTitle = modelt.SubTitle,
-                    Icon = modelt.IconUrl,
-                    LinkUrl = modelt.LinkUrl,
-                    SortOrder = modelt.SortOrder,
-                    IsSystem = true,
-                    // 权限标识统一为「小写 + 冒号」规范：存基础读取权限模板，
-                    // 由 ManagerMenuService 结合菜单的 ChannelId 解析为具体权限（如 article:channel_1:view）；
-                    // 旧写法 "{Controller}@{channelId}.{Resource}" 属已废弃的 Resource@param.Method 格式，
-                    // 既无法被角色授权逻辑接受，也无法与控制器上的动态权限模板匹配。
-                    Permission = ResolveBasePermission(modelt.Controller),
-                    Resource = modelt.Resource,
-                    CreatedBy = channelModel.CreatedBy
-                };
-                //保存导航菜单
-                await _context.Set<ManagerMenus>().AddAsync(navModel);
-                await SaveAsync();
-                //迭代循环查找并添加，直到结束
-                await AddNavigation(modelData, channelModel, navParentName, navModel.Id, modelt.Id);
-            }
-        }
-
-        /// <summary>
-        /// 把频道菜单模板的 Controller 名映射为「基础读取权限」（新权限码规范，含 {channelId} 占位符）。
-        /// 控制器侧使用同一组常量（见 <c>Permissions.Article</c>），保证菜单权限与接口权限一一对应。
-        /// </summary>
-        private static string ResolveBasePermission(string? controller)
-        {
-            return controller switch
-            {
-                "Article" => Permissions.Article.Dynamic.View,
-                "ArticleCategory" => Permissions.Article.Category.View,
-                "ArticleLabel" => Permissions.Article.Label.View,
-                "ArticleComment" => Permissions.Article.Comment.View,
-                "ArticleContribute" => Permissions.Article.Contribute.View,
-                _ => throw new ResponseException($"未知的频道菜单权限资源[{controller}]，请同步更新权限码映射")
-            };
-        }
-
-        private static List<ChannelMenuTemplate> GetChannelMenuTemplates()
-        {
-            return new List<ChannelMenuTemplate>
-            {
-                new() { Id = 1, ParentId = 0, Name = "manage", Controller = "Article", Resource = "Show", SortOrder = 99 },
-                new() { Id = 2, ParentId = 1, Name = "article", Title = "内容管理", LinkUrl = "/article/list", Controller = "Article", Resource = "Show,View,Add,Edit,Audit,Delete", SortOrder = 99 },
-                new() { Id = 3, ParentId = 1, Name = "category", Title = "栏目类别", LinkUrl = "/article/category/list", Controller = "ArticleCategory", Resource = "Show,View,Add,Edit,Delete", SortOrder = 101 },
-                new() { Id = 5, ParentId = 1, Name = "label", Title = "标签管理", LinkUrl = "/article/label/list", Controller = "ArticleLabel", Resource = "Show,View,Add,Edit,Delete", SortOrder = 105 },
-                new() { Id = 6, ParentId = 1, Name = "comment", Title = "评论管理", LinkUrl = "/article/comment/list", Controller = "ArticleComment", Resource = "Show,View,Add,Edit,Delete", SortOrder = 107 },
-                new() { Id = 7, ParentId = 1, Name = "contribute", Title = "投稿管理", LinkUrl = "/article/contribute/list", Controller = "ArticleContribute", Resource = "Show,View,Add,Edit,Delete", SortOrder = 109 }
-            };
-        }
-
-        private sealed class ChannelMenuTemplate
-        {
-            public int Id { get; set; }
-            public int ParentId { get; set; }
-            public string Name { get; set; } = string.Empty;
-            public string? Title { get; set; }
-            public string? SubTitle { get; set; }
-            public string? IconUrl { get; set; }
-            public string? LinkUrl { get; set; }
-            public string? Controller { get; set; }
-            public string? Resource { get; set; }
-            public int SortOrder { get; set; }
-        }
     }
 }
