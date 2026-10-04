@@ -37,7 +37,7 @@ namespace IntegrationTests.Api
             var first = logs[0];
             first.GetStringOrNull("userName").Should().Be(TestAuth.SuperAdminUser);
             first.GetStringOrNull("method").Should().Be("PATCH");
-            first.GetStringOrNull("path").Should().Contain("/api/admin/identity/IdentityUsers/status/batch");
+            first.GetStringOrNull("path").Should().Contain("/api/admin/manager/IdentityUsers/status/batch");
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace IntegrationTests.Api
         /// </summary>
         private async Task TriggerAuditedWriteAsync()
         {
-            var response = await Client.PatchAsJsonAsync("/api/admin/identity/IdentityUsers/status/batch", new
+            var response = await Client.PatchAsJsonAsync("/api/admin/manager/IdentityUsers/status/batch", new
             {
                 ids = new[] { SeededSuperAdminManagerId },
                 status = 0

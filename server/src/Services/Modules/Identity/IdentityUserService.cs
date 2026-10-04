@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
 using Contracts.Notification;
@@ -167,7 +167,8 @@ namespace Services.Modules.Identity
                     PhoneNumber = modelDto.Phone,
                     Status = modelDto.Status,
                     OrgId = modelDto.OrgId,
-                    ForceChangePassword = true
+                    ForceChangePassword = true,
+                    LockoutEnabled = true
                 };
 
                 //将用户管理员信息关联

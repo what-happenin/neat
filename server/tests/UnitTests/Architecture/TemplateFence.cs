@@ -12,7 +12,7 @@ namespace UnitTests.Architecture
         /// <summary>白名单保留域（对应 prune_template.py KEEP_DOMAINS）。</summary>
         public static readonly string[] KeepDomains =
         {
-            "System", "Manager", "OAuth", "Notification", "OpenApi",
+            "System", "Identity", "OAuth", "Notification", "OpenApi",
         };
 
         /// <summary>按域删除集 = 扫描域 − 保留域（对应脚本打印的「删除集」）。</summary>
@@ -31,7 +31,7 @@ namespace UnitTests.Architecture
         /// <summary>Entities 下有实体的域（保留 + 删除；OpenApi 无实体不含在内）。</summary>
         public static readonly string[] EntityDomains =
         {
-            "Apply", "Article", "DataOrg", "Learning", "Manager", "Member",
+            "Apply", "Article", "DataOrg", "Learning", "Identity", "Member",
             "Notification", "OAuth", "Order", "Site", "System", "Testing",
         };
 

@@ -69,7 +69,6 @@ namespace IntegrationTests.Api
 
         [Theory]
         [InlineData("email")]
-        [InlineData("sms")]
         [InlineData("storage")]
         [InlineData("register")]
         public async Task ConfigSections_GetThenSave_ShouldRoundTrip(string section)

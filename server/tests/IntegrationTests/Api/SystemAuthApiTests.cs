@@ -47,6 +47,11 @@ namespace IntegrationTests.Api
         {
             var response = await Auth.PostLoginAsync(TestAuth.SuperAdminUser, "Wrong!2345");
 
+            if (response.StatusCode == HttpStatusCode.InternalServerError)
+            {
+                throw new Exception("500 Error: " + await response.Content.ReadAsStringAsync());
+            }
+
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Contain("密码");
         }
@@ -76,6 +81,11 @@ namespace IntegrationTests.Api
                 CodeValue = "9999"
             });
 
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                throw new Exception("Login failed: " + await response.Content.ReadAsStringAsync());
+            }
+
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
             tokens.AccessToken.Should().NotBeNullOrWhiteSpace();
@@ -88,7 +98,7 @@ namespace IntegrationTests.Api
             // 不会触发锁定；因此这里经管理端接口新建一个"可锁定"的账号来验证锁定链路。
             await Auth.LoginAsSuperAdminAsync();
             var user = "p0lock" + TestId.UniqueSuffix();
-            var create = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            var create = await Client.PostAsJsonAsync("/api/admin/manager/IdentityUsers", new
             {
                 userName = user,
                 email = $"{user}@neat.test",

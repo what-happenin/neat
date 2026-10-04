@@ -53,7 +53,11 @@ namespace IntegrationTests.Helpers
         public async Task<string> LoginAsync(string userName, string password)
         {
             var response = await PostLoginAsync(userName, password);
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                throw new HttpRequestException($"Login failed for {userName} with status {response.StatusCode} and body: {body}");
+            }
 
             var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
             var accessToken = tokens?.AccessToken

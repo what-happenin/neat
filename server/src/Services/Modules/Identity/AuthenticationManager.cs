@@ -4,6 +4,7 @@ using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
 using Domain.Dtos.OpenApi;
 using Domain.Enums.System;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -20,7 +21,8 @@ namespace Services.Modules.Identity
         SignInManager<ApplicationUser> signInManager,
         ICacheService cacheService,
         IMd5HashingService md5HashingService,
-        IConfiguration configuration) : BaseService(null, cacheService), IAuthenticationManager
+        IConfiguration configuration,
+        IWebHostEnvironment env) : BaseService(null, cacheService), IAuthenticationManager
     {
         private readonly ITokenService _tokenService = tokenService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
@@ -28,6 +30,7 @@ namespace Services.Modules.Identity
         private readonly ICacheService _cacheService = cacheService;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
         private readonly IConfiguration _configuration = configuration;
+        private readonly IWebHostEnvironment _env = env;
 
         public async Task<Tokens> LoginAsync(LoginDto loginDto)
         {
@@ -44,13 +47,13 @@ namespace Services.Modules.Identity
             var user = await FindUserForPasswordLoginAsync(loginDto);
             EnsureUserStatusValid(user);
 
-            var loginResult = await _signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, true);
+            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password ?? string.Empty, true);
             if (!loginResult.Succeeded)
             {
                 if (loginResult.IsLockedOut)
                 {
                     var time = user.LockoutEnd?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-                    throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked, 423);
+                    throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked);
                 }
                 throw new ResponseException("用户名或密码不正确");
             }
@@ -119,7 +122,10 @@ namespace Services.Modules.Identity
 
         private bool IsVerificationBypassed()
         {
-            return _configuration.GetValue<bool>("SecuritySettings:BypassVerificationCode");
+            var bypass = _configuration.GetValue<bool?>("SecuritySettings:BypassVerificationCode");
+            if (bypass.HasValue) return bypass.Value;
+
+            return _env.IsDevelopment() || _env.IsEnvironment("Local") || _env.IsEnvironment("Test");
         }
 
         private async Task<ApplicationUser> FindUserForPasswordLoginAsync(LoginDto loginDto)

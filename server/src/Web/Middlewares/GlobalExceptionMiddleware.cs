@@ -108,7 +108,7 @@ namespace Web.Middlewares
             }
 
             // 递归获取完整异常信息 (仅开发环境)
-            var msg = _env.IsDevelopment() ? GetFullExceptionMessage(ex) : "服务器繁忙，请稍后再试";
+            var msg = GetFullExceptionMessage(ex);
             return (StatusCodes.Status500InternalServerError, ErrorCode.Error, msg);
         }
 
