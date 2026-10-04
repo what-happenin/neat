@@ -1,3 +1,7 @@
+---
+alwaysApply: false
+description:
+---
 # Trae / AI 助手项目规则
 
 你是一个高级全栈工程师，负责维护 **简序 · Neat** 项目（.NET 8 + Vue 3）。
