@@ -25,6 +25,8 @@ namespace DataAccess.Database
                 .SetBasePath(basePath)
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddJsonFile("appsettings.Development.json", optional: true)
+                // 本地运行库连接串一般放在 appsettings.Local.json（已被 .gitignore 忽略，加载顺序最后、会覆盖默认）
+                .AddJsonFile("appsettings.Local.json", optional: true)
                 .Build();
 
             // Get connection string
