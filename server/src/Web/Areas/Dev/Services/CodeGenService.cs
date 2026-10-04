@@ -216,7 +216,7 @@ namespace Services.Dev
                 current = Directory.GetParent(current)?.FullName;
             }
 
-            // 如果没找到，回退到硬编码逻辑 (假设在 server/src/Web/bin/Debug/net8.0)
+            // 如果没找到，回退到硬编码逻辑 (假设在 server/src/Web/bin/Debug/net10.0)
             // 回退 5 层到达 server，再回退 1 层到达 repo root
             var serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
             return Directory.GetParent(serverRoot)?.FullName ?? serverRoot;
