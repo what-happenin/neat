@@ -16,8 +16,11 @@ deploy/
 │       ├── web.conf
 │       ├── admin.conf
 │       └── api.conf
+├── compose/        # 编排覆盖文件
+│   └── docker-compose.test.yml   # 测试环境差异（-Env Test 自动叠加）
 ├── scripts/        # 部署运维脚本
-│   └── update_app.sh
+│   ├── deploy-neat.ps1   # 开发机（Windows）发布入口
+│   └── update_app.sh     # 服务器本机更新
 ├── example.env     # 环境变量模板（复制为仓库根 .env）
 └── README.md       # 本文件
 ```
@@ -173,10 +176,30 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 
 | 入口 | 运行位置 | 行为 | 适用场景 |
 | :--- | :--- | :--- | :--- |
-| `deploy-neat.ps1` | Windows 开发机 | 校验工作区干净 → `git push` → SSH 到服务器 `git reset --hard` + `docker compose up -d --build` | 从本地一键发布 |
+| `deploy/scripts/deploy-neat.ps1` | Windows 开发机 | 校验工作区干净 → `git push` → SSH 到服务器 `git reset --hard` + `docker compose up -d --build` | 从本地一键发布 |
 | `deploy/scripts/update_app.sh` | 服务器本机 | `git pull` + `docker compose up -d --build` + 清理悬空镜像 | 服务器上手动更新 |
 
-> **提示**：`deploy-neat.ps1` 会让服务器强制与 `origin/<当前分支>` 同步（`git reset --hard`），服务器上的本地改动会被丢弃。若服务器侧已手工调过编排或 nginx 配置，请先用 `update_app.sh`，或先备份再发布。
+> **提示**：`deploy/scripts/deploy-neat.ps1` 会让服务器强制与 `origin/<当前分支>` 同步（`git reset --hard`），服务器上的本地改动会被丢弃。生产机无需本地改动，可直接发布；测试机所需的差异已固化在编排覆盖文件中（见下），同样不会丢。
+
+### 目标环境 (Environments)
+
+`deploy/scripts/deploy-neat.ps1` 用 `-Env` 选择目标环境，默认为生产：
+
+| 环境 | 服务器 | 部署目录 | 编排 |
+| :--- | :--- | :--- | :--- |
+| `Prod`（默认） | `192.168.1.200` | `/srv/app/neat` | 仅 `docker-compose.yml` |
+| `Test` | `192.168.233.129` | `/home/hongjy/neat` | 叠加 [compose/docker-compose.test.yml](compose/docker-compose.test.yml) |
+
+```powershell
+.\deploy\scripts\deploy-neat.ps1                    # 生产，全部模块
+.\deploy\scripts\deploy-neat.ps1 Frontend           # 生产，仅前端
+.\deploy\scripts\deploy-neat.ps1 -Env Test          # 测试，全部模块
+.\deploy\scripts\deploy-neat.ps1 Backend -Env Test  # 测试，仅后端
+```
+
+> **提示**：用 Windows 自带的 Windows PowerShell 5.1 即可（脚本已兼容），无需另装 PowerShell 7（`pwsh`）。若提示脚本「未数字签名」，执行一次 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
+
+测试机与生产机有 3 处环境差异，已全部固化在 `deploy/compose/docker-compose.test.yml`：环境变量切 `Test`、外部网络由 `service_mesh` 改指向测试机已有的 `hub_network`、直连暴露 `18080`/`18081`。因为差异进了仓库，测试机上的手工改动可以丢弃，部署不再需要事后打补丁。
 
 ## 端口暴露 (Ports)
 
