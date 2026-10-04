@@ -91,12 +91,13 @@ namespace Services.Modules.System
         }
 
         /// <summary>
-        /// 是否豁免图形验证码校验：开发(Development)或本地(Local)环境为 true，便于自动化/AI 测试。
+        /// 是否豁免图形验证码校验：开发(Development)、本地(Local)、测试(Test)环境为 true，便于自动化/AI 测试。
         /// 生产环境返回 false，仍强制校验验证码。
         /// </summary>
         private bool IsVerificationBypassed()
             => _hostEnvironment.IsDevelopment()
-               || _hostEnvironment.EnvironmentName.Equals("Local", StringComparison.OrdinalIgnoreCase);
+               || _hostEnvironment.EnvironmentName.Equals("Local", StringComparison.OrdinalIgnoreCase)
+               || _hostEnvironment.EnvironmentName.Equals("Test", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// 手机验证码登录

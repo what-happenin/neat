@@ -27,6 +27,8 @@ namespace IntegrationTests.Setup
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            // 集成测试宿主固定运行在 Local 环境：与开发环境一样豁免验证码，但不启用 Swagger / 代码生成等开发专属中间件。
+            builder.UseEnvironment("Local");
             builder.UseSetting(AuthKeys.AuthenticationSecretKey, TestJwtSecretKey);
             builder.UseSetting("RequestLimits:MaxRequestBodySizeBytes", "104857600");
 
