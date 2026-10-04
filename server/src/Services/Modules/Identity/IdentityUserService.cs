@@ -24,11 +24,11 @@ using Core.Models;
 namespace Services.Modules.Identity
 {
     /// <summary>
-    /// 管理员用户服务实现
+    /// 用户服务实现
     /// </summary>
     /// <remarks>
     /// [L0 系统管理服务]
-    /// 1. 负责管理员账户管理
+    /// 1. 负责用户账户管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
     public class IdentityUserService(AppDbContext context, ICacheService cacheService,
@@ -51,21 +51,21 @@ namespace Services.Modules.Identity
         #region 查询与列表 (Query & List)
 
         /// <summary>
-        /// 分页获取管理员列表
+        /// 分页获取用户列表
         /// </summary>
-        public async Task<PaginationList<IdentityUsersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam)
+        public async Task<PaginationList<IdentityUsersDto>> GetPageAsync(PageParameter pageParam, UserParameter searchParam)
         {
             // 权限控制：获取当前用户是否超管
             bool isSuperAdmin = _userContext.GetClaims().Any(static c => c.Type == ClaimTypes.Role && c.Value == "SuperAdmin");
 
-            var query = BuildManagerQuery(searchParam);
+            var query = BuildUserQuery(searchParam);
 
             // 只能查询比自己角色级别低或相等的（根据业务需求调整）
             // 如果不是超管，这里可能需要过滤掉超管账号，暂时保留逻辑框架但不再依赖 RoleType
             if (!isSuperAdmin)
             {
                 // 排除超管角色
-                query = query.Where(static x => x.User != null && x.User.UserRoles != null && !x.User.UserRoles.Any(static r => r.Role.Name == "SuperAdmin"));
+                query = query.Where(static x => x.UserRoles != null && !x.UserRoles.Any(static r => r.Role.Name == "SuperAdmin"));
             }
 
             // 排序
@@ -74,7 +74,7 @@ namespace Services.Modules.Identity
                 : query.OrderByDescending(static x => x.CreatedTime).ThenByDescending(static x => x.Id);
 
             // 分页
-            var page = await PaginationList<IdentityUsers>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
+            var page = await PaginationList<ApplicationUser>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtos = _mapper.Map<List<IdentityUsersDto>>(page.Items);
             return PaginationList<IdentityUsersDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtos);
         }
@@ -82,7 +82,7 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 获取导出数据
         /// </summary>
-        public async Task<List<IdentityUsersDto>> GetAllForExportAsync(ManagerParameter searchParam)
+        public async Task<List<IdentityUsersDto>> GetAllForExportAsync(UserParameter searchParam)
         {
             //获取当前用户是否超管
             byte roleType = 1; //系统管理员
@@ -91,17 +91,13 @@ namespace Services.Modules.Identity
                 roleType = 2; //超级管理员
             }
 
-            var query = BuildManagerQuery(searchParam);
+            var query = BuildUserQuery(searchParam);
 
-            query = query.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(r => r.Role.RoleType <= roleType));
+            query = query.Where(x => x.UserRoles != null && x.UserRoles.Any(r => r.Role.RoleType <= roleType));
 
             if (!string.IsNullOrWhiteSpace(searchParam.OrderBy))
             {
                 var orderBy = searchParam.OrderBy;
-                if (orderBy.Contains("LastLoginTime", StringComparison.OrdinalIgnoreCase))
-                {
-                    orderBy = orderBy.Replace("LastLoginTime", "User.LastLoginTime", StringComparison.OrdinalIgnoreCase);
-                }
                 query = LinqExtensions.OrderByBatch(query, orderBy);
             }
             else
@@ -124,11 +120,11 @@ namespace Services.Modules.Identity
         #region 编辑与状态 (Edit & Status)
 
         /// <summary>
-        /// 添加管理员
+        /// 添加用户
         /// </summary>
         public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto)
         {
-            // 使用事务确保用户和管理员信息的一致性
+            // 使用事务确保用户和角色信息的一致性
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
@@ -159,7 +155,7 @@ namespace Services.Modules.Identity
                     throw new ResponseException("手机号已存在");
                 }
 
-                //创建用户对象
+                //创建用户对象（表合并后档案字段直接落在 User 表）
                 var user = new ApplicationUser()
                 {
                     UserName = modelDto.UserName,
@@ -167,26 +163,25 @@ namespace Services.Modules.Identity
                     PhoneNumber = modelDto.Phone,
                     Status = modelDto.Status,
                     OrgId = modelDto.OrgId,
+                    RealName = modelDto.RealName,
+                    Avatar = modelDto.Avatar,
+                    IsAudit = modelDto.IsAudit,
                     ForceChangePassword = true,
                     LockoutEnabled = true
                 };
 
-                //将用户管理员信息关联
-                //始终创建管理员信息表，即使是普通用户(RoleType=0)，以确保GetInfo等接口可用
-                user.Manager = new IdentityUsers()
-                {
-                    UserId = user.Id,
-                    Avatar = modelDto.Avatar,
-                    RealName = modelDto.RealName,
-                    IsAudit = modelDto.IsAudit,
-                    CreatedTime = DateTime.Now,
-                    OrgId = modelDto.OrgId
-                };
                 //HASH密码，保存用户
                 var result = await _userManager.CreateAsync(user, modelDto.Password);
                 if (!result.Succeeded)
                 {
                     throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+                }
+
+                // 补全用户编码（唯一性由 Id 保证），确保 GetInfo 等接口可用
+                if (string.IsNullOrWhiteSpace(user.UserCode))
+                {
+                    user.UserCode = $"U{user.Id}";
+                    await _userManager.UpdateAsync(user);
                 }
 
                 // 在 CreateAsync 成功后添加角色
@@ -196,7 +191,7 @@ namespace Services.Modules.Identity
                 await transaction.CommitAsync();
 
                 //映射成DTO
-                return _mapper.Map<IdentityUsersDto>(user.Manager);
+                return _mapper.Map<IdentityUsersDto>(user);
             }
             catch
             {
@@ -206,15 +201,12 @@ namespace Services.Modules.Identity
         }
 
         /// <summary>
-        /// 修改管理员
+        /// 修改用户
         /// </summary>
         public async Task<bool> UpdateAsync(int id, IdentityUsersEditDto modelDto)
         {
-            //检查管理员信息是否存在
-            var manager = await QueryAsync<IdentityUsers>(x => x.Id == id)
-                ?? throw new ResponseException("管理员不存在或已删除");
-
-            var user = await _userManager.FindByIdAsync(manager.UserId.ToString())
+            //按用户ID查找
+            var user = await _userManager.FindByIdAsync(id.ToString())
                 ?? throw new ResponseException("用户不存在或已删除");
 
             //检查角色是否存在
@@ -256,9 +248,12 @@ namespace Services.Modules.Identity
                 }
             }
 
-            // 2. 更新自定义字段
+            // 2. 更新自定义字段（档案字段已上浮至 User 表）
             user.Status = modelDto.Status;
             user.OrgId = modelDto.OrgId;
+            user.RealName = modelDto.RealName;
+            user.Avatar = modelDto.Avatar;
+            user.IsAudit = modelDto.IsAudit;
 
             // 如果用户被锁定，强制下线
             bool isLocked = user.Status == UserAccountStatus.Disable;
@@ -268,14 +263,7 @@ namespace Services.Modules.Identity
                 user.RefreshTokenExpiredTime = null;
             }
 
-            //管理员信息
-            manager.Avatar = modelDto.Avatar;
-            manager.RealName = modelDto.RealName;
-            manager.IsAudit = modelDto.IsAudit;
-
-            user.Manager = manager;
-
-            // 确保 Status 和 Manager 字段被保存
+            // 保存用户字段
             var result = await _userManager.UpdateAsync(user);
             //异常错误提示
             if (!result.Succeeded)
@@ -317,50 +305,31 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
         {
-            var userIds = await _context.Set<IdentityUsers>()
+            var count = await _context.Set<ApplicationUser>()
                 .Where(x => ids.Contains(x.Id))
-                .Select(x => x.UserId)
-                .ToListAsync();
-
-            if (!userIds.Any())
-            {
-                return false;
-            }
-
-            await _context.Set<ApplicationUser>()
-                .Where(x => userIds.Contains(x.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.Status, (UserAccountStatus)status));
 
-            return true;
+            return count > 0;
         }
 
         /// <summary>
-        /// 删除管理员
+        /// 删除用户
         /// </summary>
         public async Task<bool> DeleteAsync(int id)
         {
-            var manager = await QueryAsync<IdentityUsers>(x => x.Id == id);
-            if (manager == null)
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null)
             {
                 return false;
             }
 
-            //检查管理员信息是否存在
-            var user = await _userManager.FindByIdAsync(manager.UserId.ToString());
-            if (user == null)
-            {
-                // Only delete manager?
-                await base.DeleteAsync<IdentityUsers>(x => x.Id == manager.Id);
-                return true;
-            }
-
-            //删除管理员,角色,用户
+            //删除用户,角色
             var result = await _userManager.DeleteAsync(user);
             return result.Succeeded;
         }
 
         /// <summary>
-        /// 批量删除管理员
+        /// 批量删除用户
         /// </summary>
         public async Task<bool> DeleteBatchAsync(IEnumerable<int> ids)
         {
@@ -372,17 +341,11 @@ namespace Services.Modules.Identity
         }
 
         /// <summary>
-        /// 解锁管理员
+        /// 解锁用户
         /// </summary>
         public async Task<bool> UnlockAsync(int id)
         {
-            var manager = await QueryAsync<IdentityUsers>(x => x.Id == id);
-            if (manager == null)
-            {
-                return false;
-            }
-
-            var user = await _userManager.FindByIdAsync(manager.UserId.ToString());
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
                 return false;
@@ -403,10 +366,10 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 批量导入
         /// </summary>
-        public async Task<ImportResult<ManagerImportDto>> ImportAsync(Stream fileStream, string fileExtension)
+        public async Task<ImportResult<UserImportDto>> ImportAsync(Stream fileStream, string fileExtension)
         {
             var importer = _importerFactory.GetImporter(fileExtension);
-            var result = await importer.ImportAsync<ManagerImportDto>(fileStream, ManagerImportConfig.GetColumns());
+            var result = await importer.ImportAsync<UserImportDto>(fileStream, UserImportConfig.GetColumns());
 
             if (result.SuccessData.Any())
             {
@@ -440,8 +403,8 @@ namespace Services.Modules.Identity
             var importer = _importerFactory.GetImporter("." + format);
             var options = new TemplateOptions
             {
-                ColumnMapping = ManagerImportConfig.GetColumns(),
-                GetFieldDescription = ManagerImportConfig.GetFieldDescription,
+                ColumnMapping = UserImportConfig.GetColumns(),
+                GetFieldDescription = UserImportConfig.GetFieldDescription,
                 MinColumnWidth = 15,
                 MaxColumnWidth = 40
             };
@@ -451,10 +414,10 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 处理单行导入数据
         /// </summary>
-        private async Task ProcessImportRowAsync(ManagerImportDto item, int rowIndex,
+        private async Task ProcessImportRowAsync(UserImportDto item, int rowIndex,
             Dictionary<string, ApplicationRole> roleMap,
             Dictionary<string, ApplicationRole> roleTitleMap,
-            ImportResult<ManagerImportDto> result)
+            ImportResult<UserImportDto> result)
         {
             // 使用事务确保单行数据一致性
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -490,13 +453,14 @@ namespace Services.Modules.Identity
                 // 转换状态
                 UserAccountStatus status = ParseStatus(item.Status);
 
-                // 创建用户
+                // 创建用户（档案字段上浮至 User 表）
                 user = new ApplicationUser
                 {
                     UserName = item.UserName,
                     Email = item.Email,
                     PhoneNumber = item.Phone,
                     Status = status,
+                    RealName = item.RealName,
                     SecurityStamp = Guid.NewGuid().ToString("N"),
                     ForceChangePassword = true
                 };
@@ -508,22 +472,15 @@ namespace Services.Modules.Identity
                     throw new ResponseException(string.Join(",", createResult.Errors.Select(static e => e.Description)));
                 }
 
+                // 补全用户编码
+                if (string.IsNullOrWhiteSpace(user.UserCode))
+                {
+                    user.UserCode = $"U{user.Id}";
+                    await _userManager.UpdateAsync(user);
+                }
+
                 // 分配角色
                 await _userManager.AddToRoleAsync(user, role.Name);
-
-                // 创建管理员信息
-                var manager = new IdentityUsers
-                {
-                    UserId = user.Id,
-                    RealName = item.RealName,
-                    CreatedTime = DateTime.Now,
-                    IsAudit = 0,
-                    IsSuperAdmin = false
-                };
-
-                // 使用当前服务的上下文保存管理员信息
-                await _context.Set<IdentityUsers>().AddAsync(manager);
-                await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
             }
@@ -539,9 +496,9 @@ namespace Services.Modules.Identity
         #region 注册与安全 (Auth & Security)
 
         /// <summary>
-        /// 注册管理员
+        /// 注册用户
         /// </summary>
-        public async Task<IdentityUsersDto> RegisterManagerAsync(ManagerRegisterDto dto)
+        public async Task<IdentityUsersDto> RegisterAsync(UserRegisterDto dto)
         {
             // 用户名预校验
             if (await ExistsAsync<ApplicationUser>(x => x.UserName == dto.UserName))
@@ -662,17 +619,17 @@ namespace Services.Modules.Identity
         #region 私有辅助方法 (Private Helpers)
 
         /// <summary>
-        /// 统一构建管理员查询
+        /// 统一构建用户查询
         /// </summary>
-        private IQueryable<IdentityUsers> BuildManagerQuery(ManagerParameter? searchParam)
+        private IQueryable<ApplicationUser> BuildUserQuery(UserParameter? searchParam)
         {
             var ctx = _context;
-            var q = ctx.Set<IdentityUsers>().AsQueryable();
+            var q = ctx.Set<ApplicationUser>().AsQueryable();
 
             // 包含关联数据
 #pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
-            q = q.Include(x => x.User).ThenInclude(x => x.UserRoles).ThenInclude(ur => ur.Role)
-                 .Include(x => x.User).ThenInclude(x => x.Org);
+            q = q.Include(x => x.UserRoles).ThenInclude(ur => ur.Role)
+                 .Include(x => x.Org);
 #pragma warning restore CS8620
 
             if (searchParam == null)
@@ -684,29 +641,28 @@ namespace Services.Modules.Identity
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
                 var kw = searchParam.Keyword.Trim();
-                q = q.Where(x => (x.User != null && x.User.UserName != null && x.User.UserName.Contains(kw))
-                              || (x.User != null && x.User.Email != null && x.User.Email.Contains(kw))
-                              || (x.User != null && x.User.PhoneNumber != null && x.User.PhoneNumber.Contains(kw))
+                q = q.Where(x => (x.UserName != null && x.UserName.Contains(kw))
+                              || (x.Email != null && x.Email.Contains(kw))
+                              || (x.PhoneNumber != null && x.PhoneNumber.Contains(kw))
                               || (x.RealName != null && x.RealName.Contains(kw)));
             }
 
             // 角色筛选
             if (searchParam.RoleId.HasValue)
             {
-                q = q.Where(x => x.User != null && x.User.UserRoles != null && x.User.UserRoles.Any(ur => ur.RoleId == searchParam.RoleId.Value));
+                q = q.Where(x => x.UserRoles != null && x.UserRoles.Any(ur => ur.RoleId == searchParam.RoleId.Value));
             }
 
             // 组织筛选
             if (searchParam.OrgId.HasValue)
             {
-                q = q.Where(x => x.User != null && x.User.OrgId == searchParam.OrgId.Value);
+                q = q.Where(x => x.OrgId == searchParam.OrgId.Value);
             }
 
             // 状态筛选
             if (searchParam.Status >= 0)
             {
-                // Assuming ApplicationUser.Status is byte/int
-                q = q.Where(x => x.User != null && x.User.Status == (UserAccountStatus)searchParam.Status);
+                q = q.Where(x => x.Status == (UserAccountStatus)searchParam.Status);
             }
 
             // 锁定筛选
@@ -714,8 +670,8 @@ namespace Services.Modules.Identity
             {
                 var now = DateTimeOffset.Now;
                 q = searchParam.IsLocked.Value
-                    ? q.Where(x => x.User != null && x.User.LockoutEnabled && x.User.LockoutEnd > now)
-                    : q.Where(x => x.User != null && (!x.User.LockoutEnabled || x.User.LockoutEnd <= now || x.User.LockoutEnd == null));
+                    ? q.Where(x => x.LockoutEnabled && x.LockoutEnd > now)
+                    : q.Where(x => (!x.LockoutEnabled || x.LockoutEnd <= now || x.LockoutEnd == null));
             }
 
             // 创建时间范围
@@ -731,11 +687,11 @@ namespace Services.Modules.Identity
             // 登录时间范围
             if (searchParam.LoginTimeStart.HasValue)
             {
-                q = q.Where(x => x.User != null && x.User.LastLoginTime >= searchParam.LoginTimeStart.Value);
+                q = q.Where(x => x.LastLoginTime >= searchParam.LoginTimeStart.Value);
             }
             if (searchParam.LoginTimeEnd.HasValue)
             {
-                q = q.Where(x => x.User != null && x.User.LastLoginTime <= searchParam.LoginTimeEnd.Value);
+                q = q.Where(x => x.LastLoginTime <= searchParam.LoginTimeEnd.Value);
             }
 
             return q;

@@ -1,11 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Domain.Dtos.Identity
 {
     /// <summary>
-    /// 管理员导入 DTO
+    /// 用户导入 DTO
     /// </summary>
-    public class ManagerImportDto
+    public class UserImportDto
     {
         /// <summary>
         /// 用户名 (必填)
@@ -46,9 +46,9 @@ namespace Domain.Dtos.Identity
     }
 
     /// <summary>
-    /// 管理员导出配置
+    /// 用户导出配置
     /// </summary>
-    public static class ManagerExportConfig
+    public static class UserExportConfig
     {
         public static Dictionary<string, string> GetColumns()
         {
@@ -69,21 +69,21 @@ namespace Domain.Dtos.Identity
     }
 
     /// <summary>
-    /// 管理员导入配置
+    /// 用户导入配置
     /// </summary>
-    public static class ManagerImportConfig
+    public static class UserImportConfig
     {
         public static Dictionary<string, string> GetColumns()
         {
             return new Dictionary<string, string>
             {
-                { "用户名", nameof(ManagerImportDto.UserName) },
-                { "真实姓名", nameof(ManagerImportDto.RealName) },
-                { "角色", nameof(ManagerImportDto.RoleName) },
-                { "手机号", nameof(ManagerImportDto.Phone) },
-                { "邮箱", nameof(ManagerImportDto.Email) },
-                { "密码", nameof(ManagerImportDto.Password) },
-                { "状态", nameof(ManagerImportDto.Status) }
+                { "用户名", nameof(UserImportDto.UserName) },
+                { "真实姓名", nameof(UserImportDto.RealName) },
+                { "角色", nameof(UserImportDto.RoleName) },
+                { "手机号", nameof(UserImportDto.Phone) },
+                { "邮箱", nameof(UserImportDto.Email) },
+                { "密码", nameof(UserImportDto.Password) },
+                { "状态", nameof(UserImportDto.Status) }
             };
         }
 
@@ -94,10 +94,10 @@ namespace Domain.Dtos.Identity
         {
             return propertyName switch
             {
-                nameof(ManagerImportDto.UserName) => "必填，登录账号",
-                nameof(ManagerImportDto.RoleName) => "必填，系统已存在的角色名称",
-                nameof(ManagerImportDto.Status) => "选填，默认为“正常”。可选值：正常、待验证、待审核、锁定",
-                nameof(ManagerImportDto.Password) => "选填，仅新增用户时有效，若为空则使用系统默认密码",
+                nameof(UserImportDto.UserName) => "必填，登录账号",
+                nameof(UserImportDto.RoleName) => "必填，系统已存在的角色名称",
+                nameof(UserImportDto.Status) => "选填，默认为“正常”。可选值：正常、待验证、待审核、锁定",
+                nameof(UserImportDto.Password) => "选填，仅新增用户时有效，若为空则使用系统默认密码",
                 _ => string.Empty
             };
         }

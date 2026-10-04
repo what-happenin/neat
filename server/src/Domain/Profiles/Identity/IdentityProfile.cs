@@ -13,112 +13,28 @@ namespace Domain.Profiles
     {
         public IdentityProfile()
         {
-            //管理员,将源数据映射到DTO
-            CreateMap<IdentityUsers, IdentityUsersDto>()
-                .ForMember(
-                    static dest => dest.UserName,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.UserName : null);
-                    }
-                ).ForMember(
-                    static dest => dest.Email,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.Email : null);
-                    }
-                ).ForMember(
-                    static dest => dest.Phone,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.PhoneNumber : null);
-                    }
-                ).ForMember(
-                    static dest => dest.RoleId,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.UserRoles.FirstOrDefault().RoleId : 0);
-                    }
-                ).ForMember(
-                    static dest => dest.OrgId,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.OrgId : null);
-                    }
-                ).ForMember(
-                    static dest => dest.OrgName,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null && src.User.Org != null ? src.User.Org.Name : null);
-                    }
-                ).ForMember(
-                    static dest => dest.Status,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.Status : 0);
-                    }
-                ).ForMember(
-                    static dest => dest.LastLoginIp,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.LastLoginIp : null);
-                    }
-                ).ForMember(
-                    static dest => dest.LastLoginTime,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.LastLoginTime : null);
-                    }
-                ).ForMember(
-                    static dest => dest.RoleTitle,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => (src.User != null && src.User.UserRoles != null && src.User.UserRoles.Any())
-                            ? src.User.UserRoles.First().Role.Title
-                            : string.Empty);
-                    }
-                ).ForMember(
-                    static dest => dest.LockoutEnd,
-                    static opt =>
-                    {
-                        // 转换为本地时间
-                        opt.MapFrom(static src => src.User != null && src.User.LockoutEnd.HasValue ? src.User.LockoutEnd.Value.ToLocalTime() : (DateTimeOffset?)null);
-                    }
-                ).ForMember(
-                    static dest => dest.LockoutEnabled,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.LockoutEnabled : false);
-                    }
-                ).ForMember(
-                    static dest => dest.AccessFailedCount,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.AccessFailedCount : 0);
-                    }
-                ).ForMember(
-                    static dest => dest.PhoneNumberConfirmed,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.PhoneNumberConfirmed : false);
-                    }
-                ).ForMember(
-                    static dest => dest.EmailConfirmed,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.User != null ? src.User.EmailConfirmed : false);
-                    }
-                ).ForMember(
-                    static dest => dest.ModifiedTime,
-                    static opt =>
-                    {
-                        opt.MapFrom(static src => src.ModifiedTime);
-                    }
-                );
-            CreateMap<IdentityUsers, IdentityUsersEditDto>();
-            //管理员,将DTO映射到源数据
-            CreateMap<IdentityUsersDto, IdentityUsers>();
-            CreateMap<IdentityUsersEditDto, IdentityUsers>();
+            //用户,将源数据映射到DTO (表合并后直接映射 ApplicationUser 单表)
+            CreateMap<ApplicationUser, IdentityUsersDto>()
+                .ForMember(static dest => dest.UserId, static opt => opt.MapFrom(static src => src.Id))
+                .ForMember(static dest => dest.RoleId, static opt => opt.MapFrom(static src => src.UserRoles != null && src.UserRoles.Any() ? src.UserRoles.First().RoleId : 0))
+                .ForMember(static dest => dest.RoleTitle, static opt => opt.MapFrom(static src => (src.UserRoles != null && src.UserRoles.Any() && src.UserRoles.First().Role != null) ? src.UserRoles.First().Role.Title : string.Empty))
+                .ForMember(static dest => dest.OrgName, static opt => opt.MapFrom(static src => src.Org != null ? src.Org.Name : null));
+            CreateMap<ApplicationUser, IdentityUsersEditDto>();
+            //用户,将DTO映射到源数据
+            CreateMap<IdentityUsersDto, ApplicationUser>();
+            CreateMap<IdentityUsersEditDto, ApplicationUser>()
+                .ForMember(static dest => dest.Id, static opt => opt.Ignore())
+                .ForMember(static dest => dest.ConcurrencyStamp, static opt => opt.Ignore())
+                .ForMember(static dest => dest.SecurityStamp, static opt => opt.Ignore())
+                .ForMember(static dest => dest.PasswordHash, static opt => opt.Ignore())
+                .ForMember(static dest => dest.NormalizedUserName, static opt => opt.Ignore())
+                .ForMember(static dest => dest.NormalizedEmail, static opt => opt.Ignore())
+                .ForMember(static dest => dest.EmailConfirmed, static opt => opt.Ignore())
+                .ForMember(static dest => dest.PhoneNumberConfirmed, static opt => opt.Ignore())
+                .ForMember(static dest => dest.TwoFactorEnabled, static opt => opt.Ignore())
+                .ForMember(static dest => dest.LockoutEnabled, static opt => opt.Ignore())
+                .ForMember(static dest => dest.LockoutEnd, static opt => opt.Ignore())
+                .ForMember(static dest => dest.AccessFailedCount, static opt => opt.Ignore());
 
             //管理角色,将源数据映射到DTO
             CreateMap<ApplicationRole, RolesDto>();

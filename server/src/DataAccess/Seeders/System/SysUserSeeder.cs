@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -33,10 +33,10 @@ namespace DataAccess.Seeders.System
             // 2. Users
             var users = new List<ApplicationUser>
             {
-                CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All),
-                CreateUser(2, "admin", "Qwe!23", 1000, DataScopeMode.All),
-                CreateUser(3, "operator", "Qwe!23", 1100, DataScopeMode.OrgAndChild),
-                CreateUser(4, "auditor", "Qwe!23", 1200, DataScopeMode.OrgOnly)
+                CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All, "NEAT 超级管理员"),
+                CreateUser(2, "admin", "Qwe!23", 1000, DataScopeMode.All, "NEAT 系统管理员"),
+                CreateUser(3, "operator", "Qwe!23", 1100, DataScopeMode.OrgAndChild, "NEAT 运维"),
+                CreateUser(4, "auditor", "Qwe!23", 1200, DataScopeMode.OrgOnly, "NEAT 审计员")
             };
             await SeedHelper.InsertWithIdentityAsync(_context, users);
 
@@ -50,16 +50,6 @@ namespace DataAccess.Seeders.System
             };
             await _context.UserRoles.AddRangeAsync(userRoles);
             await _context.SaveChangesAsync();
-
-            // 4. IdentityUsers
-            var IdentityUsers = new List<IdentityUsers>
-            {
-                CreateManager(1, 1, "NEAT 超级管理员", true),
-                CreateManager(2, 2, "NEAT 系统管理员", false),
-                CreateManager(3, 3, "NEAT 运维", false),
-                CreateManager(4, 4, "NEAT 审计员", false)
-            };
-            await SeedHelper.InsertWithIdentityAsync(_context, IdentityUsers);
         }
 
         private ApplicationRole CreateRole(int id, string name, string description, byte isSystem = 0, int dataScope = 5)
@@ -79,7 +69,7 @@ namespace DataAccess.Seeders.System
             };
         }
 
-        private ApplicationUser CreateUser(int id, string username, string password, long? orgId, DataScopeMode dataScope)
+        private ApplicationUser CreateUser(int id, string username, string password, long? orgId, DataScopeMode dataScope, string realName)
         {
             var user = new ApplicationUser
             {
@@ -93,33 +83,15 @@ namespace DataAccess.Seeders.System
                 ConcurrencyStamp = Guid.NewGuid().ToString(),
                 OrgId = orgId,
                 Status = 0, // Normal
-                DataScope = dataScope
-            };
-            user.PasswordHash = _passwordHasher.HashPassword(user, password);
-            return user;
-        }
-
-        private IdentityUsers CreateManager(int id, int userId, string realName, bool isSuper)
-        {
-            var orgId = _context.Set<ApplicationUser>()
-                .AsNoTracking()
-                .Where(u => u.Id == userId)
-                .Select(u => u.OrgId)
-                .FirstOrDefault();
-
-            return new IdentityUsers
-            {
-                Id = id,
-                UserId = userId,
+                DataScope = dataScope,
                 RealName = realName,
-                IsSuperAdmin = isSuper,
                 IsAudit = 0,
-                ManagerCode = $"M{id:D4}",
-                OrgId = orgId,
-                CreateId = userId,
+                UserCode = $"U{id:D4}",
                 CreatedBy = "system",
                 CreatedTime = DateTime.UtcNow
             };
+            user.PasswordHash = _passwordHasher.HashPassword(user, password);
+            return user;
         }
     }
 }

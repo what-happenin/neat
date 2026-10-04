@@ -22,98 +22,6 @@ namespace DataAccess.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.Entities.Identity.IdentityUsers", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Avatar")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("头像");
-
-                    b.Property<int>("CreateId")
-                        .HasColumnType("int")
-                        .HasComment("创建人ID（数据拥有者）");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("删除时间");
-
-                    b.Property<byte>("IsAudit")
-                        .HasColumnType("tinyint")
-                        .HasComment("启用发布审核");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit")
-                        .HasComment("是否已删除");
-
-                    b.Property<bool>("IsSuperAdmin")
-                        .HasColumnType("bit")
-                        .HasComment("是否超级管理员");
-
-                    b.Property<string>("ManagerCode")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasComment("管理员编码");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("最后修改人");
-
-                    b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("最后修改时间");
-
-                    b.Property<long?>("OrgId")
-                        .HasColumnType("bigint")
-                        .HasComment("组织ID（预留）");
-
-                    b.Property<string>("RealName")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasComment("姓名");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int")
-                        .HasComment("所属用户ID");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IsAudit");
-
-                    b.HasIndex("IsSuperAdmin");
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
-
-                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
-
-                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
-
-                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
-
-                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
-
-                    b.ToTable("IdentityUser", null, t =>
-                        {
-                            t.HasComment("管理员信息");
-                        });
-                });
-
             modelBuilder.Entity("Domain.Entities.Identity.Menus", b =>
                 {
                     b.Property<int>("Id")
@@ -854,6 +762,11 @@ namespace DataAccess.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("Avatar")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("头像");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -861,6 +774,15 @@ namespace DataAccess.Migrations
                     b.Property<int>("CreateId")
                         .HasColumnType("int")
                         .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
 
                     b.Property<int>("DataScope")
                         .HasColumnType("int")
@@ -876,6 +798,10 @@ namespace DataAccess.Migrations
                     b.Property<bool>("ForceChangePassword")
                         .HasColumnType("bit")
                         .HasComment("强制修改密码");
+
+                    b.Property<byte>("IsAudit")
+                        .HasColumnType("tinyint")
+                        .HasComment("启用发布审核");
 
                     b.Property<string>("LastLoginIp")
                         .HasMaxLength(30)
@@ -901,6 +827,15 @@ namespace DataAccess.Migrations
                         .HasColumnType("int")
                         .HasComment("登录次数");
 
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -922,6 +857,11 @@ namespace DataAccess.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("RealName")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("姓名");
+
                     b.Property<string>("RefreshToken")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
@@ -940,6 +880,12 @@ namespace DataAccess.Migrations
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
+
+                    b.Property<string>("UserCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("用户编码");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
@@ -1940,17 +1886,6 @@ namespace DataAccess.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.Identity.IdentityUsers", b =>
-                {
-                    b.HasOne("Domain.Entities.System.ApplicationUser", "User")
-                        .WithOne("Manager")
-                        .HasForeignKey("Domain.Entities.Identity.IdentityUsers", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Domain.Entities.OAuth.OAuthLoginRecords", b =>
                 {
                     b.HasOne("Domain.Entities.OAuth.OAuthProviders", "OAuth")
@@ -2063,8 +1998,6 @@ namespace DataAccess.Migrations
                     b.Navigation("Claims");
 
                     b.Navigation("Logins");
-
-                    b.Navigation("Manager");
 
                     b.Navigation("Tokens");
 

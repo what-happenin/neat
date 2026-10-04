@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DataAccess.Database;
@@ -40,12 +40,12 @@ namespace IntegrationTests.Api
             created.GetRequiredInt32("roleId").Should().Be(SystemAdminRoleId);
             var userId = created.GetRequiredInt32("userId");
 
-            // 数据一致性：Identity 用户表与管理员表都应真实落库
+            // 数据一致性：用户记录应真实落库，且用户编码已生成
             await WithScope(async sp =>
             {
                 var db = sp.GetRequiredService<AppDbContext>();
                 (await db.Users.AnyAsync(u => u.UserName == userName)).Should().BeTrue();
-                (await db.IdentityUsers.AnyAsync(m => m.UserId == userId)).Should().BeTrue();
+                (await db.Users.AnyAsync(u => u.Id == userId && !string.IsNullOrEmpty(u.UserCode))).Should().BeTrue();
             });
         }
 
@@ -148,7 +148,6 @@ namespace IntegrationTests.Api
             await WithScope(async sp =>
             {
                 var db = sp.GetRequiredService<AppDbContext>();
-                (await db.IdentityUsers.AnyAsync(m => m.Id == id)).Should().BeFalse();
                 (await db.Users.AnyAsync(u => u.Id == userId)).Should().BeFalse();
             });
         }
@@ -263,7 +262,7 @@ namespace IntegrationTests.Api
             await WithScope(async sp =>
             {
                 var db = sp.GetRequiredService<AppDbContext>();
-                (await db.IdentityUsers.AnyAsync(m => m.Id == id1 || m.Id == id2)).Should().BeFalse();
+                (await db.Users.AnyAsync(u => u.Id == id1 || u.Id == id2)).Should().BeFalse();
             });
         }
 

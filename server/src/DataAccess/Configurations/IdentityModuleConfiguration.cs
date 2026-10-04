@@ -13,8 +13,7 @@ namespace DataAccess.Configurations
                                                IEntityTypeConfiguration<ApplicationRoleClaim>,
                                                IEntityTypeConfiguration<ApplicationUserToken>,
                                                IEntityTypeConfiguration<Menus>,
-                                               IEntityTypeConfiguration<AuditLogs>,
-                                               IEntityTypeConfiguration<IdentityUsers>
+                                               IEntityTypeConfiguration<AuditLogs>
     {
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
@@ -82,13 +81,6 @@ namespace DataAccess.Configurations
         {
             #region AuditLogs 配置
             builder.ToTable("AuditLog");
-            #endregion
-        }
-
-        public void Configure(EntityTypeBuilder<IdentityUsers> builder)
-        {
-            #region IdentityUsers 配置
-            builder.ToTable("IdentityUser");
             #endregion
         }
 

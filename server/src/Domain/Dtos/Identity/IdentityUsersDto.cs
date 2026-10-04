@@ -1,10 +1,10 @@
-﻿using Domain.Enums.System;
+using Domain.Enums.System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Domain.Dtos.Identity
 {
     /// <summary>
-    /// 管理员信息(显示)
+    /// 用户信息(显示)
     /// </summary>
     public class IdentityUsersDto : IdentityUsersEditDto
     {
@@ -52,16 +52,10 @@ namespace Domain.Dtos.Identity
         public string? OrgName { get; set; }
 
         /// <summary>
-        /// 是否超级管理员
+        /// 用户编码
         /// </summary>
-        [Display(Name = "是否超级管理员")]
-        public bool IsSuperAdmin { get; set; }
-
-        /// <summary>
-        /// 管理员编码
-        /// </summary>
-        [Display(Name = "管理员编码")]
-        public string? ManagerCode { get; set; }
+        [Display(Name = "用户编码")]
+        public string? UserCode { get; set; }
 
         /// <summary>
         /// 最后登录用户代理
@@ -123,7 +117,7 @@ namespace Domain.Dtos.Identity
     }
 
     /// <summary>
-    /// 管理员信息(编辑)
+    /// 用户信息(编辑)
     /// </summary>
     public class IdentityUsersEditDto
     {

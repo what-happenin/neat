@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -164,6 +164,9 @@ namespace IntegrationTests.Setup
                     ConcurrencyStamp = Guid.NewGuid().ToString(),
                     DataScope = DataScopeMode.All,
                     Status = 0,
+                    RealName = "Super Admin",
+                    IsAudit = 0,
+                    UserCode = "U0001"
                 };
                 user.PasswordHash = hasher.HashPassword(user, "123456");
 
@@ -171,17 +174,6 @@ namespace IntegrationTests.Setup
 
                 // User Role
                 db.UserRoles.Add(new ApplicationUserRole { UserId = user.Id, RoleId = role.Id });
-
-                // Manager Profile
-                db.IdentityUsers.Add(new IdentityUsers
-                {
-                    Id = 1,
-                    UserId = user.Id,
-                    RealName = "Super Admin",
-                    IsSuperAdmin = true,
-                    ManagerCode = "M0001",
-                    CreatedTime = DateTime.UtcNow
-                });
 
                 db.SaveChanges();
             }

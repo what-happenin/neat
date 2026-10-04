@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using DataAccess.Database;
 using Domain.Entities.Identity;
 using Domain.Entities.System;
@@ -18,7 +18,8 @@ namespace IntegrationTests.Data
         public const string DefaultPassword = "Qwe!23";
 
         /// <summary>
-        /// 造一个管理员（ApplicationUser + IdentityUsers + 角色绑定），用于数据权限/授权测试。
+        /// 造一个用户（ApplicationUser + 角色绑定），用于数据权限/授权测试。
+        /// 表合并后用户档案字段（RealName/IsAudit/UserCode）直接落在 User 表，不再有独立档案表。
         /// 不显式设置主键，交给数据库标识列生成，避免与生产不一致。
         /// </summary>
         /// <param name="sp">DI 作用域（一般由 <c>WithScope</c> 提供）。</param>
@@ -28,7 +29,7 @@ namespace IntegrationTests.Data
         /// <param name="superAdmin">是否超级管理员。</param>
         /// <param name="roleName">绑定的角色名（默认 SuperAdmin，须为已播种角色）。</param>
         /// <param name="dataScope">数据范围。</param>
-        public static async Task<IdentityUsers> SeedManagerAsync(
+        public static async Task<ApplicationUser> SeedManagerAsync(
             IServiceProvider sp,
             string? userName = null,
             string password = DefaultPassword,
@@ -54,7 +55,10 @@ namespace IntegrationTests.Data
                 ConcurrencyStamp = Guid.NewGuid().ToString(),
                 OrgId = orgId,
                 Status = 0,
-                DataScope = dataScope
+                DataScope = dataScope,
+                RealName = name,
+                IsAudit = 0,
+                UserCode = "T" + suffix
             };
             user.PasswordHash = hasher.HashPassword(user, password);
 
@@ -65,24 +69,10 @@ namespace IntegrationTests.Data
             if (role != null)
             {
                 db.Set<ApplicationUserRole>().Add(new ApplicationUserRole { UserId = user.Id, RoleId = role.Id });
+                await db.SaveChangesAsync();
             }
 
-            var manager = new IdentityUsers
-            {
-                UserId = user.Id,
-                RealName = name,
-                IsSuperAdmin = superAdmin,
-                IsAudit = 0,
-                ManagerCode = "T" + user.Id,
-                OrgId = orgId,
-                CreateId = user.Id,
-                CreatedBy = "test",
-                CreatedTime = DateTime.UtcNow
-            };
-            db.Set<IdentityUsers>().Add(manager);
-            await db.SaveChangesAsync();
-
-            return manager;
+            return user;
         }
     }
 }

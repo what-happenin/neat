@@ -1,36 +1,36 @@
-﻿using Core.Infrastructure.IO.Models;
+using Core.Infrastructure.IO.Models;
 using Core.Models;
 
 namespace Contracts
 {
     /// <summary>
-    /// 管理员信息接口
+    /// 用户信息接口
     /// </summary>
     public interface IIdentityUserService : IBaseService
     {
         #region 查询与列表 (Query & List)
 
         /// <summary>
-        /// 分页获取管理员列表
+        /// 分页获取用户列表
         /// </summary>
-        Task<PaginationList<IdentityUsersDto>> GetPageAsync(PageParameter pageParam, ManagerParameter searchParam);
+        Task<PaginationList<IdentityUsersDto>> GetPageAsync(PageParameter pageParam, UserParameter searchParam);
 
         /// <summary>
         /// 获取导出数据
         /// </summary>
-        Task<List<IdentityUsersDto>> GetAllForExportAsync(ManagerParameter searchParam);
+        Task<List<IdentityUsersDto>> GetAllForExportAsync(UserParameter searchParam);
 
         #endregion
 
         #region 编辑与状态 (Edit & Status)
 
         /// <summary>
-        /// 添加管理员
+        /// 添加用户
         /// </summary>
         Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto);
 
         /// <summary>
-        /// 修改管理员
+        /// 修改用户
         /// </summary>
         Task<bool> UpdateAsync(int id, IdentityUsersEditDto modelDto);
 
@@ -40,17 +40,17 @@ namespace Contracts
         Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status);
 
         /// <summary>
-        /// 删除管理员
+        /// 删除用户
         /// </summary>
         Task<bool> DeleteAsync(int id);
 
         /// <summary>
-        /// 批量删除管理员
+        /// 批量删除用户
         /// </summary>
         Task<bool> DeleteBatchAsync(IEnumerable<int> ids);
 
         /// <summary>
-        /// 解锁管理员
+        /// 解锁用户
         /// </summary>
         Task<bool> UnlockAsync(int id);
 
@@ -61,7 +61,7 @@ namespace Contracts
         /// <summary>
         /// 批量导入
         /// </summary>
-        Task<ImportResult<ManagerImportDto>> ImportAsync(Stream fileStream, string fileExtension);
+        Task<ImportResult<UserImportDto>> ImportAsync(Stream fileStream, string fileExtension);
 
         /// <summary>
         /// 生成导入模板
@@ -73,9 +73,9 @@ namespace Contracts
         #region 注册与安全 (Auth & Security)
 
         /// <summary>
-        /// 注册管理员(教师)
+        /// 注册用户(教师)
         /// </summary>
-        Task<IdentityUsersDto> RegisterManagerAsync(ManagerRegisterDto dto);
+        Task<IdentityUsersDto> RegisterAsync(UserRegisterDto dto);
 
         /// <summary>
         /// 忘记密码

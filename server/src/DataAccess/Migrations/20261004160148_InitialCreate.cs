@@ -471,6 +471,14 @@ namespace DataAccess.Migrations
                     OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "主归属组织ID"),
                     DataScope = table.Column<int>(type: "int", nullable: false, comment: "数据范围"),
                     ForceChangePassword = table.Column<bool>(type: "bit", nullable: false, comment: "强制修改密码"),
+                    RealName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "姓名"),
+                    Avatar = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "头像"),
+                    IsAudit = table.Column<byte>(type: "tinyint", nullable: false, comment: "启用发布审核"),
+                    UserCode = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false, comment: "用户编码"),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
+                    CreatedBy = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true, comment: "创建人"),
+                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true, comment: "最后修改人"),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -549,39 +557,6 @@ namespace DataAccess.Migrations
                         onDelete: ReferentialAction.Cascade);
                 },
                 comment: "角色数据权限配置");
-
-            migrationBuilder.CreateTable(
-                name: "IdentityUser",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false, comment: "主键ID")
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<int>(type: "int", nullable: false, comment: "所属用户ID"),
-                    Avatar = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "头像"),
-                    RealName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "姓名"),
-                    IsAudit = table.Column<byte>(type: "tinyint", nullable: false, comment: "启用发布审核"),
-                    IsSuperAdmin = table.Column<bool>(type: "bit", nullable: false, comment: "是否超级管理员"),
-                    ManagerCode = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false, comment: "管理员编码"),
-                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
-                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
-                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
-                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）"),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
-                    DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_IdentityUser", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_IdentityUser_User_UserId",
-                        column: x => x.UserId,
-                        principalTable: "User",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                },
-                comment: "管理员信息");
 
             migrationBuilder.CreateTable(
                 name: "OAuthLoginRecord",
@@ -831,42 +806,6 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_OrgId",
                 table: "FileAsset",
-                column: "OrgId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreatedTime",
-                table: "IdentityUser",
-                column: "CreatedTime");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreateId",
-                table: "IdentityUser",
-                column: "CreateId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_IdentityUser_IsAudit",
-                table: "IdentityUser",
-                column: "IsAudit");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_IdentityUser_IsSuperAdmin",
-                table: "IdentityUser",
-                column: "IsSuperAdmin");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_IdentityUser_UserId",
-                table: "IdentityUser",
-                column: "UserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_IsDeleted",
-                table: "IdentityUser",
-                column: "IsDeleted");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgId",
-                table: "IdentityUser",
                 column: "OrgId");
 
             migrationBuilder.CreateIndex(
@@ -1230,9 +1169,6 @@ namespace DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "FileAsset");
-
-            migrationBuilder.DropTable(
-                name: "IdentityUser");
 
             migrationBuilder.DropTable(
                 name: "Job");

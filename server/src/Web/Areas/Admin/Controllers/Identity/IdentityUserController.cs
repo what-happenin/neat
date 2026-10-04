@@ -47,7 +47,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             }
             //查询数据库获取实体
 #pragma warning disable CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
-            var model = await _IdentityUserService.QueryAsync<IdentityUsers>(x => x.Id == id, query => query.Include(x => x.User).ThenInclude(x => x.UserRoles).ThenInclude(ur => ur.Role))
+            var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == id, query => query.Include(x => x.UserRoles).ThenInclude(ur => ur.Role))
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
 #pragma warning restore CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
 
@@ -62,12 +62,12 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// </summary>
         [HttpGet]
         [PermissionAuthorize(Permissions.System.User.View)]
-        public async Task<IActionResult> GetList([FromQuery] ManagerParameter searchParam, [FromQuery] PageParameter pageParam)
+        public async Task<IActionResult> GetList([FromQuery] UserParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
-            // OrderBy 校验改为针对 Entity (IdentityUsers) 而非 DTO，以支持嵌套属性排序 (e.g. User.LastLoginTime)
+            // OrderBy 校验改为针对 Entity (ApplicationUser) 而非 DTO，以支持嵌套属性排序 (e.g. LastLoginTime)
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<IdentityUsers>())
+                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ApplicationUser>())
             {
                 throw new ResponseException("请输入正确的排序参数");
             }
@@ -124,7 +124,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<IdentityUsersDto> patchDocument)
         {
-            var model = await _IdentityUserService.QueryAsync<IdentityUsers>(x => x.Id == id, null)
+            var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == id, null)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<IdentityUsersDto>(model);
@@ -207,7 +207,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// </summary>
         [HttpGet("export")]
         [PermissionAuthorize(Permissions.System.User.View)]
-        public async Task<IActionResult> Export([FromQuery] ManagerParameter searchParam)
+        public async Task<IActionResult> Export([FromQuery] UserParameter searchParam)
         {
             try
             {
@@ -220,8 +220,8 @@ namespace Web.Areas.Admin.Controllers.Identity
                 var exporter = _exporterFactory.GetExporter(searchParam.Format ?? "xlsx");
                 var options = new ExportOptions
                 {
-                    ColumnMapping = ManagerExportConfig.GetColumns(),
-                    FileName = $"管理员列表_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}",
+                    ColumnMapping = UserExportConfig.GetColumns(),
+                    FileName = $"用户列表_{DateTime.Now:yyyyMMddHHmmss}{exporter.FileExtension}",
                 };
 
                 var bytes = await exporter.ExportAsync(list, options);
@@ -275,14 +275,14 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// </summary>
         [HttpPost("/account/manager/register")]
         [AllowAnonymous]
-        public async Task<IActionResult> Register([FromBody] ManagerRegisterDto dto)
+        public async Task<IActionResult> Register([FromBody] UserRegisterDto dto)
         {
             if (!ModelState.IsValid)
             {
                 return ValidationProblem(ModelState);
             }
 
-            var result = await _IdentityUserService.RegisterManagerAsync(dto);
+            var result = await _IdentityUserService.RegisterAsync(dto);
             return Ok(result);
         }
 
@@ -338,7 +338,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             }
             //查询数据库获取实体
             int userId = _userService.GetUserId();
-            var model = await _IdentityUserService.QueryAsync<IdentityUsers>(x => x.UserId == userId, query => query.Include(x => x.User).ThenInclude(x => x.UserRoles))
+            var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == userId, query => query.Include(x => x.UserRoles))
                 ?? throw new ResponseException("用户不存在或已删除，请重试");
 
             //根据字段进行塑形

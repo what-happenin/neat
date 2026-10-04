@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Domain.Dtos.Identity
 {
@@ -191,7 +191,7 @@ namespace Domain.Dtos.Identity
     /// <summary>
     /// 导航菜单(角色)
     /// </summary>
-    public class ManagerMenuRolesDto
+    public class MenuRolesDto
     {
         public int Id { get; set; }
         public int ParentId { get; set; }
@@ -201,14 +201,14 @@ namespace Domain.Dtos.Identity
         /// 权限标识
         /// </summary>
         public string? Permission { get; set; }
-        public List<ManagerMenuResourcesDto> Resource { get; set; } = new List<ManagerMenuResourcesDto>();
-        public List<ManagerMenuRolesDto> Children { get; set; } = new List<ManagerMenuRolesDto>();
+        public List<MenuResourcesDto> Resource { get; set; } = new List<MenuResourcesDto>();
+        public List<MenuRolesDto> Children { get; set; } = new List<MenuRolesDto>();
     }
 
     /// <summary>
     /// 菜单权限资源
     /// </summary>
-    public class ManagerMenuResourcesDto
+    public class MenuResourcesDto
     {
         /// <summary>
         /// 名称

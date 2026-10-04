@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 
 namespace Contracts
 {
@@ -26,7 +26,7 @@ namespace Contracts
         /// <summary>
         /// 返回指定角色所有菜单目录树
         /// </summary>
-        Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId);
+        Task<IEnumerable<MenuRolesDto>> QueryListByRoleIdAsync(int roleId);
 
         /// <summary>
         /// 根据条件删除数据(迭代删除)

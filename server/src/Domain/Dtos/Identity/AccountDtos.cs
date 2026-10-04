@@ -1,11 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Domain.Dtos.Identity
 {
     /// <summary>
-    /// 管理员（教师）简化注册 DTO：仅用户名+密码
+    /// 用户（教师）简化注册 DTO：仅用户名+密码
     /// </summary>
-    public class ManagerRegisterDto
+    public class UserRegisterDto
     {
         [Required]
         [MaxLength(128)]

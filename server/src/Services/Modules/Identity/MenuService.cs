@@ -202,7 +202,7 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 返回指定角色所有菜单目录树
         /// </summary>
-        public async Task<IEnumerable<ManagerMenuRolesDto>> QueryListByRoleIdAsync(int roleId)
+        public async Task<IEnumerable<MenuRolesDto>> QueryListByRoleIdAsync(int roleId)
         {
             //连接数据库
             if (_context is AppDbContext appDb)
@@ -229,12 +229,12 @@ namespace Services.Modules.Identity
                 .ToListAsync();
 
             // 手动映射与处理
-            var dtoList = new List<ManagerMenuRolesDto>();
+            var dtoList = new List<MenuRolesDto>();
             foreach (var m in allList)
             {
                 // if (!m.IsActive) continue; // 允许在授权中查看未激活的菜单？通常是的。
 
-                var dto = new ManagerMenuRolesDto
+                var dto = new MenuRolesDto
                 {
                     Id = m.Id,
                     ParentId = m.ParentId ?? 0,
@@ -319,7 +319,7 @@ namespace Services.Modules.Identity
                             isSelected = true;
                         }
 
-                        dto.Resource.Add(new ManagerMenuResourcesDto
+                        dto.Resource.Add(new MenuResourcesDto
                         {
                             Name = actionName, // 例如 "view"
                             Title = action.DisplayName(), // 例如 "查看"

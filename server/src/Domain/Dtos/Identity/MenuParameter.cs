@@ -1,4 +1,4 @@
-﻿using Domain.Abstractions.Dtos;
+using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Identity
 {

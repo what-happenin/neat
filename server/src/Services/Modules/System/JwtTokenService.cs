@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
@@ -129,7 +129,6 @@ namespace Services.Modules.System
         private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
         {
             return await _context.Set<ApplicationUser>()
-                .Include(x => x.Manager)
                 .FirstOrDefaultAsync(x => x.Id == userId)
                 ?? throw new ResponseException("用户不存在或已删除");
         }

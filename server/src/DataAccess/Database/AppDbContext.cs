@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -112,7 +112,6 @@ namespace DataAccess.Database
         public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
 
         //管理员
-        public DbSet<IdentityUsers>? IdentityUsers { get; private set; }
         public DbSet<AuditLogs>? AuditLogs { get; private set; }
         public DbSet<Menus>? Menus { get; private set; }
 
@@ -190,12 +189,13 @@ namespace DataAccess.Database
             // 配置数据权限全局查询过滤器
             ConfigureDataScopeFilters(modelBuilder);
 
-            // IdentityUsers：在 Self 数据范围下，账号本人根据 UserId 也能看到自己的记录
-            modelBuilder.Entity<IdentityUsers>().HasQueryFilter(e =>
+            // ApplicationUser：用户身份特殊（Id 即账号 ID），单独配置数据范围过滤器
+            // Self 数据范围下既允许"创建者"访问，也允许账号本人访问自己的记录，保持与原 IdentityUsers 语义一致。
+            modelBuilder.Entity<ApplicationUser>().HasQueryFilter(e =>
                 BypassQueryFilters
                 || IsSuperAdmin
                 || ScopeMode == DataScopeMode.All
-                || (ScopeMode == DataScopeMode.Self && (e.CreateId == CurrentUserId || e.UserId == CurrentUserId))
+                || (ScopeMode == DataScopeMode.Self && (e.CreateId == CurrentUserId || e.Id == CurrentUserId))
                 || (
                     (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
                     && e.OrgId.HasValue
@@ -226,6 +226,13 @@ namespace DataAccess.Database
             // 遍历所有实现了 IDataScoped 接口的实体类型
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
+                if (entityType.ClrType == typeof(ApplicationUser))
+                {
+                    // ApplicationUser 的用户身份非常特殊（其 Id 即账号 ID），
+                    // 需要在 Self 数据范围下允许账号本人访问自己的记录，故单独配置，见 OnModelCreating。
+                    continue;
+                }
+
                 if (typeof(IDataScoped).IsAssignableFrom(entityType.ClrType))
                 {
                     // 使用反射调用泛型方法 SetDataScopeFilter

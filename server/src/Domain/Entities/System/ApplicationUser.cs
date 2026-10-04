@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Domain.Entities.Identity;
 using Microsoft.EntityFrameworkCore;
 using Domain.Enums.System;
 using Core.Enums;
@@ -15,7 +14,7 @@ namespace Domain.Entities.System
     [Comment("应用用户")]
     [Index(nameof(Status))]
     [Index(nameof(LoginCount))]
-    public class ApplicationUser : IdentityUser<int>, IDataScoped
+    public class ApplicationUser : IdentityUser<int>, IDataScoped, IAuditableEntity
     {
         /// <summary>
         /// 数据拥有者用户ID（用于行级权限控制）
@@ -98,8 +97,68 @@ namespace Domain.Entities.System
         [Comment("强制修改密码")]
         public bool ForceChangePassword { get; set; } = false;
 
+        /// <summary>
+        /// 姓名
+        /// </summary>
+        [Display(Name = "姓名")]
+        [Comment("姓名")]
+        [StringLength(30)]
+        public string? RealName { get; set; }
+
+        /// <summary>
+        /// 用户头像
+        /// </summary>
+        [Display(Name = "头像")]
+        [Comment("头像")]
+        [StringLength(512)]
+        public string? Avatar { get; set; }
+
+        /// <summary>
+        /// 启用发布审核
+        /// </summary>
+        [Display(Name = "启用发布审核")]
+        [Comment("启用发布审核")]
+        public byte IsAudit { get; set; } = 0;
+
+        /// <summary>
+        /// 用户编码
+        /// </summary>
+        [Display(Name = "用户编码")]
+        [Comment("用户编码")]
+        [StringLength(30)]
+        public string UserCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        [Comment("创建时间")]
+        public DateTime CreatedTime { get; set; } = DateTime.Now;
+
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        [Display(Name = "创建人")]
+        [Comment("创建人")]
+        [StringLength(64)]
+        public string? CreatedBy { get; set; }
+
+        /// <summary>
+        /// 最后修改时间
+        /// </summary>
+        [Display(Name = "最后修改时间")]
+        [Comment("最后修改时间")]
+        public DateTime? ModifiedTime { get; set; }
+
+        /// <summary>
+        /// 最后修改人
+        /// </summary>
+        [Display(Name = "最后修改人")]
+        [Comment("最后修改人")]
+        [StringLength(64)]
+        public string? ModifiedBy { get; set; }
+
         //定义导航属性
-        public virtual IdentityUsers? Manager { get; set; }
         public virtual ICollection<ApplicationUserClaim>? Claims { get; set; }
         public virtual ICollection<ApplicationUserLogin>? Logins { get; set; }
         public virtual ICollection<ApplicationUserToken>? Tokens { get; set; }

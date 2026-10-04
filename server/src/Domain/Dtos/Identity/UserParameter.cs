@@ -1,11 +1,11 @@
-﻿using Domain.Abstractions.Dtos;
+using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.Identity
 {
     /// <summary>
-    /// 管理员查询参数
+    /// 用户查询参数
     /// </summary>
-    public class ManagerParameter : BaseParameter
+    public class UserParameter : BaseParameter
     {
         /// <summary>
         /// 角色ID
