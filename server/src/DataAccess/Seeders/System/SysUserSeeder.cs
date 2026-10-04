@@ -10,7 +10,7 @@ namespace DataAccess.Seeders.System
         private readonly AppDbContext _context = context;
         private readonly IPasswordHasher<ApplicationUser> _passwordHasher = passwordHasher;
 
-        public int Order => 3; // Run after SysOrgSeeder (Order 2)
+        public int Order => 3; // Run after OrgSeeder (Order 2)
         public string Environment => "All";
 
         public async Task SeedAsync()
@@ -123,3 +123,4 @@ namespace DataAccess.Seeders.System
         }
     }
 }
+

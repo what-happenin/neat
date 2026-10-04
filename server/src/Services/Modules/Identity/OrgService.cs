@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using DataAccess.Database;
 using Contracts.Identity;
 using Core.Infrastructure.Cache;
@@ -18,21 +18,21 @@ namespace Services.Modules.Identity
     /// 1. 负责部门、公司等组织结构管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class SysOrgService(AppDbContext context, ICacheService cacheService, IMapper mapper)
-        : BaseService(context, cacheService), ISysOrgService
+    public class OrgService(AppDbContext context, ICacheService cacheService, IMapper mapper)
+        : BaseService(context, cacheService), IOrgService
     {
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
         /// 获取组织树列表
         /// </summary>
-        public async Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null)
+        public async Task<IEnumerable<OrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null)
         {
             if (_context is IDataPermissionContext dataContext)
             {
                 dataContext.BypassQueryFilters = true;
             }
-            var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
+            var query = _context.Set<Domain.Entities.System.Org>().AsNoTracking().AsQueryable();
 
             // 1. 获取全量数据 (对于组织表，数据量通常不大，全量加载性能可控)
             // 如果数据量巨大，需改为类似 QuestionCategoryService 的"搜索种子 + 祖先补全"策略
@@ -65,7 +65,7 @@ namespace Services.Modules.Identity
             // 3. 构建树 (直接使用 DTO 构建，避免 Entity 缺少 Children 属性的问题)
             // 先映射为 DTO List，再 BuildTree。
 
-            var dtoList = _mapper.Map<List<SysOrgDto>>(allData);
+            var dtoList = _mapper.Map<List<OrgDto>>(allData);
             var dtoTree = TreeHelper.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
 
             return dtoTree;
@@ -80,7 +80,7 @@ namespace Services.Modules.Identity
             {
                 dataContext.BypassQueryFilters = true;
             }
-            var query = _context.Set<SysOrg>().AsNoTracking().AsQueryable();
+            var query = _context.Set<Domain.Entities.System.Org>().AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(keyword))
             {
@@ -103,8 +103,8 @@ namespace Services.Modules.Identity
             var allData = hasMore ? pulled.Take(finalLimit).ToList() : pulled;
 
             // 构建树
-            // 1. 先映射为 SysOrgDto，确保有 Children 属性，且包含 SortOrder
-            var dtoList = _mapper.Map<List<SysOrgDto>>(allData);
+            // 1. 先映射为 OrgDto，确保有 Children 属性，且包含 SortOrder
+            var dtoList = _mapper.Map<List<OrgDto>>(allData);
 
             // 2. 以 ParentId 为根构建
             var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
@@ -123,24 +123,24 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 获取单个组织详情
         /// </summary>
-        public async Task<SysOrgDto?> GetAsync(long id)
+        public async Task<OrgDto?> GetAsync(long id)
         {
-            var entity = await _context.Set<SysOrg>().FindAsync(id);
-            return _mapper.Map<SysOrgDto>(entity);
+            var entity = await _context.Set<Domain.Entities.System.Org>().FindAsync(id);
+            return _mapper.Map<OrgDto>(entity);
         }
 
         /// <summary>
         /// 创建组织
         /// </summary>
-        public async Task<SysOrg> AddAsync(SysOrgReqDto reqDto)
+        public async Task<Domain.Entities.System.Org> AddAsync(OrgReqDto reqDto)
         {
-            var entity = _mapper.Map<SysOrg>(reqDto);
+            var entity = _mapper.Map<Domain.Entities.System.Org>(reqDto);
 
             // 1. 校验父节点
-            SysOrg? parent = null;
+            Domain.Entities.System.Org? parent = null;
             if (entity.ParentId.HasValue && entity.ParentId.Value > 0)
             {
-                parent = await _context.Set<SysOrg>().FindAsync(entity.ParentId.Value)
+                parent = await _context.Set<Domain.Entities.System.Org>().FindAsync(entity.ParentId.Value)
                     ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
             }
             else
@@ -149,7 +149,7 @@ namespace Services.Modules.Identity
             }
 
             // 2. 校验同级名称重复
-            var exists = await _context.Set<SysOrg>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
+            var exists = await _context.Set<Domain.Entities.System.Org>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
             if (exists)
             {
                 throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
@@ -171,9 +171,9 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 更新组织
         /// </summary>
-        public async Task<bool> UpdateAsync(long id, SysOrgReqDto reqDto)
+        public async Task<bool> UpdateAsync(long id, OrgReqDto reqDto)
         {
-            var entity = await _context.Set<SysOrg>().FindAsync(id)
+            var entity = await _context.Set<Domain.Entities.System.Org>().FindAsync(id)
                 ?? throw new ResponseException($"组织[{id}]不存在");
 
             var oldParentId = entity.ParentId;
@@ -193,7 +193,7 @@ namespace Services.Modules.Identity
             }
 
             // 1. 校验同级名称重复 (排除自己)
-            var exists = await _context.Set<SysOrg>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
+            var exists = await _context.Set<Domain.Entities.System.Org>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
             if (exists)
             {
                 throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
@@ -205,7 +205,7 @@ namespace Services.Modules.Identity
                 // 校验新父级不能是自己的子孙
                 if (entity.ParentId.HasValue)
                 {
-                    var newParent = await _context.Set<SysOrg>().FindAsync(entity.ParentId.Value)
+                    var newParent = await _context.Set<Domain.Entities.System.Org>().FindAsync(entity.ParentId.Value)
                          ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
 
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
@@ -234,14 +234,14 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> DeleteAsync(long id)
         {
-            var entity = await _context.Set<SysOrg>().FindAsync(id);
+            var entity = await _context.Set<Domain.Entities.System.Org>().FindAsync(id);
             if (entity == null)
             {
                 return false;
             }
 
             // 1. 校验是否有子节点
-            var hasChildren = await _context.Set<SysOrg>().AnyAsync(x => x.ParentId == id);
+            var hasChildren = await _context.Set<Domain.Entities.System.Org>().AnyAsync(x => x.ParentId == id);
             if (hasChildren)
             {
                 throw new ResponseException($"组织[{entity.Name}]下存在子组织，禁止删除");
@@ -277,7 +277,7 @@ namespace Services.Modules.Identity
 
             // 查找所有以 oldParentPath 开头的子孙节点（不含自己，因为自己已经更新了）
             // 注意：这里需要精确匹配子孙。oldParentPath 应该是 ",1,5," 格式
-            var children = await _context.Set<SysOrg>()
+            var children = await _context.Set<Domain.Entities.System.Org>()
                 .Where(x => x.Path != null && x.Path.StartsWith(oldParentPath) && x.Id != parentId)
                 .ToListAsync();
 
@@ -305,3 +305,5 @@ namespace Services.Modules.Identity
         #endregion
     }
 }
+
+

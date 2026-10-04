@@ -82,7 +82,7 @@ namespace Domain.Entities.System
         /// [主归属] 组织
         /// </summary>
         [ForeignKey("OrgId")]
-        public virtual SysOrg? Org { get; set; }
+        public virtual Org? Org { get; set; }
 
         /// <summary>
         /// 数据范围策略（为空时继承角色权限，此处作为特定覆盖或缓存）
@@ -249,3 +249,4 @@ namespace Domain.Entities.System
         public virtual ApplicationUser? User { get; set; }
     }
 }
+

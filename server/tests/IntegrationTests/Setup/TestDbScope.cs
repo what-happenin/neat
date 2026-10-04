@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using System.Data.Common;
 
 namespace IntegrationTests.Setup
@@ -46,3 +46,5 @@ namespace IntegrationTests.Setup
         private sealed record Holder(SqlConnection Connection, DbTransaction Transaction);
     }
 }
+
+

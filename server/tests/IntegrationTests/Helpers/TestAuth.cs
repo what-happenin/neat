@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Core.Infrastructure.Cache;
 using Domain.Dtos.Login;
@@ -96,3 +96,5 @@ namespace IntegrationTests.Helpers
         }
     }
 }
+
+

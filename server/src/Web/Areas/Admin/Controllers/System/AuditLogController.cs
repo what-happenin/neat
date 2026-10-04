@@ -13,7 +13,7 @@ namespace Web.Areas.Admin.Controllers.System
     /// 管理日志 - 查询后台操作记录并定期清理
     /// </summary>
     [Area("Admin")]
-    [Route("api/admin/manager/manager-logs")]
+    [Route("api/admin/system/audit-logs")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     public class AuditLogController(IAuditLogService auditLogService, IMapper mapper) : ControllerBase

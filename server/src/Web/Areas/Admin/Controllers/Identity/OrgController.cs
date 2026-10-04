@@ -1,22 +1,22 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Contracts.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Core.Exceptions;
 using AutoMapper;
 
-namespace Web.Areas.Admin.Controllers.System
+namespace Web.Areas.Admin.Controllers.Identity
 {
     /// <summary>
     /// 组织架构管理
     /// </summary>
     [Area("Admin")]
-    [Route("api/admin/system/sys-org")]
+    [Route("api/admin/identity/org")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     [Authorize]
-    public class SysOrgController(ISysOrgService sysOrgService, IMapper mapper) : ControllerBase
+    public class OrgController(IOrgService OrgService, IMapper mapper) : ControllerBase
     {
-        private readonly ISysOrgService _sysOrgService = sysOrgService;
+        private readonly IOrgService _OrgService = OrgService;
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
@@ -29,7 +29,7 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpGet("tree")]
         public async Task<IActionResult> GetTree([FromQuery] string? keyword, [FromQuery] bool? isActive, [FromQuery] long? parentId)
         {
-            var tree = await _sysOrgService.GetTreeAsync(keyword, isActive, parentId);
+            var tree = await _OrgService.GetTreeAsync(keyword, isActive, parentId);
             return Ok(tree);
         }
 
@@ -39,7 +39,7 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(long id)
         {
-            var data = await _sysOrgService.GetAsync(id);
+            var data = await _OrgService.GetAsync(id);
             return Ok(data);
         }
 
@@ -47,9 +47,9 @@ namespace Web.Areas.Admin.Controllers.System
         /// 创建组织
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] SysOrgReqDto reqDto)
+        public async Task<IActionResult> Create([FromBody] OrgReqDto reqDto)
         {
-            var result = await _sysOrgService.AddAsync(reqDto);
+            var result = await _OrgService.AddAsync(reqDto);
             return Ok(result);
         }
 
@@ -57,9 +57,9 @@ namespace Web.Areas.Admin.Controllers.System
         /// 更新组织
         /// </summary>
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(long id, [FromBody] SysOrgReqDto reqDto)
+        public async Task<IActionResult> Update(long id, [FromBody] OrgReqDto reqDto)
         {
-            var result = await _sysOrgService.UpdateAsync(id, reqDto);
+            var result = await _OrgService.UpdateAsync(id, reqDto);
             return Ok(result);
         }
 
@@ -69,7 +69,7 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpGet("options")]
         public async Task<IActionResult> GetOptions([FromQuery] string? keyword, [FromQuery] long? parentId, [FromQuery] bool? isActive, [FromQuery] int limit = 500)
         {
-            var options = await _sysOrgService.GetOptionsAsync(keyword, parentId, isActive, limit);
+            var options = await _OrgService.GetOptionsAsync(keyword, parentId, isActive, limit);
             return Ok(options);
         }
 
@@ -77,14 +77,14 @@ namespace Web.Areas.Admin.Controllers.System
         /// 局部更新组织 (支持 SortOrder, IsActive 等)
         /// </summary>
         [HttpPatch("{id}")]
-        public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<SysOrgReqDto> patchDocument)
+        public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<OrgReqDto> patchDocument)
         {
             // 1. 获取实体 (使用 QueryAsync 获取 Entity，以便 AutoMapper 准确映射)
-            var entity = await _sysOrgService.QueryAsync<SysOrg>(x => x.Id == id)
+            var entity = await _OrgService.QueryAsync<Domain.Entities.System.Org>(x => x.Id == id)
                 ?? throw new ResponseException($"组织[{id}]不存在");
 
             // 2. 转换为 ReqDto
-            var reqDto = _mapper.Map<SysOrgReqDto>(entity);
+            var reqDto = _mapper.Map<OrgReqDto>(entity);
 
             // 3. 应用补丁
             patchDocument.ApplyTo(reqDto, ModelState);
@@ -95,7 +95,7 @@ namespace Web.Areas.Admin.Controllers.System
             }
 
             // 4. 调用 UpdateAsync 执行更新 (复用 Service 中的树形维护逻辑)
-            var result = await _sysOrgService.UpdateAsync(id, reqDto);
+            var result = await _OrgService.UpdateAsync(id, reqDto);
             return Ok(result);
         }
 
@@ -105,8 +105,11 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {
-            var result = await _sysOrgService.DeleteAsync(id);
+            var result = await _OrgService.DeleteAsync(id);
             return Ok(result);
         }
     }
 }
+
+
+

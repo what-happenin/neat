@@ -4,7 +4,7 @@ using Domain.Enums.System;
 
 namespace DataAccess.Seeders.System
 {
-    public class SysOrgSeeder(AppDbContext context) : IDataSeeder
+    public class OrgSeeder(AppDbContext context) : IDataSeeder
     {
         private readonly AppDbContext _context = context;
 
@@ -14,12 +14,12 @@ namespace DataAccess.Seeders.System
         public async Task SeedAsync()
         {
             // Use IgnoreQueryFilters to check if ANY data exists (including soft-deleted), to avoid PK conflicts
-            if (await _context.Set<SysOrg>().IgnoreQueryFilters().AnyAsync())
+            if (await _context.Set<Domain.Entities.System.Org>().IgnoreQueryFilters().AnyAsync())
             {
                 return;
             }
 
-            var orgs = new List<SysOrg>
+            var orgs = new List<Domain.Entities.System.Org>
             {
                 Create(1000, "NEAT Platform", "NEAT_ROOT", null, OrgType.Company),
                 Create(1100, "Engineering", "NEAT_ENG", 1000, OrgType.Department),
@@ -32,7 +32,7 @@ namespace DataAccess.Seeders.System
 
             var dict = orgs.ToDictionary(x => x.Id);
 
-            string EnsurePath(SysOrg org)
+            string EnsurePath(Domain.Entities.System.Org org)
             {
                 if (!string.IsNullOrEmpty(org.Path))
                 {
@@ -68,9 +68,9 @@ namespace DataAccess.Seeders.System
             await SeedHelper.InsertWithIdentityAsync(_context, orgs);
         }
 
-        private SysOrg Create(long id, string name, string code, long? parentId, OrgType type)
+        private Domain.Entities.System.Org Create(long id, string name, string code, long? parentId, OrgType type)
         {
-            return new SysOrg
+            return new Domain.Entities.System.Org
             {
                 Id = id,
                 Name = name,
@@ -87,3 +87,4 @@ namespace DataAccess.Seeders.System
         }
     }
 }
+

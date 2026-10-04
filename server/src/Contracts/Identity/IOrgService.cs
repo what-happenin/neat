@@ -1,9 +1,9 @@
-﻿namespace Contracts.Identity
+namespace Contracts.Identity
 {
     /// <summary>
     /// 组织架构服务接口
     /// </summary>
-    public interface ISysOrgService : IBaseService
+    public interface IOrgService : IBaseService
     {
         /// <summary>
         /// 获取组织树列表
@@ -13,22 +13,22 @@
         /// <param name="parentId">父节点ID</param>
         /// <param name="writeAndRead">读写分离策略</param>
         /// <returns>树形结构列表</returns>
-        Task<IEnumerable<SysOrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null);
+        Task<IEnumerable<OrgDto>> GetTreeAsync(string? keyword = null, bool? isActive = null, long? parentId = null);
 
         /// <summary>
         /// 获取单个组织详情
         /// </summary>
-        Task<SysOrgDto?> GetAsync(long id);
+        Task<OrgDto?> GetAsync(long id);
 
         /// <summary>
         /// 创建组织
         /// </summary>
-        Task<SysOrg> AddAsync(SysOrgReqDto reqDto);
+        Task<Domain.Entities.System.Org> AddAsync(OrgReqDto reqDto);
 
         /// <summary>
         /// 更新组织
         /// </summary>
-        Task<bool> UpdateAsync(long id, SysOrgReqDto reqDto);
+        Task<bool> UpdateAsync(long id, OrgReqDto reqDto);
 
         /// <summary>
         /// 获取轻量级选项树（用于下拉选择器）
@@ -41,3 +41,4 @@
         Task<bool> DeleteAsync(long id);
     }
 }
+

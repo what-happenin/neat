@@ -1,4 +1,4 @@
-namespace IntegrationTests
+﻿namespace IntegrationTests
 {
     /// <summary>
     /// 默认集成测试类 (占位符)
@@ -12,3 +12,5 @@ namespace IntegrationTests
         }
     }
 }
+
+

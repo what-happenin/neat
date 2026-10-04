@@ -1,4 +1,4 @@
-using Core.Constants;
+﻿using Core.Constants;
 using DataAccess.Database;
 using DataAccess.Interceptors;
 using Microsoft.AspNetCore.Hosting;
@@ -104,3 +104,5 @@ namespace IntegrationTests.Setup
         }
     }
 }
+
+

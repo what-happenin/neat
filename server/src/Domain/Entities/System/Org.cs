@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
@@ -9,11 +9,11 @@ namespace Domain.Entities.System
     /// <summary>
     /// 组织架构表
     /// </summary>
-    [Table("SysOrg")]
+    [Table("Org")]
     [Comment("组织架构表")]
     [Index(nameof(Type))]
     [Index(nameof(Code))]
-    public class SysOrg : CategoryEntity<long>
+    public class Org : CategoryEntity<long>
     {
         // 注意：继承自 CategoryEntity<long>，已包含以下核心字段：
         // Id (long): 主键
@@ -56,3 +56,4 @@ namespace Domain.Entities.System
         public string? Address { get; set; }
     }
 }
+

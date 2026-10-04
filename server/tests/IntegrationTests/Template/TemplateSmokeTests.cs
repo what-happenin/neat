@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using FluentAssertions;
 using IntegrationTests.Setup;
 using Xunit;
@@ -24,7 +24,7 @@ namespace IntegrationTests.Template
             var token = await Auth.LoginAsSuperAdminAsync();
             token.Should().NotBeNullOrWhiteSpace();
 
-            var tree = await Client.GetAsync("/api/admin/system/sys-org/tree");
+            var tree = await Client.GetAsync("/api/admin/identity/org/tree");
             tree.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
@@ -32,8 +32,11 @@ namespace IntegrationTests.Template
         public async Task ProtectedEndpoint_WithoutToken_ShouldReturn401()
         {
             // 鉴权边界依然生效，模板出口不因「最小化」而裸奔
-            var response = await Client.GetAsync("/api/admin/system/sys-org/tree");
+            var response = await Client.GetAsync("/api/admin/identity/org/tree");
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
     }
 }
+
+
+

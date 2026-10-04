@@ -24,7 +24,7 @@ namespace Web.Extensions
             // 注意: Order 属性决定了执行顺序 (Order determines execution sequence)
 
             // 1. 基础配置与系统架构 (Basic Config & System Arch)
-            services.AddScoped<IDataSeeder, SysOrgSeeder>();      // Order: 1 (组织架构)
+            services.AddScoped<IDataSeeder, OrgSeeder>();      // Order: 1 (组织架构)
             services.AddScoped<IDataSeeder, SysUserSeeder>();     // Order: 3 (用户与角色 - 依赖组织)
             services.AddScoped<IDataSeeder, SysConfigSeeder>();   // Order: 2 (系统参数)
 
@@ -45,3 +45,4 @@ namespace Web.Extensions
         }
     }
 }
+

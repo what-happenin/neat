@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Security.Claims;
 using FluentAssertions;
 using IntegrationTests.Helpers;
@@ -94,3 +94,6 @@ namespace IntegrationTests.Api
         private sealed record AuthorizeOutcome(IActionResult? Result, int StatusCode);
     }
 }
+
+
+

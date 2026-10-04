@@ -89,6 +89,41 @@ namespace DataAccess.Migrations
                 comment: "全国省市区");
 
             migrationBuilder.CreateTable(
+                name: "AuditLog",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    LogType = table.Column<int>(type: "int", nullable: false, comment: "日志类型"),
+                    UserName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "用户名"),
+                    ControllerName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "控制器名称"),
+                    ActionName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "Action名称"),
+                    Method = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "请求方法(GET/POST/PUT/DELETE)"),
+                    Path = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "请求路径"),
+                    Query = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "请求URL参数"),
+                    StatusCode = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "响应状态码"),
+                    IP = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true, comment: "客户端IP"),
+                    Duration = table.Column<long>(type: "bigint", nullable: false, comment: "耗时(毫秒)"),
+                    BrowserInfo = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true, comment: "浏览器信息"),
+                    OsInfo = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true, comment: "操作系统信息"),
+                    RequestHeaders = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "请求头信息"),
+                    Body = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "请求体(JSON)"),
+                    ResponseBody = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "响应体(JSON)"),
+                    ErrorMessage = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "异常信息"),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
+                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
+                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
+                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AuditLog", x => x.Id);
+                },
+                comment: "审计日志");
+
+            migrationBuilder.CreateTable(
                 name: "Config",
                 columns: table => new
                 {
@@ -191,42 +226,7 @@ namespace DataAccess.Migrations
                 comment: "通用任务明细表");
 
             migrationBuilder.CreateTable(
-                name: "ManagerLog",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false, comment: "自增ID")
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    LogType = table.Column<int>(type: "int", nullable: false, comment: "日志类型"),
-                    UserName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "用户名"),
-                    ControllerName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "控制器名称"),
-                    ActionName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "Action名称"),
-                    Method = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "请求方法(GET/POST/PUT/DELETE)"),
-                    Path = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "请求路径"),
-                    Query = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "请求URL参数"),
-                    StatusCode = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "响应状态码"),
-                    IP = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true, comment: "客户端IP"),
-                    Duration = table.Column<long>(type: "bigint", nullable: false, comment: "耗时(毫秒)"),
-                    BrowserInfo = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true, comment: "浏览器信息"),
-                    OsInfo = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true, comment: "操作系统信息"),
-                    RequestHeaders = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "请求头信息"),
-                    Body = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "请求体(JSON)"),
-                    ResponseBody = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "响应体(JSON)"),
-                    ErrorMessage = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "异常信息"),
-                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
-                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
-                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
-                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ManagerLog", x => x.Id);
-                },
-                comment: "审计日志");
-
-            migrationBuilder.CreateTable(
-                name: "ManagerMenu",
+                name: "Menu",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "主键ID")
@@ -268,7 +268,7 @@ namespace DataAccess.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ManagerMenu", x => x.Id);
+                    table.PrimaryKey("PK_Menu", x => x.Id);
                 },
                 comment: "导航菜单");
 
@@ -318,6 +318,43 @@ namespace DataAccess.Migrations
                     table.PrimaryKey("PK_OAuthProvider", x => x.Id);
                 },
                 comment: "第三方开放平台配置");
+
+            migrationBuilder.CreateTable(
+                name: "Org",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Type = table.Column<int>(type: "int", nullable: false, comment: "组织类型"),
+                    Leader = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true, comment: "负责人姓名"),
+                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true, comment: "联系电话"),
+                    Address = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true, comment: "详细地址"),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
+                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
+                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
+                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）"),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
+                    DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间"),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, comment: "分类名称"),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true, comment: "分类编码"),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "分类描述"),
+                    ParentId = table.Column<long>(type: "bigint", nullable: true, comment: "父分类ID"),
+                    Level = table.Column<int>(type: "int", nullable: false, comment: "分类层级"),
+                    Path = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false, comment: "分类路径"),
+                    Icon = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true, comment: "分类图标"),
+                    Cover = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "分类封面图片"),
+                    Enable = table.Column<bool>(type: "bit", nullable: false, comment: "是否启用（已过时）"),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, comment: "是否启用"),
+                    SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序值"),
+                    ExtendedProperties = table.Column<string>(type: "text", nullable: true, comment: "扩展属性")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Org", x => x.Id);
+                },
+                comment: "组织架构表");
 
             migrationBuilder.CreateTable(
                 name: "Role",
@@ -375,43 +412,6 @@ namespace DataAccess.Migrations
                 comment: "三方应用配置");
 
             migrationBuilder.CreateTable(
-                name: "SysOrg",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Type = table.Column<int>(type: "int", nullable: false, comment: "组织类型"),
-                    Leader = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true, comment: "负责人姓名"),
-                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true, comment: "联系电话"),
-                    Address = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true, comment: "详细地址"),
-                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
-                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
-                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
-                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）"),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已删除"),
-                    DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "删除时间"),
-                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, comment: "分类名称"),
-                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true, comment: "分类编码"),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "分类描述"),
-                    ParentId = table.Column<long>(type: "bigint", nullable: true, comment: "父分类ID"),
-                    Level = table.Column<int>(type: "int", nullable: false, comment: "分类层级"),
-                    Path = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false, comment: "分类路径"),
-                    Icon = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true, comment: "分类图标"),
-                    Cover = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "分类封面图片"),
-                    Enable = table.Column<bool>(type: "bit", nullable: false, comment: "是否启用（已过时）"),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false, comment: "是否启用"),
-                    SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序值"),
-                    ExtendedProperties = table.Column<string>(type: "text", nullable: true, comment: "扩展属性")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SysOrg", x => x.Id);
-                },
-                comment: "组织架构表");
-
-            migrationBuilder.CreateTable(
                 name: "SysUserOrg",
                 columns: table => new
                 {
@@ -453,6 +453,49 @@ namespace DataAccess.Migrations
                     table.PrimaryKey("PK_UserMessage", x => x.Id);
                 },
                 comment: "站内信表");
+
+            migrationBuilder.CreateTable(
+                name: "User",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
+                    Status = table.Column<byte>(type: "tinyint", nullable: false, comment: "账户状态"),
+                    RefreshToken = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "刷新Token"),
+                    RefreshTokenExpiredTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "刷新Token过期时间"),
+                    LastLoginIp = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "最后登录IP"),
+                    LastLoginTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后登录时间"),
+                    LastUserAgent = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "最后登录用户代理"),
+                    LoginCount = table.Column<int>(type: "int", nullable: false, comment: "登录次数"),
+                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "主归属组织ID"),
+                    DataScope = table.Column<int>(type: "int", nullable: false, comment: "数据范围"),
+                    ForceChangePassword = table.Column<bool>(type: "bit", nullable: false, comment: "强制修改密码"),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_User", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_User_Org_OrgId",
+                        column: x => x.OrgId,
+                        principalTable: "Org",
+                        principalColumn: "Id");
+                },
+                comment: "应用用户");
 
             migrationBuilder.CreateTable(
                 name: "RoleClaim",
@@ -508,50 +551,7 @@ namespace DataAccess.Migrations
                 comment: "角色数据权限配置");
 
             migrationBuilder.CreateTable(
-                name: "User",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
-                    Status = table.Column<byte>(type: "tinyint", nullable: false, comment: "账户状态"),
-                    RefreshToken = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "刷新Token"),
-                    RefreshTokenExpiredTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "刷新Token过期时间"),
-                    LastLoginIp = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true, comment: "最后登录IP"),
-                    LastLoginTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后登录时间"),
-                    LastUserAgent = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "最后登录用户代理"),
-                    LoginCount = table.Column<int>(type: "int", nullable: false, comment: "登录次数"),
-                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "主归属组织ID"),
-                    DataScope = table.Column<int>(type: "int", nullable: false, comment: "数据范围"),
-                    ForceChangePassword = table.Column<bool>(type: "bit", nullable: false, comment: "强制修改密码"),
-                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_User", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_User_SysOrg_OrgId",
-                        column: x => x.OrgId,
-                        principalTable: "SysOrg",
-                        principalColumn: "Id");
-                },
-                comment: "应用用户");
-
-            migrationBuilder.CreateTable(
-                name: "Manager",
+                name: "IdentityUser",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false, comment: "主键ID")
@@ -573,9 +573,9 @@ namespace DataAccess.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Manager", x => x.Id);
+                    table.PrimaryKey("PK_IdentityUser", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Manager_User_UserId",
+                        name: "FK_IdentityUser_User_UserId",
                         column: x => x.UserId,
                         principalTable: "User",
                         principalColumn: "Id",
@@ -759,6 +759,46 @@ namespace DataAccess.Migrations
                 column: "OrgId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_AuditLog_ActionName",
+                table: "AuditLog",
+                column: "ActionName");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AuditLog_ControllerName",
+                table: "AuditLog",
+                column: "ControllerName");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AuditLog_CreatedTime",
+                table: "AuditLog",
+                column: "CreatedTime");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AuditLog_LogType",
+                table: "AuditLog",
+                column: "LogType");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AuditLog_Method",
+                table: "AuditLog",
+                column: "Method");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreatedTime",
+                table: "AuditLog",
+                column: "CreatedTime");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreateId",
+                table: "AuditLog",
+                column: "CreateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgId",
+                table: "AuditLog",
+                column: "OrgId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Config_Type",
                 table: "Config",
                 column: "Type");
@@ -791,6 +831,42 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_OrgId",
                 table: "FileAsset",
+                column: "OrgId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreatedTime",
+                table: "IdentityUser",
+                column: "CreatedTime");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreateId",
+                table: "IdentityUser",
+                column: "CreateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IdentityUser_IsAudit",
+                table: "IdentityUser",
+                column: "IsAudit");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IdentityUser_IsSuperAdmin",
+                table: "IdentityUser",
+                column: "IsSuperAdmin");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IdentityUser_UserId",
+                table: "IdentityUser",
+                column: "UserId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsDeleted",
+                table: "IdentityUser",
+                column: "IsDeleted");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgId",
+                table: "IdentityUser",
                 column: "OrgId");
 
             migrationBuilder.CreateIndex(
@@ -845,118 +921,42 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_CreatedTime",
-                table: "Manager",
+                table: "Menu",
                 column: "CreatedTime");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CreateId",
-                table: "Manager",
+                table: "Menu",
                 column: "CreateId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_IsDeleted",
-                table: "Manager",
+                table: "Menu",
                 column: "IsDeleted");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Manager_IsAudit",
-                table: "Manager",
-                column: "IsAudit");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Manager_IsSuperAdmin",
-                table: "Manager",
-                column: "IsSuperAdmin");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Manager_UserId",
-                table: "Manager",
-                column: "UserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgId",
-                table: "Manager",
-                column: "OrgId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreatedTime",
-                table: "ManagerLog",
-                column: "CreatedTime");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreateId",
-                table: "ManagerLog",
-                column: "CreateId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ManagerLog_ActionName",
-                table: "ManagerLog",
-                column: "ActionName");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ManagerLog_ControllerName",
-                table: "ManagerLog",
-                column: "ControllerName");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ManagerLog_CreatedTime",
-                table: "ManagerLog",
-                column: "CreatedTime");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ManagerLog_LogType",
-                table: "ManagerLog",
-                column: "LogType");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ManagerLog_Method",
-                table: "ManagerLog",
-                column: "Method");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgId",
-                table: "ManagerLog",
-                column: "OrgId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreatedTime",
-                table: "ManagerMenu",
-                column: "CreatedTime");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreateId",
-                table: "ManagerMenu",
-                column: "CreateId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_IsDeleted",
-                table: "ManagerMenu",
-                column: "IsDeleted");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ManagerMenu_ChannelId",
-                table: "ManagerMenu",
+                name: "IX_Menu_ChannelId",
+                table: "Menu",
                 column: "ChannelId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ManagerMenu_Code",
-                table: "ManagerMenu",
+                name: "IX_Menu_Code",
+                table: "Menu",
                 column: "Code");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ManagerMenu_IsActive",
-                table: "ManagerMenu",
+                name: "IX_Menu_IsActive",
+                table: "Menu",
                 column: "IsActive");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ManagerMenu_Name",
-                table: "ManagerMenu",
+                name: "IX_Menu_Name",
+                table: "Menu",
                 column: "Name");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrgId",
-                table: "ManagerMenu",
+                table: "Menu",
                 column: "OrgId");
 
             migrationBuilder.CreateIndex(
@@ -1032,6 +1032,36 @@ namespace DataAccess.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_OrgId",
                 table: "OAuthProvider",
+                column: "OrgId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreatedTime",
+                table: "Org",
+                column: "CreatedTime");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreateId",
+                table: "Org",
+                column: "CreateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsDeleted",
+                table: "Org",
+                column: "IsDeleted");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Org_Code",
+                table: "Org",
+                column: "Code");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Org_Type",
+                table: "Org",
+                column: "Type");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgId",
+                table: "Org",
                 column: "OrgId");
 
             migrationBuilder.CreateIndex(
@@ -1111,36 +1141,6 @@ namespace DataAccess.Migrations
                 name: "IX_SysApp_SortOrder",
                 table: "SysApp",
                 column: "SortOrder");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreatedTime",
-                table: "SysOrg",
-                column: "CreatedTime");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreateId",
-                table: "SysOrg",
-                column: "CreateId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_IsDeleted",
-                table: "SysOrg",
-                column: "IsDeleted");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgId",
-                table: "SysOrg",
-                column: "OrgId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SysOrg_Code",
-                table: "SysOrg",
-                column: "Code");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SysOrg_Type",
-                table: "SysOrg",
-                column: "Type");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
@@ -1223,10 +1223,16 @@ namespace DataAccess.Migrations
                 name: "Area");
 
             migrationBuilder.DropTable(
+                name: "AuditLog");
+
+            migrationBuilder.DropTable(
                 name: "Config");
 
             migrationBuilder.DropTable(
                 name: "FileAsset");
+
+            migrationBuilder.DropTable(
+                name: "IdentityUser");
 
             migrationBuilder.DropTable(
                 name: "Job");
@@ -1235,13 +1241,7 @@ namespace DataAccess.Migrations
                 name: "JobItem");
 
             migrationBuilder.DropTable(
-                name: "Manager");
-
-            migrationBuilder.DropTable(
-                name: "ManagerLog");
-
-            migrationBuilder.DropTable(
-                name: "ManagerMenu");
+                name: "Menu");
 
             migrationBuilder.DropTable(
                 name: "NotifyTemplate");
@@ -1286,7 +1286,7 @@ namespace DataAccess.Migrations
                 name: "User");
 
             migrationBuilder.DropTable(
-                name: "SysOrg");
+                name: "Org");
         }
     }
 }

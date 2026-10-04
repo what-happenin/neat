@@ -1,4 +1,4 @@
-using DataAccess.Database;
+﻿using DataAccess.Database;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Core.Enums;
@@ -81,10 +81,10 @@ namespace Web.Middlewares
                             else if (user.DataScope == DataScopeMode.OrgAndChild)
                             {
                                 // 查询当前组织及其子组织
-                                var org = await db.Set<SysOrg>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
+                                var org = await db.Set<Domain.Entities.System.Org>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
                                 if (org != null && !string.IsNullOrEmpty(org.Path))
                                 {
-                                    var childIds = await db.Set<SysOrg>().AsNoTracking()
+                                    var childIds = await db.Set<Domain.Entities.System.Org>().AsNoTracking()
                                         .Where(o => o.Path.StartsWith(org.Path))
                                         .Select(o => o.Id)
                                         .ToListAsync();
@@ -156,4 +156,6 @@ namespace Web.Middlewares
         }
     }
 }
+
+
 

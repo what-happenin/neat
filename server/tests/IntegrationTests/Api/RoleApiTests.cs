@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using IntegrationTests.Data;
@@ -10,7 +10,7 @@ namespace IntegrationTests.Api
     /// <summary>
     /// Manager 模块-角色 P0 冒烟用例：角色 CRUD、权限分配闭环、删除约束。
     /// </summary>
-    public class ManagerRoleApiTests : NeatApiTestBase
+    public class RoleApiTests : NeatApiTestBase
     {
         /// <summary>SysUserSeeder 播种的「超级管理员」角色（IsSystem=1，不可删除）。</summary>
         private const int SuperAdminRoleId = 1;
@@ -24,7 +24,7 @@ namespace IntegrationTests.Api
         /// <summary>DataScopeMode.Self</summary>
         private const int DataScopeSelf = 4;
 
-        public ManagerRoleApiTests(NeatTestFactory factory) : base(factory)
+        public RoleApiTests(NeatTestFactory factory) : base(factory)
         {
         }
 
@@ -38,17 +38,17 @@ namespace IntegrationTests.Api
             roleId.Should().BeGreaterThan(0);
 
             // 列表可见（关键字检索）
-            var listResponse = await Client.GetAsync($"/api/admin/manager/manager-roles?keyword={name}&pageIndex=1&pageSize=10");
+            var listResponse = await Client.GetAsync($"/api/admin/identity/roles?keyword={name}&pageIndex=1&pageSize=10");
             listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
             listResponse.GetPaginationTotalCount().Should().Be(1);
 
             // 详情可见
-            var detail = await (await Client.GetAsync($"/api/admin/manager/manager-roles/{roleId}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/identity/roles/{roleId}")).ReadAsJsonAsync();
             detail.GetRequiredInt32("id").Should().Be(roleId);
             detail.GetStringOrNull("name").Should().Be(name);
 
             // 未分配用户的角色可删除
-            var deleteResponse = await Client.DeleteAsync($"/api/admin/manager/manager-roles/{roleId}");
+            var deleteResponse = await Client.DeleteAsync($"/api/admin/identity/roles/{roleId}");
             deleteResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
@@ -59,7 +59,7 @@ namespace IntegrationTests.Api
             var name = "p0roleupd" + TestId.UniqueSuffix();
             var roleId = await CreateRoleAsync(name);
 
-            var response = await Client.PutAsJsonAsync($"/api/admin/manager/manager-roles/{roleId}", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{roleId}", new
             {
                 name,
                 title = "改名后的角色",
@@ -71,7 +71,7 @@ namespace IntegrationTests.Api
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/api/admin/manager/manager-roles/{roleId}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/identity/roles/{roleId}")).ReadAsJsonAsync();
             detail.GetStringOrNull("title").Should().Be("改名后的角色");
             detail.GetBoolOrDefault("isActive").Should().BeFalse();
         }
@@ -82,7 +82,7 @@ namespace IntegrationTests.Api
             await Auth.LoginAsSuperAdminAsync();
             var roleId = await CreateRoleAsync("p0roleauth" + TestId.UniqueSuffix());
 
-            var save = await Client.PutAsJsonAsync($"/api/admin/manager/manager-roles/{roleId}/authorize", new
+            var save = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{roleId}/authorize", new
             {
                 roleId,
                 dataScope = DataScopeSelf,
@@ -90,7 +90,7 @@ namespace IntegrationTests.Api
             });
             save.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var authorize = await (await Client.GetAsync($"/api/admin/manager/manager-roles/{roleId}/authorize")).ReadAsJsonAsync();
+            var authorize = await (await Client.GetAsync($"/api/admin/identity/roles/{roleId}/authorize")).ReadAsJsonAsync();
             authorize.GetRequiredInt32("roleId").Should().Be(roleId);
 
             var menuIds = authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString()).ToList();
@@ -100,11 +100,11 @@ namespace IntegrationTests.Api
         [Fact]
         public async Task SaveAuthorize_GrantingPermission_ShouldTakeEffectOnNextLogin()
         {
-            const string logsEndpoint = "/api/admin/manager/manager-logs?pageIndex=1&pageSize=5";
+            const string logsEndpoint = "/api/admin/system/audit-logs?pageIndex=1&pageSize=5";
 
             // 0) 先清空 Auditor 角色的权限 Claim，使用例自洽（不受历史数据残留影响）
             await Auth.LoginAsSuperAdminAsync();
-            var reset = await Client.PutAsJsonAsync($"/api/admin/manager/manager-roles/{TeacherRoleId}/authorize", new
+            var reset = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{TeacherRoleId}/authorize", new
             {
                 roleId = TeacherRoleId,
                 dataScope = DataScopeSelf,
@@ -118,7 +118,7 @@ namespace IntegrationTests.Api
 
             // 2) 超管给 Auditor 角色授予 system:log:view
             await Auth.LoginAsSuperAdminAsync();
-            var save = await Client.PutAsJsonAsync($"/api/admin/manager/manager-roles/{TeacherRoleId}/authorize", new
+            var save = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{TeacherRoleId}/authorize", new
             {
                 roleId = TeacherRoleId,
                 dataScope = DataScopeSelf,
@@ -127,7 +127,7 @@ namespace IntegrationTests.Api
             save.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             // 3) 权限点已作为角色 Claim 落库
-            var authorize = await (await Client.GetAsync($"/api/admin/manager/manager-roles/{TeacherRoleId}/authorize")).ReadAsJsonAsync();
+            var authorize = await (await Client.GetAsync($"/api/admin/identity/roles/{TeacherRoleId}/authorize")).ReadAsJsonAsync();
             authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString())
                 .Should().Contain("system:log:view");
 
@@ -142,7 +142,7 @@ namespace IntegrationTests.Api
             await Auth.LoginAsSuperAdminAsync();
             var roleId = await CreateRoleAsync("p0rolemis" + TestId.UniqueSuffix());
 
-            var response = await Client.PutAsJsonAsync($"/api/admin/manager/manager-roles/{roleId}/authorize", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{roleId}/authorize", new
             {
                 roleId = roleId + 1,
                 dataScope = DataScopeSelf,
@@ -157,7 +157,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.DeleteAsync($"/api/admin/manager/manager-roles/{SuperAdminRoleId}");
+            var response = await Client.DeleteAsync($"/api/admin/identity/roles/{SuperAdminRoleId}");
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
@@ -167,7 +167,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.DeleteAsync($"/api/admin/manager/manager-roles/{SchoolAdminRoleId}");
+            var response = await Client.DeleteAsync($"/api/admin/identity/roles/{SchoolAdminRoleId}");
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
@@ -177,7 +177,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.GetAsync("/api/admin/manager/manager-roles?pageIndex=1&pageSize=50");
+            var response = await Client.GetAsync("/api/admin/identity/roles?pageIndex=1&pageSize=50");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             // SysUserSeeder 播种 4 个角色（SuperAdmin/SystemAdmin/Operator/Auditor）
@@ -189,7 +189,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsAsync(TestAuth.TeacherUser);
 
-            var response = await Client.GetAsync("/api/admin/manager/manager-roles?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/identity/roles?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
@@ -201,23 +201,23 @@ namespace IntegrationTests.Api
             var name = "p0rolepatch" + TestId.UniqueSuffix();
             var roleId = await CreateRoleAsync(name);
 
-            var patch = await Client.PatchJsonPatchAsync($"/api/admin/manager/manager-roles/{roleId}", new[]
+            var patch = await Client.PatchJsonPatchAsync($"/api/admin/identity/roles/{roleId}", new[]
             {
                 new { op = "replace", path = "/title", value = "补丁后的角色" }
             });
             patch.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/api/admin/manager/manager-roles/{roleId}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/identity/roles/{roleId}")).ReadAsJsonAsync();
             detail.GetStringOrNull("title").Should().Be("补丁后的角色");
 
-            var menuTree = await Client.GetAsync("/api/admin/manager/manager-roles/menu-tree");
+            var menuTree = await Client.GetAsync("/api/admin/identity/roles/menu-tree");
             menuTree.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         /// <summary>创建一个非系统角色，返回其 Id。</summary>
         private async Task<int> CreateRoleAsync(string name)
         {
-            var response = await Client.PostAsJsonAsync("/api/admin/manager/manager-roles", new
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/roles", new
             {
                 name,
                 title = "P0 冒烟角色",
@@ -233,3 +233,6 @@ namespace IntegrationTests.Api
         }
     }
 }
+
+
+

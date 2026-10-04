@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using FluentAssertions;
 using IntegrationTests.Setup;
 
@@ -23,7 +23,7 @@ namespace IntegrationTests.Api
             token.Should().NotBeNullOrWhiteSpace();
 
             // 带 token 访问受保护的组织树接口，应 200
-            var response = await Client.GetAsync("/api/admin/system/sys-org/tree");
+            var response = await Client.GetAsync("/api/admin/identity/org/tree");
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
@@ -31,8 +31,12 @@ namespace IntegrationTests.Api
         public async Task AccessProtectedEndpoint_WithoutToken_ShouldReturn401()
         {
             // 未登录访问受保护接口应 401（禁止跳登录页，直接返回 401）
-            var response = await Client.GetAsync("/api/admin/system/sys-org/tree");
+            var response = await Client.GetAsync("/api/admin/identity/org/tree");
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
     }
 }
+
+
+
+

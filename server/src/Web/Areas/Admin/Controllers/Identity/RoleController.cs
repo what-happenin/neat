@@ -1,4 +1,4 @@
-﻿using Web.Filters;
+using Web.Filters;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
@@ -14,7 +14,7 @@ namespace Web.Areas.Admin.Controllers.Identity
     /// 管理角色
     /// </summary>
     [Area("Admin")]
-    [Route("api/admin/manager/manager-roles")]
+    [Route("api/admin/identity/roles")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     public class RoleController(IRoleService RoleService, IMenuService MenuService) : ControllerBase

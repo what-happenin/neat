@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Domain.Enums.System;
 
 namespace Domain.Dtos.System
@@ -6,7 +6,7 @@ namespace Domain.Dtos.System
     /// <summary>
     /// 组织架构列表/树形展示 DTO
     /// </summary>
-    public class SysOrgDto
+    public class OrgDto
     {
         public long Id { get; set; }
 
@@ -68,13 +68,13 @@ namespace Domain.Dtos.System
         /// <summary>
         /// 子节点集合
         /// </summary>
-        public List<SysOrgDto> Children { get; set; } = new();
+        public List<OrgDto> Children { get; set; } = new();
     }
 
     /// <summary>
     /// 组织架构创建/更新请求 DTO
     /// </summary>
-    public class SysOrgReqDto
+    public class OrgReqDto
     {
         /// <summary>
         /// 组织名称
@@ -158,3 +158,4 @@ namespace Domain.Dtos.System
         public List<long>? SecondaryOrgIds { get; set; }
     }
 }
+

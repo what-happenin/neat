@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Web.Filters;
 using Core.Extensions;
 using Core.Helpers;
@@ -18,7 +18,7 @@ namespace Web.Areas.Admin.Controllers.Identity
     /// 管理员
     /// </summary>
     [Area("Admin")]
-    [Route("api/admin/manager/IdentityUsers")]
+    [Route("api/admin/identity/IdentityUsers")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     public class IdentityUserController(IIdentityUserService IdentityUserService, IUserService userService, IMapper mapper

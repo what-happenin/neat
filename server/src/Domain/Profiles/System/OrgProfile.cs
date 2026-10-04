@@ -1,34 +1,33 @@
 using AutoMapper;
 using Domain.Dtos.System;
-using Domain.Entities.System;
 using Domain.Dtos.Common;
+using Domain.Entities.System;
 
 namespace Domain.Profiles
 {
     /// <summary>
     /// 组织架构映射配置
     /// </summary>
-    public class SysOrgProfile : Profile
+    public class OrgProfile : Profile
     {
-        public SysOrgProfile()
+        public OrgProfile()
         {
             // Entity -> DTO
-            CreateMap<SysOrg, SysOrgDto>();
+            CreateMap<Domain.Entities.System.Org, OrgDto>();
 
             // DTO -> Entity
-            CreateMap<SysOrgDto, SysOrg>();
+            CreateMap<OrgDto, Domain.Entities.System.Org>();
 
             // ReqDto -> Entity
-            CreateMap<SysOrgReqDto, SysOrg>();
+            CreateMap<OrgReqDto, Domain.Entities.System.Org>();
 
             // Entity -> ReqDto
-            CreateMap<SysOrg, SysOrgReqDto>();
+            CreateMap<Domain.Entities.System.Org, OrgReqDto>();
 
-            CreateMap<SysOrg, OptionTreeDto>();
+            CreateMap<Domain.Entities.System.Org, OptionTreeDto>();
 
             // DTO -> Entity
-            CreateMap<SysOrgDto, OptionTreeDto>();
-
+            CreateMap<OrgDto, OptionTreeDto>();
 
             // SysApp -> DTO
             CreateMap<SysApp, SysAppDto>();
@@ -40,3 +39,4 @@ namespace Domain.Profiles
         }
     }
 }
+

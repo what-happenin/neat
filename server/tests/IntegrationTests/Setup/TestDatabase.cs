@@ -1,4 +1,4 @@
-using Core.Enums;
+﻿using Core.Enums;
 using DataAccess.Database;
 using DataAccess.Interceptors;
 using Microsoft.EntityFrameworkCore;
@@ -63,3 +63,5 @@ namespace IntegrationTests.Setup
         }
     }
 }
+
+

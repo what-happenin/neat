@@ -14,7 +14,7 @@ namespace IntegrationTests.Api
     /// </summary>
     public class SystemAuthApiTests : NeatApiTestBase
     {
-        private const string ProtectedEndpoint = "/api/admin/system/sys-org/tree";
+        private const string ProtectedEndpoint = "/api/admin/identity/org/tree";
 
         /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id。</summary>
         private const int SystemAdminRoleId = 2;
@@ -98,7 +98,7 @@ namespace IntegrationTests.Api
             // 不会触发锁定；因此这里经管理端接口新建一个"可锁定"的账号来验证锁定链路。
             await Auth.LoginAsSuperAdminAsync();
             var user = "p0lock" + TestId.UniqueSuffix();
-            var create = await Client.PostAsJsonAsync("/api/admin/manager/IdentityUsers", new
+            var create = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
             {
                 userName = user,
                 email = $"{user}@neat.test",
@@ -197,3 +197,7 @@ namespace IntegrationTests.Api
         }
     }
 }
+
+
+
+

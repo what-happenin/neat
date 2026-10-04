@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 
@@ -74,21 +74,21 @@ namespace DataAccess.Configurations
         public void Configure(EntityTypeBuilder<Menus> builder)
         {
             #region Menus 配置
-            builder.ToTable("ManagerMenu");
+            builder.ToTable("Menu");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<AuditLogs> builder)
         {
             #region AuditLogs 配置
-            builder.ToTable("ManagerLog");
+            builder.ToTable("AuditLog");
             #endregion
         }
 
         public void Configure(EntityTypeBuilder<IdentityUsers> builder)
         {
             #region IdentityUsers 配置
-            builder.ToTable("Manager");
+            builder.ToTable("IdentityUser");
             #endregion
         }
 

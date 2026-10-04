@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Web.Filters;
 using Core.Enums;
 using Core.Extensions;
@@ -15,7 +15,7 @@ namespace Web.Areas.Admin.Controllers.Identity
     /// 后台导航菜单 - 管理端维护接口与当前登录账号的菜单树
     /// </summary>
     [Area("Admin")]
-    [Route("api/admin/manager/manager-menus")]
+    [Route("api/admin/identity/menus")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     public class MenuController(IMenuService MenuService, IUserService userService, IMapper mapper) : ControllerBase

@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 
 namespace IntegrationTests.Setup
 {
@@ -20,3 +20,5 @@ namespace IntegrationTests.Setup
         }
     }
 }
+
+

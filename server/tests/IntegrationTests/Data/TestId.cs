@@ -1,4 +1,4 @@
-namespace IntegrationTests.Data
+﻿namespace IntegrationTests.Data
 {
     /// <summary>
     /// 测试数据唯一化工具：为造数生成唯一后缀，避免撞上唯一索引（如用户名、编码），
@@ -19,3 +19,5 @@ namespace IntegrationTests.Data
         }
     }
 }
+
+
