@@ -45,7 +45,7 @@ namespace IntegrationTests.Api
             child.GetStringOrNull("path").Should().StartWith(parent.GetStringOrNull("path"));
 
             // 组织树中父子成层级
-            var tree = await (await Client.GetAsync("/api/system/sysorg/tree")).ReadAsJsonAsync();
+            var tree = await (await Client.GetAsync("/api/admin/system/sys-org/tree")).ReadAsJsonAsync();
             var parentNode = FindNode(tree, parentCode);
             parentNode.Should().NotBeNull("新建父组织应出现在组织树中");
             ChildrenContainCode(parentNode, childCode).Should().BeTrue("子组织应挂在父组织的 children 下");
@@ -64,7 +64,7 @@ namespace IntegrationTests.Api
             var movingId = moving.GetRequiredInt32("id");
             var targetId = target.GetRequiredInt32("id");
 
-            var response = await Client.PutAsJsonAsync($"/api/system/sysorg/{movingId}", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/system/sys-org/{movingId}", new
             {
                 name = movingName,
                 code = movingCode,
@@ -76,7 +76,7 @@ namespace IntegrationTests.Api
             // 更新接口返回 bool 成功标记
             response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
 
-            var moved = await (await Client.GetAsync($"/api/system/sysorg/{movingId}")).ReadAsJsonAsync();
+            var moved = await (await Client.GetAsync($"/api/admin/system/sys-org/{movingId}")).ReadAsJsonAsync();
             moved.GetRequiredInt32("parentId").Should().Be(targetId);
             moved.GetStringOrNull("path").Should().StartWith(target.GetStringOrNull("path"));
         }
@@ -95,7 +95,7 @@ namespace IntegrationTests.Api
             var childId = child.GetRequiredInt32("id");
 
             // 把父节点挂到自己的子节点下 → 形成环，应被拒绝
-            var response = await Client.PutAsJsonAsync($"/api/system/sysorg/{parentId}", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/system/sys-org/{parentId}", new
             {
                 name = parentName,
                 code = parentCode,
@@ -116,10 +116,10 @@ namespace IntegrationTests.Api
             var created = await CreateOrgAsync("P0待删组织" + suffix, code, RootCompanyId);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.DeleteAsync($"/api/system/sysorg/{id}");
+            var response = await Client.DeleteAsync($"/api/admin/system/sys-org/{id}");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
-            var tree = await (await Client.GetAsync("/api/system/sysorg/tree")).ReadAsJsonAsync();
+            var tree = await (await Client.GetAsync("/api/admin/system/sys-org/tree")).ReadAsJsonAsync();
             FindNode(tree, code).Should().BeNull("已删除组织不应再出现在组织树中");
         }
 
@@ -128,7 +128,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.GetAsync("/api/system/sysorg/options?limit=10");
+            var response = await Client.GetAsync("/api/admin/system/sys-org/options?limit=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var options = await response.ReadAsJsonAsync();
@@ -142,7 +142,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.PostAsJsonAsync("/api/system/sysorg", new
+            var response = await Client.PostAsJsonAsync("/api/admin/system/sys-org", new
             {
                 code = "p0orgnoname" + TestId.UniqueSuffix(),
                 type = Department,
@@ -157,7 +157,7 @@ namespace IntegrationTests.Api
         {
             Client.DefaultRequestHeaders.Authorization = null;
 
-            (await Client.GetAsync("/api/system/sysorg/tree")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            (await Client.GetAsync("/api/admin/system/sys-org/tree")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
         [Fact]
@@ -168,20 +168,20 @@ namespace IntegrationTests.Api
             var created = await CreateOrgAsync("P0补丁组织" + suffix, "p0orgpatch" + suffix, RootCompanyId);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PatchAsJsonAsync($"/api/system/sysorg/{id}", new[]
+            var response = await Client.PatchAsJsonAsync($"/api/admin/system/sys-org/{id}", new[]
             {
                 new { op = "replace", path = "/sortOrder", value = 42 }
             });
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
-            var detail = await (await Client.GetAsync($"/api/system/sysorg/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/system/sys-org/{id}")).ReadAsJsonAsync();
             detail.GetRequiredInt32("sortOrder").Should().Be(42);
         }
 
         /// <summary>创建组织并返回响应实体 JSON（断言 200）。</summary>
         private async Task<JsonElement> CreateOrgAsync(string name, string code, long parentId)
         {
-            var response = await Client.PostAsJsonAsync("/api/system/sysorg", new
+            var response = await Client.PostAsJsonAsync("/api/admin/system/sys-org", new
             {
                 name,
                 code,

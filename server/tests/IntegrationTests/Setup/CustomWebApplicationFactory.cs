@@ -207,7 +207,7 @@ namespace IntegrationTests.Setup
                 CodeValue = codeValue
             };
 
-            var response = await client.PostAsJsonAsync("/api/system/auth/login", loginDto);
+            var response = await client.PostAsJsonAsync("/api/client/v1/auth/login", loginDto);
             response.EnsureSuccessStatusCode();
 
             // 3. 解析 Token 并设置 Header

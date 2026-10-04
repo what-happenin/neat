@@ -5,7 +5,7 @@ namespace UnitTests.Architecture
 {
     /// <summary>
     /// 仓库根目录定位工具。
-    /// 架构围栏测试运行在 UnitTests/bin/{config}/net8.0 下，需要向上定位到 neat 仓库根
+    /// 架构围栏测试运行在 UnitTests/bin/{config}/net10.0 下，需要向上定位到 neat 仓库根
     /// （以 .git 目录为锚点），再以相对路径访问 server/src、clients 等被检查目标。
     /// </summary>
     public static class RepoRoot

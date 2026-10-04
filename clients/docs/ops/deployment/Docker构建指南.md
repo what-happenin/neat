@@ -58,14 +58,14 @@ mkdir -p deploy/nginx/conf.d deploy/logs/nginx deploy/data/mssql
 # ========================================
 
 # 构建阶段
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
 RUN dotnet restore Server/API/API.csproj \
  && dotnet publish Server/API/API.csproj -c Release -o /app/publish --no-restore
 
 # 运行阶段
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
 # 阿里云源 + 字体（可选，按需保留）
 RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.aliyun.com|g' \

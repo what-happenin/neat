@@ -33,7 +33,7 @@ namespace Web.Extensions
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
                 // 清空默认限制，信任所有代理（根据实际部署环境调整）
                 // 在 Docker/K8s 环境中通常需要这样配置
-                options.KnownNetworks.Clear();
+                options.KnownIPNetworks.Clear();
                 options.KnownProxies.Clear();
             });
             return services;

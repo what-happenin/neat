@@ -73,7 +73,7 @@ namespace IntegrationTests.Api
             };
 
             // Act (执行)
-            var response = await _client.PostAsJsonAsync("/api/system/auth/login", loginDto);
+            var response = await _client.PostAsJsonAsync("/api/client/v1/auth/login", loginDto);
 
             // Assert (断言)
             // 预期返回 400 Bad Request (业务异常：用户名或密码错误) 或 401 Unauthorized

@@ -52,7 +52,7 @@ namespace IntegrationTests.Helpers
             return LoginAsync(userName, password);
         }
 
-        /// <summary>执行登录：注入验证码 → POST /api/system/auth/login → 设置 Bearer 头。</summary>
+        /// <summary>执行登录：注入验证码 → POST /api/client/v1/auth/login → 设置 Bearer 头。</summary>
         public async Task<string> LoginAsync(string userName, string password)
         {
             var response = await PostLoginAsync(userName, password);
@@ -87,7 +87,7 @@ namespace IntegrationTests.Helpers
                 CodeValue = codeValue
             };
 
-            return await _client.PostAsJsonAsync("/api/system/auth/login", loginDto);
+            return await _client.PostAsJsonAsync("/api/client/v1/auth/login", loginDto);
         }
     }
 }

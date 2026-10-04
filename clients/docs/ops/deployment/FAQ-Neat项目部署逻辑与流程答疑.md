@@ -31,8 +31,8 @@ summary: "针对 Neat 项目自动化部署脚本与手动部署流程的逻辑�
 ### 2.1 关键文件：Dockerfile
 你在 `Dockerfile` 中看到的采用了**多阶段构建**：
 
-- **阶段 1 (build)**: 使用 `sdk:8.0` 镜像在容器内执行 `dotnet publish`。
-- **阶段 2 (final)**: 将阶段 1 编译好的文件拷贝到 `aspnet:8.0` 运行镜像中。
+- **阶段 1 (build)**: 使用 `sdk:10.0` 镜像在容器内执行 `dotnet publish`。
+- **阶段 2 (final)**: 将阶段 1 编译好的文件拷贝到 `aspnet:10.0` 运行镜像中。
 
 **VS 发布区别**: 本地 Visual Studio 把代码编译成二进制文件（`.dll` 等）后上传。此时的 `Dockerfile` 非常简单，直接 `COPY . .` 即可，不需要在服务器执行 `dotnet publish`。
 

@@ -7,8 +7,8 @@
 ############################
 # 1️⃣  构建阶段（编译、发布）
 ############################
-# 使用官方 .NET 8 SDK 镜像：体积较大，但包含编译所需的完整工具链
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# 使用官方 .NET 10 SDK 镜像：体积较大，但包含编译所需的完整工具链
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 # 切换到工作目录 /src（标准习惯，随意但需与下文 COPY 路径一致）
 WORKDIR /src
@@ -41,7 +41,7 @@ RUN dotnet publish server/src/Web/Web.csproj -c Release -o /app/publish --no-res
 # 2️⃣  运行阶段（精简运行时）
 ############################
 # 仅包含 ASP.NET Core 运行时的官方镜像，体积更小
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
 # ---- 切换阿里云源 + 安装极简字体 + curl ----
 # 注意：两个 sed 替换放在同一对单引号内，避免 “unterminated regex” 报错
