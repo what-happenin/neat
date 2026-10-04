@@ -130,17 +130,22 @@ $deployRc = $LASTEXITCODE
 
 # 3. 结果体检
 #    为什么不能只看 compose 退出码：编排里写死了 container_name，compose 重建容器时要先把旧容器
-#    改名腾位，这一步可能撞名并让 compose 返回非 0——但新容器其实已正常替换并跑起来了。
-#    故此处改为等待目标容器真正达到 running/healthy，以其真实状态作为最终成败判据。
-$verifyCmd = 'for i in $(seq 1 24); do ok=1; for c in ' + $targetServices + '; do st=$(docker inspect -f "{{.State.Status}}" $c 2>/dev/null); hl=$(docker inspect -f "{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}" $c 2>/dev/null); echo "  $c -> 状态=$st 健康=$hl"; case "$st/$hl" in running/healthy|running/none) ;; *) ok=0;; esac; done; [ "$ok" = "1" ] && { echo "VERIFY_OK"; break; }; sleep 5; done'
+#    改名腾位，这一步可能撞名并让 compose 返回非 0——但新容器其实已正常替换并跑起来了（实测出现过）。
+#    故这里以目标容器的真实状态作为最终判据。
+#    注意：刻意只用最简单的 docker inspect 形式（不含 $( ) 与 shell 变量）——复杂命令经
+#    PowerShell → ssh 传参时引号会被层层吃掉，导致命令根本没执行（实测踩过这个坑）。
+$verifyCmd = "docker inspect --format '{{.Name}} 状态={{.State.Status}} 健康={{if .State.Health}}{{.State.Health.Status}}{{else}}无{{end}}' $targetServices"
 
-Write-Host "`n3. 结果体检（等待容器就绪，最多约 2 分钟）..."
-$verifyOut = ssh $User@$ServerIP $verifyCmd
-$verifyOut | ForEach-Object { Write-Host $_ }
-$deployOk = (($verifyOut -join "`n") -match 'VERIFY_OK')
+Write-Host "`n3. 结果体检..."
+$verifyOut = @(ssh $User@$ServerIP $verifyCmd)
+$verifyOut | ForEach-Object { Write-Host "  $_" }
+
+# 任一目标容器不是 running 即判失败；健康值仅作展示（compose 已通过 depends_on 等待过 healthy）
+$notRunning = @($verifyOut | Where-Object { $_ -notmatch '状态=running' })
+$deployOk = ($verifyOut.Count -gt 0 -and $notRunning.Count -eq 0)
 
 if (-not $deployOk) {
-    Write-Host "`n[错误] 部署失败：目标容器未达到 running/healthy（compose 退出码 $deployRc）。" -ForegroundColor Red
+    Write-Host "`n[错误] 部署失败：目标容器未处于 running（compose 退出码 $deployRc）。" -ForegroundColor Red
     exit 1
 }
 
