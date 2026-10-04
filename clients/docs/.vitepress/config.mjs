@@ -144,6 +144,7 @@ export default defineConfig({
     },
 
 
+
     nav: [
       { text: '开发指南', link: '/guide/intro/快速开始' },
       { text: '架构与规范', link: '/architecture/' },
