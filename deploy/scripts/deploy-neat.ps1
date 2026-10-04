@@ -126,13 +126,29 @@ $sshCmd = "export DOCKER_BUILDKIT=1 && cd $RemotePath && git fetch --all && git 
 
 Write-Host "   执行命令: $sshCmd"
 ssh $User@$ServerIP $sshCmd
+$deployRc = $LASTEXITCODE
 
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "`n[成功] 部署完成（$Env 环境）!"
-    foreach ($u in $cfg.Urls) {
-        Write-Host "  - $u"
-    }
-} else {
-    Write-Host "`n[错误] 部署失败。"
+# 3. 结果体检
+#    为什么不能只看 compose 退出码：编排里写死了 container_name，compose 重建容器时要先把旧容器
+#    改名腾位，这一步可能撞名并让 compose 返回非 0——但新容器其实已正常替换并跑起来了。
+#    故此处改为等待目标容器真正达到 running/healthy，以其真实状态作为最终成败判据。
+$verifyCmd = 'for i in $(seq 1 24); do ok=1; for c in ' + $targetServices + '; do st=$(docker inspect -f "{{.State.Status}}" $c 2>/dev/null); hl=$(docker inspect -f "{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}" $c 2>/dev/null); echo "  $c -> 状态=$st 健康=$hl"; case "$st/$hl" in running/healthy|running/none) ;; *) ok=0;; esac; done; [ "$ok" = "1" ] && { echo "VERIFY_OK"; break; }; sleep 5; done'
+
+Write-Host "`n3. 结果体检（等待容器就绪，最多约 2 分钟）..."
+$verifyOut = ssh $User@$ServerIP $verifyCmd
+$verifyOut | ForEach-Object { Write-Host $_ }
+$deployOk = (($verifyOut -join "`n") -match 'VERIFY_OK')
+
+if (-not $deployOk) {
+    Write-Host "`n[错误] 部署失败：目标容器未达到 running/healthy（compose 退出码 $deployRc）。" -ForegroundColor Red
     exit 1
+}
+
+if ($deployRc -ne 0) {
+    Write-Host "[提示] compose 退出码非 0（多为重建容器时的 container_name 改名冲突），但容器已正常就绪，按成功处理。" -ForegroundColor Yellow
+}
+
+Write-Host "`n[成功] 部署完成（$Env 环境）!" -ForegroundColor Green
+foreach ($u in $cfg.Urls) {
+    Write-Host "  - $u"
 }
