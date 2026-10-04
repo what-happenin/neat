@@ -2,7 +2,9 @@ import http from '@/request/http'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi as GeneratedConfigApi } from '@/api/generated/system'
 
-const api = createApi(GeneratedConfigApi)
+// 惰性实例化：避免与 request/http 的循环依赖触发 TDZ 错误
+let api = null
+const getApi = () => api || (api = createApi(GeneratedConfigApi))
 
 /**
  * 系统配置接口（薄包装层）
@@ -11,34 +13,34 @@ const api = createApi(GeneratedConfigApi)
 export const ConfigApi = {
   // --- 基础站点配置 ---
   getSiteBase() {
-    return api.apiConfigSiteBaseGet()
+    return getApi().apiConfigSiteBaseGet()
   },
   saveSiteBase(data) {
-    return api.apiConfigSiteBasePost(data)
+    return getApi().apiConfigSiteBasePost(data)
   },
 
   // --- 邮件服务配置 ---
   getEmail() {
-    return api.apiConfigEmailGet()
+    return getApi().apiConfigEmailGet()
   },
   saveEmail(data) {
-    return api.apiConfigEmailPost(data)
+    return getApi().apiConfigEmailPost(data)
   },
 
   // --- 短信服务配置 ---
   getSms() {
-    return api.apiConfigSmsGet()
+    return getApi().apiConfigSmsGet()
   },
   saveSms(data) {
-    return api.apiConfigSmsPost(data)
+    return getApi().apiConfigSmsPost(data)
   },
 
   // --- 存储服务配置 ---
   getStorage() {
-    return api.apiConfigStorageGet()
+    return getApi().apiConfigStorageGet()
   },
   saveStorage(data) {
-    return api.apiConfigStoragePost(data)
+    return getApi().apiConfigStoragePost(data)
   },
 
   // --- 账户注册设置（生成式旧 member 端点已废弃，后端已改为 register，暂保留手写） ---

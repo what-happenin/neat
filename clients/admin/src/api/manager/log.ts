@@ -1,7 +1,9 @@
 import { createApi } from '@/api/client-factory'
 import { ManagerLogApi as GeneratedManagerLogApi } from '@/api/generated/system'
 
-const api = createApi(GeneratedManagerLogApi)
+// 惰性实例化：避免与 request/http 的循环依赖触发 TDZ 错误
+let api = null
+const getApi = () => api || (api = createApi(GeneratedManagerLogApi))
 
 /**
  * 管理日志接口（薄包装层）
@@ -10,7 +12,7 @@ const api = createApi(GeneratedManagerLogApi)
 export const ManagerLogApi = {
   /** 获取日志分页列表（返回原始响应，含 x-pagination 头） */
   getLogs(params = {}) {
-    return api.adminManagerLogGet(
+    return getApi().adminManagerLogGet(
       params.startTime,
       params.endTime,
       params.logStatus,
@@ -32,11 +34,11 @@ export const ManagerLogApi = {
 
   /** 获取日志详情 */
   getLog(id) {
-    return api.adminManagerLogIdGet(id).then(res => res.data)
+    return getApi().adminManagerLogIdGet(id).then(res => res.data)
   },
 
   /** 清理日志 */
   deleteLogs(daysAgo = 30) {
-    return api.adminManagerLogDelete({ params: { daysAgo } }).then(res => res.data)
+    return getApi().adminManagerLogDelete({ params: { daysAgo } }).then(res => res.data)
   },
 }

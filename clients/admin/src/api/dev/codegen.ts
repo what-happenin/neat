@@ -1,7 +1,9 @@
 import { createApi } from '@/api/client-factory'
 import { CodeGenApi as GeneratedCodeGenApi } from '@/api/generated/system'
 
-const api = createApi(GeneratedCodeGenApi)
+// 惰性实例化：避免与 request/http 的循环依赖触发 TDZ 错误
+let api = null
+const getApi = () => api || (api = createApi(GeneratedCodeGenApi))
 
 /**
  * 代码生成器接口（薄包装层）
@@ -10,16 +12,16 @@ const api = createApi(GeneratedCodeGenApi)
 export const CodeGenApi = {
   /** 获取所有实体列表 */
   getEntities() {
-    return api.apiDevCodeGenEntitiesGet()
+    return getApi().apiDevCodeGenEntitiesGet()
   },
 
   /** 预览生成代码 */
   preview(data) {
-    return api.apiDevCodeGenPreviewPost(data)
+    return getApi().apiDevCodeGenPreviewPost(data)
   },
 
   /** 执行生成 */
   generate(data) {
-    return api.apiDevCodeGenGeneratePost(data)
+    return getApi().apiDevCodeGenGeneratePost(data)
   },
 }

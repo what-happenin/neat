@@ -1,7 +1,9 @@
 import { createApi } from '@/api/client-factory'
 import { FileAssetApi as GeneratedFileAssetApi } from '@/api/generated/system'
 
-const api = createApi(GeneratedFileAssetApi)
+// 惰性实例化：避免与 request/http 的循环依赖触发 TDZ 错误
+let api = null
+const getApi = () => api || (api = createApi(GeneratedFileAssetApi))
 
 /**
  * 文件资产接口（薄包装层）
@@ -10,7 +12,7 @@ const api = createApi(GeneratedFileAssetApi)
 export const SettingFileApi = {
   /** 获取文件资产分页列表（返回原始响应，含 x-pagination 头） */
   getFileAssets(params = {}) {
-    return api.apiSystemFileAssetsGet(
+    return getApi().apiSystemFileAssetsGet(
       params.storageProvider,
       params.sha256,
       params.siteId,
@@ -26,11 +28,11 @@ export const SettingFileApi = {
 
   /** 获取文件资产详情 */
   getFileAsset(id) {
-    return api.apiSystemFileAssetsIdGet(id).then(res => res.data)
+    return getApi().apiSystemFileAssetsIdGet(id).then(res => res.data)
   },
 
   /** 删除文件资产 */
   deleteFileAssets(ids) {
-    return api.apiSystemFileAssetsDelete(ids.join(',')).then(res => res.data)
+    return getApi().apiSystemFileAssetsDelete(ids.join(',')).then(res => res.data)
   },
 }

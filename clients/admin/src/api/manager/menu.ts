@@ -1,7 +1,9 @@
 import { createApi } from '@/api/client-factory'
 import { ManagerMenuApi as GeneratedManagerMenuApi } from '@/api/generated/system'
 
-const api = createApi(GeneratedManagerMenuApi)
+// 惰性实例化：避免与 request/http 的循环依赖触发 TDZ 错误
+let api = null
+const getApi = () => api || (api = createApi(GeneratedManagerMenuApi))
 
 /**
  * 菜单管理接口（薄包装层）
@@ -10,17 +12,17 @@ const api = createApi(GeneratedManagerMenuApi)
 export const ManagerMenuApi = {
   /** 获取所有菜单 */
   getAllMenus() {
-    return api.adminManagerMenuGet().then(res => res.data)
+    return getApi().adminManagerMenuGet().then(res => res.data)
   },
 
   /** 获取当前用户导航菜单树 */
   getNavTree() {
-    return api.accountManagerMenuGet().then(res => res.data)
+    return getApi().accountManagerMenuGet().then(res => res.data)
   },
 
   /** 获取菜单树 */
   getMenuTree(params = {}) {
-    return api.adminManagerMenuGet(
+    return getApi().adminManagerMenuGet(
       params.parentId,
       params.isIncludeHidden,
       params.siteId,
@@ -34,36 +36,36 @@ export const ManagerMenuApi = {
 
   /** 获取菜单详情 */
   getMenu(id) {
-    return api.adminManagerMenuNavIdGet(id).then(res => res.data)
+    return getApi().adminManagerMenuNavIdGet(id).then(res => res.data)
   },
 
   /** 创建菜单 */
   createMenu(data) {
-    return api.adminManagerMenuPost(data).then(res => res.data)
+    return getApi().adminManagerMenuPost(data).then(res => res.data)
   },
 
   /** 更新菜单 */
   updateMenu(id, data) {
-    return api.adminManagerMenuNavIdPut(id, data).then(res => res.data)
+    return getApi().adminManagerMenuNavIdPut(id, data).then(res => res.data)
   },
 
   /** 局部更新菜单 */
   patchMenu(id, patchDoc) {
-    return api.adminManagerMenuNavIdPatch(id, patchDoc).then(res => res.data)
+    return getApi().adminManagerMenuNavIdPatch(id, patchDoc).then(res => res.data)
   },
 
   /** 删除菜单 */
   deleteMenu(id) {
-    return api.adminManagerMenuNavIdDelete(id).then(res => res.data)
+    return getApi().adminManagerMenuNavIdDelete(id).then(res => res.data)
   },
 
   /** 批量删除菜单 */
   deleteMenus(ids) {
-    return api.adminManagerMenuDelete(ids.toString()).then(res => res.data)
+    return getApi().adminManagerMenuDelete(ids.toString()).then(res => res.data)
   },
 
   /** 获取上级菜单选项 */
   getMenuOptions() {
-    return api.adminManagerMenuGet().then(res => res.data)
+    return getApi().adminManagerMenuGet().then(res => res.data)
   },
 }
