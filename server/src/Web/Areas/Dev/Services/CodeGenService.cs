@@ -121,27 +121,27 @@ namespace Services.Dev
                 (config.GenerateService, "Service.scriban",
                  $"server/src/Contracts/{moduleName}/I{featureName}Service.cs",
                  $"I{featureName}Service.cs"),
-                
+
                 // Service Implementation
                 (config.GenerateService, "ServiceImpl.scriban",
                  $"server/src/Services/Modules/{moduleName}/{featureName}Service.cs",
                  $"{featureName}Service.cs"),
-                 
+
                 // Controller
                 (config.GenerateController, "Controller.scriban",
                  $"server/src/Web/Controllers/{moduleName}/{featureName}Controller.cs",
                  $"{featureName}Controller.cs"),
-                 
+
                 // DTOs
                 (true, "Dto.scriban",
                  $"server/src/Domain/Dtos/{moduleName}/{featureName}Dtos.cs",
                  $"{featureName}Dtos.cs"),
-                 
+
                 // Vue List Page
                 (config.GenerateVuePages, "VueIndex.scriban",
                  $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/list.vue",
                  "list.vue"),
-                 
+
                 // Vue Edit Page
                 (config.GenerateVuePages, "VueForm.scriban",
                  $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/edit.vue",
