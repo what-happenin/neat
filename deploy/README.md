@@ -4,16 +4,22 @@
 
 ```
 deploy/
-├── data/           # 数据持久化目录
-│   └── mssql/      # SQL Server 数据文件（已忽略）
-├── logs/           # 日志目录（已忽略）
+├── data/           # 数据持久化目录（运行时产物，已忽略）
+│   ├── mssql/      # SQL Server 数据文件 + 引擎日志
+│   ├── redis/      # Redis AOF 持久化
+│   └── seq/        # Seq 日志面板数据
+├── logs/           # 日志目录（运行时产物，已忽略）
 │   └── nginx/      # Nginx 日志
-└── nginx/          # Nginx 配置文件
-    ├── nginx.conf
-    └── conf.d/
-        ├── web.conf
-        ├── admin.conf
-        └── api.conf
+├── nginx/          # Nginx 配置文件
+│   ├── nginx.conf
+│   └── conf.d/
+│       ├── web.conf
+│       ├── admin.conf
+│       └── api.conf
+├── scripts/        # 部署运维脚本
+│   └── update_app.sh
+├── example.env     # 环境变量模板（复制为仓库根 .env）
+└── README.md       # 本文件
 ```
 
 ## 重要说明
@@ -21,7 +27,7 @@ deploy/
 ### 📁 数据目录 (`data/`)
 
 - **用途**：Docker 容器的数据持久化
-- **内容**：SQL Server 数据库文件 (.mdf, .ldf)
+- **内容**：SQL Server 数据文件（`.mdf` / `.ldf`）、SQL Server 自身引擎日志（`mssql/log/`）、`mssql/secrets/`；以及 Redis 的 AOF 文件、Seq 面板数据
 - **Git 状态**：**已忽略**（不会提交到仓库）
 - **原因**：
     - 数据库文件很大，不适合版本控制
@@ -55,7 +61,16 @@ deploy/
 services:
   neat-sqlserver:
     volumes:
-      - ./deploy/data/mssql:/var/opt/mssql/data # 数据持久化
+      # 挂载的是 /var/opt/mssql（父目录），因此数据库文件与引擎日志都会落在此处
+      - ./deploy/data/mssql:/var/opt/mssql
+
+  neat-redis:
+    volumes:
+      - ./deploy/data/redis:/data
+
+  seq:
+    volumes:
+      - ./deploy/data/seq:/data
 
   neat-gateway:
     volumes:
@@ -151,6 +166,17 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 ### 若密钥曾进入 Git 历史
 
 用 `git log -S "<密钥片段>" --all --oneline` 可以确认是否发生过提交。一旦发生，**必须按已泄露处理**：立即在对应平台轮换该密钥，再用 `git filter-repo`（或 `bfg --replace-text`）重写历史并强制推送。重写会改变所有提交 SHA、需要团队统一协调，且具有破坏性，操作前务必备份仓库。
+
+## 发布入口 (Release Entries)
+
+仓库提供两个发布入口，职责不同，不要混用：
+
+| 入口 | 运行位置 | 行为 | 适用场景 |
+| :--- | :--- | :--- | :--- |
+| `deploy-neat.ps1` | Windows 开发机 | 校验工作区干净 → `git push` → SSH 到服务器 `git reset --hard` + `docker compose up -d --build` | 从本地一键发布 |
+| `deploy/scripts/update_app.sh` | 服务器本机 | `git pull` + `docker compose up -d --build` + 清理悬空镜像 | 服务器上手动更新 |
+
+> **提示**：`deploy-neat.ps1` 会让服务器强制与 `origin/<当前分支>` 同步（`git reset --hard`），服务器上的本地改动会被丢弃。若服务器侧已手工调过编排或 nginx 配置，请先用 `update_app.sh`，或先备份再发布。
 
 ## 端口暴露 (Ports)
 

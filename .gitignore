@@ -300,6 +300,8 @@ venv/
 !/deploy/data/mssql/.gitkeep
 /deploy/data/redis/*
 !/deploy/data/redis/.gitkeep
+/deploy/data/seq/*
+!/deploy/data/seq/.gitkeep
 /deploy/logs/*
 !/deploy/logs/.gitkeep
 

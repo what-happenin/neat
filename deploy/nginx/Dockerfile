@@ -22,9 +22,9 @@ COPY clients/admin/ ./clients/admin/
 COPY clients/docs/package.json ./clients/docs/
 COPY clients/docs/ ./clients/docs/
 
-# docs 的 build 前置门禁脚本位于仓库根（package.json 的 build = node ../../scripts/check-docs.mjs && vitepress build .），
-# 脚本内以自身位置解析 ../clients/docs，故需拷到镜像内 /app/scripts/check-docs.mjs。
-COPY scripts/check-docs.mjs ./scripts/check-docs.mjs
+# docs 的 build 前置门禁脚本位于仓库根（package.json 的 build = node ../../scripts/build/check-docs.mjs && vitepress build .），
+# 脚本内以自身位置解析 ../../clients/docs，故需按相同的相对层级拷到镜像内 /app/scripts/build/check-docs.mjs。
+COPY scripts/build/check-docs.mjs ./scripts/build/check-docs.mjs
 
 # 删除 package-lock.json 以避免 registry.npmjs.org 锁定问题
 RUN find . -name "package-lock.json" -delete
