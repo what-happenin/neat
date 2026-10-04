@@ -44,13 +44,18 @@ RUN dotnet publish server/src/Web/Web.csproj -c Release -o /app/publish --no-res
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
 # ---- 切换阿里云源 + 安装极简字体 + curl ----
-# 注意：两个 sed 替换放在同一对单引号内，避免 “unterminated regex” 报错
+# 注意：.NET 10 运行时基础镜像已由 Debian 切换为 Ubuntu 24.04(noble)，
+#       apt 源位于 /etc/apt/sources.list.d/ubuntu.sources（deb822），不再是 debian.sources，
+#       故此处遍历常见源文件逐一替换，文件缺失即跳过，避免因路径不存在而构建失败。
 # curl 用于容器 HEALTHCHECK 探测 /health/live（aspnet 运行时镜像默认不带 curl）
-RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g;s|security.debian.org|mirrors.aliyun.com|g' \
-       /etc/apt/sources.list.d/debian.sources \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends curl fonts-dejavu-core fontconfig \
-    && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    for f in /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources /etc/apt/sources.list; do \
+        [ -f "$f" ] || continue; \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g; s|security.debian.org|mirrors.aliyun.com|g; s|archive.ubuntu.com|mirrors.aliyun.com|g; s|security.ubuntu.com|mirrors.aliyun.com|g' "$f"; \
+    done; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends curl fonts-dejavu-core fontconfig; \
+    rm -rf /var/lib/apt/lists/*
 
 # （已改用 NoDependencies 版 Skia，无需再装 libSkiaSharp 依赖）
 
