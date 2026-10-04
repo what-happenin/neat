@@ -300,8 +300,9 @@ venv/
 !/deploy/data/mssql/.gitkeep
 /deploy/data/redis/*
 !/deploy/data/redis/.gitkeep
-/deploy/data/seq/*
-!/deploy/data/seq/.gitkeep
+# seq 为纯运行时目录：容器首次启动时会以 root 属主创建它。若在此跟踪占位文件，
+# 部署时 git reset --hard 会因部署账号无权在该目录创建文件而整体失败。故整目录忽略，由容器自建。
+/deploy/data/seq/
 /deploy/logs/*
 !/deploy/logs/.gitkeep
 
