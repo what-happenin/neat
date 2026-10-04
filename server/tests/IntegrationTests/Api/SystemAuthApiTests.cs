@@ -14,7 +14,7 @@ namespace IntegrationTests.Api
     /// </summary>
     public class SystemAuthApiTests : NeatApiTestBase
     {
-        private const string ProtectedEndpoint = "/api/system/sysorg/tree";
+        private const string ProtectedEndpoint = "/api/admin/system/sys-org/tree";
 
         /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id。</summary>
         private const int SystemAdminRoleId = 2;
@@ -67,7 +67,7 @@ namespace IntegrationTests.Api
             var codeKey = Guid.NewGuid().ToString("N");
             await cache.SetAsync(codeKey, "1234", TimeSpan.FromMinutes(5));
 
-            var response = await Client.PostAsJsonAsync("/api/system/auth/login", new LoginDto
+            var response = await Client.PostAsJsonAsync("/api/client/v1/auth/login", new LoginDto
             {
                 UserName = TestAuth.SuperAdminUser,
                 Password = TestAuth.DefaultPassword,
@@ -128,7 +128,7 @@ namespace IntegrationTests.Api
             var login = await Auth.PostLoginAsync(TestAuth.SuperAdminUser, TestAuth.DefaultPassword);
             var tokens = await login.Content.ReadFromJsonAsync<Tokens>();
 
-            var response = await Client.PostAsJsonAsync("/api/system/auth/retoken", new
+            var response = await Client.PostAsJsonAsync("/api/client/v1/auth/retoken", new
             {
                 refreshToken = tokens.RefreshToken
             });
@@ -142,7 +142,7 @@ namespace IntegrationTests.Api
         [Fact]
         public async Task RefreshToken_WithUnknownToken_ShouldReturn401()
         {
-            var response = await Client.PostAsJsonAsync("/api/system/auth/retoken", new
+            var response = await Client.PostAsJsonAsync("/api/client/v1/auth/retoken", new
             {
                 refreshToken = "not-a-real-refresh-token"
             });
@@ -157,11 +157,11 @@ namespace IntegrationTests.Api
             var tokens = await login.Content.ReadFromJsonAsync<Tokens>();
             Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
 
-            var logout = await Client.PostAsync("/api/system/auth/logout", null);
+            var logout = await Client.PostAsync("/api/client/v1/auth/logout", null);
             logout.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             // 登出后原 refreshToken 已作废
-            var retoken = await Client.PostAsJsonAsync("/api/system/auth/retoken", new
+            var retoken = await Client.PostAsJsonAsync("/api/client/v1/auth/retoken", new
             {
                 refreshToken = tokens.RefreshToken
             });
