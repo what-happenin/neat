@@ -54,4 +54,4 @@ summary: "结束 Admin 前端 API 双轨：页面 / store / 公共逻辑统一�
 
 **结论**：正确做法不是把旧手写 API 全量翻译成 TS，而是把底座主线页面直接切到生成式 API、只保留必要的薄 TS 包装层，让手写 JS API 逐步退出主线，前端接口调用才能真正进入统一口径。
 
-> **关联文档**：[Admin 端 JS 转 TS 规范](admin-js-to-ts.md)、[前端调用指南](../api-contract/frontend-guide.md)、[API 设计规范](../../../architecture/standards/api-design-specs.md)。
+> **关联文档**：[Admin 端 JS 转 TS 规范](./Admin端JS转TS规范.md)、[前端调用指南](../api-contract/前端调用指南.md)、[API 设计规范](../../../architecture/standards/API设计规范.md)。

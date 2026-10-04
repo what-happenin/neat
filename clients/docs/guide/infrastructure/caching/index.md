@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [dev-guide](dev-guide.md)
+- [dev-guide](./缓存使用指南.md)

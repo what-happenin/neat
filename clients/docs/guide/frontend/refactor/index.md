@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [Admin 端 JS 转 TS 规范](admin-js-to-ts.md) —— 底座公共层与 API 接入层的 TypeScript 化范围与顺序
-- [手写 API 收口到生成式 API](generated-api-migration.md) —— 结束前端 API 双轨，统一到 `generated/system`
+- [Admin 端 JS 转 TS 规范](./Admin端JS转TS规范.md) —— 底座公共层与 API 接入层的 TypeScript 化范围与顺序
+- [手写 API 收口到生成式 API](./手写API收口到生成式API.md) —— 结束前端 API 双轨，统一到 `generated/system`

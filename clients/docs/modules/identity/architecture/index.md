@@ -9,4 +9,4 @@ order: 999
 
 ## 目录
 
-- [01-jwt-identity-principles](jwt-identity-principles.md)
+- [01-jwt-identity-principles](./JWT与Identity原理速览.md)

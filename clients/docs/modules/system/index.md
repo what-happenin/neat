@@ -16,7 +16,6 @@ category: modules/system
 - **[请求日志](./request-logging/)**: 接口审计、请求链路追踪与性能监控。
 - **[任务中心](./task-center/)**: 后台 Job 调度、Hangfire 集成与执行监控。
 - **[UI 与品牌](./theme-replacement/)**: 主题色切换方案、Logo 与品牌标识定制。
-- **[API 重构](./api-design-refactor/)**: 统一接口响应格式、版本控制策略。
 
 ---
 *最后更新：2026-10-03*

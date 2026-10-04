@@ -10,7 +10,7 @@ lastUpdated: true
 
 ## 目录
 
-- [项目模板化实施手册](project-template-sop.md)
-- [模板剪裁架构测试围栏](template-fence-guide.md)
-- [手动清理经验总结](manual-cleanup-checklist.md)
-- [内容权限指南](content-permission-guidelines.md)
+- [项目模板化实施手册](./项目模板化实施手册.md)
+- [模板剪裁架构测试围栏](./模板剪裁架构测试围栏.md)
+- [手动清理经验总结](./手动清理经验总结.md)
+- [内容权限指南](./内容管理动态权限设计规范.md)

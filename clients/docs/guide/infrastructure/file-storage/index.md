@@ -10,6 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [optimization-plan](optimization-plan.md)
-- [file-storage-guide](file-storage-guide.md)
+- [optimization-plan](./文件存储层重构与优化方案.md)
+- [file-storage-guide](./文件存储模块开发与使用文档.md)
 - [Aliyun OSS](aliyun-oss/)

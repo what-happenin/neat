@@ -10,8 +10,8 @@ lastUpdated: true
 
 ## 目录
 
-- [故障排查与运维常见问题 (FAQ)](troubleshooting-guide.md)
-- [阿里云 OSS 配置与故障排查指南](aliyun-oss-config.md)
-- [启动失败](startup-failure.md)
-- [访问异常](access-issue.md)
-- [性能异常](performance-issue.md)
+- [故障排查与运维常见问题 (FAQ)](./故障排查与运维常见问题.md)
+- [阿里云 OSS 配置与故障排查指南](./阿里云OSS配置与故障排查.md)
+- [启动失败](./启动失败.md)
+- [访问异常](./访问异常.md)
+- [性能异常](./性能异常.md)

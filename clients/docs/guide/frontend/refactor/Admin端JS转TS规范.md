@@ -44,7 +44,7 @@ summary: "只针对底座剪裁后仍会保留的 Admin 前端代码做 JS→TS 
 ## 3. 强制规范
 
 - **改造目标是统一 TS 口径，不是补类型体操**：优先保证可读可维护，优先补关键接口、请求响应与状态类型，不追求极致泛型抽象。
-- **API 层以生成式代码为主线**：能直接被 `generated/system` 替代的手写 JS API，优先删除或下沉为薄 TS 包装层，而不是一比一迁移（详见 [手写 API 收口到生成式 API](generated-api-migration.md)）。
+- **API 层以生成式代码为主线**：能直接被 `generated/system` 替代的手写 JS API，优先删除或下沉为薄 TS 包装层，而不是一比一迁移（详见 [手写 API 收口到生成式 API](./手写API收口到生成式API.md)）。
 - **保留模块与业务模块区别对待**：`manager`、`system/config`、`system/file`、`dev/codegen` 可纳入；`testing`、`learning`、站点 CMS、支付绑定等不纳入。
 - **迁移是替换，不是双轨共存**：直接迁移、直接替换引用，不保留 `foo.js` 与 `foo.ts` 长期并存。
 
@@ -62,4 +62,4 @@ summary: "只针对底座剪裁后仍会保留的 Admin 前端代码做 JS→TS 
 
 **结论**：Admin 前端应只处理底座保留范围内的代码——先改公共层，再把 API 接入层收口到生成式 TS 主线，不碰会被剪裁掉的业务模块。这样收益高、边界清楚，也更符合底座模板化的目标。
 
-> **关联文档**：[手写 API 收口到生成式 API](generated-api-migration.md)、[前端调用指南](../api-contract/frontend-guide.md)。
+> **关联文档**：[手写 API 收口到生成式 API](./手写API收口到生成式API.md)、[前端调用指南](../api-contract/前端调用指南.md)。

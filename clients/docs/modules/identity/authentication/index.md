@@ -9,6 +9,6 @@ order: 999
 
 ## 目录
 
-- [01-auth-mechanism-dev-guide](auth-mechanism-dev-guide.md)
-- [02-frontend-auth-integration](frontend-auth-integration.md)
-- [06-auth-security-enhancement-requirements](auth-security-enhancement-requirements.md)
+- [01-auth-mechanism-dev-guide](./身份认证开发文档.md)
+- [02-frontend-auth-integration](./前端登录登出与Token对接指南.md)
+- [06-auth-security-enhancement-requirements](./身份认证安全增强需求规格说明书.md)

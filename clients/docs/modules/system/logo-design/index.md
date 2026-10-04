@@ -9,4 +9,4 @@ order: 999
 
 ## 目录
 
-- [02-Logo设计方案](logo-design-scheme.md)
+- [02-Logo设计方案](./简序Logo与Favicon落地指南.md)

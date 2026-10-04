@@ -13,5 +13,5 @@ lastUpdated: true
 
 ## 目录
 
-- [配置系统架构设计](configuration-architecture.md) - 适用于开发人员与架构师
-- [配置系统使用指南](configuration-guide.md) - 适用于运维与实施人员
+- [配置系统架构设计](./配置系统架构设计.md) - 适用于开发人员与架构师
+- [配置系统使用指南](./配置系统使用指南.md) - 适用于运维与实施人员

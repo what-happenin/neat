@@ -9,5 +9,5 @@ order: 999
 
 ## 目录
 
-- [01-member-login-ui-design](member-login-ui-design.md)
-- [02-member-center-refactor-tech-design](member-center-refactor-tech-design.md)
+- [01-member-login-ui-design](./会员登录与界面设计.md)
+- [02-member-center-refactor-tech-design](./会员中心重构方案.md)

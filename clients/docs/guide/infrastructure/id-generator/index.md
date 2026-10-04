@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [snowflake-id-specs](snowflake-id-specs.md)
+- [snowflake-id-specs](./分布式业务ID集成规范.md)

@@ -10,7 +10,7 @@ lastUpdated: true
 
 ## 目录
 
-- [数据权限架构总览](data-permission-overview.md)
-- [数据权限架构实现手册](architecture.md)
-- [数据权限实施状态与剩余工作](implementation-status.md)
-- [数据权限体系优化与重构方案](optimization-proposal.md)
+- [数据权限架构总览](./数据权限架构总览.md)
+- [数据权限架构实现手册](./数据权限架构实现手册.md)
+- [数据权限实施状态与剩余工作](./数据权限实施状态与剩余工作.md)
+- [数据权限体系优化与重构方案](./数据权限体系优化与重构方案.md)

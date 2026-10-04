@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [后端多语言集成](backend-localization.md)
-- [前端多语言集成](frontend-localization.md)
+- [后端多语言集成](./多语言国际化集成方案.md)
+- [前端多语言集成](./前端多语言集成方案.md)

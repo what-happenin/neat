@@ -153,4 +153,4 @@ Swagger 分组按**访问面**组织（`admin` / `client` / `openapi` / `callbac
 
 **结论**：符合本规范的接口，其控制器已按四个 Area 归位、`Client` 只保留一套 `v1` 路由、Swagger 分组与 Area 一致，且目录 / 路由 / 文档三者对齐。
 
-> **关联文档**：[前端调用指南](../../guide/frontend/api-contract/frontend-guide.md)（前端如何消费这些接口）、《域与模块裁剪约定》（`domain-module-convention.md`）。
+> **关联文档**：[前端调用指南](../../guide/frontend/api-contract/前端调用指南.md)（前端如何消费这些接口）、《域与模块裁剪约定》（`domain-module-convention.md`）。

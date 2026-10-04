@@ -9,6 +9,6 @@ order: 999
 
 ## 目录
 
-- [seed-data-management](seed-data-management.md)
-- [seed-data-guide](seed-data-guide.md)
-- [seed-data-and-architecture](seed-data-and-architecture.md)
+- [seed-data-management](./数据种子与演示数据管理方案.md)
+- [seed-data-guide](./数据种子开发指南.md)
+- [seed-data-and-architecture](./种子数据与架构优化策略.md)

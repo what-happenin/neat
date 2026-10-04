@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [external-api-calls](external-api-calls.md)
+- [external-api-calls](./外部接口调用方案.md)

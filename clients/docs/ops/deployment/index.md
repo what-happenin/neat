@@ -8,10 +8,10 @@ lastUpdated: true
 
 ## 目录
 
-- [Docker 构建指南](docker-build-guide.md)
-- [手动部署指南](manual-deployment-guide.md)
+- [Docker 构建指南](./Docker构建指南.md)
+- [手动部署指南](./手动部署指南.md)
 - [部署逻辑与流程答疑 (FAQ)](FAQ-Neat项目部署逻辑与流程答疑.md)
-- [Ubuntu 自动化部署](ubuntu-auto-deployment.md)
-- [阿里云 ACR 使用指南](aliyun-acr-guide.md)
-- [服务器项目迁移与重命名指南)](project-migration-guide.md)
-- [运维命令速查手册](ops-command-reference.md)
+- [Ubuntu 自动化部署](./Ubuntu自动化部署.md)
+- [阿里云 ACR 使用指南](./阿里云ACR使用指南.md)
+- [服务器项目迁移与重命名指南)](./服务器项目迁移与重命名指南.md)
+- [运维命令速查手册](./运维命令速查手册.md)

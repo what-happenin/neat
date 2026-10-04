@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [exception-handling-mechanism](./exception-handling-mechanism.md)
+- [exception-handling-mechanism](./CMS8异常处理机制文档.md)

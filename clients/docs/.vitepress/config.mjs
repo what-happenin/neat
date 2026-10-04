@@ -126,6 +126,9 @@ export default defineConfig({
   description: '企业级 .NET 8 + Vue 3 全栈开发底座文档中心',
   lang: 'zh-CN',
 
+  // 暂存区：inbox/ 承载「待整理」文档（待外迁/待重写/待删除），不参与站点构建与发布。
+  srcExclude: ['inbox/**'],
+
   // 死链检查作为构建门禁：一旦出现断链即构建失败，防止继续累积坏账。
   // 例外：本机开发地址（http://localhost:xxxx）无法在构建期校验，这里用正则精准豁免；
   // 若还要保留其它链接，请继续往数组里加精确字符串/正则，不要把整项改回全局 true。
@@ -142,7 +145,7 @@ export default defineConfig({
 
 
     nav: [
-      { text: '开发指南', link: '/guide/intro/getting-started' },
+      { text: '开发指南', link: '/guide/intro/快速开始' },
       { text: '架构与规范', link: '/architecture/' },
       { text: '业务模块', link: '/modules/' },
       { text: '运维手册', link: '/ops/' },

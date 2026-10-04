@@ -9,5 +9,5 @@ order: 999
 
 ## 目录
 
-- [oss-path-standardization](oss-path-standardization.md)
-- [oss-direct-upload](oss-direct-upload.md)
+- [oss-path-standardization](./存储路径规范化与OSS切换.md)
+- [oss-direct-upload](./OSS前端直传功能设计文档.md)

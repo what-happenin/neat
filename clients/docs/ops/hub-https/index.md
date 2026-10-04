@@ -10,6 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [hub-integration](hub-integration.md)
-- [https-cert](https-cert.md)
-- [standalone](standalone.md)
+- [hub-integration](./服务接入Hub统一网关完整指南.md)
+- [https-cert](./接入Hub统一网关HTTPS配置指南.md)
+- [standalone](./独立部署HTTPS配置指南.md)

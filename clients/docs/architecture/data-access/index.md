@@ -10,10 +10,10 @@ lastUpdated: true
 
 ## 目录
 
-- [数据访问层重构优化](arch-optimization.md)
-- [数据访问层开发指南](dal-dev-guide.md)
-- [模型层重构优化](model-refactoring.md)
-- [数据权限](data-permission/data-permission-overview.md)
+- [数据访问层重构优化](./数据访问层重构优化方案.md)
+- [数据访问层开发指南](./数据访问层开发文档.md)
+- [模型层重构优化](./模型层重构优化方案.md)
+- [数据权限](./data-permission/数据权限架构总览.md)
 - [种子数据](seed-data/)
 - [数据库迁移](migration/)
 - [读写分离](read-write-splitting/)

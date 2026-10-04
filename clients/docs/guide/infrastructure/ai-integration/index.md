@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [bailian-api-refactor](bailian-api-refactor.md)
-- [generic-ai-api-guide](generic-ai-api-guide.md)
+- [bailian-api-refactor](./AI接口重构需求建议方案.md)
+- [generic-ai-api-guide](./通用AI接口开发指南.md)

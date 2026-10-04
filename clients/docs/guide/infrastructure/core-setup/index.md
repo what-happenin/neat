@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [program-refactoring](program-refactoring.md)
-- [warning-fixes](warning-fixes.md)
+- [program-refactoring](./技术设施层构建与分层方案.md)
+- [warning-fixes](./消息警告修复记录.md)

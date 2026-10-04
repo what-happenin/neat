@@ -25,8 +25,8 @@ category: guide/infrastructure
 
 ## 2. 核心文档
 
-- **[结构化日志架构](./structured-logging-architecture.md)**: Serilog + Seq 架构设计、环境配置策略。
-- **[结构化日志开发指南](./structured-logging-guide.md)**: 实操手册、Seq 查询语法与最佳实践。
+- **[结构化日志架构](./结构化日志架构.md)**: Serilog + Seq 架构设计、环境配置策略。
+- **[结构化日志开发指南](./结构化日志开发指南.md)**: 实操手册、Seq 查询语法与最佳实践。
 
 ---
 
@@ -42,8 +42,8 @@ category: guide/infrastructure
 
 以下旧版方案 (NLog) 仅作历史演进参考：
 
-- [[已废弃] 日志规范开发文档 (NLog)](./nlog-guidelines.md)
-- [[已废弃] 日志架构升级方案 (V2.0)](./logging-architecture-legacy.md)
+- [[已废弃] 日志规范开发文档 (NLog)](./NLog日志规范已废弃.md)
+- [[已废弃] 日志架构升级方案 (V2.0)](./日志架构升级方案已废弃.md)
 
 ---
 *最后更新：2026-10-03*

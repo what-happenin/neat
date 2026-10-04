@@ -13,6 +13,6 @@ lastUpdated: true
 
 ## 目录
 
-- [Excel 导入导出架构设计](arch-design.md)
-- [项目适配方案 (无仓储层)](project-adaptation.md)
-- [多格式导出支持规划](multi-format-support.md)
+- [Excel 导入导出架构设计](./Excel导入导出架构设计方案.md)
+- [项目适配方案 (无仓储层)](./Excel导入导出项目适配方案.md)
+- [多格式导出支持规划](./多格式导出支持.md)

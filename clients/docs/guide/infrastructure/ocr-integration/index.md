@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [aliyun-ocr-integration](aliyun-ocr-integration.md)
+- [aliyun-ocr-integration](./阿里云OCR接口对接说明.md)

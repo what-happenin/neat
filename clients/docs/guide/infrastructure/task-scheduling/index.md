@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [hangfire-integration](hangfire-integration.md)
-- [refactoring-plan](refactoring-plan.md)
+- [hangfire-integration](./Hangfire集成指南.md)
+- [refactoring-plan](./Hangfire架构重构与优化方案.md)

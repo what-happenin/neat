@@ -9,5 +9,5 @@ order: 999
 
 ## 目录
 
-- [admin-management-design](admin-management-design.md)
-- [02-security-policies-design](security-policies-design.md)
+- [admin-management-design](./管理员管理功能设计.md)
+- [02-security-policies-design](./管理员安全策略设计.md)
