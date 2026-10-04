@@ -2,8 +2,8 @@
 import { Validators } from '@/utils/shared'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
-import { ManagerOrgApi } from '@/api/manager/org'
-import { ManagerUserApi } from '@/api/manager/user'
+import { createApi } from '@/api/client-factory'
+import { ManagerApi, ManagerRoleApi, SysOrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
@@ -22,6 +22,9 @@ const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 const statusOptions = ref([])
 const enumStore = useEnumStore()
+const managerApi = createApi(ManagerApi)
+const managerRoleApi = createApi(ManagerRoleApi)
+const sysOrgApi = createApi(SysOrgApi)
 
 // 默认模型工厂
 function createDefaultModel(id = 0) {
@@ -98,13 +101,13 @@ async function initData() {
   datas.loading = true
   try {
     const promises = [
-      ManagerUserApi.getRoleOptions().then(res => datas.roleList = res),
-      ManagerOrgApi.getOrgTree({ isActive: true }).then(res => datas.orgList = res || []),
+      managerRoleApi.adminManagerRoleViewTopGet(500).then(res => datas.roleList = res.data),
+      sysOrgApi.apiSystemSysOrgTreeGet(undefined, true, undefined).then(res => datas.orgList = res.data || []),
       enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res),
     ]
 
     if (props.id) {
-      promises.push(ManagerUserApi.getManager(props.id).then(res => datas.model = res))
+      promises.push(managerApi.adminManagerIdGet(props.id).then(res => datas.model = res.data))
     }
 
     await Promise.all(promises)
@@ -128,12 +131,12 @@ function submitForm() {
 
       try {
         if (isEdit) {
-          await ManagerUserApi.updateManager(payload.id, payload)
+          await managerApi.adminManagerIdPut(payload.id, payload)
           proxy.$message.success('修改成功')
           proxy.$common.linkUrl('/manager/list')
         }
         else {
-          await ManagerUserApi.createManager(payload)
+          await managerApi.adminManagerPost(payload)
           proxy.$message.success('新增成功')
           editFormRef.value.form.resetFields()
         }

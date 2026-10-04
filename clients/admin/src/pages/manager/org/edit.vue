@@ -1,6 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { ManagerOrgApi } from '@/api/manager/org'
+import { createApi } from '@/api/client-factory'
+import { SysOrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 
@@ -15,6 +16,7 @@ const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
+const sysOrgApi = createApi(SysOrgApi)
 
 // 弹框可见性
 const dialogVisible = computed({
@@ -55,7 +57,7 @@ const datas = reactive({
 // 加载上级组织树 (使用 lightweight options)
 async function loadParentList() {
   try {
-    const res = await ManagerOrgApi.getOrgOptions({ isActive: true }) // 仅加载启用的作为父级候选项
+    const res = await sysOrgApi.apiSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data) // 仅加载启用的作为父级候选项
     datas.parentList = res.items || []
   }
   catch (e) {
@@ -71,7 +73,7 @@ async function initData() {
   if (currentId.value > 0) {
     datas.loading = true
     try {
-      const res = await ManagerOrgApi.getOrg(currentId.value)
+      const res = await sysOrgApi.apiSystemSysOrgIdGet(currentId.value).then(res => res.data)
       datas.model = res
       // 修正 parentId null 为 0 以适配 DropdownSelect (视组件实现而定)
       if (!datas.model.parentId)
@@ -125,11 +127,11 @@ function submitForm() {
         payload.parentId = null // 后端通常用 null 表示根节点
 
       if (currentId.value > 0) {
-        await ManagerOrgApi.updateOrg(currentId.value, payload)
+        await sysOrgApi.apiSystemSysOrgIdPut(currentId.value, payload)
         proxy.$message.success('修改成功')
       }
       else {
-        await ManagerOrgApi.createOrg(payload)
+        await sysOrgApi.apiSystemSysOrgPost(payload)
         proxy.$message.success('新增成功')
       }
       emits('saved')

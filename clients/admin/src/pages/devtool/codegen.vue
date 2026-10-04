@@ -7,7 +7,8 @@ import csharp from 'highlight.js/lib/languages/csharp'
 import javascript from 'highlight.js/lib/languages/javascript'
 import xml from 'highlight.js/lib/languages/xml'
 import { onMounted, reactive, ref } from 'vue'
-import { CodeGenApi } from '@/api/dev/codegen'
+import { createApi } from '@/api/client-factory'
+import { CodeGenApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import 'highlight.js/styles/atom-one-dark.css'
 
@@ -19,6 +20,7 @@ hljs.registerLanguage('vue', xml) // Vue template as XML/HTML
 
 const { copy, copied, isSupported } = useClipboard()
 
+const codeGenApi = createApi(CodeGenApi)
 const loading = ref(false)
 const generating = ref(false)
 const entities = ref([])
@@ -41,7 +43,7 @@ onMounted(() => {
 
 async function loadEntities() {
   try {
-    const res = await CodeGenApi.getEntities()
+    const res = await codeGenApi.apiDevCodeGenEntitiesGet()
     entities.value = res.data || res
   }
   catch (err) {
@@ -84,7 +86,7 @@ async function handlePreview() {
 
   loading.value = true
   try {
-    const res = await CodeGenApi.preview(config)
+    const res = await codeGenApi.apiDevCodeGenPreviewPost(config)
     previewResults.value = res.data || res
     if (previewResults.value.length > 0) {
       activeTab.value = previewResults.value[0].fileName
@@ -113,7 +115,7 @@ async function handleGenerate() {
     })
 
     generating.value = true
-    await CodeGenApi.generate(config)
+    await codeGenApi.apiDevCodeGenGeneratePost(config)
     ElMessage.success('代码生成成功！请在VS Code中查看生成的代码。')
   }
   catch (err) {

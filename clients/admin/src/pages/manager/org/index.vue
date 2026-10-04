@@ -1,6 +1,7 @@
 <script setup>
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
-import { ManagerOrgApi } from '@/api/manager/org'
+import { createApi } from '@/api/client-factory'
+import { SysOrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
@@ -9,6 +10,7 @@ import EditPage from './edit.vue'
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
+const sysOrgApi = createApi(SysOrgApi)
 
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
@@ -29,12 +31,12 @@ const datas = reactive({
   parentId: null,
 })
 
-const { patchField } = usePatchField(ManagerOrgApi.patchOrg, (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => sysOrgApi.apiSystemSysOrgIdPatch(id, patch), (val) => { datas.loading = val })
 
 // 加载筛选用的组织树
 async function loadParentList() {
   try {
-    const res = await ManagerOrgApi.getOrgOptions({ isActive: true })
+    const res = await sysOrgApi.apiSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data)
     datas.parentList = res.items || []
   }
   catch (e) {
@@ -52,7 +54,7 @@ async function initData() {
     pId = null
 
   await fetchApiList({
-    apiMethod: ManagerOrgApi.getOrgTree,
+    apiMethod: params => sysOrgApi.apiSystemSysOrgTreeGet(params.keyword, params.isActive, params.parentId),
     params: {
       keyword: datas.keyword,
       isActive: datas.searchActive,
@@ -82,7 +84,7 @@ async function updateField(id, path, val) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => ManagerOrgApi.deleteOrg(id),
+    apiMethod: () => sysOrgApi.apiSystemSysOrgIdDelete(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()

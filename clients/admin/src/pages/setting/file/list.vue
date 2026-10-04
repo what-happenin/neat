@@ -2,7 +2,8 @@
 import { UploadFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SettingFileApi } from '@/api/setting/file'
+import { createApi } from '@/api/client-factory'
+import { FileAssetApi } from '@/api/generated/system'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import Pager from '@/components/table/Pager.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
@@ -15,6 +16,7 @@ const DEFAULT_ORDER_BY = '-Id'
 const { t } = useI18n()
 const { proxy } = getCurrentInstance()
 const userStore = useUserStore()
+const fileAssetApi = createApi(FileAssetApi)
 const tableRef = ref(null)
 const uploadRef = ref(null)
 const { confirmDelete } = useConfirmDelete(proxy)
@@ -46,7 +48,7 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: SettingFileApi.getFileAssets,
+    apiMethod: params => fileAssetApi.apiSystemFileAssetsGet(undefined, undefined, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },

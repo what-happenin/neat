@@ -1,7 +1,8 @@
 <script setup>
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
-import { ManagerMenuApi } from '@/api/manager/menu'
+import { createApi } from '@/api/client-factory'
+import { ManagerMenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 
@@ -16,6 +17,7 @@ const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
+const managerMenuApi = createApi(ManagerMenuApi)
 
 // 弹框可见性
 const dialogVisible = computed({
@@ -70,7 +72,7 @@ const datas = reactive({
 // 加载上级菜单树
 async function loadParentList() {
   try {
-    const res = await ManagerMenuApi.getMenuOptions()
+    const res = await managerMenuApi.adminManagerMenuGet()
     datas.parentList = res.items || res.data || res || []
   }
   catch (e) {
@@ -86,7 +88,7 @@ async function initData() {
     // 编辑模式
     try {
       datas.loading = true
-      const res = await ManagerMenuApi.getMenu(currentId.value)
+      const res = await managerMenuApi.adminManagerMenuNavIdGet(currentId.value)
       datas.model = res.data || res
       // 修正 parentId null 为 0 以适配 DropdownSelect
       if (!datas.model.parentId)
@@ -142,11 +144,11 @@ async function submitForm() {
           payload.parentId = null
 
         if (currentId.value > 0) {
-          await ManagerMenuApi.updateMenu(currentId.value, payload)
+          await managerMenuApi.adminManagerMenuNavIdPut(currentId.value, payload)
           proxy.$message.success('保存成功')
         }
         else {
-          await ManagerMenuApi.createMenu(payload)
+          await managerMenuApi.adminManagerMenuPost(payload)
           proxy.$message.success('新增成功')
         }
 

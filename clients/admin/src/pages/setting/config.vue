@@ -1,10 +1,13 @@
 <script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
-import { ConfigApi } from '@/api/setting/config'
+import { createApi } from '@/api/client-factory'
+import { ConfigApi } from '@/api/generated/system'
+import http from '@/request/http'
 import FormBox from '@/components/layout/FormBox.vue'
 import UploadText from '@/components/upload/UploadText.vue'
 
 const { proxy } = getCurrentInstance()
+const configApi = createApi(ConfigApi)
 const editFormRef = ref(null)
 const sendFormRef = ref(null)
 
@@ -60,11 +63,11 @@ async function initData() {
   try {
     // 并行加载所有配置
     const [siteRes, smsRes, emailRes, storageRes, memberRes] = await Promise.all([
-      ConfigApi.getSiteBase(),
-      ConfigApi.getSms(),
-      ConfigApi.getEmail(),
-      ConfigApi.getStorage(),
-      ConfigApi.getMember(),
+      configApi.apiConfigSiteBaseGet(),
+      configApi.apiConfigSmsGet(),
+      configApi.apiConfigEmailGet(),
+      configApi.apiConfigStorageGet(),
+      http.get('/api/admin/system/config/register', { returnRaw: true }),
     ])
 
     // 合并数据到 model
@@ -119,14 +122,14 @@ async function saveTab(tabName) {
         webStatus: datas.model.webStatus,
         webCloseReason: datas.model.webCloseReason,
       }
-      res = await ConfigApi.saveSiteBase(payload)
+      res = await configApi.apiConfigSiteBasePost(payload)
     }
     else if (tabName === 'sms') {
       const payload = {
         smsProvider: datas.model.smsProvider,
         smsSignTxt: datas.model.smsSignTxt,
       }
-      res = await ConfigApi.saveSms(payload)
+      res = await configApi.apiConfigSmsPost(payload)
     }
     else if (tabName === 'email') {
       const payload = {
@@ -137,7 +140,7 @@ async function saveTab(tabName) {
         emailUserName: datas.model.emailUserName,
         emailNickname: datas.model.emailNickname,
       }
-      res = await ConfigApi.saveEmail(payload)
+      res = await configApi.apiConfigEmailPost(payload)
     }
     else if (tabName === 'member') {
       const payload = {
@@ -156,7 +159,7 @@ async function saveTab(tabName) {
         pointCashRate: datas.model.pointCashRate,
         pointLoginNum: datas.model.pointLoginNum,
       }
-      res = await ConfigApi.saveMember(payload)
+      res = await http.post('/api/admin/system/config/register', payload, { returnRaw: true })
     }
     else if (tabName === 'upload') {
       // 提取 StorageConfig 字段
@@ -215,7 +218,7 @@ async function saveTab(tabName) {
         watermarkText,
         watermarkFontSize,
       }
-      res = await ConfigApi.saveStorage(payload)
+      res = await configApi.apiConfigStoragePost(payload)
     }
 
     if (res) {

@@ -2,7 +2,8 @@
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ManagerRoleApi } from '@/api/manager/role'
+import { createApi } from '@/api/client-factory'
+import { ManagerRoleApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
 
 const props = defineProps({
@@ -14,6 +15,7 @@ const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const { t } = useI18n()
+const managerRoleApi = createApi(ManagerRoleApi)
 const editFormRef = ref(null)
 const activeTab = ref('info')
 
@@ -61,7 +63,7 @@ async function initData() {
   if (datas.model.id > 0) {
     datas.loading = true
     try {
-      const res = await ManagerRoleApi.getRole(datas.model.id)
+      const res = await managerRoleApi.adminManagerRoleIdGet(datas.model.id).then(res => res.data)
       Object.assign(datas.model, res)
     }
     finally {
@@ -91,11 +93,11 @@ async function submitForm() {
   datas.loading = true
   try {
     if (datas.model.id > 0) {
-      await ManagerRoleApi.updateRole(datas.model.id, datas.model)
+      await managerRoleApi.adminManagerRoleIdPut(datas.model.id, datas.model)
       proxy.$message.success(t('manager.role.tips.saveSuccess'))
     }
     else {
-      await ManagerRoleApi.createRole(datas.model)
+      await managerRoleApi.adminManagerRolePost(datas.model)
       proxy.$message.success(t('manager.role.tips.addSuccess'))
     }
     emits('saved')

@@ -2,8 +2,8 @@
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
-import { ManagerOrgApi } from '@/api/manager/org'
-import { ManagerUserApi } from '@/api/manager/user'
+import { createApi } from '@/api/client-factory'
+import { ManagerApi, ManagerRoleApi, SysOrgApi } from '@/api/generated/system'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
@@ -19,6 +19,9 @@ const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
 const statusOptions = ref([])
 const enumStore = useEnumStore()
+const managerApi = createApi(ManagerApi)
+const managerRoleApi = createApi(ManagerRoleApi)
+const sysOrgApi = createApi(SysOrgApi)
 
 // 分页与列表助手
 const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
@@ -62,7 +65,7 @@ function isLocked(row) {
 // 加载筛选用的组织树
 async function loadOrgList() {
   try {
-    const res = await ManagerOrgApi.getOrgOptions({ isActive: true })
+    const res = await sysOrgApi.apiSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data)
     datas.orgList = res.items || []
   }
   catch (e) {
@@ -73,7 +76,7 @@ async function loadOrgList() {
 // 加载角色列表
 async function loadRoles() {
   try {
-    const res = await ManagerUserApi.getRoleOptions()
+    const res = await managerRoleApi.adminManagerRoleViewTopGet(500).then(res => res.data)
     datas.roleList = res || []
   }
   catch (e) {
@@ -132,7 +135,7 @@ function buildListParams() {
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: ManagerUserApi.getManagers,
+    apiMethod: params => managerApi.adminManagerGet(params.RoleId, params.OrgId, params.CreateTimeStart, params.CreateTimeEnd, params.LoginTimeStart, params.LoginTimeEnd, params.IsLocked, undefined, undefined, params.Keyword, params.Status, params.OrderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -178,7 +181,7 @@ function handleUnlock(id) {
     cancelButtonText: '取消',
     type: 'warning',
   }).then(() => {
-    ManagerUserApi.unlockManager(id).then(() => {
+    managerApi.adminManagerIdUnlockPost(id).then(() => {
       proxy.$message.success('解锁成功')
       initData()
     })
@@ -193,7 +196,7 @@ async function deleteByIds(ids) {
   }
 
   confirmDelete({
-    apiMethod: () => ManagerUserApi.deleteManagers(ids),
+    apiMethod: () => managerApi.adminManagerBatchDelete(ids),
     successMsg: '删除成功',
     onSuccess: () => {
       tableRef.value?.clearSelection?.()
@@ -220,7 +223,7 @@ async function handleBatchStatus() {
   if (!ids.length)
     return
 
-  await ManagerUserApi.updateStatusBatch(ids, status).then(() => {
+  await managerApi.adminManagerStatusBatchPatch({ ids, status }).then(() => {
     proxy.$message.success('更新成功')
     datas.batchStatusDialogVisible = false
     tableRef.value?.clearSelection?.()

@@ -3,7 +3,8 @@ import * as TreeUtils from '@/utils/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { ManagerRoleApi } from '@/api/manager/role'
+import { createApi } from '@/api/client-factory'
+import { ManagerRoleApi } from '@/api/generated/system'
 import FormBox from '@/components/layout/FormBox.vue'
 import { useEnumStore } from '@/stores/enums'
 
@@ -12,6 +13,7 @@ const { proxy } = getCurrentInstance()
 const { t } = useI18n()
 const route = useRoute()
 const enumStore = useEnumStore()
+const managerRoleApi = createApi(ManagerRoleApi)
 const menuTreeRef = ref(null)
 const formRef = ref(null)
 
@@ -50,18 +52,18 @@ async function initData() {
   datas.loading = true
   try {
     // 1. Load Role Info (to get name)
-    const roleRes = await ManagerRoleApi.getRole(datas.id)
+    const roleRes = await managerRoleApi.adminManagerRoleIdGet(datas.id).then(res => res.data)
     datas.roleName = roleRes.title
     datas.model.dataScope = roleRes.dataScope
 
     // 2. Load Menu Tree
     // 使用 ManagerRoleApi 调用
-    const menuRes = await ManagerRoleApi.getRoleMenuTree()
+    const menuRes = await managerRoleApi.adminManagerRoleMenuTreeGet().then(res => res.data)
     console.log('MenuTree Loaded (ManagerRoleApi):', menuRes)
     const rawTree = menuRes || []
 
     // 3. Parse Authorized Permissions
-    const authRes = await ManagerRoleApi.getAuthorize(datas.id)
+    const authRes = await managerRoleApi.adminManagerRoleIdAuthorizeGet(datas.id).then(res => res.data)
     const rawMenuIds = authRes.menuIds || []
     const authorizedPerms = new Set()
 
@@ -198,7 +200,7 @@ async function submitForm() {
     datas.model.roleId = datas.id
     datas.model.menuIds = Array.from(new Set(selectedPerms))
 
-    await ManagerRoleApi.saveAuthorize(datas.id, datas.model)
+    await managerRoleApi.adminManagerRoleIdAuthorizePut(datas.id, datas.model)
     proxy.$message.success(t('common.tips.saveSuccess'))
     // proxy.$common.back()
   }

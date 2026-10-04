@@ -1,6 +1,7 @@
 <script setup>
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
-import { ManagerMenuApi } from '@/api/manager/menu'
+import { createApi } from '@/api/client-factory'
+import { ManagerMenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
@@ -9,11 +10,12 @@ import EditPage from './edit.vue'
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
+const managerMenuApi = createApi(ManagerMenuApi)
 
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField(ManagerMenuApi.patchMenu, (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => managerMenuApi.adminManagerMenuNavIdPatch(id, patch), (val) => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -43,7 +45,7 @@ function deleteCheckAll() {
     return
   }
   confirmDelete({
-    apiMethod: () => ManagerMenuApi.deleteMenus(ids),
+    apiMethod: () => managerMenuApi.adminManagerMenuDelete(ids.toString()),
     successMsg: '已批量删除成功',
     onSuccess: () => {
       initData()
@@ -55,7 +57,7 @@ function deleteCheckAll() {
 // 加载上级菜单树 (用于筛选下拉)
 async function loadParentList() {
   try {
-    const res = await ManagerMenuApi.getMenuOptions()
+    const res = await managerMenuApi.adminManagerMenuGet()
     datas.parentList = res.items || res.data || res || []
   }
   catch (e) {
@@ -74,7 +76,7 @@ async function initData() {
 
   // 1. 获取列表数据
   await fetchApiList({
-    apiMethod: ManagerMenuApi.getMenuTree,
+    apiMethod: params => managerMenuApi.adminManagerMenuGet(params.parentId, params.isIncludeHidden, undefined, params.keyword, params.status, undefined, undefined, undefined),
     params: {
       keyword: datas.keyword,
       parentId: pId, // 如果后端支持 parentId 过滤
@@ -105,7 +107,7 @@ async function updateField(id, path, val) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => ManagerMenuApi.deleteMenu(id),
+    apiMethod: () => managerMenuApi.adminManagerMenuNavIdDelete(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()
