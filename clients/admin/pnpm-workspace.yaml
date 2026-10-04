@@ -1,0 +1,10 @@
+# pnpm v11+ 默认开启 strictDepBuilds：未列入 allowBuilds 的依赖构建脚本会被拦截，
+# 导致 `pnpm install` 以 ERR_PNPM_IGNORED_BUILDS 失败（这些包需要 postinstall 就位二进制/产物）。
+# 已提交锁文件视为可信基线，此处按名字显式放行；如后续新增需要构建脚本的依赖，
+# 按 pnpm 报错提示补入本列表即可。
+allowBuilds:
+  '@openapitools/openapi-generator-cli': true
+  '@parcel/watcher': true
+  es5-ext: true
+  esbuild: true
+  vue-demi: true
