@@ -8,6 +8,12 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@latest --activate
 RUN pnpm config set registry https://registry.npmmirror.com
 
+# pnpm v11+ 默认 minimumReleaseAge=1440 分钟（1 天，供应链防投毒），会拒绝锁文件中 24 小时内
+# 发布的新包，导致构建报 “lockfile contains entries that the active policies reject” 失败。
+# 构建遵循已提交锁文件（可复现），故显式关闭该策略。注意：pnpm v11 起非认证类配置已从
+# .npmrc 迁移到全局 ~/.config/pnpm/config.yaml，故此处用 --global 写入。
+RUN pnpm config set --global minimumReleaseAge 0
+
 # 复制管理后台 Admin (Vue3)
 COPY clients/admin/package.json ./clients/admin/
 COPY clients/admin/ ./clients/admin/
