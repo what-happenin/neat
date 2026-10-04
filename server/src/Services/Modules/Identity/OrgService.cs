@@ -32,7 +32,7 @@ namespace Services.Modules.Identity
             {
                 dataContext.BypassQueryFilters = true;
             }
-            var query = _context.Set<Domain.Entities.System.Org>().AsNoTracking().AsQueryable();
+            var query = _context.Set<Domain.Entities.Identity.Org>().AsNoTracking().AsQueryable();
 
             // 1. 获取全量数据 (对于组织表，数据量通常不大，全量加载性能可控)
             // 如果数据量巨大，需改为类似 QuestionCategoryService 的"搜索种子 + 祖先补全"策略
@@ -80,7 +80,7 @@ namespace Services.Modules.Identity
             {
                 dataContext.BypassQueryFilters = true;
             }
-            var query = _context.Set<Domain.Entities.System.Org>().AsNoTracking().AsQueryable();
+            var query = _context.Set<Domain.Entities.Identity.Org>().AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(keyword))
             {
@@ -125,22 +125,22 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<OrgDto?> GetAsync(long id)
         {
-            var entity = await _context.Set<Domain.Entities.System.Org>().FindAsync(id);
+            var entity = await _context.Set<Domain.Entities.Identity.Org>().FindAsync(id);
             return _mapper.Map<OrgDto>(entity);
         }
 
         /// <summary>
         /// 创建组织
         /// </summary>
-        public async Task<Domain.Entities.System.Org> AddAsync(OrgReqDto reqDto)
+        public async Task<Domain.Entities.Identity.Org> AddAsync(OrgReqDto reqDto)
         {
-            var entity = _mapper.Map<Domain.Entities.System.Org>(reqDto);
+            var entity = _mapper.Map<Domain.Entities.Identity.Org>(reqDto);
 
             // 1. 校验父节点
-            Domain.Entities.System.Org? parent = null;
+            Domain.Entities.Identity.Org? parent = null;
             if (entity.ParentId.HasValue && entity.ParentId.Value > 0)
             {
-                parent = await _context.Set<Domain.Entities.System.Org>().FindAsync(entity.ParentId.Value)
+                parent = await _context.Set<Domain.Entities.Identity.Org>().FindAsync(entity.ParentId.Value)
                     ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
             }
             else
@@ -149,7 +149,7 @@ namespace Services.Modules.Identity
             }
 
             // 2. 校验同级名称重复
-            var exists = await _context.Set<Domain.Entities.System.Org>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
+            var exists = await _context.Set<Domain.Entities.Identity.Org>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
             if (exists)
             {
                 throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
@@ -173,7 +173,7 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> UpdateAsync(long id, OrgReqDto reqDto)
         {
-            var entity = await _context.Set<Domain.Entities.System.Org>().FindAsync(id)
+            var entity = await _context.Set<Domain.Entities.Identity.Org>().FindAsync(id)
                 ?? throw new ResponseException($"组织[{id}]不存在");
 
             var oldParentId = entity.ParentId;
@@ -193,7 +193,7 @@ namespace Services.Modules.Identity
             }
 
             // 1. 校验同级名称重复 (排除自己)
-            var exists = await _context.Set<Domain.Entities.System.Org>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
+            var exists = await _context.Set<Domain.Entities.Identity.Org>().AnyAsync(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
             if (exists)
             {
                 throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
@@ -205,7 +205,7 @@ namespace Services.Modules.Identity
                 // 校验新父级不能是自己的子孙
                 if (entity.ParentId.HasValue)
                 {
-                    var newParent = await _context.Set<Domain.Entities.System.Org>().FindAsync(entity.ParentId.Value)
+                    var newParent = await _context.Set<Domain.Entities.Identity.Org>().FindAsync(entity.ParentId.Value)
                          ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
 
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
@@ -234,14 +234,14 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> DeleteAsync(long id)
         {
-            var entity = await _context.Set<Domain.Entities.System.Org>().FindAsync(id);
+            var entity = await _context.Set<Domain.Entities.Identity.Org>().FindAsync(id);
             if (entity == null)
             {
                 return false;
             }
 
             // 1. 校验是否有子节点
-            var hasChildren = await _context.Set<Domain.Entities.System.Org>().AnyAsync(x => x.ParentId == id);
+            var hasChildren = await _context.Set<Domain.Entities.Identity.Org>().AnyAsync(x => x.ParentId == id);
             if (hasChildren)
             {
                 throw new ResponseException($"组织[{entity.Name}]下存在子组织，禁止删除");
@@ -277,7 +277,7 @@ namespace Services.Modules.Identity
 
             // 查找所有以 oldParentPath 开头的子孙节点（不含自己，因为自己已经更新了）
             // 注意：这里需要精确匹配子孙。oldParentPath 应该是 ",1,5," 格式
-            var children = await _context.Set<Domain.Entities.System.Org>()
+            var children = await _context.Set<Domain.Entities.Identity.Org>()
                 .Where(x => x.Path != null && x.Path.StartsWith(oldParentPath) && x.Id != parentId)
                 .ToListAsync();
 

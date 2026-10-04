@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
-namespace Domain.Entities.System
+namespace Domain.Entities.Identity
 {
     /// <summary>
     /// 用户与组织关联表 (多对多)

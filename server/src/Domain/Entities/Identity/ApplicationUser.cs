@@ -6,7 +6,7 @@ using Domain.Enums.System;
 using Core.Enums;
 using Domain.Abstractions.Entities;
 
-namespace Domain.Entities.System
+namespace Domain.Entities.Identity
 {
     /// <summary>
     /// 1.用户表主健设置为int

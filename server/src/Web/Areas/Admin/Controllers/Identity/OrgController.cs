@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Contracts.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Core.Exceptions;
@@ -80,7 +80,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<OrgReqDto> patchDocument)
         {
             // 1. 获取实体 (使用 QueryAsync 获取 Entity，以便 AutoMapper 准确映射)
-            var entity = await _OrgService.QueryAsync<Domain.Entities.System.Org>(x => x.Id == id)
+            var entity = await _OrgService.QueryAsync<Domain.Entities.Identity.Org>(x => x.Id == id)
                 ?? throw new ResponseException($"组织[{id}]不存在");
 
             // 2. 转换为 ReqDto

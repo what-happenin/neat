@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Abstractions.Entities;
-using Domain.Entities.System;
+using Domain.Entities.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Domain.Entities.OAuth

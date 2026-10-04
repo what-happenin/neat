@@ -1,6 +1,8 @@
 using AutoMapper;
+using Domain.Dtos.Identity;
 using Domain.Dtos.System;
 using Domain.Dtos.Common;
+using Domain.Entities.Identity;
 using Domain.Entities.System;
 
 namespace Domain.Profiles
@@ -13,18 +15,18 @@ namespace Domain.Profiles
         public OrgProfile()
         {
             // Entity -> DTO
-            CreateMap<Domain.Entities.System.Org, OrgDto>();
+            CreateMap<Domain.Entities.Identity.Org, OrgDto>();
 
             // DTO -> Entity
-            CreateMap<OrgDto, Domain.Entities.System.Org>();
+            CreateMap<OrgDto, Domain.Entities.Identity.Org>();
 
             // ReqDto -> Entity
-            CreateMap<OrgReqDto, Domain.Entities.System.Org>();
+            CreateMap<OrgReqDto, Domain.Entities.Identity.Org>();
 
             // Entity -> ReqDto
-            CreateMap<Domain.Entities.System.Org, OrgReqDto>();
+            CreateMap<Domain.Entities.Identity.Org, OrgReqDto>();
 
-            CreateMap<Domain.Entities.System.Org, OptionTreeDto>();
+            CreateMap<Domain.Entities.Identity.Org, OptionTreeDto>();
 
             // DTO -> Entity
             CreateMap<OrgDto, OptionTreeDto>();

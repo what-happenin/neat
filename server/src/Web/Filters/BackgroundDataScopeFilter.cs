@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using DataAccess.Database;
 using Core.Enums;
 using Core.Infrastructure.BackgroundJobs;
@@ -129,10 +129,10 @@ namespace Web.Filters
                                 }
                                 else if (scopeMode == DataScopeMode.OrgAndChild)
                                 {
-                                    var org = dbContext.Set<Domain.Entities.System.Org>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
+                                    var org = dbContext.Set<Domain.Entities.Identity.Org>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
                                     if (org != null && !string.IsNullOrEmpty(org.Path))
                                     {
-                                        var childIds = dbContext.Set<Domain.Entities.System.Org>().AsNoTracking()
+                                        var childIds = dbContext.Set<Domain.Entities.Identity.Org>().AsNoTracking()
                                             .Where(o => o.Path.StartsWith(org.Path))
                                             .Select(o => o.Id)
                                             .ToList();

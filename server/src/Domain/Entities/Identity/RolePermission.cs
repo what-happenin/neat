@@ -4,7 +4,7 @@ using Domain.Abstractions.Entities;
 using Domain.Enums.System;
 using Microsoft.EntityFrameworkCore;
 
-namespace Domain.Entities.System
+namespace Domain.Entities.Identity
 {
     /// <summary>
     /// 角色数据权限配置

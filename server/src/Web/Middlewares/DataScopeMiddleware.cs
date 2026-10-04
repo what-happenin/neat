@@ -1,4 +1,4 @@
-﻿using DataAccess.Database;
+using DataAccess.Database;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Core.Enums;
@@ -81,10 +81,10 @@ namespace Web.Middlewares
                             else if (user.DataScope == DataScopeMode.OrgAndChild)
                             {
                                 // 查询当前组织及其子组织
-                                var org = await db.Set<Domain.Entities.System.Org>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
+                                var org = await db.Set<Domain.Entities.Identity.Org>().AsNoTracking().FirstOrDefaultAsync(o => o.Id == user.OrgId.Value);
                                 if (org != null && !string.IsNullOrEmpty(org.Path))
                                 {
-                                    var childIds = await db.Set<Domain.Entities.System.Org>().AsNoTracking()
+                                    var childIds = await db.Set<Domain.Entities.Identity.Org>().AsNoTracking()
                                         .Where(o => o.Path.StartsWith(org.Path))
                                         .Select(o => o.Id)
                                         .ToListAsync();
@@ -98,7 +98,7 @@ namespace Web.Middlewares
                             else if (user.DataScope == DataScopeMode.Custom)
                             {
                                 // V3: 从 SysUserOrg 加载自定义权限
-                                // var customIds = await db.Set<SysUserOrg>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
+                                // var customIds = await db.Set<SysUserDomain.Entities.Identity.Org>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
                                 // allowedOrgIds.AddRange(customIds);
 
                                 // 暂时包含主组织

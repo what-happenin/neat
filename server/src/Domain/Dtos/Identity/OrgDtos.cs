@@ -1,7 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Domain.Enums.System;
 
-namespace Domain.Dtos.System
+namespace Domain.Dtos.Identity
 {
     /// <summary>
     /// 组织架构列表/树形展示 DTO

@@ -1,10 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
 using Domain.Enums.System;
 
-namespace Domain.Entities.System
+namespace Domain.Entities.Identity
 {
     /// <summary>
     /// 组织架构表

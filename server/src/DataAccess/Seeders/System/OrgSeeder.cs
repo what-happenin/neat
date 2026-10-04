@@ -14,12 +14,12 @@ namespace DataAccess.Seeders.System
         public async Task SeedAsync()
         {
             // Use IgnoreQueryFilters to check if ANY data exists (including soft-deleted), to avoid PK conflicts
-            if (await _context.Set<Domain.Entities.System.Org>().IgnoreQueryFilters().AnyAsync())
+            if (await _context.Set<Domain.Entities.Identity.Org>().IgnoreQueryFilters().AnyAsync())
             {
                 return;
             }
 
-            var orgs = new List<Domain.Entities.System.Org>
+            var orgs = new List<Domain.Entities.Identity.Org>
             {
                 Create(1000, "NEAT Platform", "NEAT_ROOT", null, OrgType.Company),
                 Create(1100, "Engineering", "NEAT_ENG", 1000, OrgType.Department),
@@ -32,7 +32,7 @@ namespace DataAccess.Seeders.System
 
             var dict = orgs.ToDictionary(x => x.Id);
 
-            string EnsurePath(Domain.Entities.System.Org org)
+            string EnsurePath(Domain.Entities.Identity.Org org)
             {
                 if (!string.IsNullOrEmpty(org.Path))
                 {
@@ -68,9 +68,9 @@ namespace DataAccess.Seeders.System
             await SeedHelper.InsertWithIdentityAsync(_context, orgs);
         }
 
-        private Domain.Entities.System.Org Create(long id, string name, string code, long? parentId, OrgType type)
+        private Domain.Entities.Identity.Org Create(long id, string name, string code, long? parentId, OrgType type)
         {
-            return new Domain.Entities.System.Org
+            return new Domain.Entities.Identity.Org
             {
                 Id = id,
                 Name = name,
