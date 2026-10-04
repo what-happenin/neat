@@ -1,6 +1,8 @@
 ---
-title: API 接口设计方案 (v1.0)
+title: API 接口设计方案 (v1.0 · 已废弃)
 ---
+
+> **DEPRECATED 已废弃**：本方案主张「取消 admin/client 区分、双路由兼容、暂不加版本号」，已被 [API 设计规范](../../../architecture/standards/api-design-specs.md) 全面取代。本页仅作历史追溯，**请勿据此开发**。
 
 # API 接口设计方案 (v1.0)
 

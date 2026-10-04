@@ -313,3 +313,8 @@ neat-secrets.md
 server/src/Web/wwwroot/upload/
 database/backups/
 *.bak
+
+# AI 助手本地配置：依个人环境而定，不入库
+# 通用项目规则以 .trae/rules.md 为准；.qoder 与 .codebuddy 的规则由 Keel 龙骨仓库分发，本地不追踪
+.qoder/
+.codebuddy/

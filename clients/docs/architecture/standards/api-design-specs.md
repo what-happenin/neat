@@ -2,160 +2,155 @@
 title: API 设计规范
 order: 20
 lastUpdated: true
+tags: [api, 路由规范, 控制器, 访问面, 版本号]
+summary: "Neat 后端 API 的权威设计规范：按访问面划分 Area、按路径表达版本号、目录/路由/Swagger 分组三者一致。"
 ---
 
 # API 设计规范
 
-> **适用范围**: 所有后端 API 开发人员
+> **适用范围**：`server/` 下所有后端 API 的开发、控制器重构，以及 Template 控制器的同步调整。
 
-## 一、 引言
+本规范用于统一 NEAT 项目的 API 设计与开发风格，确保接口的可读性、可维护性与长期演进能力。自「控制器分域调整」起，接口设计不再沿用按业务模块混合挂载的旧方式。
 
-本规范旨在统一后端 API 的设计与开发风格，确保接口的可读性、可维护性和扩展性。所有新开发的模块必须严格遵循本规范，旧模块在重构时逐步迁移至本规范。
+> **一句话结论**：接口按「访问面」收口到 `Admin / Client / OpenApi / Callback` 四块，目录、路由、Swagger 分组三者必须一致，且不保留旧路由兼容层。
 
 ---
 
-## 二、 API 路由规范 (URL Routing Standards)
+## 1. API 路由规范 (Routing)
 
-### 1. 标准 URL 格式
+### 1.1 总体结构
 
-API URL 应遵循 **RESTful** 风格，以**资源**为核心。
+统一采用如下路由结构：
 
 ```text
-/api/{module}/{resource}[/{id}]/[{action}]
+/api/{access-scope}/[{version}/]{module}/{resource}[/{id}][/{action}]
 ```
 
-* **前缀 (Prefix)**: 统一使用 `/api`。
-* **模块 (Module)**: 对应业务模块名称，全小写。
-* **资源 (Resource)**: 对应业务实体名称，**使用复数**，全小写，多单词使用中划线连接 (kebab-case)。
-* **ID**: 资源的唯一标识。
-* **动作 (Action)**: 可选。当标准 HTTP 动词无法满足时使用，如 `publish`, `approve` 等。
+- **`/api`**：统一前缀。
+- **`access-scope`**：访问面，只允许 `admin`、`client`、`openapi`、`callback`。
+- **`version`**：仅 `client` 与 `openapi` 使用路径版本号，当前统一为 `v1`。
+- **`module`**：业务域名称，全小写，多单词 kebab-case。
+- **`resource`**：资源名称，使用复数，全小写，多单词 kebab-case。
+- **`id`**：资源唯一标识。
+- **`action`**：仅当标准 REST 动词不足以表达语义时使用。
 
-### 2. 模块定义 (Modules)
+### 1.2 访问面定义
 
-| 模块代码 | 说明 | 包含内容示例 |
-| :--- | :--- | :--- |
-| `system` | 系统模块 | 用户 (users), 角色 (roles), 字典 (dictionaries), 站点 (sites) |
-| `member` | 会员模块 | 会员 (members), 积分 (points), 充值 (recharges) |
-| `learning` | 学习模块 | 课程 (courses), 目录 (catalogs), 进度 (progresses) |
-| `testing` | 测评模块 | 试卷 (test-papers), 题库 (question-banks), 题目 (questions) |
+| 访问面 | 路由前缀 | 说明 |
+| --- | --- | --- |
+| `admin` | `/api/admin/...` | 后台管理端接口，不带版本号 |
+| `client` | `/api/client/v1/...` | 网站前台 / H5 / 小程序共用，强制版本号 |
+| `openapi` | `/api/openapi/v1/...` | 对外开放平台接口，强制版本号 |
+| `callback` | `/api/callback/...` | 支付通知、Webhook、OAuth 回调，不带版本号 |
 
-### 3. 命名示例
+**禁止**使用 Header 版本策略；**禁止**保留旧 `admin/client/auth/account/system` 双路由兼容写法。
 
-| 操作 | 推荐 URL | 说明 |
-| :--- | :--- | :--- |
-| 获取题目列表 | `GET /api/testing/questions` | 资源复数 |
-| 获取单题详情 | `GET /api/testing/questions/{id}` | 指定 ID |
-| 创建新题目 | `POST /api/testing/questions` | 标准 POST |
-| 发布试卷 | `POST /api/testing/test-papers/{id}/publish` | 自定义动作 |
+### 1.3 版本号维护
 
-### 4. 兼容性支持 (Legacy Support)
-
-为了保证前端现有功能不受影响，在重构期间需采用**双路由 (Dual Route)** 策略。
-
-* 保留旧的 `admin` 或 `client` 路由。
-* 新增符合规范的 `/api` 路由。
-* 旧路由建议标记为将来废弃（注释说明）。
-
----
-
-## 三、 控制器开发规范 (Controller Standards)
-
-### 1. 命名规则
-
-控制器类名应遵循 `{Module}{Resource}Controller` 格式，避免跨模块同名冲突。
-
-* ✅ `MemberController` (会员模块)
-* ✅ `QuestionController` (测评模块)
-* ✅ `SystemSiteController` (若 System 模块下有 Site，避免与 Client 端的 Site 冲突时可加前缀，但在本规范中推荐统一为一个 Controller)
-
-### 2. 必需特性 (Attributes)
-
-每个 Controller 必须包含以下特性配置：
+版本号不允许散写在控制器字符串中，必须集中维护：
 
 ```csharp
-// 1. 兼容旧路由 (保留直到前端完全迁移)
-[Route("testing/question")]
-// 2. 新标准路由
-[Route("api/testing/questions")]
-// 3. API 标识
-[ApiController]
-// 4. Swagger 分组 (必须指定，对应模块名)
-[ApiExplorerSettings(GroupName = "testing")]
-public class QuestionController : ControllerBase
+public static class ApiRouteVersions
 {
-    // ...
+    public const string V1 = "v1";
 }
 ```
 
-### 3. 方法实现
+后端与前端 API 模块统一引用同一版本口径；升级版本时优先改常量与集中路由定义，不做全仓字符串手改。
 
-* **依赖注入**: 使用 Primary Constructor (C# 12) 或构造函数注入 Service。
-* **逻辑分离**: 不再物理拆分 Admin/Client Controller。
-    * 若逻辑一致，通过 `[Authorize]` 控制权限。
-    * 若逻辑差异大，通过不同 Action 方法区分 (e.g., `GetPublicInfo`).
+### 1.4 路由示例
 
----
+| 场景 | 推荐路由 |
+| --- | --- |
+| 后台获取文章列表 | `GET /api/admin/article/articles` |
+| 客户端获取文章列表 | `GET /api/client/v1/article/articles` |
+| 客户端登录 | `POST /api/client/v1/auth/login` |
+| 客户端获取当前用户资料 | `GET /api/client/v1/account/profile` |
+| OpenAPI 心跳检测 | `GET /api/openapi/v1/system/ping` |
+| 微信支付回调 | `POST /api/callback/payment/wechat-pay/notify` |
 
-## 四、 请求与响应 (Request & Response)
-
-### 1. HTTP 方法
-
-严格使用 HTTP 动词表达语义：
-
-* `GET`: 获取资源 (查询)
-* `POST`: 创建资源
-* `PUT`: 更新资源 (通常为全量)
-* `PATCH`: 更新资源 (部分更新)
-* `DELETE`: 删除资源
-
-### 2. 参数绑定
-
-* **URL 路径参数**: 使用 `[FromRoute]`。例如 ID。
-* **查询字符串**: 使用 `[FromQuery]`。例如分页参数、筛选条件。
-* **请求体**: 使用 `[FromBody]`。例如创建或更新的 DTO。
-
-### 3. 响应格式
-
-* **成功**: 使用 `Ok(data)` 返回 200 状态码。
-* **业务errors**: 抛出 `ResponseException("errors信息")`，由全局异常过滤器捕获并返回统一errors格式。
-* **未授权**: 返回 401 Unauthorized。
-* **禁止访问**: 返回 403 Forbidden。
+> **要点**：`auth/login`、`account/profile` 属于客户端会话与账户上下文入口，允许不使用复数资源形式；但同一类客户端入口不允许混用两套命名口径。
 
 ---
 
-## 五、 文档规范 (Documentation)
+## 2. 控制器组织规范 (Controller Organization)
 
-### 1. XML 注释
+控制器必须按 **Area -> 业务域** 组织，禁止继续只按业务模块平铺在 `Web/Controllers` 下。
 
-Controller 和 Action 必须包含 XML 注释，Swagger 会自动读取生成文档。
-
-```csharp
-/// <summary>
-/// 获取试卷详情
-/// </summary>
-/// <param name="id">试卷ID</param>
-/// <returns>试卷详细信息</returns>
-[HttpGet("{id}")]
-public async Task<IActionResult> Get([FromRoute] int id) { ... }
+```text
+Web
+├─ Areas
+│  ├─ Admin/Controllers/{System, Manager, Article, ...}
+│  ├─ Client/Controllers/{Auth, Account, Article, ...}
+│  ├─ OpenApi/Controllers/V1
+│  └─ Callback/Controllers/{Payment, OAuth}
 ```
 
-### 2. Swagger 分组
+顶层 Area 只允许 `Admin`、`Client`、`OpenApi`、`Callback` 四块。**禁止**新增独立 `Auth`、`Account`、`Web`、`MiniProgram` Area——`Auth` 与 `Account` 必须归入 `Client`，网站前台 / H5 / 小程序统一共用一套 `Client` 控制器。
 
-确保 `SwaggerExtensions.cs` 已配置对应的模块分组，并在 Controller 上正确标记 `[ApiExplorerSettings(GroupName = "{module}")]`。
+控制器命名应体现业务含义与访问面归属，同一业务域在不同 Area 下分别建控制器，禁止一个控制器混挂多个访问面路由。
 
 ---
 
-## 六、 安全规范 (Security)
+## 3. 控制器开发规范 (Controller Development)
 
-### 1. 权限控制
+每个控制器必须显式声明 Area、Route、ApiController 与 Swagger 分组：
 
-默认所有接口均需鉴权，除非明确允许匿名。
+```csharp
+[Area("Client")]
+[Route($"api/client/{ApiRouteVersions.V1}/article/articles")]
+[ApiController]
+[ApiExplorerSettings(GroupName = "client")]
+public class ArticleController : ControllerBase
+{
+}
+```
 
-* **需要登录**: 使用 `[Authorize]`。
-* **需要特定权限**: 使用 `[PermissionAuthorize(Permissions.System.User.View)]`。权限码规范为「小写 + 冒号」（`模块:资源:动作`），定义集中在 `server/src/Core/Constants/Permissions.*.cs`；需要按请求上下文隔离时使用动态模板（如 `Permissions.Article.Dynamic.View` = `article:channel_{channelId}:view`）。
-* **允许匿名**: 显式使用 `[AllowAnonymous]` (仅限登录、公开配置等接口)。
+Swagger 分组按**访问面**组织（`admin` / `client` / `openapi` / `callback`），不再按旧业务模块平铺。要求：**控制器所在 Area 与 Swagger `GroupName` 必须一致**，文档分组、目录归属、路由前缀三者保持一致。
 
-### 2. 数据安全
+控制器只负责入口协调，不承载过重业务逻辑；后台与客户端逻辑不同时，直接拆成不同 Area 下的控制器，不做同控制器混挂。
 
-* 敏感数据（如密码）绝对不能明文返回。
-* 列表查询必须支持分页，防止全量拉取导致内存溢出。
+---
+
+## 4. 请求与响应 (Request & Response)
+
+严格使用 HTTP 动词表达语义：`GET` 获取、`POST` 创建或执行动作、`PUT` 全量更新、`PATCH` 部分更新、`DELETE` 删除。
+
+参数绑定统一：路径参数 `[FromRoute]`、查询参数 `[FromQuery]`、请求体 `[FromBody]`。
+
+响应约定：
+
+- 成功返回使用项目统一成功包装或既有标准成功模型。
+- 业务异常统一抛出 `ResponseException`，由全局异常过滤器转换为标准响应。
+- 未授权返回 `401`，禁止访问返回 `403`；不因新旧路由并存而额外增加响应分支。
+
+---
+
+## 5. 安全与权限 (Security)
+
+默认所有接口都需要鉴权，除非明确允许匿名：
+
+- 需要登录：`[Authorize]`
+- 需要特定权限：`[PermissionAuthorize(...)]`
+- 允许匿名：`[AllowAnonymous]`
+
+权限边界按访问面归属：`Admin` 走后台权限模型，`Client` 走当前登录用户上下文，`OpenApi` 走开放平台授权模型，`Callback` 走第三方签名 / 来源校验 / 幂等机制。
+
+数据安全底线：敏感数据不得明文返回；列表查询必须支持分页或明确限制返回量；回调接口必须校验签名、来源与重复提交。
+
+---
+
+## 6. 约束与边界 (Constraints)
+
+接口重构与新增时必须同时遵守：
+
+- 不做旧路由兼容层，不保留双写法共存。
+- 不把 `clients/web` 纳入接口改造范围。
+- 不主动扩大到 Service / Repository / DTO 的全量重构。
+- 边界不清时，优先遵守「访问面优先，业务域次之」。
+
+---
+
+**结论**：符合本规范的接口，其控制器已按四个 Area 归位、`Client` 只保留一套 `v1` 路由、Swagger 分组与 Area 一致，且目录 / 路由 / 文档三者对齐。
+
+> **关联文档**：[前端调用指南](../../guide/frontend/api-contract/frontend-guide.md)（前端如何消费这些接口）、《域与模块裁剪约定》（`domain-module-convention.md`）。

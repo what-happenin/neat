@@ -9,4 +9,4 @@ order: 999
 
 ## 目录
 
-- [01-API接口设计方案](api-design-scheme.md)
+- [01-API接口设计方案（已废弃）](api-design-scheme.md) —— 已被 [API 设计规范](../../../architecture/standards/api-design-specs.md) 取代
