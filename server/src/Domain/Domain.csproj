@@ -20,8 +20,11 @@
 
   <ItemGroup>
     <Compile Remove="Models\Assessment\**" />
+    <Compile Remove="Profiles\Article\**" />
     <EmbeddedResource Remove="Models\Assessment\**" />
+    <EmbeddedResource Remove="Profiles\Article\**" />
     <None Remove="Models\Assessment\**" />
+    <None Remove="Profiles\Article\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -46,10 +49,6 @@
     <Compile Remove="Models\Testing\ExamModifyTime.cs" />
     <Compile Remove="Models\Testing\Judges.cs" />
     <Compile Remove="Models\Testing\Race.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Profiles\Article\" />
   </ItemGroup>
 
   <ItemGroup>
