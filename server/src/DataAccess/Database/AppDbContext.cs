@@ -1,4 +1,4 @@
-using Core.Enums;
+﻿using Core.Enums;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -112,9 +112,9 @@ namespace DataAccess.Database
         public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
 
         //管理员
-        public DbSet<Managers>? Managers { get; private set; }
-        public DbSet<ManagerLogs>? ManagerLogs { get; private set; }
-        public DbSet<ManagerMenus>? ManagerMenus { get; private set; }
+        public DbSet<IdentityUsers>? IdentityUsers { get; private set; }
+        public DbSet<AuditLogs>? AuditLogs { get; private set; }
+        public DbSet<Menus>? Menus { get; private set; }
 
 
 
@@ -190,8 +190,8 @@ namespace DataAccess.Database
             // 配置数据权限全局查询过滤器
             ConfigureDataScopeFilters(modelBuilder);
 
-            // Managers：在 Self 数据范围下，账号本人根据 UserId 也能看到自己的记录
-            modelBuilder.Entity<Managers>().HasQueryFilter(e =>
+            // IdentityUsers：在 Self 数据范围下，账号本人根据 UserId 也能看到自己的记录
+            modelBuilder.Entity<IdentityUsers>().HasQueryFilter(e =>
                 BypassQueryFilters
                 || IsSuperAdmin
                 || ScopeMode == DataScopeMode.All

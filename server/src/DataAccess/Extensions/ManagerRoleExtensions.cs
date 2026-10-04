@@ -1,10 +1,10 @@
-using Domain.Dtos.Manager;
+﻿using Domain.Dtos.Identity;
 
 namespace DataAccess.Extensions
 {
     public static class ManagerRoleExtensions
     {
-        public static IQueryable<ApplicationRole> ApplyFilters(this IQueryable<ApplicationRole> query, ManagerRoleParameter? searchParam)
+        public static IQueryable<ApplicationRole> ApplyFilters(this IQueryable<ApplicationRole> query, RoleParameter? searchParam)
         {
             if (searchParam == null)
             {

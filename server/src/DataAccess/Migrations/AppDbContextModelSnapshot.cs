@@ -17,38 +17,24 @@ namespace DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.0")
+                .HasAnnotation("ProductVersion", "10.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.Entities.Manager.ManagerLogs", b =>
+            modelBuilder.Entity("Domain.Entities.Identity.IdentityUsers", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasComment("自增ID");
+                        .HasComment("主键ID");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ActionName")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("Action名称");
-
-                    b.Property<string>("Body")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("请求体(JSON)");
-
-                    b.Property<string>("BrowserInfo")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)")
-                        .HasComment("浏览器信息");
-
-                    b.Property<string>("ControllerName")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("控制器名称");
+                    b.Property<string>("Avatar")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("头像");
 
                     b.Property<int>("CreateId")
                         .HasColumnType("int")
@@ -62,23 +48,27 @@ namespace DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("创建时间");
 
-                    b.Property<long>("Duration")
-                        .HasColumnType("bigint")
-                        .HasComment("耗时(毫秒)");
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
 
-                    b.Property<string>("ErrorMessage")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("异常信息");
+                    b.Property<byte>("IsAudit")
+                        .HasColumnType("tinyint")
+                        .HasComment("启用发布审核");
 
-                    b.Property<string>("IP")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasComment("客户端IP");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
 
-                    b.Property<string>("Method")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("请求方法(GET/POST/PUT/DELETE)");
+                    b.Property<bool>("IsSuperAdmin")
+                        .HasColumnType("bit")
+                        .HasComment("是否超级管理员");
+
+                    b.Property<string>("ManagerCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("管理员编码");
 
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)")
@@ -92,62 +82,39 @@ namespace DataAccess.Migrations
                         .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");
 
-                    b.Property<string>("OsInfo")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)")
-                        .HasComment("操作系统信息");
+                    b.Property<string>("RealName")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasComment("姓名");
 
-                    b.Property<string>("Path")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("请求路径");
-
-                    b.Property<string>("Query")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("请求URL参数");
-
-                    b.Property<string>("RequestHeaders")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("请求头信息");
-
-                    b.Property<string>("ResponseBody")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("响应体(JSON)");
-
-                    b.Property<string>("StatusCode")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("响应状态码");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("用户名");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasComment("所属用户ID");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ActionName");
+                    b.HasIndex("IsAudit");
 
-                    b.HasIndex("ControllerName");
+                    b.HasIndex("IsSuperAdmin");
 
-                    b.HasIndex("CreatedTime");
-
-                    b.HasIndex("Method");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
                     b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
 
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("ManagerLog", null, t =>
+                    b.ToTable("Manager", null, t =>
                         {
-                            t.HasComment("管理日志");
+                            t.HasComment("管理员信息");
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.Manager.ManagerMenus", b =>
+            modelBuilder.Entity("Domain.Entities.Identity.Menus", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -330,98 +297,6 @@ namespace DataAccess.Migrations
                     b.ToTable("ManagerMenu", null, t =>
                         {
                             t.HasComment("导航菜单");
-                        });
-                });
-
-            modelBuilder.Entity("Domain.Entities.Manager.Managers", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Avatar")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("头像");
-
-                    b.Property<int>("CreateId")
-                        .HasColumnType("int")
-                        .HasComment("创建人ID（数据拥有者）");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<DateTime?>("DeletedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("删除时间");
-
-                    b.Property<byte>("IsAudit")
-                        .HasColumnType("tinyint")
-                        .HasComment("启用发布审核");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit")
-                        .HasComment("是否已删除");
-
-                    b.Property<bool>("IsSuperAdmin")
-                        .HasColumnType("bit")
-                        .HasComment("是否超级管理员");
-
-                    b.Property<string>("ManagerCode")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasComment("管理员编码");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("最后修改人");
-
-                    b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("最后修改时间");
-
-                    b.Property<long?>("OrgId")
-                        .HasColumnType("bigint")
-                        .HasComment("组织ID（预留）");
-
-                    b.Property<string>("RealName")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasComment("姓名");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int")
-                        .HasComment("所属用户ID");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IsAudit");
-
-                    b.HasIndex("IsSuperAdmin");
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
-
-                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
-
-                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
-
-                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
-
-                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
-
-                    b.ToTable("Manager", null, t =>
-                        {
-                            t.HasComment("管理员信息");
                         });
                 });
 
@@ -1288,6 +1163,137 @@ namespace DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.System.AuditLogs", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasComment("自增ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("Action名称");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("请求体(JSON)");
+
+                    b.Property<string>("BrowserInfo")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("浏览器信息");
+
+                    b.Property<string>("ControllerName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("控制器名称");
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<long>("Duration")
+                        .HasColumnType("bigint")
+                        .HasComment("耗时(毫秒)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("异常信息");
+
+                    b.Property<string>("IP")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("客户端IP");
+
+                    b.Property<int>("LogType")
+                        .HasColumnType("int")
+                        .HasComment("日志类型");
+
+                    b.Property<string>("Method")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("请求方法(GET/POST/PUT/DELETE)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<string>("OsInfo")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("操作系统信息");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("请求路径");
+
+                    b.Property<string>("Query")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("请求URL参数");
+
+                    b.Property<string>("RequestHeaders")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("请求头信息");
+
+                    b.Property<string>("ResponseBody")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("响应体(JSON)");
+
+                    b.Property<string>("StatusCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("响应状态码");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("用户名");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionName");
+
+                    b.HasIndex("ControllerName");
+
+                    b.HasIndex("CreatedTime");
+
+                    b.HasIndex("LogType");
+
+                    b.HasIndex("Method");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("ManagerLog", null, t =>
+                        {
+                            t.HasComment("审计日志");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.System.FileAsset", b =>
                 {
                     b.Property<long>("Id")
@@ -1934,11 +1940,11 @@ namespace DataAccess.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.Manager.Managers", b =>
+            modelBuilder.Entity("Domain.Entities.Identity.IdentityUsers", b =>
                 {
                     b.HasOne("Domain.Entities.System.ApplicationUser", "User")
                         .WithOne("Manager")
-                        .HasForeignKey("Domain.Entities.Manager.Managers", "UserId")
+                        .HasForeignKey("Domain.Entities.Identity.IdentityUsers", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Domain.Dtos.Login;
@@ -88,7 +88,7 @@ namespace IntegrationTests.Api
             // 不会触发锁定；因此这里经管理端接口新建一个"可锁定"的账号来验证锁定链路。
             await Auth.LoginAsSuperAdminAsync();
             var user = "p0lock" + TestId.UniqueSuffix();
-            var create = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
+            var create = await Client.PostAsJsonAsync("/api/admin/manager/IdentityUsers", new
             {
                 userName = user,
                 email = $"{user}@neat.test",

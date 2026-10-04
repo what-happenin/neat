@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,7 +6,7 @@ using DataAccess.Database;
 using Domain.Entities.System;
 using Microsoft.AspNetCore.Identity;
 using Core.Enums;
-using Domain.Entities.Manager;
+using Domain.Entities.Identity;
 using Core.Infrastructure.Cache;
 using Domain.Dtos.Login;
 using System.Net.Http.Json;
@@ -173,7 +173,7 @@ namespace IntegrationTests.Setup
                 db.UserRoles.Add(new ApplicationUserRole { UserId = user.Id, RoleId = role.Id });
 
                 // Manager Profile
-                db.Managers.Add(new Managers
+                db.IdentityUsers.Add(new IdentityUsers
                 {
                     Id = 1,
                     UserId = user.Id,

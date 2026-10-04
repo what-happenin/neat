@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DataAccess.Database;
@@ -45,7 +45,7 @@ namespace IntegrationTests.Api
             {
                 var db = sp.GetRequiredService<AppDbContext>();
                 (await db.Users.AnyAsync(u => u.UserName == userName)).Should().BeTrue();
-                (await db.Managers.AnyAsync(m => m.UserId == userId)).Should().BeTrue();
+                (await db.IdentityUsers.AnyAsync(m => m.UserId == userId)).Should().BeTrue();
             });
         }
 
@@ -57,7 +57,7 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(userName, realName: "冒烟详情");
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.GetAsync($"/api/admin/manager/managers/{id}");
+            var response = await Client.GetAsync($"/api/admin/manager/IdentityUsers/{id}");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var detail = await response.ReadAsJsonAsync();
@@ -73,7 +73,7 @@ namespace IntegrationTests.Api
             var userName = NewUserName("p0list");
             await CreateAdminAsync(userName);
 
-            var response = await Client.GetAsync($"/api/admin/manager/managers?keyword={userName}&pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync($"/api/admin/manager/IdentityUsers?keyword={userName}&pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.GetPaginationTotalCount().Should().Be(1);
@@ -92,7 +92,7 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(userName);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PutAsJsonAsync($"/api/admin/manager/managers/{id}", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/manager/IdentityUsers/{id}", new
             {
                 userName,
                 email = $"{userName}@neat.test",
@@ -103,7 +103,7 @@ namespace IntegrationTests.Api
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/api/admin/manager/managers/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/IdentityUsers/{id}")).ReadAsJsonAsync();
             detail.GetStringOrNull("realName").Should().Be("改后的姓名");
         }
 
@@ -116,7 +116,7 @@ namespace IntegrationTests.Api
             var id = created.GetRequiredInt32("id");
 
             // 3 = 禁用（UserAccountStatus.Disable）
-            var response = await Client.PatchAsJsonAsync("/api/admin/manager/managers/status/batch", new
+            var response = await Client.PatchAsJsonAsync("/api/admin/manager/IdentityUsers/status/batch", new
             {
                 ids = new[] { id },
                 status = 3
@@ -124,7 +124,7 @@ namespace IntegrationTests.Api
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/api/admin/manager/managers/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/IdentityUsers/{id}")).ReadAsJsonAsync();
             detail.GetRequiredInt32("status").Should().Be(3);
 
             // 禁用账号不可再登录
@@ -141,14 +141,14 @@ namespace IntegrationTests.Api
             var id = created.GetRequiredInt32("id");
             var userId = created.GetRequiredInt32("userId");
 
-            var response = await Client.DeleteAsync($"/api/admin/manager/managers/{id}");
+            var response = await Client.DeleteAsync($"/api/admin/manager/IdentityUsers/{id}");
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             await WithScope(async sp =>
             {
                 var db = sp.GetRequiredService<AppDbContext>();
-                (await db.Managers.AnyAsync(m => m.Id == id)).Should().BeFalse();
+                (await db.IdentityUsers.AnyAsync(m => m.Id == id)).Should().BeFalse();
                 (await db.Users.AnyAsync(u => u.Id == userId)).Should().BeFalse();
             });
         }
@@ -158,7 +158,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/IdentityUsers", new
             {
                 userName = NewUserName("p0badrole"),
                 email = $"p0badrole{TestId.UniqueSuffix()}@neat.test",
@@ -178,7 +178,7 @@ namespace IntegrationTests.Api
             var userName = NewUserName("p0dup");
             await CreateAdminAsync(userName);
 
-            var response = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/IdentityUsers", new
             {
                 userName,
                 email = $"p0dup{TestId.UniqueSuffix()}@neat.test",
@@ -213,7 +213,7 @@ namespace IntegrationTests.Api
         {
             Client.DefaultRequestHeaders.Authorization = null;
 
-            var response = await Client.GetAsync("/api/admin/manager/managers?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/manager/IdentityUsers?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -224,7 +224,7 @@ namespace IntegrationTests.Api
             // admin = SystemAdmin 角色，未分配任何权限 Claim，应被授权过滤器拒绝
             await Auth.LoginAsAsync("admin", TestAuth.DefaultPassword);
 
-            var response = await Client.GetAsync("/api/admin/manager/managers?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/manager/IdentityUsers?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
             (await response.ReadAsJsonAsync()).GetRequiredInt32("code").Should().Be(40300);
@@ -238,13 +238,13 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(userName);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PatchJsonPatchAsync($"/api/admin/manager/managers/{id}", new[]
+            var response = await Client.PatchJsonPatchAsync($"/api/admin/manager/IdentityUsers/{id}", new[]
             {
                 new { op = "replace", path = "/realName", value = "补丁后的姓名" }
             });
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-            var detail = await (await Client.GetAsync($"/api/admin/manager/managers/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/IdentityUsers/{id}")).ReadAsJsonAsync();
             detail.GetStringOrNull("realName").Should().Be("补丁后的姓名");
         }
 
@@ -257,13 +257,13 @@ namespace IntegrationTests.Api
             var id1 = first.GetRequiredInt32("id");
             var id2 = second.GetRequiredInt32("id");
 
-            var response = await Client.DeleteAsync($"/api/admin/manager/managers/batch?ids={id1}&ids={id2}");
+            var response = await Client.DeleteAsync($"/api/admin/manager/IdentityUsers/batch?ids={id1}&ids={id2}");
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
             await WithScope(async sp =>
             {
                 var db = sp.GetRequiredService<AppDbContext>();
-                (await db.Managers.AnyAsync(m => m.Id == id1 || m.Id == id2)).Should().BeFalse();
+                (await db.IdentityUsers.AnyAsync(m => m.Id == id1 || m.Id == id2)).Should().BeFalse();
             });
         }
 
@@ -288,7 +288,7 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(NewUserName("p0unlock"));
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PostAsync($"/api/admin/manager/managers/{id}/unlock", null);
+            var response = await Client.PostAsync($"/api/admin/manager/IdentityUsers/{id}/unlock", null);
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -298,11 +298,11 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var export = await Client.GetAsync("/api/admin/manager/managers/export");
+            var export = await Client.GetAsync("/api/admin/manager/IdentityUsers/export");
             export.StatusCode.Should().Be(HttpStatusCode.OK);
             (await export.Content.ReadAsByteArrayAsync()).Length.Should().BeGreaterThan(0);
 
-            var template = await Client.GetAsync("/api/admin/manager/managers/import/template?format=xlsx");
+            var template = await Client.GetAsync("/api/admin/manager/IdentityUsers/import/template?format=xlsx");
             template.StatusCode.Should().Be(HttpStatusCode.OK);
             (await template.Content.ReadAsByteArrayAsync()).Length.Should().BeGreaterThan(0);
         }
@@ -316,7 +316,7 @@ namespace IntegrationTests.Api
         /// <summary>创建管理员并返回响应 JSON（断言 200）。</summary>
         private async Task<JsonElement> CreateAdminAsync(string userName, string? realName = null, int roleId = SystemAdminRoleId)
         {
-            var response = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/IdentityUsers", new
             {
                 userName,
                 email = $"{userName}@neat.test",

@@ -1,4 +1,4 @@
-using Core.Enums;
+﻿using Core.Enums;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -51,15 +51,15 @@ namespace DataAccess.Seeders.System
             await _context.UserRoles.AddRangeAsync(userRoles);
             await _context.SaveChangesAsync();
 
-            // 4. Managers
-            var managers = new List<Managers>
+            // 4. IdentityUsers
+            var IdentityUsers = new List<IdentityUsers>
             {
                 CreateManager(1, 1, "NEAT 超级管理员", true),
                 CreateManager(2, 2, "NEAT 系统管理员", false),
                 CreateManager(3, 3, "NEAT 运维", false),
                 CreateManager(4, 4, "NEAT 审计员", false)
             };
-            await SeedHelper.InsertWithIdentityAsync(_context, managers);
+            await SeedHelper.InsertWithIdentityAsync(_context, IdentityUsers);
         }
 
         private ApplicationRole CreateRole(int id, string name, string description, byte isSystem = 0, int dataScope = 5)
@@ -99,7 +99,7 @@ namespace DataAccess.Seeders.System
             return user;
         }
 
-        private Managers CreateManager(int id, int userId, string realName, bool isSuper)
+        private IdentityUsers CreateManager(int id, int userId, string realName, bool isSuper)
         {
             var orgId = _context.Set<ApplicationUser>()
                 .AsNoTracking()
@@ -107,7 +107,7 @@ namespace DataAccess.Seeders.System
                 .Select(u => u.OrgId)
                 .FirstOrDefault();
 
-            return new Managers
+            return new IdentityUsers
             {
                 Id = id,
                 UserId = userId,

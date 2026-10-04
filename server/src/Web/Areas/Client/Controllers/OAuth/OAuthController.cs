@@ -2,6 +2,7 @@ using Core.Constants;
 using Core.Exceptions;
 using Core.Extensions;
 using Contracts;
+using Contracts.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -14,9 +15,9 @@ namespace Web.Areas.Client.Controllers.OAuth
     [Route($"api/client/{ApiRouteVersions.V1}/oauth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "client")]
-    public class OAuthController(ITokenService tokenService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
+    public class OAuthController(IAuthenticationManager authenticationManager, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
     {
-        private readonly ITokenService _tokenService = tokenService;
+        private readonly IAuthenticationManager _authenticationManager = authenticationManager;
         private readonly IQQAuthService _qqAuthExecute = qqAuthExecute;
         private readonly IWeChatAuthService _wechatAuthExecute = wechatAuthExecute;
 
@@ -45,7 +46,7 @@ namespace Web.Areas.Client.Controllers.OAuth
             var userId = loginDto.Type is "web" or "h5"
                 ? await endpoint.SignInAsync(loginDto.Type, loginDto.Code, loginDto.RedirectUri)
                 : 0;
-            return Ok(await _tokenService.OAuthAsync(userId));
+            return Ok(await _authenticationManager.OAuthAsync(userId));
         }
 
         /// <summary>

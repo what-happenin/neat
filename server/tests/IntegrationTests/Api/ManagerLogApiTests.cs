@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
@@ -37,7 +37,7 @@ namespace IntegrationTests.Api
             var first = logs[0];
             first.GetStringOrNull("userName").Should().Be(TestAuth.SuperAdminUser);
             first.GetStringOrNull("method").Should().Be("PATCH");
-            first.GetStringOrNull("path").Should().Contain("/api/admin/manager/managers/status/batch");
+            first.GetStringOrNull("path").Should().Contain("/api/admin/manager/IdentityUsers/status/batch");
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace IntegrationTests.Api
         /// </summary>
         private async Task TriggerAuditedWriteAsync()
         {
-            var response = await Client.PatchAsJsonAsync("/api/admin/manager/managers/status/batch", new
+            var response = await Client.PatchAsJsonAsync("/api/admin/manager/IdentityUsers/status/batch", new
             {
                 ids = new[] { SeededSuperAdminManagerId },
                 status = 0

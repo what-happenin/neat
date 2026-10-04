@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace DataAccess.Seeders.System
 {
@@ -55,12 +55,12 @@ namespace DataAccess.Seeders.System
         /// <summary>
         /// 递归转换为实体列表
         /// </summary>
-        public List<ManagerMenus> ToEntities(int? parentId = null, string parentPath = "/")
+        public List<Menus> ToEntities(int? parentId = null, string parentPath = "/")
         {
-            var result = new List<ManagerMenus>();
+            var result = new List<Menus>();
 
             // 当前节点实体
-            var menu = new ManagerMenus
+            var menu = new Menus
             {
                 Id = Id,
                 ParentId = parentId ?? 0,

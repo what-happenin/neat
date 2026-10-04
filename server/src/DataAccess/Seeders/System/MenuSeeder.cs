@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using DataAccess.Database;
 
 namespace DataAccess.Seeders.System
@@ -41,11 +41,11 @@ namespace DataAccess.Seeders.System
                     }
 
                     // 递归同步逻辑 (删除不存在的，更新存在的，插入新增的)
-                    var existingMenus = await _context.Set<ManagerMenus>().IgnoreQueryFilters().ToListAsync();
+                    var existingMenus = await _context.Set<Menus>().IgnoreQueryFilters().ToListAsync();
                     var existingIds = existingMenus.Select(m => m.Id).ToList();
 
-                    // Convert MenuNodes to ManagerMenus entities
-                    var newMenus = new List<ManagerMenus>();
+                    // Convert MenuNodes to Menus entities
+                    var newMenus = new List<Menus>();
                     foreach (var node in Menus)
                     {
                         newMenus.AddRange(node.ToEntities());
@@ -58,7 +58,7 @@ namespace DataAccess.Seeders.System
                     if (idsToDelete.Count > 0)
                     {
                         var menusToDelete = existingMenus.Where(m => idsToDelete.Contains(m.Id)).ToList();
-                        _context.Set<ManagerMenus>().RemoveRange(menusToDelete);
+                        _context.Set<Menus>().RemoveRange(menusToDelete);
                     }
 
                     // 2. 更新或插入
@@ -69,7 +69,7 @@ namespace DataAccess.Seeders.System
                         if (existingMenu == null)
                         {
                             // 不存在则插入
-                            await _context.Set<ManagerMenus>().AddAsync(menu);
+                            await _context.Set<Menus>().AddAsync(menu);
                         }
                         else
                         {
@@ -97,7 +97,7 @@ namespace DataAccess.Seeders.System
                             existingMenu.Controller = menu.Controller;
                             existingMenu.Resource = menu.Resource;
 
-                            _context.Set<ManagerMenus>().Update(existingMenu);
+                            _context.Set<Menus>().Update(existingMenu);
                         }
                     }
 

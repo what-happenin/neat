@@ -1,4 +1,4 @@
-using Contracts;
+﻿using Contracts;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
 using System.Diagnostics;
@@ -13,9 +13,9 @@ namespace Web.Filters
     /// <summary>
     /// 管理日志过滤器 (增强版)
     /// </summary>
-    public class GlobalRequestFilter(IManagerLogService managerLogService) : IAsyncResourceFilter
+    public class GlobalRequestFilter(IAuditLogService AuditLogService) : IAsyncResourceFilter
     {
-        private readonly IManagerLogService _managerLogService = managerLogService;
+        private readonly IAuditLogService _AuditLogService = AuditLogService;
 
         /// <summary>
         /// 实现方法
@@ -71,12 +71,12 @@ namespace Web.Filters
                 // 注意：如果 next() 抛出未捕获异常，executedContext 可能为 null，需要处理
                 if (executedContext != null)
                 {
-                    await LogRequestAsync(context, executedContext, sw.ElapsedMilliseconds, responseBodyContent, _managerLogService);
+                    await LogRequestAsync(context, executedContext, sw.ElapsedMilliseconds, responseBodyContent, _AuditLogService);
                 }
             }
         }
 
-        private static async Task LogRequestAsync(ResourceExecutingContext context, ResourceExecutedContext executedContext, long durationMs, string? responseBodyContent, IManagerLogService managerLogService)
+        private static async Task LogRequestAsync(ResourceExecutingContext context, ResourceExecutedContext executedContext, long durationMs, string? responseBodyContent, IAuditLogService AuditLogService)
         {
             try
             {
@@ -218,7 +218,7 @@ namespace Web.Filters
                     }
 
                     // 入库
-                    await managerLogService.AddAsync(new ManagerLogs
+                    await AuditLogService.AddAsync(new AuditLogs
                     {
                         UserName = userName ?? clientId,
                         Method = method,

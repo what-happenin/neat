@@ -33,11 +33,6 @@ namespace Contracts
         Task<List<Claim>> GetRoleClaimsAsync();
 
         /// <summary>
-        /// 获取指定角色所有Claims
-        /// </summary>
-        Task<List<Claim>> GetRoleClaimsAsync(int roleId);
-
-        /// <summary>
         /// 修改用户密码
         /// </summary>
         Task<bool> UpdatePasswordAsync(PasswordDto modelDto);

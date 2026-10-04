@@ -1,4 +1,4 @@
-using Core.Infrastructure.Security.DataScope;
+﻿using Core.Infrastructure.Security.DataScope;
 using DataAccess.Database;
 using DataAccess.Interceptors;
 using DataAccess.Seeders;
@@ -30,7 +30,7 @@ namespace Web.Extensions
 
 
             // 3. 菜单与权限 (Menus & Permissions)
-            // ManagerMenuSeeder 已被合并到 MenuSeeder，避免 ID 冲突
+            // Menuseeder 已被合并到 MenuSeeder，避免 ID 冲突
             services.AddScoped<IDataSeeder, MenuSeeder>();        // Order: 10 (后台菜单 - 包含全量菜单数据)
 
             // 4. 业务模块 (Business Modules)

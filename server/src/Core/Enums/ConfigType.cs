@@ -10,17 +10,9 @@ namespace Core.Enums
         /// </summary>
         SysConfig,
         /// <summary>
-        /// 订单设置
-        /// </summary>
-        OrderConfig,
-        /// <summary>
         /// 账户注册设置
         /// </summary>
         AccountRegister,
-        /// <summary>
-        /// 商户设置
-        /// </summary>
-        MerchantConfig,
         /// <summary>
         /// 上传配置
         /// </summary>

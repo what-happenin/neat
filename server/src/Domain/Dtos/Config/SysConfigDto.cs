@@ -5,7 +5,7 @@ namespace Domain.Dtos.Config
     /// <summary>
     /// 系统设置
     /// </summary>
-    [Obsolete("该类已废弃，请使用 SiteBaseConfig、EmailConfig、SmsConfig 等细分 DTO")]
+    [Obsolete("该类已废弃，请使用 SiteBaseConfig、EmailConfig 等细分 DTO")]
     public class SysConfigDto
     {
         #region 基本设置======================================
@@ -75,34 +75,6 @@ namespace Domain.Dtos.Config
         /// 关闭原因描述
         /// </summary>
         public string? WebCloseReason { get; set; }
-        #endregion
-
-        #region 短信平台设置==================================
-        /// <summary>
-        /// 短信服务商
-        /// 1.阿里云 2.腾讯云
-        /// </summary>
-        public byte SmsProvider { get; set; } = 1;
-
-        /// <summary>
-        /// 短信AccessKey ID
-        /// </summary>
-        public string? SmsSecretId { get; set; }
-
-        /// <summary>
-        /// 短信AccessKey Secret
-        /// </summary>
-        public string? SmsSecretKey { get; set; }
-
-        /// <summary>
-        /// 短信SDKAPPID
-        /// </summary>
-        public string? SmsAppId { get; set; }
-
-        /// <summary>
-        /// 短信签名
-        /// </summary>
-        public string? SmsSignTxt { get; set; }
         #endregion
 
         #region 邮件发送设置==================================

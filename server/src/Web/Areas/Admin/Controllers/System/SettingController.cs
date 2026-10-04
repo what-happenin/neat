@@ -20,10 +20,9 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/settings")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class SettingController(IConfigService configService, ISmsService smsService, IMapper mapper, IAuthorizationService authorizationService) : ControllerBase
+    public class SettingController(IConfigService configService, IMapper mapper, IAuthorizationService authorizationService) : ControllerBase
     {
         private readonly IConfigService _configService = configService;
-        private readonly ISmsService _smsService = smsService;
         private readonly IMapper _mapper = mapper;
         private readonly IAuthorizationService _authorizationService = authorizationService;
 
@@ -94,19 +93,6 @@ namespace Web.Areas.Admin.Controllers.System
                 ?? throw new ResponseException($"找不到系统配置信息");
 
             return Ok(JsonHelper.ToJson<SysConfigClientDto>(model.JsonData));
-        }
-
-        /// <summary>
-        /// 测试发送短信
-        /// 示例：/admin/setting/sms/account/test
-        /// </summary>
-        [HttpPost("sms/account/test")]
-        [Obsolete("请使用 ConfigController 或 SmsService 直接测试")]
-        [PermissionAuthorize(Permissions.System.Setting.Edit)]
-        public async Task<IActionResult> SmsSend([FromBody] SmsMessageDto modelDto)
-        {
-            await _smsService.Send(modelDto);
-            return NoContent();
         }
 
         /// <summary>

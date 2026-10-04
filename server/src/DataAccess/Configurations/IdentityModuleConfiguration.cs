@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 
@@ -12,9 +12,9 @@ namespace DataAccess.Configurations
                                                IEntityTypeConfiguration<ApplicationUserRole>,
                                                IEntityTypeConfiguration<ApplicationRoleClaim>,
                                                IEntityTypeConfiguration<ApplicationUserToken>,
-                                               IEntityTypeConfiguration<ManagerMenus>,
-                                               IEntityTypeConfiguration<ManagerLogs>,
-                                               IEntityTypeConfiguration<Managers>
+                                               IEntityTypeConfiguration<Menus>,
+                                               IEntityTypeConfiguration<AuditLogs>,
+                                               IEntityTypeConfiguration<IdentityUsers>
     {
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
@@ -71,23 +71,23 @@ namespace DataAccess.Configurations
             #endregion
         }
 
-        public void Configure(EntityTypeBuilder<ManagerMenus> builder)
+        public void Configure(EntityTypeBuilder<Menus> builder)
         {
-            #region ManagerMenus 配置
+            #region Menus 配置
             builder.ToTable("ManagerMenu");
             #endregion
         }
 
-        public void Configure(EntityTypeBuilder<ManagerLogs> builder)
+        public void Configure(EntityTypeBuilder<AuditLogs> builder)
         {
-            #region ManagerLogs 配置
+            #region AuditLogs 配置
             builder.ToTable("ManagerLog");
             #endregion
         }
 
-        public void Configure(EntityTypeBuilder<Managers> builder)
+        public void Configure(EntityTypeBuilder<IdentityUsers> builder)
         {
-            #region Managers 配置
+            #region IdentityUsers 配置
             builder.ToTable("Manager");
             #endregion
         }

@@ -67,7 +67,6 @@ try
     builder.Services.AddStorageModule(builder.Configuration, builder.Environment);
     builder.Services.AddAiModule(builder.Configuration);
     builder.Services.AddRealtimeServices();
-    builder.Services.AddSmsServices();
     builder.Services.AddEmailService();
     builder.Services.AddSecurityServices();
     builder.Services.AddCacheModule(builder.Configuration);

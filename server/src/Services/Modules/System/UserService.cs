@@ -74,19 +74,6 @@ namespace Services.Modules.System
         }
 
         /// <inheritdoc />
-        [Obsolete("请改用管理端角色权限查询，本方法仅作兼容保留")]
-        public async Task<List<Claim>> GetRoleClaimsAsync(int roleId)
-        {
-            var bag = NewClaimBag();
-            var role = await _roleManager.FindByIdAsync(roleId.ToString());
-            if (role != null)
-            {
-                MergeClaims(bag, await _roleManager.GetClaimsAsync(role));
-            }
-            return bag;
-        }
-
-        /// <inheritdoc />
         public async Task<bool> UpdatePasswordAsync(PasswordDto modelDto)
         {
             var user = await RequireCurrentUserAsync();

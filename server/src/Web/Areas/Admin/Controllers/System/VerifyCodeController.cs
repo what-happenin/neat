@@ -19,7 +19,7 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/verify-codes")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public partial class VerifyCodeController(IHttpContextAccessor httpContextAccessor, ISmsService smsService,
+    public partial class VerifyCodeController(IHttpContextAccessor httpContextAccessor,
         IConfigService configService,
         IEmailSender emailSender,
         INotifyTemplateService notifyTemplateService, IUserService userService,
@@ -37,7 +37,6 @@ namespace Web.Areas.Admin.Controllers.System
         private const string UserCodeTemplate = "usercode";
 
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-        private readonly ISmsService _smsService = smsService;
         private readonly IConfigService _configService = configService;
         private readonly ICacheService _cacheService = cacheService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
@@ -101,12 +100,8 @@ namespace Web.Areas.Admin.Controllers.System
             var code = UtilConvert.Number(registerConfig.RegCodeLength);
             var content = FillTemplate(template.Content!, siteConfig, registerConfig, code, includeMinutes: true);
 
-            await _smsService.Send(new SmsMessageDto
-            {
-                PhoneNumbers = mobile,
-                TemplateId = template.TemplateId,
-                TemplateParam = content
-            });
+            // TODO: 短信发送能力已移交 Notification 模块，需在 INotifyService 中提供统一的发送契约
+            // await _notifyService.SendSmsAsync(mobile, template.TemplateId, content);
 
             await _cacheService.SetAsync(throttleKey, mobile, TimeSpan.FromMinutes(registerConfig.RegCodeCtrl));
             var codeKey = await IssueCodeAsync(mobile, code, registerConfig.RegSmsExpired);

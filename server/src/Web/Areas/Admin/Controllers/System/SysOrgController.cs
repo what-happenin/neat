@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Contracts.System;
+using Contracts.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Core.Exceptions;
 using AutoMapper;

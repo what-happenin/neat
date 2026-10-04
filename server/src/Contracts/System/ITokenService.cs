@@ -8,24 +8,9 @@ namespace Contracts
     public interface ITokenService : IBaseService
     {
         /// <summary>
-        /// 用户名密码登录
+        /// 创建访问令牌
         /// </summary>
-        Task<Tokens> LoginAsync(LoginDto loginDto);
-
-        /// <summary>
-        /// 手机验证码登录
-        /// </summary>
-        Task<Tokens> PhoneAsync(LoginPhoneDto loginDto);
-
-        /// <summary>
-        /// 第三方授权登录
-        /// </summary>
-        Task<Tokens> OAuthAsync(int userId);
-
-        /// <summary>
-        /// 重设密码
-        /// </summary>
-        Task<bool> ResetAsync(PasswordResetDto modelDto);
+        Task<Tokens> CreateTokenAsync(int userId);
 
         /// <summary>
         /// 刷新token

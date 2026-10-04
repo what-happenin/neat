@@ -64,32 +64,6 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 获取短信配置
-        /// </summary>
-        [HttpGet("sms")]
-        [PermissionAuthorize(Permissions.System.Setting.View)]
-        public async Task<IActionResult> GetSms()
-        {
-            var config = await _configService.GetAsync<SmsConfig>();
-            // 检查环境变量 (支持多种前缀，根据实际情况调整)
-            config.HasSecret = !string.IsNullOrEmpty(_configuration["Sms:SecretKey"])
-                            || !string.IsNullOrEmpty(_configuration["Tencent:SecretKey"])
-                            || !string.IsNullOrEmpty(_configuration["Aliyun:AccessKeySecret"]);
-            return Ok(config);
-        }
-
-        /// <summary>
-        /// 保存短信配置
-        /// </summary>
-        [HttpPost("sms")]
-        [PermissionAuthorize(Permissions.System.Setting.Edit)]
-        public async Task<IActionResult> SaveSms([FromBody] SmsConfig config)
-        {
-            await _configService.SaveConfigAsync(config);
-            return Ok();
-        }
-
-        /// <summary>
         /// 获取存储配置
         /// </summary>
         [HttpGet("storage")]

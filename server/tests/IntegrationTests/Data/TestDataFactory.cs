@@ -1,6 +1,6 @@
-using Core.Enums;
+﻿using Core.Enums;
 using DataAccess.Database;
-using Domain.Entities.Manager;
+using Domain.Entities.Identity;
 using Domain.Entities.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +18,7 @@ namespace IntegrationTests.Data
         public const string DefaultPassword = "Qwe!23";
 
         /// <summary>
-        /// 造一个管理员（ApplicationUser + Managers + 角色绑定），用于数据权限/授权测试。
+        /// 造一个管理员（ApplicationUser + IdentityUsers + 角色绑定），用于数据权限/授权测试。
         /// 不显式设置主键，交给数据库标识列生成，避免与生产不一致。
         /// </summary>
         /// <param name="sp">DI 作用域（一般由 <c>WithScope</c> 提供）。</param>
@@ -28,7 +28,7 @@ namespace IntegrationTests.Data
         /// <param name="superAdmin">是否超级管理员。</param>
         /// <param name="roleName">绑定的角色名（默认 SuperAdmin，须为已播种角色）。</param>
         /// <param name="dataScope">数据范围。</param>
-        public static async Task<Managers> SeedManagerAsync(
+        public static async Task<IdentityUsers> SeedManagerAsync(
             IServiceProvider sp,
             string? userName = null,
             string password = DefaultPassword,
@@ -67,7 +67,7 @@ namespace IntegrationTests.Data
                 db.Set<ApplicationUserRole>().Add(new ApplicationUserRole { UserId = user.Id, RoleId = role.Id });
             }
 
-            var manager = new Managers
+            var manager = new IdentityUsers
             {
                 UserId = user.Id,
                 RealName = name,
@@ -79,7 +79,7 @@ namespace IntegrationTests.Data
                 CreatedBy = "test",
                 CreatedTime = DateTime.UtcNow
             };
-            db.Set<Managers>().Add(manager);
+            db.Set<IdentityUsers>().Add(manager);
             await db.SaveChangesAsync();
 
             return manager;

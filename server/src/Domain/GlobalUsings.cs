@@ -1,5 +1,5 @@
-//global using Domain.Entities.Learning;
-//global using Domain.Entities.Manager;
+﻿//global using Domain.Entities.Learning;
+//global using Domain.Entities.Identity;
 //global using Domain.Entities.Member;
 //global using Domain.Entities.System;
 //global using Domain.Entities.Testing;
