@@ -129,10 +129,10 @@ namespace Web.Filters
                                 }
                                 else if (scopeMode == DataScopeMode.OrgAndChild)
                                 {
-                                    var org = dbContext.Set<Domain.Entities.Identity.Org>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
+                                    var org = dbContext.Set<OrgUnit>().AsNoTracking().FirstOrDefault(o => o.Id == orgId.Value);
                                     if (org != null && !string.IsNullOrEmpty(org.Path))
                                     {
-                                        var childIds = dbContext.Set<Domain.Entities.Identity.Org>().AsNoTracking()
+                                        var childIds = dbContext.Set<OrgUnit>().AsNoTracking()
                                             .Where(o => o.Path.StartsWith(org.Path))
                                             .Select(o => o.Id)
                                             .ToList();

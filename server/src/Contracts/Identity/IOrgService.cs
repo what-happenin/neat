@@ -23,7 +23,7 @@ namespace Contracts.Identity
         /// <summary>
         /// 创建组织
         /// </summary>
-        Task<Domain.Entities.Identity.Org> AddAsync(OrgReqDto reqDto);
+        Task<OrgUnit> AddAsync(OrgReqDto reqDto);
 
         /// <summary>
         /// 更新组织

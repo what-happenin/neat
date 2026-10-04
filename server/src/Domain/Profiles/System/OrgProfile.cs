@@ -15,18 +15,18 @@ namespace Domain.Profiles
         public OrgProfile()
         {
             // Entity -> DTO
-            CreateMap<Domain.Entities.Identity.Org, OrgDto>();
+            CreateMap<OrgUnit, OrgDto>();
 
             // DTO -> Entity
-            CreateMap<OrgDto, Domain.Entities.Identity.Org>();
+            CreateMap<OrgDto, OrgUnit>();
 
             // ReqDto -> Entity
-            CreateMap<OrgReqDto, Domain.Entities.Identity.Org>();
+            CreateMap<OrgReqDto, OrgUnit>();
 
             // Entity -> ReqDto
-            CreateMap<Domain.Entities.Identity.Org, OrgReqDto>();
+            CreateMap<OrgUnit, OrgReqDto>();
 
-            CreateMap<Domain.Entities.Identity.Org, OptionTreeDto>();
+            CreateMap<OrgUnit, OptionTreeDto>();
 
             // DTO -> Entity
             CreateMap<OrgDto, OptionTreeDto>();

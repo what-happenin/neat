@@ -1,4 +1,4 @@
-﻿using Core.Constants;
+using Core.Constants;
 
 namespace DataAccess.Seeders.System
 {
@@ -31,7 +31,7 @@ namespace DataAccess.Seeders.System
             var role = new MenuNode(813, "角色管理", "sys_role", Permissions.System.Role.View, "/manager/role/list", "", "manager/role/list.vue", "/manager/role/list", "ManagerRole", "show,view,add,edit,delete,auth") { SortOrder = 30 };
             role.AddChild(new MenuNode(815, "角色授权", "sys_role_auth", Permissions.System.Role.Auth, "/manager/role/authorize/:id", "", "manager/role/authorize.vue", "/manager/role/authorize/:id", "ManagerRole", "view,edit") { IsHidden = true, SortOrder = 10 });
             identity.AddChild(role);
-            identity.AddChild(new MenuNode(811, "组织架构", "sys_org", Permissions.System.Org.View, "/manager/org/list", "", "manager/org/index.vue", "/manager/org/list", "Org", "show,view,add,edit,delete") { SortOrder = 40 });
+            identity.AddChild(new MenuNode(811, "组织架构", "sys_org", Permissions.System.OrgManage.View, "/manager/org/list", "", "manager/org/index.vue", "/manager/org/list", "Org", "show,view,add,edit,delete") { SortOrder = 40 });
             identity.AddChild(new MenuNode(814, "后台菜单", "sys_menu_backend", Permissions.System.Menu.View, "/manager/menu/list", "", "manager/menu/list.vue", "/manager/menu/list", "ManagerMenu", "show,view,add,edit,delete") { SortOrder = 50 });
             root.AddChild(identity);
 

@@ -13,7 +13,7 @@ namespace Domain.Entities.Identity
     [Comment("组织架构表")]
     [Index(nameof(Type))]
     [Index(nameof(Code))]
-    public class Org : CategoryEntity<long>
+    public class OrgUnit : CategoryEntity<long>
     {
         // 注意：继承自 CategoryEntity<long>，已包含以下核心字段：
         // Id (long): 主键

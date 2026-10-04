@@ -81,7 +81,7 @@ namespace Domain.Entities.Identity
         /// [主归属] 组织
         /// </summary>
         [ForeignKey("OrgId")]
-        public virtual Org? Org { get; set; }
+        public virtual OrgUnit? Org { get; set; }
 
         /// <summary>
         /// 数据范围策略（为空时继承角色权限，此处作为特定覆盖或缓存）

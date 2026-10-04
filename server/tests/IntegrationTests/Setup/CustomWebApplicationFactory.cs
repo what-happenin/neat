@@ -64,16 +64,16 @@ namespace IntegrationTests.Setup
 
         private void SeedSysOrg(AppDbContext db)
         {
-            if (db.Set<Domain.Entities.Identity.Org>().IgnoreQueryFilters().Any())
+            if (db.Set<Domain.Entities.Identity.OrgUnit>().IgnoreQueryFilters().Any())
             {
                 return;
             }
 
-            var orgs = new List<Domain.Entities.Identity.Org>();
+            var orgs = new List<Domain.Entities.Identity.OrgUnit>();
 
-            static Domain.Entities.Identity.Org Create(long id, string name, string code, long? parentId, OrgType type)
+            static Domain.Entities.Identity.OrgUnit Create(long id, string name, string code, long? parentId, OrgType type)
             {
-                return new Domain.Entities.Identity.Org
+                return new Domain.Entities.Identity.OrgUnit
                 {
                     Id = id,
                     Name = name,

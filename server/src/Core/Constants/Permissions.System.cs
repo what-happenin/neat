@@ -42,7 +42,7 @@ namespace Core.Constants
                 public const string Delete = "system:menu:delete";
             }
 
-            public static class Org
+            public static class OrgManage
             {
                 public const string View = "system:org:view";
                 public const string Add = "system:org:add";

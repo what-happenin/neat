@@ -555,7 +555,7 @@ namespace DataAccess.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.Identity.Org", b =>
+            modelBuilder.Entity("Domain.Entities.Identity.OrgUnit", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -1899,7 +1899,7 @@ namespace DataAccess.Migrations
 
             modelBuilder.Entity("Domain.Entities.Identity.ApplicationUser", b =>
                 {
-                    b.HasOne("Domain.Entities.Identity.Org", "Org")
+                    b.HasOne("Domain.Entities.Identity.OrgUnit", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId");
 
