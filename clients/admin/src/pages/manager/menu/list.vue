@@ -15,7 +15,7 @@ const managerMenuApi = createApi(ManagerMenuApi)
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => managerMenuApi.adminManagerMenuNavIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => managerMenuApi.apiAdminManagerManagerMenusNavIdPatch(id, patch), (val) => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -45,7 +45,7 @@ function deleteCheckAll() {
     return
   }
   confirmDelete({
-    apiMethod: () => managerMenuApi.adminManagerMenuDelete(ids.toString()),
+    apiMethod: () => managerMenuApi.apiAdminManagerManagerMenusDelete(ids.toString()),
     successMsg: '已批量删除成功',
     onSuccess: () => {
       initData()
@@ -57,7 +57,7 @@ function deleteCheckAll() {
 // 加载上级菜单树 (用于筛选下拉)
 async function loadParentList() {
   try {
-    const res = await managerMenuApi.adminManagerMenuGet()
+    const res = await managerMenuApi.apiAdminManagerManagerMenusGet()
     datas.parentList = res.items || res.data || res || []
   }
   catch (e) {
@@ -76,7 +76,7 @@ async function initData() {
 
   // 1. 获取列表数据
   await fetchApiList({
-    apiMethod: params => managerMenuApi.adminManagerMenuGet(params.parentId, params.isIncludeHidden, undefined, params.keyword, params.status, undefined, undefined, undefined),
+    apiMethod: params => managerMenuApi.apiAdminManagerManagerMenusGet(params.parentId, params.isIncludeHidden, params.keyword, params.status, undefined, undefined, undefined),
     params: {
       keyword: datas.keyword,
       parentId: pId, // 如果后端支持 parentId 过滤
@@ -107,7 +107,7 @@ async function updateField(id, path, val) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => managerMenuApi.adminManagerMenuNavIdDelete(id),
+    apiMethod: () => managerMenuApi.apiAdminManagerManagerMenusNavIdDelete(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()

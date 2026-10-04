@@ -21,7 +21,7 @@ const managerRoleApi = createApi(ManagerRoleApi)
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => managerRoleApi.adminManagerRoleIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => managerRoleApi.apiAdminManagerManagerRolesIdPatch(id, patch), (val) => { datas.loading = val })
 
 // 定义属性
 const datas = reactive({
@@ -75,7 +75,7 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: params => managerRoleApi.adminManagerRoleGet(params.isActive, undefined, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => managerRoleApi.apiAdminManagerManagerRolesGet(params.isActive, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -144,7 +144,7 @@ function selectableRow(row, index) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => managerRoleApi.adminManagerRoleBatchDelete([id]),
+    apiMethod: () => managerRoleApi.apiAdminManagerManagerRolesBatchDelete([id]),
     message: t('common.confirmDelete'),
     onSuccess: initData,
   })
@@ -158,7 +158,7 @@ function deleteCheckAll() {
   }
   const ids = datas.multipleSelection.map(item => item.id)
   confirmDelete({
-    apiMethod: () => managerRoleApi.adminManagerRoleBatchDelete(ids),
+    apiMethod: () => managerRoleApi.apiAdminManagerManagerRolesBatchDelete(ids),
     message: t('common.confirmDelete'),
     onSuccess: () => {
       proTableRef.value?.clearSelection()

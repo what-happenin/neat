@@ -76,7 +76,7 @@ async function loadOrgList() {
 // 加载角色列表
 async function loadRoles() {
   try {
-    const res = await managerRoleApi.adminManagerRoleViewTopGet(500).then(res => res.data)
+    const res = await managerRoleApi.apiAdminManagerManagerRolesViewTopGet(500).then(res => res.data)
     datas.roleList = res || []
   }
   catch (e) {
@@ -135,7 +135,7 @@ function buildListParams() {
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => managerApi.adminManagerGet(params.RoleId, params.OrgId, params.CreateTimeStart, params.CreateTimeEnd, params.LoginTimeStart, params.LoginTimeEnd, params.IsLocked, undefined, undefined, params.Keyword, params.Status, params.OrderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => managerApi.apiAdminManagerManagersGet(params.RoleId, params.OrgId, params.CreateTimeStart, params.CreateTimeEnd, params.LoginTimeStart, params.LoginTimeEnd, params.IsLocked, undefined, params.Keyword, params.Status, params.OrderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -181,7 +181,7 @@ function handleUnlock(id) {
     cancelButtonText: '取消',
     type: 'warning',
   }).then(() => {
-    managerApi.adminManagerIdUnlockPost(id).then(() => {
+    managerApi.apiAdminManagerManagersIdUnlockPost(id).then(() => {
       proxy.$message.success('解锁成功')
       initData()
     })
@@ -196,7 +196,7 @@ async function deleteByIds(ids) {
   }
 
   confirmDelete({
-    apiMethod: () => managerApi.adminManagerBatchDelete(ids),
+    apiMethod: () => managerApi.apiAdminManagerManagersBatchDelete(ids),
     successMsg: '删除成功',
     onSuccess: () => {
       tableRef.value?.clearSelection?.()
@@ -223,7 +223,7 @@ async function handleBatchStatus() {
   if (!ids.length)
     return
 
-  await managerApi.adminManagerStatusBatchPatch({ ids, status }).then(() => {
+  await managerApi.apiAdminManagerManagersStatusBatchPatch({ ids, status }).then(() => {
     proxy.$message.success('更新成功')
     datas.batchStatusDialogVisible = false
     tableRef.value?.clearSelection?.()

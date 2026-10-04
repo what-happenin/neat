@@ -48,7 +48,7 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: params => fileAssetApi.apiSystemFileAssetsGet(undefined, undefined, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => fileAssetApi.apiAdminSystemFileAssetsGet(undefined, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },

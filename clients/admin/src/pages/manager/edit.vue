@@ -101,13 +101,13 @@ async function initData() {
   datas.loading = true
   try {
     const promises = [
-      managerRoleApi.adminManagerRoleViewTopGet(500).then(res => datas.roleList = res.data),
+      managerRoleApi.apiAdminManagerManagerRolesViewTopGet(500).then(res => datas.roleList = res.data),
       sysOrgApi.apiSystemSysOrgTreeGet(undefined, true, undefined).then(res => datas.orgList = res.data || []),
       enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res),
     ]
 
     if (props.id) {
-      promises.push(managerApi.adminManagerIdGet(props.id).then(res => datas.model = res.data))
+      promises.push(managerApi.apiAdminManagerManagersIdGet(props.id).then(res => datas.model = res.data))
     }
 
     await Promise.all(promises)
@@ -131,12 +131,12 @@ function submitForm() {
 
       try {
         if (isEdit) {
-          await managerApi.adminManagerIdPut(payload.id, payload)
+          await managerApi.apiAdminManagerManagersIdPut(payload.id, payload)
           proxy.$message.success('修改成功')
           proxy.$common.linkUrl('/manager/list')
         }
         else {
-          await managerApi.adminManagerPost(payload)
+          await managerApi.apiAdminManagerManagersPost(payload)
           proxy.$message.success('新增成功')
           editFormRef.value.form.resetFields()
         }

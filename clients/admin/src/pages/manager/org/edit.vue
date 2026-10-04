@@ -57,7 +57,7 @@ const datas = reactive({
 // 加载上级组织树 (使用 lightweight options)
 async function loadParentList() {
   try {
-    const res = await sysOrgApi.apiSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data) // 仅加载启用的作为父级候选项
+    const res = await sysOrgApi.apiAdminSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data) // 仅加载启用的作为父级候选项
     datas.parentList = res.items || []
   }
   catch (e) {
@@ -73,7 +73,7 @@ async function initData() {
   if (currentId.value > 0) {
     datas.loading = true
     try {
-      const res = await sysOrgApi.apiSystemSysOrgIdGet(currentId.value).then(res => res.data)
+      const res = await sysOrgApi.apiAdminSystemSysOrgIdGet(currentId.value).then(res => res.data)
       datas.model = res
       // 修正 parentId null 为 0 以适配 DropdownSelect (视组件实现而定)
       if (!datas.model.parentId)
@@ -127,11 +127,11 @@ function submitForm() {
         payload.parentId = null // 后端通常用 null 表示根节点
 
       if (currentId.value > 0) {
-        await sysOrgApi.apiSystemSysOrgIdPut(currentId.value, payload)
+        await sysOrgApi.apiAdminSystemSysOrgIdPut(currentId.value, payload)
         proxy.$message.success('修改成功')
       }
       else {
-        await sysOrgApi.apiSystemSysOrgPost(payload)
+        await sysOrgApi.apiAdminSystemSysOrgPost(payload)
         proxy.$message.success('新增成功')
       }
       emits('saved')

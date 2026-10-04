@@ -52,18 +52,18 @@ async function initData() {
   datas.loading = true
   try {
     // 1. Load Role Info (to get name)
-    const roleRes = await managerRoleApi.adminManagerRoleIdGet(datas.id).then(res => res.data)
+    const roleRes = await managerRoleApi.apiAdminManagerManagerRolesIdGet(datas.id).then(res => res.data)
     datas.roleName = roleRes.title
     datas.model.dataScope = roleRes.dataScope
 
     // 2. Load Menu Tree
     // 使用 ManagerRoleApi 调用
-    const menuRes = await managerRoleApi.adminManagerRoleMenuTreeGet().then(res => res.data)
+    const menuRes = await managerRoleApi.apiAdminManagerManagerRolesMenuTreeGet().then(res => res.data)
     console.log('MenuTree Loaded (ManagerRoleApi):', menuRes)
     const rawTree = menuRes || []
 
     // 3. Parse Authorized Permissions
-    const authRes = await managerRoleApi.adminManagerRoleIdAuthorizeGet(datas.id).then(res => res.data)
+    const authRes = await managerRoleApi.apiAdminManagerManagerRolesIdAuthorizeGet(datas.id).then(res => res.data)
     const rawMenuIds = authRes.menuIds || []
     const authorizedPerms = new Set()
 
@@ -200,7 +200,7 @@ async function submitForm() {
     datas.model.roleId = datas.id
     datas.model.menuIds = Array.from(new Set(selectedPerms))
 
-    await managerRoleApi.adminManagerRoleIdAuthorizePut(datas.id, datas.model)
+    await managerRoleApi.apiAdminManagerManagerRolesIdAuthorizePut(datas.id, datas.model)
     proxy.$message.success(t('common.tips.saveSuccess'))
     // proxy.$common.back()
   }

@@ -41,7 +41,7 @@ watch(() => props.modelValue, (val) => {
 async function loadData(id) {
   loading.value = true
   try {
-    const res = await managerLogApi.adminManagerLogIdGet(id).then(res => res.data)
+    const res = await managerLogApi.apiAdminManagerManagerLogsIdGet(id).then(res => res.data)
     currentLog.value = res
   }
   catch (err) {

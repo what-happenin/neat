@@ -63,7 +63,7 @@ async function initData() {
   if (datas.model.id > 0) {
     datas.loading = true
     try {
-      const res = await managerRoleApi.adminManagerRoleIdGet(datas.model.id).then(res => res.data)
+      const res = await managerRoleApi.apiAdminManagerManagerRolesIdGet(datas.model.id).then(res => res.data)
       Object.assign(datas.model, res)
     }
     finally {
@@ -93,11 +93,11 @@ async function submitForm() {
   datas.loading = true
   try {
     if (datas.model.id > 0) {
-      await managerRoleApi.adminManagerRoleIdPut(datas.model.id, datas.model)
+      await managerRoleApi.apiAdminManagerManagerRolesIdPut(datas.model.id, datas.model)
       proxy.$message.success(t('manager.role.tips.saveSuccess'))
     }
     else {
-      await managerRoleApi.adminManagerRolePost(datas.model)
+      await managerRoleApi.apiAdminManagerManagerRolesPost(datas.model)
       proxy.$message.success(t('manager.role.tips.addSuccess'))
     }
     emits('saved')

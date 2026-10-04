@@ -10,6 +10,7 @@ namespace Web.Controllers.Dev
     [Area("Dev")]
     [Route("api/dev/[controller]")]
     [ApiController]
+    [ApiExplorerSettings(GroupName = "admin")]
     public class CodeGenController : ControllerBase
     {
         private readonly ICodeGenService _codeGenService;
