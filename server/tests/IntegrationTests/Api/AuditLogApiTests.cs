@@ -10,12 +10,12 @@ namespace IntegrationTests.Api
     /// <summary>
     /// Manager 模块-审计日志 P0 冒烟用例：日志落库可见、分页头、时间过滤、详情与鉴权边界。
     /// </summary>
-    public class ManagerLogApiTests : NeatApiTestBase
+    public class AuditLogApiTests : NeatApiTestBase
     {
         /// <summary>SysUserSeeder 播种的超级管理员对应的管理员记录 Id。</summary>
         private const int SeededSuperAdminManagerId = 1;
 
-        public ManagerLogApiTests(NeatTestFactory factory) : base(factory)
+        public AuditLogApiTests(NeatTestFactory factory) : base(factory)
         {
         }
 
@@ -37,7 +37,7 @@ namespace IntegrationTests.Api
             var first = logs[0];
             first.GetStringOrNull("userName").Should().Be(TestAuth.SuperAdminUser);
             first.GetStringOrNull("method").Should().Be("PATCH");
-            first.GetStringOrNull("path").Should().Contain("/api/admin/manager/IdentityUsers/status/batch");
+            first.GetStringOrNull("path").Should().Contain("/api/admin/identity/IdentityUsers/status/batch");
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace IntegrationTests.Api
         /// </summary>
         private async Task TriggerAuditedWriteAsync()
         {
-            var response = await Client.PatchAsJsonAsync("/api/admin/manager/IdentityUsers/status/batch", new
+            var response = await Client.PatchAsJsonAsync("/api/admin/identity/IdentityUsers/status/batch", new
             {
                 ids = new[] { SeededSuperAdminManagerId },
                 status = 0
