@@ -81,7 +81,7 @@ async function initData() {
   await loadMenu()
   // 加载系统信息
   await proxy.$api.request({
-    url: '/api/admin/system/settings/center/config',
+    url: '/api/admin/system/config/site-base',
     success(res) {
       datas.config = res.data
     },

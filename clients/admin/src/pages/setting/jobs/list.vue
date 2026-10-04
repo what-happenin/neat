@@ -23,7 +23,7 @@ const datas = reactive({
 })
 
 async function initData() {
-  const baseUrl = `/system/jobs`
+  const baseUrl = `/api/admin/system/jobs`
   const query = {
     keyword: datas.keyword,
     category: datas.category,

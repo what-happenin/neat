@@ -25,7 +25,7 @@ export const useEnumStore = defineStore('enums', {
 
       return new Promise((resolve) => {
         http.request({
-          url: `/api/common/enums/${enumName}`,
+          url: `/api/admin/system/enums/${enumName}`,
           success: (res) => {
             const list = res.data || []
             this.dict[enumName] = list
@@ -53,7 +53,7 @@ export const useEnumStore = defineStore('enums', {
 
       return new Promise((resolve) => {
         http.request({
-          url: `/api/common/enums/batch?names=${missing.join(',')}`,
+          url: `/api/admin/system/enums/batch?names=${missing.join(',')}`,
           success: (res) => {
             const data = res.data || {}
             // 处理后端返回可能的大小写问题 (e.g. questionType vs QuestionType)
