@@ -3,7 +3,10 @@ import { Configuration } from './generated/system'
 
 // 默认配置
 const config = new Configuration({
-  basePath: '', // 已经在 http.js 中配置了 baseURL，这里置空或保持一致
+  // 刻意留空：表示生成客户端不额外加前缀，前缀统一由 http.js 的 axios baseURL 提供。
+  // 注意：common.ts 的 createRequestFunction 必须用 ??（而非 ||）判断本字段，
+  // 否则空串会被当作假值跳过、回退到 axios baseURL 再叠加一次，导致 URL 多一层 /api 而 404。
+  basePath: '',
 })
 
 /**
