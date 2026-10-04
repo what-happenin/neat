@@ -5,7 +5,8 @@
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
 
     <!-- 忽略常见警告 -->
-    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CS0618;CA1031</NoWarn>
+    <!-- NU1608: Pomelo 9.0.0 依赖 EF Core 9，而本项目已升到 EF Core 10；待 Pomelo 发布 EF Core 10 版后移除本抑制 -->
+    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CS0618;CA1031;NU1608</NoWarn>
     <!-- CS1591: 缺少 XML 文档注释 -->
     <!-- CS0108: 成员隐藏继承成员（主构造函数参数与基类字段同名） -->
     <!-- CS9113: 主构造函数参数未读（用于依赖注入传递） -->
