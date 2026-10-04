@@ -57,7 +57,7 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(userName, realName: "冒烟详情");
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.GetAsync($"/admin/manager/{id}");
+            var response = await Client.GetAsync($"/api/admin/manager/managers/{id}");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var detail = await response.ReadAsJsonAsync();
@@ -73,7 +73,7 @@ namespace IntegrationTests.Api
             var userName = NewUserName("p0list");
             await CreateAdminAsync(userName);
 
-            var response = await Client.GetAsync($"/admin/manager?keyword={userName}&pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync($"/api/admin/manager/managers?keyword={userName}&pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.GetPaginationTotalCount().Should().Be(1);
@@ -92,7 +92,7 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(userName);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PutAsJsonAsync($"/admin/manager/{id}", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/manager/managers/{id}", new
             {
                 userName,
                 email = $"{userName}@neat.test",
@@ -103,7 +103,7 @@ namespace IntegrationTests.Api
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/admin/manager/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/managers/{id}")).ReadAsJsonAsync();
             detail.GetStringOrNull("realName").Should().Be("改后的姓名");
         }
 
@@ -116,7 +116,7 @@ namespace IntegrationTests.Api
             var id = created.GetRequiredInt32("id");
 
             // 3 = 禁用（UserAccountStatus.Disable）
-            var response = await Client.PatchAsJsonAsync("/admin/manager/status/batch", new
+            var response = await Client.PatchAsJsonAsync("/api/admin/manager/managers/status/batch", new
             {
                 ids = new[] { id },
                 status = 3
@@ -124,7 +124,7 @@ namespace IntegrationTests.Api
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/admin/manager/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/managers/{id}")).ReadAsJsonAsync();
             detail.GetRequiredInt32("status").Should().Be(3);
 
             // 禁用账号不可再登录
@@ -141,7 +141,7 @@ namespace IntegrationTests.Api
             var id = created.GetRequiredInt32("id");
             var userId = created.GetRequiredInt32("userId");
 
-            var response = await Client.DeleteAsync($"/admin/manager/{id}");
+            var response = await Client.DeleteAsync($"/api/admin/manager/managers/{id}");
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -158,7 +158,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.PostAsJsonAsync("/admin/manager", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
             {
                 userName = NewUserName("p0badrole"),
                 email = $"p0badrole{TestId.UniqueSuffix()}@neat.test",
@@ -178,7 +178,7 @@ namespace IntegrationTests.Api
             var userName = NewUserName("p0dup");
             await CreateAdminAsync(userName);
 
-            var response = await Client.PostAsJsonAsync("/admin/manager", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
             {
                 userName,
                 email = $"p0dup{TestId.UniqueSuffix()}@neat.test",
@@ -198,7 +198,7 @@ namespace IntegrationTests.Api
             // 一次已登录的写操作（GlobalRequestFilter 仅记录已登录用户的写/错请求）
             await CreateAdminAsync(NewUserName("p0audit"));
 
-            var response = await Client.GetAsync($"/admin/manager/log?keyword={TestAuth.SuperAdminUser}&pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync($"/api/admin/manager/manager-logs?keyword={TestAuth.SuperAdminUser}&pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.GetPaginationTotalCount().Should().BeGreaterThan(0, "超管的写操作应被审计日志记录");
@@ -213,7 +213,7 @@ namespace IntegrationTests.Api
         {
             Client.DefaultRequestHeaders.Authorization = null;
 
-            var response = await Client.GetAsync("/admin/manager?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/manager/managers?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -224,7 +224,7 @@ namespace IntegrationTests.Api
             // admin = SystemAdmin 角色，未分配任何权限 Claim，应被授权过滤器拒绝
             await Auth.LoginAsAsync("admin", TestAuth.DefaultPassword);
 
-            var response = await Client.GetAsync("/admin/manager?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/manager/managers?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
             (await response.ReadAsJsonAsync()).GetRequiredInt32("code").Should().Be(40300);
@@ -238,13 +238,13 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(userName);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PatchAsJsonAsync($"/admin/manager/{id}", new[]
+            var response = await Client.PatchJsonPatchAsync($"/api/admin/manager/managers/{id}", new[]
             {
                 new { op = "replace", path = "/realName", value = "补丁后的姓名" }
             });
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-            var detail = await (await Client.GetAsync($"/admin/manager/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/managers/{id}")).ReadAsJsonAsync();
             detail.GetStringOrNull("realName").Should().Be("补丁后的姓名");
         }
 
@@ -257,7 +257,7 @@ namespace IntegrationTests.Api
             var id1 = first.GetRequiredInt32("id");
             var id2 = second.GetRequiredInt32("id");
 
-            var response = await Client.DeleteAsync($"/admin/manager/batch?ids={id1}&ids={id2}");
+            var response = await Client.DeleteAsync($"/api/admin/manager/managers/batch?ids={id1}&ids={id2}");
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
             await WithScope(async sp =>
@@ -288,7 +288,7 @@ namespace IntegrationTests.Api
             var created = await CreateAdminAsync(NewUserName("p0unlock"));
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PostAsync($"/admin/manager/{id}/unlock", null);
+            var response = await Client.PostAsync($"/api/admin/manager/managers/{id}/unlock", null);
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -298,11 +298,11 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var export = await Client.GetAsync("/admin/manager/export");
+            var export = await Client.GetAsync("/api/admin/manager/managers/export");
             export.StatusCode.Should().Be(HttpStatusCode.OK);
             (await export.Content.ReadAsByteArrayAsync()).Length.Should().BeGreaterThan(0);
 
-            var template = await Client.GetAsync("/admin/manager/import/template?format=xlsx");
+            var template = await Client.GetAsync("/api/admin/manager/managers/import/template?format=xlsx");
             template.StatusCode.Should().Be(HttpStatusCode.OK);
             (await template.Content.ReadAsByteArrayAsync()).Length.Should().BeGreaterThan(0);
         }
@@ -316,7 +316,7 @@ namespace IntegrationTests.Api
         /// <summary>创建管理员并返回响应 JSON（断言 200）。</summary>
         private async Task<JsonElement> CreateAdminAsync(string userName, string? realName = null, int roleId = SystemAdminRoleId)
         {
-            var response = await Client.PostAsJsonAsync("/admin/manager", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/managers", new
             {
                 userName,
                 email = $"{userName}@neat.test",

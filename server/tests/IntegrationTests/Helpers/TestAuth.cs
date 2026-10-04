@@ -19,17 +19,14 @@ namespace IntegrationTests.Helpers
         /// <summary>超级管理员（DataScope.All、IsSuperAdmin）。</summary>
         public const string SuperAdminUser = "superadmin";
 
-        /// <summary>系统管理员（DataScope.All）。</summary>
+        /// <summary>系统管理员（DataScope.All，Org 1000）。</summary>
         public const string SystemAdminUser = "admin";
 
-        /// <summary>校级管理员（Org 100，OrgAndChild）——用于数据权限边界测试。</summary>
-        public const string SchoolAdminUser = "schooladmin";
+        /// <summary>审计人员（Auditor 角色，无任何权限 Claim）——用于授权生效与越权 403 断言。</summary>
+        public const string TeacherUser = "auditor";
 
-        /// <summary>教师（Org 111，Self）——用于最小数据范围测试。</summary>
-        public const string TeacherUser = "teacher";
-
-        /// <summary>普通员工（Org 10311，Self，Employee 角色无任何权限 Claim）——用于越权 403 断言。</summary>
-        public const string EmployeeUser = "sales";
+        /// <summary>运维人员（Operator 角色，无任何权限 Claim）——用于越权 403 断言（与授权用例的账号隔离）。</summary>
+        public const string EmployeeUser = "operator";
 
         private readonly NeatTestFactory _factory;
         private readonly HttpClient _client;
@@ -73,6 +70,10 @@ namespace IntegrationTests.Helpers
         /// </summary>
         public async Task<HttpResponseMessage> PostLoginAsync(string userName, string password)
         {
+            // 登录为匿名接口，且后端数据范围中间件会按「当前已认证用户」施加组织过滤；
+            // 若沿用上一个账号的 Bearer 头，登录时查找用户会被数据范围过滤而产生 400，故先清空。
+            _client.DefaultRequestHeaders.Authorization = null;
+
             // 登录接口校验验证码：向缓存写入 CodeKey->CodeValue，与生产 VerifyCode 流程一致。
             var cache = _factory.Services.GetRequiredService<ICacheService>();
             var codeKey = Guid.NewGuid().ToString("N");

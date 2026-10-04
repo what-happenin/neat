@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
@@ -9,7 +8,7 @@ using IntegrationTests.Setup;
 namespace IntegrationTests.Api
 {
     /// <summary>
-    /// System 模块-配置与站点 P0 冒烟用例：全局配置读写与缓存刷新、站点 CRUD、鉴权边界。
+    /// System 模块-配置 P0 冒烟用例：全局配置读写与缓存刷新、鉴权边界。
     /// </summary>
     public class SystemConfigApiTests : NeatApiTestBase
     {
@@ -17,7 +16,7 @@ namespace IntegrationTests.Api
         {
         }
 
-        #region (Site)
+        #region (SiteBaseConfig)
         [Fact]
         public async Task SiteBaseConfig_SaveThenGet_ShouldRoundTripAndRefreshCache()
         {
@@ -64,110 +63,15 @@ namespace IntegrationTests.Api
             (await Client.GetAsync("/api/admin/system/config/site-base")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
-        [Fact]
-        public async Task Sites_CreateUpdateDelete_ShouldRoundTrip()
-        {
-            await Auth.LoginAsSuperAdminAsync();
-            var suffix = TestId.UniqueSuffix();
-            var name = "p0site" + suffix;
-
-            // 1) 创建
-            var create = await Client.PostAsJsonAsync("/api/admin/system/sites", new
-            {
-                name,
-                dirPath = "p0" + suffix,
-                title = "P0 冒烟站点"
-            });
-            create.StatusCode.Should().Be(HttpStatusCode.OK, await create.Content.ReadAsStringAsync());
-            var created = await create.ReadAsJsonAsync();
-            var siteId = created.GetRequiredInt32("id");
-
-            // 2) 分页列表包含新站点（分页信息走 x-pagination 头）
-            var listResponse = await Client.GetAsync($"/api/admin/system/sites?pageIndex=1&pageSize=50");
-            listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            listResponse.GetPaginationTotalCount().Should().BeGreaterThanOrEqualTo(2, "基线上已有 1 个播种站点，加上新建的应至少 2 个");
-
-            // 3) 更新标题
-            var update = await Client.PutAsJsonAsync($"/api/admin/system/sites/{siteId}", new
-            {
-                name,
-                dirPath = "p0" + suffix,
-                title = "P0 冒烟站点-已更新"
-            });
-            update.StatusCode.Should().Be(HttpStatusCode.NoContent);
-
-            var detail = await (await Client.GetAsync($"/api/admin/system/sites/{siteId}")).ReadAsJsonAsync();
-            detail.GetStringOrNull("title").Should().Be("P0 冒烟站点-已更新");
-
-            // 4) 删除
-            var delete = await Client.DeleteAsync($"/api/admin/system/sites/{siteId}");
-            delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
-
-            var afterDelete = await Client.GetAsync($"/api/admin/system/sites/{siteId}");
-            afterDelete.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        }
-
-        [Fact]
-        public async Task Sites_GetListWithoutPermission_ShouldReturn403()
-        {
-            await Auth.LoginAsAsync(TestAuth.EmployeeUser);
-
-            var response = await Client.GetAsync("/api/admin/system/sites?pageIndex=1&pageSize=10");
-
-            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        }
-
-        [Fact]
-        public async Task Sites_CountTopListAndDetail_ShouldReturnOk()
-        {
-            await Auth.LoginAsSuperAdminAsync();
-
-            (await Client.GetAsync("/api/admin/system/sites/view/count")).StatusCode.Should().Be(HttpStatusCode.OK);
-
-            var topList = await Client.GetAsync("/api/admin/system/sites/view/5");
-            topList.StatusCode.Should().Be(HttpStatusCode.OK);
-            (await topList.ReadAsJsonAsync()).ValueKind.Should().Be(JsonValueKind.Array);
-
-            var detail = await Client.GetAsync("/api/admin/system/sites/1");
-            detail.StatusCode.Should().Be(HttpStatusCode.OK);
-            (await detail.ReadAsJsonAsync()).GetRequiredInt32("id").Should().Be(1);
-        }
-
-        [Fact]
-        public async Task Sites_PatchAndDeleteByIds_ShouldWork()
-        {
-            await Auth.LoginAsSuperAdminAsync();
-            var suffix = TestId.UniqueSuffix();
-            var name = "p0sitepatch" + suffix;
-
-            var create = await Client.PostAsJsonAsync("/api/admin/system/sites", new
-            {
-                name,
-                dirPath = "p0p" + suffix,
-                title = "P0 补丁站点"
-            });
-            create.StatusCode.Should().Be(HttpStatusCode.OK, await create.Content.ReadAsStringAsync());
-            var siteId = (await create.ReadAsJsonAsync()).GetRequiredInt32("id");
-
-            var patch = await Client.PatchAsJsonAsync($"/api/admin/system/sites/{siteId}", new[]
-            {
-                new { op = "replace", path = "/title", value = "补丁后的站点" }
-            });
-            patch.StatusCode.Should().Be(HttpStatusCode.NoContent);
-
-            var detail = await (await Client.GetAsync($"/api/admin/system/sites/{siteId}")).ReadAsJsonAsync();
-            detail.GetStringOrNull("title").Should().Be("补丁后的站点");
-
-            var delete = await Client.DeleteAsync($"/api/admin/system/sites?Ids={siteId}");
-            delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        }
+        // 说明：原「站点(Site)」域已随控制器分域重构整体删除（无对应控制器/服务），
+        // 相关 Sites_* 用例（CRUD/权限/批量）一并移除；站点基础信息读取仍由 site-base 配置用例覆盖。
         #endregion
 
         [Theory]
         [InlineData("email")]
         [InlineData("sms")]
         [InlineData("storage")]
-        [InlineData("member")]
+        [InlineData("register")]
         public async Task ConfigSections_GetThenSave_ShouldRoundTrip(string section)
         {
             await Auth.LoginAsSuperAdminAsync();

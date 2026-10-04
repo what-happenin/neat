@@ -168,7 +168,7 @@ namespace IntegrationTests.Api
             var created = await CreateOrgAsync("P0补丁组织" + suffix, "p0orgpatch" + suffix, RootCompanyId);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PatchAsJsonAsync($"/api/admin/system/sys-org/{id}", new[]
+            var response = await Client.PatchJsonPatchAsync($"/api/admin/system/sys-org/{id}", new[]
             {
                 new { op = "replace", path = "/sortOrder", value = 42 }
             });

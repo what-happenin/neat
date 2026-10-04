@@ -31,7 +31,7 @@ namespace IntegrationTests.Api
             child.GetRequiredInt32("parentId").Should().Be(parentId);
 
             // 树形查询：父子节点在返回的树中形成层级
-            var tree = await (await Client.GetAsync("/admin/manager/menu")).ReadAsJsonAsync();
+            var tree = await (await Client.GetAsync("/api/admin/manager/manager-menus")).ReadAsJsonAsync();
             tree.ValueKind.Should().Be(JsonValueKind.Array);
 
             var parentNode = FindNode(tree, parentCode);
@@ -47,7 +47,7 @@ namespace IntegrationTests.Api
             var created = await CreateMenuAsync(code, "P0 排序菜单", parentId: 0);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.PutAsJsonAsync($"/admin/manager/menu/{id}", new
+            var response = await Client.PutAsJsonAsync($"/api/admin/manager/manager-menus/{id}", new
             {
                 parentId = 0,
                 code,
@@ -59,7 +59,7 @@ namespace IntegrationTests.Api
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await (await Client.GetAsync($"/admin/manager/menu/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/manager-menus/{id}")).ReadAsJsonAsync();
             detail.GetRequiredInt32("sortOrder").Should().Be(7);
         }
 
@@ -71,10 +71,10 @@ namespace IntegrationTests.Api
             var created = await CreateMenuAsync(code, "P0 待删菜单", parentId: 0);
             var id = created.GetRequiredInt32("id");
 
-            var response = await Client.DeleteAsync($"/admin/manager/menu/{id}");
+            var response = await Client.DeleteAsync($"/api/admin/manager/manager-menus/{id}");
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var detail = await Client.GetAsync($"/admin/manager/menu/{id}");
+            var detail = await Client.GetAsync($"/api/admin/manager/manager-menus/{id}");
             detail.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
@@ -85,7 +85,7 @@ namespace IntegrationTests.Api
             var code = NewCode("p0menudup");
             await CreateMenuAsync(code, "P0 重复标识菜单", parentId: 0);
 
-            var response = await Client.PostAsJsonAsync("/admin/manager/menu", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/manager-menus", new
             {
                 parentId = 0,
                 code,
@@ -101,7 +101,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.PostAsJsonAsync("/admin/manager/menu", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/manager-menus", new
             {
                 parentId = 0,
                 code = NewCode("p0menunoname"),
@@ -117,7 +117,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.PostAsJsonAsync("/admin/manager/menu", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/manager-menus", new
             {
                 parentId = 0,
                 code = NewCode("p0menuperm"),
@@ -135,7 +135,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsAsync(TestAuth.TeacherUser);
 
-            var response = await Client.PostAsJsonAsync("/admin/manager/menu", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/manager-menus", new
             {
                 parentId = 0,
                 code = NewCode("p0menu403"),
@@ -154,17 +154,17 @@ namespace IntegrationTests.Api
             var created = await CreateMenuAsync(code, "P0 补丁菜单", parentId: 0);
             var id = created.GetRequiredInt32("id");
 
-            var patch = await Client.PatchAsJsonAsync($"/admin/manager/menu/{id}", new[]
+            var patch = await Client.PatchJsonPatchAsync($"/api/admin/manager/manager-menus/{id}", new[]
             {
                 new { op = "replace", path = "/sortOrder", value = 11 }
             });
             patch.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var detail = await (await Client.GetAsync($"/admin/manager/menu/{id}")).ReadAsJsonAsync();
+            var detail = await (await Client.GetAsync($"/api/admin/manager/manager-menus/{id}")).ReadAsJsonAsync();
             detail.GetRequiredInt32("sortOrder").Should().Be(11);
 
             // 批量删除（Ids 为逗号分隔字符串）
-            var delete = await Client.DeleteAsync($"/admin/manager/menu?Ids={id}");
+            var delete = await Client.DeleteAsync($"/api/admin/manager/manager-menus?Ids={id}");
             delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
@@ -177,7 +177,7 @@ namespace IntegrationTests.Api
         /// <summary>新增菜单并返回响应 JSON（断言 200）。</summary>
         private async Task<JsonElement> CreateMenuAsync(string code, string name, int parentId)
         {
-            var response = await Client.PostAsJsonAsync("/admin/manager/menu", new
+            var response = await Client.PostAsJsonAsync("/api/admin/manager/manager-menus", new
             {
                 parentId,
                 code,

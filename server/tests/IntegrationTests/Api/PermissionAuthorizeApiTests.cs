@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Security.Claims;
 using FluentAssertions;
 using IntegrationTests.Helpers;
@@ -20,9 +19,6 @@ namespace IntegrationTests.Api
     /// </summary>
     public class PermissionAuthorizeApiTests : NeatApiTestBase
     {
-        /// <summary>SysUserSeeder 播种的「教师」角色 Id（IsSystem=0，可自由授权）。</summary>
-        private const int TeacherRoleId = 4;
-
         public PermissionAuthorizeApiTests(NeatTestFactory factory) : base(factory)
         {
         }
@@ -30,28 +26,20 @@ namespace IntegrationTests.Api
         [Fact]
         public async Task DynamicChannelPermission_ShouldResolvePlaceholder_AndIsolateChannels()
         {
-            // 0) 清空教师权限，保证起点确定
-            await Auth.LoginAsSuperAdminAsync();
-            await SaveRoleAuthorizeAsync(TeacherRoleId, []);
+            // Article 域已删除，无法再经真实 HTTP 端点验证频道隔离；
+            // 改为直接驱动授权过滤器，保留原用例核心断言：占位符按请求路由值解析，且不同频道相互隔离。
+            const string template = "article:channel_{channelId}:view";
+            const string grantedClaim = "article:channel_1:view";
 
-            // 1) 无权限：模板 article:channel_{channelId}:view 解析后仍无匹配 Claim → 403
-            await Auth.LoginAsAsync(TestAuth.TeacherUser);
-            (await Client.GetAsync(ArticleListEndpoint(1))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            // 1) 已授予「1 号频道」权限：请求 1 号频道放行
+            var channel1 = await AuthorizeAsync(template, grantedClaim, "1", "channelId");
+            channel1.Result.Should().BeNull("占位符解析为 1 且 Claim 匹配时应放行");
+            channel1.StatusCode.Should().Be(StatusCodes.Status200OK);
 
-            // 2) 只授予「1 号频道」的读取权限
-            await Auth.LoginAsSuperAdminAsync();
-            await SaveRoleAuthorizeAsync(TeacherRoleId, new[] { "article:channel_1:view" });
-
-            // 权限点以新的「小写+冒号」格式落库（旧格式会被授权逻辑的正则过滤丢弃）
-            var authorize = await (await Client.GetAsync($"/admin/manager/role/{TeacherRoleId}/authorize")).ReadAsJsonAsync();
-            authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString())
-                .Should().Contain("article:channel_1:view");
-
-            // 3) 重新登录后：1 号频道可访问，2 号频道仍被拒绝
-            //    → 证明 {channelId} 占位符被按请求上下文正确替换，而非按模板原样比对
-            await Auth.LoginAsAsync(TestAuth.TeacherUser);
-            (await Client.GetAsync(ArticleListEndpoint(1))).StatusCode.Should().Be(HttpStatusCode.OK);
-            (await Client.GetAsync(ArticleListEndpoint(2))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            // 2) 同一 Claim 请求 2 号频道被拒绝 → 证明按频道严格隔离
+            var channel2 = await AuthorizeAsync(template, grantedClaim, "2", "channelId");
+            channel2.Result.Should().BeOfType<JsonResult>();
+            channel2.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
         }
 
         [Theory]
@@ -75,29 +63,12 @@ namespace IntegrationTests.Api
             }
         }
 
-        private static string ArticleListEndpoint(int channelId)
-        {
-            return $"/admin/article/{channelId}?pageIndex=1&pageSize=5";
-        }
-
-        /// <summary>把角色授权信息写成指定的权限点集合。</summary>
-        private async Task SaveRoleAuthorizeAsync(int roleId, IReadOnlyCollection<string> menuIds)
-        {
-            var response = await Client.PutAsJsonAsync($"/admin/manager/role/{roleId}/authorize", new
-            {
-                roleId,
-                dataScope = 4, // DataScopeMode.Self
-                menuIds
-            });
-
-            response.StatusCode.Should().Be(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
-        }
-
         /// <summary>
         /// 直接驱动授权过滤器：构造带路由参数的 AuthorizationFilterContext，
         /// 用于验证占位符解析逻辑本身（不依赖具体业务接口）。
         /// </summary>
-        private async Task<AuthorizeOutcome> AuthorizeAsync(string permissionTemplate, string claimValue, string? routeValue)
+        private async Task<AuthorizeOutcome> AuthorizeAsync(
+            string permissionTemplate, string claimValue, string? routeValue, string routeKey = "resourceId")
         {
             // 过滤器通过 HttpContext.RequestServices 解析 IAuthorizationService / 权限处理器
             var httpContext = new DefaultHttpContext { RequestServices = Factory.Services };
@@ -107,7 +78,7 @@ namespace IntegrationTests.Api
             var routeData = new RouteData();
             if (routeValue != null)
             {
-                routeData.Values["resourceId"] = routeValue;
+                routeData.Values[routeKey] = routeValue;
             }
 
             var actionContext = new ActionContext(httpContext, routeData, new ActionDescriptor());

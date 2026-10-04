@@ -79,5 +79,19 @@ namespace IntegrationTests.Helpers
         {
             return element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.True;
         }
+
+        /// <summary>
+        /// 发送 JSON Patch（RFC 6902）PATCH 请求。
+        /// <para>MVC 对 <c>JsonPatchDocument</c> 的输入格式化器只接受媒体类型
+        /// <c>application/json-patch+json</c>，直接用 <c>PatchAsJsonAsync</c>（application/json）
+        /// 会被拒为 415，故此处显式指定媒体类型以贴合真实接口契约。</para>
+        /// </summary>
+        public static Task<HttpResponseMessage> PatchJsonPatchAsync(
+            this HttpClient client, string requestUri, object patchDocument)
+        {
+            var json = JsonSerializer.Serialize(patchDocument, patchDocument.GetType());
+            var content = new StringContent(json, Encoding.UTF8, "application/json-patch+json");
+            return client.PatchAsync(requestUri, content);
+        }
     }
 }

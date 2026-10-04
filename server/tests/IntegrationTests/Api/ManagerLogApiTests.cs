@@ -25,7 +25,7 @@ namespace IntegrationTests.Api
             await Auth.LoginAsSuperAdminAsync();
             await TriggerAuditedWriteAsync();
 
-            var response = await Client.GetAsync($"/admin/manager/log?keyword={TestAuth.SuperAdminUser}&pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync($"/api/admin/manager/manager-logs?keyword={TestAuth.SuperAdminUser}&pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.GetPaginationTotalCount().Should().BeGreaterThan(0);
@@ -37,7 +37,7 @@ namespace IntegrationTests.Api
             var first = logs[0];
             first.GetStringOrNull("userName").Should().Be(TestAuth.SuperAdminUser);
             first.GetStringOrNull("method").Should().Be("PATCH");
-            first.GetStringOrNull("path").Should().Contain("/admin/manager/status/batch");
+            first.GetStringOrNull("path").Should().Contain("/api/admin/manager/managers/status/batch");
         }
 
         [Fact]
@@ -47,7 +47,7 @@ namespace IntegrationTests.Api
             await TriggerAuditedWriteAsync();
 
             var response = await Client.GetAsync(
-                "/admin/manager/log?pageIndex=1&pageSize=10&startTime=2030-01-01&endTime=2030-12-31");
+                "/api/admin/manager/manager-logs?pageIndex=1&pageSize=10&startTime=2030-01-01&endTime=2030-12-31");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.GetPaginationTotalCount().Should().Be(0);
@@ -60,11 +60,11 @@ namespace IntegrationTests.Api
             await Auth.LoginAsSuperAdminAsync();
             await TriggerAuditedWriteAsync();
 
-            var list = await (await Client.GetAsync($"/admin/manager/log?keyword={TestAuth.SuperAdminUser}&pageIndex=1&pageSize=10"))
+            var list = await (await Client.GetAsync($"/api/admin/manager/manager-logs?keyword={TestAuth.SuperAdminUser}&pageIndex=1&pageSize=10"))
                 .ReadAsJsonAsync();
             var logId = list[0].GetRequiredInt32("id");
 
-            var response = await Client.GetAsync($"/admin/manager/log/{logId}");
+            var response = await Client.GetAsync($"/api/admin/manager/manager-logs/{logId}");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             (await response.ReadAsJsonAsync()).GetRequiredInt32("id").Should().Be(logId);
@@ -75,7 +75,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.GetAsync("/admin/manager/log/2147483000");
+            var response = await Client.GetAsync("/api/admin/manager/manager-logs/2147483000");
 
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
@@ -85,7 +85,7 @@ namespace IntegrationTests.Api
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var response = await Client.DeleteAsync("/admin/manager/log");
+            var response = await Client.DeleteAsync("/api/admin/manager/manager-logs");
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -95,7 +95,7 @@ namespace IntegrationTests.Api
         {
             Client.DefaultRequestHeaders.Authorization = null;
 
-            var response = await Client.GetAsync("/admin/manager/log?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/manager/manager-logs?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -106,7 +106,7 @@ namespace IntegrationTests.Api
             // 使用 Employee 角色账号：该角色不参与任何其它用例的权限分配，结果稳定
             await Auth.LoginAsAsync(TestAuth.EmployeeUser);
 
-            var response = await Client.GetAsync("/admin/manager/log?pageIndex=1&pageSize=10");
+            var response = await Client.GetAsync("/api/admin/manager/manager-logs?pageIndex=1&pageSize=10");
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
@@ -117,7 +117,7 @@ namespace IntegrationTests.Api
         /// </summary>
         private async Task TriggerAuditedWriteAsync()
         {
-            var response = await Client.PatchAsJsonAsync("/admin/manager/status/batch", new
+            var response = await Client.PatchAsJsonAsync("/api/admin/manager/managers/status/batch", new
             {
                 ids = new[] { SeededSuperAdminManagerId },
                 status = 0
