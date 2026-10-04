@@ -128,24 +128,46 @@ Write-Host "   执行命令: $sshCmd"
 ssh $User@$ServerIP $sshCmd
 $deployRc = $LASTEXITCODE
 
-# 3. 结果体检
+# 3. 结果体检（轮询等待，避免「容器还没起完就判失败」）
 #    为什么不能只看 compose 退出码：编排里写死了 container_name，compose 重建容器时要先把旧容器
 #    改名腾位，这一步可能撞名并让 compose 返回非 0——但新容器其实已正常替换并跑起来了（实测出现过）。
 #    故这里以目标容器的真实状态作为最终判据。
+#    为什么要轮询：docker compose up -d 一返回就立刻 inspect 时，容器往往还停在 starting，
+#    健康检查尚未通过，此刻体检必然误判失败。这里改为「最多等 120 秒、每 5 秒复查一次」，
+#    直到所有目标容器 running 且健康为 healthy/无（未配健康检查）才判通过。
 #    注意：刻意只用最简单的 docker inspect 形式（不含 $( ) 与 shell 变量）——复杂命令经
 #    PowerShell → ssh 传参时引号会被层层吃掉，导致命令根本没执行（实测踩过这个坑）。
 $verifyCmd = "docker inspect --format '{{.Name}} 状态={{.State.Status}} 健康={{if .State.Health}}{{.State.Health.Status}}{{else}}无{{end}}' $targetServices"
 
-Write-Host "`n3. 结果体检..."
-$verifyOut = @(ssh $User@$ServerIP $verifyCmd)
+Write-Host "`n3. 结果体检（最多等待 120 秒）..."
+$deadline = (Get-Date).AddSeconds(120)
+$verifyOut = @()
+while ($true) {
+    $verifyOut = @(ssh $User@$ServerIP $verifyCmd)
+
+    # 判据：至少探测到一个目标容器，且全部 running、健康值不为 starting/unhealthy
+    $notRunning = @($verifyOut | Where-Object { $_ -notmatch '状态=running' })
+    $unhealthy  = @($verifyOut | Where-Object { $_ -match '健康=(starting|unhealthy)' })
+    if ($verifyOut.Count -gt 0 -and $notRunning.Count -eq 0 -and $unhealthy.Count -eq 0) {
+        break
+    }
+
+    if ((Get-Date) -ge $deadline) {
+        break
+    }
+
+    Write-Host "  容器尚未就绪，5 秒后复查..." -ForegroundColor DarkGray
+    Start-Sleep -Seconds 5
+}
+
 $verifyOut | ForEach-Object { Write-Host "  $_" }
 
-# 任一目标容器不是 running 即判失败；健康值仅作展示（compose 已通过 depends_on 等待过 healthy）
 $notRunning = @($verifyOut | Where-Object { $_ -notmatch '状态=running' })
-$deployOk = ($verifyOut.Count -gt 0 -and $notRunning.Count -eq 0)
+$unhealthy  = @($verifyOut | Where-Object { $_ -match '健康=(starting|unhealthy)' })
+$deployOk = ($verifyOut.Count -gt 0 -and $notRunning.Count -eq 0 -and $unhealthy.Count -eq 0)
 
 if (-not $deployOk) {
-    Write-Host "`n[错误] 部署失败：目标容器未处于 running（compose 退出码 $deployRc）。" -ForegroundColor Red
+    Write-Host "`n[错误] 部署失败：等待 120 秒后目标容器仍未全部就绪（compose 退出码 $deployRc）。" -ForegroundColor Red
     exit 1
 }
 
