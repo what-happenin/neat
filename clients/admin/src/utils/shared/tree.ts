@@ -4,18 +4,34 @@
  */
 
 /**
+ * 树节点通用形状：允许承载任意业务字段，选中态以可选字段表达
+ */
+export interface TreeNode {
+  isSelected?: boolean
+  _indeterminate?: boolean
+  [key: string]: unknown
+}
+
+/** el-tree 的 Node 对象（本模块仅使用 childNodes / data 两个字段） */
+interface ElTreeNode {
+  data: TreeNode
+  childNodes?: ElTreeNode[]
+}
+
+/**
  * 深度遍历树节点
  * @param {Array} nodes 节点数组
  * @param {Function} cb 回调函数 (node) => {}
  * @param {string} childrenKey 子节点键名，默认 'children'
  */
-export function walk(nodes: any[], cb: (node: any) => void, childrenKey = 'children') {
+export function walk(nodes: TreeNode[], cb: (node: TreeNode) => void, childrenKey = 'children'): void {
   if (!Array.isArray(nodes))
     return
   nodes.forEach((n) => {
     cb && cb(n)
-    if (Array.isArray(n[childrenKey]) && n[childrenKey].length) {
-      walk(n[childrenKey], cb, childrenKey)
+    const children = n[childrenKey]
+    if (Array.isArray(children) && children.length) {
+      walk(children, cb, childrenKey)
     }
   })
 }
@@ -27,16 +43,18 @@ export function walk(nodes: any[], cb: (node: any) => void, childrenKey = 'child
  * @param {string} childrenKey 子节点键名
  * @param {string} resourceKey 资源键名 (可选)
  */
-export function setNodeAndDescendants(nodeData: any, val: boolean, childrenKey = 'children', resourceKey = 'resource') {
+export function setNodeAndDescendants(nodeData: TreeNode, val: boolean, childrenKey = 'children', resourceKey = 'resource'): void {
   nodeData.isSelected = !!val
   nodeData._indeterminate = false
   // 处理资源(如果存在)
-  if (resourceKey && Array.isArray(nodeData[resourceKey])) {
-    nodeData[resourceKey].forEach((r: any) => r.isSelected = !!val)
+  const resources = resourceKey ? nodeData[resourceKey] : undefined
+  if (Array.isArray(resources)) {
+    resources.forEach((r: TreeNode) => r.isSelected = !!val)
   }
   // 递归处理子节点
-  if (Array.isArray(nodeData[childrenKey]) && nodeData[childrenKey].length) {
-    nodeData[childrenKey].forEach((ch: any) => setNodeAndDescendants(ch, val, childrenKey, resourceKey))
+  const children = nodeData[childrenKey]
+  if (Array.isArray(children) && children.length) {
+    children.forEach((ch: TreeNode) => setNodeAndDescendants(ch, val, childrenKey, resourceKey))
   }
 }
 
@@ -47,21 +65,23 @@ export function setNodeAndDescendants(nodeData: any, val: boolean, childrenKey =
  * @param {string} resourceKey 资源键名
  * @returns {object} { any: Boolean, all: Boolean }
  */
-export function computeNodeAggregate(nodeData: any, childrenKey = 'children', resourceKey = 'resource'): { any: boolean; all: boolean } {
+export function computeNodeAggregate(nodeData: TreeNode, childrenKey = 'children', resourceKey = 'resource'): { any: boolean, all: boolean } {
   let any = false
   let all = true
 
   // 1. 检查资源项状态
-  if (resourceKey && Array.isArray(nodeData[resourceKey]) && nodeData[resourceKey].length) {
-    const resAny = nodeData[resourceKey].some((r: any) => !!r.isSelected)
-    const resAll = nodeData[resourceKey].every((r: any) => !!r.isSelected)
+  const resources = resourceKey ? nodeData[resourceKey] : undefined
+  if (Array.isArray(resources) && resources.length) {
+    const resAny = resources.some((r: TreeNode) => !!r.isSelected)
+    const resAll = resources.every((r: TreeNode) => !!r.isSelected)
     any = any || resAny
     all = all && resAll
   }
 
   // 2. 检查子节点状态
-  if (Array.isArray(nodeData[childrenKey]) && nodeData[childrenKey].length) {
-    const childStates = nodeData[childrenKey].map((ch: any) => {
+  const children = nodeData[childrenKey]
+  if (Array.isArray(children) && children.length) {
+    const childStates = children.map((ch: TreeNode) => {
       // 递归计算子节点
       const st = computeNodeAggregate(ch, childrenKey, resourceKey)
       // 同步更新子节点的自身状态（这一步通常是业务逻辑，但也放在这里方便聚合）
@@ -76,7 +96,9 @@ export function computeNodeAggregate(nodeData: any, childrenKey = 'children', re
   }
   else {
     // 叶子节点若无资源，使用自身 isSelected
-    if (!resourceKey || !nodeData[resourceKey] || !nodeData[resourceKey].length) {
+    const res = nodeData[resourceKey]
+    const resIsNonEmptyArray = Array.isArray(res) && res.length > 0
+    if (!resourceKey || !res || !resIsNonEmptyArray) {
       any = any || !!nodeData.isSelected
       all = all && !!nodeData.isSelected
     }
@@ -91,7 +113,7 @@ export function computeNodeAggregate(nodeData: any, childrenKey = 'children', re
  * @param {string} childrenKey 子节点键名
  * @param {string} resourceKey 资源键名
  */
-export function recalcSelf(nodeData: any, childrenKey = 'children', resourceKey = 'resource') {
+export function recalcSelf(nodeData: TreeNode, childrenKey = 'children', resourceKey = 'resource'): void {
   const { any, all } = computeNodeAggregate(nodeData, childrenKey, resourceKey)
   nodeData.isSelected = all
   nodeData._indeterminate = any && !all
@@ -112,7 +134,7 @@ export interface FilterTreeOptions {
  * @param {object} options 配置项 { showCheckedOnly: Boolean, childrenKey: 'children', resourceKey: 'resource', titleKey: 'title' }
  * @returns {boolean} 是否匹配
  */
-export function filterTreeNode(value: string, data: any, node: any, options: FilterTreeOptions = {}) {
+export function filterTreeNode(value: string, data: TreeNode, node: ElTreeNode, options: FilterTreeOptions = {}) {
   const {
     showCheckedOnly = false,
     childrenKey = 'children',
@@ -124,29 +146,31 @@ export function filterTreeNode(value: string, data: any, node: any, options: Fil
 
   // 1. 判断自身是否匹配关键字
   // (1) 标题包含
-  const titleMatch = data[titleKey] && data[titleKey].toLowerCase().includes(text)
+  const title = data[titleKey] as string | undefined
+  const titleMatch = title && title.toLowerCase().includes(text)
   // (2) 资源包含 (如果有资源)
-  const resourceMatch = resourceKey && Array.isArray(data[resourceKey])
-    && data[resourceKey].some((r: any) => (r[titleKey] || '').toLowerCase().includes(text))
+  const resources = resourceKey ? data[resourceKey] : undefined
+  const resourceMatch = resourceKey && Array.isArray(resources)
+    && resources.some((r: TreeNode) => ((r[titleKey] as string | undefined) || '').toLowerCase().includes(text))
 
   const selfMatch = !text || titleMatch || resourceMatch
 
   // 2. 判断是否满足"仅显示已选"
-  const hasResourceSelected = resourceKey && Array.isArray(data[resourceKey])
-    && data[resourceKey].some((r: any) => !!r.isSelected)
+  const hasResourceSelected = resourceKey && Array.isArray(resources)
+    && resources.some((r: TreeNode) => !!r.isSelected)
   const selfSelected = !!data.isSelected || hasResourceSelected
 
   // 若需要仅显示已选，则自身或后代必须有选中
   let passSelected = !showCheckedOnly || selfSelected
   // 如果自身不满足已选条件，看看后代是否满足 (通过 el-tree node.childNodes 检查)
   if (!passSelected && node && Array.isArray(node.childNodes)) {
-    passSelected = node.childNodes.some((cn: any) => filterTreeNode(value, cn.data, cn, options))
+    passSelected = node.childNodes.some((cn: ElTreeNode) => filterTreeNode(value, cn.data, cn, options))
   }
 
   // 3. 关键字匹配：自身或后代任一匹配即可
   let passKeyword = selfMatch
   if (!passKeyword && node && Array.isArray(node.childNodes)) {
-    passKeyword = node.childNodes.some((cn: any) => filterTreeNode(value, cn.data, cn, options))
+    passKeyword = node.childNodes.some((cn: ElTreeNode) => filterTreeNode(value, cn.data, cn, options))
   }
 
   return passSelected && passKeyword
@@ -158,15 +182,16 @@ export function filterTreeNode(value: string, data: any, node: any, options: Fil
  * @param {string} childrenKey
  * @param {string} resourceKey
  */
-export function normalizeTree(nodes: any[], childrenKey = 'children', resourceKey = 'resource') {
+export function normalizeTree(nodes: TreeNode[], childrenKey = 'children', resourceKey = 'resource'): void {
   // 1. 初始化字段
   walk(nodes, (n) => {
     if (typeof n.isSelected === 'undefined')
       n.isSelected = false
     if (typeof n._indeterminate === 'undefined')
       n._indeterminate = false
-    if (resourceKey && Array.isArray(n[resourceKey])) {
-      n[resourceKey].forEach((r: any) => {
+    const resources = resourceKey ? n[resourceKey] : undefined
+    if (Array.isArray(resources)) {
+      resources.forEach((r: TreeNode) => {
         if (typeof r.isSelected === 'undefined')
           r.isSelected = false
       })

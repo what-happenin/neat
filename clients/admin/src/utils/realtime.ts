@@ -1,7 +1,19 @@
-import { useUserStore } from '../stores/user.js'
+import { useUserStore } from '../stores/user'
 import config from '/public/config.js'
 
+/** 事件载荷回调 */
+type EventHandler = (payload: unknown) => void
+/** EventSource 事件分发器 */
+type EventDispatcher = (e: MessageEvent) => void
+
 class RealtimeClient {
+  eventSource: EventSource | null
+  listeners: Map<string, Set<EventHandler>>
+  dispatchers: Map<string, EventDispatcher>
+  reconnectInterval: number
+  isConnecting: boolean
+  manualClose: boolean
+
   constructor() {
     this.eventSource = null
     this.listeners = new Map() // Map<eventName, Set<callback>>
@@ -14,7 +26,7 @@ class RealtimeClient {
   /**
    * 建立连接
    */
-  connect() {
+  connect(): void {
     if (this.eventSource || this.isConnecting)
       return
 
@@ -72,7 +84,7 @@ class RealtimeClient {
    * 关闭连接
    * @param {boolean} manual 是否手动关闭
    */
-  close(manual = true) {
+  close(manual = true): void {
     this.manualClose = manual
     this.isConnecting = false
     if (this.eventSource) {
@@ -84,7 +96,7 @@ class RealtimeClient {
   /**
    * 注册事件监听
    */
-  on(eventName, callback) {
+  on(eventName: string, callback: EventHandler): void {
     if (!this.listeners.has(eventName)) {
       this.listeners.set(eventName, new Set())
       // 如果是新的事件名，且当前已连接，则需要绑定分发器
@@ -92,15 +104,15 @@ class RealtimeClient {
         this.bindDispatcher(eventName)
       }
     }
-    this.listeners.get(eventName).add(callback)
+    this.listeners.get(eventName)!.add(callback)
   }
 
   /**
    * 移除事件监听
    */
-  off(eventName, callback) {
+  off(eventName: string, callback: EventHandler): void {
     if (this.listeners.has(eventName)) {
-      this.listeners.get(eventName).delete(callback)
+      this.listeners.get(eventName)!.delete(callback)
       // 如果该事件没有监听器了，可以选择移除分发器（可选）
     }
   }
@@ -108,12 +120,12 @@ class RealtimeClient {
   /**
    * 内部方法：获取或创建分发器
    */
-  getDispatcher(eventName) {
+  getDispatcher(eventName: string): EventDispatcher {
     if (!this.dispatchers.has(eventName)) {
-      const dispatcher = (e) => {
+      const dispatcher: EventDispatcher = (e) => {
         const callbacks = this.listeners.get(eventName)
         if (callbacks && callbacks.size > 0) {
-          let data = e.data
+          let data: unknown = e.data
           try {
             if (typeof data === 'string') {
               data = JSON.parse(data)
@@ -128,13 +140,13 @@ class RealtimeClient {
       }
       this.dispatchers.set(eventName, dispatcher)
     }
-    return this.dispatchers.get(eventName)
+    return this.dispatchers.get(eventName)!
   }
 
   /**
    * 内部方法：绑定分发器到 EventSource
    */
-  bindDispatcher(eventName) {
+  bindDispatcher(eventName: string): void {
     if (!this.eventSource)
       return
     const dispatcher = this.getDispatcher(eventName)

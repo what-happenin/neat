@@ -1,10 +1,10 @@
-import { getToken, removeToken, setToken } from '../utils/auth.js'
-import { loadEditor, loadFile, replaceEditor } from '../utils/tools.js'
+import { getToken, removeToken, setToken } from '../utils/auth'
+import { loadEditor, loadFile, replaceEditor } from '../utils/tools'
 import config from '/public/config.js'
 
 /**
  * [兼容层] 工具方法集合
- * 请求请直接使用 http.js 导出的 axios 实例，或经由 client-factory 生成的 API 方法。
+ * 请求请直接使用 http.ts 导出的 axios 实例，或经由 client-factory 生成的 API 方法。
  */
 
 export default {

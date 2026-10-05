@@ -15,8 +15,9 @@ const QUOTE_RE = /['"]/g
  * @param {number} bytes - 字节数
  * @returns {string} - 形如 "12.5 MB" 的字符串
  */
-export function formatFileSize(bytes) {
-  if (bytes === undefined || bytes === null || isNaN(bytes))
+export function formatFileSize(bytes: number | null | undefined): string {
+  // isNaN 形参声明为 number，此处仅在非 null/undefined 分支执行，故收窄断言
+  if (bytes === undefined || bytes === null || isNaN(bytes as number))
     return '-'
   if (bytes === 0)
     return '0 B'
@@ -29,7 +30,7 @@ export function formatFileSize(bytes) {
 }
 
 // 预留：根据扩展名判断文件类别（图片/视频/文档/压缩包等）
-export function getFileCategoryByExt(ext) {
+export function getFileCategoryByExt(ext?: string | null): string {
   if (!ext)
     return 'unknown'
   const e = String(ext).replace(LEADING_DOT_RE, '').toLowerCase()
@@ -166,7 +167,25 @@ export function getFileCategoryByExt(ext) {
  *   api: proxy.$api
  * })
  */
-export async function importFile(options) {
+/** 导入配置 */
+export interface ImportFileOptions {
+  /** 导入接口 URL */
+  url: string
+  /** 要上传的文件对象 */
+  file: File
+  /** 额外的表单数据 */
+  extraData?: Record<string, unknown>
+  /** 是否显示全局 loading */
+  loading?: boolean
+  onBefore?: () => void
+  onSuccess?: (result: unknown) => void
+  onError?: (error: unknown) => void
+  onFinally?: () => void
+  /** 项目的 api 实例（当前实现未使用，仅为兼容调用方保留） */
+  api?: unknown
+}
+
+export async function importFile(options: ImportFileOptions): Promise<unknown> {
   const {
     url,
     file,
@@ -183,7 +202,7 @@ export async function importFile(options) {
     return
   }
 
-  let loadingInstance = null
+  let loadingInstance: ReturnType<typeof ElLoading.service> | null = null
   try {
     // 1. 执行导入前回调（设置 loading）
     if (onBefore)
@@ -199,12 +218,13 @@ export async function importFile(options) {
     // 添加额外的表单数据
     Object.entries(extraData).forEach(([key, value]) => {
       if (value !== null && value !== undefined && value !== '') {
-        formData.append(key, value)
+        // FormData 仅接受 string | Blob，运行期由浏览器完成 ToString 转换，此处不做额外处理
+        formData.append(key, value as string | Blob)
       }
     })
 
     // 3. 发起请求（http 拦截器统一处理错误提示与 loading 之外的逻辑）
-    const res = await service({
+    const res = await service<unknown>({
       method: 'post',
       url,
       data: formData,
@@ -233,7 +253,25 @@ export async function importFile(options) {
   }
 }
 
-export async function exportFile(options) {
+/** 导出配置 */
+export interface ExportFileOptions {
+  /** 导出接口 URL */
+  url: string
+  /** 查询参数（自动过滤空值） */
+  params?: Record<string, unknown>
+  /** 自定义文件名（可选） */
+  fileName?: string
+  /** 是否显示全局 loading */
+  loading?: boolean
+  onBefore?: () => void
+  onSuccess?: (fileName: string) => void
+  onError?: (error: unknown) => void
+  onFinally?: () => void
+  /** 项目的 api 实例（当前实现未使用，仅为兼容调用方保留） */
+  api?: unknown
+}
+
+export async function exportFile(options: ExportFileOptions): Promise<void> {
   const {
     url,
     params = {},
@@ -245,7 +283,7 @@ export async function exportFile(options) {
     onFinally,
   } = options
 
-  let loadingInstance = null
+  let loadingInstance: ReturnType<typeof ElLoading.service> | null = null
   try {
     // 1. 执行导出前回调（设置 loading）
     if (onBefore)
@@ -257,7 +295,8 @@ export async function exportFile(options) {
     // 2. 构建查询字符串（过滤 null/undefined/空串）
     const queryParams = Object.entries(params)
       .filter(([, value]) => value !== null && value !== undefined && value !== '')
-      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      // 过滤后仅剩可被 encodeURIComponent 接受的基础类型，此处收窄断言
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value as string | number | boolean)}`)
       .join('&')
 
     let fullUrl = url
@@ -267,7 +306,7 @@ export async function exportFile(options) {
     }
 
     // 3. 以 blob 形式下载
-    const res = await service({ method: 'get', url: fullUrl, responseType: 'blob', returnRaw: true })
+    const res = await service<Blob>({ method: 'get', url: fullUrl, responseType: 'blob', returnRaw: true })
 
     // 4. 获取文件名（优先解析 RFC 5987 标准的 filename*，支持 UTF-8 中文文件名）
     let downloadFileName = fileName
@@ -287,9 +326,10 @@ export async function exportFile(options) {
         if (!downloadFileName) {
           const filenameMatch = contentDisposition.match(FILENAME_RE)
           if (filenameMatch && filenameMatch[1]) {
-            downloadFileName = filenameMatch[1].replace(QUOTE_RE, '')
+            const rawFileName = filenameMatch[1].replace(QUOTE_RE, '')
+            downloadFileName = rawFileName
             try {
-              downloadFileName = decodeURIComponent(downloadFileName)
+              downloadFileName = decodeURIComponent(rawFileName)
             }
             catch (e) {
               // 解码失败，使用原始文件名

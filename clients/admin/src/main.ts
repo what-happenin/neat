@@ -3,15 +3,23 @@ import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import JsonViewer from 'vue3-json-viewer'
 import App from './App.vue'
-import i18n from './locales/index.js'
-import http from './request/index.js'
-import router from './router/index.js'
-import store from './stores/index.js'
-import { useThemeStore } from './stores/theme.js'
-import common from './utils/common.js'
+import i18n from './locales/index'
+import http from './request/index'
+import router from './router/index'
+import store from './stores/index'
+import { useThemeStore } from './stores/theme'
+import common from './utils/common'
 import 'element-plus/dist/index.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
+
+// 全局属性类型声明：$api（兼容层）与 $common（公共方法）
+declare module 'vue' {
+  interface ComponentCustomProperties {
+    $api: typeof http
+    $common: typeof common
+  }
+}
 
 const app = createApp(App)
 app.use(store)
@@ -21,7 +29,7 @@ app.use(router)
 app.use(JsonViewer)
 // 全局引入El图标
 Object.keys(ElIcon).forEach((key) => {
-  app.component(key, ElIcon[key])
+  app.component(key, ElIcon[key as keyof typeof ElIcon])
 })
 app.use(ElementPlus)
 app.use(i18n)

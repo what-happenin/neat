@@ -25,7 +25,7 @@ export const STORAGE_KEYS = {
 }
 
 /** 读取字符串 */
-export function getItem(key) {
+export function getItem(key: string): string | null {
   try {
     return localStorage.getItem(key)
   }
@@ -35,22 +35,22 @@ export function getItem(key) {
 }
 
 /** 写入字符串 */
-export function setItem(key, value) {
+export function setItem(key: string, value: string): void {
   localStorage.setItem(key, value)
 }
 
 /** 删除 */
-export function removeItem(key) {
+export function removeItem(key: string): void {
   localStorage.removeItem(key)
 }
 
 /** 读取并 JSON 反序列化，失败返回 fallback */
-export function getJson(key, fallback = null) {
+export function getJson<T = unknown>(key: string, fallback: T | null = null): T | null {
   const raw = getItem(key)
   if (!raw)
     return fallback
   try {
-    return JSON.parse(raw)
+    return JSON.parse(raw) as T
   }
   catch {
     return fallback
@@ -58,6 +58,6 @@ export function getJson(key, fallback = null) {
 }
 
 /** JSON 序列化后写入 */
-export function setJson(key, value) {
+export function setJson(key: string, value: unknown): void {
   setItem(key, JSON.stringify(value))
 }
