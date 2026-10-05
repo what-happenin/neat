@@ -30,6 +30,3 @@ app.config.globalProperties.$common = common
 // 全局注册自定义组件
 app.component('LocationBar', LocationBar)
 app.mount('#app')
-
-// 打印VITE_BASE_API
-console.log('当前环境 VITE_BASE_API', import.meta.env.VITE_BASE_API)
