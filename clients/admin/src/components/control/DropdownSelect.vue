@@ -182,9 +182,18 @@ watch(() => props.modelValue, (newVal) => {
 </template>
 
 <style scoped>
+/* 宽度由外层容器（如搜索区 inline-control）决定，组件自身撑满，不再写死 min-width */
+.dropdown {
+  width: 100%;
+}
+
+.dropdown :deep(.el-dropdown) {
+  width: 100%;
+}
+
 .dropdown .select {
-  /* 设置按钮最小宽度，短文字时也保持合适尺寸 */
-  min-width: 214px;
+  width: 100%;
+  min-width: 0;
   position: relative;
   display: inline-flex;
   align-items: center;

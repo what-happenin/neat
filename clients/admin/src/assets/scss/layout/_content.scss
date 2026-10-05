@@ -19,7 +19,7 @@
     &.is-always-shadow {
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
-    
+
     /* 移除卡片默认边框，使用阴影代替边界 */
     border: none;
   }
@@ -65,7 +65,7 @@
   box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.05); /* 恢复原有的阴影效果 */
   margin: 0 20px; /* 恢复原有的外边距 */
   min-height: 500px; /* 恢复原有的最小高度，避免空页面塌陷 */
-  
+
   /* 确保内部元素有正确的默认排版 */
   box-sizing: border-box;
 
@@ -78,6 +78,27 @@
 /* 兼容旧版容器内的表格样式微调 */
 .content-box .el-table {
   margin-top: 10px;
+}
+
+/* --- 新骨架列表页：统一卡片内边距与卡片间距（搜索卡片 / 表格卡片） --- */
+.search-card,
+.table-card {
+  border: none;
+}
+
+.search-card {
+  margin-bottom: var(--app-margin);
+
+  .el-card__body {
+    padding: var(--app-padding);
+  }
+}
+
+.table-card {
+  .el-card__body {
+    /* 顶部收紧，避免工具栏上方出现大片空白 */
+    padding: 12px var(--app-padding) var(--app-padding);
+  }
 }
 
 /*

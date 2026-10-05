@@ -92,6 +92,7 @@ function handleChange(val) {
     range-separator="~"
     :start-placeholder="startPlaceholder"
     :end-placeholder="endPlaceholder"
+    format="YYYY-MM-DD"
     value-format="YYYY-MM-DD HH:mm:ss"
     :shortcuts="shortcuts"
     :default-time="defaultTime"
@@ -104,5 +105,15 @@ function handleChange(val) {
 <style scoped>
 .date-range-picker {
   width: 100%;
+}
+
+/*
+  说明：type=datetimerange 默认按 "YYYY-MM-DD HH:mm:ss" 显示两个时间戳（≈450px 才放得下），
+  故显式设置 format="YYYY-MM-DD" 只显示日期（value-format 仍带时分秒，后端拿到的值不变）；
+  同时收紧 Element 区间选择器的左右内边距，给日期文案多留约 20px。
+*/
+.date-range-picker :deep(.el-range-editor) {
+  padding-left: 8px;
+  padding-right: 24px;
 }
 </style>

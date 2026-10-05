@@ -183,7 +183,7 @@ defineExpose({
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
-    margin-bottom: var(--app-margin);
+    margin-bottom: 8px;
   }
 
   /* 分页：靠右，顶部留白 */

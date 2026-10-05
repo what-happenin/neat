@@ -10,7 +10,7 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
-  // 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (无label, 紧凑)
+  // 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (紧凑单行)
   layout: {
     type: String,
     default: 'auto',
@@ -25,12 +25,15 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'search', 'reset'])
 
-/** 条件数阈值：≥ 该值走 grid（带 label + 折叠），否则走 inline（轻量） */
-const GRID_MIN_COLUMNS = 4
+/**
+ * 条件数达到该值才启用 grid + 折叠。
+ * 默认布局是 inline：条件与按钮同排、按钮固定靠右，不出现"展开/收起"切换，占用高度最小。
+ */
+const GRID_MIN_COLUMNS = 8
 
 const isExpand = ref(false)
 
-// 实际生效的布局：auto 时按条件数量自动选择（新骨架标准）
+// 实际生效的布局：auto 时按条件数量自动选择
 const effectiveLayout = computed(() => {
   if (props.layout !== 'auto')
     return props.layout
@@ -41,20 +44,38 @@ const effectiveLayout = computed(() => {
 const GRID_SPAN = 6
 const COLS_PER_ROW = 24 / GRID_SPAN
 
-// 是否显示展开/收起：条件数超过一行（> 4）才需要折叠
-const showCollapseBtn = computed(() => {
-  if (effectiveLayout.value === 'inline')
-    return false
-  return props.columns.length > COLS_PER_ROW
-})
+// 是否显示展开/收起：仅 grid 且条件数超过一行
+const showCollapseBtn = computed(() => effectiveLayout.value === 'grid' && props.columns.length > COLS_PER_ROW)
 
-// 计算当前显示的列：收起时显示整行（4 个），不再为按钮让位
+// 当前显示的列：收起时显示整行（4 个）
 const visibleColumns = computed(() => {
   if (effectiveLayout.value === 'inline' || isExpand.value) {
     return props.columns
   }
   return props.columns.slice(0, COLS_PER_ROW)
 })
+
+/**
+ * inline 模式：**按控件类型**给宽度（不同控件需求不同），并支持列配置里用 `width` 覆盖。
+ * - 下拉（select）：窄，选项文案短
+ * - 输入框：稍宽
+ * - 日期/区间：最宽
+ */
+const CONTROL_WIDTH = {
+  select: 140,
+  input: 220,
+  date: 320,
+}
+
+function controlWidth(item) {
+  if (item.width)
+    return typeof item.width === 'number' ? `${item.width}px` : item.width
+  if (item.type === 'date-picker')
+    return `${CONTROL_WIDTH.date}px`
+  if (item.type === 'select')
+    return `${CONTROL_WIDTH.select}px`
+  return `${CONTROL_WIDTH.input}px`
+}
 
 function handleSearch() {
   emit('search')
@@ -75,15 +96,13 @@ function toggleCollapse() {
       ref="formRef"
       :model="modelValue"
       :label-width="effectiveLayout === 'grid' ? '100px' : '0'"
-      :inline="effectiveLayout === 'inline'"
       class="search-form"
       @submit.prevent
     >
-      <!-- Grid 布局 -->
+      <!-- Grid 布局（条件很多时才启用，支持展开/收起） -->
       <el-row v-if="effectiveLayout === 'grid'" :gutter="16">
-        <!-- 动态生成搜索表单项 -->
         <el-col
-          v-for="(item, index) in visibleColumns"
+          v-for="item in visibleColumns"
           :key="item.prop"
           :span="6"
           :xs="24"
@@ -93,58 +112,51 @@ function toggleCollapse() {
           :xl="6"
         >
           <el-form-item :label="item.label" :prop="item.prop">
-            <template v-if="true">
-              <!-- 自定义插槽 -->
-              <slot v-if="item.slot" :name="item.slot" :row="item" />
+            <slot v-if="item.slot" :name="item.slot" :row="item" />
 
-              <!-- 下拉选择 -->
-              <el-select
-                v-else-if="item.type === 'select'"
-                v-model="modelValue[item.prop]"
-                :placeholder="item.placeholder || '请选择'"
-                clearable
-                style="width: 100%"
-                @change="handleSearch"
-              >
-                <el-option
-                  v-for="opt in item.options"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-
-              <!-- 日期选择 -->
-              <el-date-picker
-                v-else-if="item.type === 'date-picker'"
-                v-model="modelValue[item.prop]"
-                :type="item.props?.type || 'date'"
-                :placeholder="item.placeholder || '请选择日期'"
-                :start-placeholder="item.props?.startPlaceholder || '开始日期'"
-                :end-placeholder="item.props?.endPlaceholder || '结束日期'"
-                :format="item.props?.format || 'YYYY-MM-DD'"
-                :value-format="item.props?.valueFormat || 'YYYY-MM-DD'"
-                clearable
-                style="width: 100%"
-                @change="handleSearch"
+            <el-select
+              v-else-if="item.type === 'select'"
+              v-model="modelValue[item.prop]"
+              :placeholder="item.placeholder || '请选择'"
+              clearable
+              style="width: 100%"
+              @change="handleSearch"
+            >
+              <el-option
+                v-for="opt in item.options"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
               />
+            </el-select>
 
-              <!-- 文本输入 (默认) -->
-              <el-input
-                v-else
-                v-model="modelValue[item.prop]"
-                :placeholder="item.placeholder || '请输入'"
-                clearable
-                style="width: 100%"
-                @keyup.enter="handleSearch"
-                @clear="handleSearch"
-              />
-            </template>
+            <el-date-picker
+              v-else-if="item.type === 'date-picker'"
+              v-model="modelValue[item.prop]"
+              :type="item.props?.type || 'date'"
+              :placeholder="item.placeholder || '请选择日期'"
+              :start-placeholder="item.props?.startPlaceholder || '开始日期'"
+              :end-placeholder="item.props?.endPlaceholder || '结束日期'"
+              :format="item.props?.format || 'YYYY-MM-DD'"
+              :value-format="item.props?.valueFormat || 'YYYY-MM-DD'"
+              clearable
+              style="width: 100%"
+              @change="handleSearch"
+            />
+
+            <el-input
+              v-else
+              v-model="modelValue[item.prop]"
+              :placeholder="item.placeholder || '请输入'"
+              clearable
+              style="width: 100%"
+              @keyup.enter="handleSearch"
+              @clear="handleSearch"
+            />
           </el-form-item>
         </el-col>
       </el-row>
 
-      <!-- 操作按钮：整行靠右（不与条件抢同一行的格子，条件可完整占满一行） -->
       <div v-if="effectiveLayout === 'grid'" class="grid-actions">
         <el-button type="primary" icon="Search" @click="handleSearch">
           查询
@@ -166,70 +178,67 @@ function toggleCollapse() {
         </el-button>
       </div>
 
-      <!-- Inline 布局 (紧凑，无 Label，无 Grid) -->
-      <template v-else>
-        <el-form-item v-for="(item, index) in visibleColumns" :key="item.prop" :prop="item.prop" style="margin-right: 18px;">
-          <!-- 自定义插槽 -->
-          <slot v-if="item.slot" :name="item.slot" :row="item" />
+      <!-- Inline 布局（默认）：不带 label，靠 placeholder 表达筛选含义；按钮固定靠右 -->
+      <div v-else class="inline-form">
+        <div v-for="item in columns" :key="item.prop" class="inline-item">
+          <div class="inline-control" :style="{ width: controlWidth(item) }">
+            <slot v-if="item.slot" :name="item.slot" :row="item" />
 
-          <!-- 下拉选择 -->
-          <el-select
-            v-else-if="item.type === 'select'"
-            v-model="modelValue[item.prop]"
-            :placeholder="item.label || item.placeholder || '请选择'"
-            clearable
-            style="width: 180px"
-            @change="handleSearch"
-          >
-            <el-option
-              v-for="opt in item.options"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+            <el-select
+              v-else-if="item.type === 'select'"
+              v-model="modelValue[item.prop]"
+              :placeholder="item.label || item.placeholder || '请选择'"
+              clearable
+              style="width: 100%"
+              @change="handleSearch"
+            >
+              <el-option
+                v-for="opt in item.options"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+            </el-select>
+
+            <el-date-picker
+              v-else-if="item.type === 'date-picker'"
+              v-model="modelValue[item.prop]"
+              :type="item.props?.type || 'date'"
+              :placeholder="item.label || item.placeholder || '请选择日期'"
+              :start-placeholder="item.props?.startPlaceholder || '开始日期'"
+              :end-placeholder="item.props?.endPlaceholder || '结束日期'"
+              :format="item.props?.format || 'YYYY-MM-DD'"
+              :value-format="item.props?.valueFormat || 'YYYY-MM-DD'"
+              clearable
+              style="width: 100%"
+              @change="handleSearch"
             />
-          </el-select>
 
-          <!-- 日期选择 -->
-          <el-date-picker
-            v-else-if="item.type === 'date-picker'"
-            v-model="modelValue[item.prop]"
-            :type="item.props?.type || 'date'"
-            :placeholder="item.label || item.placeholder || '请选择日期'"
-            :start-placeholder="item.props?.startPlaceholder || '开始日期'"
-            :end-placeholder="item.props?.endPlaceholder || '结束日期'"
-            :format="item.props?.format || 'YYYY-MM-DD'"
-            :value-format="item.props?.valueFormat || 'YYYY-MM-DD'"
-            clearable
-            style="width: 240px"
-            @change="handleSearch"
-          />
+            <el-input
+              v-else
+              v-model="modelValue[item.prop]"
+              :placeholder="item.placeholder || item.label || '请输入'"
+              clearable
+              style="width: 100%"
+              @keyup.enter="handleSearch"
+              @clear="handleSearch"
+            />
+          </div>
+        </div>
 
-          <!-- 文本输入 (默认) -->
-          <el-input
-            v-else
-            v-model="modelValue[item.prop]"
-            :placeholder="item.label || item.placeholder || '请输入'"
-            clearable
-            style="width: 180px"
-            @keyup.enter="handleSearch"
-            @clear="handleSearch"
-          />
-        </el-form-item>
-
-        <el-form-item>
+        <div class="inline-actions">
           <el-button type="primary" icon="Search" @click="handleSearch">
             查询
           </el-button>
           <el-button icon="Refresh" @click="handleReset">
             重置
           </el-button>
-        </el-form-item>
-
-        <!-- 轻量列表：操作按钮与搜索条件同行、靠右 -->
-        <div v-if="$slots.actions" class="actions-slot">
-          <slot name="actions" />
+          <!-- 页面操作按钮（新增/批量删除等）：仍靠右 -->
+          <div v-if="$slots.actions" class="inline-extra">
+            <slot name="actions" />
+          </div>
         </div>
-      </template>
+      </div>
     </el-form>
   </div>
 </template>
@@ -238,38 +247,61 @@ function toggleCollapse() {
 @use "@/assets/scss/utils/tokens" as *;
 
 .search-form-container {
-  /* 移除容器内边距，因为外层 el-card 已有 padding */
   padding: 0;
   background-color: transparent;
 
   .search-form {
     :deep(.el-form-item) {
-      margin-bottom: 12px; /* 收紧搜索项上下间距（原 18） */
+      margin-bottom: 12px; /* 收紧搜索项上下间距 */
     }
   }
 
-  /* Grid 模式：操作按钮整行靠右 */
+  /* ===== Inline（默认）：条件与按钮同排 ===== */
+  .inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .inline-item {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .inline-control {
+    flex: 0 0 auto;
+    display: flex;
+
+    /* 插槽内容（自定义组件）撑满控件宽度 */
+    > * {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .inline-actions {
+    /* 查询/重置紧跟条件之后；页面操作按钮（actions 插槽）靠右 */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .inline-extra {
+    margin-left: auto; /* 页面操作按钮（新增/批量删除等）靠右 */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ===== Grid（条件很多时）：每行 4 个 + 折叠 ===== */
   .grid-actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
-  }
-
-  /* 轻量列表：搜索与操作同行，操作用按钮靠右 */
-  &.inline {
-    .search-form {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-    }
-
-    .actions-slot {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
   }
 }
 </style>

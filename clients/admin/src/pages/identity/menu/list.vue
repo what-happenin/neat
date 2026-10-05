@@ -152,12 +152,11 @@ onMounted(() => {
 
 <template>
   <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '后台菜单' }]">
-    <!-- 轻量列表：搜索与操作同行，仅一张卡片 -->
-    <el-card shadow="never" class="list-card">
+    <!-- 搜索区域（轻量：搜索与操作同行） -->
+    <el-card shadow="never" class="search-card">
       <SearchForm
         v-model="datas.searchParam"
         :columns="searchColumns"
-        class="search-row"
         @search="initData"
         @reset="resetSearch"
       >
@@ -179,7 +178,10 @@ onMounted(() => {
           </el-button>
         </template>
       </SearchForm>
+    </el-card>
 
+    <!-- 表格区域 -->
+    <el-card shadow="never" class="table-card">
       <ProTreeTable
         ref="tableRef"
         :data="datas.listData"
@@ -276,11 +278,11 @@ onMounted(() => {
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;
 
-.list-card {
-  border: none;
+.search-card {
+  margin-bottom: var(--app-margin);
 }
 
-.search-row {
-  margin-bottom: var(--app-margin);
+.table-card {
+  border: none;
 }
 </style>

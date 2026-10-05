@@ -3,9 +3,13 @@ import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch
 import { createApi } from '@/api/client-factory'
 import { OrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import FormBox from '@/components/layout/FormBox.vue'
+import PageForm from '@/components/layout/PageForm.vue'
+import { DIALOG_WIDTH } from '@/constants/layout'
 
-// props & emits
+/*
+  组件：组织编辑（弹窗）
+  规范：与角色/菜单编辑一致——PageForm(pure) + el-form 直挂，弹窗宽度走 DIALOG_WIDTH。
+*/
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   asDialog: { type: Boolean, default: true },
@@ -13,12 +17,10 @@ const props = defineProps({
   parentId: { type: [Number, String], default: null },
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
-// 获取全局属性
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 const orgApi = createApi(OrgApi)
 
-// 弹框可见性
 const dialogVisible = computed({
   get: () => props.modelValue,
   set: val => emits('update:modelValue', val),
@@ -31,7 +33,7 @@ const dialogTitle = computed(() => (currentId.value > 0 ? '编辑组织' : '新�
 function createDefaultModel(id = 0, parentId = null) {
   return {
     id,
-    parentId: parentId || 0, // 0表示无父级
+    parentId: parentId || 0, // 0 表示无父级
     name: '',
     code: '',
     type: 200, // 默认部门
@@ -54,28 +56,22 @@ const datas = reactive({
   },
 })
 
-// 加载上级组织树 (使用 lightweight options)
+// 加载上级组织树（仅启用项作为父级候选）
 async function loadParentList() {
-  try {
-    const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data) // 仅加载启用的作为父级候选项
-    datas.parentList = res.items || []
-  }
-  catch (e) {
-    console.error(e)
-  }
+  const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data)
+  datas.parentList = res.items || []
 }
 
 // 初始化
 async function initData() {
   await loadParentList()
 
-  // 加载详情或重置
   if (currentId.value > 0) {
     datas.loading = true
     try {
       const res = await orgApi.apiAdminIdentityOrgIdGet(currentId.value).then(res => res.data)
       datas.model = res
-      // 修正 parentId null 为 0 以适配 DropdownSelect (视组件实现而定)
+      // 修正 null 为 0 以适配 DropdownSelect
       if (!datas.model.parentId)
         datas.model.parentId = 0
     }
@@ -88,14 +84,12 @@ async function initData() {
   }
 }
 
-// 监听打开
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {
     await initData()
   }
 })
 
-// 非弹窗模式下（如页面嵌入），挂载时直接初始化
 onMounted(async () => {
   if (!props.asDialog) {
     await initData()
@@ -106,153 +100,157 @@ function closeDialog() {
   dialogVisible.value = false
   emits('closed')
 }
+
 function handleClosed() {
   emits('closed')
 }
 
-function submitForm() {
-  // 关键修复：FormBox组件暴露了form引用，需要通过 editFormRef.value.form 来访问 el-form 的 validate
-  editFormRef.value.form.validate(async (valid) => {
-    if (!valid)
-      return
+async function submitForm() {
+  const valid = await editFormRef.value.validate().catch(() => false)
+  if (!valid)
+    return
 
-    datas.loading = true
-    try {
-      const payload = { ...datas.model }
-      // 处理 DropdownSelect 可能返回数组的情况
-      if (Array.isArray(payload.parentId)) {
-        payload.parentId = payload.parentId.length > 0 ? payload.parentId.at(-1) : 0
-      }
-      if (payload.parentId === 0)
-        payload.parentId = null // 后端通常用 null 表示根节点
+  datas.loading = true
+  try {
+    const payload = { ...datas.model }
+    // 处理 DropdownSelect 可能返回数组的情况
+    if (Array.isArray(payload.parentId)) {
+      payload.parentId = payload.parentId.length > 0 ? payload.parentId.at(-1) : 0
+    }
+    if (payload.parentId === 0)
+      payload.parentId = null // 后端用 null 表示根节点
 
-      if (currentId.value > 0) {
-        await orgApi.apiAdminIdentityOrgIdPut(currentId.value, payload)
-        proxy.$message.success('修改成功')
-      }
-      else {
-        await orgApi.apiAdminIdentityOrgPost(payload)
-        proxy.$message.success('新增成功')
-      }
-      emits('saved')
+    if (currentId.value > 0) {
+      await orgApi.apiAdminIdentityOrgIdPut(currentId.value, payload)
+      proxy.$message.success('修改成功')
+    }
+    else {
+      await orgApi.apiAdminIdentityOrgPost(payload)
+      proxy.$message.success('新增成功')
+    }
+    emits('saved')
 
-      // 使用 nextTick 关闭，确保 UI 状态同步
-      nextTick(() => {
-        closeDialog()
-      })
-    }
-    catch (e) {
-      // error handled by request interceptor
-    }
-    finally {
-      datas.loading = false
-    }
-  })
+    nextTick(() => {
+      closeDialog()
+    })
+  }
+  catch (e) {
+    // 错误提示由 http.js 统一处理
+  }
+  finally {
+    datas.loading = false
+  }
 }
 </script>
 
 <template>
   <div class="dialog-box">
-    <!-- 弹框使用 -->
     <el-dialog
       v-model="dialogVisible"
       :title="dialogTitle"
-      width="820px"
+      :width="DIALOG_WIDTH.lg"
+      top="15vh"
       append-to-body
       destroy-on-close
       @closed="handleClosed"
     >
-      <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
-        <el-tab-pane label="基本信息" name="info">
-          <div class="tab-content content-form">
-            <div class="form-wrapper" style="width:100%">
-              <!-- 第一行：上级组织和组织类型 -->
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="parentId" label="上级组织:">
-                    <DropdownSelect
-                      v-model="datas.model.parentId"
-                      :data="datas.parentList"
-                      :props-options="{ label: 'name' }"
-                      :disabled-id="datas.model.id"
-                      placeholder="无 (作为根组织)"
-                      :clearable="true"
-                    />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item prop="type" label="组织类型:">
-                    <el-select v-model="datas.model.type" placeholder="请选择类型" style="width:100%">
-                      <el-option label="公司" :value="10" />
-                      <el-option label="学校" :value="100" />
-                      <el-option label="部门" :value="200" />
-                      <el-option label="班级" :value="300" />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-              </el-row>
+      <PageForm pure>
+        <el-form
+          ref="editFormRef"
+          v-loading="datas.loading"
+          :model="datas.model"
+          :rules="datas.rules"
+          label-width="100px"
+          @submit.prevent
+        >
+          <div class="form-wrapper">
+            <!-- 第一行：上级组织和组织类型 -->
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="parentId" label="上级组织">
+                  <DropdownSelect
+                    v-model="datas.model.parentId"
+                    :data="datas.parentList"
+                    :props-options="{ label: 'name' }"
+                    :disabled-id="datas.model.id"
+                    placeholder="无 (作为根组织)"
+                    :clearable="true"
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="type" label="组织类型">
+                  <el-select v-model="datas.model.type" placeholder="请选择类型" style="width:100%">
+                    <el-option label="公司" :value="10" />
+                    <el-option label="学校" :value="100" />
+                    <el-option label="部门" :value="200" />
+                    <el-option label="班级" :value="300" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
 
-              <!-- 第二行：名称和编码 -->
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="name" label="组织名称:">
-                    <el-input v-model="datas.model.name" placeholder="必填，50字符内" />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item prop="code" label="组织编码:">
-                    <el-input v-model="datas.model.code" placeholder="可选，唯一标识" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
+            <!-- 第二行：名称和编码 -->
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="name" label="组织名称">
+                  <el-input v-model="datas.model.name" placeholder="必填，50字符内" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="code" label="组织编码">
+                  <el-input v-model="datas.model.code" placeholder="可选，唯一标识" />
+                </el-form-item>
+              </el-col>
+            </el-row>
 
-              <!-- 第三行：负责人和电话 -->
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="leader" label="负责人:">
-                    <el-input v-model="datas.model.leader" placeholder="负责人姓名" />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item prop="phone" label="联系电话:">
-                    <el-input v-model="datas.model.phone" placeholder="联系电话" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
+            <!-- 第三行：负责人和电话 -->
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="leader" label="负责人">
+                  <el-input v-model="datas.model.leader" placeholder="负责人姓名" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="phone" label="联系电话">
+                  <el-input v-model="datas.model.phone" placeholder="联系电话" />
+                </el-form-item>
+              </el-col>
+            </el-row>
 
-              <!-- 第四行：排序和启用 -->
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item prop="sortOrder" label="排序数字:">
-                    <el-input-number
-                      v-model="datas.model.sortOrder"
-                      :min="0"
-                      :max="99999999"
-                      :step="1"
-                      :precision="0"
-                      style="width: 100%"
-                      controls-position="right"
-                    />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item label="是否启用:">
-                    <el-switch v-model="datas.model.isActive" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
+            <!-- 第四行：排序和启用 -->
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="sortOrder" label="排序数字">
+                  <el-input-number
+                    v-model="datas.model.sortOrder"
+                    :min="0"
+                    :max="99999999"
+                    :step="1"
+                    :precision="0"
+                    style="width: 100%"
+                    controls-position="right"
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="是否启用">
+                  <el-switch v-model="datas.model.isActive" />
+                </el-form-item>
+              </el-col>
+            </el-row>
 
-              <el-form-item prop="address" label="详细地址:">
-                <el-input v-model="datas.model.address" placeholder="地址" />
-              </el-form-item>
+            <el-form-item prop="address" label="详细地址">
+              <el-input v-model="datas.model.address" placeholder="地址" />
+            </el-form-item>
 
-              <el-form-item label="备注描述:">
-                <el-input v-model="datas.model.description" type="textarea" placeholder="500个字符内" :rows="3" />
-              </el-form-item>
-            </div>
+            <el-form-item label="备注描述">
+              <el-input v-model="datas.model.description" type="textarea" placeholder="500个字符内" :rows="3" />
+            </el-form-item>
           </div>
-        </el-tab-pane>
-      </FormBox>
+        </el-form>
+      </PageForm>
+
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">
@@ -266,3 +264,11 @@ function submitForm() {
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+/* 抵消 el-row gutter 的负外边距，避免弹窗内出现横向滚动条 */
+.form-wrapper {
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+</style>

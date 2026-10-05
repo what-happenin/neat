@@ -57,6 +57,8 @@ const datas = reactive({
 // 搜索栏配置：6 个条件 → 自动走 grid + 折叠
 const searchColumns = computed(() => [
   { prop: 'keyword', label: '关键字', placeholder: '用户名/姓名/手机/邮箱' },
+
+  { prop: 'orgId', label: '归属组织', slot: 'orgId', placeholder: '请选择', width: 160 },
   {
     prop: 'roleId',
     label: '角色',
@@ -64,7 +66,6 @@ const searchColumns = computed(() => [
     placeholder: '请选择',
     options: (datas.roleList || []).map(item => ({ label: item.title, value: item.id })),
   },
-  { prop: 'orgId', label: '归属组织', slot: 'orgId', placeholder: '请选择' },
   { prop: 'status', label: '账号状态', type: 'select', placeholder: '请选择', options: statusOptions.value },
   {
     prop: 'isLocked',

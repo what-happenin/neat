@@ -161,7 +161,7 @@ defineExpose({
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
-    margin-bottom: var(--app-margin);
+    margin-bottom: 8px;
   }
 
   /* 分页栏布局：靠右对齐，顶部留白 */
