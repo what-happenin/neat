@@ -15,7 +15,6 @@ export default {
   loading: '加载中...',
   success: '操作成功',
   error: '操作失败',
-  tips: '提示',
   createdTime: '创建时间',
 
   selectAll: '全选',
@@ -31,6 +30,10 @@ export default {
     enable: '启用',
     disable: '禁用',
   },
+  // 说明：此处原有一条重复声明 `tips: '提示'`，JS 语义下由本对象覆盖（后者生效），
+  // 为保持运行期行为完全不变，TS 化时删除了被覆盖的那条（否则 TS1117 编译报错）。
+  // 已知缺陷：zh-CN 的 common.tips 是对象、en-US 的 common.tips 是字符串，
+  // 导致 `t('common.tips')` 与 `t('common.tips.saveSuccess')` 在不同语言下表现不一致，详见 note/ 记录。
   tips: {
     saveSuccess: '保存成功',
     saveError: '保存失败',
