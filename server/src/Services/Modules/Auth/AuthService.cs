@@ -1,6 +1,7 @@
 using Core.Constants;
 using Core.Enums;
 using Core.Exceptions;
+using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
 using Contracts;
@@ -39,6 +40,9 @@ namespace Services.Modules.Auth
         IAuthSecurityService authSecurityService,
         IPasswordComplexityValidator passwordComplexityValidator,
         IOptions<AccountSecurityOptions> securityOptions,
+        RoleManager<ApplicationRole> roleManager,
+        IConfigService configService,
+        IIdentityUserService identityUserService,
         ILogger<AuthService> logger) : BaseService(null, cacheService), IAuthService
     {
         private readonly ITokenService _tokenService = tokenService;
@@ -52,6 +56,9 @@ namespace Services.Modules.Auth
         private readonly IAuthSecurityService _authSecurityService = authSecurityService;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
         private readonly AccountSecurityOptions _securityOptions = securityOptions.Value;
+        private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly IConfigService _configService = configService;
+        private readonly IIdentityUserService _identityUserService = identityUserService;
         private readonly ILogger<AuthService> _logger = logger;
 
         /// <summary>连续失败锁定阈值（与 Identity 内置锁定策略同源）</summary>
@@ -59,6 +66,52 @@ namespace Services.Modules.Auth
 
         /// <summary>锁定时长（分钟）</summary>
         private int LockMinutes => _securityOptions.LockMinutes > 0 ? _securityOptions.LockMinutes : 15;
+
+        /// <summary>公开注册：校验注册开关、保留关键字、审核策略与注册间隔后创建普通用户账号</summary>
+        public async Task<UserRegisterResultDto> RegisterAsync(UserRegisterDto dto)
+        {
+            var registerConfig = await TryLoadAccountRegisterConfigAsync();
+
+            // 1. 注册开关：0 开放注册 / 1 关闭注册
+            if (registerConfig?.RegStatus == 1)
+            {
+                throw new ResponseException("系统已关闭注册，请联系管理员");
+            }
+
+            // 2. 用户名保留关键字校验
+            EnsureUserNameNotReserved(dto.UserName, registerConfig);
+
+            // 3. 用户名唯一性预校验
+            if (await _userManager.FindByNameAsync(dto.UserName) != null)
+            {
+                throw new ResponseException("用户名已存在，请更换");
+            }
+
+            // 4. 同一 IP 的注册间隔限制
+            await EnsureRegisterIntervalAsync(registerConfig);
+
+            // 5. 解析默认注册角色（配置 IdentitySettings:Register:DefaultRole，缺省为普通用户）
+            var role = await ResolveRegisterRoleAsync();
+
+            // 6. 账号落库交由身份模块（静态账号数据管理），密码复杂度由 AddAsync 内部校验
+            var created = await _identityUserService.AddAsync(new IdentityUsersEditDto
+            {
+                UserName = dto.UserName,
+                Password = dto.Password,
+                RoleId = role.Id,
+                // 开启人工审核时置为待审核，管理员审核通过后方可登录
+                Status = registerConfig?.RegVerify == 1 ? UserAccountStatus.PendingReview : UserAccountStatus.Normal
+            });
+
+            // 7. 注册成功后才记录 IP，避免被恶意请求反复刷新间隔
+            await MarkRegisterIntervalAsync(registerConfig);
+
+            return new UserRegisterResultDto
+            {
+                Id = created.Id,
+                UserName = created.UserName
+            };
+        }
 
         /// <summary>用户名/邮箱/手机号 + 密码登录：校验验证码、防爆破、账号状态与密码，颁发访问令牌</summary>
         public async Task<Tokens> LoginAsync(LoginDto loginDto)
@@ -220,6 +273,89 @@ namespace Services.Modules.Auth
             if (bypass.HasValue) return bypass.Value;
 
             return _env.IsDevelopment() || _env.IsEnvironment("Local") || _env.IsEnvironment("Test");
+        }
+
+        /// <summary>读出账户注册设置，未配置时返回 null（按"开放注册"的默认策略放行）</summary>
+        private async Task<AccountRegisterConfig?> TryLoadAccountRegisterConfigAsync()
+        {
+            var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister);
+            if (jsonData == null || string.IsNullOrWhiteSpace(jsonData.JsonData))
+            {
+                return null;
+            }
+
+            return JsonHelper.ToJson<AccountRegisterConfig>(jsonData.JsonData);
+        }
+
+        /// <summary>校验用户名是否命中保留关键字（配置项 RegKeywords，逗号分隔）</summary>
+        private static void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
+        {
+            if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(config?.RegKeywords))
+            {
+                return;
+            }
+
+            var name = userName.Trim();
+            var reserved = config.RegKeywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            if (reserved.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ResponseException("该用户名不可注册，请更换");
+            }
+        }
+
+        /// <summary>校验同一 IP 的注册间隔（配置项 RegCtrl，单位小时；0 表示不限制）</summary>
+        private async Task EnsureRegisterIntervalAsync(AccountRegisterConfig? config)
+        {
+            var ip = GetRegisterIp(config);
+            if (ip == null)
+            {
+                return;
+            }
+
+            var hours = config!.RegCtrl;
+            var lastTime = await _cacheService.GetAsync<DateTime?>(AuthCacheKeys.RegisterByIp(ip));
+            if (lastTime.HasValue && lastTime.Value.AddHours(hours) > DateTime.Now)
+            {
+                throw new ResponseException($"同一 IP 注册过于频繁，请 {hours} 小时后再试");
+            }
+        }
+
+        /// <summary>记录本次注册 IP 与时间，用于注册间隔限制</summary>
+        private async Task MarkRegisterIntervalAsync(AccountRegisterConfig? config)
+        {
+            var ip = GetRegisterIp(config);
+            if (ip == null)
+            {
+                return;
+            }
+
+            await _cacheService.SetAsync(AuthCacheKeys.RegisterByIp(ip), DateTime.Now, TimeSpan.FromHours(config!.RegCtrl));
+        }
+
+        /// <summary>取当前请求 IP；未开启间隔限制或拿不到 IP 时返回 null</summary>
+        private string? GetRegisterIp(AccountRegisterConfig? config)
+        {
+            if (config?.RegCtrl is not > 0)
+            {
+                return null;
+            }
+
+            var ip = _authSecurityService.GetClientInfo().Ip;
+            return string.IsNullOrWhiteSpace(ip) ? null : ip;
+        }
+
+        /// <summary>解析默认注册角色：取配置 IdentitySettings:Register:DefaultRole，缺省为普通用户</summary>
+        private async Task<ApplicationRole> ResolveRegisterRoleAsync()
+        {
+            var roleName = _configuration["IdentitySettings:Register:DefaultRole"];
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                roleName = RoleNames.Member;
+            }
+
+            return await _roleManager.FindByNameAsync(roleName)
+                ?? throw new ResponseException($"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或调整配置 IdentitySettings:Register:DefaultRole");
         }
 
         /// <summary>按用户名/邮箱/手机号任一标识定位账号，未找到返回 null</summary>

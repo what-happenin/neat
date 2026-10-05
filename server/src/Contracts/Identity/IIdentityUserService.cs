@@ -70,12 +70,7 @@ namespace Contracts
 
         #endregion
 
-        #region 注册与安全 (Auth & Security)
-
-        /// <summary>
-        /// 注册用户(教师)
-        /// </summary>
-        Task<IdentityUsersDto> RegisterAsync(UserRegisterDto dto);
+        #region 密码找回 (Password Recovery)
 
         /// <summary>
         /// 忘记密码

@@ -1,3 +1,4 @@
+using Core.Constants;
 using Core.Enums;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
@@ -5,6 +6,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Seeders.System
 {
+    /// <summary>
+    /// 基线角色与基线账号种子
+    /// </summary>
+    /// <remarks>
+    /// 1. 角色部分幂等：已有库也会补齐缺失的基线角色（如公开注册依赖的普通用户 Member）
+    /// 2. 账号部分仅在"无任何账号"时创建，避免覆盖线上数据
+    /// </remarks>
     public class SysUserSeeder(AppDbContext context, IPasswordHasher<ApplicationUser> passwordHasher) : IDataSeeder
     {
         private readonly AppDbContext _context = context;
@@ -15,22 +23,16 @@ namespace DataAccess.Seeders.System
 
         public async Task SeedAsync()
         {
+            // 1. 基线角色：幂等补齐
+            await SeedBaselineRolesAsync();
+
+            // 已有账号数据时只补角色，不重建账号
             if (await _context.Set<ApplicationUser>().AnyAsync())
             {
                 return;
             }
 
-            // 1. Roles
-            var roles = new List<ApplicationRole>
-            {
-                CreateRole(1, "SuperAdmin", "平台超级管理员", 1, (int)DataScopeMode.All),
-                CreateRole(2, "SystemAdmin", "系统管理员", 1, (int)DataScopeMode.All),
-                CreateRole(3, "Operator", "运维人员", 0, (int)DataScopeMode.OrgAndChild),
-                CreateRole(4, "Auditor", "审计人员", 0, (int)DataScopeMode.OrgOnly)
-            };
-            await SeedHelper.InsertWithIdentityAsync(_context, roles);
-
-            // 2. Users
+            // 2. 基线账号
             var users = new List<ApplicationUser>
             {
                 CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All, "NEAT 超级管理员"),
@@ -40,7 +42,7 @@ namespace DataAccess.Seeders.System
             };
             await SeedHelper.InsertWithIdentityAsync(_context, users);
 
-            // 3. UserRoles
+            // 3. UserRoles（按基线角色的创建顺序对应主键 1~4）
             var userRoles = new List<ApplicationUserRole>
             {
                 new() { UserId = 1, RoleId = 1 },
@@ -52,18 +54,56 @@ namespace DataAccess.Seeders.System
             await _context.SaveChangesAsync();
         }
 
-        private ApplicationRole CreateRole(int id, string name, string description, byte isSystem = 0, int dataScope = 5)
+        /// <summary>
+        /// 按角色名补齐缺失的基线角色（幂等：已存在的角色跳过，仅插入缺失项）
+        /// </summary>
+        private async Task SeedBaselineRolesAsync()
+        {
+            var existingNames = await _context.Set<ApplicationRole>()
+                .AsNoTracking()
+                .Select(x => x.Name)
+                .ToListAsync();
+
+            var missingRoles = CreateBaselineRoles()
+                .Where(x => !existingNames.Contains(x.Name))
+                .ToList();
+
+            if (missingRoles.Count == 0)
+            {
+                return;
+            }
+
+            // 缺失角色统一排在既有主键之后，避免与现存角色撞主键
+            var maxId = await _context.Set<ApplicationRole>().AsNoTracking().MaxAsync(x => (int?)x.Id) ?? 0;
+            foreach (var role in missingRoles)
+            {
+                role.Id = ++maxId;
+            }
+
+            await SeedHelper.InsertWithIdentityAsync(_context, missingRoles);
+        }
+
+        /// <summary>基线角色定义（顺序即全新库的主键分配顺序）</summary>
+        private static List<ApplicationRole> CreateBaselineRoles() => new()
+        {
+            CreateRole("SuperAdmin", "平台超级管理员", 1, (int)DataScopeMode.All, 1),
+            CreateRole("SystemAdmin", "系统管理员", 1, (int)DataScopeMode.All, 2),
+            CreateRole("Operator", "运维人员", 0, (int)DataScopeMode.OrgAndChild, 3),
+            CreateRole("Auditor", "审计人员", 0, (int)DataScopeMode.OrgOnly, 4),
+            CreateRole(RoleNames.Member, "普通用户", 1, (int)DataScopeMode.Self, 5)
+        };
+
+        private static ApplicationRole CreateRole(string name, string title, byte isSystem, int dataScope, int sortOrder)
         {
             return new ApplicationRole
             {
-                Id = id,
                 Name = name,
                 NormalizedName = name.ToUpper(),
-                Title = description,
+                Title = title,
                 IsSystem = isSystem,
                 ConcurrencyStamp = Guid.NewGuid().ToString(),
                 CreatedTime = DateTime.UtcNow,
-                SortOrder = id,
+                SortOrder = sortOrder,
                 DataScope = (DataScopeMode)dataScope,
                 IsActive = true
             };
@@ -95,4 +135,3 @@ namespace DataAccess.Seeders.System
         }
     }
 }
-

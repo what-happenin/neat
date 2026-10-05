@@ -289,31 +289,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         #endregion
 
 
-        #region 公开接口：注册/找回密码 ========================
-
-        /// <summary>
-        /// 管理员注册（当前阶段仅注册教师角色）
-        /// 示例：POST /api/admin/identity/account/register
-        /// Body: { "userName":"teacher01", "password":"P@ssw0rd!" }
-        /// </summary>
-        [HttpPost("/api/admin/identity/account/register")]
-        [AllowAnonymous]
-        public async Task<IActionResult> Register([FromBody] UserRegisterDto dto)
-        {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
-
-            var created = await _IdentityUserService.RegisterAsync(dto);
-
-            // 公开接口只回传必要的账号标识：避免匿名调用方拿到组织、状态、审计等内部字段
-            return Ok(new UserRegisterResultDto
-            {
-                Id = created.Id,
-                UserName = created.UserName
-            });
-        }
+        #region 公开接口：找回密码 ========================
 
         /// <summary>
         /// 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）

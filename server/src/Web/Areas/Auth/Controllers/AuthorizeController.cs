@@ -32,6 +32,16 @@ namespace Web.Areas.Auth.Controllers
             => Ok(await _tokenService.GetRefreshTokenAsync(token.RefreshToken));
 
         /// <summary>
+        /// 公开注册：按"账户注册设置"校验注册开关、保留关键字、审核与 IP 间隔后创建普通用户账号
+        /// 示例：POST /api/auth/v1/auth/register
+        /// Body: { "userName":"user01", "password":"P@ssw0rd!" }
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] UserRegisterDto dto)
+            => Ok(await _authService.RegisterAsync(dto));
+
+        /// <summary>
         /// 用户名 / 邮箱 / 手机号 + 密码登录
         /// </summary>
         [AllowAnonymous]

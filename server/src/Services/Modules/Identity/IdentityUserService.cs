@@ -376,9 +376,38 @@ namespace Services.Modules.Identity
             // 删除前先踢出：确保存量 access token 立即失效（删除后已无法按用户查询）
             await _authSecurityService.KickoutAsync(id, "管理员删除账号");
 
+            // 迁移脚本不生成外键，数据库层面没有级联删除，必须先显式清理关联数据
+            await CleanupUserRelationsAsync(id);
+
             //删除用户,角色
             var result = await _userManager.DeleteAsync(user);
             return result.Succeeded;
+        }
+
+        /// <summary>
+        /// 清理用户的关联数据（角色绑定 / 声明 / 三方登录 / 令牌）
+        /// </summary>
+        /// <remarks>
+        /// 迁移脚本禁用了外键生成 → 数据库无级联删除 → 仅删用户会残留孤儿数据，
+        /// 表现为"角色删不掉（提示角色仍被用户占用）"等脏数据问题。
+        /// </remarks>
+        private async Task CleanupUserRelationsAsync(int userId)
+        {
+            var roleBindings = await _context.Set<ApplicationUserRole>().Where(x => x.UserId == userId).ToListAsync();
+            var claims = await _context.Set<ApplicationUserClaim>().Where(x => x.UserId == userId).ToListAsync();
+            var logins = await _context.Set<ApplicationUserLogin>().Where(x => x.UserId == userId).ToListAsync();
+            var tokens = await _context.Set<ApplicationUserToken>().Where(x => x.UserId == userId).ToListAsync();
+
+            if (roleBindings.Count + claims.Count + logins.Count + tokens.Count == 0)
+            {
+                return;
+            }
+
+            _context.Set<ApplicationUserRole>().RemoveRange(roleBindings);
+            _context.Set<ApplicationUserClaim>().RemoveRange(claims);
+            _context.Set<ApplicationUserLogin>().RemoveRange(logins);
+            _context.Set<ApplicationUserToken>().RemoveRange(tokens);
+            await SaveAsync();
         }
 
         /// <summary>
@@ -555,137 +584,7 @@ namespace Services.Modules.Identity
 
         #endregion
 
-        #region 注册与安全 (Auth & Security)
-
-        /// <summary>
-        /// 注册用户（公开注册入口，遵守"账户注册设置"中的开关、保留关键字、审核与间隔限制）
-        /// </summary>
-        public async Task<IdentityUsersDto> RegisterAsync(UserRegisterDto dto)
-        {
-            var registerConfig = await TryLoadAccountRegisterConfigAsync();
-
-            // 1. 注册开关：0 开放注册 / 1 关闭注册
-            if (registerConfig?.RegStatus == 1)
-            {
-                throw new ResponseException("系统已关闭注册，请联系管理员");
-            }
-
-            // 2. 用户名保留关键字校验
-            EnsureUserNameNotReserved(dto.UserName, registerConfig);
-
-            // 3. 用户名唯一性预校验
-            if (await ExistsAsync<ApplicationUser>(x => x.UserName == dto.UserName))
-            {
-                throw new ResponseException("用户名已存在，请更换");
-            }
-
-            // 4. 同一 IP 的注册间隔限制
-            await EnsureRegisterIntervalAsync(registerConfig);
-
-            // 5. 解析默认注册角色（可配置，缺省为教师）
-            var role = await ResolveRegisterRoleAsync();
-
-            var modelDto = new IdentityUsersEditDto
-            {
-                UserName = dto.UserName,
-                Password = dto.Password,
-                RoleId = role.Id,
-                // 开启人工审核时置为待审核，由管理员审核通过后方可登录
-                Status = registerConfig?.RegVerify == 1 ? UserAccountStatus.PendingReview : UserAccountStatus.Normal
-            };
-
-            var created = await AddAsync(modelDto);
-
-            // 6. 注册成功后才记录 IP，避免被恶意请求反复刷新间隔
-            await MarkRegisterIntervalAsync(registerConfig);
-
-            return created;
-        }
-
-        /// <summary>读出账户注册设置，未配置时返回 null（按"开放注册"的默认策略放行）</summary>
-        private async Task<AccountRegisterConfig?> TryLoadAccountRegisterConfigAsync()
-        {
-            var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister);
-            if (jsonData == null || string.IsNullOrWhiteSpace(jsonData.JsonData))
-            {
-                return null;
-            }
-
-            return JsonHelper.ToJson<AccountRegisterConfig>(jsonData.JsonData);
-        }
-
-        /// <summary>校验用户名是否命中保留关键字（配置项 RegKeywords，逗号分隔）</summary>
-        private static void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
-        {
-            if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(config?.RegKeywords))
-            {
-                return;
-            }
-
-            var name = userName.Trim();
-            var reserved = config.RegKeywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-            if (reserved.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
-            {
-                throw new ResponseException("该用户名不可注册，请更换");
-            }
-        }
-
-        /// <summary>校验同一 IP 的注册间隔（配置项 RegCtrl，单位小时；0 表示不限制）</summary>
-        private async Task EnsureRegisterIntervalAsync(AccountRegisterConfig? config)
-        {
-            var hours = config?.RegCtrl ?? 0;
-            if (hours <= 0)
-            {
-                return;
-            }
-
-            var ip = _authSecurityService.GetClientInfo().Ip;
-            if (string.IsNullOrWhiteSpace(ip))
-            {
-                return;
-            }
-
-            var lastTime = await _cacheService.GetAsync<DateTime?>(AuthCacheKeys.RegisterByIp(ip));
-            if (lastTime.HasValue && lastTime.Value.AddHours(hours) > DateTime.Now)
-            {
-                throw new ResponseException($"同一 IP 注册过于频繁，请 {hours} 小时后再试");
-            }
-        }
-
-        /// <summary>记录本次注册 IP 与时间，用于注册间隔限制</summary>
-        private async Task MarkRegisterIntervalAsync(AccountRegisterConfig? config)
-        {
-            var hours = config?.RegCtrl ?? 0;
-            if (hours <= 0)
-            {
-                return;
-            }
-
-            var ip = _authSecurityService.GetClientInfo().Ip;
-            if (string.IsNullOrWhiteSpace(ip))
-            {
-                return;
-            }
-
-            await _cacheService.SetAsync(AuthCacheKeys.RegisterByIp(ip), DateTime.Now, TimeSpan.FromHours(hours));
-        }
-
-        /// <summary>解析默认注册角色：优先取配置 IdentitySettings:Register:DefaultRole，缺省为教师角色</summary>
-        private async Task<ApplicationRole> ResolveRegisterRoleAsync()
-        {
-            var roleName = _configuration["IdentitySettings:Register:DefaultRole"];
-            if (string.IsNullOrWhiteSpace(roleName))
-            {
-                roleName = RoleNames.Teacher;
-            }
-
-            var role = await _roleManager.FindByNameAsync(roleName);
-            role ??= await QueryAsync<ApplicationRole>(x => x.Title == "教师");
-
-            return role ?? throw new ResponseException(
-                $"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或调整配置 IdentitySettings:Register:DefaultRole");
-        }
+        #region 密码找回 (Password Recovery)
 
         /// <summary>
         /// 忘记密码

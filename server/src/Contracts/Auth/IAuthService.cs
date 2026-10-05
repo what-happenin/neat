@@ -13,6 +13,13 @@ namespace Contracts.Auth
     public interface IAuthService : IBaseService
     {
         /// <summary>
+        /// 公开注册：校验注册开关、保留关键字、审核策略与注册间隔后创建普通用户账号
+        /// </summary>
+        /// <param name="dto">注册入参（用户名、密码）</param>
+        /// <returns>注册结果（仅含用户ID与用户名）</returns>
+        Task<UserRegisterResultDto> RegisterAsync(UserRegisterDto dto);
+
+        /// <summary>
         /// 用户名/邮箱/手机号 + 密码登录，校验验证码后颁发访问令牌
         /// </summary>
         /// <param name="loginDto">登录入参（账号、密码、验证码）</param>
