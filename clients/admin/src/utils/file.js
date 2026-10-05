@@ -1,6 +1,15 @@
 // 文件相关通用工具方法
 // 说明：集中放置与文件、存储显示相关的工具函数，便于全局复用
 
+import { ElLoading } from 'element-plus'
+import service from '@/request/http'
+
+// 静态正则提到模块作用域，避免每次调用重复编译
+const FILENAME_STAR_RE = /filename\*=UTF-8''([^;]+)/
+const FILENAME_RE = /filename[^*][^;=\n]*=((['"]).*?\2|[^;\n]*)/
+const LEADING_DOT_RE = /^\./
+const QUOTE_RE = /['"]/g
+
 /**
  * 将字节数格式化成人类可读的文件大小
  * @param {number} bytes - 字节数
@@ -23,7 +32,7 @@ export function formatFileSize(bytes) {
 export function getFileCategoryByExt(ext) {
   if (!ext)
     return 'unknown'
-  const e = String(ext).replace(/^\./, '').toLowerCase()
+  const e = String(ext).replace(LEADING_DOT_RE, '').toLowerCase()
   const images = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
   const videos = ['mp4', 'webm', 'ogg', 'mov', 'avi']
   const docs = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'md']
@@ -167,26 +176,23 @@ export async function importFile(options) {
     onSuccess,
     onError,
     onFinally,
-    api,
   } = options
-
-  if (!api || !api.request) {
-    console.error('importFile: api 实例不能为空')
-    return
-  }
 
   if (!file) {
     console.error('importFile: file 参数不能为空')
     return
   }
 
+  let loadingInstance = null
   try {
     // 1. 执行导入前回调（设置 loading）
-    if (onBefore) {
+    if (onBefore)
       onBefore()
-    }
 
-    // 2. 构建 FormData
+    if (loading)
+      loadingInstance = ElLoading.service({ body: true, lock: true })
+
+    // 2. 构建 FormData（multipart/form-data）
     const formData = new FormData()
     formData.append('file', file)
 
@@ -197,46 +203,33 @@ export async function importFile(options) {
       }
     })
 
-    // 3. 发起请求
-    let importResult = null
-    await api.request({
-      method: 'file', // 使用项目封装的 file 方法（multipart/form-data）
+    // 3. 发起请求（http 拦截器统一处理错误提示与 loading 之外的逻辑）
+    const res = await service({
+      method: 'post',
       url,
       data: formData,
-      loading,
-      success: (res) => {
-        importResult = res.data
-
-        // 4. 成功回调
-        if (onSuccess) {
-          onSuccess(importResult)
-        }
-      },
-      error: (error) => {
-        console.error('导入失败:', error)
-        if (onError) {
-          onError(error)
-        }
-      },
-      complete: () => {
-        // 5. 完成回调
-        if (onFinally) {
-          onFinally()
-        }
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      returnRaw: true,
     })
+    const importResult = res.data
+
+    // 4. 成功回调
+    if (onSuccess)
+      onSuccess(importResult)
 
     return importResult
   }
   catch (error) {
-    console.error('导入异常:', error)
-    if (onError) {
+    console.error('导入失败:', error)
+    if (onError)
       onError(error)
-    }
-    if (onFinally) {
-      onFinally()
-    }
     throw error
+  }
+  finally {
+    if (loadingInstance)
+      loadingInstance.close()
+    if (onFinally)
+      onFinally()
   }
 }
 
@@ -250,23 +243,20 @@ export async function exportFile(options) {
     onSuccess,
     onError,
     onFinally,
-    api,
   } = options
 
-  if (!api || !api.request) {
-    console.error('exportFile: api 实例不能为空')
-    return
-  }
-
+  let loadingInstance = null
   try {
     // 1. 执行导出前回调（设置 loading）
-    if (onBefore) {
+    if (onBefore)
       onBefore()
-    }
 
-    // 2. 构建查询字符串（过滤 null/undefined）
+    if (loading)
+      loadingInstance = ElLoading.service({ body: true, lock: true })
+
+    // 2. 构建查询字符串（过滤 null/undefined/空串）
     const queryParams = Object.entries(params)
-      .filter(([_, value]) => value !== null && value !== undefined && value !== '')
+      .filter(([, value]) => value !== null && value !== undefined && value !== '')
       .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
       .join('&')
 
@@ -276,89 +266,71 @@ export async function exportFile(options) {
       fullUrl += (url.includes('?') ? '&' : '?') + queryParams
     }
 
-    // 3. 使用项目的 request 封装发起请求
-    await api.request({
-      method: 'down', // 使用项目封装的 down 方法（responseType: 'blob'）
-      url: fullUrl,
-      loading, // 是否显示全局 loading
-      success: (res) => {
-        // 4. 获取文件名（优先解析 RFC 5987 标准的 filename*，支持 UTF-8 中文文件名）
-        let downloadFileName = fileName
-        if (!downloadFileName) {
-          const contentDisposition = res.headers?.['content-disposition']
-          if (contentDisposition) {
-            // 优先解析 filename*=UTF-8''xxx（RFC 5987 标准，支持中文）
-            const filenameStarMatch = contentDisposition.match(/filename\*=UTF-8''([^;]+)/)
-            if (filenameStarMatch && filenameStarMatch[1]) {
-              try {
-                downloadFileName = decodeURIComponent(filenameStarMatch[1])
-              }
-              catch (e) {
-                console.warn('解析 filename* 失败:', e)
-              }
-            }
+    // 3. 以 blob 形式下载
+    const res = await service({ method: 'get', url: fullUrl, responseType: 'blob', returnRaw: true })
 
-            // 如果没有 filename*，则解析普通 filename
-            if (!downloadFileName) {
-              const filenameMatch = contentDisposition.match(/filename[^*][^;=\n]*=((['"]).*?\2|[^;\n]*)/)
-              if (filenameMatch && filenameMatch[1]) {
-                downloadFileName = filenameMatch[1].replace(/['"]/g, '')
-                try {
-                  downloadFileName = decodeURIComponent(downloadFileName)
-                }
-                catch (e) {
-                  // 解码失败，使用原始文件名
-                }
-              }
+    // 4. 获取文件名（优先解析 RFC 5987 标准的 filename*，支持 UTF-8 中文文件名）
+    let downloadFileName = fileName
+    if (!downloadFileName) {
+      const contentDisposition = res.headers?.['content-disposition']
+      if (contentDisposition) {
+        const filenameStarMatch = contentDisposition.match(FILENAME_STAR_RE)
+        if (filenameStarMatch && filenameStarMatch[1]) {
+          try {
+            downloadFileName = decodeURIComponent(filenameStarMatch[1])
+          }
+          catch (e) {
+            console.warn('解析 filename* 失败:', e)
+          }
+        }
+        // 如果没有 filename*，则解析普通 filename
+        if (!downloadFileName) {
+          const filenameMatch = contentDisposition.match(FILENAME_RE)
+          if (filenameMatch && filenameMatch[1]) {
+            downloadFileName = filenameMatch[1].replace(QUOTE_RE, '')
+            try {
+              downloadFileName = decodeURIComponent(downloadFileName)
+            }
+            catch (e) {
+              // 解码失败，使用原始文件名
             }
           }
         }
-        if (!downloadFileName) {
-          downloadFileName = `导出文件_${new Date().getTime()}.xlsx`
-        }
+      }
+    }
+    if (!downloadFileName) {
+      downloadFileName = `导出文件_${Date.now()}.xlsx`
+    }
 
-        // 5. 下载文件
-        const blob = res.data
-        const blobUrl = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = blobUrl
-        link.download = downloadFileName
-        link.style.display = 'none'
-        document.body.appendChild(link)
-        link.click()
+    // 5. 触发浏览器下载
+    const blob = res.data
+    const blobUrl = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = blobUrl
+    link.download = downloadFileName
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
 
-        // 延迟移除，确保下载完成
-        setTimeout(() => {
-          document.body.removeChild(link)
-          window.URL.revokeObjectURL(blobUrl)
-        }, 100)
+    // 延迟移除，确保下载完成
+    setTimeout(() => {
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    }, 100)
 
-        // 6. 成功回调
-        if (onSuccess) {
-          onSuccess(downloadFileName)
-        }
-      },
-      error: (error) => {
-        console.error('导出失败:', error)
-        if (onError) {
-          onError(error)
-        }
-      },
-      complete: () => {
-        // 7. 完成回调
-        if (onFinally) {
-          onFinally()
-        }
-      },
-    })
+    // 6. 成功回调
+    if (onSuccess)
+      onSuccess(downloadFileName)
   }
   catch (error) {
-    console.error('导出异常:', error)
-    if (onError) {
+    console.error('导出失败:', error)
+    if (onError)
       onError(error)
-    }
-    if (onFinally) {
+  }
+  finally {
+    if (loadingInstance)
+      loadingInstance.close()
+    if (onFinally)
       onFinally()
-    }
   }
 }
