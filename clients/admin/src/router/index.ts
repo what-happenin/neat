@@ -1,12 +1,13 @@
+import type { RouteLocationRaw, Router } from 'vue-router'
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { usePermissionStore } from '../stores/permission.js'
-import { useUserStore } from '../stores/user.js'
-import config from './config.js'
+import { usePermissionStore } from '../stores/permission'
+import { useUserStore } from '../stores/user'
+import config from './config'
 
 // 重复跳转会抛出未捕获的 NavigationDuplicated，这里统一吞掉
 const rawPush = createRouter.prototype.push
-createRouter.prototype.push = function push(location) {
-  return rawPush.call(this, location).catch(err => err)
+createRouter.prototype.push = function push(this: Router, location: RouteLocationRaw) {
+  return rawPush.call(this, location).catch((err: unknown) => err)
 }
 
 const router = createRouter({

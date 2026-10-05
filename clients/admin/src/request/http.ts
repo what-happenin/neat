@@ -1,10 +1,12 @@
+import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import type { Tokens } from '../api/generated/auth'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Configuration as AuthConfiguration, AuthorizeApi } from '../api/generated/auth'
-import { AUTH_API_PATHS } from '../constants/api.js'
-import { useUserStore } from '../stores/user.js'
-import { getToken, setToken } from '../utils/auth.js'
-import { getItem, STORAGE_KEYS } from '../utils/storage.js'
+import { AUTH_API_PATHS } from '../constants/api'
+import { useUserStore } from '../stores/user'
+import { getToken, setToken } from '../utils/auth'
+import { getItem, STORAGE_KEYS } from '../utils/storage'
 import config from '/public/config.js'
 
 /**
@@ -19,7 +21,15 @@ import config from '/public/config.js'
 // 状态标记
 let isRelogging = false
 let isRefreshing = false
-let requests = []
+/** 刷新令牌期间被挂起的请求重试队列 */
+let requests: Array<(token: string | null) => void> = []
+
+/** 后端错误响应体（ASP.NET Core Problem Details / 通用 envelope） */
+interface ApiErrorBody {
+  title?: string
+  message?: string
+  errors?: Record<string, string[]>
+}
 
 // 创建 Axios 实例
 const service = axios.create({
@@ -45,7 +55,7 @@ service.interceptors.request.use(
     config.headers['Accept-Language'] = getItem(STORAGE_KEYS.lang) || 'zh-CN'
 
     // 3. 开发环境日志 (可选)
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       // console.debug(`[API Request] ${config.method.toUpperCase()} ${config.url}`, config.params || config.data)
     }
 
@@ -61,7 +71,7 @@ service.interceptors.request.use(
 // 响应拦截器
 // ========================================================================================
 service.interceptors.response.use(
-  (response) => {
+  (response: AxiosResponse) => {
     // 0. 特殊处理：如果配置了 returnRaw: true，则直接返回原始响应对象
     if (response.config.returnRaw) {
       return response
@@ -76,8 +86,10 @@ service.interceptors.response.use(
     // 修复：不再判断 res.code，避免将业务实体中的 code 字段误判为状态码
     return response.data
   },
-  (error) => {
+  (error: AxiosError) => {
     const resp = error.response
+    // 错误响应体的形状不固定（对象 / 字符串），这里按运行期形状收窄，访问方式与旧代码一致
+    const data = resp?.data as ApiErrorBody | undefined
 
     // --- 场景 1: 请求被取消 ---
     if (axios.isCancel(error)) {
@@ -85,7 +97,7 @@ service.interceptors.response.use(
     }
 
     // --- 场景 2: 网络层面的特定 URL 忽略 (Logout/Retoken 失败不重试) ---
-    if (error.config && (error.config.url.includes(AUTH_API_PATHS.logout) || error.config.url.includes(AUTH_API_PATHS.retoken))) {
+    if (error.config && (error.config.url!.includes(AUTH_API_PATHS.logout) || error.config.url!.includes(AUTH_API_PATHS.retoken))) {
       return Promise.reject(error)
     }
 
@@ -104,38 +116,38 @@ service.interceptors.response.use(
         handleKickedOut()
         return Promise.reject(error)
       }
-      console.debug('[HTTP] 401 detected, attempting refresh. URL:', error.config.url)
+      console.debug('[HTTP] 401 detected, attempting refresh. URL:', error.config!.url)
       return handleTokenRefresh(error)
     }
 
     if (status === 403) {
-      const msg = (resp && resp.data && resp.data.message) ? resp.data.message : '您没有权限执行此操作'
+      const msg = (resp && data && data.message) ? data.message : '您没有权限执行此操作'
       ElMessage.error(msg)
       return Promise.reject(error)
     }
 
     // --- 场景 4: 通用错误消息提取 ---
-    let message = error.message || '请求失败'
-    if (resp && resp.data) {
+    let message: string = error.message || '请求失败'
+    if (resp && data) {
       // 优先解析 ASP.NET Core Problem Details
-      if (resp.data.errors && typeof resp.data.errors === 'object') {
-        const errorArr = []
-        for (const key in resp.data.errors) {
-          if (Array.isArray(resp.data.errors[key])) {
-            errorArr.push(resp.data.errors[key].join('; '))
+      if (data.errors && typeof data.errors === 'object') {
+        const errorArr: string[] = []
+        for (const key in data.errors) {
+          if (Array.isArray(data.errors[key])) {
+            errorArr.push(data.errors[key].join('; '))
           }
         }
         if (errorArr.length > 0)
           message = errorArr.join('; ')
       }
-      else if (resp.data.title) {
-        message = resp.data.title
+      else if (data.title) {
+        message = data.title
       }
-      else if (resp.data.message) {
-        message = resp.data.message
+      else if (data.message) {
+        message = data.message
       }
-      else if (typeof resp.data === 'string') {
-        message = resp.data
+      else if (typeof data === 'string') {
+        message = data
       }
     }
 
@@ -169,9 +181,9 @@ service.interceptors.response.use(
 /**
  * 处理 Token 刷新 (并发锁机制)
  */
-function handleTokenRefresh(error) {
+function handleTokenRefresh(error: AxiosError): Promise<unknown> {
   const store = useUserStore()
-  const config = error.config
+  const config = error.config as InternalAxiosRequestConfig
   const tokenObj = getToken()
 
   // 如果没有 RefreshToken，直接登出
@@ -191,15 +203,18 @@ function handleTokenRefresh(error) {
       refreshApi.apiAuthV1AuthRetokenPost({ refreshToken: tokenObj.refreshToken })
         .then((res) => {
           // 兼容处理：获取 data
-          const data = res.data.data || res.data
+          // 生成客户端把 retoken 返回体标注为 void，运行期实际为 Tokens（或包在 { data } 信封中），
+          // 这里按运行期的两种形状收窄，判定顺序与旧代码一致。
+          const payload = res.data as unknown as { data?: Tokens } & Tokens
+          const data: Tokens = payload.data || payload
           const { accessToken, refreshToken } = data
 
           if (!accessToken) {
             throw new Error('Refresh failed: No access token received')
           }
 
-          // 更新 Token
-          setToken(accessToken, refreshToken)
+          // 更新 Token（refreshToken 可能为 null，旧代码原样透传，这里收窄断言但不改运行期值）
+          setToken(accessToken, refreshToken as string)
 
           // 同步更新 Pinia Store 状态 (修复：避免 Store 中的 Token 仍是旧值)
           store.updateToken({ accessToken, refreshToken })
@@ -247,7 +262,7 @@ function handleTokenRefresh(error) {
 /**
  * 处理未授权/强制登出
  */
-function handleUnauthorized() {
+function handleUnauthorized(): void {
   // 避免重复弹窗或跳转
   if (isRelogging)
     return
@@ -273,7 +288,7 @@ function handleUnauthorized() {
  * 场景：主动登出、改密、管理员重置密码/禁用账号/调整角色、账号注销
  * 与 handleUnauthorized 的区别：无需询问用户，直接提示并清理登录态
  */
-function handleKickedOut() {
+function handleKickedOut(): void {
   if (isRelogging)
     return
   isRelogging = true
@@ -285,4 +300,10 @@ function handleKickedOut() {
   })
 }
 
+/**
+ * 类型说明（刻意保留的现状，勿改运行期）：
+ * `service` 是 AxiosInstance，其调用返回类型被声明为 `AxiosResponse<T>`；
+ * 但运行期响应拦截器默认已解包为 `response.data`，仅在传 `returnRaw: true` 时返回完整 `AxiosResponse`。
+ * 因此「声明类型」与「运行期值」并不完全一致，这是历史约定，调用方按需自行区分处理。
+ */
 export default service
