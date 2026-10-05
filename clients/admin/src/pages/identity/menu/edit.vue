@@ -271,8 +271,9 @@ async function submitForm() {
                   <el-form-item label="菜单图标:">
                     <el-input v-model="datas.model.icon" placeholder="Element Plus Icon (e.g. User)">
                       <template #prefix>
-                        <i v-if="datas.model.icon && datas.model.icon.startsWith('el-icon-')" :class="datas.model.icon" />
-                        <i v-else-if="datas.model.icon" :class="datas.model.icon" />
+                        <el-icon v-if="datas.model.icon">
+                          <component :is="datas.model.icon" />
+                        </el-icon>
                       </template>
                     </el-input>
                   </el-form-item>

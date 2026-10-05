@@ -159,7 +159,7 @@ onMounted(() => {
 
 <template>
   <div class="mainbody">
-    <location-bar :data="[{ title: '系统管理' }, { title: '编辑管理员' }]" />
+    <location-bar :data="[{ title: '系统管理' }, { title: '编辑账号' }]" />
     <div class="content-box">
       <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
         <el-tab-pane label="基本信息" name="info">

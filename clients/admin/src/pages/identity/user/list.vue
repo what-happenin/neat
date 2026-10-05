@@ -257,7 +257,7 @@ function getStatusType(val) {
 
 <template>
   <div class="mainbody">
-    <location-bar :data="[{ title: '系统管理' }, { title: '管理员列表' }]" />
+    <location-bar :data="[{ title: '系统管理' }, { title: '账号管理' }]" />
     <ToolbarBox>
       <template #default>
         <div class="lc-toolbar">
@@ -382,7 +382,7 @@ function getStatusType(val) {
               </el-icon>
             </template>
           </el-table-column>
-          <el-table-column label="管理员信息" min-width="160">
+          <el-table-column label="账号信息" min-width="160">
             <template #default="scope">
               <div class="user-info-row">
                 <span style="font-weight: bold;">{{ scope.row.userName }}</span>
@@ -515,7 +515,7 @@ function getStatusType(val) {
     <!-- 导入对话框 -->
     <ImportDialog
       v-model="datas.importDialogVisible"
-      title="导入管理员"
+      title="导入账号"
       import-url="/api/admin/identity/IdentityUsers/import"
       template-url="/api/admin/identity/IdentityUsers/import/template"
       @success="handleImportSuccess"

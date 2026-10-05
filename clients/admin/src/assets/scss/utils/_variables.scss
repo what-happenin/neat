@@ -35,12 +35,12 @@
   /* ========== 菜单配色变量 (Sidebar) ==========
      约定：hover 用中性灰、只有“选中”才用主色。
      两者若用同一个值，鼠标划过每一项都会像选中了当前页。 */
+  --menu-sidebar-bg: #f7f8fa; /* 侧边栏底色：与白色内容区分，独立成“导航面” */
   --menu-bg-color: var(--el-bg-color); /* 菜单背景 */
   --menu-primary-color: var(--el-color-primary);
-  --menu-active-bg: var(--el-color-primary-light-8); /* 选中底色：比 light-9 更可辨 */
+  --menu-active-bg: var(--el-color-primary-light-8); /* 选中胶囊底色：比 light-9 更可辨 */
   --menu-active-text: var(--el-color-primary);
-  --menu-active-bar: var(--el-color-primary); /* 选中项左侧色条 */
-  --menu-hover-bg: var(--el-fill-color-light); /* 悬停底色：固定中性灰，刻意不随主题变色 */
+  --menu-hover-bg: var(--el-fill-color-light); /* 悬停胶囊底色：中性灰，刻意不随主题变色 */
   --menu-icon-color: var(--el-text-color-regular); /* 一级图标：默认中性，仅选中态提亮 */
   --menu-text-color: var(--el-text-color-primary); /* 菜单文字颜色 */
   --menu-text-secondary: var(--el-text-color-regular); /* 次要文字颜色 */

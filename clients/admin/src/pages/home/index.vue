@@ -236,27 +236,36 @@ onMounted(() => {
 		overflow: hidden;
 	}
 	/* ========== 主题色取色入口 (Theme Color Picker) ========== */
+	/* 色块保持“描边 + 圆形”的最小表达：浅色（石墨灰/翡翠绿）在白底上也靠描边保住轮廓 */
 	.theme-dot {
 		display: inline-block;
 		width: 14px;
 		height: 14px;
+		flex: 0 0 auto;
 		box-sizing: border-box;
 		border: 1px solid var(--el-border-color);
 		border-radius: 50%;
 		vertical-align: middle;
 	}
+	/* 收缩内边距并给选中项加圆角，视觉上更聚拢（Element 默认上下留白偏大） */
 	.theme-menu {
-		min-width: 150px;
+		min-width: 132px;
+		padding: 6px;
 		.el-dropdown-menu__item {
 			display: flex;
 			align-items: center;
 			gap: 8px;
+			height: 32px;
+			line-height: 32px;
+			padding: 0 10px;
+			border-radius: 4px;
 			&.is-active {
 				color: var(--el-color-primary);
 				font-weight: 600;
 			}
 			.theme-check {
 				margin-left: auto;
+				font-size: 14px;
 			}
 		}
 	}
@@ -267,6 +276,7 @@ onMounted(() => {
 		display: block;
 		position: relative;
 		overflow: visible !important;
+		background-color: var(--menu-sidebar-bg); /* 侧边栏与白色内容区分开 */
 		transition: width 0.3s; /* 平滑折叠动画 */
 		.menu-container {
 			position: absolute;
@@ -276,6 +286,8 @@ onMounted(() => {
 			left: 0;
 			width: 100%;
 			overflow: hidden;
+			box-sizing: border-box;
+			padding: 6px 0; /* 首尾菜单项不贴边 */
 			border-right: 1px solid var(--el-border-color-light);
 			.el-scrollbar {
 				height: 100%;
@@ -337,9 +349,17 @@ onMounted(() => {
 		}
 		.head-nav-right {
 			flex-shrink: 0;
-			.theme-trigger .theme-dot {
-				width: 18px;
-				height: 18px;
+			.theme-trigger {
+				.theme-dot {
+					width: 18px;
+					height: 18px;
+					transition: box-shadow .2s;
+				}
+
+				/* 一个纯色圆点本身没有“可点击”的暗示，用悬停外环补上 */
+				&:hover .theme-dot {
+					box-shadow: 0 0 0 3px var(--el-color-primary-light-8);
+				}
 			}
 			li {
 				float: left;

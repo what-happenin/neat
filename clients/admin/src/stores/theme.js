@@ -13,11 +13,12 @@ export const DEFAULT_THEME = 'classic-black'
  */
 export const THEME_PRESETS = [
   { key: 'classic-black', i18nKey: 'theme.classicBlack', color: '#1c1c1c' },
-  { key: 'element-blue', i18nKey: 'theme.elementBlue', color: '#409EFF' },
-  { key: 'element-green', i18nKey: 'theme.elementGreen', color: '#67C23A' },
-  { key: 'element-orange', i18nKey: 'theme.elementOrange', color: '#E6A23C' },
-  { key: 'element-red', i18nKey: 'theme.elementRed', color: '#F56C6C' },
-  { key: 'element-gray', i18nKey: 'theme.elementGray', color: '#909399' },
+  // 以下色值取自 Element Plus 的标准色，但界面上不出现品牌名，统一用中文色名
+  { key: 'element-blue', i18nKey: 'theme.blue', color: '#409EFF' },
+  { key: 'element-green', i18nKey: 'theme.green', color: '#67C23A' },
+  { key: 'element-orange', i18nKey: 'theme.orange', color: '#E6A23C' },
+  { key: 'element-red', i18nKey: 'theme.red', color: '#F56C6C' },
+  { key: 'element-gray', i18nKey: 'theme.gray', color: '#909399' },
 ]
 
 const VALID_KEYS = THEME_PRESETS.map(item => item.key)

@@ -1,9 +1,9 @@
 export default {
   label: 'Theme Color',
   classicBlack: 'Classic Black',
-  elementBlue: 'Element Blue',
-  elementGreen: 'Element Green',
-  elementOrange: 'Element Orange',
-  elementRed: 'Element Red',
-  elementGray: 'Element Gray',
+  blue: 'Sky Blue',
+  green: 'Emerald Green',
+  orange: 'Amber Orange',
+  red: 'Cinnabar Red',
+  gray: 'Graphite Gray',
 }

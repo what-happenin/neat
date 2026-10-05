@@ -1,24 +1,26 @@
 <script setup>
 import { ElCollapseTransition } from 'element-plus'
-import { h, onMounted, reactive, resolveComponent, watch } from 'vue'
+import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
   mini: { type: Boolean, default: false },
-  selected: { type: String, default: null },
   data: { type: Array, default: () => [] },
 })
 
 const router = useRouter()
 const route = useRoute()
 const datas = reactive({
-  isLoad: true,
   listData: [],
 })
 
-// 检查是否为 iconfont 类名
-function isIconFont(icon) {
-  return icon && icon.includes('iconfont')
+// 菜单图标统一走 Element Plus 图标组件：Icon 字段存组件名（如 User / Setting），
+// 未配置时按“有无可见子项”给出文件夹 / 文档
+function iconFor(item) {
+  if (item && item.icon)
+    return item.icon
+  const visibleChildren = item && item.children ? item.children.filter(c => !c.isHidden) : []
+  return visibleChildren.length > 0 ? 'Folder' : 'Document'
 }
 
 const EXPAND_STATE_KEY = 'neat_admin_menu_expanded_ids'
@@ -61,17 +63,11 @@ function TreeNode(props) {
   const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
   const hasChildren = visibleChildren.length > 0
 
-  // 图标渲染
-  const renderNodeIcon = (icon) => {
-    if (icon && icon.includes('iconfont')) {
-      return h('i', { class: icon })
-    }
-    else if (icon) {
-      const comp = resolveComponent(icon)
-      return h(comp, { class: 'el-icon', style: { width: '1.2em', height: '1.2em', verticalAlign: 'middle', marginRight: '5px' } })
-    }
-    return h('i', { class: hasChildren ? 'iconfont icon-folder' : 'iconfont icon-file' })
-  }
+  // 图标尺寸与间距交给样式统一控制（见 `a i, .el-icon`），避免内联样式与 CSS 打架
+  const renderNodeIcon = () => h(resolveComponent(iconFor(item)), {
+    class: 'el-icon',
+    style: { width: '18px', height: '18px', verticalAlign: 'middle' },
+  })
 
   return h('li', [
     h('a', {
@@ -103,7 +99,7 @@ function TreeNode(props) {
         }
       },
     }, [
-      renderNodeIcon(item.icon),
+      renderNodeIcon(),
       h('span', item.text),
       hasChildren
         ? h('b', {
@@ -197,17 +193,29 @@ function clearSelection(list) {
   })
 }
 
-// 标记 target 的所有祖先（含一级分组），供父菜单“含选中后代”的高亮使用
-function markAncestors(list, target) {
-  for (const node of list) {
+// 查找目标节点在树中的完整路径（含自身），找不到返回 null
+function findPath(nodes, target, path = []) {
+  for (const node of nodes) {
     if (node === target)
-      return true
-    if (node.children && markAncestors(node.children, target)) {
-      node.isAncestorOfSelected = true
-      return true
+      return [...path, node]
+    if (node.children) {
+      const result = findPath(node.children, target, [...path, node])
+      if (result)
+        return result
     }
   }
-  return false
+  return null
+}
+
+// 标记 target 的所有祖先（含一级分组），供父菜单“含选中后代”的高亮使用
+function markAncestors(list, target) {
+  const path = findPath(list, target)
+  if (!path)
+    return
+  // 去掉末尾的 target 自身，其余都是祖先
+  path.slice(0, -1).forEach((node) => {
+    node.isAncestorOfSelected = true
+  })
 }
 
 // 根据 URL 选中逻辑
@@ -242,20 +250,6 @@ function selectUrl(list, href) {
 }
 
 function expandParents(list, targetItem) {
-  // 查找路径辅助函数
-  const findPath = (nodes, target, path = []) => {
-    for (const node of nodes) {
-      if (node === target)
-        return [...path, node]
-      if (node.children) {
-        const result = findPath(node.children, target, [...path, node])
-        if (result)
-          return result
-      }
-    }
-    return null
-  }
-
   const path = findPath(list, targetItem)
   if (path) {
     path.forEach((node) => {
@@ -286,8 +280,8 @@ function expandParents(list, targetItem) {
 
 function initData() {
   // 1. 尝试恢复展开状态 (从 LocalStorage)
+  const expandedIds = getExpandedIds()
   const restoreExpand = (nodes) => {
-    const expandedIds = getExpandedIds()
     nodes.forEach((node) => {
       // 如果ID在展开列表中，设置为展开
       if (expandedIds.includes(node.id)) {
@@ -319,25 +313,17 @@ function initData() {
   else if (datas.listData.length > 0) {
     datas.listData[0].isExpand = true
   }
-  datas.isLoad = false
 }
 
+// props.data 变化时同步并重算选中态；immediate 保证首次加载即完成初始化
 watch(() => props.data, (val) => {
-  console.log('props.data', val)
   datas.listData = val
   initData()
 }, { immediate: true })
 
 // 监听路由变化，自动更新选中状态
-watch(() => route.path, (val) => {
+watch(() => route.path, () => {
   initData()
-})
-
-onMounted(() => {
-  if (props.data && props.data.length > 0) {
-    datas.listData = props.data
-    initData()
-  }
 })
 </script>
 
@@ -351,17 +337,13 @@ onMounted(() => {
     >
       <!-- Mini 模式图标 -->
       <h1 :title="item.text" @click="onRootClick(item, index)">
-        <i v-if="isIconFont(item.icon)" :class="item.icon" />
-        <component :is="item.icon" v-else-if="item.icon" class="el-icon" />
-        <i v-else class="iconfont icon-folder" />
+        <component :is="iconFor(item)" class="el-icon" />
       </h1>
 
       <!-- 正常模式 -->
       <div class="list-wrap">
         <h2 @click="onRootClick(item, index)">
-          <i v-if="isIconFont(item.icon)" :class="item.icon" />
-          <component :is="item.icon" v-else-if="item.icon" class="el-icon" />
-          <i v-else class="iconfont icon-folder" />
+          <component :is="iconFor(item)" class="el-icon" />
           <span>{{ item.text }}</span>
           <b
             v-if="item.children && item.children.some(c => !c.isHidden)"
@@ -384,9 +366,9 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .list-group {
-    background-color: var(--menu-bg-color);
-    border-radius: 4px;
-    margin-bottom: 4px; /* 减小一级菜单间距 */
+    /* 底色由侧边栏容器统一提供；这里保持透明，避免出现一块块白色方块 */
+    background-color: transparent;
+    margin-bottom: 2px;
     transition: all 0.3s ease;
 
     &.selected {
@@ -411,30 +393,35 @@ onMounted(() => {
     .list-wrap {
         padding: 0;
 
-        /* 二级菜单标题 (实际上是一级菜单的展开头) */
+        /* 一级菜单标题：内缩成圆角“胶囊”，取代原来的通栏色带 */
         h2 {
-            margin: 0;
-            padding: 0 20px;
-            height: 46px; /* 减小高度 */
-            line-height: 46px;
+            margin: 1px 8px;
+            padding: 0 12px;
+            height: 40px;
+            line-height: 40px;
+            border-radius: 6px;
             font-size: 14px;
-            font-weight: normal;
+            font-weight: 500; /* 一级比子项更重，形成层级 */
             cursor: pointer;
             color: var(--menu-text-color);
-            transition: all .3s;
+            transition: background-color .2s, color .2s;
             display: flex;
             align-items: center;
 
             i, .el-icon {
                 margin-right: 10px;
                 font-size: 16px;
-                width: 24px;
+                width: 18px;
                 text-align: center;
                 color: var(--menu-icon-color);
             }
 
             span {
                 flex: 1;
+                /* 一级标题也做省略号截断，与二级保持一致（原来只有二级做了） */
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
             b {
@@ -463,24 +450,30 @@ onMounted(() => {
             li {
                 list-style: none;
 
+                /* 子项与一级共用同一套“胶囊”语言，靠 margin-left 逐级缩进 */
                 a {
-                    display: block;
-                    padding: 0 20px 0 54px;
-                    height: 40px;
-                    line-height: 40px;
+                    display: flex;
+                    align-items: center;
+                    margin: 1px 8px 1px 28px;
+                    padding: 0 12px;
+                    height: 36px;
+                    line-height: 36px;
+                    border-radius: 6px;
                     color: var(--menu-text-color);
-                    font-size: 14px; /* 增大字体 */
+                    font-size: 13px;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
                     text-decoration: none;
-                    transition: all .3s;
+                    transition: background-color .2s, color .2s;
                     cursor: pointer;
-                    display: flex;
-                    align-items: center;
 
                     i, .el-icon {
-                        margin-right: 5px;
+                        /* 图标字形宽度不一，固定宽度才能让同层级文字纵向对齐 */
+                        width: 18px;
+                        margin-right: 8px;
+                        font-size: 14px;
+                        text-align: center;
                         color: var(--menu-text-secondary);
                     }
 
@@ -509,31 +502,19 @@ onMounted(() => {
                         }
                     }
 
+                    /* 选中 = 主色胶囊，hover = 中性灰胶囊：形态一致、颜色不同，
+                       比“同色底 + 左侧色条”更直观，因此不再需要色条。 */
                     &.selected {
-                        position: relative;
                         color: var(--menu-active-text);
                         background-color: var(--menu-active-bg);
-                        font-weight: 500; /* 加粗当前选中项 */
-
-                        /* 左侧色条：选中态独有的标记，hover 不会出现 */
-                        &::before {
-                            content: '';
-                            position: absolute;
-                            top: 6px;
-                            bottom: 6px;
-                            left: 0;
-                            width: 3px;
-                            border-radius: 0 2px 2px 0;
-                            background-color: var(--menu-active-bar);
-                        }
+                        font-weight: 600;
 
                         i, .el-icon {
                             color: var(--menu-active-text);
                         }
                     }
 
-                    /* 祖先链弱高亮：只加粗 + 文字/图标转主色，不加底色。
-                       与当前项的“底色 + 左侧色条”拉开层级差。 */
+                    /* 祖先链弱高亮：只加粗 + 文字/图标转主色，不加底色 */
                     &.is-ancestor {
                         color: var(--menu-primary-color);
                         font-weight: 600;
@@ -544,9 +525,9 @@ onMounted(() => {
                     }
                 }
 
-                /* 多级嵌套缩进 */
+                /* 三级及更深：继续缩进，与一级/二级形成稳定的文字节奏 */
                 ul li a {
-                    padding-left: 74px;
+                    margin-left: 48px;
                 }
             }
         }
@@ -574,8 +555,9 @@ onMounted(() => {
 
         h1 {
             display: block;
-            margin: 0;
-            padding: 13px 0;
+            margin: 1px 6px;
+            padding: 12px 0;
+            border-radius: 6px;
             text-align: center;
             cursor: pointer;
 

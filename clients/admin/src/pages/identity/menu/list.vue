@@ -196,8 +196,9 @@ function handleSaved() {
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="菜单标题" min-width="200">
             <template #default="scope">
-              <i v-if="scope.row.icon && scope.row.icon.startsWith('el-icon-')" :class="scope.row.icon" style="margin-right: 8px;" />
-              <i v-else-if="scope.row.icon" :class="scope.row.icon" style="margin-right: 8px;" />
+              <el-icon v-if="scope.row.icon" style="margin-right: 8px; vertical-align: middle;">
+                <component :is="scope.row.icon" />
+              </el-icon>
               <span>{{ scope.row.name }}</span>
               <el-tag v-if="scope.row.isSystem" type="danger" size="small" style="margin-left: 8px;" effect="plain">
                 系统
