@@ -1,0 +1,63 @@
+/**
+ * localStorage 统一封装
+ *
+ * 目的：把散落各处的裸 localStorage 调用与键名集中到一处
+ * （见《需求-前端底座架构技术债治理》第 5 节）。
+ *
+ * 约束：本模块不依赖任何其它模块，可被 request/http.js、stores、locales 安全引用；
+ *       全站仅此文件允许直接出现 `localStorage.`。
+ */
+
+/** 键名集中定义（值变更需同步 index.html 的首屏防闪烁脚本） */
+export const STORAGE_KEYS = {
+  /** 登录令牌 */
+  token: 'neat_admin_token',
+  /** 主题色（index.html 首屏脚本也读取此键） */
+  theme: 'neat_admin_theme_color',
+  /** 界面语言 */
+  lang: 'app_lang',
+  /** 上次访问的菜单地址 */
+  menuUrl: 'neat_admin_menu_url',
+  /** 已展开的菜单节点 ID 列表 */
+  menuExpandedIds: 'neat_admin_menu_expanded_ids',
+  /** 当前展开的顶级菜单 ID */
+  activeRootMenuId: 'neat_admin_active_root_menu_id',
+}
+
+/** 读取字符串 */
+export function getItem(key) {
+  try {
+    return localStorage.getItem(key)
+  }
+  catch {
+    return null
+  }
+}
+
+/** 写入字符串 */
+export function setItem(key, value) {
+  localStorage.setItem(key, value)
+}
+
+/** 删除 */
+export function removeItem(key) {
+  localStorage.removeItem(key)
+}
+
+/** 读取并 JSON 反序列化，失败返回 fallback */
+export function getJson(key, fallback = null) {
+  const raw = getItem(key)
+  if (!raw)
+    return fallback
+  try {
+    return JSON.parse(raw)
+  }
+  catch {
+    return fallback
+  }
+}
+
+/** JSON 序列化后写入 */
+export function setJson(key, value) {
+  setItem(key, JSON.stringify(value))
+}

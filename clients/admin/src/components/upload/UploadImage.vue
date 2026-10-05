@@ -3,6 +3,7 @@ import { CircleCloseFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
 import { VueCropper } from 'vue-cropper'
+import service from '@/request/http'
 import 'vue-cropper/dist/index.css'
 
 // 接收props传值
@@ -28,8 +29,13 @@ const props = defineProps({
     default: 98,
   },
 })
+
 // 通知父组件响应
 const emit = defineEmits(['update:modelValue'])
+
+// 图片 MIME 校验正则（提到模块作用域，避免每次调用重复编译）
+const imageTypeRegex = /^image\/\w+$/i
+
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 // ref定义
@@ -48,13 +54,13 @@ const datas = reactive({
 function handleDelete() {
   if (datas.imgSrc) {
     if (props.modelValue) {
-      proxy.$api.request({
-        url: `${props.action}?fileUri=${props.modelValue}`,
-        method: 'delete',
-        success: () => {
+      service({ method: 'delete', url: `${props.action}?fileUri=${props.modelValue}` })
+        .then(() => {
           ElMessage.success('删除成功')
-        },
-      })
+        })
+        .catch(() => {
+          // 错误提示由 http.js 拦截器统一处理
+        })
     }
     datas.imgSrc = ''
     emit('update:modelValue', '')
@@ -83,7 +89,7 @@ const options = reactive({
 
 // 选取后检查
 function handleBefore(file) {
-  const isImage = /^image\/\w+$/i.test(file.type)
+  const isImage = imageTypeRegex.test(file.type)
   if (!isImage) {
     ElMessage.error('错误：只能上传图片文件')
     return false
@@ -113,56 +119,39 @@ function handleCropUpload() {
   cropperRef.value.getCropBlob((data) => {
     const formData = new FormData()
     formData.append('file', data)
-    proxy.$api.request({
-      method: 'file',
-      url: `${props.action}`,
-      data: formData,
-      progress(event) {
-        handleProcess(event)
-      },
-      beforeSend() {
-        datas.uploadFlag = true
-        datas.uploadPercent = 0
-      },
-      success(res) {
-        options.imgSource = '' // 请空文件
-        handleSuccess(res.data)
-      },
-      complete() {
-        datas.uploadFlag = false
-        datas.uploadPercent = 0
-        // 清空上传控制文件列表
-        uploadRef.value.clearFiles()
-      },
-    })
+    uploadFile(formData)
   })
 }
 // 上传原图
 function handleSourceUpload(data) {
   const formData = new FormData()
   formData.append('file', data.file)
-  proxy.$api.request({
-    method: 'file',
+  uploadFile(formData)
+}
+// 提交上传（统一处理进度、状态与完成清理）
+function uploadFile(formData) {
+  datas.uploadFlag = true
+  datas.uploadPercent = 0
+  service({
+    method: 'post',
     url: `${props.action}`,
     data: formData,
-    progress(event) {
-      handleProcess(event)
-    },
-    beforeSend() {
-      datas.uploadFlag = true
-      datas.uploadPercent = 0
-    },
-    success(res) {
-      options.imgSource = '' // 请空文件
-      handleSuccess(res.data)
-    },
-    complete() {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: handleProcess,
+  })
+    .then((res) => {
+      options.imgSource = '' // 清空文件
+      handleSuccess(res)
+    })
+    .catch(() => {
+      // 错误提示由 http.js 拦截器统一处理
+    })
+    .finally(() => {
       datas.uploadFlag = false
       datas.uploadPercent = 0
       // 清空上传控制文件列表
       uploadRef.value.clearFiles()
-    },
-  })
+    })
 }
 // 上传成功
 function handleSuccess(data) {
@@ -234,12 +223,13 @@ function cropLoadRemote() {
   const uriSource = options.imgUri.trim()
   if (options.remoteType === 1) {
     // 请求服务器获取图片
-    proxy.$api.request({
-      url: `/upload/remote?uri=${encodeURIComponent(uriSource)}`,
-      success(res) {
-        options.imgSource = res.data
-      },
-    })
+    service({ url: `/upload/remote?uri=${encodeURIComponent(uriSource)}` })
+      .then((res) => {
+        options.imgSource = res
+      })
+      .catch(() => {
+        // 错误提示由 http.js 拦截器统一处理
+      })
   }
   else {
     // 不使用代理直接赋值

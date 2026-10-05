@@ -2,6 +2,7 @@
 import { ElCollapseTransition } from 'element-plus'
 import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage.js'
 
 const props = defineProps({
   mini: { type: Boolean, default: false },
@@ -23,7 +24,7 @@ function iconFor(item) {
   return visibleChildren.length > 0 ? 'Folder' : 'Document'
 }
 
-const EXPAND_STATE_KEY = 'neat_admin_menu_expanded_ids'
+const EXPAND_STATE_KEY = STORAGE_KEYS.menuExpandedIds
 
 // 静态正则提到模块作用域，避免每次调用重复编译
 const TRAILING_SLASH_RE = /\/+$/
@@ -32,13 +33,8 @@ const ID_PARAM_RE = /:id(\(.*\))?/
 
 // 辅助函数：获取展开的菜单ID列表
 function getExpandedIds() {
-  try {
-    const json = localStorage.getItem(EXPAND_STATE_KEY)
-    return json ? JSON.parse(json) : []
-  }
-  catch (e) {
-    return []
-  }
+  const ids = getJson(EXPAND_STATE_KEY, [])
+  return Array.isArray(ids) ? ids : []
 }
 
 // 辅助函数：保存展开状态
@@ -55,7 +51,7 @@ function saveExpandState(id, isExpand) {
       ids.splice(index, 1)
   }
 
-  localStorage.setItem(EXPAND_STATE_KEY, JSON.stringify(ids))
+  setJson(EXPAND_STATE_KEY, ids)
 }
 
 // 递归树节点组件
@@ -68,9 +64,9 @@ function TreeNode(props) {
   const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
   const hasChildren = visibleChildren.length > 0
 
-  // 图标尺寸与间距交给样式统一控制（见 `a i, .el-icon`），避免内联样式与 CSS 打架
+  // 图标尺寸与间距交给样式统一控制（见 `a .menu-icon`），避免内联样式与 CSS 打架
   const renderNodeIcon = () => h(resolveComponent(iconFor(item)), {
-    class: 'el-icon',
+    class: 'menu-icon',
     style: { width: '18px', height: '18px', verticalAlign: 'middle' },
   })
 
@@ -107,8 +103,8 @@ function TreeNode(props) {
       renderNodeIcon(),
       h('span', item.text),
       hasChildren
-        ? h('b', {
-            class: ['iconfont', 'icon-arrow-down', item.isExpand ? 'is-expand' : ''],
+        ? h(resolveComponent('ArrowDown'), {
+            class: ['menu-arrow', item.isExpand ? 'is-expand' : ''],
           })
         : null,
     ]),
@@ -155,7 +151,7 @@ function onRootClick(item, index) {
       }
     })
     // 保存当前激活的根节点 ID
-    localStorage.setItem('active_root_menu_id', item.id)
+    setItem(STORAGE_KEYS.activeRootMenuId, item.id)
   }
 }
 
@@ -184,7 +180,7 @@ function onSelect(rootItem, item) {
 
   // 存储并跳转
   if (linkUrl) {
-    localStorage.setItem('neat_admin_menu_url', linkUrl)
+    setItem(STORAGE_KEYS.menuUrl, linkUrl)
     router.push(linkUrl)
   }
 }
@@ -289,7 +285,7 @@ function expandParents(list, targetItem) {
     })
     // 保存当前激活的根节点 ID
     if (path.length > 0) {
-      localStorage.setItem('active_root_menu_id', path[0].id)
+      setItem(STORAGE_KEYS.activeRootMenuId, path[0].id)
     }
 
     // 关闭相邻的顶级节点
@@ -324,8 +320,8 @@ function initData() {
   // 优先使用当前路由 path
   let href = route.path
   if (!href || href === '/') {
-    // 如果当前是根路径，尝试从 localStorage 获取（可选，或者是默认首页）
-    href = localStorage.getItem('neat_admin_menu_url')
+    // 如果当前是根路径，尝试从本地缓存获取（可选，或者是默认首页）
+    href = getItem(STORAGE_KEYS.menuUrl)
   }
 
   // 先清除选中状态
@@ -365,19 +361,21 @@ watch(() => route.path, () => {
     >
       <!-- Mini 模式图标 -->
       <h1 :title="item.text" @click="onRootClick(item, index)">
-        <component :is="iconFor(item)" class="el-icon" />
+        <component :is="iconFor(item)" class="menu-icon" />
       </h1>
 
       <!-- 正常模式 -->
       <div class="list-wrap">
         <h2 @click="onRootClick(item, index)">
-          <component :is="iconFor(item)" class="el-icon" />
+          <component :is="iconFor(item)" class="menu-icon" />
           <span>{{ item.text }}</span>
-          <b
+          <el-icon
             v-if="item.children && item.children.some(c => !c.isHidden)"
-            class="iconfont icon-arrow-down"
+            class="menu-arrow"
             :style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"
-          />
+          >
+            <ArrowDown />
+          </el-icon>
         </h2>
 
         <ElCollapseTransition>
@@ -436,7 +434,7 @@ watch(() => route.path, () => {
             display: flex;
             align-items: center;
 
-            i, .el-icon {
+            .menu-icon {
                 margin-right: 10px;
                 font-size: 16px;
                 width: 18px;
@@ -452,18 +450,18 @@ watch(() => route.path, () => {
                 white-space: nowrap;
             }
 
-            b {
-                font-weight: normal;
+            .menu-arrow {
+                flex: 0 0 auto;
                 font-size: 12px;
-                transition: transform .3s;
                 color: var(--menu-text-secondary);
+                transition: transform .3s;
             }
 
             &:hover {
                 background-color: var(--menu-hover-bg);
                 color: var(--menu-primary-color);
 
-                i, .el-icon {
+                .menu-icon {
                     color: var(--menu-primary-color);
                 }
             }
@@ -496,7 +494,7 @@ watch(() => route.path, () => {
                     transition: background-color .2s, color .2s;
                     cursor: pointer;
 
-                    i, .el-icon {
+                    .menu-icon {
                         /* 图标字形宽度不一，固定宽度才能让同层级文字纵向对齐 */
                         width: 18px;
                         margin-right: 8px;
@@ -510,9 +508,9 @@ watch(() => route.path, () => {
                     }
 
                     /* 展开指示器：与一级菜单统一为同一个箭头图标 */
-                    b {
+                    .menu-arrow {
+                        flex: 0 0 auto;
                         font-size: 12px;
-                        font-weight: normal;
                         color: var(--menu-text-secondary);
                         transition: transform .3s;
 
@@ -525,7 +523,7 @@ watch(() => route.path, () => {
                         color: var(--menu-primary-color);
                         background-color: var(--menu-hover-bg);
 
-                        i, .el-icon {
+                        .menu-icon {
                             color: var(--menu-primary-color);
                         }
                     }
@@ -537,7 +535,7 @@ watch(() => route.path, () => {
                         background-color: var(--menu-active-bg);
                         font-weight: 600;
 
-                        i, .el-icon {
+                        .menu-icon {
                             color: var(--menu-active-text);
                         }
                     }
@@ -547,7 +545,7 @@ watch(() => route.path, () => {
                         color: var(--menu-primary-color);
                         font-weight: 600;
 
-                        i, .el-icon {
+                        .menu-icon {
                             color: var(--menu-primary-color);
                         }
                     }
@@ -569,7 +567,7 @@ watch(() => route.path, () => {
             color: var(--menu-primary-color);
             font-weight: 600;
 
-            i, .el-icon {
+            .menu-icon {
                 color: var(--menu-primary-color);
             }
         }
@@ -589,7 +587,7 @@ watch(() => route.path, () => {
             text-align: center;
             cursor: pointer;
 
-            i, .el-icon {
+            .menu-icon {
                 font-size: 20px;
                 color: var(--menu-text-color);
                 width: 20px;
@@ -599,7 +597,7 @@ watch(() => route.path, () => {
             &:hover {
                 background-color: var(--menu-hover-bg);
 
-                i, .el-icon {
+                .menu-icon {
                     color: var(--menu-primary-color);
                 }
             }
@@ -624,7 +622,7 @@ watch(() => route.path, () => {
                     color: var(--menu-text-color);
                 }
 
-                b { display: none; }
+                .menu-arrow { display: none; }
             }
 
             :deep(ul) { display: block !important; }
@@ -639,7 +637,7 @@ watch(() => route.path, () => {
         &.selected h1 {
             background-color: var(--menu-active-bg);
 
-            i, .el-icon {
+            .menu-icon {
                 color: var(--menu-active-text);
             }
         }

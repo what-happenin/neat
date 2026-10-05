@@ -1,5 +1,7 @@
-// Token 存储的 Key，必须与 request/index.js 中的 httpConfig.tokenKey 保持一致
-const TokenKey = 'neat_admin_token'
+import { getItem, removeItem, setItem, STORAGE_KEYS } from './storage.js'
+
+// Token 存储的 Key（集中在 utils/storage.js 定义）
+const TokenKey = STORAGE_KEYS.token
 
 /**
  * 获取 Token 对象
@@ -8,7 +10,7 @@ const TokenKey = 'neat_admin_token'
 export function getToken() {
   let tokenObj = {}
   try {
-    const jsonStr = window.localStorage.getItem(TokenKey)
+    const jsonStr = getItem(TokenKey)
     if (jsonStr) {
       tokenObj = JSON.parse(jsonStr)
     }
@@ -27,14 +29,14 @@ export function getToken() {
  */
 export function setToken(accessToken, refreshToken, extra = {}) {
   const token = { accessToken, refreshToken, ...extra }
-  window.localStorage.setItem(TokenKey, JSON.stringify(token))
+  setItem(TokenKey, JSON.stringify(token))
 }
 
 /**
  * 移除 Token (登出时调用)
  */
 export function removeToken() {
-  window.localStorage.removeItem(TokenKey)
+  removeItem(TokenKey)
 }
 
 // 仅用于需要直接获取 key 的场景

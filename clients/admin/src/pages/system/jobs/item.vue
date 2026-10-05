@@ -9,6 +9,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useListHelpers, usePagination } from '@/composables/useListHelpers'
+import service from '@/request/http'
 import realtime from '@/utils/realtime.js'
 import { getJobItemStatusTagType, getJobItemStatusText, jobItemStatusOptions } from './data.js'
 import QuestionForm from './item-edit.vue'
@@ -187,17 +188,22 @@ async function saveItem() {
   const { question, issues } = qfRef.value.getData()
   const resultJson = JSON.stringify(question)
   const issuesJson = JSON.stringify(issues)
-  await proxy.$api.request({
-    method: 'patch',
-    url: `/api/admin/system/jobs/items/${editForm.itemId}`,
-    data: { resultJson, issuesJson },
-    successMsg: proxy.$t('jobs.item.messages.saved'),
-    success() {
-      editItemVisible.value = false
-      initItems()
-    },
-    complete() { saving.value = false },
-  })
+  try {
+    await service({
+      method: 'patch',
+      url: `/api/admin/system/jobs/items/${editForm.itemId}`,
+      data: { resultJson, issuesJson },
+    })
+    ElMessage.success(proxy.$t('jobs.item.messages.saved'))
+    editItemVisible.value = false
+    initItems()
+  }
+  catch {
+    // 错误提示由 http.js 拦截器统一处理
+  }
+  finally {
+    saving.value = false
+  }
 }
 
 // 假删除：弹窗确认后，本地移除并尝试调用占位接口

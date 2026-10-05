@@ -3,6 +3,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Configuration as AuthConfiguration, AuthorizeApi } from '../api/generated/auth'
 import { useUserStore } from '../stores/user.js'
 import { getToken, setToken } from '../utils/auth.js'
+import { getItem, STORAGE_KEYS } from '../utils/storage.js'
 import config from '/public/config.js'
 
 /**
@@ -40,7 +41,7 @@ service.interceptors.request.use(
     }
 
     // 2. 多语言设置
-    config.headers['Accept-Language'] = localStorage.getItem('app_lang') || 'zh-CN'
+    config.headers['Accept-Language'] = getItem(STORAGE_KEYS.lang) || 'zh-CN'
 
     // 3. 开发环境日志 (可选)
     if (process.env.NODE_ENV === 'development') {
@@ -282,17 +283,5 @@ function handleKickedOut() {
     isRelogging = false
   })
 }
-
-/**
- * 封装通用请求方法 (可选，方便统一调用风格)
- */
-// export const http = {
-//     get: (url, params, config = {}) => service.get(url, { params, ...config }),
-//     post: (url, data, config = {}) => service.post(url, data, config),
-//     put: (url, data, config = {}) => service.put(url, data, config),
-//     patch: (url, data, config = {}) => service.patch(url, data, config),
-//     delete: (url, config = {}) => service.delete(url, config),
-//     request: (config) => service(config) // 原始调用
-// }
 
 export default service

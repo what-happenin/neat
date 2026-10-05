@@ -1,6 +1,7 @@
 <script setup>
 import { ElMessage } from 'element-plus'
 import { getCurrentInstance, reactive, ref, watchEffect } from 'vue'
+import service from '@/request/http'
 
 /*
 	 * modelValue 绑定的值
@@ -84,26 +85,26 @@ function handleBefore(file) {
 function handleUpload(data) {
   const formData = new FormData()
   formData.append('file', data.file)
-  proxy.$api.request({
-    method: 'file',
+  datas.isLoading = true
+  service({
+    method: 'post',
     url: `${props.action}?water=${props.water}&thumb=${props.thumb}`,
     data: formData,
-    progress(event) {
-      handleProcess(event, data.file)
-    },
-    beforeSend() {
-      datas.isLoading = true
-    },
-    success(res) {
-      handleSuccess(res.data, data.file)
-    },
-    complete() {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: event => handleProcess(event, data.file),
+  })
+    .then((res) => {
+      handleSuccess(res, data.file)
+    })
+    .catch(() => {
+      // 错误提示由 http.js 拦截器统一处理
+    })
+    .finally(() => {
       datas.buttonText = '浏览...'
       datas.isLoading = false
       // 清空上传控制文件列表
       uploadRef.value.clearFiles()
-    },
-  })
+    })
 }
 // 上传成功
 function handleSuccess(data, file) {

@@ -1,6 +1,7 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
+import service from '@/request/http'
 
 // 接收props传值
 /*
@@ -48,8 +49,13 @@ const props = defineProps({
     default: 0,
   },
 })
+
 // 通知父组件响应
 const emit = defineEmits(['update:modelValue'])
+
+// 图片 MIME 校验正则（提到模块作用域，避免每次调用重复编译）
+const imageTypeRegex = /^image\/\w+$/i
+
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 // ref定义
@@ -70,7 +76,7 @@ const datas = reactive({
 
 // 上传前检查
 function handleBefore(file) {
-  const isImg = /^image\/\w+$/i.test(file.type)
+  const isImg = imageTypeRegex.test(file.type)
   if (!isImg) {
     ElMessage.error('只能上传 JPG、PNG、GIF 格式')
     return false
@@ -115,29 +121,28 @@ function handleUpload(data) {
   if (datas.options.width && datas.options.height) {
     sendUrl += `&twidth=${datas.options.width}&theight=${datas.options.height}`
   }
-  proxy.$api.request({
-    method: 'file',
+  service({
+    method: 'post',
     url: sendUrl,
     data: formData,
-    progress(event) {
-      handleProcess(event, itemObj)
-    },
-    success(res) {
-      handleSuccess(res.data, itemObj)
-    },
-    error() {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: event => handleProcess(event, itemObj),
+  })
+    .then((res) => {
+      handleSuccess(res, itemObj)
+    })
+    .catch(() => {
       // 从列表中排除
       datas.listData = datas.listData.filter(item => item !== itemObj)
       // 通知更新
       emit('update:modelValue', datas.listData)
-    },
-    complete() {
+    })
+    .finally(() => {
       itemObj.progressFlag = false
       itemObj.progressPercent = 0
       // 清空上传控制文件列表
       uploadRef.value.clearFiles()
-    },
-  })
+    })
 }
 // 上传进度
 function handleProcess(event, item) {

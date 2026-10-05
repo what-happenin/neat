@@ -1,4 +1,6 @@
+import { ElLoading } from 'element-plus'
 import { reactive } from 'vue'
+import service from '@/request/http'
 
 // 通用分页 composable：统一状态、拼参、事件与响应头解析
 export function usePagination(initialSize = 10) {
@@ -53,18 +55,6 @@ export function usePagination(initialSize = 10) {
   return { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange }
 }
 
-// 通用列表请求：构造查询参数、请求分页数据、透传钩子
-// 使用方式：
-// const { fetchPagedList } = useListHelpers(proxy.$api)
-// await fetchPagedList({
-//   url: '/admin/xxx',
-//   query: { keyword, status, ... },
-//   makeBaseParams: () => attachParams([]),
-//   onBefore: () => { datas.loading = true },
-//   onSuccess: ({ items, headers, raw }) => { datas.listData = items; setFromHeaders(headers['x-pagination']) },
-//   onError: () => { datas.listData = [] },
-//   onFinally: () => { datas.loading = false },
-// })
 export function useListHelpers(api) {
   // 将对象形式的查询条件转为 ['k=v', ...] 数组（过滤空值，保留 0/false）
   const buildQueryParams = (query = {}) => {
@@ -85,50 +75,6 @@ export function useListHelpers(api) {
       }
     })
     return params
-  }
-
-  // 统一发起列表请求（分页接口），并透传生命周期钩子
-  // [不推荐] 旧版写法，直接传 URL 字符串，难以维护 API 定义。
-  // 建议新代码使用 fetchApiList 配合 API 模块。
-  // 后续将逐步迁移并移除此方法。
-  const fetchPagedList = async ({
-    url,
-    query = {},
-    makeBaseParams, // () => string[] 例如 attachParams([])
-    onBefore,
-    onSuccess, // ({ items, headers, raw }) => void
-    onError,
-    onFinally,
-  }) => {
-    try {
-      const finalParams = []
-      if (typeof makeBaseParams === 'function') {
-        const base = makeBaseParams() || []
-        if (Array.isArray(base) && base.length)
-          finalParams.push(...base)
-      }
-      const extra = buildQueryParams(query)
-      if (extra.length)
-        finalParams.push(...extra)
-
-      const sendUrl = finalParams.length ? `${url}?${finalParams.join('&')}` : url
-
-      await api.request({
-        url: sendUrl,
-        beforeSend() { onBefore && onBefore() },
-        success(res) {
-          const items = res?.data ?? []
-          const headers = res?.headers ?? {}
-          onSuccess && onSuccess({ items, headers, raw: res })
-        },
-        error(err) { onError && onError(err) },
-        complete() { onFinally && onFinally() },
-      })
-    }
-    catch (err) {
-      onError && onError(err)
-      onFinally && onFinally()
-    }
   }
 
   // 统一发起 API 函数请求 (支持封装好的 API 方法)
@@ -178,7 +124,7 @@ export function useListHelpers(api) {
     }
   }
 
-  return { buildQueryParams, fetchPagedList, fetchApiList }
+  return { buildQueryParams, fetchApiList }
 }
 
 export function usePatchField(apiMethod, setLoading) {
@@ -250,16 +196,20 @@ export function useConfirmDelete(proxy) {
         })
       }
 
-      return proxy.$api.request({
-        method,
-        url,
-        data: payload,
-        loading: true,
-        successMsg,
-        success() {
+      const loadingInstance = ElLoading.service({ body: true, lock: true })
+      const reqConfig = { method, url }
+      // 保持旧版兼容层语义：get/delete 走查询串，其余走请求体
+      if (method === 'get' || method === 'delete')
+        reqConfig.params = payload
+      else
+        reqConfig.data = payload
+
+      return service(reqConfig)
+        .then(() => {
+          proxy.$message.success(successMsg)
           onSuccess && onSuccess()
-        },
-      })
+        })
+        .finally(() => loadingInstance.close())
     }).catch(() => {})
   }
 

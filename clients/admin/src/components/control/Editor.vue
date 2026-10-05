@@ -1,6 +1,8 @@
 <script setup>
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import { ElLoading } from 'element-plus'
 import { getCurrentInstance, onBeforeUnmount, reactive, shallowRef, watchEffect } from 'vue'
+import service from '@/request/http'
 import '@wangeditor/editor/dist/css/style.css'
 // 接收props传值
 const props = defineProps({
@@ -53,33 +55,43 @@ function handleUploadImage(file, insertFn) {
   const formData = new FormData()
   formData.append('file', file)
   // 开始上传
-  proxy.$api.request({
-    method: 'file',
+  const loadingInstance = ElLoading.service({ body: true, lock: true })
+  service({
+    method: 'post',
     url: '/upload',
     data: formData,
-    loading: true,
-    success(res) {
-      const src = proxy.$api.loadFile(res.data[0].filePath)
-      const name = res.data[0].fileName
-      insertFn(src, name, '')
-    },
+    headers: { 'Content-Type': 'multipart/form-data' },
   })
+    .then((res) => {
+      const src = proxy.$api.loadFile(res[0].filePath)
+      const name = res[0].fileName
+      insertFn(src, name, '')
+    })
+    .catch(() => {
+      // 错误提示由 http.js 拦截器统一处理
+    })
+    .finally(() => loadingInstance.close())
 }
 // 上传视频
 function handleUploadVideo(file, insertFn) {
   const formData = new FormData()
   formData.append('file', file)
   // 开始上传
-  proxy.$api.request({
+  const loadingInstance = ElLoading.service({ body: true, lock: true })
+  service({
+    method: 'post',
     url: '/upload',
-    method: 'file',
     data: formData,
-    loading: true,
-    success(res) {
-      const src = proxy.$api.loadFile(res.data[0].filePath)
-      insertFn(src, '')
-    },
+    headers: { 'Content-Type': 'multipart/form-data' },
   })
+    .then((res) => {
+      const src = proxy.$api.loadFile(res[0].filePath)
+      insertFn(src, '')
+    })
+    .catch(() => {
+      // 错误提示由 http.js 拦截器统一处理
+    })
+    .finally(() => loadingInstance.close())
 }
 
 // 编辑器工具栏配置

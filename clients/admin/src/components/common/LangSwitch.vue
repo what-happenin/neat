@@ -2,6 +2,7 @@
 import { ArrowDown } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { useEnumStore } from '../../stores/enums.js'
+import { setItem, STORAGE_KEYS } from '../../utils/storage.js'
 
 const props = defineProps({
   colorClass: {
@@ -15,7 +16,7 @@ const enumStore = useEnumStore()
 
 function handleLangChange(lang) {
   locale.value = lang
-  localStorage.setItem('app_lang', lang)
+  setItem(STORAGE_KEYS.lang, lang)
   enumStore.clear()
   location.reload()
 }

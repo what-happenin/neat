@@ -10,11 +10,7 @@ import ChartLine from '@/components/echart/ChartLine.vue'
 import ChartPie from '@/components/echart/ChartPie.vue'
 import ChartRadar from '@/components/echart/ChartRadar.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
-// Layout
-import LocationBar from '@/components/layout/LocationBar.vue'
-import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-// Table
-import Pager from '@/components/table/Pager.vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
 import UploadAlbum from '@/components/upload/UploadAlbum.vue'
 import UploadAttach from '@/components/upload/UploadAttach.vue'
 // Upload & Import
@@ -57,19 +53,6 @@ const uploadState = reactive({
 })
 const uploadAlbumList = ref([]) // Note: UploadAlbum usage might need adjustment if it doesn't support v-model
 const importVisible = ref(false)
-
-// --- 分页数据 ---
-const pagerState = reactive({
-  pageIndex: 1,
-  pageSize: 20,
-  total: 1000,
-})
-
-function handlePagerChange(val) {
-  pagerState.pageIndex = val.pageIndex
-  pagerState.pageSize = val.pageSize
-  console.log('Pager Changed:', val)
-}
 
 // --- 图表数据 ---
 const chartData = [
@@ -126,9 +109,7 @@ const radarData = [
 </script>
 
 <template>
-  <div class="devtool-body">
-    <LocationBar :data="[{ title: '开发者工具' }, { title: '组件展示' }]" />
-
+  <PageContainer :breadcrumbs="[{ title: '开发者工具' }, { title: '组件展示' }]">
     <el-card class="box-card" shadow="never">
       <el-tabs v-model="activeTab">
         <!-- 表单组件 -->
@@ -253,48 +234,6 @@ const radarData = [
           </div>
         </el-tab-pane>
 
-        <!-- 布局与表格 -->
-        <el-tab-pane label="布局与表格 (Layout/Table)" name="layout">
-          <div class="component-group">
-            <el-card shadow="hover" header="ToolbarBox (工具栏容器)" class="mb-20">
-              <ToolbarBox>
-                <template #default>
-                  <div class="lc-toolbar">
-                    <div class="filters-row">
-                      <el-input placeholder="示例搜索框" style="width: 200px" />
-                      <el-button type="primary">
-                        搜索
-                      </el-button>
-                    </div>
-                    <div class="actions-row">
-                      <el-button type="success">
-                        新增
-                      </el-button>
-                    </div>
-                  </div>
-                </template>
-                <template #more>
-                  <div style="padding: 10px; background: #f5f7fa;">
-                    更多筛选条件区域...
-                  </div>
-                </template>
-              </ToolbarBox>
-            </el-card>
-
-            <el-card shadow="hover" header="Pager (分页器)">
-              <Pager
-                :page-index="pagerState.pageIndex"
-                :page-size="pagerState.pageSize"
-                :total-count="pagerState.total"
-                @change="handlePagerChange"
-              />
-              <div class="value-display">
-                Current: {{ pagerState.pageIndex }}, Size: {{ pagerState.pageSize }}, Total: {{ pagerState.total }}
-              </div>
-            </el-card>
-          </div>
-        </el-tab-pane>
-
         <!-- 图表组件 -->
         <el-tab-pane label="图表 (Charts)" name="chart">
           <div class="component-group">
@@ -364,13 +303,10 @@ const radarData = [
         </el-tab-pane>
       </el-tabs>
     </el-card>
-  </div>
+  </PageContainer>
 </template>
 
 <style lang="scss" scoped>
-.devtool-body {
-  // padding: 20px;
-}
 .box-card {
   min-height: calc(100vh - 120px);
 }

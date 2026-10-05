@@ -1,6 +1,7 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
+import service from '@/request/http'
 
 // 接收props传值
 /*
@@ -134,29 +135,28 @@ function handleUpload(data) {
   })
   datas.listData.push(itemObj)
   // 开始上传文件
-  proxy.$api.request({
-    method: 'file',
+  service({
+    method: 'post',
     url: `${props.action}`,
     data: formData,
-    progress(event) {
-      handleProcess(event, itemObj)
-    },
-    success(res) {
-      handleSuccess(res.data, itemObj)
-    },
-    error() {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: event => handleProcess(event, itemObj),
+  })
+    .then((res) => {
+      handleSuccess(res, itemObj)
+    })
+    .catch(() => {
       // 从列表中排除
       datas.listData = datas.listData.filter(item => item !== itemObj)
       // 通知更新
       emit('update:modelValue', datas.listData)
-    },
-    complete() {
+    })
+    .finally(() => {
       itemObj.progressFlag = false
       itemObj.progressPercent = 0
       // 清空上传控制文件列表
       uploadRef.value.clearFiles()
-    },
-  })
+    })
 }
 // 上传进度
 function handleProcess(event, item) {

@@ -1,13 +1,12 @@
 <script setup>
 import { useRouter } from 'vue-router'
-
-// 回到首页前需要清掉的后台菜单缓存键
-const MENU_URL_STORAGE_KEY = 'neat_admin_menu_url'
+import { removeItem, STORAGE_KEYS } from '../../utils/storage.js'
 
 const router = useRouter()
 
 function backHome() {
-  localStorage.removeItem(MENU_URL_STORAGE_KEY)
+  // 回到首页前清掉后台菜单缓存
+  removeItem(STORAGE_KEYS.menuUrl)
   router.push('/')
 }
 </script>

@@ -60,7 +60,6 @@ async function initData() {
     // 2. Load Menu Tree
     // 使用 RoleApi 调用
     const menuRes = await roleApi.apiAdminIdentityRolesMenuTreeGet().then(res => res.data)
-    console.log('MenuTree Loaded (RoleApi):', menuRes)
     const rawTree = menuRes || []
 
     // 3. Parse Authorized Permissions

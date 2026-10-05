@@ -31,22 +31,6 @@ export const usePermissionStore = defineStore('permissionStore', {
         // 为了稳健性，我们处理这两种情况。
         const rawMenus = Array.isArray(res) ? res : (res.data || [])
 
-        // // [DEV] 注入开发工具菜单
-        // if (import.meta.env.DEV) {
-        //     // 检查是否已存在 (防止后端已配置)
-        //     const hasDev = rawMenus.some(m => m.routerPath === '/dev/codegen' || m.name === '代码生成')
-        //     if (!hasDev) {
-        //         rawMenus.push({
-        //             id: 'dev-codegen',
-        //             name: '代码生成',
-        //             icon: 'Cpu', // Element Plus Icon
-        //             routerPath: '/dev/codegen',
-        //             component: 'devtool/codegen',
-        //             children: []
-        //         })
-        //     }
-        // }
-
         // 1. 转换菜单数据 (适配 UI 和 路由生成)
         this.menuList = this.transformMenus(rawMenus)
 

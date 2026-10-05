@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
+import { getItem, setItem, STORAGE_KEYS } from '../utils/storage.js'
 
 /** 持久化键名（index.html 的首屏防闪烁脚本也用这个键，改名需同步） */
-export const THEME_STORAGE_KEY = 'neat_admin_theme_color'
+export const THEME_STORAGE_KEY = STORAGE_KEYS.theme
 
 /** 默认主题：不写 data-theme 属性，直接复用 _variables.scss 的 :root 定义 */
 export const DEFAULT_THEME = 'classic-black'
@@ -25,7 +26,7 @@ const VALID_KEYS = THEME_PRESETS.map(item => item.key)
 
 /** 读取本地保存的主题，非法值回退默认 */
 function readSavedTheme() {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY)
+  const saved = getItem(THEME_STORAGE_KEY)
   return VALID_KEYS.includes(saved) ? saved : DEFAULT_THEME
 }
 
@@ -60,7 +61,7 @@ export const useThemeStore = defineStore('theme', {
     /** 切换主题并持久化 */
     setTheme(key) {
       this.current = applyToDocument(key)
-      localStorage.setItem(THEME_STORAGE_KEY, this.current)
+      setItem(THEME_STORAGE_KEY, this.current)
     },
   },
 })

@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n'
+import { getItem, STORAGE_KEYS } from '../utils/storage.js'
 import enUS from './en-US'
 import zhCN from './zh-CN'
 
@@ -10,7 +11,7 @@ function getBrowserLang() {
 
 // 获取当前语言
 function getLocale() {
-  const savedLang = localStorage.getItem('app_lang')
+  const savedLang = getItem(STORAGE_KEYS.lang)
   if (savedLang) {
     return savedLang
   }
