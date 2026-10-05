@@ -23,10 +23,28 @@ namespace IntegrationTests.Helpers
         public const string SystemAdminUser = "admin";
 
         /// <summary>审计人员（Auditor 角色，无任何权限 Claim）——用于授权生效与越权 403 断言。</summary>
-        public const string TeacherUser = "auditor";
+        public const string AuditorUser = "auditor";
 
         /// <summary>运维人员（Operator 角色，无任何权限 Claim）——用于越权 403 断言（与授权用例的账号隔离）。</summary>
-        public const string EmployeeUser = "operator";
+        public const string OperatorUser = "operator";
+
+        /// <summary>
+        /// 认证模块路由前缀。
+        /// <para>集中定义：源码曾是 <c>api/client/v1/auth</c>，已迁至 <c>api/auth/v1/auth</c>；路由再变只需改这里。</para>
+        /// </summary>
+        public const string AuthRoutePrefix = "/api/auth/v1/auth";
+
+        /// <summary>登录路由。</summary>
+        public const string LoginPath = AuthRoutePrefix + "/login";
+
+        /// <summary>刷新令牌路由。</summary>
+        public const string RefreshTokenPath = AuthRoutePrefix + "/retoken";
+
+        /// <summary>公开注册路由。</summary>
+        public const string RegisterPath = AuthRoutePrefix + "/register";
+
+        /// <summary>登出路由。</summary>
+        public const string LogoutPath = AuthRoutePrefix + "/logout";
 
         private readonly NeatTestFactory _factory;
         private readonly HttpClient _client;
@@ -49,7 +67,7 @@ namespace IntegrationTests.Helpers
             return LoginAsync(userName, password);
         }
 
-        /// <summary>执行登录：注入验证码 → POST /api/client/v1/auth/login → 设置 Bearer 头。</summary>
+        /// <summary>执行登录：注入验证码 → POST 认证登录取令牌 → 设置 Bearer 头。</summary>
         public async Task<string> LoginAsync(string userName, string password)
         {
             var response = await PostLoginAsync(userName, password);
@@ -92,7 +110,25 @@ namespace IntegrationTests.Helpers
                 CodeValue = codeValue
             };
 
-            return await _client.PostAsJsonAsync("/api/client/v1/auth/login", loginDto);
+            return await _client.PostAsJsonAsync(LoginPath, loginDto);
+        }
+
+        /// <summary>用 RefreshToken 换新令牌（返回原始响应，便于断言失败链路）。</summary>
+        public Task<HttpResponseMessage> PostRefreshTokenAsync(string? refreshToken)
+        {
+            return _client.PostAsJsonAsync(RefreshTokenPath, new { refreshToken });
+        }
+
+        /// <summary>公开注册（返回原始响应，便于断言各分支状态码）。</summary>
+        public Task<HttpResponseMessage> PostRegisterAsync(object registerDto)
+        {
+            return _client.PostAsJsonAsync(RegisterPath, registerDto);
+        }
+
+        /// <summary>登出（需已登录并设置 Bearer 头）。</summary>
+        public Task<HttpResponseMessage> PostLogoutAsync()
+        {
+            return _client.PostAsync(LogoutPath, null);
         }
     }
 }

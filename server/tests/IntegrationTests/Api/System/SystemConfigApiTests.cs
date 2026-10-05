@@ -5,7 +5,7 @@ using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.System
 {
     /// <summary>
     /// System 模块-配置 P0 冒烟用例：全局配置读写与缓存刷新、鉴权边界。
@@ -43,7 +43,7 @@ namespace IntegrationTests.Api
         [Fact]
         public async Task SiteBaseConfig_SaveWithoutPermission_ShouldReturn403()
         {
-            await Auth.LoginAsAsync(TestAuth.EmployeeUser);
+            await Auth.LoginAsAsync(TestAuth.OperatorUser);
 
             var response = await Client.PostAsJsonAsync("/api/admin/system/config/site-base", new
             {

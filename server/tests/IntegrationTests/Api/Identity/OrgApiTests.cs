@@ -6,7 +6,7 @@ using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.Identity
 {
     /// <summary>
     /// System 模块-组织架构 P0 冒烟用例：父子组织创建、节点移动（Path 级联）、组织树查询、删除。

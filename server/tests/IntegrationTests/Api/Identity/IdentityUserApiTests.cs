@@ -9,7 +9,7 @@ using IntegrationTests.Setup;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.Identity
 {
     /// <summary>
     /// Manager 模块 P0 冒烟用例：管理员 CRUD 主链路、鉴权边界、审计日志落库。

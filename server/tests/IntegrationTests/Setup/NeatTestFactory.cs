@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using System.Data.Common;
 
 namespace IntegrationTests.Setup
 {
@@ -16,6 +17,16 @@ namespace IntegrationTests.Setup
     /// 集成测试宿主工厂：以真实 SQL Server 承载，把 <c>AppDbContext</c> 注册替换为
     /// "共享连接 + 当前测试事务"，并注入测试用 JWT 密钥（否则启动校验 <c>ValidateJwtSecret</c> 会失败）。
     /// <para>不侵入生产代码：靠 <c>AppDbContext.OnConfiguring</c> 的 <c>if (IsConfigured) return;</c> 早退覆盖 Provider。</para>
+    /// <para>
+    /// 事务传递方式为"注入带事务的 DbContext"：测试基类在 <see cref="BeginTestScope"/> 里把连接与事务挂到本工厂实例上，
+    /// 随后每次解析 Scoped <c>AppDbContext</c> 都直接读取这两个字段并 <c>UseTransaction</c>。
+    /// 这样不依赖 <c>AsyncLocal</c>——<c>TestServer</c> 不会把调用方的 <c>ExecutionContext</c> 带进请求管线，
+    /// 早前基于 <c>AsyncLocal</c> 的方案在 HTTP 请求内会读不到事务、导致写请求真实提交。
+    /// </para>
+    /// <para>
+    /// 前提：集成测试保持串行（<c>AssemblyInfo</c> 已关闭并行）。工厂实例按测试类共享，
+    /// 同时只允许一个测试作用域存在，越界使用会显式抛异常而不是静默串数据。
+    /// </para>
     /// </summary>
     public class NeatTestFactory : WebApplicationFactory<Program>
     {
@@ -24,6 +35,10 @@ namespace IntegrationTests.Setup
 
         private readonly object _startupConnectionLock = new();
         private SqlConnection? _startupConnection;
+
+        private readonly object _testScopeLock = new();
+        private DbConnection? _testConnection;
+        private DbTransaction? _testTransaction;
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -39,8 +54,13 @@ namespace IntegrationTests.Setup
 
                 services.AddScoped(sp =>
                 {
-                    // 有测试上下文时用当前测试的连接+事务；宿主启动播种等无上下文时用工厂自持连接（自动提交为基线）。
-                    var connection = TestDbScope.Connection ?? GetStartupConnection();
+                    // 有测试作用域时用当前测试的连接 + 事务；宿主启动播种等无作用域时用工厂自持连接（自动提交为基线）。
+                    var (connection, transaction) = GetTestScope();
+                    if (connection == null)
+                    {
+                        connection = GetStartupConnection();
+                    }
+
                     var options = new DbContextOptionsBuilder<AppDbContext>()
                         .UseSqlServer(connection)
                         .Options;
@@ -50,7 +70,6 @@ namespace IntegrationTests.Setup
                         sp.GetRequiredService<IOptions<DbContextOption>>(),
                         sp.GetRequiredService<AuditInterceptor>());
 
-                    var transaction = TestDbScope.Transaction;
                     if (transaction != null)
                     {
                         context.Database.UseTransaction(transaction);
@@ -67,6 +86,46 @@ namespace IntegrationTests.Setup
         public void WarmUp()
         {
             _ = Services;
+        }
+
+        /// <summary>
+        /// 开启一个测试作用域：把测试自持的连接与事务挂到工厂上，后续所有 Scoped <c>AppDbContext</c>
+        /// （含 HTTP 请求管线内的）都会并入该事务，测试结束回滚即恢复基线。
+        /// </summary>
+        /// <param name="connection">测试自持连接</param>
+        /// <param name="transaction">该连接上的外层事务</param>
+        public void BeginTestScope(DbConnection connection, DbTransaction transaction)
+        {
+            lock (_testScopeLock)
+            {
+                if (_testConnection != null)
+                {
+                    // 集成测试串行执行；出现并存作用域说明并行被打开，此时隔离不再成立，必须显式失败而不是串数据。
+                    throw new InvalidOperationException(
+                        "检测到并发测试作用域：集成测试必须串行执行（见 IntegrationTests/AssemblyInfo.cs）。");
+                }
+
+                _testConnection = connection;
+                _testTransaction = transaction;
+            }
+        }
+
+        /// <summary>结束测试作用域（回滚后调用）。</summary>
+        public void EndTestScope()
+        {
+            lock (_testScopeLock)
+            {
+                _testConnection = null;
+                _testTransaction = null;
+            }
+        }
+
+        private (DbConnection? Connection, DbTransaction? Transaction) GetTestScope()
+        {
+            lock (_testScopeLock)
+            {
+                return (_testConnection, _testTransaction);
+            }
         }
 
         private SqlConnection GetStartupConnection()

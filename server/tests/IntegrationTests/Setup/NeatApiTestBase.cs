@@ -9,6 +9,10 @@ namespace IntegrationTests.Setup
     /// <summary>
     /// HTTP 集成测试基类（对应 train-center-java 的 WebIntegrationTests）：
     /// 每个测试开启一个外层事务、结束回滚，库始终回到基线；暴露 <see cref="Client"/> / <see cref="WithScope"/> / <see cref="Auth"/>。
+    /// <para>
+    /// 隔离方式为"注入带事务的 DbContext"：事务经 <see cref="NeatTestFactory.BeginTestScope"/> 挂到工厂实例上，
+    /// 请求管线内解析出的 <c>AppDbContext</c> 会并入该事务——不依赖执行上下文传递，因此 HTTP 写请求同样可回滚。
+    /// </para>
     /// </summary>
     [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
         Justification = "SqlConnection 已由 IAsyncLifetime.DisposeAsync 释放，CA1001 未识别该释放模式。")]
@@ -40,13 +44,13 @@ namespace IntegrationTests.Setup
 
             _connection = new SqlConnection(TestDatabase.ConnectionString);
             await _connection.OpenAsync();
-            _transaction = _connection.BeginTransaction();
-            TestDbScope.Set(_connection, _transaction);
+            _transaction = await _connection.BeginTransactionAsync();
+            Factory.BeginTestScope(_connection, _transaction);
         }
 
         public async Task DisposeAsync()
         {
-            TestDbScope.Clear();
+            Factory.EndTestScope();
             if (_transaction != null)
             {
                 await _transaction.RollbackAsync();

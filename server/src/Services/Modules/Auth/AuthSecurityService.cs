@@ -60,8 +60,11 @@ namespace Services.Modules.Auth
                 return false;
             }
 
+            // 时间戳与令牌 iat 都是秒级：用"严格早于"判定，避免把"与踢出同一秒内新签发的令牌"误判为已失效
+            // （否则用户登出/改密后立刻重新登录会拿到一个当场失效的令牌）。
+            // 同一秒内签发的"旧令牌"由会话级吊销兜住：踢出时会逐一标记已知会话的 jti。
             var kickoutAt = await _cacheService.GetAsync<long?>(AuthCacheKeys.Kickout(userId));
-            if (kickoutAt.HasValue && issuedAt > 0 && issuedAt <= kickoutAt.Value)
+            if (kickoutAt.HasValue && issuedAt > 0 && issuedAt < kickoutAt.Value)
             {
                 return true;
             }

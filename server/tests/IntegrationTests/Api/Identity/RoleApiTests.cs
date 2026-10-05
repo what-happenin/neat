@@ -5,7 +5,7 @@ using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.Identity
 {
     /// <summary>
     /// Manager 模块-角色 P0 冒烟用例：角色 CRUD、权限分配闭环、删除约束。
@@ -113,7 +113,7 @@ namespace IntegrationTests.Api
             reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             // 1) 无任何权限 Claim → 403
-            await Auth.LoginAsAsync(TestAuth.TeacherUser);
+            await Auth.LoginAsAsync(TestAuth.AuditorUser);
             (await Client.GetAsync(logsEndpoint)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
             // 2) 超管给 Auditor 角色授予 system:log:view
@@ -132,7 +132,7 @@ namespace IntegrationTests.Api
                 .Should().Contain("system:log:view");
 
             // 4) 权限在签发 JWT 时写入 Claims → 重新登录后生效
-            await Auth.LoginAsAsync(TestAuth.TeacherUser);
+            await Auth.LoginAsAsync(TestAuth.AuditorUser);
             (await Client.GetAsync(logsEndpoint)).StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
@@ -187,7 +187,7 @@ namespace IntegrationTests.Api
         [Fact]
         public async Task GetList_WithoutPermission_ShouldReturn403()
         {
-            await Auth.LoginAsAsync(TestAuth.TeacherUser);
+            await Auth.LoginAsAsync(TestAuth.AuditorUser);
 
             var response = await Client.GetAsync("/api/admin/identity/roles?pageIndex=1&pageSize=10");
 

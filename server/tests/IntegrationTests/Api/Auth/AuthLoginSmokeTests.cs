@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Domain.Dtos.Login;
@@ -6,23 +6,26 @@ using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
+using Core.Infrastructure.Cache;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.Auth
 {
     /// <summary>
-    /// System 模块-认证 P0 冒烟用例：登录/刷新/登出主链路 + 异常链路（错误密码、验证码、锁定、伪造 Token）。
+    /// auth 模块-登录冒烟用例：登录 / 刷新 / 登出主链路 + 异常链路（错误密码、未知用户、验证码豁免、连续失败锁定、伪造 Token）。
     /// </summary>
-    public class SystemAuthApiTests : NeatApiTestBase
+    [Trait("Category", "Smoke")]
+    public class AuthLoginSmokeTests : NeatApiTestBase
     {
-        private const string ProtectedEndpoint = "/api/admin/identity/org/tree";
+        /// <summary>仅要求"已认证"的探针端点（用于判定令牌有效/失效，避免权限差异干扰断言）。</summary>
+        private const string AuthProbeEndpoint = "/api/admin/identity/account/profile";
 
-        /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id。</summary>
+        /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id（用于造"可锁定"账号）。</summary>
         private const int SystemAdminRoleId = 2;
 
         /// <summary>满足后端强密码正则的测试密码。</summary>
         private const string TestPassword = "P0Smoke!2345";
 
-        public SystemAuthApiTests(NeatTestFactory factory) : base(factory)
+        public AuthLoginSmokeTests(NeatTestFactory factory) : base(factory)
         {
         }
 
@@ -37,20 +40,14 @@ namespace IntegrationTests.Api
             tokens.AccessToken.Should().NotBeNullOrWhiteSpace();
             tokens.RefreshToken.Should().NotBeNullOrWhiteSpace();
 
-            // 带 Token 访问受保护端点
             Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
-            (await Client.GetAsync(ProtectedEndpoint)).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await Client.GetAsync(AuthProbeEndpoint)).StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         [Fact]
         public async Task Login_WithWrongPassword_ShouldReturn400()
         {
             var response = await Auth.PostLoginAsync(TestAuth.SuperAdminUser, "Wrong!2345");
-
-            if (response.StatusCode == HttpStatusCode.InternalServerError)
-            {
-                throw new Exception("500 Error: " + await response.Content.ReadAsStringAsync());
-            }
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Contain("密码");
@@ -65,15 +62,15 @@ namespace IntegrationTests.Api
         }
 
         [Fact]
-        public async Task Login_WithWrongCaptcha_ShouldSucceed_WhenCaptchaBypassedInDevelopment()
+        public async Task Login_WithWrongCaptcha_ShouldBeBypassed_InLocalEnvironment()
         {
-            // 验证码校验在开发/本地环境按设计豁免（JwtTokenService.IsVerificationBypassed，便于自动化测试），
-            // 生产环境才强制校验。测试宿主运行于 Development，故提交错误验证码仍会正常签发令牌。
-            var cache = GetService<Core.Infrastructure.Cache.ICacheService>();
+            // 验证码校验在开发/本地/测试环境按设计豁免（AuthService.IsVerificationBypassed），生产环境才强制校验；
+            // 测试宿主运行于 Local，故提交与缓存值不一致的验证码仍会正常签发令牌。
+            var cache = GetService<ICacheService>();
             var codeKey = Guid.NewGuid().ToString("N");
             await cache.SetAsync(codeKey, "1234", TimeSpan.FromMinutes(5));
 
-            var response = await Client.PostAsJsonAsync("/api/client/v1/auth/login", new LoginDto
+            var response = await Client.PostAsJsonAsync(TestAuth.LoginPath, new LoginDto
             {
                 UserName = TestAuth.SuperAdminUser,
                 Password = TestAuth.DefaultPassword,
@@ -81,21 +78,16 @@ namespace IntegrationTests.Api
                 CodeValue = "9999"
             });
 
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                throw new Exception("Login failed: " + await response.Content.ReadAsStringAsync());
-            }
-
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
             var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
-            tokens.AccessToken.Should().NotBeNullOrWhiteSpace();
+            tokens!.AccessToken.Should().NotBeNullOrWhiteSpace();
         }
 
         [Fact]
-        public async Task Login_WithRepeatedFailures_ShouldLockAccount()
+        public async Task Login_WithRepeatedFailures_ShouldLockAccount_AndUnlockShouldRecover()
         {
             // 基线账号由 SysUserSeeder 直插（未走 UserManager.CreateAsync），LockoutEnabled 为 false，
-            // 不会触发锁定；因此这里经管理端接口新建一个"可锁定"的账号来验证锁定链路。
+            // 不会触发锁定；因此经管理端接口新建一个"可锁定"账号来验证 防爆破 + 解锁 全链路。
             await Auth.LoginAsSuperAdminAsync();
             var user = "p0lock" + TestId.UniqueSuffix();
             var create = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
@@ -108,14 +100,14 @@ namespace IntegrationTests.Api
                 status = 0
             });
             create.StatusCode.Should().Be(HttpStatusCode.OK, await create.Content.ReadAsStringAsync());
+            var createdId = (await create.ReadAsJsonAsync()).GetRequiredInt32("id");
 
-            // 改为匿名上下文做连续失败尝试
+            // 匿名上下文做连续失败尝试（验证码为一次性消费，每次都要注入新的 CodeKey）
             Client.DefaultRequestHeaders.Authorization = null;
 
             var statuses = new List<HttpStatusCode>();
             for (var i = 0; i < 6; i++)
             {
-                // 验证码为一次性消费，每次尝试都必须注入新的 CodeKey
                 var response = await Auth.PostLoginAsync(user, "Wrong!2345");
                 statuses.Add(response.StatusCode);
 
@@ -130,8 +122,14 @@ namespace IntegrationTests.Api
                 .Should().OnlyContain(static x => x == HttpStatusCode.BadRequest, "锁定前的失败应为 400");
 
             // 锁定后即使密码正确也会被拒绝（423）
-            (await Auth.PostLoginAsync(user, TestPassword)).StatusCode
-                .Should().Be(HttpStatusCode.Locked);
+            (await Auth.PostLoginAsync(user, TestPassword)).StatusCode.Should().Be(HttpStatusCode.Locked);
+
+            // 管理员解锁后应恢复可用（同时清空防爆破计数器与失败次数）
+            await Auth.LoginAsSuperAdminAsync();
+            (await Client.PostAsync($"/api/admin/identity/IdentityUsers/{createdId}/unlock", null))
+                .StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            (await Auth.PostLoginAsync(user, TestPassword)).StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         [Fact]
@@ -140,44 +138,39 @@ namespace IntegrationTests.Api
             var login = await Auth.PostLoginAsync(TestAuth.SuperAdminUser, TestAuth.DefaultPassword);
             var tokens = await login.Content.ReadFromJsonAsync<Tokens>();
 
-            var response = await Client.PostAsJsonAsync("/api/client/v1/auth/retoken", new
-            {
-                refreshToken = tokens.RefreshToken
-            });
+            var response = await Auth.PostRefreshTokenAsync(tokens!.RefreshToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var refreshed = await response.Content.ReadFromJsonAsync<Tokens>();
-            refreshed.AccessToken.Should().NotBeNullOrWhiteSpace();
+            refreshed!.AccessToken.Should().NotBeNullOrWhiteSpace();
             refreshed.RefreshToken.Should().NotBeNullOrWhiteSpace();
         }
 
         [Fact]
         public async Task RefreshToken_WithUnknownToken_ShouldReturn401()
         {
-            var response = await Client.PostAsJsonAsync("/api/client/v1/auth/retoken", new
-            {
-                refreshToken = "not-a-real-refresh-token"
-            });
+            var response = await Auth.PostRefreshTokenAsync("not-a-real-refresh-token");
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
         [Fact]
-        public async Task Logout_ShouldRevokeRefreshToken()
+        public async Task Logout_ShouldRevokeRefreshToken_AndInvalidateAccessToken()
         {
             var login = await Auth.PostLoginAsync(TestAuth.SuperAdminUser, TestAuth.DefaultPassword);
             var tokens = await login.Content.ReadFromJsonAsync<Tokens>();
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
+            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens!.AccessToken);
 
-            var logout = await Client.PostAsync("/api/client/v1/auth/logout", null);
-            logout.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            (await Auth.PostLogoutAsync()).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            // 登出后原 refreshToken 已作废
-            var retoken = await Client.PostAsJsonAsync("/api/client/v1/auth/retoken", new
-            {
-                refreshToken = tokens.RefreshToken
-            });
-            retoken.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            // 登出后：refreshToken 已作废
+            (await Auth.PostRefreshTokenAsync(tokens.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            // 登出后：已签发的 accessToken 立即失效（踢出时间戳链路，非等待过期）
+            var probe = await Client.GetAsync(AuthProbeEndpoint);
+            probe.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            probe.Headers.TryGetValues("token-revoked", out var values).Should().BeTrue();
+            values!.First().Should().Be("true");
         }
 
         [Fact]
@@ -185,7 +178,7 @@ namespace IntegrationTests.Api
         {
             Client.DefaultRequestHeaders.Authorization = null;
 
-            (await Client.GetAsync(ProtectedEndpoint)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            (await Client.GetAsync(AuthProbeEndpoint)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
         [Fact]
@@ -193,11 +186,7 @@ namespace IntegrationTests.Api
         {
             Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "forged.jwt.value");
 
-            (await Client.GetAsync(ProtectedEndpoint)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            (await Client.GetAsync(AuthProbeEndpoint)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
     }
 }
-
-
-
-

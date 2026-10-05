@@ -356,6 +356,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/api/admin/identity/account/password
         /// </summary>
         [HttpPut("/api/admin/identity/account/password")]
+        [Authorize]
 
         public async Task<IActionResult> UpdatePassword([FromBody] PasswordDto modelDto)
         {

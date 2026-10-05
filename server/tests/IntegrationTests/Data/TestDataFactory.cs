@@ -56,9 +56,10 @@ namespace IntegrationTests.Data
                 OrgId = orgId,
                 Status = 0,
                 DataScope = dataScope,
-                RealName = name,
+                // RealName / UserCode 列宽均为 30，而登录名带唯一后缀后可达 35，必须截断（否则写库直接报 truncated）
+                RealName = Truncate(name, 30),
                 IsAudit = 0,
-                UserCode = "T" + suffix
+                UserCode = Truncate("T" + suffix, 30)
             };
             user.PasswordHash = hasher.HashPassword(user, password);
 
@@ -74,6 +75,10 @@ namespace IntegrationTests.Data
 
             return user;
         }
+
+        /// <summary>按列宽截断，避免测试造数触发 nvarchar 截断异常。</summary>
+        private static string Truncate(string value, int maxLength)
+            => value.Length <= maxLength ? value : value[..maxLength];
     }
 }
 

@@ -5,7 +5,7 @@ using FluentAssertions;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.System
 {
     /// <summary>
     /// Manager 模块-审计日志 P0 冒烟用例：日志落库可见、分页头、时间过滤、详情与鉴权边界。
@@ -104,7 +104,7 @@ namespace IntegrationTests.Api
         public async Task GetList_WithoutPermission_ShouldReturn403()
         {
             // 使用 Employee 角色账号：该角色不参与任何其它用例的权限分配，结果稳定
-            await Auth.LoginAsAsync(TestAuth.EmployeeUser);
+            await Auth.LoginAsAsync(TestAuth.OperatorUser);
 
             var response = await Client.GetAsync("/api/admin/system/audit-logs?pageIndex=1&pageSize=10");
 

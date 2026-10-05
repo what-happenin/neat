@@ -9,6 +9,7 @@ namespace IntegrationTests.Setup
     /// 服务级核心功能测试基类（对应 train-center-java 的 TransactionalApplicationTests）：
     /// 不启 HTTP，直接在 DI 作用域内解析 Service 测试；同样每个测试外层事务回滚。
     /// 适用于难以从 HTTP 观测的纯逻辑（JWT 签发校验、组织树 Path 维护、密码哈希兼容等）。
+    /// <para>隔离方式与 <see cref="NeatApiTestBase"/> 一致：事务挂到工厂实例上，由 Scoped <c>AppDbContext</c> 注入。</para>
     /// </summary>
     [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
         Justification = "SqlConnection 已由 IAsyncLifetime.DisposeAsync 释放，CA1001 未识别该释放模式。")]
@@ -30,13 +31,13 @@ namespace IntegrationTests.Setup
             Factory.WarmUp();
             _connection = new SqlConnection(TestDatabase.ConnectionString);
             await _connection.OpenAsync();
-            _transaction = _connection.BeginTransaction();
-            TestDbScope.Set(_connection, _transaction);
+            _transaction = await _connection.BeginTransactionAsync();
+            Factory.BeginTestScope(_connection, _transaction);
         }
 
         public async Task DisposeAsync()
         {
-            TestDbScope.Clear();
+            Factory.EndTestScope();
             if (_transaction != null)
             {
                 await _transaction.RollbackAsync();

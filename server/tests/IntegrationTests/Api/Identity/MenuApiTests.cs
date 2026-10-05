@@ -6,7 +6,7 @@ using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
 
-namespace IntegrationTests.Api
+namespace IntegrationTests.Api.Identity
 {
     /// <summary>
     /// Manager 模块-菜单 P0 冒烟用例：菜单 CRUD、树形层级、排序、校验与鉴权边界。
@@ -133,7 +133,7 @@ namespace IntegrationTests.Api
         [Fact]
         public async Task Create_Menu_WithoutPermission_ShouldReturn403()
         {
-            await Auth.LoginAsAsync(TestAuth.TeacherUser);
+            await Auth.LoginAsAsync(TestAuth.AuditorUser);
 
             var response = await Client.PostAsJsonAsync("/api/admin/identity/menus", new
             {

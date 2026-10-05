@@ -39,6 +39,7 @@ summary: "Neat 后端 API 的权威设计规范：按访问面划分 Area、按�
 | 访问面 | 路由前缀 | 说明 |
 | --- | --- | --- |
 | `admin` | `/api/admin/...` | 后台管理端接口，不带版本号 |
+| `auth` | `/api/auth/v1/...` | 前后台共用认证入口（登录 / 注册 / 令牌 / 登出 / 三方授权），强制版本号 |
 | `client` | `/api/client/v1/...` | 网站前台 / H5 / 小程序共用，强制版本号 |
 | `openapi` | `/api/openapi/v1/...` | 对外开放平台接口，强制版本号 |
 | `callback` | `/api/callback/...` | 支付通知、Webhook、OAuth 回调，不带版本号 |
@@ -64,12 +65,15 @@ public static class ApiRouteVersions
 | --- | --- |
 | 后台获取文章列表 | `GET /api/admin/article/articles` |
 | 客户端获取文章列表 | `GET /api/client/v1/article/articles` |
-| 客户端登录 | `POST /api/client/v1/auth/login` |
-| 客户端获取当前用户资料 | `GET /api/client/v1/account/profile` |
+| 登录（前后台共用） | `POST /api/auth/v1/auth/login` |
+| 公开注册（前后台共用） | `POST /api/auth/v1/auth/register` |
+| 当前登录用户资料 | `GET /api/admin/identity/account/profile` |
 | OpenAPI 心跳检测 | `GET /api/openapi/v1/system/ping` |
 | 微信支付回调 | `POST /api/callback/payment/wechat-pay/notify` |
 
-> **要点**：`auth/login`、`account/profile` 属于客户端会话与账户上下文入口，允许不使用复数资源形式；但同一类客户端入口不允许混用两套命名口径。
+> **要点**：`auth/login`、`account/profile` 属于会话与账户上下文入口，允许不使用复数资源形式；但同一类入口不允许混用两套命名口径。
+
+> **提示**：认证入口已从历史上的 `api/client/v1/auth/*` 迁至 `api/auth/v1/auth/*`。**改路由必须同步测试**——集成测试的统一入口是 `IntegrationTests/Helpers/TestAuth.cs` 里的路由常量（`LoginPath` / `RefreshTokenPath` / `RegisterPath` / `LogoutPath`），只认这一处。
 
 ---
 

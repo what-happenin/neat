@@ -16,6 +16,7 @@ using DataAccess.Database;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Net;
@@ -131,8 +132,9 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto)
         {
-            // 使用事务确保用户和角色信息的一致性
-            using var transaction = await _context.Database.BeginTransactionAsync();
+            // 事务仅在无外层事务时自建，确保用户和角色信息的一致性。
+            // SQL Server 不允许同一连接嵌套事务，无条件开启会让本方法无法被组合调用（批量导入 / 集成测试的外层事务）。
+            var ownTransaction = await BeginTransactionIfNeededAsync();
             try
             {
                 //检查角色是否存在
@@ -197,16 +199,29 @@ namespace Services.Modules.Identity
                 // 在 CreateAsync 成功后添加角色
                 await _userManager.AddToRoleAsync(user, role.Name);
 
-                // 提交事务
-                await transaction.CommitAsync();
+                // 提交自建事务（复用外层事务时由外层统一提交/回滚）
+                if (ownTransaction != null)
+                {
+                    await ownTransaction.CommitAsync();
+                }
 
                 //映射成DTO
                 return _mapper.Map<IdentityUsersDto>(user);
             }
             catch
             {
-                await transaction.RollbackAsync();
+                if (ownTransaction != null)
+                {
+                    await ownTransaction.RollbackAsync();
+                }
                 throw;
+            }
+            finally
+            {
+                if (ownTransaction != null)
+                {
+                    await ownTransaction.DisposeAsync();
+                }
             }
         }
 
@@ -385,6 +400,21 @@ namespace Services.Modules.Identity
         }
 
         /// <summary>
+        /// 按需开启事务：仅当当前上下文没有活跃事务时才自建。
+        /// </summary>
+        /// <remarks>
+        /// SQL Server 同一连接不支持嵌套事务，无条件 <c>BeginTransaction</c> 会让调用方无法在
+        /// 外层事务（批量导入、集成测试的测试事务等）内组合使用本服务。
+        /// </remarks>
+        /// <returns>自建事务（需由调用方提交/回滚并释放）；复用外层事务时返回 null</returns>
+        private async Task<IDbContextTransaction?> BeginTransactionIfNeededAsync()
+        {
+            return _context.Database.CurrentTransaction == null
+                ? await _context.Database.BeginTransactionAsync()
+                : null;
+        }
+
+        /// <summary>
         /// 清理用户的关联数据（角色绑定 / 声明 / 三方登录 / 令牌）
         /// </summary>
         /// <remarks>
@@ -504,8 +534,8 @@ namespace Services.Modules.Identity
             Dictionary<string, ApplicationRole> roleTitleMap,
             ImportResult<UserImportDto> result)
         {
-            // 使用事务确保单行数据一致性
-            using var transaction = await _context.Database.BeginTransactionAsync();
+            // 事务仅在无外层事务时自建，确保单行数据一致性（同 AddAsync：避免嵌套事务）
+            var ownTransaction = await BeginTransactionIfNeededAsync();
             try
             {
                 // 查找角色
@@ -573,12 +603,26 @@ namespace Services.Modules.Identity
                 // 分配角色
                 await _userManager.AddToRoleAsync(user, role.Name);
 
-                await transaction.CommitAsync();
+                if (ownTransaction != null)
+                {
+                    await ownTransaction.CommitAsync();
+                }
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
+                if (ownTransaction != null)
+                {
+                    await ownTransaction.RollbackAsync();
+                }
+
                 result.Errors.Add(new ImportError(rowIndex, "系统错误", ex.Message));
+            }
+            finally
+            {
+                if (ownTransaction != null)
+                {
+                    await ownTransaction.DisposeAsync();
+                }
             }
         }
 
