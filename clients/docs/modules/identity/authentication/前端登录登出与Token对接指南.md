@@ -5,6 +5,7 @@ title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 # 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 
 > 这篇文档从“前端视角”整理：
+>
 > - 登录页面应该怎么调后端接口？
 > - Token 保存在什么地方？
 > - axios 请求如何自动带上 Token？
@@ -13,13 +14,13 @@ title: 前端登录 / 登出与 Token 对接指南（Neat 管理端）
 主要参考代码：
 
 - 登录页面：
-  - 旧版：`admin/src/pages/login/index.vue`
-  - 新版账号模块：`admin/src/pages/account/login.vue`
+    - 旧版：`admin/src/pages/login/index.vue`
+    - 新版账号模块：`admin/src/pages/account/login.vue`
 - Token 管理与请求封装：
-  - `admin/src/request/index.js`
-  - `admin/src/stores/userStore.js`
+    - `admin/src/request/index.js`
+    - `admin/src/stores/userStore.js`
 - 路由守卫：
-  - `admin/src/router/index.js`
+    - `admin/src/router/index.js`
 
 ---
 
@@ -160,9 +161,9 @@ proxy.$api.request({
 - 请求地址：`/auth/login`（对应后端 AuthorizeController.Login）；
 - 提交数据结构要和后端 `LoginDto` 对上，包括验证码 `codeKey / codeValue`；
 - 成功后，不要自己操作 localStorage，而是调用 `userStore.login`：
-  - 把 token 写入 Pinia；
-  - 再写入 localStorage；
-  - 然后跳转到首页 `/`。
+    - 把 token 写入 Pinia；
+    - 再写入 localStorage；
+    - 然后跳转到首页 `/`。
 
 如果你以后新增别的登录页面，只要：
 
@@ -226,7 +227,7 @@ instance.interceptors.request.use((config) => {
 这意味着：
 
 - 只要 `localStorage` 里有 Token，每个请求都会自动带上：
-  - `Authorization: Bearer {accessToken}`
+    - `Authorization: Bearer {accessToken}`
 - 页面代码层面，无需每次手动设置 Authorization 头。
 
 ### 4.2 响应拦截器：处理 Token 过期
@@ -246,8 +247,8 @@ instance.interceptors.response.use((response) => {
 约定：
 
 - 如果后端认为 Token 已过期或无效，会返回：
-  - HTTP 状态码：401
-  - 响应头：`token-expired: true`（或类似的标记）
+    - HTTP 状态码：401
+    - 响应头：`token-expired: true`（或类似的标记）
 - 前端拦截到这种响应后，不会立刻跳登录，而是先尝试 `refreshToken(error)`。
 
 ### 4.3 刷新 Token 的前端实现
