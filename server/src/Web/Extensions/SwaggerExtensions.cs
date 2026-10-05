@@ -14,6 +14,8 @@ namespace Web.Extensions
             services.AddSwaggerGen(static options =>
             {
                 // 1007 控制器分域调整：Swagger 分组按访问面组织，与 Area 分组一致
+                // auth 为前后台共用认证入口（登录/令牌/三方授权），独立分组供两端联调
+                options.SwaggerDoc("auth", new OpenApiInfo { Version = "v1.0", Title = "通用认证（前后台共用）" });
                 options.SwaggerDoc("client", new OpenApiInfo { Version = "v1.0", Title = "客户端" });
                 options.SwaggerDoc("openapi", new OpenApiInfo { Version = "v1.0", Title = "开放平台" });
                 options.SwaggerDoc("callback", new OpenApiInfo { Version = "v1.0", Title = "第三方回调" });
@@ -24,7 +26,7 @@ namespace Web.Extensions
                 // 后台管理端按模块目录细分为 4 个子组（控制器仍统一标注 GroupName = "admin"，
                 // 由 DocInclusionPredicate 依据路由中的模块段分流，避免逐个控制器改标注）
                 options.SwaggerDoc("admin-system", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 系统管理" });
-                options.SwaggerDoc("admin-manager", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 权限管理" });
+                options.SwaggerDoc("admin-identity", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 身份认证" });
                 options.SwaggerDoc("admin-notification", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 消息通知" });
                 options.SwaggerDoc("admin-oauth", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - OAuth 授权" });
 
@@ -107,6 +109,7 @@ namespace Web.Extensions
         /// 从接口相对路径解析后台管理端的模块段，用于把 admin 大组分流到 admin-{module} 子组。
         /// 常规路由形如 api/admin/{module}/{resource}；少数绝对路由（如 account/manager/register）
         /// 无 api/admin 前缀，按路径中出现的模块名归类；都无法识别时归入 system。
+        /// 身份域控制器路由为 api/admin/identity/...，直接匹配 admin-identity（身份认证）分组。
         /// </summary>
         private static string ResolveAdminModule(string? relativePath)
         {
@@ -117,7 +120,7 @@ namespace Web.Extensions
                 return match.Groups[1].Value.ToLowerInvariant();
             }
 
-            foreach (var module in (ReadOnlySpan<string>)["manager", "notification", "oauth", "system"])
+            foreach (var module in (ReadOnlySpan<string>)["identity", "notification", "oauth", "system"])
             {
                 if (path.Contains($"/{module}/", StringComparison.OrdinalIgnoreCase))
                 {
@@ -134,9 +137,10 @@ namespace Web.Extensions
             app.UseSwaggerUI(static c =>
             {
                 c.SwaggerEndpoint($"/swagger/admin-system/swagger.json", "后台管理 - 系统管理");
-                c.SwaggerEndpoint($"/swagger/admin-manager/swagger.json", "后台管理 - 权限管理");
+                c.SwaggerEndpoint($"/swagger/admin-identity/swagger.json", "后台管理 - 身份认证");
                 c.SwaggerEndpoint($"/swagger/admin-notification/swagger.json", "后台管理 - 消息通知");
                 c.SwaggerEndpoint($"/swagger/admin-oauth/swagger.json", "后台管理 - OAuth 授权");
+                c.SwaggerEndpoint($"/swagger/auth/swagger.json", "通用认证（前后台共用）");
                 c.SwaggerEndpoint($"/swagger/client/swagger.json", "客户端");
                 c.SwaggerEndpoint($"/swagger/openapi/swagger.json", "开放平台");
                 c.SwaggerEndpoint($"/swagger/callback/swagger.json", "第三方回调");

@@ -12,9 +12,9 @@ namespace Web.Areas.Client.Controllers.Auth
     /// 登录与令牌接口 - 只做请求转发，认证逻辑集中在 ITokenService
     /// </summary>
     [Area("Client")]
-    [Route($"api/client/{ApiRouteVersions.V1}/auth")]
+    [Route($"api/auth/{ApiRouteVersions.V1}/auth")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "client")]
+    [ApiExplorerSettings(GroupName = "auth")]
     public class AuthorizeController(IAuthService authService, ITokenService tokenService, SignInManager<ApplicationUser> signInManager) : ControllerBase
     {
         private readonly IAuthService _authService = authService;

@@ -12,9 +12,9 @@ namespace Web.Areas.Client.Controllers.OAuth
     /// 第三方授权接口 - 负责跳转链接生成与授权回调换令牌
     /// </summary>
     [Area("Client")]
-    [Route($"api/client/{ApiRouteVersions.V1}/oauth")]
+    [Route($"api/auth/{ApiRouteVersions.V1}/oauth")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "client")]
+    [ApiExplorerSettings(GroupName = "auth")]
     public class OAuthController(IAuthService authService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
     {
         private readonly IAuthService _authService = authService;
