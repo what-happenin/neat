@@ -10,4 +10,3 @@ order: 999
 ## 目录
 
 - [01-account-module-design](./账号模块设计.md)
-- [02-role-type-refactor-adr](./角色类型重构与废弃方案.md)
