@@ -1,12 +1,13 @@
 <script setup>
 import { reactive, ref, watch } from 'vue'
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
 
 /*
   组件名称：ProTable (高级表格组件)
   作用：封装 Element Plus Table 与 Pagination，统一处理分页、加载状态、工具栏布局。
   特点：
   1. 内置分页逻辑，通过 v-model:page 和 v-model:pageSize 双向绑定。
-  2. 提供 toolbar 插槽，支持左/右侧自定义按钮。
+  2. 提供 toolbar-right 插槽（**统一靠右**，符合新骨架标准）。
   3. 统一 Loading 状态展示。
 */
 
@@ -24,7 +25,7 @@ const props = defineProps({
   // 分页大小
   pageSize: {
     type: Number,
-    default: 10,
+    default: DEFAULT_PAGE_SIZE,
   },
   // 加载状态 (Loading)
   loading: {
@@ -109,19 +110,14 @@ defineExpose({
 
 <template>
   <div class="pro-table-container">
-    <!-- Toolbar -->
+    <!-- Toolbar：统一靠右（顺序由调用方在 slot 内决定：刷新/导出 → 新增 → 批量删除） -->
     <div v-if="showToolbar" class="table-toolbar">
-      <div class="left">
-        <slot name="toolbar-left" />
-      </div>
-      <div class="right">
-        <slot name="toolbar-right">
-          <el-button-group>
-            <!-- 导出按钮 (仅当 showExport 为 true 时显示) -->
-            <el-button v-if="showExport" icon="Download" circle />
-          </el-button-group>
-        </slot>
-      </div>
+      <slot name="toolbar-right">
+        <el-button-group>
+          <!-- 导出按钮 (仅当 showExport 为 true 时显示) -->
+          <el-button v-if="showExport" icon="Download" circle />
+        </el-button-group>
+      </slot>
     </div>
 
     <!-- 表格内容 -->
@@ -144,7 +140,7 @@ defineExpose({
       <el-pagination
         v-model:current-page="pageInfo.pageIndex"
         v-model:page-size="pageInfo.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
+        :page-sizes="PAGE_SIZE_OPTIONS"
         :background="true"
         layout="total, sizes, prev, pager, next, jumper"
         :total="total"
@@ -159,26 +155,16 @@ defineExpose({
 @use "@/assets/scss/utils/tokens" as *;
 
 .pro-table-container {
-  /* 工具栏布局：Flex 弹性布局，两端对齐 */
+  /* 工具栏布局：统一靠右（新骨架标准） */
   .table-toolbar {
     display: flex;
-    justify-content: space-between; /* 左侧插槽靠左，右侧插槽靠右 */
-    align-items: center;            /* 垂直居中 */
-    margin-bottom: var(--app-margin); /* 使用 Token */
-
-    .left {
-      display: flex;
-      gap: 10px; /* 按钮间距 */
-    }
-
-    .right {
-      display: flex;
-      gap: 10px;
-      margin-left: auto; /* 强制靠右，确保 flex 布局下的位置 */
-    }
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: var(--app-margin);
   }
 
-  /* 分页栏布局：靠左对齐 (还原旧版风格)，顶部留白 */
+  /* 分页栏布局：靠右对齐，顶部留白 */
   .pagination-box {
     margin-top: var(--app-margin); /* 使用 Token */
     display: flex;

@@ -4,6 +4,11 @@
   --el-table-header-text-color: var(--el-text-color-regular);
 }
 
+/* 表单标签不换行：避免长标签（尤其带问号图标时）折行，统一在此处理 */
+.el-form-item__label {
+  white-space: nowrap;
+}
+
 .el-message {
 	min-width: 280px;
 	max-width: 90%;

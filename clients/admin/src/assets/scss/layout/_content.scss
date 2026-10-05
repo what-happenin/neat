@@ -80,37 +80,8 @@
   margin-top: 10px;
 }
 
-/* 优化 Tabs 样式，使其更明显 */
-.el-tabs--card > .el-tabs__header {
-  border-bottom: 1px solid var(--el-border-color-light);
-  margin-bottom: 15px; /* 增加 Tab 和内容的间距 */
-}
-
-.el-tabs--card > .el-tabs__header .el-tabs__nav {
-  border: none;
-}
-
-.el-tabs--card > .el-tabs__header .el-tabs__item {
-  border: 1px solid transparent;
-  border-bottom: none;
-  color: var(--el-text-color-regular);
-  transition: all 0.3s;
-  border-radius: 4px 4px 0 0;
-  margin-right: 4px;
-
-  &:hover {
-    color: var(--el-color-primary);
-    background-color: var(--el-fill-color-light);
-  }
-
-  &.is-active {
-    color: var(--el-color-primary);
-    background-color: var(--el-color-white);
-    border: 1px solid var(--el-border-color-light);
-    border-bottom-color: var(--el-color-white); /* 遮住底部分割线，实现融合效果 */
-    font-weight: bold;
-    position: relative;
-    top: 1px; /* 向下移动 1px 覆盖边框 */
-    box-shadow: 0 -2px 0 0 var(--el-color-primary); /* 顶部高亮条 */
-  }
-}
+/*
+  说明：此处原有一组全局 .el-tabs--card 覆盖（自定义边框/圆角/顶部高亮条），
+  导致卡片式 Tab 样式劣化（见《需求-前端新骨架定稿与组件标准化》）。
+  现统一回归 Element Plus 默认样式，如需定制请在组件内用 scoped 样式，不要在此全局覆盖。
+*/

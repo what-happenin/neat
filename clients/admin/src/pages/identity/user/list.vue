@@ -1,20 +1,24 @@
 <script setup>
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
-
-import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-import Pager from '@/components/table/Pager.vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
+import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import { DIALOG_WIDTH } from '@/constants/layout'
 import { useEnumStore } from '@/stores/enums'
 import { exportFile } from '@/utils/file'
 
-// 获取全局属性
+/*
+  页面：账号管理（标准列表）
+  规范：搜索 6 个条件 → SearchForm 自动走 grid + 折叠；工具栏统一靠右；分页走 ProTable
+*/
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
 const statusOptions = ref([])
@@ -24,7 +28,7 @@ const roleApi = createApi(RoleApi)
 const orgApi = createApi(OrgApi)
 
 // 分页与列表助手
-const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
+const { p, setFromHeaders } = usePagination()
 const { fetchApiList } = useListHelpers(proxy.$api)
 const { confirmDelete } = useConfirmDelete(proxy)
 
@@ -34,21 +38,46 @@ const datas = reactive({
   exportLoading: false,
   importDialogVisible: false,
   batchStatusDialogVisible: false,
-  dialogVisible: false,
-  editId: 0,
   batchStatus: 0,
-  keyword: '',
-  roleId: null,
-  orgId: null,
-  status: null,
-  createTimeRange: [],
-  loginTimeRange: [],
-  roleList: [], // 角色列表
-  orgList: [], // 组织列表
+  searchParam: {
+    keyword: '',
+    roleId: null,
+    orgId: null,
+    status: null,
+    isLocked: null,
+    createTimeRange: [],
+  },
+  roleList: [],
+  orgList: [],
   listData: [],
   multipleSelection: [],
   orderBy: '',
 })
+
+// 搜索栏配置：6 个条件 → 自动走 grid + 折叠
+const searchColumns = computed(() => [
+  { prop: 'keyword', label: '关键字', placeholder: '用户名/姓名/手机/邮箱' },
+  {
+    prop: 'roleId',
+    label: '角色',
+    type: 'select',
+    placeholder: '请选择',
+    options: (datas.roleList || []).map(item => ({ label: item.title, value: item.id })),
+  },
+  { prop: 'orgId', label: '归属组织', slot: 'orgId', placeholder: '请选择' },
+  { prop: 'status', label: '账号状态', type: 'select', placeholder: '请选择', options: statusOptions.value },
+  {
+    prop: 'isLocked',
+    label: '锁定状态',
+    type: 'select',
+    placeholder: '请选择',
+    options: [
+      { label: '已锁定', value: true },
+      { label: '未锁定', value: false },
+    ],
+  },
+  { prop: 'createTimeRange', label: '创建时间', slot: 'createTimeRange' },
+])
 
 // 格式化时间
 function formatTime(time) {
@@ -107,27 +136,20 @@ function handleSelectionChange(val) {
   datas.multipleSelection = val
 }
 
-// 分页事件
-const handleSizeChange = val => onSizeChange(val, initData)
-const handleCurrentChange = val => onCurrentChange(val, initData)
-
 // 构建查询参数
 function buildListParams() {
+  const s = datas.searchParam
   const query = {
-    Keyword: datas.keyword,
-    RoleId: datas.roleId,
-    OrgId: datas.orgId,
-    Status: datas.status,
-    IsLocked: datas.isLocked,
+    Keyword: s.keyword,
+    RoleId: s.roleId,
+    OrgId: s.orgId,
+    Status: s.status,
+    IsLocked: s.isLocked,
     OrderBy: datas.orderBy,
   }
-  if (datas.createTimeRange && datas.createTimeRange.length === 2) {
-    query.CreateTimeStart = datas.createTimeRange[0]
-    query.CreateTimeEnd = datas.createTimeRange[1]
-  }
-  if (datas.loginTimeRange && datas.loginTimeRange.length === 2) {
-    query.LoginTimeStart = datas.loginTimeRange[0]
-    query.LoginTimeEnd = datas.loginTimeRange[1]
+  if (s.createTimeRange && s.createTimeRange.length === 2) {
+    query.CreateTimeStart = s.createTimeRange[0]
+    query.CreateTimeEnd = s.createTimeRange[1]
   }
   return query
 }
@@ -146,6 +168,20 @@ async function initData() {
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
   })
+}
+
+// 重置搜索
+function resetSearch() {
+  datas.searchParam = {
+    keyword: '',
+    roleId: null,
+    orgId: null,
+    status: null,
+    isLocked: null,
+    createTimeRange: [],
+  }
+  p.pageIndex = 1
+  initData()
 }
 
 // 导出
@@ -246,7 +282,6 @@ async function handleBatchStatus() {
 
 // 初始加载
 onMounted(() => {
-  // 并行加载
   Promise.all([
     loadRoles(),
     loadOrgList(),
@@ -269,269 +304,211 @@ function getStatusType(val) {
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统管理' }, { title: '账号管理' }]" />
-    <ToolbarBox>
-      <template #default>
-        <div class="lc-toolbar">
-          <div class="filters-row">
-            <el-input
-              v-model="datas.keyword"
-              class="w-240"
-              placeholder="用户名/姓名/手机/邮箱"
-              clearable
-              @clear="initData"
-              @keyup.enter.native="initData"
+  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '账号管理' }]">
+    <!-- 搜索区域（6 个条件 → grid + 折叠） -->
+    <el-card shadow="never" class="search-card">
+      <SearchForm
+        v-model="datas.searchParam"
+        :columns="searchColumns"
+        @search="initData"
+        @reset="resetSearch"
+      >
+        <template #orgId>
+          <DropdownSelect
+            v-model="datas.searchParam.orgId"
+            :data="datas.orgList"
+            :props-options="{ label: 'name' }"
+            placeholder="归属组织"
+            :clearable="true"
+          />
+        </template>
+        <template #createTimeRange>
+          <DateRangePicker
+            v-model="datas.searchParam.createTimeRange"
+            start-placeholder="创建开始"
+            end-placeholder="创建结束"
+          />
+        </template>
+      </SearchForm>
+    </el-card>
+
+    <!-- 表格区域 -->
+    <el-card shadow="never" class="table-card">
+      <ProTable
+        ref="tableRef"
+        v-model:page="p.pageIndex"
+        v-model:page-size="p.pageSize"
+        :data="datas.listData"
+        :loading="datas.loading"
+        :total="p.totalCount"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        @refresh="initData"
+        @selection-change="handleSelectionChange"
+        @sort-change="onSortChange"
+      >
+        <!-- 工具栏：统一靠右（新增/删除在前，导入导出等次要操作在后） -->
+        <template #toolbar-right>
+          <el-button type="primary" icon="Plus" @click="$common.linkUrl('/identity/user/edit')">
+            新增
+          </el-button>
+          <el-button type="danger" plain icon="Delete" :disabled="!datas.multipleSelection.length" @click="deleteCheckAll">
+            删除
+          </el-button>
+          <el-button type="warning" plain :disabled="!datas.multipleSelection.length" @click="openBatchStatusDialog">
+            批量状态
+          </el-button>
+          <el-button type="warning" plain icon="Upload" @click="openImport">
+            导入
+          </el-button>
+          <el-button type="success" :loading="datas.exportLoading" icon="Download" @click="handleExport('xlsx')">
+            导出
+          </el-button>
+        </template>
+
+        <!-- 列定义 -->
+        <el-table-column type="selection" width="50" />
+        <el-table-column label="头像" width="70" align="center">
+          <template #default="scope">
+            <el-image
+              v-if="scope.row.avatar"
+              style="width: 40px; height: 40px; border-radius: 4px;"
+              :src="$api.loadFile(scope.row.avatar)"
+              :preview-src-list="[$api.loadFile(scope.row.avatar)]"
+              :preview-teleported="true"
+              fit="cover"
             />
-
-            <!-- 角色筛选 -->
-            <el-select v-model="datas.roleId" class="w-160" placeholder="角色" clearable @change="initData">
-              <el-option v-for="item in datas.roleList" :key="item.id" :label="item.title" :value="item.id" />
-            </el-select>
-
-            <!-- 组织筛选 -->
-            <DropdownSelect
-              v-model="datas.orgId"
-              :data="datas.orgList"
-              :props-options="{ label: 'name' }"
-              placeholder="归属组织"
-              :clearable="true"
-              @change="initData"
-            />
-
-            <!-- 状态筛选 -->
-            <el-select v-model="datas.status" class="w-160" placeholder="账号状态" clearable @change="initData">
-              <el-option v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-
-            <!-- 锁定筛选 -->
-            <el-select v-model="datas.isLocked" class="w-160" placeholder="锁定状态" clearable @change="initData">
-              <el-option label="已锁定" :value="true" />
-              <el-option label="未锁定" :value="false" />
-            </el-select>
-
-            <!-- 创建时间范围 -->
-            <div class="ctrl">
-              <DateRangePicker
-                v-model="datas.createTimeRange"
-                start-placeholder="创建开始"
-                end-placeholder="创建结束"
-                @change="initData"
-              />
-            </div>
-
-            <el-button type="primary" icon="Search" @click="initData">
-              搜索
-            </el-button>
-          </div>
-          <div class="actions-row">
-            <el-button type="primary" icon="Plus" @click="$common.linkUrl('/identity/user/edit')">
-              新增
-            </el-button>
-            <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-              删除
-            </el-button>
-
-            <!-- 批量状态 -->
-            <el-button type="warning" plain :disabled="!datas.multipleSelection.length" style="margin-left: 10px; margin-right: 10px;" @click="openBatchStatusDialog">
-              批量状态
-            </el-button>
-
-            <el-button type="warning" icon="Upload" @click="openImport">
-              导入
-            </el-button>
-
-            <!-- 导出按钮组 -->
-            <el-button-group>
-              <el-button type="success" :loading="datas.exportLoading" @click="handleExport('xlsx')">
-                <el-icon class="el-icon--left">
-                  <Download />
-                </el-icon>导出
-              </el-button>
-              <el-dropdown type="success" @command="(format) => handleExport(format)">
-                <el-button type="success" class="el-dropdown__caret-button">
-                  <el-icon class="el-icon--right">
-                    <arrow-down />
-                  </el-icon>
-                </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="csv">
-                      CSV (.csv)
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </el-button-group>
-          </div>
-        </div>
-      </template>
-    </ToolbarBox>
-
-    <div class="content-box">
-      <el-card class="table-card">
-        <el-table
-          ref="tableRef"
-          v-loading="datas.loading"
-          :data="datas.listData"
-          stripe
-          class="table-list"
-          @selection-change="handleSelectionChange"
-          @sort-change="onSortChange"
-        >
-          <el-table-column type="selection" width="45" />
-          <el-table-column label="头像" width="70" align="center">
-            <template #default="scope">
-              <el-image
-                v-if="scope.row.avatar"
-                style="width: 40px; height: 40px; border-radius: 4px;"
-                :src="$api.loadFile(scope.row.avatar)"
-                :preview-src-list="[$api.loadFile(scope.row.avatar)]"
-                :preview-teleported="true"
-                fit="cover"
-              />
-              <el-icon v-else :size="30" color="var(--el-text-color-secondary)">
-                <UserFilled />
-              </el-icon>
-            </template>
-          </el-table-column>
-          <el-table-column label="账号信息" min-width="160">
-            <template #default="scope">
-              <div class="user-info-row">
-                <span style="font-weight: bold;">{{ scope.row.userName }}</span>
-                <el-tag v-if="scope.row.isSuperAdmin" size="small" type="danger" effect="plain" style="margin-left: 5px;">
-                  超级
-                </el-tag>
-
-                <span v-if="scope.row.lockoutEnabled" effect="plain" class="lock-icon">
-                  <el-tooltip v-if="isLocked(scope.row)" placement="top">
-                    <template #content>
-                      <div>已锁定</div>
-                      <div>解锁时间: {{ formatTime(scope.row.lockoutEnd) }}</div>
-                      <div>失败次数: {{ scope.row.accessFailedCount }}</div>
-                    </template>
-                    <el-icon color="red"><Lock /></el-icon>
-                  </el-tooltip>
-                  <el-tooltip v-else-if="scope.row.accessFailedCount > 0" placement="top">
-                    <template #content>
-                      <div>失败次数: {{ scope.row.accessFailedCount }}</div>
-                    </template>
-                    <el-icon color="orange"><Warning /></el-icon>
-                  </el-tooltip>
-                </span>
-              </div>
-              <div style="font-size: 12px; color: #999;">
-                {{ scope.row.realName || '-' }}
-              </div>
-              <!-- <div style="font-size: 12px; color: #999;" v-if="scope.row.managerCode">编码: {{ scope.row.managerCode }}</div> -->
-            </template>
-          </el-table-column>
-          <el-table-column prop="roleTitle" label="角色" width="120" show-overflow-tooltip>
-            <template #default="scope">
-              <el-tag v-if="scope.row.roleTitle" type="info" size="small" effect="plain">
-                {{ scope.row.roleTitle }}
+            <el-icon v-else :size="30" color="var(--el-text-color-secondary)">
+              <UserFilled />
+            </el-icon>
+          </template>
+        </el-table-column>
+        <el-table-column label="账号信息" min-width="160">
+          <template #default="scope">
+            <div class="user-info-row">
+              <span style="font-weight: bold;">{{ scope.row.userName }}</span>
+              <el-tag v-if="scope.row.isSuperAdmin" size="small" type="danger" effect="plain" style="margin-left: 5px;">
+                超级
               </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="orgName" label="归属组织" width="150" show-overflow-tooltip>
-            <template #default="scope">
-              <span>{{ scope.row.orgName || '-' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="联系方式" width="230" show-overflow-tooltip>
-            <template #default="scope">
-              <div v-if="scope.row.phone" class="contact-info-row">
-                <el-icon><Iphone /></el-icon> {{ scope.row.phone }}
-                <el-icon v-if="scope.row.phoneNumberConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;">
-                  <CircleCheck />
-                </el-icon>
-                <el-icon v-else title="未验证" style="margin-left: 5px;">
-                  <CircleClose />
-                </el-icon>
-              </div>
-              <div v-if="scope.row.email" class="contact-info-row">
-                <el-icon><Message /></el-icon> {{ scope.row.email }}
-                <el-icon v-if="scope.row.emailConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;">
-                  <CircleCheck />
-                </el-icon>
-                <el-icon v-else title="未验证" style="margin-left: 5px;">
-                  <CircleClose />
-                </el-icon>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="120" align="center">
-            <template #default="scope">
-              <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
-                <el-tag size="small" :type="getStatusType(scope.row.status)" effect="dark">
-                  {{ getStatusLabel(scope.row.status) }}
-                </el-tag>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="最后登录" width="180" sortable="custom" prop="lastLoginTime">
-            <template #default="scope">
-              <div v-if="scope.row.lastLoginTime">
-                {{ formatTime(scope.row.lastLoginTime) }}
-              </div>
-              <div v-if="scope.row.lastLoginIp" style="font-size: 12px; color: #999;">
-                IP: {{ scope.row.lastLoginIp }}
-              </div>
-              <div v-if="scope.row.loginCount" style="font-size: 12px; color: #999;">
-                次数: {{ scope.row.loginCount }}
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdTime" label="创建时间" width="160" sortable="custom">
-            <template #default="scope">
-              {{ formatTime(scope.row.createdTime) }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="modifiedTime" label="修改时间" width="160" sortable="custom">
-            <template #default="scope">
-              {{ formatTime(scope.row.modifiedTime) }}
-            </template>
-          </el-table-column>
-          <el-table-column fixed="right" label="操作" width="200" align="center">
-            <template #default="scope">
-              <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
-              <el-button
-                v-if="isLocked(scope.row)"
-                size="small"
-                type="warning"
-                icon="Unlock"
-                title="解锁"
-                @click="handleUnlock(scope.row.id)"
-              />
-              <el-button
-                size="small"
-                type="info"
-                plain
-                icon="SwitchButton"
-                title="踢出登录"
-                @click="handleKickout(scope.row.id)"
-              />
-              <el-button
-                size="small"
-                type="danger"
-                plain
-                icon="Delete"
-                title="删除"
-                @click="deleteItem(scope.row.id)"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
 
-      <Pager
-        :page-index="p.pageIndex"
-        :page-size="p.pageSize"
-        :total-count="p.totalCount"
-        @update:page-size="val => handleSizeChange(val)"
-        @update:page-index="val => handleCurrentChange(val)"
-      />
-    </div>
+              <span v-if="scope.row.lockoutEnabled" effect="plain" class="lock-icon">
+                <el-tooltip v-if="isLocked(scope.row)" placement="top">
+                  <template #content>
+                    <div>已锁定</div>
+                    <div>解锁时间: {{ formatTime(scope.row.lockoutEnd) }}</div>
+                    <div>失败次数: {{ scope.row.accessFailedCount }}</div>
+                  </template>
+                  <el-icon color="red"><Lock /></el-icon>
+                </el-tooltip>
+                <el-tooltip v-else-if="scope.row.accessFailedCount > 0" placement="top">
+                  <template #content>
+                    <div>失败次数: {{ scope.row.accessFailedCount }}</div>
+                  </template>
+                  <el-icon color="orange"><Warning /></el-icon>
+                </el-tooltip>
+              </span>
+            </div>
+            <div style="font-size: 12px; color: #999;">
+              {{ scope.row.realName || '-' }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="roleTitle" label="角色" width="120" show-overflow-tooltip>
+          <template #default="scope">
+            <el-tag v-if="scope.row.roleTitle" type="info" size="small" effect="plain">
+              {{ scope.row.roleTitle }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="orgName" label="归属组织" width="150" show-overflow-tooltip>
+          <template #default="scope">
+            <span>{{ scope.row.orgName || '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="联系方式" width="230" show-overflow-tooltip>
+          <template #default="scope">
+            <div v-if="scope.row.phone" class="contact-info-row">
+              <el-icon><Iphone /></el-icon> {{ scope.row.phone }}
+              <el-icon v-if="scope.row.phoneNumberConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;">
+                <CircleCheck />
+              </el-icon>
+              <el-icon v-else title="未验证" style="margin-left: 5px;">
+                <CircleClose />
+              </el-icon>
+            </div>
+            <div v-if="scope.row.email" class="contact-info-row">
+              <el-icon><Message /></el-icon> {{ scope.row.email }}
+              <el-icon v-if="scope.row.emailConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;">
+                <CircleCheck />
+              </el-icon>
+              <el-icon v-else title="未验证" style="margin-left: 5px;">
+                <CircleClose />
+              </el-icon>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="120" align="center">
+          <template #default="scope">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+              <el-tag size="small" :type="getStatusType(scope.row.status)" effect="dark">
+                {{ getStatusLabel(scope.row.status) }}
+              </el-tag>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="最后登录" width="180" sortable="custom" prop="lastLoginTime">
+          <template #default="scope">
+            <div v-if="scope.row.lastLoginTime">
+              {{ formatTime(scope.row.lastLoginTime) }}
+            </div>
+            <div v-if="scope.row.lastLoginIp" style="font-size: 12px; color: #999;">
+              IP: {{ scope.row.lastLoginIp }}
+            </div>
+            <div v-if="scope.row.loginCount" style="font-size: 12px; color: #999;">
+              次数: {{ scope.row.loginCount }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createdTime" label="创建时间" width="160" sortable="custom">
+          <template #default="scope">
+            {{ formatTime(scope.row.createdTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="modifiedTime" label="修改时间" width="160" sortable="custom">
+          <template #default="scope">
+            {{ formatTime(scope.row.modifiedTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column fixed="right" label="操作" width="200" align="center">
+          <template #default="scope">
+            <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
+            <el-button
+              v-if="isLocked(scope.row)"
+              size="small"
+              type="warning"
+              icon="Unlock"
+              title="解锁"
+              @click="handleUnlock(scope.row.id)"
+            />
+            <el-button
+              size="small"
+              type="info"
+              plain
+              icon="SwitchButton"
+              title="踢出登录"
+              @click="handleKickout(scope.row.id)"
+            />
+            <el-button
+              size="small"
+              type="danger"
+              plain
+              icon="Delete"
+              title="删除"
+              @click="deleteItem(scope.row.id)"
+            />
+          </template>
+        </el-table-column>
+      </ProTable>
+    </el-card>
 
     <!-- 导入对话框 -->
     <ImportDialog
@@ -543,11 +520,11 @@ function getStatusType(val) {
     />
 
     <!-- 批量状态对话框 -->
-    <el-dialog v-model="datas.batchStatusDialogVisible" title="批量修改状态" width="400px">
+    <el-dialog v-model="datas.batchStatusDialogVisible" title="批量修改状态" :width="DIALOG_WIDTH.sm">
       <el-form label-width="80px">
         <el-form-item label="账户状态">
           <el-radio-group v-model="datas.batchStatus">
-            <el-radio-button v-for="opt in statusOptions" :key="opt.value" :label="opt.value">
+            <el-radio-button v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
               {{ opt.label }}
             </el-radio-button>
           </el-radio-group>
@@ -560,10 +537,20 @@ function getStatusType(val) {
         </span>
       </template>
     </el-dialog>
-  </div>
+  </PageContainer>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
+.search-card {
+  margin-bottom: var(--app-margin);
+}
+
+.table-card {
+  border: none;
+}
+
 .user-info-row {
   display: flex;
   align-items: center;

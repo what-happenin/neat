@@ -10,11 +10,11 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
-  // 布局模式: 'grid' (默认, 响应式网格, 带label, 支持展开/收起) | 'inline' (行内布局, 无label, 紧凑)
+  // 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (无label, 紧凑)
   layout: {
     type: String,
-    default: 'grid',
-    validator: value => ['grid', 'inline'].includes(value),
+    default: 'auto',
+    validator: value => ['auto', 'grid', 'inline'].includes(value),
   },
   // 默认显示行数 (收起状态)
   defaultCollapsedRows: {
@@ -25,39 +25,35 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'search', 'reset'])
 
+/** 条件数阈值：≥ 该值走 grid（带 label + 折叠），否则走 inline（轻量） */
+const GRID_MIN_COLUMNS = 4
+
 const isExpand = ref(false)
 
-// 网格列数配置 (与 el-col span 对应)
-// span=6 => 24/6 = 4列
+// 实际生效的布局：auto 时按条件数量自动选择（新骨架标准）
+const effectiveLayout = computed(() => {
+  if (props.layout !== 'auto')
+    return props.layout
+  return props.columns.length >= GRID_MIN_COLUMNS ? 'grid' : 'inline'
+})
+
+// 网格列数配置 (与 el-col span 对应): span=6 => 一行 4 列
 const GRID_SPAN = 6
 const COLS_PER_ROW = 24 / GRID_SPAN
 
-// 是否显示展开/收起按钮 (仅 Grid 模式)
+// 是否显示展开/收起：条件数超过一行（> 4）才需要折叠
 const showCollapseBtn = computed(() => {
-  if (props.layout === 'inline')
+  if (effectiveLayout.value === 'inline')
     return false
-  return props.columns.length >= COLS_PER_ROW
+  return props.columns.length > COLS_PER_ROW
 })
 
-// 计算当前显示的列
+// 计算当前显示的列：收起时显示整行（4 个），不再为按钮让位
 const visibleColumns = computed(() => {
-  if (props.layout === 'inline' || isExpand.value) {
+  if (effectiveLayout.value === 'inline' || isExpand.value) {
     return props.columns
   }
-  // 收起状态下，保留最后一个位置给按钮
-  const count = COLS_PER_ROW - 1
-  return props.columns.slice(0, count)
-})
-
-// 计算按钮组的 Offset，使其始终靠右
-const buttonOffset = computed(() => {
-  const currentItemCount = visibleColumns.value.length
-  // 计算当前行剩余的空位
-  // 比如一行4列。当前有3个item。 3 % 4 = 3。 剩余 4 - 3 - 1(自己) = 0。 Offset=0。
-  // 当前有4个item (满行)。 4 % 4 = 0。 剩余 4 - 0 - 1 = 3。 Offset=3*6 = 18。
-  const remainder = currentItemCount % COLS_PER_ROW
-  const emptySlots = COLS_PER_ROW - remainder - 1
-  return emptySlots * GRID_SPAN
+  return props.columns.slice(0, COLS_PER_ROW)
 })
 
 function handleSearch() {
@@ -74,17 +70,17 @@ function toggleCollapse() {
 </script>
 
 <template>
-  <div class="search-form-container" :class="layout">
+  <div class="search-form-container" :class="effectiveLayout">
     <el-form
       ref="formRef"
       :model="modelValue"
-      :label-width="layout === 'grid' ? '100px' : '0'"
-      :inline="layout === 'inline'"
+      :label-width="effectiveLayout === 'grid' ? '100px' : '0'"
+      :inline="effectiveLayout === 'inline'"
       class="search-form"
       @submit.prevent
     >
       <!-- Grid 布局 -->
-      <el-row v-if="layout === 'grid'" :gutter="20">
+      <el-row v-if="effectiveLayout === 'grid'" :gutter="16">
         <!-- 动态生成搜索表单项 -->
         <el-col
           v-for="(item, index) in visibleColumns"
@@ -146,40 +142,29 @@ function toggleCollapse() {
             </template>
           </el-form-item>
         </el-col>
-
-        <!-- 操作按钮组 (始终在最后，且靠右) -->
-        <el-col
-          :span="6"
-          :xs="24"
-          :sm="12"
-          :md="8"
-          :lg="6"
-          :xl="6"
-          :offset="buttonOffset"
-          class="operation-col"
-        >
-          <div class="operation-wrapper">
-            <el-button type="primary" icon="Search" @click="handleSearch">
-              查询
-            </el-button>
-            <el-button icon="Refresh" @click="handleReset">
-              重置
-            </el-button>
-            <el-button
-              v-if="showCollapseBtn"
-              type="primary"
-              link
-              class="expand-btn"
-              @click="toggleCollapse"
-            >
-              {{ isExpand ? '收起' : '展开' }}
-              <el-icon class="el-icon--right">
-                <component :is="isExpand ? 'ArrowUp' : 'ArrowDown'" />
-              </el-icon>
-            </el-button>
-          </div>
-        </el-col>
       </el-row>
+
+      <!-- 操作按钮：整行靠右（不与条件抢同一行的格子，条件可完整占满一行） -->
+      <div v-if="effectiveLayout === 'grid'" class="grid-actions">
+        <el-button type="primary" icon="Search" @click="handleSearch">
+          查询
+        </el-button>
+        <el-button icon="Refresh" @click="handleReset">
+          重置
+        </el-button>
+        <el-button
+          v-if="showCollapseBtn"
+          type="primary"
+          link
+          class="expand-btn"
+          @click="toggleCollapse"
+        >
+          {{ isExpand ? '收起' : '展开' }}
+          <el-icon class="el-icon--right">
+            <component :is="isExpand ? 'ArrowUp' : 'ArrowDown'" />
+          </el-icon>
+        </el-button>
+      </div>
 
       <!-- Inline 布局 (紧凑，无 Label，无 Grid) -->
       <template v-else>
@@ -239,6 +224,11 @@ function toggleCollapse() {
             重置
           </el-button>
         </el-form-item>
+
+        <!-- 轻量列表：操作按钮与搜索条件同行、靠右 -->
+        <div v-if="$slots.actions" class="actions-slot">
+          <slot name="actions" />
+        </div>
       </template>
     </el-form>
   </div>
@@ -253,23 +243,33 @@ function toggleCollapse() {
   background-color: transparent;
 
   .search-form {
-    /* 抵消最后一行 form-item 的 margin-bottom，减少底部留白 */
-    margin-bottom: -14px;
-
     :deep(.el-form-item) {
-      margin-bottom: 18px; /* 保持适度行间距 */
+      margin-bottom: 12px; /* 收紧搜索项上下间距（原 18） */
     }
   }
 
-  .operation-col {
+  /* Grid 模式：操作按钮整行靠右 */
+  .grid-actions {
     display: flex;
-    justify-content: flex-end; /* 按钮靠右 */
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
   }
 
-  .operation-wrapper {
-    display: flex;
-    gap: 10px;
-    align-items: center;
+  /* 轻量列表：搜索与操作同行，操作用按钮靠右 */
+  &.inline {
+    .search-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .actions-slot {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
   }
 }
 </style>

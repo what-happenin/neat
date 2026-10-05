@@ -180,7 +180,6 @@ onMounted(async () => {
       <SearchForm
         v-model="datas.searchParam"
         :columns="searchColumns"
-        layout="inline"
         @search="initData"
         @reset="resetSearch"
       />

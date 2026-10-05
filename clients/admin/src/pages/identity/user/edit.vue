@@ -1,30 +1,34 @@
 <script setup>
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import FormBox from '@/components/layout/FormBox.vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 import { useEnumStore } from '@/stores/enums'
 import { Validators } from '@/utils/shared'
 
-// 接收props传值
+/*
+  页面：账号编辑（独立页）
+  说明：字段较多，保留独立页形态（见《需求-前端新骨架定稿与组件标准化》D-1），迁到 PageContainer + PageForm。
+*/
 const props = defineProps({
   id: {
     type: [Number, String],
     default: 0,
   },
 })
-// 获取全局属性
 const { proxy } = getCurrentInstance()
-// Ref对象
-const editFormRef = ref(null)
+const formRef = ref(null)
 const statusOptions = ref([])
 const enumStore = useEnumStore()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
 const orgApi = createApi(OrgApi)
+
+const pageTitle = computed(() => (Number(props.id) > 0 ? '编辑账号' : '新增账号'))
 
 // 默认模型工厂
 function createDefaultModel(id = 0) {
@@ -47,23 +51,18 @@ function createDefaultModel(id = 0) {
   }
 }
 
-// 定义页面属性
 const datas = reactive({
   loading: false,
-  roleList: [], // 角色列表
-  orgList: [], // 组织列表
+  roleList: [],
+  orgList: [],
   model: createDefaultModel(props.id),
   rules: {
     userName: [
       { required: true, message: '请输入登录用户名', trigger: 'blur' },
       { min: 3, max: 128, message: '长度在 3 到 128 个字符', trigger: 'blur' },
     ],
-    email: [
-      Validators.email,
-    ],
-    phone: [
-      Validators.phone,
-    ],
+    email: [Validators.email],
+    phone: [Validators.phone],
     password: [
       {
         required: !props.id,
@@ -72,10 +71,10 @@ const datas = reactive({
           if (!props.id && !value) {
             return callback(new Error('请输入登录密码'))
           }
-          // 编辑模式：如果输入了密码，则必须符合复杂度要求
+          // 编辑模式：输入了密码则校验复杂度
           if (value) {
-            if (!Validators.passwordComplexity.pattern.test(value)) {
-              return callback(new Error(Validators.passwordComplexity.message))
+            if (!Validators.passwordMedium.pattern.test(value)) {
+              return callback(new Error(Validators.passwordMedium.message))
             }
           }
           callback()
@@ -89,7 +88,7 @@ const datas = reactive({
   },
 })
 
-// 监听ID变化，动态控制密码必填校验的小红点
+// 监听ID变化，动态控制密码必填校验
 watch(() => props.id, (val) => {
   if (datas.rules.password && datas.rules.password[0]) {
     datas.rules.password[0].required = !val
@@ -122,172 +121,169 @@ async function initData() {
 
 // 提交表单
 function submitForm() {
-  // 调用组件验证表单
-  editFormRef.value.form.validate(async (valid) => {
-    if (valid) {
-      const payload = { ...datas.model }
-      const isEdit = payload.id > 0
-      datas.loading = true
+  formRef.value.validate(async (valid) => {
+    if (!valid)
+      return
+    const payload = { ...datas.model }
+    const isEdit = payload.id > 0
+    datas.loading = true
 
-      try {
-        if (isEdit) {
-          await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload)
-          proxy.$message.success('修改成功')
-          proxy.$common.linkUrl('/identity/user/list')
-        }
-        else {
-          await identityUserApi.apiAdminIdentityIdentityUsersPost(payload)
-          proxy.$message.success('新增成功')
-          editFormRef.value.form.resetFields()
-        }
+    try {
+      if (isEdit) {
+        await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload)
+        proxy.$message.success('修改成功')
+        proxy.$common.linkUrl('/identity/user/list')
       }
-      catch (e) {
-        // error handled
+      else {
+        await identityUserApi.apiAdminIdentityIdentityUsersPost(payload)
+        proxy.$message.success('新增成功')
+        formRef.value.resetFields()
       }
-      finally {
-        datas.loading = false
-      }
+    }
+    catch (e) {
+      // 错误提示由 http.js 统一处理
+    }
+    finally {
+      datas.loading = false
     }
   })
 }
 
-// 运行初始化
 onMounted(() => {
   initData()
 })
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统管理' }, { title: '编辑账号' }]" />
-    <div class="content-box">
-      <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
-        <el-tab-pane label="基本信息" name="info">
-          <div class="tab-content">
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <el-form-item prop="roleId">
-                  <template #label>
-                    <span class="label-help">
-                      <span>管理角色</span>
-                      <el-tooltip content="决定用户在系统中的功能操作权限 (Role)" placement="top" effect="dark">
-                        <el-icon class="qtip"><QuestionFilled /></el-icon>
-                      </el-tooltip>
-                    </span>
-                  </template>
-                  <el-select v-model="datas.model.roleId" placeholder="请选择...">
-                    <el-option
-                      v-for="item in datas.roleList"
-                      :key="item.id"
-                      :label="item.title"
-                      :value="item.id"
-                    />
-                  </el-select>
-                </el-form-item>
-                <el-form-item prop="orgId">
-                  <template #label>
-                    <span class="label-help">
-                      <span>归属组织</span>
-                      <el-tooltip content="决定用户的数据查看与管理范围 (Organization)" placement="top" effect="dark">
-                        <el-icon class="qtip"><QuestionFilled /></el-icon>
-                      </el-tooltip>
-                    </span>
-                  </template>
-                  <DropdownSelect
-                    v-model="datas.model.orgId"
-                    :data="datas.orgList"
-                    :props-options="{ label: 'name' }"
-                    placeholder="请选择组织"
-                    :clearable="true"
-                  />
-                </el-form-item>
-                <el-form-item prop="userName">
-                  <template #label>
-                    <span class="label-help">
-                      <span>用户名</span>
-                      <el-tooltip content="用于系统登录的唯一账号 (User Name)" placement="top" effect="dark">
-                        <el-icon class="qtip"><QuestionFilled /></el-icon>
-                      </el-tooltip>
-                    </span>
-                  </template>
-                  <el-input v-model="datas.model.userName" placeholder="唯一名称，不可重复" />
-                </el-form-item>
-                <el-form-item v-if="datas.model.id > 0" prop="password" label="登录密码">
-                  <el-input v-model="datas.model.password" show-password placeholder="登录密码,不修改请留空" autocomplete="new-password" />
-                </el-form-item>
-                <el-form-item v-else prop="password" label="登录密码">
-                  <el-input v-model="datas.model.password" show-password placeholder="必填，8位以上含大小写字母数字及符号" autocomplete="new-password" />
-                </el-form-item>
-                <el-form-item prop="realName" label="真实姓名">
-                  <el-input v-model="datas.model.realName" placeholder="非必填，可空" />
-                </el-form-item>
-                <el-form-item prop="email" label="电子邮箱">
-                  <el-input v-model="datas.model.email" placeholder="非必填，电子邮箱不可重复" />
-                </el-form-item>
-                <el-form-item prop="phone" label="手机号码">
-                  <el-input v-model="datas.model.phone" placeholder="非必填，手机号不可重复" />
-                </el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item label="上传头像">
-                  <UploadImage v-model="datas.model.avatar" />
-                </el-form-item>
+  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: pageTitle }]">
+    <PageForm :title="pageTitle">
+      <el-form
+        ref="formRef"
+        v-loading="datas.loading"
+        :model="datas.model"
+        :rules="datas.rules"
+        label-width="120px"
+      >
+        <el-row :gutter="24">
+          <el-col :xs="24" :md="12">
+            <el-form-item prop="roleId">
+              <template #label>
+                <span class="label-help">
+                  <span>管理角色</span>
+                  <el-tooltip content="决定用户在系统中的功能操作权限 (Role)" placement="top" effect="dark">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-select v-model="datas.model.roleId" placeholder="请选择...">
+                <el-option
+                  v-for="item in datas.roleList"
+                  :key="item.id"
+                  :label="item.title"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item prop="orgId">
+              <template #label>
+                <span class="label-help">
+                  <span>归属组织</span>
+                  <el-tooltip content="决定用户的数据查看与管理范围 (Organization)" placement="top" effect="dark">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
+              <DropdownSelect
+                v-model="datas.model.orgId"
+                :data="datas.orgList"
+                :props-options="{ label: 'name' }"
+                placeholder="请选择组织"
+                :clearable="true"
+              />
+            </el-form-item>
+            <el-form-item prop="userName">
+              <template #label>
+                <span class="label-help">
+                  <span>用户名</span>
+                  <el-tooltip content="用于系统登录的唯一账号 (User Name)" placement="top" effect="dark">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-input v-model="datas.model.userName" placeholder="唯一名称，不可重复" />
+            </el-form-item>
+            <el-form-item v-if="datas.model.id > 0" prop="password" label="登录密码">
+              <el-input v-model="datas.model.password" show-password placeholder="登录密码，不修改请留空" autocomplete="new-password" />
+            </el-form-item>
+            <el-form-item v-else prop="password" label="登录密码">
+              <el-input v-model="datas.model.password" show-password placeholder="必填，至少8位含字母和数字" autocomplete="new-password" />
+            </el-form-item>
+            <el-form-item prop="realName" label="真实姓名">
+              <el-input v-model="datas.model.realName" placeholder="非必填，可空" />
+            </el-form-item>
+            <el-form-item prop="email" label="电子邮箱">
+              <el-input v-model="datas.model.email" placeholder="非必填，电子邮箱不可重复" />
+            </el-form-item>
+            <el-form-item prop="phone" label="手机号码">
+              <el-input v-model="datas.model.phone" placeholder="非必填，手机号不可重复" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
+            <el-form-item label="上传头像">
+              <UploadImage v-model="datas.model.avatar" action="/api/admin/system/uploads" />
+            </el-form-item>
 
-                <el-form-item>
-                  <template #label>
-                    <span class="label-help">
-                      <span>账号状态</span>
-                      <el-tooltip content="禁用后该用户将无法登录系统 (Status)" placement="top" effect="dark">
-                        <el-icon class="qtip"><QuestionFilled /></el-icon>
-                      </el-tooltip>
-                    </span>
-                  </template>
-                  <el-radio-group v-model="datas.model.status">
-                    <el-radio-button v-for="opt in statusOptions" :key="opt.value" :label="opt.value">
-                      {{ opt.label }}
-                    </el-radio-button>
-                  </el-radio-group>
-                </el-form-item>
-                <el-form-item>
-                  <template #label>
-                    <span class="label-help">
-                      <span>发布需审核</span>
-                      <el-tooltip content="开启后，该用户发布的内容需上级审核通过后才可见 (Audit)" placement="top" effect="dark">
-                        <el-icon class="qtip"><QuestionFilled /></el-icon>
-                      </el-tooltip>
-                    </span>
-                  </template>
-                  <el-switch v-model="datas.model.isAudit" :active-value="1" :inactive-value="0" />
-                </el-form-item>
-                <template v-if="datas.model.id > 0">
-                  <el-form-item label="注册时间">
-                    {{ datas.model.addTime }}
-                  </el-form-item>
-                  <el-form-item v-if="datas.model.lastTime" label="最后登录时间">
-                    {{ datas.model.lastTime }}
-                  </el-form-item>
-                  <el-form-item v-if="datas.model.lastIp" label="最后登录IP">
-                    {{ datas.model.lastIp }}
-                  </el-form-item>
-                </template>
-              </el-col>
-            </el-row>
-          </div>
-        </el-tab-pane>
-      </FormBox>
-    </div>
+            <el-form-item>
+              <template #label>
+                <span class="label-help">
+                  <span>账号状态</span>
+                  <el-tooltip content="禁用后该用户将无法登录系统 (Status)" placement="top" effect="dark">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-radio-group v-model="datas.model.status">
+                <el-radio-button v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </el-radio-button>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item>
+              <template #label>
+                <span class="label-help">
+                  <span>发布需审核</span>
+                  <el-tooltip content="开启后，该用户发布的内容需上级审核通过后才可见 (Audit)" placement="top" effect="dark">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-switch v-model="datas.model.isAudit" :active-value="1" :inactive-value="0" />
+            </el-form-item>
+            <template v-if="datas.model.id > 0">
+              <el-form-item label="注册时间">
+                {{ datas.model.addTime }}
+              </el-form-item>
+              <el-form-item v-if="datas.model.lastTime" label="最后登录时间">
+                {{ datas.model.lastTime }}
+              </el-form-item>
+              <el-form-item v-if="datas.model.lastIp" label="最后登录IP">
+                {{ datas.model.lastIp }}
+              </el-form-item>
+            </template>
+          </el-col>
+        </el-row>
+      </el-form>
 
-    <div class="footer-box">
-      <div class="footer-btn">
+      <template #footer>
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
         <el-button plain @click="$common.back()">
           返回上一页
         </el-button>
-      </div>
-    </div>
-  </div>
+      </template>
+    </PageForm>
+  </PageContainer>
 </template>
 
 <style scoped>

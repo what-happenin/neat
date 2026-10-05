@@ -5,6 +5,7 @@ import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
+import { DIALOG_WIDTH } from '@/constants/layout'
 
 // props & emits
 const props = defineProps({
@@ -172,7 +173,7 @@ async function submitForm() {
     <el-dialog
       v-model="dialogVisible"
       :title="dialogTitle"
-      width="1000px"
+      :width="DIALOG_WIDTH.lg"
       append-to-body
       destroy-on-close
       @closed="handleClosed"

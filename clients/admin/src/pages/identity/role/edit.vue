@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { RoleApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
+import { DIALOG_WIDTH } from '@/constants/layout'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -17,7 +18,6 @@ const { proxy } = getCurrentInstance()
 const { t } = useI18n()
 const roleApi = createApi(RoleApi)
 const editFormRef = ref(null)
-const activeTab = ref('info')
 
 // 工厂方法：创建默认实体模型
 function createDefaultModel(id = 0) {
@@ -52,7 +52,6 @@ const dialogTitle = computed(() => datas.model.id > 0 ? t('identity.role.editTit
 // Watch for dialog open to init data
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {
-    activeTab.value = 'info'
     datas.model = createDefaultModel(nid || 0)
     await initData()
   }
@@ -125,66 +124,60 @@ onMounted(async () => {
     <el-dialog
       v-model="dialogVisible"
       :title="dialogTitle"
-      width="760px"
+      :width="DIALOG_WIDTH.lg"
       top="15vh"
       append-to-body
       destroy-on-close
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="150px" @submit.prevent>
-          <el-tabs v-model="activeTab" class="pure-tabs">
-            <el-tab-pane :label="$t('identity.role.basicInfo')" name="info">
-              <div class="tab-content">
-                <div class="form-wrapper" style="width:100%">
-                  <el-row :gutter="20">
-                    <el-col :span="12">
-                      <el-form-item prop="name">
-                        <template #label>
-                          <span class="label-help">
-                            <span>{{ $t('identity.role.name') }}</span>
-                            <el-tooltip placement="top" effect="dark" :content="$t('identity.role.namePlaceholder')">
-                              <el-icon class="qtip"><QuestionFilled /></el-icon>
-                            </el-tooltip>
-                          </span>
-                        </template>
-                        <el-input v-model="datas.model.name" :placeholder="$t('identity.role.namePlaceholder')" :disabled="datas.model.isSystem === 1" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                      <el-form-item prop="title" :label="$t('identity.role.displayName')">
-                        <el-input v-model="datas.model.title" :placeholder="$t('identity.role.displayNamePlaceholder')" :disabled="datas.model.isSystem === 1" />
-                      </el-form-item>
-                    </el-col>
-                  </el-row>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="110px" @submit.prevent>
+          <div class="form-wrapper">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="name">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('identity.role.name') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('identity.role.namePlaceholder')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
+                  <el-input v-model="datas.model.name" :placeholder="$t('identity.role.namePlaceholder')" :disabled="datas.model.isSystem === 1" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="title" :label="$t('identity.role.displayName')">
+                  <el-input v-model="datas.model.title" :placeholder="$t('identity.role.displayNamePlaceholder')" :disabled="datas.model.isSystem === 1" />
+                </el-form-item>
+              </el-col>
+            </el-row>
 
-                  <el-row :gutter="20">
-                    <el-col :span="12">
-                      <el-form-item prop="isActive" :label="$t('identity.role.isActive')">
-                        <el-switch v-model="datas.model.isActive" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                      <el-form-item prop="sortOrder" :label="$t('identity.role.sortOrder')">
-                        <el-input-number
-                          v-model="datas.model.sortOrder"
-                          :min="0"
-                          :max="9999"
-                          :step="1"
-                          :precision="0"
-                          style="width: 100%"
-                        />
-                      </el-form-item>
-                    </el-col>
-                  </el-row>
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="isActive" :label="$t('identity.role.isActive')">
+                  <el-switch v-model="datas.model.isActive" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="sortOrder" :label="$t('identity.role.sortOrder')">
+                  <el-input-number
+                    v-model="datas.model.sortOrder"
+                    :min="0"
+                    :max="9999"
+                    :step="1"
+                    :precision="0"
+                    style="width: 100%"
+                  />
+                </el-form-item>
+              </el-col>
+            </el-row>
 
-                  <el-form-item prop="description" :label="$t('identity.role.description')">
-                    <el-input v-model="datas.model.description" type="textarea" :rows="3" :placeholder="$t('identity.role.descriptionPlaceholder')" />
-                  </el-form-item>
-                </div>
-              </div>
-            </el-tab-pane>
-          </el-tabs>
+            <el-form-item prop="description" :label="$t('identity.role.description')">
+              <el-input v-model="datas.model.description" type="textarea" :rows="3" :placeholder="$t('identity.role.descriptionPlaceholder')" />
+            </el-form-item>
+          </div>
         </el-form>
       </PageForm>
 
@@ -204,4 +197,10 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;
+
+/* 抵消 el-row gutter 的负外边距，避免弹窗内出现横向滚动条（弹窗 body 无内边距） */
+.form-wrapper {
+  padding: 0 10px;
+  box-sizing: border-box;
+}
 </style>

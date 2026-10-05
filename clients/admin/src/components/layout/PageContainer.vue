@@ -1,4 +1,6 @@
 <script setup>
+import { HomeFilled } from '@element-plus/icons-vue'
+
 defineProps({
   breadcrumbs: {
     type: Array,
@@ -13,7 +15,9 @@ defineProps({
     <div v-if="breadcrumbs.length > 0" class="page-header">
       <el-breadcrumb separator="/">
         <el-breadcrumb-item :to="{ path: '/' }">
-          <i class="iconfont icon-home" />
+          <el-icon class="home-icon">
+            <HomeFilled />
+          </el-icon>
           <span>首页</span>
         </el-breadcrumb-item>
         <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="index" :to="item.to">
@@ -48,7 +52,7 @@ defineProps({
 
 .page-header {
   /* 面包屑区域 */
-  padding: 12px 20px 0 20px; /* 顶部留白 */
+  padding: 10px 16px 0 16px; /* 顶部留白（收紧） */
   flex-shrink: 0;
 
   /* 优化面包屑样式 */
@@ -60,7 +64,7 @@ defineProps({
       align-items: center;
     }
 
-    .icon-home {
+    .home-icon {
       margin-right: 4px;
       vertical-align: middle; /* 调整对齐方式 */
       position: relative;
@@ -76,7 +80,7 @@ defineProps({
   width: 100%;
 
   .page-content-inner {
-    padding: 12px 20px 20px 20px; /* 内容区域留白 */
+    padding: 10px 16px 16px 16px; /* 内容区域留白（收紧） */
     display: flex;
     flex-direction: column;
     gap: 0px; /* 减小内容块之间的间距 */
