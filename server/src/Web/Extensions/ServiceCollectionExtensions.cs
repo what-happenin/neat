@@ -50,11 +50,8 @@ namespace Web.Extensions
                 services.AddTransient(typeof(INotificationChannel), type);
             }
 
-            // 3. 显式注册 UserContext (Scoped)
+            // 4. 显式注册 UserContext (Scoped)
             services.AddScoped<IUserContext, UserContext>();
-
-            // 4. 显式注册 AuthenticationManager (Transient)
-            services.AddTransient<Contracts.Identity.IAuthenticationManager, Services.Modules.Identity.AuthenticationManager>();
 
             // 5. 显式注册 UnitOfWork (Scoped)
             services.AddScoped<IUnitOfWork, UnitOfWork>();

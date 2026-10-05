@@ -15,9 +15,9 @@ namespace Web.Areas.Client.Controllers.Auth
     [Route($"api/client/{ApiRouteVersions.V1}/auth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "client")]
-    public class AuthorizeController(IAuthenticationManager authenticationManager, ITokenService tokenService, SignInManager<ApplicationUser> signInManager) : ControllerBase
+    public class AuthorizeController(IAuthService authService, ITokenService tokenService, SignInManager<ApplicationUser> signInManager) : ControllerBase
     {
-        private readonly IAuthenticationManager _authenticationManager = authenticationManager;
+        private readonly IAuthService _authService = authService;
         private readonly ITokenService _tokenService = tokenService;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
 
@@ -35,7 +35,7 @@ namespace Web.Areas.Client.Controllers.Auth
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
-            => Ok(await _authenticationManager.LoginAsync(loginDto));
+            => Ok(await _authService.LoginAsync(loginDto));
 
         /// <summary>
         /// 短信验证码直接登录
@@ -43,7 +43,7 @@ namespace Web.Areas.Client.Controllers.Auth
         [AllowAnonymous]
         [HttpPost("login/phone")]
         public async Task<IActionResult> LoginPhone([FromBody] LoginPhoneDto loginDto)
-            => Ok(await _authenticationManager.PhoneAsync(loginDto));
+            => Ok(await _authService.PhoneAsync(loginDto));
 
         /// <summary>
         /// 通过手机或邮箱验证码重设登录密码
@@ -52,7 +52,7 @@ namespace Web.Areas.Client.Controllers.Auth
         [HttpPost("reset")]
         public async Task<IActionResult> ResetPassword([FromBody] PasswordResetDto modelDto)
         {
-            await _authenticationManager.ResetAsync(modelDto);
+            await _authService.ResetAsync(modelDto);
             return NoContent();
         }
 

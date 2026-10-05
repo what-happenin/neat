@@ -2,7 +2,10 @@ using Domain.Dtos.OpenApi;
 
 namespace Contracts.Identity
 {
-    public interface IAuthenticationManager : IBaseService
+    /// <summary>
+    /// 身份认证服务接口（登录、令牌、三方授权、密码重置统一入口）
+    /// </summary>
+    public interface IAuthService : IBaseService
     {
         Task<Tokens> LoginAsync(LoginDto loginDto);
         Task<Tokens> PhoneAsync(LoginPhoneDto modelDto);

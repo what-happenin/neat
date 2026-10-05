@@ -15,9 +15,9 @@ namespace Web.Areas.Client.Controllers.OAuth
     [Route($"api/client/{ApiRouteVersions.V1}/oauth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "client")]
-    public class OAuthController(IAuthenticationManager authenticationManager, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
+    public class OAuthController(IAuthService authService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
     {
-        private readonly IAuthenticationManager _authenticationManager = authenticationManager;
+        private readonly IAuthService _authService = authService;
         private readonly IQQAuthService _qqAuthExecute = qqAuthExecute;
         private readonly IWeChatAuthService _wechatAuthExecute = wechatAuthExecute;
 
@@ -46,7 +46,7 @@ namespace Web.Areas.Client.Controllers.OAuth
             var userId = loginDto.Type is "web" or "h5"
                 ? await endpoint.SignInAsync(loginDto.Type, loginDto.Code, loginDto.RedirectUri)
                 : 0;
-            return Ok(await _authenticationManager.OAuthAsync(userId));
+            return Ok(await _authService.OAuthAsync(userId));
         }
 
         /// <summary>

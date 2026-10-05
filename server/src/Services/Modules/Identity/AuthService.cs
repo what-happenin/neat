@@ -15,14 +15,14 @@ using Domain.Entities.Identity;
 
 namespace Services.Modules.Identity
 {
-    public class AuthenticationManager(
+    public class AuthService(
         ITokenService tokenService,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         ICacheService cacheService,
         IMd5HashingService md5HashingService,
         IConfiguration configuration,
-        IWebHostEnvironment env) : BaseService(null, cacheService), IAuthenticationManager
+        IWebHostEnvironment env) : BaseService(null, cacheService), IAuthService
     {
         private readonly ITokenService _tokenService = tokenService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
