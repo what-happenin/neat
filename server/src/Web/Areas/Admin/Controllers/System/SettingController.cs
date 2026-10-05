@@ -15,11 +15,17 @@ namespace Web.Areas.Admin.Controllers.System
     /// <summary>
     /// 系统参数配置（历史兼容入口，新代码请改用 ConfigController）
     /// </summary>
+    /// <remarks>
+    /// 该控制器为旧版配置接口，已被 <see cref="ConfigController"/> 完整替代。
+    /// 因标记了 <see cref="ObsoleteAttribute"/>，Swashbuckle 会将其当作 OpenAPI
+    /// "deprecated" 渲染为划线且不可用。为避免污染 Swagger，这里整体从文档中隐藏，
+    /// 系统配置接口统一使用 ConfigController。
+    /// </remarks>
     [Obsolete("Use ConfigController instead.")]
     [Area("Admin")]
     [Route("api/admin/system/settings")]
     [ApiController]
-    [ApiExplorerSettings(GroupName = "admin")]
+    [ApiExplorerSettings(GroupName = "admin", IgnoreApi = true)]
     public class SettingController(IConfigService configService, IMapper mapper, IAuthorizationService authorizationService) : ControllerBase
     {
         private readonly IConfigService _configService = configService;
