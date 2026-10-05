@@ -5,6 +5,18 @@
   - 时间轴展示 (Timeline)
   - 版本号与更新内容
 -->
+<script setup lang="ts">
+/**
+ * 更新日志条目结构。
+ * 当前页面为静态内容展示，此类型用于声明内容形状，便于后续接入接口时复用。
+ */
+export interface UpdateLogItem {
+  time: string
+  title: string
+  desc: string
+}
+</script>
+
 <template>
   <el-card shadow="hover" class="update-log-card" :body-style="{ padding: '10px 20px', height: 'calc(100% - 45px)' }">
     <template #header>

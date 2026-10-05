@@ -6,20 +6,21 @@
   - 自动适配主题颜色 (CSS Variables)
   - 响应式调整
 -->
-<script setup>
+<script setup lang="ts">
+import type { EChartsOption } from 'echarts'
+import type { ChartPieDataItem } from '@/components/chart/ChartPie.vue'
 import * as echarts from 'echarts'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
-const props = defineProps({
-  title: String,
-  data: {
-    type: Array,
-    default: () => [],
-  },
+const props = withDefaults(defineProps<{
+  title?: string
+  data?: ChartPieDataItem[]
+}>(), {
+  data: () => [],
 })
 
-const chartRef = ref(null)
-let chartInstance = null
+const chartRef = ref<HTMLDivElement | null>(null)
+let chartInstance: echarts.ECharts | null = null
 
 function initChart() {
   if (!chartRef.value)
@@ -43,7 +44,7 @@ function setOption() {
     style.getPropertyValue('--el-color-info').trim() || '#909399',
   ]
 
-  const option = {
+  const option: EChartsOption = {
     tooltip: {
       trigger: 'item',
     },

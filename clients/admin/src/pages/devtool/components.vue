@@ -1,4 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { ChartDataRow } from '@/components/chart/ChartLine.vue'
+import type { ChartPieDataItem } from '@/components/chart/ChartPie.vue'
+import type { ChartRadarDataItem, ChartRadarIndicator } from '@/components/chart/ChartRadar.vue'
+import type { DateRangeValue } from '@/components/control/DateRangePicker.vue'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { reactive, ref } from 'vue'
 // Chart
 import ChartLine from '@/components/chart/ChartLine.vue'
@@ -20,7 +25,14 @@ import UploadText from '@/components/upload/UploadText.vue'
 const activeTab = ref('control')
 
 // --- 表单数据 ---
-const formState = reactive({
+interface DemoFormState {
+  dateRange: DateRangeValue
+  selectValue: number | null
+  tags: string
+  htmlContent: string
+}
+
+const formState = reactive<DemoFormState>({
   dateRange: [],
   selectValue: null,
   tags: 'Vue3,ElementPlus,Vite',
@@ -28,7 +40,7 @@ const formState = reactive({
 })
 
 // 模拟树形数据
-const treeOptions = [
+const treeOptions: DropdownSelectNode[] = [
   {
     id: 1,
     label: '技术部',
@@ -47,15 +59,21 @@ const treeOptions = [
 ]
 
 // --- 上传数据 ---
-const uploadState = reactive({
+interface DemoUploadState {
+  image: string | null
+  textUrl: string | null
+}
+
+const uploadState = reactive<DemoUploadState>({
   image: '',
   textUrl: '',
 })
-const uploadAlbumList = ref([]) // Note: UploadAlbum usage might need adjustment if it doesn't support v-model
+// Note: UploadAlbum usage might need adjustment if it doesn't support v-model
+const uploadAlbumList = ref<{ url: string, remark: string }[]>([])
 const importVisible = ref(false)
 
 // --- 图表数据 ---
-const chartData = [
+const chartData: ChartDataRow[] = [
   { date: '1月', value: 820 },
   { date: '2月', value: 932 },
   { date: '3月', value: 901 },
@@ -65,7 +83,7 @@ const chartData = [
   { date: '7月', value: 1320 },
 ]
 
-const scatterData = [
+const scatterData: ChartDataRow[] = [
   { x: 10.0, y: 8.04 },
   { x: 8.0, y: 6.95 },
   { x: 13.0, y: 7.58 },
@@ -79,7 +97,7 @@ const scatterData = [
   { x: 5.0, y: 5.68 },
 ]
 
-const pieData = [
+const pieData: ChartPieDataItem[] = [
   { value: 1048, name: 'Search Engine' },
   { value: 735, name: 'Direct' },
   { value: 580, name: 'Email' },
@@ -87,7 +105,7 @@ const pieData = [
   { value: 300, name: 'Video Ads' },
 ]
 
-const radarIndicator = [
+const radarIndicator: ChartRadarIndicator[] = [
   { name: 'Sales', max: 6500 },
   { name: 'Administration', max: 16000 },
   { name: 'Information Technology', max: 30000 },
@@ -96,7 +114,7 @@ const radarIndicator = [
   { name: 'Marketing', max: 25000 },
 ]
 
-const radarData = [
+const radarData: ChartRadarDataItem[] = [
   {
     value: [4200, 3000, 20000, 35000, 50000, 18000],
     name: 'Allocated Budget',

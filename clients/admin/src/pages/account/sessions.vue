@@ -1,20 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 
+/** 在线会话（登录设备）行数据 */
+interface SessionRow {
+  sessionId: string
+  ip?: string
+  userAgent?: string
+  loginTime?: string
+  expiredTime?: string
+  isCurrent?: boolean
+}
+
 const identityUserApi = createApi(IdentityUserApi)
 const loading = ref(false)
-const sessions = ref([])
+const sessions = ref<SessionRow[]>([])
 
 // 加载当前用户在线会话（登录设备）列表
 async function loadSessions() {
   loading.value = true
   try {
     const res = await identityUserApi.apiAdminIdentityAccountSessionsGet()
-    sessions.value = res.data || []
+    // 生成客户端把返回体标注为 void，运行期实际为会话数组，按运行期形状收窄（不改运行期值）
+    sessions.value = (res.data as unknown as SessionRow[]) || []
   }
   catch (e) {
     sessions.value = []
@@ -25,7 +36,7 @@ async function loadSessions() {
 }
 
 // 踢出指定设备（当前会话不可踢出）
-async function revokeSession(row) {
+async function revokeSession(row: SessionRow) {
   const confirmed = await ElMessageBox.confirm(
     `确认踢出该设备（${row.ip || '未知 IP'}）吗？踢出后该设备需重新登录。`,
     '踢出设备',

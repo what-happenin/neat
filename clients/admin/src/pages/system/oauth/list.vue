@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { OAuthProviderApi } from '@/api/generated/system'
@@ -7,20 +9,42 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
 
+/** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+}
+
+/** 授权平台行（后端 oauth/providers 返回，生成模型未提供 DTO） */
+interface OAuthProviderRow {
+  id: number
+  title?: string
+  type?: string
+  site?: { title?: string }
+  createdTime?: string
+  sortOrder?: number
+  status?: number
+}
+
 /*
   页面：授权平台（普通列表）
   规范：PageContainer + SearchForm（Inline）+ ProTable（工具栏靠右）
 */
-const { proxy } = getCurrentInstance()
-const proTableRef = ref(null)
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const proTableRef = ref<{ clearSelection: () => void }>()
 const oauthApi = createApi(OAuthProviderApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination()
-const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => oauthApi.apiAdminOauthProvidersIdPatch(id, patch), (val) => { datas.loading = val })
+const { fetchApiList } = useListHelpers<OAuthProviderRow>(proxy.$api)
+const { patchField } = usePatchField((id, patch) => oauthApi.apiAdminOauthProvidersIdPatch(id as number, patch), (val) => { datas.loading = val })
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string }
+  listData: OAuthProviderRow[]
+  multipleSelection: OAuthProviderRow[]
+}>({
   loading: false,
   searchParam: {
     keyword: '',
@@ -30,20 +54,23 @@ const datas = reactive({
 })
 
 // 搜索栏配置（1 个条件 → Inline 单行）
-const searchColumns = [
+const searchColumns: SearchFormColumn[] = [
   { prop: 'keyword', label: '关键字', placeholder: '应用标题' },
 ]
 
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => oauthApi.apiAdminOauthProvidersGet(params.keyword, undefined, undefined, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: (raw) => {
+      const q = raw as { keyword?: string, pageIndex?: number, pageSize?: number }
+      return oauthApi.apiAdminOauthProvidersGet(q.keyword, undefined, undefined, undefined, undefined, q.pageIndex, q.pageSize)
+    },
     params: { keyword: datas.searchParam.keyword },
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items
-      setFromHeaders(headers['x-pagination'])
+      setFromHeaders(headers['x-pagination'] as string | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -57,16 +84,16 @@ function resetSearch() {
 }
 
 // 修改部分字段（JSON Patch）
-async function updateField(id, path, val) {
+async function updateField(id: number, path: string, val: unknown) {
   await patchField(id, path, val)
 }
 
-function handleSelectionChange(val) {
+function handleSelectionChange(val: OAuthProviderRow[]) {
   datas.multipleSelection = val
 }
 
 // 单个删除
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => oauthApi.apiAdminOauthProvidersIdDelete(id),
     message: '确认要删除该记录吗？',

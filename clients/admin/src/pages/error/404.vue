@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { removeItem, STORAGE_KEYS } from '../../utils/storage.js'
+import { removeItem, STORAGE_KEYS } from '../../utils/storage'
 
 const router = useRouter()
 

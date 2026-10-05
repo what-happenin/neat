@@ -1,4 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { DateRangeValue } from '@/components/control/DateRangePicker.vue'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { ImportResult } from '@/components/import/ImportDialog.vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composables/useListHelpers'
+import type { EnumItem } from '@/stores/enums'
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
@@ -15,13 +22,74 @@ import { DIALOG_WIDTH } from '@/constants/layout'
 import { useEnumStore } from '@/stores/enums'
 import { exportFile } from '@/utils/file'
 
+/** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: ConfirmDeleteProxy['$confirm']
+}
+
+/** 枚举项（后端可能额外返回 tagType） */
+type EnumOption = EnumItem & { tagType?: string }
+
+/** 角色下拉选项 */
+interface RoleOption {
+  id: number
+  title?: string
+}
+
+/** 账号列表行数据 */
+interface UserRow {
+  id: number
+  avatar?: string | null
+  userName: string
+  isSuperAdmin?: boolean
+  lockoutEnabled?: boolean
+  lockoutEnd?: string | null
+  accessFailedCount?: number
+  realName?: string | null
+  roleTitle?: string | null
+  orgName?: string | null
+  phone?: string | null
+  phoneNumberConfirmed?: boolean
+  email?: string | null
+  emailConfirmed?: boolean
+  status?: number
+  lastLoginTime?: string | null
+  lastLoginIp?: string | null
+  loginCount?: number
+  createdTime?: string
+  modifiedTime?: string
+}
+
+/** 搜索条件模型 */
+interface UserSearchParam {
+  keyword: string
+  roleId: number | null
+  orgId: number | null
+  status: number | null
+  isLocked: boolean | null
+  createTimeRange: DateRangeValue
+}
+
+/** 列表查询参数 */
+interface UserQuery {
+  Keyword: string
+  RoleId: number | null
+  OrgId: number | null
+  Status: number | null
+  IsLocked: boolean | null
+  OrderBy: string
+  CreateTimeStart?: string
+  CreateTimeEnd?: string
+}
+
 /*
   页面：账号管理（标准列表）
   规范：搜索 6 个条件 → SearchForm 自动走 grid + 折叠；工具栏统一靠右；分页走 ProTable
 */
-const { proxy } = getCurrentInstance()
-const tableRef = ref(null)
-const statusOptions = ref([])
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const tableRef = ref<{ clearSelection: () => void }>()
+const statusOptions = ref<EnumOption[]>([])
 const enumStore = useEnumStore()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
@@ -29,11 +97,23 @@ const orgApi = createApi(OrgApi)
 
 // 分页与列表助手
 const { p, setFromHeaders } = usePagination()
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<UserRow>(proxy.$api)
 const { confirmDelete } = useConfirmDelete(proxy)
 
 // 定义属性
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  exportLoading: boolean
+  importDialogVisible: boolean
+  batchStatusDialogVisible: boolean
+  batchStatus: number
+  searchParam: UserSearchParam
+  roleList: RoleOption[]
+  orgList: DropdownSelectNode[]
+  listData: UserRow[]
+  multipleSelection: UserRow[]
+  orderBy: string
+}>({
   loading: false,
   exportLoading: false,
   importDialogVisible: false,
@@ -55,7 +135,7 @@ const datas = reactive({
 })
 
 // 搜索栏配置：6 个条件 → 自动走 grid + 折叠
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: '关键字', placeholder: '用户名/姓名/手机/邮箱' },
 
   { prop: 'orgId', label: '归属组织', slot: 'orgId', placeholder: '请选择', width: 160 },
@@ -64,7 +144,7 @@ const searchColumns = computed(() => [
     label: '角色',
     type: 'select',
     placeholder: '请选择',
-    options: (datas.roleList || []).map(item => ({ label: item.title, value: item.id })),
+    options: (datas.roleList || []).map(item => ({ label: item.title as string, value: item.id })),
   },
   { prop: 'status', label: '账号状态', type: 'select', placeholder: '请选择', options: statusOptions.value },
   {
@@ -81,12 +161,12 @@ const searchColumns = computed(() => [
 ])
 
 // 格式化时间
-function formatTime(time) {
+function formatTime(time?: string | null) {
   return time || '-'
 }
 
 // 是否锁定
-function isLocked(row) {
+function isLocked(row: UserRow) {
   if (!row.lockoutEnabled || !row.lockoutEnd)
     return false
   return new Date(row.lockoutEnd) > new Date()
@@ -95,7 +175,9 @@ function isLocked(row) {
 // 加载筛选用的组织树
 async function loadOrgList() {
   try {
-    const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data)
+    // 生成客户端把返回体标注为 void，运行期实际为列表体，按运行期形状收窄（不改运行期值）
+    const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true)
+      .then(r => r.data as unknown as { items?: DropdownSelectNode[] })
     datas.orgList = res.items || []
   }
   catch (e) {
@@ -106,7 +188,8 @@ async function loadOrgList() {
 // 加载角色列表
 async function loadRoles() {
   try {
-    const res = await roleApi.apiAdminIdentityRolesViewTopGet(500).then(res => res.data)
+    const res = await roleApi.apiAdminIdentityRolesViewTopGet(500)
+      .then(r => r.data as unknown as RoleOption[])
     datas.roleList = res || []
   }
   catch (e) {
@@ -115,7 +198,7 @@ async function loadRoles() {
 }
 
 // 排序变化
-function onSortChange({ prop, order }) {
+function onSortChange({ prop, order }: SortChange) {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
@@ -133,14 +216,14 @@ function onSortChange({ prop, order }) {
 }
 
 // 表格选择
-function handleSelectionChange(val) {
+function handleSelectionChange(val: UserRow[]) {
   datas.multipleSelection = val
 }
 
 // 构建查询参数
-function buildListParams() {
+function buildListParams(): UserQuery {
   const s = datas.searchParam
-  const query = {
+  const query: UserQuery = {
     Keyword: s.keyword,
     RoleId: s.roleId,
     OrgId: s.orgId,
@@ -149,8 +232,9 @@ function buildListParams() {
     OrderBy: datas.orderBy,
   }
   if (s.createTimeRange && s.createTimeRange.length === 2) {
-    query.CreateTimeStart = s.createTimeRange[0]
-    query.CreateTimeEnd = s.createTimeRange[1]
+    // DateRangeValue 运行期由 value-format 产出字符串区间，断言为 string 不改运行期值
+    query.CreateTimeStart = s.createTimeRange[0] as string
+    query.CreateTimeEnd = s.createTimeRange[1] as string
   }
   return query
 }
@@ -158,13 +242,30 @@ function buildListParams() {
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => identityUserApi.apiAdminIdentityIdentityUsersGet(params.RoleId, params.OrgId, params.CreateTimeStart, params.CreateTimeEnd, params.LoginTimeStart, params.LoginTimeEnd, params.IsLocked, undefined, params.Keyword, params.Status, params.OrderBy, undefined, undefined, params.pageIndex, params.pageSize),
-    params: buildListParams(),
+    apiMethod: params => identityUserApi.apiAdminIdentityIdentityUsersGet(
+      params.RoleId as number | undefined,
+      params.OrgId as number | undefined,
+      params.CreateTimeStart as string | undefined,
+      params.CreateTimeEnd as string | undefined,
+      params.LoginTimeStart as string | undefined,
+      params.LoginTimeEnd as string | undefined,
+      params.IsLocked as boolean | undefined,
+      undefined,
+      params.Keyword as string | undefined,
+      params.Status as number | undefined,
+      params.OrderBy as string | undefined,
+      undefined,
+      undefined,
+      params.pageIndex as number | undefined,
+      params.pageSize as number | undefined,
+    ),
+    params: { ...buildListParams() },
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers['x-pagination'])
+      // x-pagination 头运行期既可能是 JSON 字符串也可能是对象，断言交由 setFromHeaders 内部解析
+      setFromHeaders(headers['x-pagination'] as string | PaginationMeta | null | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -205,14 +306,14 @@ function openImport() {
 }
 
 // 导入成功回调
-function handleImportSuccess(result) {
+function handleImportSuccess(result: ImportResult) {
   if (result.successCount > 0) {
     initData()
   }
 }
 
 // 解锁账号
-function handleUnlock(id) {
+function handleUnlock(id: number) {
   proxy.$confirm('确认要解锁该账号吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -226,7 +327,7 @@ function handleUnlock(id) {
 }
 
 // 踢出用户（强制下线：写踢出时间戳，旧令牌立即失效）
-function handleKickout(id) {
+function handleKickout(id: number) {
   proxy.$confirm('确认要将该用户踢出登录吗？其当前所有访问令牌将立即失效。', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -239,7 +340,7 @@ function handleKickout(id) {
 }
 
 // 删除
-async function deleteByIds(ids) {
+async function deleteByIds(ids: number[]) {
   if (!ids?.length) {
     proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
     return
@@ -255,7 +356,7 @@ async function deleteByIds(ids) {
   })
 }
 
-const deleteItem = id => deleteByIds([id])
+const deleteItem = (id: number) => deleteByIds([id])
 function deleteCheckAll() {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   deleteByIds(ids)
@@ -293,12 +394,12 @@ onMounted(() => {
   })
 })
 
-function getStatusLabel(val) {
+function getStatusLabel(val: number) {
   const opt = statusOptions.value.find(x => x.value === val)
   return opt ? opt.label : '未知'
 }
 
-function getStatusType(val) {
+function getStatusType(val: number) {
   const opt = statusOptions.value.find(x => x.value === val)
   return opt ? (opt.tagType || 'info') : 'info'
 }
@@ -308,8 +409,10 @@ function getStatusType(val) {
   <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '账号管理' }]">
     <!-- 搜索区域（6 个条件 → grid + 折叠） -->
     <el-card shadow="never" class="search-card">
+      <!-- SearchForm 仅在内部就地修改 modelValue 且不会 emit update:modelValue，
+           这里用单向绑定 + 断言兼容含 boolean/日期区间的搜索模型（运行期行为与 v-model 一致） -->
       <SearchForm
-        v-model="datas.searchParam"
+        :model-value="datas.searchParam as unknown as SearchFormModel"
         :columns="searchColumns"
         @search="initData"
         @reset="resetSearch"

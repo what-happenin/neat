@@ -6,16 +6,17 @@
   - 正常/异常 比例展示
   - 自动适配主题颜色
 -->
-<script setup>
+<script setup lang="ts">
+import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { onMounted, onUnmounted, ref } from 'vue'
 
-const props = defineProps({
-  title: String,
-})
+const props = defineProps<{
+  title?: string
+}>()
 
-const chartRef = ref(null)
-let chartInstance = null
+const chartRef = ref<HTMLDivElement | null>(null)
+let chartInstance: echarts.ECharts | null = null
 
 function initChart() {
   if (!chartRef.value)
@@ -27,7 +28,7 @@ function initChart() {
   const successColor = style.getPropertyValue('--el-color-success').trim() || '#67C23A'
   const dangerColor = style.getPropertyValue('--el-color-danger').trim() || '#F56C6C'
 
-  const option = {
+  const option: EChartsOption = {
     tooltip: {
       trigger: 'item',
     },

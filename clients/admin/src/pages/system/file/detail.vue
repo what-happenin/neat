@@ -1,11 +1,14 @@
-<script setup>
+<script setup lang="ts">
+import type { FileAssetDto } from '@/api/generated/system'
 import { formatFileSize } from '@/utils/file'
 
-const props = defineProps({
-  data: {
-    type: Object,
-    default: () => ({}),
-  },
+/** 文件详情数据：生成 DTO + 页面既有的 metaJson 字段 */
+type FileDetailData = FileAssetDto & { metaJson?: string | null }
+
+const props = withDefaults(defineProps<{
+  data?: FileDetailData
+}>(), {
+  data: () => ({}),
 })
 </script>
 
@@ -19,7 +22,7 @@ const props = defineProps({
         {{ data.originalName }}
       </el-descriptions-item>
       <el-descriptions-item :label="$t('system.file.path')" label-class-name="detail-label">
-        <a :href="data.path" target="_blank" class="link">{{ data.path }}</a>
+        <a :href="data.path ?? undefined" target="_blank" class="link">{{ data.path }}</a>
       </el-descriptions-item>
       <el-descriptions-item :label="$t('system.file.size')" label-class-name="detail-label">
         {{ formatFileSize(data.size) }}

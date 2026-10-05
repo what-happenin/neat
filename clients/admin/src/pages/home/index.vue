@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { MenuTreeItem } from '../../stores/permission'
+import type { SiteBaseConfig } from '@/api/generated/system'
+import type { MenuNode } from '@/components/control/TreeMenu.vue'
 import { useWindowSize } from '@vueuse/core'
 import { computed, onMounted, reactive, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -6,9 +9,39 @@ import { ConfigApi, IdentityUserApi } from '@/api/generated/system'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '../../components/control/TreeMenu.vue'
 import router from '../../router'
-import { usePermissionStore } from '../../stores/permission.js'
-import { THEME_PRESETS, useThemeStore } from '../../stores/theme.js'
-import { useUserStore } from '../../stores/user.js'
+import { usePermissionStore } from '../../stores/permission'
+import { THEME_PRESETS, useThemeStore } from '../../stores/theme'
+import { useUserStore } from '../../stores/user'
+
+/** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
+interface ApiResponse<T> { data: T }
+
+/** 当前管理员信息（接口返回字段，允许缺失） */
+interface AdminInfo {
+  lastLoginTime?: string
+  lastLoginIp?: string
+  createdTime?: string
+  avatar?: string
+  userName?: string
+}
+
+interface HomeDatas {
+  isCollapse: boolean
+  menuLoading: boolean
+  screenWidth: number
+  enableAnimation: boolean
+  listData: MenuNode[]
+  config: SiteBaseConfig
+  adminInfo: AdminInfo
+}
+
+/**
+ * 菜单 store 的条目与 TreeMenu 组件的 MenuNode 结构一致，仅可选性标注不同，
+ * 这里统一收窄（仅编译期断言，运行期值不变）。
+ */
+function toMenuNodes(list: MenuTreeItem[]): MenuNode[] {
+  return list as unknown as MenuNode[]
+}
 
 const userStore = useUserStore()
 const permissionStore = usePermissionStore()
@@ -19,7 +52,7 @@ const { width } = useWindowSize()
 const configApi = createApi(ConfigApi)
 const identityUserApi = createApi(IdentityUserApi)
 
-const datas = reactive({
+const datas = reactive<HomeDatas>({
   isCollapse: false,
   menuLoading: false,
   screenWidth: width.value,
@@ -56,12 +89,12 @@ watch(width, (val) => {
 // 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
 watch(() => permissionStore.menuList, (val) => {
   if (val && val.length > 0) {
-    datas.listData = val
+    datas.listData = toMenuNodes(val)
   }
 })
 
 // 切换主题色（写入根元素属性并持久化）
-function handleThemeChange(key) {
+function handleThemeChange(key: string) {
   themeStore.setTheme(key)
 }
 
@@ -70,11 +103,11 @@ async function loadMenu() {
   datas.menuLoading = true
   try {
     if (permissionStore.menuList && permissionStore.menuList.length > 0) {
-      datas.listData = permissionStore.menuList
+      datas.listData = toMenuNodes(permissionStore.menuList)
     }
     else {
       await permissionStore.loadRoutes()
-      datas.listData = permissionStore.menuList
+      datas.listData = toMenuNodes(permissionStore.menuList)
     }
   }
   catch (e) {
@@ -92,7 +125,7 @@ async function initData() {
   // 加载系统信息
   try {
     const res = await configApi.apiAdminSystemConfigSiteBaseGet()
-    datas.config = res.data
+    datas.config = (res as unknown as ApiResponse<SiteBaseConfig>).data
   }
   catch (e) {
     // 无权限或接口异常时不阻断布局渲染（提示由 http.js 统一处理）
@@ -100,7 +133,7 @@ async function initData() {
   // 加载当前管理员信息
   try {
     const res = await identityUserApi.apiAdminIdentityAccountInfoGet()
-    datas.adminInfo = res.data
+    datas.adminInfo = (res as unknown as ApiResponse<AdminInfo>).data
   }
   catch (e) {
     // 同上

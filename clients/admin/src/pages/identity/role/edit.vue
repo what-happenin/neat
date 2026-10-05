@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -7,6 +9,20 @@ import { RoleApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
+/** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 角色编辑表单模型 */
+interface RoleFormModel {
+  id: number
+  name: string
+  title: string
+  sortOrder: number
+  isActive: boolean
+  description: string
+  isSystem: number
+}
+
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   asDialog: { type: Boolean, default: true },
@@ -14,13 +30,13 @@ const props = defineProps({
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const roleApi = createApi(RoleApi)
-const editFormRef = ref(null)
+const editFormRef = ref<FormInstance>()
 
 // 工厂方法：创建默认实体模型
-function createDefaultModel(id = 0) {
+function createDefaultModel(id = 0): RoleFormModel {
   return {
     id,
     name: '',
@@ -52,7 +68,7 @@ const dialogTitle = computed(() => datas.model.id > 0 ? t('identity.role.editTit
 // Watch for dialog open to init data
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
   if (props.asDialog && vis) {
-    datas.model = createDefaultModel(nid || 0)
+    datas.model = createDefaultModel((nid as number) || 0)
     await initData()
   }
 })
@@ -62,7 +78,9 @@ async function initData() {
   if (datas.model.id > 0) {
     datas.loading = true
     try {
-      const res = await roleApi.apiAdminIdentityRolesIdGet(datas.model.id).then(res => res.data)
+      // 生成客户端把返回体标注为 void，运行期实际为角色对象，按运行期形状收窄（不改运行期值）
+      const res = await roleApi.apiAdminIdentityRolesIdGet(datas.model.id)
+        .then(r => r.data as unknown as Partial<RoleFormModel>)
       Object.assign(datas.model, res)
     }
     finally {
@@ -92,6 +110,7 @@ async function submitForm() {
   datas.loading = true
   try {
     if (datas.model.id > 0) {
+      // 表单模型含 id 额外字段，与生成 DTO 形状兼容（多余字段不影响发送内容）
       await roleApi.apiAdminIdentityRolesIdPut(datas.model.id, datas.model)
       proxy.$message.success(t('identity.role.tips.saveSuccess'))
     }

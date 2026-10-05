@@ -1,20 +1,42 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { PaginationMeta } from '@/composables/useListHelpers'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
-import { useUserStore } from '@/stores/user.js'
+import { useUserStore } from '@/stores/user'
+
+/** 个人资料模型（服务端按当前登录用户返回，禁止传 userId） */
+interface ProfileModel {
+  id: number
+  userCode: string
+  userName: string
+  realName: string
+  avatar: string
+  email: string
+  phone: string
+}
+
+/** 最近登录记录行 */
+interface LoginLogRow {
+  loginTime?: string
+  ip?: string
+  userAgent?: string
+  isSuccess?: boolean
+  failReason?: string
+}
 
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
 
-const formRef = ref(null)
+const formRef = ref<FormInstance>()
 const saving = ref(false)
 
 // 个人资料（服务端按当前登录用户返回，禁止传 userId）
-const profile = reactive({
+const profile = reactive<ProfileModel>({
   id: 0,
   userCode: '',
   userName: '',
@@ -30,17 +52,17 @@ const rules = {
 
 // 最近登录（分页）
 const logLoading = ref(false)
-const recentLogs = ref([])
+const recentLogs = ref<LoginLogRow[]>([])
 const logPage = reactive({ pageIndex: 1, pageSize: 10, total: 0 })
 
 /** 解析响应头 x-pagination（字符串或对象） */
-function parsePagination(header) {
+function parsePagination(header: unknown): PaginationMeta {
   if (!header)
     return {}
   if (typeof header === 'object')
-    return header
+    return header as PaginationMeta
   try {
-    return JSON.parse(header)
+    return JSON.parse(header as string) as PaginationMeta
   }
   catch (e) {
     return {}
@@ -50,7 +72,8 @@ function parsePagination(header) {
 // 加载个人资料
 async function loadProfile() {
   const res = await identityUserApi.apiAdminIdentityAccountProfileGet()
-  Object.assign(profile, res.data || {})
+  // 生成客户端把返回体标注为 void，运行期实际为资料对象，按运行期形状收窄（不改运行期值）
+  Object.assign(profile, (res.data as unknown as Partial<ProfileModel> | undefined) || {})
 }
 
 // 加载最近登录（分页，服务端返回 x-pagination）
@@ -58,7 +81,7 @@ async function loadRecentLogs() {
   logLoading.value = true
   try {
     const res = await identityUserApi.apiAdminIdentityAccountLoginLogsGet(logPage.pageIndex, logPage.pageSize)
-    recentLogs.value = res.data || []
+    recentLogs.value = (res.data as unknown as LoginLogRow[]) || []
     const meta = parsePagination(res.headers?.['x-pagination'])
     logPage.total = meta.totalCount ?? recentLogs.value.length
   }
@@ -78,7 +101,8 @@ function onLogSizeChange() {
 
 // 保存资料（仅姓名与头像）
 async function saveProfile() {
-  await formRef.value.validate().catch(() => false)
+  // setup 阶段组件实例必然存在，断言仅为通过类型检查，运行期不变
+  await formRef.value!.validate().catch(() => false)
   saving.value = true
   try {
     // 安全红线：入参仅 RealName / Avatar，严禁携带 userId

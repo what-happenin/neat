@@ -6,21 +6,22 @@
   - ECharts 折线图渲染
   - 渐变色区域填充
 -->
-<script setup>
+<script setup lang="ts">
+import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { onMounted, onUnmounted, ref } from 'vue'
 
-const props = defineProps({
-  title: String,
-})
+const props = defineProps<{
+  title?: string
+}>()
 
 const dateRange = ref('30d')
-const chartRef = ref(null)
-let chartInstance = null
+const chartRef = ref<HTMLDivElement | null>(null)
+let chartInstance: echarts.ECharts | null = null
 
 // Mock Data Generators
-function getDays(count) {
-  const days = []
+function getDays(count: number): string[] {
+  const days: string[] = []
   for (let i = count - 1; i >= 0; i--) {
     const d = new Date()
     d.setDate(d.getDate() - i)
@@ -29,8 +30,8 @@ function getDays(count) {
   return days
 }
 
-function getMonths() {
-  const months = []
+function getMonths(): string[] {
+  const months: string[] = []
   const today = new Date()
   for (let i = 11; i >= 0; i--) {
     const d = new Date(today.getFullYear(), today.getMonth() - i, 1)
@@ -39,12 +40,15 @@ function getMonths() {
   return months
 }
 
-function getData(count) {
-  return Array.from({ length: count }).fill(Math.floor(Math.random() * 200) + 50)
+function getData(count: number): number[] {
+  const value = Math.floor(Math.random() * 200) + 50
+  // Array.from({ length }) 无映射函数时元素为 undefined，fill 后运行期全为该数值；断言仅为通过类型检查
+  return Array.from({ length: count }).fill(value) as number[]
 }
 
 function updateChartData() {
-  let xData, yData
+  let xData: string[]
+  let yData: number[]
 
   if (dateRange.value === '1y') {
     xData = getMonths()
@@ -60,7 +64,7 @@ function updateChartData() {
   const style = getComputedStyle(document.documentElement)
   const primaryColor = style.getPropertyValue('--el-color-primary').trim() || '#409EFF'
 
-  const option = {
+  const option: EChartsOption = {
     tooltip: {
       trigger: 'axis',
     },
@@ -101,7 +105,7 @@ function updateChartData() {
       },
     ],
   }
-  chartInstance.setOption(option)
+  chartInstance!.setOption(option)
 }
 
 function handleDateChange() {

@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { AreasImportEditDto } from '@/api/generated/system'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
@@ -8,19 +12,48 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
 
+/** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+}
+
+/** 地区树行（后端返回 id/name/sortOrder 及树形 children） */
+interface AreaRow {
+  id: number
+  name: string
+  sortOrder?: number
+  parentId?: number
+  children?: AreaRow[]
+  [key: string]: unknown
+}
+
+/** 树表组件 ref 暴露的最小方法集 */
+interface ProTreeTableExposed {
+  clearSelection: () => void
+}
+
 /*
   页面：地区管理（树列表）
   规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认全展开）
 */
-const { proxy } = getCurrentInstance()
-const tableRef = ref(null)
-const importFormRef = ref(null)
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const tableRef = ref<ProTreeTableExposed>()
+const importFormRef = ref<FormInstance | null>(null)
 const areaApi = createApi(AreaApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<AreaRow>(proxy.$api)
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  showImportDialog: boolean
+  searchParam: { keyword: string }
+  listData: AreaRow[]
+  multipleSelection: AreaRow[]
+  importModel: AreasImportEditDto
+  rules: FormRules
+}>({
   loading: false,
   showImportDialog: false, // 导入窗口
   searchParam: {
@@ -39,19 +72,22 @@ const datas = reactive({
 })
 
 const { patchField } = usePatchField(
-  (id, patch) => areaApi.apiAdminSystemAreasAreaIdPatch(id, patch),
+  (id, patch) => areaApi.apiAdminSystemAreasAreaIdPatch(id as number, patch),
   (val) => { datas.loading = val },
 )
 
 // 搜索栏配置（1 个条件 → Inline 单行）
-const searchColumns = [
+const searchColumns: SearchFormColumn[] = [
   { prop: 'keyword', label: '关键字', placeholder: '地区名称' },
 ]
 
 // 加载数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => areaApi.apiAdminSystemAreasGet(params.keyword || undefined),
+    apiMethod: (params) => {
+      const q = params as { keyword?: string }
+      return areaApi.apiAdminSystemAreasGet(q.keyword || undefined)
+    },
     params: {
       keyword: datas.searchParam.keyword,
     },
@@ -69,7 +105,7 @@ function resetSearch() {
 }
 
 // 局部更新（排序号）
-async function updateField(id, path, val) {
+async function updateField(id: number, path: string, val: unknown) {
   await patchField(id, path, val)
   if (path === '/sortOrder') {
     initData()
@@ -77,7 +113,7 @@ async function updateField(id, path, val) {
 }
 
 // 单个删除
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => areaApi.apiAdminSystemAreasAreaIdDelete(id),
     successMsg: '已删除成功',
@@ -105,13 +141,13 @@ function deleteCheckAll() {
   })
 }
 
-function handleSelectionChange(val) {
+function handleSelectionChange(val: AreaRow[]) {
   datas.multipleSelection = val
 }
 
 // 确认批量导入
 async function submitImport() {
-  const valid = await importFormRef.value.validate().catch(() => false)
+  const valid = await importFormRef.value?.validate().catch(() => false)
   if (!valid)
     return
 

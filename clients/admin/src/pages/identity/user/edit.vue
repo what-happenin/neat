@@ -1,4 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { IdentityUsersEditDto } from '@/api/generated/system'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { EnumItem } from '@/stores/enums'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -10,6 +15,43 @@ import UploadImage from '@/components/upload/UploadImage.vue'
 import { useEnumStore } from '@/stores/enums'
 import { Validators } from '@/utils/shared'
 
+/** 补上 element-plus 的全局属性 $message/$common 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $common: { linkUrl: (path: string) => void }
+}
+
+/** 异步验证器回调（与 element-plus / async-validator 兼容） */
+type ValidateCallback = (error?: string | Error) => void
+
+/** 枚举项（后端可能额外返回 tagType） */
+type EnumOption = EnumItem & { tagType?: string }
+
+/** 角色下拉选项 */
+interface RoleOption {
+  id: number
+  title?: string
+}
+
+/** 账号编辑表单模型 */
+interface UserFormModel {
+  id: number
+  userId: number
+  userName: string | null
+  email: string | null
+  phone: string | null
+  password: string | null
+  roleId: number | null
+  orgId: number | null
+  status: number
+  avatar: string | null
+  realName: string | null
+  isAudit: number
+  addTime: string | null
+  lastIp: string | null
+  lastTime: string | null
+}
+
 /*
   页面：账号编辑（独立页）
   说明：字段较多，保留独立页形态（见《需求-前端新骨架定稿与组件标准化》D-1），迁到 PageContainer + PageForm。
@@ -20,9 +62,9 @@ const props = defineProps({
     default: 0,
   },
 })
-const { proxy } = getCurrentInstance()
-const formRef = ref(null)
-const statusOptions = ref([])
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const formRef = ref<FormInstance>()
+const statusOptions = ref<EnumOption[]>([])
 const enumStore = useEnumStore()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
@@ -31,7 +73,7 @@ const orgApi = createApi(OrgApi)
 const pageTitle = computed(() => (Number(props.id) > 0 ? '编辑账号' : '新增账号'))
 
 // 默认模型工厂
-function createDefaultModel(id = 0) {
+function createDefaultModel(id = 0): UserFormModel {
   return {
     id,
     userId: 0,
@@ -53,9 +95,9 @@ function createDefaultModel(id = 0) {
 
 const datas = reactive({
   loading: false,
-  roleList: [],
-  orgList: [],
-  model: createDefaultModel(props.id),
+  roleList: [] as RoleOption[],
+  orgList: [] as DropdownSelectNode[],
+  model: createDefaultModel(Number(props.id) || 0),
   rules: {
     userName: [
       { required: true, message: '请输入登录用户名', trigger: 'blur' },
@@ -66,7 +108,7 @@ const datas = reactive({
     password: [
       {
         required: !props.id,
-        validator: (rule, value, callback) => {
+        validator: (_rule: unknown, value: string | null, callback: ValidateCallback) => {
           // 新增模式：必填
           if (!props.id && !value) {
             return callback(new Error('请输入登录密码'))
@@ -99,14 +141,14 @@ watch(() => props.id, (val) => {
 async function initData() {
   datas.loading = true
   try {
-    const promises = [
-      roleApi.apiAdminIdentityRolesViewTopGet(500).then(res => datas.roleList = res.data),
-      orgApi.apiAdminIdentityOrgTreeGet(undefined, true, undefined).then(res => datas.orgList = res.data || []),
-      enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res),
+    const promises: Promise<unknown>[] = [
+      roleApi.apiAdminIdentityRolesViewTopGet(500).then((r) => { datas.roleList = (r.data as unknown as RoleOption[]) }),
+      orgApi.apiAdminIdentityOrgTreeGet(undefined, true, undefined).then((r) => { datas.orgList = (r.data as unknown as DropdownSelectNode[]) || [] }),
+      enumStore.getEnum('UserAccountStatus').then((res) => { statusOptions.value = res }),
     ]
 
     if (props.id) {
-      promises.push(identityUserApi.apiAdminIdentityIdentityUsersIdGet(props.id).then(res => datas.model = res.data))
+      promises.push(identityUserApi.apiAdminIdentityIdentityUsersIdGet(Number(props.id)).then((r) => { datas.model = r.data as unknown as UserFormModel }))
     }
 
     await Promise.all(promises)
@@ -121,7 +163,8 @@ async function initData() {
 
 // 提交表单
 function submitForm() {
-  formRef.value.validate(async (valid) => {
+  // setup 阶段组件实例必然存在，断言仅为通过类型检查，运行期不变
+  formRef.value!.validate(async (valid) => {
     if (!valid)
       return
     const payload = { ...datas.model }
@@ -129,15 +172,16 @@ function submitForm() {
     datas.loading = true
 
     try {
+      // 表单模型与生成 DTO 形状兼容（status 为数字枚举），断言仅用于通过类型检查，发送内容不变
       if (isEdit) {
-        await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload)
+        await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload as unknown as IdentityUsersEditDto)
         proxy.$message.success('修改成功')
         proxy.$common.linkUrl('/identity/user/list')
       }
       else {
-        await identityUserApi.apiAdminIdentityIdentityUsersPost(payload)
+        await identityUserApi.apiAdminIdentityIdentityUsersPost(payload as unknown as IdentityUsersEditDto)
         proxy.$message.success('新增成功')
-        formRef.value.resetFields()
+        formRef.value!.resetFields()
       }
     }
     catch (e) {

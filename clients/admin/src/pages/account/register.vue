@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -9,7 +10,7 @@ import { Validators } from '@/utils/shared'
 const router = useRouter()
 // 公开注册走 auth 分组（原 /api/admin/identity/account/register 已废弃）
 const authApi = createAuthApi(AuthorizeApi)
-const formRef = ref(null)
+const formRef = ref<FormInstance>()
 const loading = ref(false)
 const model = reactive({ userName: '', password: '' })
 const rules = {

@@ -1,4 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { SysAppDto } from '@/api/generated/system'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import type { SortChange } from '@/composables/useListHelpers'
+import type { EnumItem } from '@/stores/enums'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -9,6 +14,17 @@ import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
 import { useEnumStore } from '@/stores/enums'
 import EditPage from './edit.vue'
+
+/** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+}
+
+/** 表格组件 ref 暴露的最小方法集 */
+interface ProTableExposed {
+  clearSelection: () => void
+}
 
 const sysAppApi = createApi(SysAppApi)
 
@@ -22,19 +38,27 @@ const ENUM_ACTIVE_STATUS = 'ActiveStatus' // 激活状态枚举 Key
 const DEFAULT_ORDER_BY = 'SortOrder,-Id' // 默认排序：按排序号升序，ID降序
 
 const { t } = useI18n()
-const { proxy } = getCurrentInstance()
-const proTableRef = ref(null) // 表格组件引用
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const proTableRef = ref<ProTableExposed>() // 表格组件引用
 
 // 组合式 API (Composables)
 const { confirmDelete } = useConfirmDelete(proxy) // 删除确认逻辑
 const { p, setFromHeaders } = usePagination(10) // 分页逻辑
-const { fetchApiList } = useListHelpers(proxy.$api) // 列表获取逻辑
+const { fetchApiList } = useListHelpers<SysAppDto>(proxy.$api) // 列表获取逻辑
 
 const enumStore = useEnumStore() // 枚举仓库
-const activeStatusOptions = ref([]) // 激活状态下拉选项
+const activeStatusOptions = ref<EnumItem[]>([]) // 激活状态下拉选项
 
 // 页面响应式数据
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string, isActive: number | string | null }
+  listData: SysAppDto[]
+  multipleSelection: SysAppDto[]
+  dialogVisible: boolean
+  editId: number
+  orderBy: string
+}>({
   loading: false, // 表格加载状态
   searchParam: { // 搜索条件
     keyword: '',
@@ -49,17 +73,17 @@ const datas = reactive({
 
 // 快速编辑字段 (用于列表中的 Switch 和 InputNumber 直接更新)
 const { patchField } = usePatchField(
-  (id, patch) => sysAppApi.apiAdminSystemSysAppsIdPatch(id, patch),
+  (id, patch) => sysAppApi.apiAdminSystemSysAppsIdPatch(id as number, patch),
   (val) => { datas.loading = val },
 )
 
 // 更新字段
-function updateField(id, field, value) {
+function updateField(id: number, field: string, value: unknown) {
   patchField(id, field, value, initData)
 }
 
 // 搜索栏配置 (计算属性，支持多语言切换)
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: t('system.app.name'), placeholder: t('common.placeholder.input') }, // 关键词搜索
   { prop: 'isActive', label: t('system.app.isActive'), type: 'select', options: activeStatusOptions.value, placeholder: t('common.placeholder.select') }, // 状态筛选
   // {
@@ -93,27 +117,31 @@ async function initData() {
 
   // 调用通用列表获取方法
   await fetchApiList({
-    apiMethod: p => sysAppApi.apiAdminSystemSysAppsGet(
+    apiMethod: (params) => {
+      const q = params as { isActive?: boolean | null, keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
       // 注意：生成客户端仅在参数 !== undefined 时才拼查询串。若传 null，会被序列化成 `IsActive=`（空串），
       // 后端 bool? 绑定空串即报 "The value '' is invalid."，故这里把 null 归一为 undefined。
-      p.isActive ?? undefined, // isActive
-      undefined, // ownerUserId
-      undefined, // limit
-      undefined, // siteId
-      p.keyword, // keyword
-      undefined, // status
-      p.orderBy, // orderBy
-      undefined, // fields
-      undefined, // format
-      p.pageIndex, // pageIndex
-      p.pageSize, // pageSize
-    ),
+      // 本调用保留既有实参顺序与数量不变（时点：生成签名与调用存在错位，已在回报中说明）。
+      return (sysAppApi.apiAdminSystemSysAppsGet as unknown as (...args: unknown[]) => Promise<unknown>)(
+        q.isActive ?? undefined, // isActive
+        undefined, // ownerUserId
+        undefined, // limit
+        undefined, // siteId
+        q.keyword, // keyword
+        undefined, // status
+        q.orderBy, // orderBy
+        undefined, // fields
+        undefined, // format
+        q.pageIndex, // pageIndex
+        q.pageSize, // pageSize
+      )
+    },
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }), // 分页参数
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination']) // 更新分页信息
+      setFromHeaders((headers && headers['x-pagination']) as string | undefined) // 更新分页信息
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -130,7 +158,7 @@ function resetSearch() {
 }
 
 // 处理表格排序变化
-function onSortChange({ prop, order }) {
+function onSortChange({ prop, order }: SortChange) {
   // 将 Element Plus 的 prop/order 转换为后端所需的 OrderBy 字符串
   const orderBy = buildOrderByFromSort(
     { prop, order },
@@ -148,12 +176,12 @@ function onSortChange({ prop, order }) {
 }
 
 // 表格多选变化
-function handleSelectionChange(val) {
+function handleSelectionChange(val: SysAppDto[]) {
   datas.multipleSelection = val
 }
 
 // 删除单个
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => sysAppApi.apiAdminSystemSysAppsIdDelete(id),
     onSuccess: () => initData(),
@@ -183,7 +211,7 @@ function openAdd() {
 }
 
 // 打开编辑弹窗
-function openEdit(id) {
+function openEdit(id: number) {
   datas.editId = id
   datas.dialogVisible = true
 }
