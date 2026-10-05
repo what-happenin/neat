@@ -94,7 +94,9 @@ async function initData() {
   // 调用通用列表获取方法
   await fetchApiList({
     apiMethod: p => sysAppApi.apiAdminSystemSysAppsGet(
-      p.isActive, // isActive
+      // 注意：生成客户端仅在参数 !== undefined 时才拼查询串。若传 null，会被序列化成 `IsActive=`（空串），
+      // 后端 bool? 绑定空串即报 "The value '' is invalid."，故这里把 null 归一为 undefined。
+      p.isActive ?? undefined, // isActive
       undefined, // ownerUserId
       undefined, // limit
       undefined, // siteId

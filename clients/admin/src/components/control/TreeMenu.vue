@@ -25,6 +25,11 @@ function iconFor(item) {
 
 const EXPAND_STATE_KEY = 'neat_admin_menu_expanded_ids'
 
+// 静态正则提到模块作用域，避免每次调用重复编译
+const TRAILING_SLASH_RE = /\/+$/
+const CHANNEL_ID_RE = /:channelId(\(.*\))?/
+const ID_PARAM_RE = /:id(\(.*\))?/
+
 // 辅助函数：获取展开的菜单ID列表
 function getExpandedIds() {
   try {
@@ -169,8 +174,8 @@ function onSelect(rootItem, item) {
   if (linkUrl && item.channelId > 0) {
     // 智能替换参数或追加ID
     if (linkUrl.includes(':channelId') || linkUrl.includes(':id')) {
-      linkUrl = linkUrl.replace(/:channelId(\(.*\))?/, item.channelId)
-        .replace(/:id(\(.*\))?/, item.channelId)
+      linkUrl = linkUrl.replace(CHANNEL_ID_RE, item.channelId)
+        .replace(ID_PARAM_RE, item.channelId)
     }
     else {
       linkUrl += `/${item.channelId}`
@@ -218,35 +223,58 @@ function markAncestors(list, target) {
   })
 }
 
-// 根据 URL 选中逻辑
-function selectUrl(list, href) {
-  // 移除 query 参数，只匹配 path，统一转换为小写以忽略大小写差异
-  const targetPath = href.split('?')[0].toLowerCase()
+// 归一化路径：去 query、去末尾斜杠、转小写
+function normalizePath(url) {
+  if (!url)
+    return ''
+  return url.split('?')[0].toLowerCase().replace(TRAILING_SLASH_RE, '')
+}
 
+// 精确匹配：菜单 URL 与当前路由 path 完全一致
+function isExactMatch(linkUrl, targetPath) {
+  return !!linkUrl && normalizePath(linkUrl) === targetPath
+}
+
+// 模块匹配：列表菜单（以 /list 结尾）下的子页面（编辑/详情/授权等）本身不在菜单里，
+// 用「去掉末尾 list 的模块前缀」做段级前缀匹配，保证进入子页面时对应菜单与上级仍高亮。
+function isModuleMatch(linkUrl, targetPath) {
+  const menuPath = normalizePath(linkUrl)
+  if (!menuPath.endsWith('/list'))
+    return false
+  const baseSegs = menuPath.split('/').filter(Boolean).slice(0, -1)
+  const targetSegs = targetPath.split('/').filter(Boolean)
+  if (baseSegs.length === 0 || baseSegs.length > targetSegs.length)
+    return false
+  return baseSegs.every((seg, i) => targetSegs[i] === seg)
+}
+
+// 按给定规则在菜单树中查找并选中（回溯时标记祖先链）
+function matchUrl(list, targetPath, predicate) {
   for (const item of list) {
     let linkUrl = item.href
     if (linkUrl && item.channelId > 0)
       linkUrl += `/${item.channelId}`
 
-    const currentPath = linkUrl ? linkUrl.toLowerCase() : ''
-
-    // 找到匹配 (忽略 query 参数)
-    // 只要 URL 匹配即可，不再强制要求是叶子节点（因为列表页可能包含隐藏的编辑页子节点）
-    if (currentPath === targetPath) {
+    if (predicate(linkUrl, targetPath)) {
       item.isSelected = true
-
-      // 找到父节点并展开
       expandParents(datas.listData, item)
       return true
     }
 
-    // 递归回溯时把沿途节点都标记为“含选中后代”
-    if (item.children && selectUrl(item.children, href)) { // 递归传递原始 href (内部会再次处理)
+    if (item.children && matchUrl(item.children, targetPath, predicate)) {
       item.isAncestorOfSelected = true
       return true
     }
   }
   return false
+}
+
+// 根据 URL 选中逻辑：先精确匹配；未命中再按“模块前缀”匹配子页面
+function selectUrl(list, href) {
+  const targetPath = normalizePath(href)
+  if (!targetPath && href !== '/')
+    return false
+  return matchUrl(list, targetPath, isExactMatch) || matchUrl(list, targetPath, isModuleMatch)
 }
 
 function expandParents(list, targetItem) {

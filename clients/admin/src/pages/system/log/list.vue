@@ -167,7 +167,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统用户' }, { title: '管理日志' }]">
+  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '请求日志' }]">
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm
@@ -211,12 +211,7 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="path" label="请求路径" min-width="160">
-          <template #default="scope">
-            <span class="text-ellipsis" :title="scope.row.path">{{ scope.row.path }}</span>
-            <span v-if="scope.row.query" class="sub-info text-ellipsis" :title="scope.row.query">{{ scope.row.query }}</span>
-          </template>
-        </el-table-column>
+        <el-table-column prop="path" label="请求路径" min-width="220" show-overflow-tooltip />
         <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip />
         <el-table-column prop="osInfo" label="操作系统" width="120" show-overflow-tooltip />
         <el-table-column prop="duration" label="耗时" width="90" sortable="custom">
@@ -261,16 +256,5 @@ onMounted(() => {
 
 .table-card {
   border: none;
-}
-
-.sub-info {
-  color: #999;
-  font-size: 12px;
-  display: block;
-}
-.text-ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>
