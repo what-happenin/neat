@@ -46,6 +46,7 @@ export default {
   },
   file: {
     title: '文件资产管理',
+    id: 'ID',
     originalName: '原始文件名',
     path: '文件路径',
     size: '大小',

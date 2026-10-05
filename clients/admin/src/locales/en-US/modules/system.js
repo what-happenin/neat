@@ -46,6 +46,7 @@ export default {
   },
   file: {
     title: 'File Assets',
+    id: 'ID',
     originalName: 'Original Name',
     path: 'Path',
     size: 'Size',
