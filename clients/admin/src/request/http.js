@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Configuration as AuthConfiguration, AuthorizeApi } from '../api/generated/auth'
 import { useUserStore } from '../stores/user.js'
 import { getToken, setToken } from '../utils/auth.js'
 import config from '/public/config.js'
@@ -94,6 +95,13 @@ service.interceptors.response.use(
     const status = resp ? resp.status : 0
 
     if (status === 401) {
+      // 被强制下线（登出/改密/禁用/改角色/注销写踢出时间戳）后端会回写 token-revoked: true。
+      // 此时刷新令牌同样已失效，不应再走刷新重试，直接清理登录态并提示。
+      const revoked = !!resp && !!resp.headers && String(resp.headers['token-revoked']).toLowerCase() === 'true'
+      if (revoked) {
+        handleKickedOut()
+        return Promise.reject(error)
+      }
       console.debug('[HTTP] 401 detected, attempting refresh. URL:', error.config.url)
       return handleTokenRefresh(error)
     }
@@ -173,11 +181,12 @@ function handleTokenRefresh(error) {
   if (!isRefreshing) {
     isRefreshing = true
 
-    // 使用独立实例请求，避免拦截器干扰
+    // 使用独立实例 + 生成客户端请求，避免拦截器干扰（不手写 URL）
     const refreshClient = axios.create({ baseURL: service.defaults.baseURL })
+    const refreshApi = new AuthorizeApi(new AuthConfiguration({ basePath: '' }), '', refreshClient)
 
     return new Promise((resolve, reject) => {
-      refreshClient.post('/api/auth/v1/auth/retoken', { refreshToken: tokenObj.refreshToken })
+      refreshApi.apiAuthV1AuthRetokenPost({ refreshToken: tokenObj.refreshToken })
         .then((res) => {
           // 兼容处理：获取 data
           const data = res.data.data || res.data
@@ -254,6 +263,23 @@ function handleUnauthorized() {
     isRelogging = false
     // 用户选择留在页面，不做操作，或者也可以强制登出
     store.logout() // 安全起见，通常还是强制登出
+  })
+}
+
+/**
+ * 处理被强制下线（token-revoked）
+ * 场景：主动登出、改密、管理员重置密码/禁用账号/调整角色、账号注销
+ * 与 handleUnauthorized 的区别：无需询问用户，直接提示并清理登录态
+ */
+function handleKickedOut() {
+  if (isRelogging)
+    return
+  isRelogging = true
+
+  const store = useUserStore()
+  ElMessage({ message: '登录状态已失效（已在其它设备登出或被管理员踢出），请重新登录', type: 'warning', duration: 4000 })
+  store.logout().finally(() => {
+    isRelogging = false
   })
 }
 

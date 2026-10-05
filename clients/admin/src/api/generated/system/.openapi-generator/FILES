@@ -1,6 +1,5 @@
 .gitignore
 .npmignore
-.openapi-generator-ignore
 api.ts
 api/announcement-api.ts
 api/area-api.ts
@@ -11,6 +10,7 @@ api/config-api.ts
 api/file-asset-api.ts
 api/identity-user-api.ts
 api/job-api.ts
+api/login-log-api.ts
 api/menu-api.ts
 api/notify-template-api.ts
 api/oauth-login-record-api.ts
@@ -27,6 +27,7 @@ common.ts
 configuration.ts
 git_push.sh
 index.ts
+model/account-cancel-dto.ts
 model/account-register-config.ts
 model/announcement-req-dto.ts
 model/announcement-scope.ts
@@ -57,6 +58,7 @@ model/org-type.ts
 model/oss-callback-dto.ts
 model/password-dto.ts
 model/problem-details.ts
+model/profile-update-dto.ts
 model/realtime-event-dto.ts
 model/realtime-stats-dto.ts
 model/reset-password-by-email-dto.ts
@@ -71,5 +73,4 @@ model/update-job-item-partial-dto.ts
 model/user-account-status.ts
 model/user-message-req-dto.ts
 model/user-message-type.ts
-model/user-register-dto.ts
 model/verify-code.ts

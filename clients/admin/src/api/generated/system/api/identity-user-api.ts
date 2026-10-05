@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import { AccountCancelDto } from '../model';
+// @ts-ignore
 import { BatchStatusDto } from '../model';
 // @ts-ignore
 import { ForgotPasswordDto } from '../model';
@@ -32,15 +34,53 @@ import { Operation } from '../model';
 // @ts-ignore
 import { PasswordDto } from '../model';
 // @ts-ignore
-import { ResetPasswordByEmailDto } from '../model';
+import { ProfileUpdateDto } from '../model';
 // @ts-ignore
-import { UserRegisterDto } from '../model';
+import { ResetPasswordByEmailDto } from '../model';
 /**
  * IdentityUserApi - axios parameter creator
  * @export
  */
 export const IdentityUserApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary 账号注销（逻辑删除，注销后立即下线且无法再登录）  示例：POST /api/admin/identity/account/cancel  Body: { \"password\":\"***\", \"confirm\":true, \"reason\":\"不再使用\" }
+         * @param {AccountCancelDto} [accountCancelDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountCancelPost: async (accountCancelDto?: AccountCancelDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/cancel`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(accountCancelDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）  示例：POST /api/admin/identity/account/forgot-password
@@ -140,6 +180,45 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
+         * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
+         * @param {number} [limit] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountLoginLogsGet: async (limit?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/login-logs`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 当前管理员修改密码  示例：/api/admin/identity/account/password
          * @param {PasswordDto} [passwordDto] 
          * @param {*} [options] Override http request option.
@@ -178,13 +257,12 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
-         * @summary 管理员注册（当前阶段仅注册教师角色）  示例：POST /api/admin/identity/account/register  Body: { \"userName\":\"teacher01\", \"password\":\"P@ssw0rd!\" }
-         * @param {UserRegisterDto} [userRegisterDto] 
+         * @summary 获取当前登录用户个人资料（防 IDOR：不接受 userId 入参）  示例：GET /api/admin/identity/account/profile
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityAccountRegisterPost: async (userRegisterDto?: UserRegisterDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/identity/account/register`;
+        apiAdminIdentityAccountProfileGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/profile`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -192,7 +270,42 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 修改当前登录用户资料（仅姓名与头像）  示例：PUT /api/admin/identity/account/profile  Body: { \"realName\":\"张三\", \"avatar\":\"https://...\" }
+         * @param {ProfileUpdateDto} [profileUpdateDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountProfilePut: async (profileUpdateDto?: ProfileUpdateDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/profile`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -207,7 +320,7 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(userRegisterDto, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(profileUpdateDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -246,6 +359,78 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(resetPasswordByEmailDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 查询当前用户在线会话（登录设备）列表  示例：GET /api/admin/identity/account/sessions
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountSessionsGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/sessions`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 踢出当前用户的指定登录设备  示例：DELETE /api/admin/identity/account/sessions/{sessionId}
+         * @param {string} sessionId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountSessionsSessionIdDelete: async (sessionId: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'sessionId' is not null or undefined
+            assertParamExists('apiAdminIdentityAccountSessionsSessionIdDelete', 'sessionId', sessionId)
+            const localVarPath = `/api/admin/identity/account/sessions/{sessionId}`
+                .replace(`{${"sessionId"}}`, encodeURIComponent(String(sessionId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -618,6 +803,44 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
+         * @summary 强制指定用户下线（踢人）：写踢出时间戳并吊销其全部会话  示例：POST /api/admin/identity/IdentityUsers/1/kickout
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityIdentityUsersIdKickoutPost: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiAdminIdentityIdentityUsersIdKickoutPost', 'id', id)
+            const localVarPath = `/api/admin/identity/IdentityUsers/{id}/kickout`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 局部更新一条记录  示例：/admin/manager/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
@@ -908,6 +1131,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary 账号注销（逻辑删除，注销后立即下线且无法再登录）  示例：POST /api/admin/identity/account/cancel  Body: { \"password\":\"***\", \"confirm\":true, \"reason\":\"不再使用\" }
+         * @param {AccountCancelDto} [accountCancelDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountCancelPost(accountCancelDto?: AccountCancelDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountCancelPost(accountCancelDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountCancelPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）  示例：POST /api/admin/identity/account/forgot-password
          * @param {ForgotPasswordDto} [forgotPasswordDto] 
          * @param {*} [options] Override http request option.
@@ -938,6 +1174,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
+         * @param {number} [limit] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountLoginLogsGet(limit?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountLoginLogsGet(limit, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountLoginLogsGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 当前管理员修改密码  示例：/api/admin/identity/account/password
          * @param {PasswordDto} [passwordDto] 
          * @param {*} [options] Override http request option.
@@ -951,15 +1200,27 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 管理员注册（当前阶段仅注册教师角色）  示例：POST /api/admin/identity/account/register  Body: { \"userName\":\"teacher01\", \"password\":\"P@ssw0rd!\" }
-         * @param {UserRegisterDto} [userRegisterDto] 
+         * @summary 获取当前登录用户个人资料（防 IDOR：不接受 userId 入参）  示例：GET /api/admin/identity/account/profile
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminIdentityAccountRegisterPost(userRegisterDto?: UserRegisterDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountRegisterPost(userRegisterDto, options);
+        async apiAdminIdentityAccountProfileGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountProfileGet(options);
             const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountRegisterPost']?.[index]?.url;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountProfileGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 修改当前登录用户资料（仅姓名与头像）  示例：PUT /api/admin/identity/account/profile  Body: { \"realName\":\"张三\", \"avatar\":\"https://...\" }
+         * @param {ProfileUpdateDto} [profileUpdateDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountProfilePut(profileUpdateDto?: ProfileUpdateDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountProfilePut(profileUpdateDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountProfilePut']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -973,6 +1234,31 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountResetPasswordPut(resetPasswordByEmailDto, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountResetPasswordPut']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 查询当前用户在线会话（登录设备）列表  示例：GET /api/admin/identity/account/sessions
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountSessionsGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountSessionsGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountSessionsGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 踢出当前用户的指定登录设备  示例：DELETE /api/admin/identity/account/sessions/{sessionId}
+         * @param {string} sessionId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountSessionsSessionIdDelete(sessionId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountSessionsSessionIdDelete(sessionId, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountSessionsSessionIdDelete']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -1069,6 +1355,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersIdGet(id, keyword, status, orderBy, fields, format, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersIdGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 强制指定用户下线（踢人）：写踢出时间戳并吊销其全部会话  示例：POST /api/admin/identity/IdentityUsers/1/kickout
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityIdentityUsersIdKickoutPost(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersIdKickoutPost(id, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersIdKickoutPost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -1176,6 +1475,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
     return {
         /**
          * 
+         * @summary 账号注销（逻辑删除，注销后立即下线且无法再登录）  示例：POST /api/admin/identity/account/cancel  Body: { \"password\":\"***\", \"confirm\":true, \"reason\":\"不再使用\" }
+         * @param {AccountCancelDto} [accountCancelDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountCancelPost(accountCancelDto?: AccountCancelDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountCancelPost(accountCancelDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）  示例：POST /api/admin/identity/account/forgot-password
          * @param {ForgotPasswordDto} [forgotPasswordDto] 
          * @param {*} [options] Override http request option.
@@ -1200,6 +1509,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
+         * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
+         * @param {number} [limit] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountLoginLogsGet(limit?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountLoginLogsGet(limit, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 当前管理员修改密码  示例：/api/admin/identity/account/password
          * @param {PasswordDto} [passwordDto] 
          * @param {*} [options] Override http request option.
@@ -1210,13 +1529,22 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
-         * @summary 管理员注册（当前阶段仅注册教师角色）  示例：POST /api/admin/identity/account/register  Body: { \"userName\":\"teacher01\", \"password\":\"P@ssw0rd!\" }
-         * @param {UserRegisterDto} [userRegisterDto] 
+         * @summary 获取当前登录用户个人资料（防 IDOR：不接受 userId 入参）  示例：GET /api/admin/identity/account/profile
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityAccountRegisterPost(userRegisterDto?: UserRegisterDto, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminIdentityAccountRegisterPost(userRegisterDto, options).then((request) => request(axios, basePath));
+        apiAdminIdentityAccountProfileGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountProfileGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 修改当前登录用户资料（仅姓名与头像）  示例：PUT /api/admin/identity/account/profile  Body: { \"realName\":\"张三\", \"avatar\":\"https://...\" }
+         * @param {ProfileUpdateDto} [profileUpdateDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountProfilePut(profileUpdateDto?: ProfileUpdateDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountProfilePut(profileUpdateDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1227,6 +1555,25 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          */
         apiAdminIdentityAccountResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminIdentityAccountResetPasswordPut(resetPasswordByEmailDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 查询当前用户在线会话（登录设备）列表  示例：GET /api/admin/identity/account/sessions
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountSessionsGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountSessionsGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 踢出当前用户的指定登录设备  示例：DELETE /api/admin/identity/account/sessions/{sessionId}
+         * @param {string} sessionId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountSessionsSessionIdDelete(sessionId: string, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountSessionsSessionIdDelete(sessionId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1308,6 +1655,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          */
         apiAdminIdentityIdentityUsersIdGet(id: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminIdentityIdentityUsersIdGet(id, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 强制指定用户下线（踢人）：写踢出时间戳并吊销其全部会话  示例：POST /api/admin/identity/IdentityUsers/1/kickout
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityIdentityUsersIdKickoutPost(id: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityIdentityUsersIdKickoutPost(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1393,6 +1750,18 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
 export class IdentityUserApi extends BaseAPI {
     /**
      * 
+     * @summary 账号注销（逻辑删除，注销后立即下线且无法再登录）  示例：POST /api/admin/identity/account/cancel  Body: { \"password\":\"***\", \"confirm\":true, \"reason\":\"不再使用\" }
+     * @param {AccountCancelDto} [accountCancelDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountCancelPost(accountCancelDto?: AccountCancelDto, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountCancelPost(accountCancelDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）  示例：POST /api/admin/identity/account/forgot-password
      * @param {ForgotPasswordDto} [forgotPasswordDto] 
      * @param {*} [options] Override http request option.
@@ -1421,6 +1790,18 @@ export class IdentityUserApi extends BaseAPI {
 
     /**
      * 
+     * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
+     * @param {number} [limit] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountLoginLogsGet(limit?: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountLoginLogsGet(limit, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 当前管理员修改密码  示例：/api/admin/identity/account/password
      * @param {PasswordDto} [passwordDto] 
      * @param {*} [options] Override http request option.
@@ -1433,14 +1814,25 @@ export class IdentityUserApi extends BaseAPI {
 
     /**
      * 
-     * @summary 管理员注册（当前阶段仅注册教师角色）  示例：POST /api/admin/identity/account/register  Body: { \"userName\":\"teacher01\", \"password\":\"P@ssw0rd!\" }
-     * @param {UserRegisterDto} [userRegisterDto] 
+     * @summary 获取当前登录用户个人资料（防 IDOR：不接受 userId 入参）  示例：GET /api/admin/identity/account/profile
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof IdentityUserApi
      */
-    public apiAdminIdentityAccountRegisterPost(userRegisterDto?: UserRegisterDto, options?: AxiosRequestConfig) {
-        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountRegisterPost(userRegisterDto, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminIdentityAccountProfileGet(options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountProfileGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 修改当前登录用户资料（仅姓名与头像）  示例：PUT /api/admin/identity/account/profile  Body: { \"realName\":\"张三\", \"avatar\":\"https://...\" }
+     * @param {ProfileUpdateDto} [profileUpdateDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountProfilePut(profileUpdateDto?: ProfileUpdateDto, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountProfilePut(profileUpdateDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1453,6 +1845,29 @@ export class IdentityUserApi extends BaseAPI {
      */
     public apiAdminIdentityAccountResetPasswordPut(resetPasswordByEmailDto?: ResetPasswordByEmailDto, options?: AxiosRequestConfig) {
         return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountResetPasswordPut(resetPasswordByEmailDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 查询当前用户在线会话（登录设备）列表  示例：GET /api/admin/identity/account/sessions
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountSessionsGet(options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountSessionsGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 踢出当前用户的指定登录设备  示例：DELETE /api/admin/identity/account/sessions/{sessionId}
+     * @param {string} sessionId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountSessionsSessionIdDelete(sessionId: string, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountSessionsSessionIdDelete(sessionId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1544,6 +1959,18 @@ export class IdentityUserApi extends BaseAPI {
      */
     public apiAdminIdentityIdentityUsersIdGet(id: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
         return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersIdGet(id, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 强制指定用户下线（踢人）：写踢出时间戳并吊销其全部会话  示例：POST /api/admin/identity/IdentityUsers/1/kickout
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityIdentityUsersIdKickoutPost(id: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersIdKickoutPost(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

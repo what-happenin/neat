@@ -1,11 +1,13 @@
 <script setup>
-import { getCurrentInstance, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import { reactive, ref } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { IdentityUserApi } from '@/api/generated/system'
 import { Validators } from '@/utils/shared'
 import FormBox from '../../components/layout/FormBox.vue'
 import { useUserStore } from '../../stores/user.js'
 
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
 // Ref对象
 const editFormRef = ref(null)
@@ -39,7 +41,7 @@ const datas = reactive({
     ],
     newPassword: [
       { required: true, message: '请输入新密码', trigger: 'blur' },
-      Validators.passwordComplexity,
+      Validators.passwordMedium,
     ],
     confirmPassword: [
       { required: true, validator: validatePass, trigger: 'blur' },
@@ -50,28 +52,25 @@ const datas = reactive({
 // 提交表单
 function submitForm() {
   // 调用组件验证表单
-  editFormRef.value.form.validate((valid) => {
-    if (valid) {
-      proxy.$api.request({
-        method: 'put',
-        url: '/api/admin/identity/account/password',
-        data: datas.model,
-        successMsg: '修改密码已成功',
-        beforeSend() {
-          datas.loading = true
-        },
-        success(res) {
-          editFormRef.value.form.resetFields()
-          // Update store to remove force flag if it exists
-          if (userStore.token.forceChangePassword) {
-            const newToken = { ...userStore.token, forceChangePassword: false }
-            userStore.login(newToken)
-          }
-        },
-        complete() {
-          datas.loading = false
-        },
+  editFormRef.value.form.validate(async (valid) => {
+    if (!valid)
+      return
+    datas.loading = true
+    try {
+      await identityUserApi.apiAdminIdentityAccountPasswordPut({
+        password: datas.model.password,
+        newPassword: datas.model.newPassword,
+        confirmPassword: datas.model.confirmPassword,
       })
+      ElMessage.success('修改密码成功，请使用新密码重新登录')
+      // 后端改密后会写踢出时间戳使旧令牌失效，前端配合登出
+      userStore.logout()
+    }
+    catch (e) {
+      // 错误提示由 http.js 统一处理
+    }
+    finally {
+      datas.loading = false
     }
   })
 }
@@ -85,13 +84,13 @@ function submitForm() {
         <el-tab-pane label="修改密码" name="info">
           <div class="tab-content">
             <el-form-item prop="password" label="当前密码">
-              <el-input v-model="datas.model.password" show-password placeholder="必填，8位以上含大小写字母数字及符号" />
+              <el-input v-model="datas.model.password" show-password placeholder="必填，至少8位含字母和数字" />
             </el-form-item>
             <el-form-item prop="newPassword" label="新 密 码">
-              <el-input v-model="datas.model.newPassword" show-password placeholder="必填，8位以上含大小写字母数字及符号" />
+              <el-input v-model="datas.model.newPassword" show-password placeholder="必填，至少8位含字母和数字" />
             </el-form-item>
             <el-form-item prop="confirmPassword" label="确认密码">
-              <el-input v-model="datas.model.confirmPassword" show-password placeholder="必填，8位以上含大小写字母数字及符号" />
+              <el-input v-model="datas.model.confirmPassword" show-password placeholder="必填，至少8位含字母和数字" />
             </el-form-item>
           </div>
         </el-tab-pane>

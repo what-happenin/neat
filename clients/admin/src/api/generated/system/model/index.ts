@@ -1,3 +1,4 @@
+export * from './account-cancel-dto';
 export * from './account-register-config';
 export * from './announcement-req-dto';
 export * from './announcement-scope';
@@ -27,6 +28,7 @@ export * from './org-type';
 export * from './oss-callback-dto';
 export * from './password-dto';
 export * from './problem-details';
+export * from './profile-update-dto';
 export * from './realtime-event-dto';
 export * from './realtime-stats-dto';
 export * from './reset-password-by-email-dto';
@@ -41,5 +43,4 @@ export * from './update-job-item-partial-dto';
 export * from './user-account-status';
 export * from './user-message-req-dto';
 export * from './user-message-type';
-export * from './user-register-dto';
 export * from './verify-code';

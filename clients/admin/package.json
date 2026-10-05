@@ -9,6 +9,8 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "gen:system": "openapi-generator-cli generate -i http://localhost:5200/swagger/system/swagger.json -g typescript-axios -o ./src/api/generated/system -t ./scripts/gen/templates --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=model,supportsES6=true",
+    "gen:auth": "openapi-generator-cli generate -i http://localhost:5200/swagger/auth/swagger.json -g typescript-axios -o ./src/api/generated/auth -t ./scripts/gen/templates --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=model,supportsES6=true",
+    "gen:all": "pnpm gen:system && pnpm gen:auth",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },

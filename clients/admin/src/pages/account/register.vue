@@ -1,8 +1,14 @@
 <script setup>
-import { getCurrentInstance, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { createAuthApi } from '@/api/client-factory'
+import { AuthorizeApi } from '@/api/generated/auth'
 import { Validators } from '@/utils/shared'
 
-const { proxy } = getCurrentInstance()
+const router = useRouter()
+// 公开注册走 auth 分组（原 /api/admin/identity/account/register 已废弃）
+const authApi = createAuthApi(AuthorizeApi)
 const formRef = ref(null)
 const loading = ref(false)
 const model = reactive({ userName: '', password: '' })
@@ -16,24 +22,26 @@ const rules = {
     Validators.passwordComplexity,
   ],
 }
-function onSubmit() {
+
+async function onSubmit() {
   if (!formRef.value)
     return
-  formRef.value.validate((valid) => {
-    if (!valid)
-      return
-    loading.value = true
-    proxy.$api.request({
-      method: 'post',
-      url: '/api/admin/identity/account/register',
-      data: { userName: model.userName, password: model.password },
-      success() {
-        proxy.$message.success('注册成功，请登录')
-        proxy.$router.push('/account/login')
-      },
-      complete() { loading.value = false },
-    })
-  })
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid)
+    return
+  loading.value = true
+  try {
+    // 注册开关/保留关键字/同 IP 间隔/审核均以后端校验为准，失败消息由 http.js 统一提示
+    await authApi.apiAuthV1AuthRegisterPost({ userName: model.userName, password: model.password })
+    ElMessage.success('注册成功，请登录（若开启注册审核，需审核通过后方可登录）')
+    router.push('/account/login')
+  }
+  catch (e) {
+    // 错误提示已由 http.js 统一处理
+  }
+  finally {
+    loading.value = false
+  }
 }
 </script>
 

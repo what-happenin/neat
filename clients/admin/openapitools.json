@@ -8,6 +8,19 @@
         "generatorName": "typescript-axios",
         "output": "#{cwd}/src/api/generated/system",
         "inputSpec": "http://localhost:5200/swagger/system/swagger.json",
+        "templateDir": "#{cwd}/scripts/gen/templates",
+        "additionalProperties": {
+          "withSeparateModelsAndApi": true,
+          "apiPackage": "api",
+          "modelPackage": "model",
+          "supportsES6": true
+        }
+      },
+      "auth-api": {
+        "generatorName": "typescript-axios",
+        "output": "#{cwd}/src/api/generated/auth",
+        "inputSpec": "http://localhost:5200/swagger/auth/swagger.json",
+        "templateDir": "#{cwd}/scripts/gen/templates",
         "additionalProperties": {
           "withSeparateModelsAndApi": true,
           "apiPackage": "api",

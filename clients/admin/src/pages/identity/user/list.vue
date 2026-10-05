@@ -188,6 +188,19 @@ function handleUnlock(id) {
   }).catch(() => {})
 }
 
+// 踢出用户（强制下线：写踢出时间戳，旧令牌立即失效）
+function handleKickout(id) {
+  proxy.$confirm('确认要将该用户踢出登录吗？其当前所有访问令牌将立即失效。', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    identityUserApi.apiAdminIdentityIdentityUsersIdKickoutPost(id).then(() => {
+      proxy.$message.success('已踢出该用户')
+    })
+  }).catch(() => {})
+}
+
 // 删除
 async function deleteByIds(ids) {
   if (!ids?.length) {
@@ -479,7 +492,7 @@ function getStatusType(val) {
               {{ formatTime(scope.row.modifiedTime) }}
             </template>
           </el-table-column>
-          <el-table-column fixed="right" label="操作" width="160" align="center">
+          <el-table-column fixed="right" label="操作" width="200" align="center">
             <template #default="scope">
               <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
               <el-button
@@ -489,6 +502,14 @@ function getStatusType(val) {
                 icon="Unlock"
                 title="解锁"
                 @click="handleUnlock(scope.row.id)"
+              />
+              <el-button
+                size="small"
+                type="info"
+                plain
+                icon="SwitchButton"
+                title="踢出登录"
+                @click="handleKickout(scope.row.id)"
               />
               <el-button
                 size="small"

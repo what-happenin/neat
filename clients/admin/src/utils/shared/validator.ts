@@ -5,6 +5,9 @@
 // 密码复杂度正则: 至少8位，包含大小写字母、数字和特殊字符
 export const PASSWORD_COMPLEXITY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/
 
+// 密码复杂度（中）正则: 至少8位，包含字母和数字（对应后端 MEDIUM 档）
+export const PASSWORD_MEDIUM_REGEX = /^(?=.*[A-Z])(?=.*\d).{8,}$/i
+
 // 手机号正则
 export const PHONE_REGEX = /^1\d{10}$/
 
@@ -20,6 +23,13 @@ export const Validators = {
   passwordComplexity: {
     pattern: PASSWORD_COMPLEXITY_REGEX,
     message: '8位以上，包含大小写字母、数字及特殊符号',
+    trigger: 'blur',
+  },
+
+  // 密码校验规则（中：长度≥8 且含字母+数字，对应后端默认 MEDIUM；用于改密/重置）
+  passwordMedium: {
+    pattern: PASSWORD_MEDIUM_REGEX,
+    message: '密码长度不少于8位，且需包含字母和数字',
     trigger: 'blur',
   },
 

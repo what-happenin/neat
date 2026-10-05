@@ -1,6 +1,8 @@
 <script setup>
 import { useWindowSize } from '@vueuse/core'
-import { computed, getCurrentInstance, onMounted, reactive, watch } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { ConfigApi, IdentityUserApi } from '@/api/generated/system'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '../../components/control/TreeMenu.vue'
 import router from '../../router'
@@ -8,12 +10,14 @@ import { usePermissionStore } from '../../stores/permission.js'
 import { THEME_PRESETS, useThemeStore } from '../../stores/theme.js'
 import { useUserStore } from '../../stores/user.js'
 
-const { proxy } = getCurrentInstance()
 const userStore = useUserStore()
 const permissionStore = usePermissionStore()
 const themeStore = useThemeStore()
 const themePresets = THEME_PRESETS
 const { width } = useWindowSize()
+
+const configApi = createApi(ConfigApi)
+const identityUserApi = createApi(IdentityUserApi)
 
 const datas = reactive({
   isCollapse: false,
@@ -86,19 +90,21 @@ async function initData() {
   // 加载菜单列表
   await loadMenu()
   // 加载系统信息
-  await proxy.$api.request({
-    url: '/api/admin/system/config/site-base',
-    success(res) {
-      datas.config = res.data
-    },
-  })
+  try {
+    const res = await configApi.apiAdminSystemConfigSiteBaseGet()
+    datas.config = res.data
+  }
+  catch (e) {
+    // 无权限或接口异常时不阻断布局渲染（提示由 http.js 统一处理）
+  }
   // 加载当前管理员信息
-  await proxy.$api.request({
-    url: '/api/admin/identity/account/info',
-    success(res) {
-      datas.adminInfo = res.data
-    },
-  })
+  try {
+    const res = await identityUserApi.apiAdminIdentityAccountInfoGet()
+    datas.adminInfo = res.data
+  }
+  catch (e) {
+    // 同上
+  }
 }
 
 // 退出登录
@@ -202,6 +208,16 @@ onMounted(() => {
                       <el-dropdown-item>
                         <el-link :underline="false" icon="House" @click="$common.linkUrl('/')">
                           {{ $t('menu.center') }}
+                        </el-link>
+                      </el-dropdown-item>
+                      <el-dropdown-item>
+                        <el-link :underline="false" icon="User" @click="$common.linkUrl('/account/profile')">
+                          {{ $t('menu.profile') }}
+                        </el-link>
+                      </el-dropdown-item>
+                      <el-dropdown-item>
+                        <el-link :underline="false" icon="Monitor" @click="$common.linkUrl('/account/sessions')">
+                          {{ $t('menu.sessions') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>

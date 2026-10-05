@@ -96,6 +96,24 @@ export default {
             requiresAuth: true,
           },
         },
+        {
+          path: 'account/profile',
+          name: 'AccountProfile',
+          component: () => import('../pages/account/profile.vue'),
+          meta: {
+            title: '个人资料',
+            requiresAuth: true,
+          },
+        },
+        {
+          path: 'account/sessions',
+          name: 'AccountSessions',
+          component: () => import('../pages/account/sessions.vue'),
+          meta: {
+            title: '在线设备',
+            requiresAuth: true,
+          },
+        },
         // 聚合的所有业务模块路由
         // ...appRoutes
       ],

@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia'
+import { createAuthApi } from '../api/client-factory'
+import { AuthorizeApi } from '../api/generated/auth'
 import http from '../request'
 import router from '../router'
 import { usePermissionStore } from './permission.js'
+
+// 惰性实例化：user store 处于初始模块图中，直接 createAuthApi 会触发循环依赖
+let authApi = null
+const getAuthApi = () => authApi || (authApi = createAuthApi(AuthorizeApi))
 
 export const useUserStore = defineStore('userStore', {
   state: () => {
@@ -50,12 +56,9 @@ export const useUserStore = defineStore('userStore', {
       })
     },
     async logout() {
-      // 调用后端注销接口
+      // 调用后端注销接口（生成客户端，禁止手写 URL）
       try {
-        await http.request({
-          url: '/api/auth/v1/auth/logout',
-          method: 'post',
-        })
+        await getAuthApi().apiAuthV1AuthLogoutPost()
       }
       catch (e) {
         console.error('Logout failed:', e)

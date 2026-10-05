@@ -1,11 +1,12 @@
 <script setup>
-import { getCurrentInstance, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { reactive, ref } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { IdentityUserApi } from '@/api/generated/system'
 import { Validators } from '@/utils/shared'
 import { useUserStore } from '../../stores/user.js'
 
-const { proxy } = getCurrentInstance()
-const router = useRouter()
+const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
 const editFormRef = ref(null)
 
@@ -38,7 +39,7 @@ const datas = reactive({
     ],
     newPassword: [
       { required: true, message: '请输入新密码', trigger: 'blur' },
-      Validators.passwordComplexity,
+      Validators.passwordMedium,
     ],
     confirmPassword: [
       { required: true, validator: validatePass, trigger: 'blur' },
@@ -51,24 +52,25 @@ function logout() {
 }
 
 function submitForm() {
-  editFormRef.value.validate((valid) => {
-    if (valid) {
-      proxy.$api.request({
-        method: 'put',
-        url: '/api/admin/identity/account/password',
-        data: datas.model,
-        successMsg: '修改密码成功，请使用新密码登录',
-        beforeSend() {
-          datas.loading = true
-        },
-        success(res) {
-          // 修改成功后，由于后端会强制下线（SecurityStamp更新），前端需配合执行登出
-          logout()
-        },
-        complete() {
-          datas.loading = false
-        },
+  editFormRef.value.validate(async (valid) => {
+    if (!valid)
+      return
+    datas.loading = true
+    try {
+      await identityUserApi.apiAdminIdentityAccountPasswordPut({
+        password: datas.model.password,
+        newPassword: datas.model.newPassword,
+        confirmPassword: datas.model.confirmPassword,
       })
+      ElMessage.success('修改密码成功，请使用新密码登录')
+      // 修改成功后后端强制下线（踢出时间戳），前端配合执行登出
+      logout()
+    }
+    catch (e) {
+      // 错误提示由 http.js 统一处理
+    }
+    finally {
+      datas.loading = false
     }
   })
 }
@@ -94,7 +96,7 @@ function submitForm() {
             <el-input v-model="datas.model.password" type="password" show-password placeholder="当前密码" prefix-icon="Lock" />
           </el-form-item>
           <el-form-item prop="newPassword">
-            <el-input v-model="datas.model.newPassword" type="password" show-password placeholder="新密码（8位以上含大小写字母数字及符号）" prefix-icon="Lock" />
+            <el-input v-model="datas.model.newPassword" type="password" show-password placeholder="新密码（至少8位，含字母和数字）" prefix-icon="Lock" />
           </el-form-item>
           <el-form-item prop="confirmPassword">
             <el-input v-model="datas.model.confirmPassword" type="password" show-password placeholder="确认新密码" prefix-icon="Lock" />

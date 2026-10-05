@@ -1,14 +1,14 @@
 <script setup>
-import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { createApi } from '@/api/client-factory'
+import { IdentityUserApi } from '@/api/generated/system'
 import { Validators } from '@/utils/shared'
 
 const route = useRoute()
 const router = useRouter()
-const { proxy } = getCurrentInstance()
-
-// 与服务端一致的密码复杂度
-const passwordComplexity = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/
+const identityUserApi = createApi(IdentityUserApi)
 
 const emailFormRef = ref(null)
 const resetFormRef = ref(null)
@@ -53,16 +53,17 @@ function onSend() {
     if (!valid)
       return
     sending.value = true
-    proxy.$api.request({
-      method: 'post',
-      url: '/api/admin/identity/account/forgot-password',
-      data: { email: emailModel.email },
-      success() {
-        proxy.$message.success('重置密码邮件已发送，请查收。')
+    identityUserApi.apiAdminIdentityAccountForgotPasswordPost({ email: emailModel.email })
+      .then(() => {
+        ElMessage.success('重置密码邮件已发送，请查收。')
         startCountdown(60)
-      },
-      complete() { sending.value = false },
-    })
+      })
+      .catch(() => {
+        // 错误提示由 http.js 统一处理
+      })
+      .finally(() => {
+        sending.value = false
+      })
   })
 }
 
@@ -71,7 +72,7 @@ const resetModel = reactive({ email: '', token: '', newPassword: '', confirmPass
 const resetRules = {
   newPassword: [
     { required: true, message: '请输入新密码', trigger: 'blur' },
-    Validators.passwordComplexity,
+    Validators.passwordMedium,
   ],
   confirmPassword: [
     { required: true, message: '请再次输入新密码', trigger: 'blur' },
@@ -90,16 +91,21 @@ function onReset() {
     if (!valid)
       return
     resetting.value = true
-    proxy.$api.request({
-      method: 'put',
-      url: '/api/admin/identity/account/reset-password',
-      data: { email: resetModel.email, token: resetModel.token, newPassword: resetModel.newPassword },
-      success() {
-        proxy.$message.success('密码重置成功，请登录')
-        router.push('/account/login')
-      },
-      complete() { resetting.value = false },
+    identityUserApi.apiAdminIdentityAccountResetPasswordPut({
+      email: resetModel.email,
+      token: resetModel.token,
+      newPassword: resetModel.newPassword,
     })
+      .then(() => {
+        ElMessage.success('密码重置成功，请登录')
+        router.push('/account/login')
+      })
+      .catch(() => {
+        // 错误提示由 http.js 统一处理
+      })
+      .finally(() => {
+        resetting.value = false
+      })
   })
 }
 
