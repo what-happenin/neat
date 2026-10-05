@@ -1,52 +1,73 @@
-<script setup>
+<script setup lang="ts">
+import type { DropdownInstance, TreeInstance } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
 import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue'
 
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 下拉树节点（id 必填，其余字段通过索引签名承载业务数据） */
+export interface DropdownSelectNode {
+  id: number
+  children?: DropdownSelectNode[]
+  [key: string]: unknown
+}
+
+/** el-tree 的字段映射配置 */
+export interface DropdownSelectPropsOptions {
+  label: string
+  children?: string
+  [key: string]: unknown
+}
+
+/** DropdownSelect 属性 */
+export interface DropdownSelectProps {
+  /** 触发方式 */
+  trigger?: string
+  /** 占位文案 */
+  placeholder?: string
+  /** 绑定值：0 表示未选，null 表示无父级 */
+  modelValue?: number | null
+  /** 是否禁用 */
+  disabled?: boolean
+  /** 禁止选中的节点 id（不能将自己设为父级） */
+  disabledId?: number
+  /** 树数据 */
+  data?: DropdownSelectNode[]
+  /** el-tree 字段映射 */
+  propsOptions?: DropdownSelectPropsOptions
+  /** 是否可清空 */
+  clearable?: boolean
+}
+
+/** DropdownSelect 事件 */
+export interface DropdownSelectEmits {
+  'update:modelValue': [val: number | null]
+  'change': [val: number | null]
+}
+
 // 接收props传值
-const props = defineProps({
-  trigger: {
-    type: String,
-    default: 'click',
-  },
-  placeholder: {
-    type: String,
-    default: '请选择..',
-  },
-  modelValue: {
-    type: [Number, Object], // 允许 null（typeof null === 'object'）
-    default: 0,
-  },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-  disabledId: {
-    type: Number,
-    default: 0,
-  },
-  data: {
-    type: Array,
-    default: [],
-  },
-  propsOptions: {
-    type: Object,
-    default: {
-      label: 'title',
-      children: 'children',
-    },
-  },
-  clearable: {
-    type: Boolean,
-    default: false,
-  },
+const props = withDefaults(defineProps<DropdownSelectProps>(), {
+  trigger: 'click',
+  placeholder: '请选择..',
+  modelValue: 0,
+  disabled: false,
+  disabledId: 0,
+  data: () => [],
+  propsOptions: () => ({
+    label: 'title',
+    children: 'children',
+  }),
+  clearable: false,
 })
-const emits = defineEmits(['update:modelValue', 'change'])
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+const emits = defineEmits<DropdownSelectEmits>()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 // 定义ref
-const drop = ref(null)
-const tree = ref(null)
+const drop = ref<DropdownInstance>()
+const tree = ref<TreeInstance>()
 // 定义变量
-const datas = reactive({
+const datas = reactive<{ title: string, cleared: boolean }>({
   title: props.placeholder,
   cleared: false,
 })
@@ -65,35 +86,36 @@ function handleClear() {
 }
 
 // 选中回调
-function handleClick(item, node, tList) {
+function handleClick(item: DropdownSelectNode, node: unknown, tList: unknown) {
   // 虚拟节点（无父级）的特殊处理
   if (item.id === 0) {
-    datas.title = item[props.propsOptions.label]
+    // 索引签名取值为 unknown，节点文案按约定为字符串（运行期不变）
+    datas.title = item[props.propsOptions.label] as string
     // 给父组件传值 null 表示无父级
     emits('update:modelValue', null)
     emits('change', null)
     // 触发组件的点击事件关闭下拉框
-    drop.value.handleClose()
+    drop.value!.handleClose()
     return
   }
 
   if (props.disabledId == item.id) {
     proxy.$message({ type: 'error', message: '不能将自己设为父级' })
-    tree.value.setCurrentKey(props.modelValue)
+    tree.value!.setCurrentKey(props.modelValue)
     return false
   }
-  datas.title = item[props.propsOptions.label]
+  datas.title = item[props.propsOptions.label] as string
   // 给父组件传值
   emits('update:modelValue', item.id)
   emits('change', item.id)
   // 触发组件的点击事件关闭下拉框
-  drop.value.handleClose()
+  drop.value!.handleClose()
 }
 // 迭代遍历树，查找指定 ID 的节点
-function initData(obj, targetId) {
+function initData(obj: DropdownSelectNode[], targetId: number): boolean {
   for (const item of obj) {
     if (item.id == targetId) {
-      datas.title = item[props.propsOptions.label]
+      datas.title = item[props.propsOptions.label] as string
       try { tree.value && tree.value.setCurrentKey(item.id) }
       catch {}
       return true
@@ -112,7 +134,7 @@ function handleNullValue() {
   if (props.modelValue === null && props.data.length > 0) {
     const noneNode = props.data.find(item => item.id === 0)
     if (noneNode) {
-      datas.title = noneNode[props.propsOptions.label]
+      datas.title = noneNode[props.propsOptions.label] as string
       try { tree.value && tree.value.setCurrentKey(0) }
       catch {}
     }
@@ -127,7 +149,8 @@ function syncSelection() {
   if (props.modelValue === null) {
     handleNullValue()
   }
-  else if (props.modelValue > 0) {
+  // 与旧写法等价的收窄：null/0 均不大于 0，不会进入此分支
+  else if (props.modelValue && props.modelValue > 0) {
     initData(props.data, props.modelValue)
   }
   else if (props.modelValue === 0) {

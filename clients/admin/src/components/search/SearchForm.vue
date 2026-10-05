@@ -1,29 +1,100 @@
-<script setup>
+<script setup lang="ts">
+import type { VNode } from 'vue'
 import { computed, ref } from 'vue'
 
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: true,
-  },
-  columns: {
-    type: Array,
-    default: () => [],
-  },
+/**
+ * 搜索表单字段值。
+ * 同一个 `modelValue[prop]` 表达式会分别绑定到 el-input / el-select / el-date-picker，
+ * 这里取三类控件 modelValue 的兼容交集（日期区间在运行期可为数组，仅类型层面收窄为标量）。
+ */
+export type SearchFormFieldValue = string | number | null | undefined
+
+/** 搜索条件模型：字段名 -> 值 */
+export type SearchFormModel = Record<string, SearchFormFieldValue>
+
+/** 下拉选项 */
+export interface SearchFormOption {
+  label: string
+  value: string | number | boolean
+}
+
+/** el-date-picker 的 type 取值 */
+export type SearchFormDatePickerType = 'date' | 'datetime' | 'daterange' | 'datetimerange' | 'month' | 'monthrange' | 'year' | 'years'
+
+/** 列配置里 props 字段（透传给日期控件等） */
+export interface SearchFormColumnProps {
+  /** 日期控件类型，默认 date */
+  type?: SearchFormDatePickerType
+  startPlaceholder?: string
+  endPlaceholder?: string
+  format?: string
+  valueFormat?: string
+  /** 其它透传项（当前模板未使用，仅供页面声明） */
+  [key: string]: unknown
+}
+
+/** 搜索列定义（页面层复用） */
+export interface SearchFormColumn {
+  /** 字段名（对应 modelValue 的键） */
+  prop: string
+  /** 标签文本 / inline 模式下的占位文案 */
+  label?: string
+  /** 控件类型：input（默认）/ select / date-picker */
+  type?: 'input' | 'select' | 'date-picker'
+  /** 占位文本 */
+  placeholder?: string
+  /** inline 模式下的控件宽度（数字按 px 处理） */
+  width?: number | string
+  /** 自定义插槽名（使用具名插槽渲染该列） */
+  slot?: string
+  /** select 的选项 */
+  options?: SearchFormOption[]
+  /** 日期控件等额外属性 */
+  props?: SearchFormColumnProps
+}
+
+/** SearchForm 属性 */
+export interface SearchFormProps {
+  /** 查询条件对象（必传，v-model 双向绑定） */
+  modelValue: SearchFormModel
+  /** 列配置 */
+  columns?: SearchFormColumn[]
+  /** 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (紧凑单行) */
+  layout?: 'auto' | 'grid' | 'inline'
+  /** 默认显示行数 (收起状态) */
+  defaultCollapsedRows?: number
+}
+
+/** SearchForm 事件 */
+export interface SearchFormEmits {
+  'update:modelValue': [val: SearchFormModel]
+  'search': []
+  'reset': []
+}
+
+/** 具名插槽的属性（自定义列插槽会收到 row = 列配置） */
+export interface SearchFormSlotProps {
+  row: SearchFormColumn
+}
+
+/** SearchForm 插槽：支持任意自定义列插槽名，外加 actions 操作区 */
+export interface SearchFormSlots {
+  [name: string]: ((props: SearchFormSlotProps) => VNode[]) | undefined
+  /** inline 模式右侧的页面操作按钮区 */
+  actions?: () => VNode[]
+}
+
+const props = withDefaults(defineProps<SearchFormProps>(), {
+  columns: () => [],
   // 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (紧凑单行)
-  layout: {
-    type: String,
-    default: 'auto',
-    validator: value => ['auto', 'grid', 'inline'].includes(value),
-  },
+  layout: 'auto',
   // 默认显示行数 (收起状态)
-  defaultCollapsedRows: {
-    type: Number,
-    default: 1,
-  },
+  defaultCollapsedRows: 1,
 })
 
-const emit = defineEmits(['update:modelValue', 'search', 'reset'])
+const emit = defineEmits<SearchFormEmits>()
+
+defineSlots<SearchFormSlots>()
 
 /**
  * 条件数达到该值才启用 grid + 折叠。
@@ -67,7 +138,7 @@ const CONTROL_WIDTH = {
   date: 320,
 }
 
-function controlWidth(item) {
+function controlWidth(item: SearchFormColumn): string {
   if (item.width)
     return typeof item.width === 'number' ? `${item.width}px` : item.width
   if (item.type === 'date-picker')

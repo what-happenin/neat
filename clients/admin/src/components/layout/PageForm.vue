@@ -1,14 +1,28 @@
-<script setup>
-defineProps({
-  title: {
-    type: String,
-    default: '',
-  },
-  pure: {
-    type: Boolean,
-    default: false,
-  },
+<script setup lang="ts">
+import type { VNode } from 'vue'
+
+/** PageForm 属性 */
+export interface PageFormProps {
+  /** 卡片标题，为空则不渲染头部 */
+  title?: string
+  /** 纯净模式：去除卡片背景与内边距（用于弹窗或嵌套场景） */
+  pure?: boolean
+}
+
+/** PageForm 插槽 */
+export interface PageFormSlots {
+  /** 表单主体 */
+  default?: () => VNode[]
+  /** 底部操作区（有内容时才渲染） */
+  footer?: () => VNode[]
+}
+
+withDefaults(defineProps<PageFormProps>(), {
+  title: '',
+  pure: false,
 })
+
+defineSlots<PageFormSlots>()
 </script>
 
 <template>

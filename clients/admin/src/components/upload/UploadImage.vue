@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { AxiosProgressEvent } from 'axios'
+import type { UploadFile, UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
 import { CircleCloseFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
@@ -6,43 +9,82 @@ import { VueCropper } from 'vue-cropper'
 import service from '@/request/http'
 import 'vue-cropper/dist/index.css'
 
+/*
+  说明：vue-cropper 的类型壳（src/types/vue-cropper.d.ts）将组件声明为宽松的
+  `DefineComponent<{}, {}, any>`，实例方法未静态暴露。这里按运行期实际调用的方法
+  定义一个最小实例接口，供模板 ref 断言使用（不引入 any，运行期不变）。
+*/
+export interface VueCropperInstance {
+  getCropBlob: (callback: (blob: Blob) => void) => void
+  startCrop: () => void
+  stopCrop: () => void
+  rotateLeft: () => void
+  rotateRight: () => void
+  changeScale: (num: number) => void
+  clearCrop: () => void
+}
+
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 上传接口返回的文件信息 */
+export interface UploadImageResult {
+  filePath: string
+}
+
+/** 裁剪比例选项 */
+export interface UploadImageFixedItem {
+  label: string
+  value: number[]
+}
+
+/** UploadImage 属性 */
+export interface UploadImageProps {
+  /** 绑定值（图片地址） */
+  modelValue?: string | null
+  /** 上传地址 */
+  action?: string
+  /** 上传大小 单位KB 默认5120KB */
+  size?: number
+  /** 对话框标题 */
+  title?: string
+  /** 预览框宽高（px） */
+  boxwh?: number
+}
+
+/** UploadImage 事件 */
+export interface UploadImageEmits {
+  'update:modelValue': [val: string]
+}
+
 // 接收props传值
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: null,
-  },
-  action: {
-    type: String,
-    default: '/upload',
-  },
-  size: {
-    type: Number,
-    default: 5120,
-  },
-  title: {
-    type: String,
-    default: '上传图片',
-  },
-  boxwh: {
-    type: Number,
-    default: 98,
-  },
+const props = withDefaults(defineProps<UploadImageProps>(), {
+  modelValue: null,
+  action: '/upload',
+  size: 5120,
+  title: '上传图片',
+  boxwh: 98,
 })
 
 // 通知父组件响应
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<UploadImageEmits>()
 
 // 图片 MIME 校验正则（提到模块作用域，避免每次调用重复编译）
 const imageTypeRegex = /^image\/\w+$/i
 
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 // ref定义
-const cropperRef = ref(null)
-const uploadRef = ref(null)
+const cropperRef = ref<VueCropperInstance>()
+const uploadRef = ref<UploadInstance>()
 // 定义组件属性
-const datas = reactive({
+const datas = reactive<{
+  showDialog: boolean
+  fullDialog: boolean
+  imgSrc: string
+  uploadFlag: boolean
+  uploadPercent: number
+}>({
   showDialog: false,
   fullDialog: false,
   imgSrc: '',
@@ -68,7 +110,18 @@ function handleDelete() {
 }
 
 // 定义裁剪属性
-const options = reactive({
+const options = reactive<{
+  remoteType: number
+  imgUri: string
+  imgSource: string
+  fixed: boolean
+  fixedSelect: '' | number[]
+  fixedNumber: number[]
+  fillColor: string
+  outputType: string
+  outputSize: number
+  fixedItems: UploadImageFixedItem[]
+}>({
   remoteType: 0, // 远程代理
   imgUri: '', // 远程文件网址
   imgSource: '', // 画布图片地址
@@ -88,13 +141,13 @@ const options = reactive({
 })
 
 // 选取后检查
-function handleBefore(file) {
+function handleBefore(file: UploadRawFile) {
   const isImage = imageTypeRegex.test(file.type)
   if (!isImage) {
     ElMessage.error('错误：只能上传图片文件')
     return false
   }
-  const fileSize = Number.parseFloat(file.size / 1024) // 字节转为KB
+  const fileSize = Number.parseFloat(String(file.size / 1024)) // 字节转为KB
   if (fileSize > props.size) {
     ElMessage.error(`错误：图片大小不能超过${props.size}KB`)
     return false
@@ -102,8 +155,9 @@ function handleBefore(file) {
   return true
 }
 // 选取文件后
-function handleChange(file) {
-  options.imgSource = window.URL.createObjectURL(file.raw)
+function handleChange(file: UploadFile) {
+  // on-change 阶段 raw 已存在，断言仅为通过类型检查，运行期不变
+  options.imgSource = window.URL.createObjectURL(file.raw!)
   options.imgUri = '' // 清空远程图片URL
 }
 // 上传裁剪图片
@@ -116,23 +170,23 @@ function handleCropUpload() {
   // 关闭Dialog窗体
   datas.showDialog = false
   // 开始上传
-  cropperRef.value.getCropBlob((data) => {
+  cropperRef.value!.getCropBlob((data) => {
     const formData = new FormData()
     formData.append('file', data)
     uploadFile(formData)
   })
 }
 // 上传原图
-function handleSourceUpload(data) {
+function handleSourceUpload(data: UploadRequestOptions) {
   const formData = new FormData()
   formData.append('file', data.file)
   uploadFile(formData)
 }
 // 提交上传（统一处理进度、状态与完成清理）
-function uploadFile(formData) {
+function uploadFile(formData: FormData) {
   datas.uploadFlag = true
   datas.uploadPercent = 0
-  service({
+  service<unknown, UploadImageResult[]>({
     method: 'post',
     url: `${props.action}`,
     data: formData,
@@ -150,11 +204,11 @@ function uploadFile(formData) {
       datas.uploadFlag = false
       datas.uploadPercent = 0
       // 清空上传控制文件列表
-      uploadRef.value.clearFiles()
+      uploadRef.value!.clearFiles()
     })
 }
 // 上传成功
-function handleSuccess(data) {
+function handleSuccess(data: UploadImageResult[]) {
   // 拼接得到图片url
   const imageUrl = data[0].filePath
   datas.imgSrc = proxy.$api.loadFile(imageUrl)
@@ -162,47 +216,48 @@ function handleSuccess(data) {
   emit('update:modelValue', imageUrl)
 }
 // 上传进度
-function handleProcess(event) {
-  datas.uploadPercent = Math.abs((event.loaded / event.total * 100).toFixed(0))
+function handleProcess(event: AxiosProgressEvent) {
+  // 浏览器端上传进度事件始终带 total，断言仅为通过类型检查；run time 不变
+  datas.uploadPercent = Math.abs(Number((event.loaded / event.total! * 100).toFixed(0)))
 }
 // 上传出错时
-function handleError(err) {
+function handleError(err: Error) {
   ElMessage.error(`错误：${err}`)
 }
 // 启用裁剪功能
 function cropStart() {
   if (!options.imgSource)
     return
-  cropperRef.value.startCrop()
+  cropperRef.value!.startCrop()
 }
 // 取消裁剪
 function cropStop() {
   if (!options.imgSource)
     return
-  cropperRef.value.stopCrop()
+  cropperRef.value!.stopCrop()
 }
 // 图片左旋转
 function cropRotateLeft() {
   if (!options.imgSource)
     return
-  cropperRef.value.rotateLeft()
+  cropperRef.value!.rotateLeft()
 }
 // 图片右旋转
 function cropRotateRight() {
   if (!options.imgSource)
     return
-  cropperRef.value.rotateRight()
+  cropperRef.value!.rotateRight()
 }
 // 图片缩放
-function cropChangeScale(num) {
+function cropChangeScale(num: number) {
   if (!options.imgSource)
     return
-  cropperRef.value.changeScale(num)
+  cropperRef.value!.changeScale(num)
 }
 // 图片比例
 function cropFixedNumber() {
   // 清除截图
-  cropperRef.value.clearCrop()
+  cropperRef.value!.clearCrop()
   // 检查是否没有选中值
   if (options.fixedSelect) {
     // 开启比例
@@ -223,7 +278,7 @@ function cropLoadRemote() {
   const uriSource = options.imgUri.trim()
   if (options.remoteType === 1) {
     // 请求服务器获取图片
-    service({ url: `/upload/remote?uri=${encodeURIComponent(uriSource)}` })
+    service<unknown, string>({ url: `/upload/remote?uri=${encodeURIComponent(uriSource)}` })
       .then((res) => {
         options.imgSource = res
       })
@@ -258,7 +313,7 @@ function submitSourceUpload() {
   // 关闭Dialog窗体
   datas.showDialog = false
   // 否则使用上传控制
-  uploadRef.value.submit()
+  uploadRef.value!.submit()
 }
 
 // 页面挂载完成

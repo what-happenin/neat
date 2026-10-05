@@ -1,64 +1,71 @@
-<script setup>
+<script setup lang="ts">
+import type { AxiosProgressEvent } from 'axios'
+import type { UploadFile, UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { getCurrentInstance, reactive, ref, watchEffect } from 'vue'
 import service from '@/request/http'
 
-/*
-	 * modelValue 绑定的值
-	 * action 上传地址
-	 * placeholder 显示文本
-	 * size 上传大小 单位KB 默认1024KB
-	 * water 是否加水印 1加水印0不加 默认0
-	 * thumb 生成缩略图 1生成0不生成 默认0
-	 * exts 允许上传的类型 多个类型用逗号分开，例如 jpg,png,gif
-	 */
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: null,
-  },
-  action: {
-    type: String,
-    default: '/upload',
-  },
-  placeholder: {
-    type: String,
-    default: null,
-  },
-  size: {
-    type: Number,
-    default: 5120,
-  },
-  water: {
-    type: Number,
-    default: 0,
-  },
-  thumb: {
-    type: Number,
-    default: 0,
-  },
-  exts: {
-    type: String,
-    default: 'jpg,jpeg,png,gif,bmp,webp',
-  },
+/** 上传接口返回的文件信息 */
+export interface UploadTextResult {
+  filePath: string
+}
+
+/** UploadText 属性 */
+export interface UploadTextProps {
+  /** 绑定的值 */
+  modelValue?: string | null
+  /** 上传地址 */
+  action?: string
+  /** 显示文本（占位） */
+  placeholder?: string | null
+  /** 上传大小 单位KB 默认5120KB */
+  size?: number
+  /** 是否加水印 1加水印0不加 默认0 */
+  water?: number
+  /** 生成缩略图 1生成0不生成 默认0 */
+  thumb?: number
+  /** 允许上传的类型（逗号分隔） */
+  exts?: string
+}
+
+/** UploadText 事件 */
+export interface UploadTextEmits {
+  'update:modelValue': [val: string | null]
+}
+
+// 接收props传值
+const props = withDefaults(defineProps<UploadTextProps>(), {
+  modelValue: null,
+  action: '/upload',
+  placeholder: null,
+  size: 5120,
+  water: 0,
+  thumb: 0,
+  exts: 'jpg,jpeg,png,gif,bmp,webp',
 })
 // 通知父组件响应
-const emit = defineEmits(['update:modelValue'])
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+const emit = defineEmits<UploadTextEmits>()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy!
 // ref定义
-const uploadRef = ref(null)
+const uploadRef = ref<UploadInstance>()
 // 定义组件属性
-const datas = reactive({
+const datas = reactive<{
+  filePath: string | null
+  imgSrc: string
+  isImage: boolean
+  isLoading: boolean
+  buttonText: string
+}>({
   filePath: null,
-  imgSrc: null,
+  imgSrc: '',
   isImage: false,
   isLoading: false,
   buttonText: '浏览...',
 })
 
 // 上传前检查
-function handleBefore(file) {
+function handleBefore(file: UploadRawFile) {
   const isUploadExt = false
   const fileName = file.name
   // 检查是否合法的扩展名
@@ -74,7 +81,7 @@ function handleBefore(file) {
     return false
   }
   // 计算文件大小
-  const fileSize = Number.parseFloat(props.size / 1024) // 转换成KB
+  const fileSize = Number.parseFloat(String(props.size / 1024)) // 转换成KB
   if (fileSize > props.size) {
     ElMessage.error(`错误：文件大小不能超过${props.size}KB`)
     return false
@@ -82,11 +89,11 @@ function handleBefore(file) {
   return true
 }
 // 上传文件
-function handleUpload(data) {
+function handleUpload(data: UploadRequestOptions) {
   const formData = new FormData()
   formData.append('file', data.file)
   datas.isLoading = true
-  service({
+  service<unknown, UploadTextResult[]>({
     method: 'post',
     url: `${props.action}?water=${props.water}&thumb=${props.thumb}`,
     data: formData,
@@ -103,21 +110,22 @@ function handleUpload(data) {
       datas.buttonText = '浏览...'
       datas.isLoading = false
       // 清空上传控制文件列表
-      uploadRef.value.clearFiles()
+      uploadRef.value!.clearFiles()
     })
 }
 // 上传成功
-function handleSuccess(data, file) {
+function handleSuccess(data: UploadTextResult[], file: UploadRawFile) {
   datas.filePath = data[0].filePath
   // 通知更新
   emit('update:modelValue', datas.filePath)
 }
 // 上传进度
-function handleProcess(event, file) {
-  datas.buttonText = `${(event.loaded / event.total * 100).toFixed(0)}%`
+function handleProcess(event: AxiosProgressEvent, file: UploadRawFile) {
+  // 浏览器端上传进度事件始终带 total，断言仅为通过类型检查；run time 不变
+  datas.buttonText = `${(event.loaded / event.total! * 100).toFixed(0)}%`
 }
 // 上传失败
-function handleError(err, file, fileList) {
+function handleError(err: Error, file: UploadFile, fileList: UploadFile[]) {
   ElMessage.error(`错误：${err.message}`)
 }
 // 输入框变化
@@ -126,7 +134,7 @@ function inputChange() {
   emit('update:modelValue', datas.filePath)
 }
 // 验证是否是图片
-function verifyImage(src) {
+function verifyImage(src?: string | null): boolean {
   if (!src)
     return false
   const imgExtArr = ['jpg', 'jpeg', 'png', 'gif', 'webp']
@@ -141,7 +149,7 @@ function verifyImage(src) {
   return false
 }
 // 给预览图赋值
-function setImage(src) {
+function setImage(src?: string | null) {
   // 如果是图片则赋值给预览图
   datas.isImage = verifyImage(src)
   if (datas.isImage) {
@@ -164,7 +172,7 @@ watchEffect(() => {
 <template>
   <div class="dt-upload-text">
     <div class="upload-box">
-      <el-input v-model="datas.filePath" :placeholder="props.placeholder" @change="inputChange">
+      <el-input v-model="datas.filePath" :placeholder="props.placeholder ?? undefined" @change="inputChange">
         <template v-if="datas.isImage" #prepend>
           <el-image :src="datas.imgSrc" fit="contain" :preview-src-list="new Array(datas.imgSrc)" />
         </template>

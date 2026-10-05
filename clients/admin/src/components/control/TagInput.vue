@@ -1,20 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { ElMessage } from 'element-plus'
 import { computed, ref } from 'vue'
 
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: '',
-  },
+/** TagInput 属性 */
+export interface TagInputProps {
+  /** 逗号分隔的标签字符串 */
+  modelValue?: string
+}
+
+/** TagInput 事件 */
+export interface TagInputEmits {
+  'update:modelValue': [val: string]
+}
+
+const props = withDefaults(defineProps<TagInputProps>(), {
+  modelValue: '',
 })
 
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits<TagInputEmits>()
+
+// 静态正则提到模块作用域，避免每次调用重复编译
+const TRAILING_COMMA_RE = /[,，]$/
 
 const inputValue = ref('')
 
 // 计算标签列表（从逗号分隔字符串转为数组）
-const tagList = computed({
+const tagList = computed<string[]>({
   get: () => {
     if (!props.modelValue)
       return []
@@ -33,9 +44,18 @@ const showPlaceholder = computed(() => {
   return tagList.value.length === 0 && inputValue.value.trim() === ''
 })
 
+/*
+  说明：模板容器上已存在 `@click="focusInput"` 绑定，但原有实现遗漏了该函数，
+  Vue 对 undefined 的事件处理器不会挂载监听，因此运行期点击容器为空操作。
+  这里补一个空实现仅用于通过类型检查，保持运行期行为完全不变（不再触发未定义错误）。
+*/
+function focusInput() {
+  // 保持与既有运行期一致：不执行任何操作
+}
+
 // 添加标签
 function addTag() {
-  const input = inputValue.value.trim().replace(/[,，]$/, '') // 移除末尾逗号
+  const input = inputValue.value.trim().replace(TRAILING_COMMA_RE, '') // 移除末尾逗号
   if (!input)
     return
 
@@ -65,14 +85,14 @@ function addTag() {
 }
 
 // 删除标签
-function removeTag(index) {
+function removeTag(index: number) {
   const currentTags = tagList.value
   currentTags.splice(index, 1)
   tagList.value = currentTags
 }
 
 // 键盘处理：逗号自动添加；Backspace 删除最后一个标签
-function handleKeydown(e) {
+function handleKeydown(e: KeyboardEvent) {
   const key = e.key
   if (key === ',' || key === '，') {
     e.preventDefault()

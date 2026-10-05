@@ -1,61 +1,92 @@
-<script setup>
+<script setup lang="ts">
+import type { AxiosProgressEvent } from 'axios'
+import type { UploadFile, UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
 import service from '@/request/http'
 
+/** 附件项 */
+export interface UploadAttachItem {
+  id: number
+  url: string
+  fileName: string
+  point: number
+  sortId: number
+  downCount: number
+  progressFlag: boolean
+  progressPercent: number
+  filePath?: string
+  fileSize?: number
+  fileExt?: string
+  assetId?: number | string
+  sha256?: string
+  contentType?: string
+  storageProvider?: string
+  [key: string]: unknown
+}
+
+/** 上传接口返回的资产信息 */
+export interface UploadAttachAsset {
+  filePath: string
+  fileName: string
+  fileSize: number
+  fileExt: string
+  assetId: number | string
+  sha256: string
+  contentType: string
+  storageProvider: string
+}
+
+/** UploadAttach 属性 */
+export interface UploadAttachProps {
+  /** 绑定的附件数组 */
+  modelValue?: UploadAttachItem[]
+  /** 上传地址 */
+  action?: string
+  /** 显示文本 */
+  placeholder?: string
+  /** 最大允许上传个数 */
+  limit?: number
+  /** 上传大小 单位KB 默认5MB */
+  size?: number
+  /** 允许上传的类型（逗号分隔） */
+  exts?: string
+  /** 是否显示积分设置弹框 默认true */
+  showPointDialog?: boolean
+  /** 默认积分值 默认0 */
+  defaultPoint?: number
+}
+
+/** UploadAttach 事件 */
+export interface UploadAttachEmits {
+  'update:modelValue': [val: UploadAttachItem[]]
+}
+
 // 接收props传值
-/*
-	 * modelValue 绑定的值
-	 * placeholder 显示文本
-	 * limit 最大允许上传个数
-	 * size 上传大小 单位KB 默认5MB
-	 * exts 允许上传的类型 多个类型用逗号分开，例如 jpg,png,gif
-	 * action 上传地址
-	 * showPointDialog 是否显示积分设置弹框 默认true
-	 * defaultPoint 默认积分值 默认0
-	 */
-const props = defineProps({
-  modelValue: {
-    type: Array,
-    default: [],
-  },
-  action: {
-    type: String,
-    default: '/upload',
-  },
-  placeholder: {
-    type: String,
-    default: '点击上传',
-  },
-  limit: {
-    type: Number,
-    default: 0,
-  },
-  size: {
-    type: Number,
-    default: 5120,
-  },
-  exts: {
-    type: String,
-    default: 'rar,zip,7z,doc,docx,xls,xlsx,jpg,jpeg,png,gif,webp,bmp',
-  },
-  showPointDialog: {
-    type: Boolean,
-    default: true,
-  },
-  defaultPoint: {
-    type: Number,
-    default: 0,
-  },
+const props = withDefaults(defineProps<UploadAttachProps>(), {
+  modelValue: () => [],
+  action: '/upload',
+  placeholder: '点击上传',
+  limit: 0,
+  size: 5120,
+  exts: 'rar,zip,7z,doc,docx,xls,xlsx,jpg,jpeg,png,gif,webp,bmp',
+  showPointDialog: true,
+  defaultPoint: 0,
 })
 // 通知父组件响应
-const emit = defineEmits(['update:modelValue'])
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+const emit = defineEmits<UploadAttachEmits>()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy!
 // ref定义
-const uploadRef = ref(null)
+const uploadRef = ref<UploadInstance>()
 // 定义组件属性
-const datas = reactive({
+const datas = reactive<{
+  showUploadDialog: boolean
+  showUpdateDialog: boolean
+  fullDialog: boolean
+  listData: UploadAttachItem[]
+  options: { index: number, fileName: string, point: number, downCount: number, allPoint: number }
+}>({
   showUploadDialog: false,
   showUpdateDialog: false,
   fullDialog: false,
@@ -70,7 +101,7 @@ const datas = reactive({
 })
 
 // 上传前检查
-function handleBefore(file) {
+function handleBefore(file: UploadRawFile) {
   let isUploadExt = false
   const fileName = file.name
   let ext = '' // 扩展名
@@ -92,7 +123,7 @@ function handleBefore(file) {
     ElMessage.error('错误：不支持的上传类型')
     return false
   }
-  const fileSize = Number.parseFloat(file.size / 1024)// 转换成KB
+  const fileSize = Number.parseFloat(String(file.size / 1024))// 转换成KB
   if (fileSize > props.size) {
     ElMessage.error(`错误：文件大小不能超过${props.size}KB`)
     return false
@@ -100,11 +131,11 @@ function handleBefore(file) {
   return true
 }
 // 选取文件后
-function handleChange(file) {
+function handleChange(file: UploadFile) {
   // 如果不显示积分弹框，则使用默认积分值并直接上传
   if (!props.showPointDialog) {
     datas.options.allPoint = props.defaultPoint
-    uploadRef.value.submit()
+    uploadRef.value!.submit()
   }
   else {
     // 打开设置Dialog
@@ -115,15 +146,15 @@ function handleChange(file) {
 function handleSubmit() {
   // 关闭设置Dialog
   datas.showUploadDialog = false
-  uploadRef.value.submit()
+  uploadRef.value!.submit()
 }
 // 上传文件
-function handleUpload(data) {
+function handleUpload(data: UploadRequestOptions) {
   const formData = new FormData()
   formData.append('file', data.file)
 
   // 添加到列表
-  const itemObj = reactive({
+  const itemObj = reactive<UploadAttachItem>({
     id: 0,
     url: window.URL.createObjectURL(data.file),
     fileName: data.file.name,
@@ -135,7 +166,7 @@ function handleUpload(data) {
   })
   datas.listData.push(itemObj)
   // 开始上传文件
-  service({
+  service<unknown, UploadAttachAsset | UploadAttachAsset[]>({
     method: 'post',
     url: `${props.action}`,
     data: formData,
@@ -155,15 +186,16 @@ function handleUpload(data) {
       itemObj.progressFlag = false
       itemObj.progressPercent = 0
       // 清空上传控制文件列表
-      uploadRef.value.clearFiles()
+      uploadRef.value!.clearFiles()
     })
 }
 // 上传进度
-function handleProcess(event, item) {
-  item.progressPercent = Math.abs((event.loaded / event.total * 100).toFixed(0))
+function handleProcess(event: AxiosProgressEvent, item: UploadAttachItem) {
+  // 浏览器端上传进度事件始终带 total，断言仅为通过类型检查；run time 不变
+  item.progressPercent = Math.abs(Number((event.loaded / event.total! * 100).toFixed(0)))
 }
 // 上传成功（后端已返回 FileAsset 资产信息，直接写入 assetId 等字段）
-function handleSuccess(data, item) {
+function handleSuccess(data: UploadAttachAsset | UploadAttachAsset[], item: UploadAttachItem) {
   const d = Array.isArray(data) ? data[0] : data
   item.url = proxy.$api.loadFile(d.filePath)
   item.fileName = d.fileName
@@ -179,23 +211,23 @@ function handleSuccess(data, item) {
   emit('update:modelValue', datas.listData)
 }
 // 超出文件限制
-function handleExceed(files, fileList) {
+function handleExceed(files: File[], fileList: UploadFile[]) {
   // 清空上传控制文件列表
-  uploadRef.value.clearFiles()
+  uploadRef.value!.clearFiles()
   ElMessage.error('错误提示：超出上传最大限制数量')
 }
 // 上传失败
-function handleError(err, file, fileList) {
+function handleError(err: Error, file: UploadFile, fileList: UploadFile[]) {
   ElMessage.error(`错误提示：上传失败，${err.message}`)
 }
 // 取消上传
 function handCancel() {
   // 清空上传控制文件列表
-  uploadRef.value.clearFiles()
+  uploadRef.value!.clearFiles()
   datas.showUploadDialog = false
 }
 // 修改附件信息
-function handleUpdate(item, i) {
+function handleUpdate(item: UploadAttachItem, i: number) {
   // 赋值临时变量
   datas.options.index = i
   datas.options.fileName = item.fileName
@@ -229,11 +261,11 @@ function handleUpdateCancel() {
   datas.showUpdateDialog = false
 }
 // 下载文件
-function handleDownload(item) {
+function handleDownload(item: UploadAttachItem) {
   window.location.href = item.url
 }
 // 删除文件
-function handleRemove(item) {
+function handleRemove(item: UploadAttachItem) {
   ElMessageBox.confirm('确认要删除文件吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -246,32 +278,33 @@ function handleRemove(item) {
   }).catch(() => {})
 }
 // 转换大小
-function handleFileSize(val) {
+function handleFileSize(val: number): string | undefined {
   if (val < 1024.00)
     return `${val}B`
   else if (val >= 1024.00 && val < 1048576)
-    return `${Number.parseInt(val / 1024.00)}KB`
+    return `${Number.parseInt(String(val / 1024.00))}KB`
   else if (val >= 1048576 && val < 1073741824)
     return `${(val / 1024.00 / 1024.00).toFixed(2)}MB`
   else if (val >= 1073741824)
     return `${(val / 1024.00 / 1024.00 / 1024.00).toFixed(2)}GB`
 }
 // 设置拖拽的数据（索引）
-function dragFileStart(index) {
-  event.dataTransfer.setData('index', index)
+function dragFileStart(index: number) {
+  // dragstart 阶段全局 event 即当前 DragEvent，按运行期形状断言；setData 会把数值隐式转字符串
+  (event as DragEvent).dataTransfer!.setData('index', String(index))
 }
 // 阻止默认的拖拽行为
-function dragFileOver(event) {
+function dragFileOver(event: DragEvent) {
   event.preventDefault()
 }
 // 获取拖拽的数据
-function dropFile(event) {
-  // 文件的索引
-  const oldIndex = event.dataTransfer.getData('index')
-  const newIndex = event.target.getAttribute('key')
+function dropFile(event: DragEvent) {
+  // 文件的索引（splice 会把字符串隐式转为整数，Number 结果一致）
+  const oldIndex = event.dataTransfer!.getData('index')
+  const newIndex = (event.target as HTMLElement).getAttribute('key')
   // 重新排序数组
-  const movedImage = datas.listData.splice(oldIndex, 1)[0]
-  datas.listData.splice(newIndex, 0, movedImage)
+  const movedImage = datas.listData.splice(Number(oldIndex), 1)[0]
+  datas.listData.splice(Number(newIndex), 0, movedImage)
   datas.listData.forEach((item, i) => item.sortId = i)
 }
 
@@ -287,7 +320,8 @@ watchEffect(() => {
   if (props.modelValue.length > 0 && datas.listData.length == 0) {
     datas.listData = props.modelValue
     datas.listData.forEach((item) => {
-      if (item.url && !item.url.indexOf('http') == 0 && !item.url.indexOf('blob:http') == 0) {
+      // 等价改写：`!url.indexOf(x) == 0` 在运行期等价于 `url.indexOf(x) !== 0`（非 http/blob 开头的相对地址才加载）
+      if (item.url && item.url.indexOf('http') !== 0 && item.url.indexOf('blob:http') !== 0) {
         item.url = proxy.$api.loadFile(item.url)
       }
     })
