@@ -1,7 +1,7 @@
 <script setup>
-import { Validators } from '@/utils/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Validators } from '@/utils/shared'
 
 const route = useRoute()
 const router = useRouter()
@@ -55,7 +55,7 @@ function onSend() {
     sending.value = true
     proxy.$api.request({
       method: 'post',
-      url: '/account/manager/forgot-password',
+      url: '/api/admin/identity/account/forgot-password',
       data: { email: emailModel.email },
       success() {
         proxy.$message.success('重置密码邮件已发送，请查收。')
@@ -92,7 +92,7 @@ function onReset() {
     resetting.value = true
     proxy.$api.request({
       method: 'put',
-      url: '/account/manager/reset-password',
+      url: '/api/admin/identity/account/reset-password',
       data: { email: resetModel.email, token: resetModel.token, newPassword: resetModel.newPassword },
       success() {
         proxy.$message.success('密码重置成功，请登录')

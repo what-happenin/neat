@@ -2,7 +2,7 @@
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
-import { ManagerMenuApi } from '@/api/generated/system'
+import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 
@@ -17,7 +17,7 @@ const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
-const managerMenuApi = createApi(ManagerMenuApi)
+const menuApi = createApi(MenuApi)
 
 // 弹框可见性
 const dialogVisible = computed({
@@ -72,7 +72,7 @@ const datas = reactive({
 // 加载上级菜单树
 async function loadParentList() {
   try {
-    const res = await managerMenuApi.apiAdminManagerManagerMenusGet()
+    const res = await menuApi.apiAdminIdentityMenusGet()
     datas.parentList = res.items || res.data || res || []
   }
   catch (e) {
@@ -88,7 +88,7 @@ async function initData() {
     // 编辑模式
     try {
       datas.loading = true
-      const res = await managerMenuApi.apiAdminManagerManagerMenusNavIdGet(currentId.value)
+      const res = await menuApi.apiAdminIdentityMenusNavIdGet(currentId.value)
       datas.model = res.data || res
       // 修正 parentId null 为 0 以适配 DropdownSelect
       if (!datas.model.parentId)
@@ -138,17 +138,17 @@ async function submitForm() {
         const payload = { ...datas.model }
         // 处理 DropdownSelect 可能返回数组的情况
         if (Array.isArray(payload.parentId)) {
-          payload.parentId = payload.parentId.length > 0 ? payload.parentId[payload.parentId.length - 1] : 0
+          payload.parentId = payload.parentId.length > 0 ? payload.parentId.at(-1) : 0
         }
         if (payload.parentId === 0)
           payload.parentId = null
 
         if (currentId.value > 0) {
-          await managerMenuApi.apiAdminManagerManagerMenusNavIdPut(currentId.value, payload)
+          await menuApi.apiAdminIdentityMenusNavIdPut(currentId.value, payload)
           proxy.$message.success('保存成功')
         }
         else {
-          await managerMenuApi.apiAdminManagerManagerMenusPost(payload)
+          await menuApi.apiAdminIdentityMenusPost(payload)
           proxy.$message.success('新增成功')
         }
 

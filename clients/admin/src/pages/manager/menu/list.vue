@@ -1,7 +1,7 @@
 <script setup>
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
-import { ManagerMenuApi } from '@/api/generated/system'
+import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
@@ -10,12 +10,12 @@ import EditPage from './edit.vue'
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
-const managerMenuApi = createApi(ManagerMenuApi)
+const menuApi = createApi(MenuApi)
 
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => managerMenuApi.apiAdminManagerManagerMenusNavIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => menuApi.apiAdminIdentityMenusNavIdPatch(id, patch), (val) => { datas.loading = val })
 
 const datas = reactive({
   loading: false,
@@ -45,7 +45,7 @@ function deleteCheckAll() {
     return
   }
   confirmDelete({
-    apiMethod: () => managerMenuApi.apiAdminManagerManagerMenusDelete(ids.toString()),
+    apiMethod: () => menuApi.apiAdminIdentityMenusDelete(ids.toString()),
     successMsg: '已批量删除成功',
     onSuccess: () => {
       initData()
@@ -57,7 +57,7 @@ function deleteCheckAll() {
 // 加载上级菜单树 (用于筛选下拉)
 async function loadParentList() {
   try {
-    const res = await managerMenuApi.apiAdminManagerManagerMenusGet()
+    const res = await menuApi.apiAdminIdentityMenusGet()
     datas.parentList = res.items || res.data || res || []
   }
   catch (e) {
@@ -70,13 +70,13 @@ async function initData() {
   // 处理 DropdownSelect 可能返回数组的情况
   let pId = datas.searchParentId
   if (Array.isArray(pId))
-    pId = pId.length > 0 ? pId[pId.length - 1] : null
+    pId = pId.length > 0 ? pId.at(-1) : null
   if (pId === 0)
     pId = null
 
   // 1. 获取列表数据
   await fetchApiList({
-    apiMethod: params => managerMenuApi.apiAdminManagerManagerMenusGet(params.parentId, params.isIncludeHidden, params.keyword, params.status, undefined, undefined, undefined),
+    apiMethod: params => menuApi.apiAdminIdentityMenusGet(params.parentId, params.isIncludeHidden, params.keyword, params.status, undefined, undefined, undefined),
     params: {
       keyword: datas.keyword,
       parentId: pId, // 如果后端支持 parentId 过滤
@@ -107,7 +107,7 @@ async function updateField(id, path, val) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => managerMenuApi.apiAdminManagerManagerMenusNavIdDelete(id),
+    apiMethod: () => menuApi.apiAdminIdentityMenusNavIdDelete(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()

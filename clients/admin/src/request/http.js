@@ -82,7 +82,7 @@ service.interceptors.response.use(
     }
 
     // --- 场景 2: 网络层面的特定 URL 忽略 (Logout/Retoken 失败不重试) ---
-    if (error.config && (error.config.url.includes('/api/client/v1/auth/logout') || error.config.url.includes('/api/client/v1/auth/retoken'))) {
+    if (error.config && (error.config.url.includes('/api/auth/v1/auth/logout') || error.config.url.includes('/api/auth/v1/auth/retoken'))) {
       return Promise.reject(error)
     }
 
@@ -177,7 +177,7 @@ function handleTokenRefresh(error) {
     const refreshClient = axios.create({ baseURL: service.defaults.baseURL })
 
     return new Promise((resolve, reject) => {
-      refreshClient.post('/api/client/v1/auth/retoken', { refreshToken: tokenObj.refreshToken })
+      refreshClient.post('/api/auth/v1/auth/retoken', { refreshToken: tokenObj.refreshToken })
         .then((res) => {
           // 兼容处理：获取 data
           const data = res.data.data || res.data

@@ -1,6 +1,6 @@
 <script setup>
-import { Validators } from '@/utils/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
+import { Validators } from '@/utils/shared'
 
 const { proxy } = getCurrentInstance()
 const formRef = ref(null)
@@ -25,7 +25,7 @@ function onSubmit() {
     loading.value = true
     proxy.$api.request({
       method: 'post',
-      url: '/account/manager/register',
+      url: '/api/admin/identity/account/register',
       data: { userName: model.userName, password: model.password },
       success() {
         proxy.$message.success('注册成功，请登录')

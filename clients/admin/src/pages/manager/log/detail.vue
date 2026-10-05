@@ -1,7 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
-import { ManagerLogApi } from '@/api/generated/system'
+import { AuditLogApi } from '@/api/generated/system'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -12,7 +12,7 @@ const emits = defineEmits(['update:modelValue'])
 
 const { proxy } = getCurrentInstance()
 
-const managerLogApi = createApi(ManagerLogApi)
+const auditLogApi = createApi(AuditLogApi)
 
 const visible = computed({
   get: () => props.modelValue,
@@ -41,7 +41,7 @@ watch(() => props.modelValue, (val) => {
 async function loadData(id) {
   loading.value = true
   try {
-    const res = await managerLogApi.apiAdminManagerManagerLogsIdGet(id).then(res => res.data)
+    const res = await auditLogApi.apiAdminSystemAuditLogsIdGet(id).then(res => res.data)
     currentLog.value = res
   }
   catch (err) {

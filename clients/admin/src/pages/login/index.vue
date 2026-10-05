@@ -49,7 +49,7 @@ function submitForm(formName) {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/api/client/v1/auth/login',
+        url: '/api/auth/v1/auth/login',
         data: datas.model,
         beforeSend() {
           datas.btnLoading = true

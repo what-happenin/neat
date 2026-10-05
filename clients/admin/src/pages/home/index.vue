@@ -88,7 +88,7 @@ async function initData() {
   })
   // 加载当前管理员信息
   await proxy.$api.request({
-    url: '/account/manager/info',
+    url: '/api/admin/identity/account/info',
     success(res) {
       datas.adminInfo = res.data
     },

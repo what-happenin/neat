@@ -1,19 +1,19 @@
 <script setup>
-import * as TreeUtils from '@/utils/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
-import { ManagerRoleApi } from '@/api/generated/system'
+import { RoleApi } from '@/api/generated/system'
 import FormBox from '@/components/layout/FormBox.vue'
 import { useEnumStore } from '@/stores/enums'
+import * as TreeUtils from '@/utils/shared'
 
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const { t } = useI18n()
 const route = useRoute()
 const enumStore = useEnumStore()
-const managerRoleApi = createApi(ManagerRoleApi)
+const roleApi = createApi(RoleApi)
 const menuTreeRef = ref(null)
 const formRef = ref(null)
 
@@ -52,18 +52,18 @@ async function initData() {
   datas.loading = true
   try {
     // 1. Load Role Info (to get name)
-    const roleRes = await managerRoleApi.apiAdminManagerManagerRolesIdGet(datas.id).then(res => res.data)
+    const roleRes = await roleApi.apiAdminIdentityRolesIdGet(datas.id).then(res => res.data)
     datas.roleName = roleRes.title
     datas.model.dataScope = roleRes.dataScope
 
     // 2. Load Menu Tree
-    // 使用 ManagerRoleApi 调用
-    const menuRes = await managerRoleApi.apiAdminManagerManagerRolesMenuTreeGet().then(res => res.data)
-    console.log('MenuTree Loaded (ManagerRoleApi):', menuRes)
+    // 使用 RoleApi 调用
+    const menuRes = await roleApi.apiAdminIdentityRolesMenuTreeGet().then(res => res.data)
+    console.log('MenuTree Loaded (RoleApi):', menuRes)
     const rawTree = menuRes || []
 
     // 3. Parse Authorized Permissions
-    const authRes = await managerRoleApi.apiAdminManagerManagerRolesIdAuthorizeGet(datas.id).then(res => res.data)
+    const authRes = await roleApi.apiAdminIdentityRolesIdAuthorizeGet(datas.id).then(res => res.data)
     const rawMenuIds = authRes.menuIds || []
     const authorizedPerms = new Set()
 
@@ -200,7 +200,7 @@ async function submitForm() {
     datas.model.roleId = datas.id
     datas.model.menuIds = Array.from(new Set(selectedPerms))
 
-    await managerRoleApi.apiAdminManagerManagerRolesIdAuthorizePut(datas.id, datas.model)
+    await roleApi.apiAdminIdentityRolesIdAuthorizePut(datas.id, datas.model)
     proxy.$message.success(t('common.tips.saveSuccess'))
     // proxy.$common.back()
   }

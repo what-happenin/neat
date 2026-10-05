@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
-import { ManagerLogApi } from '@/api/generated/system'
+import { AuditLogApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
@@ -13,7 +13,7 @@ import Detail from './detail.vue'
 const { proxy } = getCurrentInstance()
 const { t } = useI18n()
 const proTableRef = ref(null)
-const managerLogApi = createApi(ManagerLogApi)
+const auditLogApi = createApi(AuditLogApi)
 
 // 分页与列表助手
 const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
@@ -98,7 +98,7 @@ function buildListParams() {
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => managerLogApi.apiAdminManagerManagerLogsGet(params.startTime, params.endTime, params.logStatus, undefined, undefined, undefined, params.method, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => auditLogApi.apiAdminSystemAuditLogsGet(undefined, params.startTime, params.endTime, params.logStatus, undefined, undefined, undefined, params.method, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -147,7 +147,7 @@ function deleteCheckAll() {
     type: 'warning',
   }).then(() => {
     // 调用清理接口
-    managerLogApi.apiAdminManagerManagerLogsDelete({ params: { daysAgo: 30 } }).then(() => {
+    auditLogApi.apiAdminSystemAuditLogsDelete().then(() => {
       proxy.$message.success('清理成功')
       initData() // 重新加载列表
     })

@@ -1,7 +1,7 @@
 <script setup>
-import { Validators } from '@/utils/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { Validators } from '@/utils/shared'
 import { useUserStore } from '../../stores/user.js'
 
 const { proxy } = getCurrentInstance()
@@ -55,7 +55,7 @@ function submitForm() {
     if (valid) {
       proxy.$api.request({
         method: 'put',
-        url: '/account/manager/password',
+        url: '/api/admin/identity/account/password',
         data: datas.model,
         successMsg: '修改密码成功，请使用新密码登录',
         beforeSend() {

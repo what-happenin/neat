@@ -1,6 +1,6 @@
 <script setup>
-import { Validators } from '@/utils/shared'
 import { getCurrentInstance, reactive, ref } from 'vue'
+import { Validators } from '@/utils/shared'
 import FormBox from '../../components/layout/FormBox.vue'
 import { useUserStore } from '../../stores/user.js'
 
@@ -54,7 +54,7 @@ function submitForm() {
     if (valid) {
       proxy.$api.request({
         method: 'put',
-        url: '/account/manager/password',
+        url: '/api/admin/identity/account/password',
         data: datas.model,
         successMsg: '修改密码已成功',
         beforeSend() {

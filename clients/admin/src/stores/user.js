@@ -53,7 +53,7 @@ export const useUserStore = defineStore('userStore', {
       // 调用后端注销接口
       try {
         await http.request({
-          url: '/api/client/v1/auth/logout',
+          url: '/api/auth/v1/auth/logout',
           method: 'post',
         })
       }

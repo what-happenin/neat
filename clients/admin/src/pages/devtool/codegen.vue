@@ -43,7 +43,7 @@ onMounted(() => {
 
 async function loadEntities() {
   try {
-    const res = await codeGenApi.apiDevCodeGenEntitiesGet()
+    const res = await codeGenApi.apiAdminSystemCodeGenEntitiesGet()
     entities.value = res.data || res
   }
   catch (err) {
@@ -86,7 +86,7 @@ async function handlePreview() {
 
   loading.value = true
   try {
-    const res = await codeGenApi.apiDevCodeGenPreviewPost(config)
+    const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(config)
     previewResults.value = res.data || res
     if (previewResults.value.length > 0) {
       activeTab.value = previewResults.value[0].fileName
@@ -115,7 +115,7 @@ async function handleGenerate() {
     })
 
     generating.value = true
-    await codeGenApi.apiDevCodeGenGeneratePost(config)
+    await codeGenApi.apiAdminSystemCodeGenGeneratePost(config)
     ElMessage.success('代码生成成功！请在VS Code中查看生成的代码。')
   }
   catch (err) {

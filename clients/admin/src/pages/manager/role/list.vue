@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
-import { ManagerRoleApi } from '@/api/generated/system'
+import { RoleApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
@@ -15,13 +15,13 @@ const { proxy } = getCurrentInstance()
 const { t } = useI18n()
 const enumStore = useEnumStore()
 const proTableRef = ref(null)
-const managerRoleApi = createApi(ManagerRoleApi)
+const roleApi = createApi(RoleApi)
 
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
 const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => managerRoleApi.apiAdminManagerManagerRolesIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => roleApi.apiAdminIdentityRolesIdPatch(id, patch), (val) => { datas.loading = val })
 
 // 定义属性
 const datas = reactive({
@@ -75,7 +75,7 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: params => managerRoleApi.apiAdminManagerManagerRolesGet(params.isActive, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => roleApi.apiAdminIdentityRolesGet(params.isActive, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -144,7 +144,7 @@ function selectableRow(row, index) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => managerRoleApi.apiAdminManagerManagerRolesBatchDelete([id]),
+    apiMethod: () => roleApi.apiAdminIdentityRolesBatchDelete([id]),
     message: t('common.confirmDelete'),
     onSuccess: initData,
   })
@@ -158,7 +158,7 @@ function deleteCheckAll() {
   }
   const ids = datas.multipleSelection.map(item => item.id)
   confirmDelete({
-    apiMethod: () => managerRoleApi.apiAdminManagerManagerRolesBatchDelete(ids),
+    apiMethod: () => roleApi.apiAdminIdentityRolesBatchDelete(ids),
     message: t('common.confirmDelete'),
     onSuccess: () => {
       proTableRef.value?.clearSelection()

@@ -1,13 +1,13 @@
 <script setup>
-import { Validators } from '@/utils/shared'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
-import { ManagerApi, ManagerRoleApi, SysOrgApi } from '@/api/generated/system'
+import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 import { useEnumStore } from '@/stores/enums'
+import { Validators } from '@/utils/shared'
 
 // 接收props传值
 const props = defineProps({
@@ -22,9 +22,9 @@ const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
 const statusOptions = ref([])
 const enumStore = useEnumStore()
-const managerApi = createApi(ManagerApi)
-const managerRoleApi = createApi(ManagerRoleApi)
-const sysOrgApi = createApi(SysOrgApi)
+const identityUserApi = createApi(IdentityUserApi)
+const roleApi = createApi(RoleApi)
+const orgApi = createApi(OrgApi)
 
 // 默认模型工厂
 function createDefaultModel(id = 0) {
@@ -101,13 +101,13 @@ async function initData() {
   datas.loading = true
   try {
     const promises = [
-      managerRoleApi.apiAdminManagerManagerRolesViewTopGet(500).then(res => datas.roleList = res.data),
-      sysOrgApi.apiSystemSysOrgTreeGet(undefined, true, undefined).then(res => datas.orgList = res.data || []),
+      roleApi.apiAdminIdentityRolesViewTopGet(500).then(res => datas.roleList = res.data),
+      orgApi.apiAdminIdentityOrgTreeGet(undefined, true, undefined).then(res => datas.orgList = res.data || []),
       enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res),
     ]
 
     if (props.id) {
-      promises.push(managerApi.apiAdminManagerManagersIdGet(props.id).then(res => datas.model = res.data))
+      promises.push(identityUserApi.apiAdminIdentityIdentityUsersIdGet(props.id).then(res => datas.model = res.data))
     }
 
     await Promise.all(promises)
@@ -131,12 +131,12 @@ function submitForm() {
 
       try {
         if (isEdit) {
-          await managerApi.apiAdminManagerManagersIdPut(payload.id, payload)
+          await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload)
           proxy.$message.success('修改成功')
           proxy.$common.linkUrl('/manager/list')
         }
         else {
-          await managerApi.apiAdminManagerManagersPost(payload)
+          await identityUserApi.apiAdminIdentityIdentityUsersPost(payload)
           proxy.$message.success('新增成功')
           editFormRef.value.form.resetFields()
         }

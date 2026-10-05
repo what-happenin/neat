@@ -28,7 +28,7 @@ const datas = reactive({
 })
 function initData() {
   proxy.$api.request({
-    url: `/api/admin/system/verify-codes?t=${new Date().getTime()}`,
+    url: `/api/admin/system/verify-codes?t=${Date.now()}`,
     success(res) { datas.model.codeKey = res.data.key; datas.imgSrc = res.data.data },
   })
 }
@@ -39,7 +39,7 @@ function submitForm() {
     if (valid) {
       proxy.$api.request({
         method: 'post',
-        url: '/api/client/v1/auth/login',
+        url: '/api/auth/v1/auth/login',
         data: datas.model,
         beforeSend() { datas.btnLoading = true },
         success(res) {

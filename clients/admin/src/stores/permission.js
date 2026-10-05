@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { createApi } from '@/api/client-factory'
-import { ManagerMenuApi } from '@/api/generated/system'
+import { MenuApi } from '@/api/generated/system'
 import router from '../router'
 
 // 导入 pages 目录下所有的 vue 文件
@@ -8,7 +8,7 @@ const modules = import.meta.glob('../pages/**/*.vue')
 
 // 惰性实例化：permission 在初始模块图中，直接 createApi 会触发循环依赖
 let menuApi = null
-const getMenuApi = () => menuApi || (menuApi = createApi(ManagerMenuApi))
+const getMenuApi = () => menuApi || (menuApi = createApi(MenuApi))
 
 export const usePermissionStore = defineStore('permissionStore', {
   state: () => ({
@@ -25,7 +25,7 @@ export const usePermissionStore = defineStore('permissionStore', {
         return true
 
       try {
-        const res = await getMenuApi().accountManagerMenuGet()
+        const res = await getMenuApi().apiAdminIdentityAccountMenuGet()
         // 修复: http.js 直接返回 response.data，所以 res 是数组。
         // 如果它被包装了，res.data 将是数组。
         // 为了稳健性，我们处理这两种情况。

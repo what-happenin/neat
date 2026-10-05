@@ -3,7 +3,7 @@ import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
 import { createApi } from '@/api/client-factory'
-import { ManagerApi, ManagerRoleApi, SysOrgApi } from '@/api/generated/system'
+import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
@@ -19,9 +19,9 @@ const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
 const statusOptions = ref([])
 const enumStore = useEnumStore()
-const managerApi = createApi(ManagerApi)
-const managerRoleApi = createApi(ManagerRoleApi)
-const sysOrgApi = createApi(SysOrgApi)
+const identityUserApi = createApi(IdentityUserApi)
+const roleApi = createApi(RoleApi)
+const orgApi = createApi(OrgApi)
 
 // 分页与列表助手
 const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
@@ -65,7 +65,7 @@ function isLocked(row) {
 // 加载筛选用的组织树
 async function loadOrgList() {
   try {
-    const res = await sysOrgApi.apiSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data)
+    const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data)
     datas.orgList = res.items || []
   }
   catch (e) {
@@ -76,7 +76,7 @@ async function loadOrgList() {
 // 加载角色列表
 async function loadRoles() {
   try {
-    const res = await managerRoleApi.apiAdminManagerManagerRolesViewTopGet(500).then(res => res.data)
+    const res = await roleApi.apiAdminIdentityRolesViewTopGet(500).then(res => res.data)
     datas.roleList = res || []
   }
   catch (e) {
@@ -135,7 +135,7 @@ function buildListParams() {
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => managerApi.apiAdminManagerManagersGet(params.RoleId, params.OrgId, params.CreateTimeStart, params.CreateTimeEnd, params.LoginTimeStart, params.LoginTimeEnd, params.IsLocked, undefined, params.Keyword, params.Status, params.OrderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => identityUserApi.apiAdminIdentityIdentityUsersGet(params.RoleId, params.OrgId, params.CreateTimeStart, params.CreateTimeEnd, params.LoginTimeStart, params.LoginTimeEnd, params.IsLocked, undefined, params.Keyword, params.Status, params.OrderBy, undefined, undefined, params.pageIndex, params.pageSize),
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
@@ -151,7 +151,7 @@ async function initData() {
 // 导出
 async function handleExport(format = 'xlsx') {
   await exportFile({
-    url: '/api/admin/manager/managers/export',
+    url: '/api/admin/identity/IdentityUsers/export',
     params: { ...buildListParams(), Format: format },
     onBefore: () => { datas.exportLoading = true },
     onSuccess: (fileName) => {
@@ -181,7 +181,7 @@ function handleUnlock(id) {
     cancelButtonText: '取消',
     type: 'warning',
   }).then(() => {
-    managerApi.apiAdminManagerManagersIdUnlockPost(id).then(() => {
+    identityUserApi.apiAdminIdentityIdentityUsersIdUnlockPost(id).then(() => {
       proxy.$message.success('解锁成功')
       initData()
     })
@@ -196,7 +196,7 @@ async function deleteByIds(ids) {
   }
 
   confirmDelete({
-    apiMethod: () => managerApi.apiAdminManagerManagersBatchDelete(ids),
+    apiMethod: () => identityUserApi.apiAdminIdentityIdentityUsersBatchDelete(ids),
     successMsg: '删除成功',
     onSuccess: () => {
       tableRef.value?.clearSelection?.()
@@ -223,7 +223,7 @@ async function handleBatchStatus() {
   if (!ids.length)
     return
 
-  await managerApi.apiAdminManagerManagersStatusBatchPatch({ ids, status }).then(() => {
+  await identityUserApi.apiAdminIdentityIdentityUsersStatusBatchPatch({ ids, status }).then(() => {
     proxy.$message.success('更新成功')
     datas.batchStatusDialogVisible = false
     tableRef.value?.clearSelection?.()
@@ -516,8 +516,8 @@ function getStatusType(val) {
     <ImportDialog
       v-model="datas.importDialogVisible"
       title="导入管理员"
-      import-url="/api/admin/manager/managers/import"
-      template-url="/api/admin/manager/managers/import/template"
+      import-url="/api/admin/identity/IdentityUsers/import"
+      template-url="/api/admin/identity/IdentityUsers/import/template"
       @success="handleImportSuccess"
     />
 

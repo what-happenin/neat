@@ -1,7 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
-import { SysOrgApi } from '@/api/generated/system'
+import { OrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import FormBox from '@/components/layout/FormBox.vue'
 
@@ -16,7 +16,7 @@ const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
-const sysOrgApi = createApi(SysOrgApi)
+const orgApi = createApi(OrgApi)
 
 // 弹框可见性
 const dialogVisible = computed({
@@ -57,7 +57,7 @@ const datas = reactive({
 // 加载上级组织树 (使用 lightweight options)
 async function loadParentList() {
   try {
-    const res = await sysOrgApi.apiAdminSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data) // 仅加载启用的作为父级候选项
+    const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data) // 仅加载启用的作为父级候选项
     datas.parentList = res.items || []
   }
   catch (e) {
@@ -73,7 +73,7 @@ async function initData() {
   if (currentId.value > 0) {
     datas.loading = true
     try {
-      const res = await sysOrgApi.apiAdminSystemSysOrgIdGet(currentId.value).then(res => res.data)
+      const res = await orgApi.apiAdminIdentityOrgIdGet(currentId.value).then(res => res.data)
       datas.model = res
       // 修正 parentId null 为 0 以适配 DropdownSelect (视组件实现而定)
       if (!datas.model.parentId)
@@ -121,17 +121,17 @@ function submitForm() {
       const payload = { ...datas.model }
       // 处理 DropdownSelect 可能返回数组的情况
       if (Array.isArray(payload.parentId)) {
-        payload.parentId = payload.parentId.length > 0 ? payload.parentId[payload.parentId.length - 1] : 0
+        payload.parentId = payload.parentId.length > 0 ? payload.parentId.at(-1) : 0
       }
       if (payload.parentId === 0)
         payload.parentId = null // 后端通常用 null 表示根节点
 
       if (currentId.value > 0) {
-        await sysOrgApi.apiAdminSystemSysOrgIdPut(currentId.value, payload)
+        await orgApi.apiAdminIdentityOrgIdPut(currentId.value, payload)
         proxy.$message.success('修改成功')
       }
       else {
-        await sysOrgApi.apiAdminSystemSysOrgPost(payload)
+        await orgApi.apiAdminIdentityOrgPost(payload)
         proxy.$message.success('新增成功')
       }
       emits('saved')

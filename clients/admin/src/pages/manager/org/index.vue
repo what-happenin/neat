@@ -1,7 +1,7 @@
 <script setup>
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
-import { SysOrgApi } from '@/api/generated/system'
+import { OrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ToolbarBox from '@/components/layout/ToolbarBox.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
@@ -10,7 +10,7 @@ import EditPage from './edit.vue'
 // 获取全局属性
 const { proxy } = getCurrentInstance()
 const tableRef = ref(null)
-const sysOrgApi = createApi(SysOrgApi)
+const orgApi = createApi(OrgApi)
 
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
@@ -31,12 +31,12 @@ const datas = reactive({
   parentId: null,
 })
 
-const { patchField } = usePatchField((id, patch) => sysOrgApi.apiAdminSystemSysOrgIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField((id, patch) => orgApi.apiAdminIdentityOrgIdPatch(id, patch), (val) => { datas.loading = val })
 
 // 加载筛选用的组织树
 async function loadParentList() {
   try {
-    const res = await sysOrgApi.apiAdminSystemSysOrgOptionsGet(undefined, undefined, true).then(res => res.data)
+    const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data)
     datas.parentList = res.items || []
   }
   catch (e) {
@@ -49,12 +49,12 @@ async function initData() {
   // 处理 DropdownSelect 可能返回数组的情况
   let pId = datas.searchParentId
   if (Array.isArray(pId))
-    pId = pId.length > 0 ? pId[pId.length - 1] : null
+    pId = pId.length > 0 ? pId.at(-1) : null
   if (pId === 0)
     pId = null
 
   await fetchApiList({
-    apiMethod: params => sysOrgApi.apiAdminSystemSysOrgTreeGet(params.keyword, params.isActive, params.parentId),
+    apiMethod: params => orgApi.apiAdminIdentityOrgTreeGet(params.keyword, params.isActive, params.parentId),
     params: {
       keyword: datas.keyword,
       isActive: datas.searchActive,
@@ -84,7 +84,7 @@ async function updateField(id, path, val) {
 // 单个删除
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => sysOrgApi.apiAdminSystemSysOrgIdDelete(id),
+    apiMethod: () => orgApi.apiAdminIdentityOrgIdDelete(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       initData()
