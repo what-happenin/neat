@@ -1,14 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
-using Services.Dev;
 using Domain.Dtos.Dev;
+using Contracts;
 
-namespace Web.Controllers.Dev
+namespace Web.Areas.Admin.Controllers.System
 {
     /// <summary>
     /// 代码生成器控制器
     /// </summary>
-    [Area("Dev")]
-    [Route("api/dev/[controller]")]
+    [Area("Admin")]
+    [Route("api/admin/system/code-gen")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     public class CodeGenController : ControllerBase

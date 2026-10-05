@@ -6,7 +6,6 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Context;
 using DataAccess.Seeders;
-using Services.Dev;
 
 // 1. 初始化 Serilog (Bootstrap Logger) - 确保在 host 构建前就能记录日志
 Log.Logger = new LoggerConfiguration()
@@ -77,14 +76,8 @@ try
     builder.Services.AddHealthCheckModule();
     builder.Services.AddCustomLocalization(builder.Environment);
 
-    // 注册项目业务服务
+    // 注册项目业务服务 (含代码生成器 CodeGenService，由 Service 后缀自动注册)
     builder.Services.AddProjectServices();
-
-    // 注册 DevTools 服务 (仅开发环境)
-    if (builder.Environment.IsDevelopment())
-    {
-        builder.Services.AddTransient<ICodeGenService, CodeGenService>();
-    }
 
     // 配置反向代理头
     builder.Services.AddForwardedHeadersConfiguration();
