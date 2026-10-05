@@ -17,10 +17,13 @@ namespace Domain.Dtos.Auth
         /// <summary>
         /// 登录密码
         /// </summary>
+        /// <remarks>
+        /// 复杂度不做硬编码：由 IdentityUserService.AddAsync 统一走 IPasswordComplexityValidator 校验，
+        /// 档位读取配置 IdentitySettings:Password:ComplexityLevel（NONE/LOW/MEDIUM/HIGH，默认 MEDIUM），便于按环境调整。
+        /// </remarks>
         [Required]
         [DataType(DataType.Password)]
-        [MinLength(8, ErrorMessage = "密码长度不能少于8位")]
-        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$", ErrorMessage = "密码需包含大写、小写、数字和符号，且长度≥8")]
+        [MaxLength(128, ErrorMessage = "密码长度不能超过128位")]
         public string Password { get; set; } = default;
     }
 

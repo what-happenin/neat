@@ -440,13 +440,26 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 查询当前用户最近登录记录（个人中心"最近登录"）
-        /// 示例：GET /api/admin/identity/account/login-logs?limit=10
+        /// 分页查询当前用户登录记录（个人中心"最近登录"）
+        /// 示例：GET /api/admin/identity/account/login-logs?pageIndex=1&amp;pageSize=10
         /// </summary>
         [HttpGet("/api/admin/identity/account/login-logs")]
         [Authorize]
-        public async Task<IActionResult> GetLoginLogs([FromQuery] int limit = 10)
-            => Ok(await _loginLogService.GetRecentAsync(_currentUserService.GetUserId(), limit));
+        public async Task<IActionResult> GetLoginLogs([FromQuery] PageParameter pageParam)
+        {
+            var page = await _loginLogService.GetUserPageAsync(pageParam, _currentUserService.GetUserId());
+
+            var paginationMetadata = new
+            {
+                totalCount = page.TotalCount,
+                pageSize = page.PageSize,
+                pageIndex = page.PageIndex,
+                totalPages = page.TotalPages
+            };
+            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+
+            return Ok(page.Items);
+        }
         #endregion
     }
 }

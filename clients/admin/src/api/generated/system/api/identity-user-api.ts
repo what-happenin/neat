@@ -180,12 +180,13 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
-         * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
-         * @param {number} [limit] 
+         * @summary 分页查询当前用户登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?pageIndex=1&pageSize=10
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityAccountLoginLogsGet: async (limit?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminIdentityAccountLoginLogsGet: async (pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/identity/account/login-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -202,8 +203,12 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-            if (limit !== undefined) {
-                localVarQueryParameter['limit'] = limit;
+            if (pageIndex !== undefined) {
+                localVarQueryParameter['PageIndex'] = pageIndex;
+            }
+
+            if (pageSize !== undefined) {
+                localVarQueryParameter['PageSize'] = pageSize;
             }
 
 
@@ -1174,13 +1179,14 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
-         * @param {number} [limit] 
+         * @summary 分页查询当前用户登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?pageIndex=1&pageSize=10
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminIdentityAccountLoginLogsGet(limit?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountLoginLogsGet(limit, options);
+        async apiAdminIdentityAccountLoginLogsGet(pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountLoginLogsGet(pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountLoginLogsGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -1509,13 +1515,14 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
-         * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
-         * @param {number} [limit] 
+         * @summary 分页查询当前用户登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?pageIndex=1&pageSize=10
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityAccountLoginLogsGet(limit?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminIdentityAccountLoginLogsGet(limit, options).then((request) => request(axios, basePath));
+        apiAdminIdentityAccountLoginLogsGet(pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountLoginLogsGet(pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1790,14 +1797,15 @@ export class IdentityUserApi extends BaseAPI {
 
     /**
      * 
-     * @summary 查询当前用户最近登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?limit=10
-     * @param {number} [limit] 
+     * @summary 分页查询当前用户登录记录（个人中心\"最近登录\"）  示例：GET /api/admin/identity/account/login-logs?pageIndex=1&pageSize=10
+     * @param {number} [pageIndex] 
+     * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof IdentityUserApi
      */
-    public apiAdminIdentityAccountLoginLogsGet(limit?: number, options?: AxiosRequestConfig) {
-        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountLoginLogsGet(limit, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminIdentityAccountLoginLogsGet(pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountLoginLogsGet(pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

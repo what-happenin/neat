@@ -19,7 +19,8 @@ const rules = {
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    Validators.passwordComplexity,
+    // 复杂度以后端配置为准（IdentitySettings:Password:ComplexityLevel，默认 MEDIUM），前端按同档预校验
+    Validators.passwordMedium,
   ],
 }
 
@@ -62,7 +63,7 @@ async function onSubmit() {
               v-model="model.password"
               show-password
               type="password"
-              placeholder="请设置密码（8位以上含大小写字母数字及符号）"
+              placeholder="请设置密码（至少8位，含字母和数字）"
               prefix-icon="Lock"
               autocomplete="new-password"
             />

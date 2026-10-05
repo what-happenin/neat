@@ -19,12 +19,12 @@ namespace Contracts
         Task RecordAsync(LoginLogDto log);
 
         /// <summary>
-        /// 查询指定用户最近的登录日志（个人中心"最近登录"）
+        /// 分页查询指定用户的登录日志（个人中心"最近登录"）
         /// </summary>
+        /// <param name="pageParam">分页参数</param>
         /// <param name="userId">用户ID</param>
-        /// <param name="take">返回条数，默认 10 条</param>
-        /// <returns>按登录时间倒序的登录日志</returns>
-        Task<List<LoginLogDto>> GetRecentAsync(int userId, int take = 10);
+        /// <returns>该用户登录日志分页结果（按登录时间倒序）</returns>
+        Task<PaginationList<LoginLogDto>> GetUserPageAsync(PageParameter pageParam, int userId);
 
         /// <summary>
         /// 后台分页查询登录日志

@@ -48,34 +48,36 @@ namespace Services.Modules.System
             }
         }
 
-        /// <summary>查询指定用户最近的登录日志（个人中心"最近登录"）</summary>
-        public async Task<List<LoginLogDto>> GetRecentAsync(int userId, int take = 10)
+        /// <summary>分页查询指定用户的登录日志（个人中心"最近登录"）</summary>
+        public async Task<PaginationList<LoginLogDto>> GetUserPageAsync(PageParameter pageParam, int userId)
         {
             if (userId <= 0)
             {
-                return [];
+                return PaginationList<LoginLogDto>.Create(pageParam.PageIndex, pageParam.PageSize, 0, []);
             }
 
-            var size = take is <= 0 or > 100 ? 10 : take;
-
-            return await _context.Set<LoginLog>()
+            var query = _context.Set<LoginLog>()
                 .AsNoTracking()
                 .Where(x => x.UserId == userId)
                 .OrderByDescending(x => x.LoginTime)
-                .ThenByDescending(x => x.Id)
-                .Select(static x => new LoginLogDto
-                {
-                    Id = x.Id,
-                    UserId = x.UserId,
-                    UserName = x.UserName,
-                    LoginType = x.LoginType,
-                    IsSuccess = x.IsSuccess,
-                    FailReason = x.FailReason,
-                    Ip = x.Ip,
-                    UserAgent = x.UserAgent,
-                    LoginTime = x.LoginTime
-                })
-                .ToListAsync();
+                .ThenByDescending(x => x.Id);
+
+            var page = await PaginationList<LoginLog>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
+
+            var items = page.Items.Select(static x => new LoginLogDto
+            {
+                Id = x.Id,
+                UserId = x.UserId,
+                UserName = x.UserName,
+                LoginType = x.LoginType,
+                IsSuccess = x.IsSuccess,
+                FailReason = x.FailReason,
+                Ip = x.Ip,
+                UserAgent = x.UserAgent,
+                LoginTime = x.LoginTime
+            }).ToList();
+
+            return PaginationList<LoginLogDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, items);
         }
 
         /// <summary>后台分页查询登录日志（支持登录标识与结果筛选）</summary>
