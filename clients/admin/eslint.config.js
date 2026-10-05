@@ -20,6 +20,8 @@ export default antfu({
       multiline: { max: 1 },
     }],
     'no-undef': 'off',
+    // 待回收（独立议题）：开启后暴露 62 条存量未使用变量/参数（多为遗留 catch(e) 与迁移后失效的分页回调），
+    // 需逐个确认是否被模板引用，避免误删，故本次改造不顺手回收。
     'unused-imports/no-unused-vars': 'off',
     'no-unused-vars': 'off',
     'regexp/no-super-linear-backtracking': 'off',
@@ -34,7 +36,7 @@ export default antfu({
     'style/no-tabs': 'off',
     'style/indent': 'off',
     'style/max-statements-per-line': 'off',
-    
+
     // Legacy Code Fixes
     'vue/no-deprecated-v-on-native-modifier': 'off',
     'vue/require-prop-type-constructor': 'off',
@@ -54,7 +56,6 @@ export default antfu({
     'array-callback-return': 'off',
     'no-eval': 'off',
     'vue/no-v-text-v-html-on-component': 'off',
-    'ts/ban-ts-comment': 'off',
     'ts/no-empty-object-type': 'off',
     'vue/no-unused-refs': 'off',
   },

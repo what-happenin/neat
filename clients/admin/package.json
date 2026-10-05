@@ -12,7 +12,9 @@
     "gen:auth": "openapi-generator-cli generate -i http://localhost:5200/swagger/auth/swagger.json -g typescript-axios -o ./src/api/generated/auth -t ./scripts/gen/templates --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=model,supportsES6=true",
     "gen:all": "pnpm gen:system && pnpm gen:auth",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "type-check": "vue-tsc --noEmit",
+    "check": "pnpm lint && pnpm type-check"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -39,6 +41,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "typescript": "^5.9.3",
-    "vite": "^5.0.0"
+    "vite": "^5.0.0",
+    "vue-tsc": "^3.3.12"
   }
 }
