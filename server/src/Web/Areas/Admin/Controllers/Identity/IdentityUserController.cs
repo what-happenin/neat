@@ -31,7 +31,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         private readonly ILogger<IdentityUserController> _logger = logger;
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
 
-        #region 管理员调用接口==========================
+        #region CRUD接口==========================
         /// <summary>
         /// 根据ID获取数据
         /// 示例：/admin/manager/1

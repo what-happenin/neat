@@ -26,7 +26,7 @@ namespace Web.Extensions
                 // 后台管理端按模块目录细分为 4 个子组（控制器仍统一标注 GroupName = "admin"，
                 // 由 DocInclusionPredicate 依据路由中的模块段分流，避免逐个控制器改标注）
                 options.SwaggerDoc("admin-system", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 系统管理" });
-                options.SwaggerDoc("admin-identity", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 身份认证" });
+                options.SwaggerDoc("admin-identity", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 账号管理" });
                 options.SwaggerDoc("admin-notification", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - 消息通知" });
                 options.SwaggerDoc("admin-oauth", new OpenApiInfo { Version = "v1.0", Title = "后台管理 - OAuth 授权" });
 
@@ -109,7 +109,7 @@ namespace Web.Extensions
         /// 从接口相对路径解析后台管理端的模块段，用于把 admin 大组分流到 admin-{module} 子组。
         /// 常规路由形如 api/admin/{module}/{resource}；少数绝对路由（如 account/manager/register）
         /// 无 api/admin 前缀，按路径中出现的模块名归类；都无法识别时归入 system。
-        /// 身份域控制器路由为 api/admin/identity/...，直接匹配 admin-identity（身份认证）分组。
+        /// 身份域控制器路由为 api/admin/identity/...，直接匹配 admin-identity（账号管理）分组。
         /// </summary>
         private static string ResolveAdminModule(string? relativePath)
         {
@@ -137,7 +137,7 @@ namespace Web.Extensions
             app.UseSwaggerUI(static c =>
             {
                 c.SwaggerEndpoint($"/swagger/admin-system/swagger.json", "后台管理 - 系统管理");
-                c.SwaggerEndpoint($"/swagger/admin-identity/swagger.json", "后台管理 - 身份认证");
+                c.SwaggerEndpoint($"/swagger/admin-identity/swagger.json", "后台管理 - 账号管理");
                 c.SwaggerEndpoint($"/swagger/admin-notification/swagger.json", "后台管理 - 消息通知");
                 c.SwaggerEndpoint($"/swagger/admin-oauth/swagger.json", "后台管理 - OAuth 授权");
                 c.SwaggerEndpoint($"/swagger/auth/swagger.json", "通用认证（前后台共用）");
