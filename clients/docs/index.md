@@ -11,7 +11,7 @@ hero:
       link: /guide/intro/快速开始
     - theme: alt
       text: 开发规范
-      link: /architecture/standards/核心开发原则
+      link: /architecture/standards/
     - theme: alt
       text: 模板化 SOP
       link: /architecture/template/项目模板化实施手册
@@ -19,7 +19,7 @@ hero:
 features:
   - title: 开发规范 (Standards)
     details: 统一的代码风格、API 设计、配置口径与 Git 协作流程，降低长期维护成本。
-    link: /architecture/standards/核心开发原则
+    link: /architecture/standards/
   - title: 开发指南 (Guide)
     details: 开箱即用的基础设施：结构化日志、缓存、OSS、AI 集成、异常处理与限流。
     link: /guide/
