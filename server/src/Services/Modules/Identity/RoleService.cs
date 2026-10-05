@@ -3,6 +3,7 @@ using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Extensions;
 using DataAccess.Database;
+using Contracts.Auth;
 using Contracts.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

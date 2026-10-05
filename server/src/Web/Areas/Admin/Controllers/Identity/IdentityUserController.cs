@@ -4,7 +4,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Contracts.Identity;
+using Contracts.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -305,8 +305,14 @@ namespace Web.Areas.Admin.Controllers.Identity
                 return ValidationProblem(ModelState);
             }
 
-            var result = await _IdentityUserService.RegisterAsync(dto);
-            return Ok(result);
+            var created = await _IdentityUserService.RegisterAsync(dto);
+
+            // 公开接口只回传必要的账号标识：避免匿名调用方拿到组织、状态、审计等内部字段
+            return Ok(new UserRegisterResultDto
+            {
+                Id = created.Id,
+                UserName = created.UserName
+            });
         }
 
         /// <summary>

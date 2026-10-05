@@ -1,6 +1,6 @@
 using Web.Handler;
 using Core.Constants;
-using Contracts.Identity;
+using Contracts.Auth;
 using DataAccess.Database;
 using Domain.Dtos.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

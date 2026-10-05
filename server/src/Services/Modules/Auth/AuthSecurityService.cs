@@ -1,22 +1,22 @@
 using Core.Constants;
 using Core.Infrastructure.Cache;
-using Contracts.Identity;
+using Contracts.Auth;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Services.Modules.Identity
+namespace Services.Modules.Auth
 {
     /// <summary>
     /// 认证安全服务实现：全局踢出时间戳 + 在线会话 + 登录失败计数
     /// </summary>
     /// <remarks>
     /// [L0 系统管理服务]
-    /// 1. 踢出时间戳：<c>auth:kickout:user:{userId}</c>，鉴权链路比对令牌 iat，早于时间戳即判失效
-    /// 2. 会话集合：<c>auth:sessions:{userId}</c>，承载"在线设备/踢出指定设备"
-    /// 3. 会话级吊销：<c>auth:revoked:session:{jti}</c>，保证被踢设备的 access token 立即失效
+    /// 1. 踢出时间戳：auth:kickout:user:{userId}，鉴权链路比对令牌 iat，早于时间戳即判失效
+    /// 2. 会话集合：auth:sessions:{userId}，承载"在线设备/踢出指定设备"
+    /// 3. 会话级吊销：auth:revoked:session:{jti}，保证被踢设备的 access token 立即失效
     /// </remarks>
     public class AuthSecurityService(
         AppDbContext context,
@@ -36,7 +36,7 @@ namespace Services.Modules.Identity
         /// <summary>最大会话数（兜底 20，避免配置为 0 时清空所有会话）</summary>
         private int MaxSessions => _securityOptions.MaxSessions > 0 ? _securityOptions.MaxSessions : 20;
 
-        /// <inheritdoc />
+        /// <summary>强制用户下线：写踢出时间戳、吊销全部会话并清除权限缓存</summary>
         public async Task KickoutAsync(int userId, string? reason = null)
         {
             if (userId <= 0)
@@ -52,7 +52,7 @@ namespace Services.Modules.Identity
             _logger.LogInformation("[Auth] 用户 {UserId} 强制下线，原因：{Reason}", userId, reason ?? "未指定");
         }
 
-        /// <inheritdoc />
+        /// <summary>判断令牌是否已被踢出（比对踢出时间戳与会话吊销标记）</summary>
         public async Task<bool> IsTokenRevokedAsync(int userId, string? sessionId, long issuedAt)
         {
             if (userId <= 0)
@@ -78,7 +78,7 @@ namespace Services.Modules.Identity
             return false;
         }
 
-        /// <inheritdoc />
+        /// <summary>登记在线会话（超出上限时淘汰最早登录的会话）</summary>
         public async Task RegisterSessionAsync(AuthSessionDto session, DateTime expiredTime)
         {
             if (session.UserId <= 0 || string.IsNullOrWhiteSpace(session.SessionId))
@@ -98,7 +98,7 @@ namespace Services.Modules.Identity
             await SaveSessionsAsync(session.UserId, alive);
         }
 
-        /// <inheritdoc />
+        /// <summary>查询用户在线会话列表（顺带清理过期会话）</summary>
         public async Task<List<AuthSessionDto>> GetSessionsAsync(int userId)
         {
             if (userId <= 0)
@@ -112,7 +112,6 @@ namespace Services.Modules.Identity
                 .OrderByDescending(x => x.LoginTime)
                 .ToList();
 
-            // 顺手清理过期会话，避免"在线列表"越查越多
             if (alive.Count != sessions.Count)
             {
                 await SaveSessionsAsync(userId, alive);
@@ -121,7 +120,7 @@ namespace Services.Modules.Identity
             return alive;
         }
 
-        /// <inheritdoc />
+        /// <summary>踢出指定会话：移除列表并写会话级吊销标记</summary>
         public async Task<bool> RevokeSessionAsync(int userId, string sessionId)
         {
             if (userId <= 0 || string.IsNullOrWhiteSpace(sessionId))
@@ -142,7 +141,7 @@ namespace Services.Modules.Identity
             return removed;
         }
 
-        /// <inheritdoc />
+        /// <summary>吊销用户全部会话（逐一打吊销标记，避免"只清列表、令牌仍可用"）</summary>
         public async Task RemoveSessionsAsync(int userId)
         {
             if (userId <= 0)
@@ -152,7 +151,6 @@ namespace Services.Modules.Identity
 
             var sessions = await LoadSessionsAsync(userId);
 
-            // 逐会话打吊销标记，避免"只清列表、令牌仍可用"
             foreach (var sessionId in sessions.Keys)
             {
                 await _cacheService.SetAsync(AuthCacheKeys.RevokedSession(sessionId), true, GetAccessTokenTtl());
@@ -161,7 +159,7 @@ namespace Services.Modules.Identity
             await _cacheService.RemoveAsync(AuthCacheKeys.Sessions(userId));
         }
 
-        /// <inheritdoc />
+        /// <summary>清空用户登录失败计数（解锁账号后调用）</summary>
         public async Task ResetLoginFailuresAsync(int userId)
         {
             if (userId <= 0)
@@ -172,7 +170,7 @@ namespace Services.Modules.Identity
             await _cacheService.RemoveAsync(AuthCacheKeys.LoginFailByUser(userId));
         }
 
-        /// <inheritdoc />
+        /// <summary>读取当前请求的客户端信息（IP / User-Agent）</summary>
         public ClientInfo GetClientInfo()
         {
             var httpContext = _httpContextAccessor.HttpContext;
@@ -188,14 +186,14 @@ namespace Services.Modules.Identity
             };
         }
 
-        /// <summary>读取会话集合（读取失败/为空时返回空字典）</summary>
+        /// <summary>读取会话集合（缓存未命中或反序列化失败时返回空字典）</summary>
         private async Task<Dictionary<string, AuthSessionDto>> LoadSessionsAsync(int userId)
         {
             var cached = await _cacheService.GetAsync<Dictionary<string, AuthSessionDto>>(AuthCacheKeys.Sessions(userId));
             return cached ?? [];
         }
 
-        /// <summary>整体覆盖写入会话集合</summary>
+        /// <summary>整体覆盖写入会话集合（集合为空时直接删键）</summary>
         private async Task SaveSessionsAsync(int userId, List<AuthSessionDto> sessions)
         {
             var dict = sessions

@@ -4,7 +4,7 @@ using Core.Exceptions;
 using Core.Abstractions.Auth;
 using DataAccess.Database;
 using Contracts;
-using Contracts.Identity;
+using Contracts.Auth;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 

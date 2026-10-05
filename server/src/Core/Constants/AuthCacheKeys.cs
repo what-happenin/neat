@@ -25,6 +25,9 @@ namespace Core.Constants
         /// <summary>登录失败计数器（值：int），键 = auth:login:fail:{guardKey}</summary>
         public const string LoginFailPrefix = "auth:login:fail:";
 
+        /// <summary>注册间隔限制（值：DateTime），键 = auth:register:ip:{ip}</summary>
+        public const string RegisterByIpPrefix = "auth:register:ip:";
+
         /// <summary>按用户维度生成登录失败计数器键（已定位到账号时使用）</summary>
         public static string LoginFailByUser(int userId) => $"{LoginFailPrefix}u{userId}";
 
@@ -42,5 +45,8 @@ namespace Core.Constants
 
         /// <summary>用户权限码缓存键</summary>
         public static string Permissions(int userId) => $"{PermissionsPrefix}{userId}";
+
+        /// <summary>按 IP 生成注册间隔限制键</summary>
+        public static string RegisterByIp(string ip) => $"{RegisterByIpPrefix}{ip}";
     }
 }

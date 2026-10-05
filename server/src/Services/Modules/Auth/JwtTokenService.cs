@@ -4,8 +4,7 @@ using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Core.Constants;
 using DataAccess.Database;
-using Contracts;
-using Contracts.Identity;
+using Contracts.Auth;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
@@ -18,7 +17,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Services.Modules.System
+namespace Services.Modules.Auth
 {
     /// <summary>
     /// JWT服务实现
@@ -27,6 +26,7 @@ namespace Services.Modules.System
     /// [L0 基础服务]
     /// 1. 负责 Token 生成与验证
     /// 2. 严禁引用 L1 业务模块
+    /// 3. 归属 Auth 模块：令牌签发与撤销属动态认证能力
     /// </remarks>
     public class JwtTokenService(AppDbContext context,
         IConfiguration configuration,

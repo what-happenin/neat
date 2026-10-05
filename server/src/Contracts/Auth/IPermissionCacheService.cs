@@ -1,7 +1,7 @@
-namespace Contracts.Identity
+namespace Contracts.Auth
 {
     /// <summary>
-    /// 权限缓存服务：为鉴权过滤器提供"按用户从缓存读权限码"的能力
+    /// 权限缓存服务接口：为鉴权过滤器提供"按用户从缓存读权限码"的能力
     /// </summary>
     /// <remarks>
     /// [L0 系统管理服务]
@@ -11,18 +11,22 @@ namespace Contracts.Identity
     public interface IPermissionCacheService : IBaseService
     {
         /// <summary>
-        /// 获取用户权限码列表（Cache-Aside：未命中时回源角色 Claims 并写缓存）
+        /// 获取用户权限码列表（未命中时回源角色声明并写缓存）
         /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <returns>去重后的权限码集合</returns>
         Task<List<string>> GetPermissionsAsync(int userId);
 
         /// <summary>
         /// 清除指定用户的权限缓存
         /// </summary>
+        /// <param name="userId">用户ID</param>
         Task ClearAsync(int userId);
 
         /// <summary>
-        /// 清除该角色下所有用户的权限缓存（角色权限变更后调用）
+        /// 清除该角色下所有用户的权限缓存（角色授权变更后调用）
         /// </summary>
+        /// <param name="roleId">角色ID</param>
         Task ClearByRoleAsync(int roleId);
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Domain.Dtos.OpenApi;
 using Contracts;
+using Contracts.Auth;
 
 namespace Web.Areas.OpenApi.Controllers.V1
 {

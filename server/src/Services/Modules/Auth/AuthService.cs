@@ -3,8 +3,8 @@ using Core.Enums;
 using Core.Exceptions;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
-using Contracts.Identity;
-using Domain.Dtos.Identity;
+using Contracts;
+using Contracts.Auth;
 using Domain.Dtos.OpenApi;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Hosting;
@@ -14,19 +14,18 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
-using Contracts;
 using Domain.Entities.Identity;
 
-namespace Services.Modules.Identity
+namespace Services.Modules.Auth
 {
     /// <summary>
     /// 登录认证服务：密码/短信/三方登录与密码重置
     /// </summary>
     /// <remarks>
     /// [L0 系统管理服务]
-    /// 1. 登录前统一做"防爆破"计数校验（连续失败达阈值即锁定）
-    /// 2. 成功/失败均写登录审计日志
-    /// 3. 重置密码等敏感动作触发全局踢出（旧令牌立即失效）
+    /// 1. 归属 Auth 模块：承载动态认证动作，账号静态数据由 Identity 模块负责
+    /// 2. 登录前统一做"防爆破"计数校验（连续失败达阈值即锁定）
+    /// 3. 成功/失败均写登录审计日志，重置密码等敏感动作触发全局踢出
     /// </remarks>
     public class AuthService(
         ITokenService tokenService,

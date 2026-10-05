@@ -1,8 +1,8 @@
-using Contracts.Identity;
+using Contracts.Auth;
 using Core.Exceptions;
 using Microsoft.Extensions.Configuration;
 
-namespace Services.Modules.Identity
+namespace Services.Modules.Auth
 {
     /// <summary>
     /// 密码复杂度校验器实现（四档：NONE / LOW / MEDIUM / HIGH）
@@ -22,16 +22,21 @@ namespace Services.Modules.Identity
 
         private readonly string _level;
 
+        /// <summary>
+        /// 构造函数：读取配置中的复杂度档位，缺省为 MEDIUM
+        /// </summary>
+        /// <param name="configuration">应用配置</param>
         public PasswordComplexityValidator(IConfiguration configuration)
         {
             var raw = configuration[ComplexityLevelKey];
             _level = string.IsNullOrWhiteSpace(raw) ? "MEDIUM" : raw.Trim().ToUpperInvariant();
         }
 
-        /// <inheritdoc />
+        /// <summary>当前生效的复杂度档位</summary>
         public string CurrentLevel => _level;
 
-        /// <inheritdoc />
+        /// <summary>校验密码复杂度，不满足时抛出业务异常</summary>
+        /// <param name="password">待校验的明文密码</param>
         public void Validate(string? password)
         {
             if (_level == "NONE")
@@ -63,6 +68,7 @@ namespace Services.Modules.Identity
             }
         }
 
+        /// <summary>校验最小长度</summary>
         private static void RequireMinLength(string password, int minLength)
         {
             if (password.Length < minLength)
@@ -71,6 +77,7 @@ namespace Services.Modules.Identity
             }
         }
 
+        /// <summary>校验必须同时包含字母与数字</summary>
         private static void RequireLetterAndDigit(string password)
         {
             var hasLetter = password.Any(char.IsLetter);
@@ -81,6 +88,7 @@ namespace Services.Modules.Identity
             }
         }
 
+        /// <summary>校验必须包含大写、小写、数字与特殊字符</summary>
         private static void RequireAllClasses(string password)
         {
             var hasUpper = password.Any(char.IsUpper);

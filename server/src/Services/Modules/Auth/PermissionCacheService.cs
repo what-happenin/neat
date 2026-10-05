@@ -1,19 +1,20 @@
 using Core.Constants;
 using Core.Infrastructure.Cache;
-using Contracts.Identity;
+using Contracts.Auth;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services.Modules.Identity
+namespace Services.Modules.Auth
 {
     /// <summary>
-    /// 权限缓存服务实现：权限码从角色 Claims 回源，落缓存 <c>auth:perms:{userId}</c>
+    /// 权限缓存服务实现：权限码从角色声明回源，落缓存 auth:perms:{userId}
     /// </summary>
     /// <remarks>
     /// [L0 系统管理服务]
     /// 1. 令牌瘦身：权限不再写入 JWT，靠本服务在鉴权时按用户读取
     /// 2. 权限为空的用户也写空列表，避免每次请求都回源数据库（缓存穿透）
+    /// 3. 归属 Auth 模块：权限读取与鉴权链路同属动态授权能力
     /// </remarks>
     public class PermissionCacheService(
         AppDbContext context,
@@ -27,7 +28,7 @@ namespace Services.Modules.Identity
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
-        /// <inheritdoc />
+        /// <summary>获取用户权限码列表（缓存优先，未命中回源角色声明）</summary>
         public async Task<List<string>> GetPermissionsAsync(int userId)
         {
             if (userId <= 0)
@@ -46,7 +47,7 @@ namespace Services.Modules.Identity
             return permissions;
         }
 
-        /// <inheritdoc />
+        /// <summary>清除指定用户的权限缓存</summary>
         public async Task ClearAsync(int userId)
         {
             if (userId <= 0)
@@ -57,7 +58,7 @@ namespace Services.Modules.Identity
             await _cacheService.RemoveAsync(AuthCacheKeys.Permissions(userId));
         }
 
-        /// <inheritdoc />
+        /// <summary>清除该角色下所有用户的权限缓存</summary>
         public async Task ClearByRoleAsync(int roleId)
         {
             if (roleId <= 0)
@@ -77,7 +78,7 @@ namespace Services.Modules.Identity
             }
         }
 
-        /// <summary>回源：用户角色 → 角色 Claims 的取值集合（去重、忽略大小写）</summary>
+        /// <summary>回源：用户角色 → 角色声明的取值集合（去重、忽略大小写）</summary>
         private async Task<List<string>> LoadPermissionsAsync(int userId)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());

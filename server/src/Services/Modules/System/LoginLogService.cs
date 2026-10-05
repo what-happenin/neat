@@ -1,18 +1,18 @@
-using Contracts.Identity;
 using Core.Infrastructure.Cache;
 using Core.Models;
+using Contracts;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Services.Modules.Identity
+namespace Services.Modules.System
 {
     /// <summary>
     /// 登录审计日志服务实现
     /// </summary>
     /// <remarks>
     /// [L0 系统管理服务]
-    /// 1. 记录成功/失败登录，供个人中心"最近登录"与后台审计使用
+    /// 1. 与审计日志（AuditLogs）同属 System 模块，统一收口系统级审计数据
     /// 2. 写库失败只记日志、不抛异常，避免审计影响登录主流程
     /// </remarks>
     public class LoginLogService(
@@ -22,7 +22,7 @@ namespace Services.Modules.Identity
     {
         private readonly ILogger<LoginLogService> _logger = logger;
 
-        /// <inheritdoc />
+        /// <summary>记录一条登录日志（写库失败仅告警）</summary>
         public async Task RecordAsync(LoginLogDto log)
         {
             try
@@ -48,7 +48,7 @@ namespace Services.Modules.Identity
             }
         }
 
-        /// <inheritdoc />
+        /// <summary>查询指定用户最近的登录日志（个人中心"最近登录"）</summary>
         public async Task<List<LoginLogDto>> GetRecentAsync(int userId, int take = 10)
         {
             if (userId <= 0)
@@ -63,7 +63,6 @@ namespace Services.Modules.Identity
                 .Where(x => x.UserId == userId)
                 .OrderByDescending(x => x.LoginTime)
                 .ThenByDescending(x => x.Id)
-                .Take(size)
                 .Select(static x => new LoginLogDto
                 {
                     Id = x.Id,
@@ -79,7 +78,7 @@ namespace Services.Modules.Identity
                 .ToListAsync();
         }
 
-        /// <inheritdoc />
+        /// <summary>后台分页查询登录日志（支持登录标识与结果筛选）</summary>
         public async Task<PaginationList<LoginLogDto>> GetPageAsync(PageParameter pageParam, string? userName, bool? isSuccess)
         {
             var query = _context.Set<LoginLog>().AsNoTracking().AsQueryable();

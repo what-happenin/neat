@@ -4,22 +4,29 @@ using Microsoft.Extensions.Configuration;
 
 namespace DataAccess.Database
 {
+    /// <summary>
+    /// 设计时 DbContext 工厂（供 dotnet ef 生成/执行迁移使用）
+    /// </summary>
+    /// <remarks>
+    /// [L0 设计时设施]
+    /// 1. AppDbContext 有多个构造函数，需由本工厂显式指定设计时实例化方式
+    /// 2. 配置目录按"当前目录 → 向上查找 server/src/Web"定位，避免 dotnet ef 切换工作目录后读不到 appsettings
+    /// 3. 取不到连接串时直接抛异常，禁止静默落到兜底库（历史上曾误建出 EDUA 库）
+    /// </remarks>
     public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
     {
+        /// <summary>设计时配置根目录（相对仓库根）</summary>
+        private const string WebProjectRelativePath = "server/src/Web";
+
+        /// <summary>设计时连接串环境变量（优先级低于 appsettings 中的 ConnectionStrings:WriteConnection）</summary>
+        private const string ConnectionEnvKey = "NEAT_DESIGNTIME_CONNECTION";
+
+        /// <summary>创建设计时使用的 AppDbContext</summary>
+        /// <param name="args">命令行参数（未使用）</param>
+        /// <returns>已配置连接串的 AppDbContext</returns>
         public AppDbContext CreateDbContext(string[] args)
         {
-            /*
-            AppDbContext 有两个构造函数（一个用于依赖注入，一个用于多数据源手动创建），导致 EF Core 在设计时无法确定使用哪一个。 解决 ：我在 server/src/DataAccess/Database 目录下创建了 AppDbContextFactory.cs ，实现了 IDesignTimeDbContextFactory 接口。这明确告诉 EF Core 工具在设计时（如生成迁移）如何创建 AppDbContext 实例，从而解决了多构造函数歧义的问题。
-            */
-
-            // Build configuration
-            var basePath = Directory.GetCurrentDirectory();
-            // 如果当前目录没有 appsettings.json，尝试查找 server/src/Web 目录（适应从根目录运行迁移的情况）
-            if (!File.Exists(Path.Combine(basePath, "appsettings.json")) &&
-                Directory.Exists(Path.Combine(basePath, "server", "src", "Web")))
-            {
-                basePath = Path.Combine(basePath, "server", "src", "Web");
-            }
+            var basePath = ResolveConfigPath();
 
             IConfigurationRoot configuration = new ConfigurationBuilder()
                 .SetBasePath(basePath)
@@ -29,24 +36,67 @@ namespace DataAccess.Database
                 .AddJsonFile("appsettings.Local.json", optional: true)
                 .Build();
 
-            // Get connection string
             var connectionString = configuration.GetSection("ConnectionStrings")["WriteConnection"];
-
-            // 优先从环境变量读取设计时连接串，避免在源码中硬编码开发库地址与凭据
-            if (string.IsNullOrEmpty(connectionString))
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                connectionString = Environment.GetEnvironmentVariable("NEAT_DESIGNTIME_CONNECTION");
+                connectionString = Environment.GetEnvironmentVariable(ConnectionEnvKey);
             }
 
-            if (string.IsNullOrEmpty(connectionString))
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                // 最后的本地开发兜底（仍含旧库名 EDUA 与本地凭据）：仅用于本地 EF 迁移；
-                // 生产/CI 必须通过 appsettings 的 ConnectionStrings:WriteConnection 或上面的环境变量提供，配好后应移除此兜底。
-                connectionString = "server=192.168.233.130,1433;Encrypt=False;uid=sa;pwd=123456;database=EDUA;TrustServerCertificate=true;";
+                throw new InvalidOperationException(
+                    $"未找到设计时数据库连接串。请在 {Path.Combine(basePath, "appsettings.Local.json")} 配置 " +
+                    $"ConnectionStrings:WriteConnection，或设置环境变量 {ConnectionEnvKey}。");
             }
 
-            // Use the constructor designed for manual configuration (DBType, connectionString, AuditInterceptor)
             return new AppDbContext(DBType.SqlServer, connectionString);
+        }
+
+        /// <summary>
+        /// 定位 appsettings 所在目录：先取当前目录，再分别从当前目录与程序集目录向上查找 Web 项目目录
+        /// </summary>
+        /// <returns>包含 appsettings.json 的目录绝对路径</returns>
+        private static string ResolveConfigPath()
+        {
+            var currentDirectory = Directory.GetCurrentDirectory();
+            if (File.Exists(Path.Combine(currentDirectory, "appsettings.json")))
+            {
+                return currentDirectory;
+            }
+
+            var fromCurrent = FindWebProjectDirectory(new DirectoryInfo(currentDirectory));
+            if (fromCurrent != null)
+            {
+                return fromCurrent;
+            }
+
+            var fromAssembly = FindWebProjectDirectory(new DirectoryInfo(AppContext.BaseDirectory));
+            if (fromAssembly != null)
+            {
+                return fromAssembly;
+            }
+
+            // 兜底返回当前目录：后续会因取不到连接串而抛出明确异常，不会静默连错库
+            return currentDirectory;
+        }
+
+        /// <summary>从指定目录逐级向上查找含 appsettings.json 的 Web 项目目录</summary>
+        /// <param name="start">起始目录</param>
+        /// <returns>命中的目录路径，未命中返回 null</returns>
+        private static string? FindWebProjectDirectory(DirectoryInfo? start)
+        {
+            var relativePath = WebProjectRelativePath.Replace('/', Path.DirectorySeparatorChar);
+
+            for (var directory = start; directory != null; directory = directory.Parent)
+            {
+                var candidate = Path.Combine(directory.FullName, relativePath);
+                if (File.Exists(Path.Combine(candidate, "appsettings.json")))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
         }
     }
 }

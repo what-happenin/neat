@@ -377,63 +377,6 @@ namespace DataAccess.Migrations
                     b.ToTable("UserToken", (string)null);
                 });
 
-            modelBuilder.Entity("Domain.Entities.Identity.LoginLog", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("FailReason")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)")
-                        .HasComment("失败原因");
-
-                    b.Property<string>("Ip")
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)")
-                        .HasComment("登录IP");
-
-                    b.Property<bool>("IsSuccess")
-                        .HasColumnType("bit")
-                        .HasComment("是否成功");
-
-                    b.Property<DateTime>("LoginTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("登录时间");
-
-                    b.Property<int>("LoginType")
-                        .HasColumnType("int")
-                        .HasComment("登录方式：1密码 2短信 3三方 4刷新");
-
-                    b.Property<string>("UserAgent")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
-                        .HasComment("登录设备");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int")
-                        .HasComment("用户ID");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("登录标识");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex(new[] { "LoginTime" }, "IX_LoginLog_Time");
-
-                    b.HasIndex(new[] { "UserId", "LoginTime" }, "IX_LoginLog_User_Time");
-
-                    b.ToTable("LoginLogs", t =>
-                        {
-                            t.HasComment("登录审计日志");
-                        });
-                });
-
             modelBuilder.Entity("Domain.Entities.Identity.Menus", b =>
                 {
                     b.Property<int>("Id")
@@ -1822,6 +1765,63 @@ namespace DataAccess.Migrations
                     b.ToTable("JobItem", null, t =>
                         {
                             t.HasComment("通用任务明细表");
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.System.LoginLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("FailReason")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasComment("失败原因");
+
+                    b.Property<string>("Ip")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasComment("登录IP");
+
+                    b.Property<bool>("IsSuccess")
+                        .HasColumnType("bit")
+                        .HasComment("是否成功");
+
+                    b.Property<DateTime>("LoginTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("登录时间");
+
+                    b.Property<int>("LoginType")
+                        .HasColumnType("int")
+                        .HasComment("登录方式：1密码 2短信 3三方 4刷新");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasComment("登录设备");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasComment("用户ID");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("登录标识");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "LoginTime" }, "IX_LoginLog_Time");
+
+                    b.HasIndex(new[] { "UserId", "LoginTime" }, "IX_LoginLog_User_Time");
+
+                    b.ToTable("LoginLogs", t =>
+                        {
+                            t.HasComment("登录审计日志");
                         });
                 });
 
