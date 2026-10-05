@@ -21,14 +21,14 @@ namespace Web.Areas.Admin.Controllers.System
     public class UploadController(
         IFileService fileService,
         IFileAssetService fileAssetService,
-        IUserService userService,
+        ICurrentUserService currentUserService,
         IFileUrlProvider urlProvider,
         HttpClientWrapper httpClient,
         IFileStorage fileStorage) : ControllerBase
     {
         private readonly IFileService _fileService = fileService;
         private readonly IFileAssetService _fileAssetService = fileAssetService;
-        private readonly IUserService _userService = userService;
+        private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IFileUrlProvider _urlProvider = urlProvider;
         private readonly HttpClientWrapper _httpClient = httpClient;
         private readonly IFileStorage _fileStorage = fileStorage;
@@ -45,7 +45,7 @@ namespace Web.Areas.Admin.Controllers.System
             {
                 throw new ResponseException("请选择要上传文件");
             }
-            var userId = _userService.GetUserId();
+            var userId = _currentUserService.GetUserId();
             //if (userId <= 0) { throw new ResponseException("尚未登录或已超时，请登录后操作", Core.Enums.ErrorCode.TokenExpired); }
 
             List<FileDto> listFileDto = [];
@@ -195,7 +195,7 @@ namespace Web.Areas.Admin.Controllers.System
         [Authorize]
         public async Task<IActionResult> Callback([FromBody] OssCallbackDto input)
         {
-            var userId = _userService.GetUserId();
+            var userId = _currentUserService.GetUserId();
             // 校验参数
             if (string.IsNullOrWhiteSpace(input.ObjectKey))
             {

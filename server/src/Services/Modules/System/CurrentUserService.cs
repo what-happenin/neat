@@ -1,48 +1,49 @@
 using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
+using Core.Abstractions.Auth;
 using DataAccess.Database;
 using Contracts;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
 namespace Services.Modules.System
 {
     /// <summary>
-    /// Identity 用户上下文服务 - 只回答三件事：当前请求是谁、拥有什么权限、凭据如何变更
+    /// 当前登录用户上下文服务 - 只回答三件事：当前请求是谁、拥有什么权限、凭据如何变更
     /// </summary>
     /// <remarks>
     /// [L0 基础服务]
     /// 1. 位于基础层，可以引用 Config、File
     /// 2. 严禁引用 L1 业务模块（Member、Article）
     /// 3. 不在本类内承载业务规则（发卡、计息、积分等一律下沉到对应业务模块）
+    /// 4. 仅需从令牌读取 ID / 用户名的场景请注入 IUserContext，需要回查数据/权限时注入本服务
     /// </remarks>
-    public class UserService(AppDbContext context,
+    public class CurrentUserService(AppDbContext context,
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
-        IHttpContextAccessor httpContextAccessor,
-        ICacheService cacheService) : BaseService(context, cacheService), IUserService
+        IUserContext userContext,
+        ICacheService cacheService) : BaseService(context, cacheService), ICurrentUserService
     {
         /// <summary>超级管理员角色标识</summary>
         private const string SuperAdminRole = "SuperAdmin";
 
-        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly IUserContext _userContext = userContext;
 
         /// <inheritdoc />
         public int GetUserId()
-            => int.TryParse(ReadClaim(ClaimTypes.NameIdentifier), out var userId) ? userId : 0;
+            => _userContext.UserId;
 
         /// <inheritdoc />
-        public string? GetUserName() => ReadClaim(ClaimTypes.Name);
+        public string? GetUserName() => _userContext.UserName;
 
         /// <inheritdoc />
         public async Task<ApplicationUser?> GetUserAsync()
         {
-            var userId = ReadClaim(ClaimTypes.NameIdentifier);
-            return userId == null ? null : await _userManager.FindByIdAsync(userId);
+            var userId = _userContext.UserId;
+            return userId == 0 ? null : await _userManager.FindByIdAsync(userId.ToString());
         }
 
         /// <inheritdoc />
@@ -98,16 +99,12 @@ namespace Services.Modules.System
             return true;
         }
 
-        /// <summary>读取当前请求携带的声明值</summary>
-        private string? ReadClaim(string claimType)
-            => _httpContextAccessor.HttpContext?.User?.FindFirst(claimType)?.Value;
-
         /// <summary>读取当前请求令牌里的角色名（未回查角色表）</summary>
         private List<string> ReadRoleNames()
-            => _httpContextAccessor.HttpContext?.User?.Claims
+            => _userContext.GetClaims()
                 .Where(static c => c.Type == ClaimTypes.Role)
                 .Select(static c => c.Value)
-                .ToList() ?? [];
+                .ToList();
 
         /// <summary>回查角色表判断该角色是否为超级管理员</summary>
         private async Task<bool> IsSuperAdminRoleAsync(string roleName)
@@ -137,9 +134,12 @@ namespace Services.Modules.System
         /// <summary>取当前登录用户，未登录或已超时直接抛令牌过期</summary>
         private async Task<ApplicationUser> RequireCurrentUserAsync()
         {
-            var userId = ReadClaim(ClaimTypes.NameIdentifier)
-                ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
-            return await _userManager.FindByIdAsync(userId)
+            var userId = _userContext.UserId;
+            if (userId == 0)
+            {
+                throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+            }
+            return await _userManager.FindByIdAsync(userId.ToString())
                 ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
         }
 

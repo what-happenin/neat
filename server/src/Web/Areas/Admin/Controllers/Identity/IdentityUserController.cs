@@ -21,12 +21,12 @@ namespace Web.Areas.Admin.Controllers.Identity
     [Route("api/admin/identity/IdentityUsers")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class IdentityUserController(IIdentityUserService IdentityUserService, IUserService userService, IMapper mapper
+    public class IdentityUserController(IIdentityUserService IdentityUserService, ICurrentUserService currentUserService, IMapper mapper
         , ILogger<IdentityUserController> logger
         , DataExporterFactory exporterFactory) : ControllerBase
     {
         private readonly IIdentityUserService _IdentityUserService = IdentityUserService;
-        private readonly IUserService _userService = userService;
+        private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<IdentityUserController> _logger = logger;
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
@@ -337,7 +337,7 @@ namespace Web.Areas.Admin.Controllers.Identity
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-            int userId = _userService.GetUserId();
+            int userId = _currentUserService.GetUserId();
             var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == userId, query => query.Include(x => x.UserRoles))
                 ?? throw new ResponseException("用户不存在或已删除，请重试");
 
@@ -354,7 +354,7 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         public async Task<IActionResult> UpdatePassword([FromBody] PasswordDto modelDto)
         {
-            await _userService.UpdatePasswordAsync(modelDto);
+            await _currentUserService.UpdatePasswordAsync(modelDto);
             return NoContent();
         }
         #endregion

@@ -25,10 +25,10 @@ namespace Services.Modules.Identity
     /// 1. 负责后台菜单管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class MenuService(AppDbContext context, ICacheService cacheService, IUserService userService, IMapper mapper, ILogger<MenuService> logger, RoleManager<ApplicationRole> roleManager)
+    public class MenuService(AppDbContext context, ICacheService cacheService, ICurrentUserService currentUserService, IMapper mapper, ILogger<MenuService> logger, RoleManager<ApplicationRole> roleManager)
         : BaseService(context, cacheService), IMenuService
     {
-        private readonly IUserService _userService = userService;
+        private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<MenuService> _logger = logger;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
@@ -127,8 +127,8 @@ namespace Services.Modules.Identity
         {
             // 1. 先获取用户信息，避免长时间占用 DbContext 或上下文冲突
             //检查用户是否超管
-            bool isSuperAdmin = await _userService.IsSuperAdminAsync();
-            List<Claim> claims = await _userService.GetRoleClaimsAsync();
+            bool isSuperAdmin = await _currentUserService.IsSuperAdminAsync();
+            List<Claim> claims = await _currentUserService.GetRoleClaimsAsync();
 
             _logger.LogInformation("[MenuDebug] IsSuperAdmin: {IsSuperAdmin}, Claims Count: {ClaimsCount}", isSuperAdmin, claims.Count);
 

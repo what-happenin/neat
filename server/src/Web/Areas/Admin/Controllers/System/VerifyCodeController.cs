@@ -22,7 +22,7 @@ namespace Web.Areas.Admin.Controllers.System
     public partial class VerifyCodeController(IHttpContextAccessor httpContextAccessor,
         IConfigService configService,
         IEmailSender emailSender,
-        INotifyTemplateService notifyTemplateService, IUserService userService,
+        INotifyTemplateService notifyTemplateService, ICurrentUserService currentUserService,
         ICacheService cacheService,
         IMd5HashingService md5HashingService,
         IConfiguration configuration) : ControllerBase
@@ -40,7 +40,7 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IConfigService _configService = configService;
         private readonly ICacheService _cacheService = cacheService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
-        private readonly IUserService _userService = userService;
+        private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IEmailSender _emailSender = emailSender;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
         private readonly IConfiguration _configuration = configuration;
@@ -88,7 +88,7 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException("请求频繁，请稍候重试");
             }
 
-            if (check > 0 && !await _userService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == mobile))
+            if (check > 0 && !await _currentUserService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == mobile))
             {
                 throw new ResponseException("手机账户不存在，请重试");
             }
@@ -123,7 +123,7 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException("邮箱格式有误");
             }
 
-            if (check > 0 && !await _userService.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == email.ToLower()))
+            if (check > 0 && !await _currentUserService.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == email.ToLower()))
             {
                 throw new ResponseException("邮箱账户不存在，请重试");
             }

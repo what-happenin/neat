@@ -29,15 +29,15 @@ namespace Web.Middlewares
         /// 中间件执行方法
         /// </summary>
         /// <param name="context">HTTP 上下文</param>
-        /// <param name="userService">用户服务（从 DI 容器注入）</param>
+        /// <param name="currentUserService">当前用户服务（从 DI 容器注入）</param>
         /// <param name="dbContext">数据库上下文（从 DI 容器注入）</param>
         /// <param name="logger">日志服务</param>
-        public async Task InvokeAsync(HttpContext context, IUserService userService, AppDbContext dbContext, ILogger<DataScopeMiddleware> logger)
+        public async Task InvokeAsync(HttpContext context, ICurrentUserService currentUserService, AppDbContext dbContext, ILogger<DataScopeMiddleware> logger)
         {
             // 获取当前用户信息
-            var userId = userService.GetUserId();
-            var isSuperAdmin = await userService.IsSuperAdminAsync();
-            var userName = userService.GetUserName();
+            var userId = currentUserService.GetUserId();
+            var isSuperAdmin = await currentUserService.IsSuperAdminAsync();
+            var userName = currentUserService.GetUserName();
 
             // 角色名集合（从 Claims 直接提取）
             var roleClaims = context.User?.Claims?.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).ToList() ?? new List<System.Security.Claims.Claim>();

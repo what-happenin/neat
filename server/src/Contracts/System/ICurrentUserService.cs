@@ -3,9 +3,9 @@ using System.Security.Claims;
 namespace Contracts
 {
     /// <summary>
-    /// Identity用户接口
+    /// 当前登录用户上下文服务接口
     /// </summary>
-    public interface IUserService : IBaseService
+    public interface ICurrentUserService : IBaseService
     {
         /// <summary>
         /// 获取当前登录用户ID

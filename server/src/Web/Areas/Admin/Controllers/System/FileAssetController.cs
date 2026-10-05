@@ -20,13 +20,13 @@ namespace Web.Areas.Admin.Controllers.System
     public class FileAssetController : ControllerBase
     {
         private readonly IFileAssetService _fileAssetService;
-        private readonly IUserService _userService;
+        private readonly ICurrentUserService _currentUserService;
         private readonly IMapper _mapper;
 
-        public FileAssetController(IFileAssetService fileAssetService, IUserService userService, IMapper mapper)
+        public FileAssetController(IFileAssetService fileAssetService, ICurrentUserService currentUserService, IMapper mapper)
         {
             _fileAssetService = fileAssetService;
-            _userService = userService;
+            _currentUserService = currentUserService;
             _mapper = mapper;
         }
 
@@ -67,7 +67,7 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpPost]
         public async Task<ActionResult<FileAssetDto>> CreateFileAsset([FromBody] CreateFileAssetDto dto)
         {
-            var userId = _userService.GetUserId();
+            var userId = _currentUserService.GetUserId();
             if (userId <= 0)
             {
                 throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);

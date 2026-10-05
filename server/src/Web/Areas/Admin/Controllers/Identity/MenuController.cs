@@ -18,10 +18,10 @@ namespace Web.Areas.Admin.Controllers.Identity
     [Route("api/admin/identity/menus")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class MenuController(IMenuService MenuService, IUserService userService, IMapper mapper) : ControllerBase
+    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper) : ControllerBase
     {
         private readonly IMenuService _MenuService = MenuService;
-        private readonly IUserService _userService = userService;
+        private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
 
         /// <summary>
@@ -61,7 +61,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             await EnsureIdentifierAvailableAsync(modelDto.Name);
             var model = _mapper.Map<Menus>(modelDto);
             // 审计字段由模型层负责时间，创建人取当前登录账号
-            model.CreatedBy = _userService.GetUserName();
+            model.CreatedBy = _currentUserService.GetUserName();
             model.CreatedTime = DateTime.Now;
             var saved = await _MenuService.AddAsync(model);
             return Ok(_mapper.Map<MenusDto>(saved));
