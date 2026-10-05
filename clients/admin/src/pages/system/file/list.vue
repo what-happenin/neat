@@ -4,9 +4,11 @@ import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { FileAssetApi } from '@/api/generated/system'
-import ToolbarBox from '@/components/layout/ToolbarBox.vue'
-import Pager from '@/components/table/Pager.vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
+import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import { DIALOG_WIDTH } from '@/constants/layout'
 import { useUserStore } from '@/stores/user'
 import { formatFileSize } from '@/utils/file'
 import Detail from './detail.vue'
@@ -17,10 +19,10 @@ const { t } = useI18n()
 const { proxy } = getCurrentInstance()
 const userStore = useUserStore()
 const fileAssetApi = createApi(FileAssetApi)
-const tableRef = ref(null)
+const proTableRef = ref(null)
 const uploadRef = ref(null)
 const { confirmDelete } = useConfirmDelete(proxy)
-const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { p, setFromHeaders } = usePagination(10)
 const { fetchApiList } = useListHelpers(proxy.$api)
 
 const uploadUrl = '/api/admin/system/uploads'
@@ -30,7 +32,9 @@ const uploadHeaders = computed(() => ({
 
 const datas = reactive({
   loading: false,
-  keyword: '',
+  searchParam: {
+    keyword: '',
+  },
   listData: [],
   multipleSelection: [],
   detailVisible: false,
@@ -41,9 +45,19 @@ const datas = reactive({
   uploading: false,
 })
 
+// 搜索栏配置（1 个条件 → Inline 单行）
+const searchColumns = computed(() => [
+  {
+    prop: 'keyword',
+    label: t('common.keyword'),
+    placeholder: t('system.file.placeholder.name'),
+  },
+])
+
+// 初始化数据
 async function initData() {
   const query = {
-    keyword: datas.keyword,
+    keyword: datas.searchParam.keyword,
     orderBy: datas.orderBy,
   }
 
@@ -61,7 +75,15 @@ async function initData() {
   })
 }
 
+// 搜索（回到第一页）
 function onSearch() {
+  p.pageIndex = 1
+  initData()
+}
+
+// 重置搜索
+function resetSearch() {
+  datas.searchParam = { keyword: '' }
   p.pageIndex = 1
   initData()
 }
@@ -94,7 +116,7 @@ async function deleteByIds(ids) {
     url,
     method: 'delete',
     onSuccess: () => {
-      tableRef.value?.clearSelection?.()
+      proTableRef.value?.clearSelection?.()
       initData()
     },
   })
@@ -147,100 +169,82 @@ function handleUploadError(err) {
   proxy.$message.error(t('common.fail'))
 }
 
-const handleSizeChange = val => onSizeChange(val, initData)
-const handleCurrentChange = val => onCurrentChange(val, initData)
-
 ; (async () => {
   await initData()
 })()
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统设置' }, { title: $t('system.file.title') }]" />
-
-    <ToolbarBox>
-      <template #default>
-        <div class="lc-toolbar">
-          <div class="filters-row">
-            <el-input
-              v-model="datas.keyword"
-              class="w-240"
-              :placeholder="$t('system.file.placeholder.name')"
-              clearable
-              @clear="onSearch"
-              @keyup.enter="onSearch"
-            />
-            <el-button type="primary" icon="Search" @click="onSearch">
-              {{ $t('common.search') }}
-            </el-button>
-          </div>
-          <div class="actions-row">
-            <el-button type="primary" icon="Upload" @click="openUpload">
-              {{ $t('system.file.upload.clickToUpload') }}
-            </el-button>
-            <el-button type="danger" plain icon="Delete" style="margin-left: 10px;" @click="deleteCheckAll">
-              {{ $t('common.delete') }}
-            </el-button>
-          </div>
-        </div>
-      </template>
-    </ToolbarBox>
-
-    <div class="content-box">
-      <el-card class="table-card">
-        <el-table
-          ref="tableRef"
-          v-loading="datas.loading"
-          :data="datas.listData"
-          row-key="id"
-          stripe
-          class="table-list"
-          @selection-change="handleSelectionChange"
-          @sort-change="onSortChange"
-        >
-          <el-table-column type="selection" width="45" />
-          <el-table-column label="ID" prop="id" width="100">
-            <template #default="scope">
-              <span class="grey">{{ scope.row.id }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('system.file.originalName')" prop="originalName" min-width="200" show-overflow-tooltip />
-          <el-table-column :label="$t('system.file.extension')" prop="fileExtension" width="100" />
-          <el-table-column :label="$t('system.file.size')" width="120" prop="size">
-            <template #default="scope">
-              {{ formatFileSize(scope.row.size) }}
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('system.file.storageProvider')" prop="storageProvider" width="120" />
-          <el-table-column prop="createdTime" :label="$t('system.file.createdTime')" width="160" sortable="custom" />
-          <el-table-column fixed="right" :label="$t('common.operator')" width="140">
-            <template #default="scope">
-              <el-button size="small" icon="View" :title="$t('system.file.dialog.detail')" @click="openDetail(scope.row)" />
-              <el-button
-                size="small"
-                plain
-                type="danger"
-                icon="Delete"
-                :title="$t('common.delete')"
-                @click="deleteItem(scope.row.id)"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
-
-      <Pager
-        :page-index="p.pageIndex"
-        :page-size="p.pageSize"
-        :total-count="p.totalCount"
-        @update:page-size="val => handleSizeChange(val)"
-        @update:page-index="val => handleCurrentChange(val)"
+  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: $t('system.file.title') }]">
+    <!-- 搜索区域（轻量：Inline） -->
+    <el-card shadow="never" class="search-card">
+      <SearchForm
+        v-model="datas.searchParam"
+        :columns="searchColumns"
+        @search="onSearch"
+        @reset="resetSearch"
       />
-    </div>
+    </el-card>
+
+    <!-- 表格区域 -->
+    <el-card shadow="never" class="table-card">
+      <ProTable
+        ref="proTableRef"
+        v-model:page="p.pageIndex"
+        v-model:page-size="p.pageSize"
+        :data="datas.listData"
+        :loading="datas.loading"
+        :total="p.totalCount"
+        row-key="id"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        @refresh="initData"
+        @selection-change="handleSelectionChange"
+        @sort-change="onSortChange"
+      >
+        <!-- 工具栏（统一靠右） -->
+        <template #toolbar-right>
+          <el-button type="primary" icon="Upload" @click="openUpload">
+            {{ $t('system.file.upload.clickToUpload') }}
+          </el-button>
+          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+            {{ $t('common.delete') }}
+          </el-button>
+        </template>
+
+        <!-- 列定义 -->
+        <el-table-column type="selection" width="50" />
+        <el-table-column label="ID" prop="id" width="80" align="center">
+          <template #default="scope">
+            <span class="grey">{{ scope.row.id }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('system.file.originalName')" prop="originalName" min-width="200" show-overflow-tooltip />
+        <el-table-column :label="$t('system.file.extension')" prop="fileExtension" width="100" />
+        <el-table-column :label="$t('system.file.size')" width="120" prop="size">
+          <template #default="scope">
+            {{ formatFileSize(scope.row.size) }}
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('system.file.storageProvider')" prop="storageProvider" width="120" />
+        <el-table-column prop="createdTime" :label="$t('system.file.createdTime')" width="160" sortable="custom" />
+        <el-table-column fixed="right" :label="$t('common.operator')" width="140" align="center">
+          <template #default="scope">
+            <el-button size="small" icon="View" :title="$t('system.file.dialog.detail')" @click="openDetail(scope.row)" />
+            <el-button
+              size="small"
+              plain
+              type="danger"
+              icon="Delete"
+              :title="$t('common.delete')"
+              @click="deleteItem(scope.row.id)"
+            />
+          </template>
+        </el-table-column>
+      </ProTable>
+    </el-card>
 
     <!-- Detail Dialog -->
-    <el-dialog v-model="datas.detailVisible" :title="$t('system.file.dialog.detail')" width="800px" append-to-body>
+    <el-dialog v-model="datas.detailVisible" :title="$t('system.file.dialog.detail')" :width="DIALOG_WIDTH.lg" append-to-body>
       <Detail :data="datas.currentDetail" />
       <template #footer>
         <span class="dialog-footer">
@@ -250,7 +254,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
     </el-dialog>
 
     <!-- Upload Dialog -->
-    <el-dialog v-model="datas.uploadVisible" :title="$t('system.file.upload.clickToUpload')" width="800px" append-to-body @close="closeUpload">
+    <el-dialog v-model="datas.uploadVisible" :title="$t('system.file.upload.clickToUpload')" :width="DIALOG_WIDTH.lg" append-to-body @close="closeUpload">
       <el-upload
         ref="uploadRef"
         v-model:file-list="datas.uploadList"
@@ -279,11 +283,17 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
         </span>
       </template>
     </el-dialog>
-  </div>
+  </PageContainer>
 </template>
 
-<style scoped>
-.w-240 {
-  width: 240px;
+<style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
+.search-card {
+  margin-bottom: var(--app-margin);
+}
+
+.table-card {
+  border: none;
 }
 </style>

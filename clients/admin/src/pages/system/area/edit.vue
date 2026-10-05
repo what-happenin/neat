@@ -1,14 +1,22 @@
 <script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
-import DropdownSelect from '../../../components/control/DropdownSelect.vue'
-import FormBox from '../../../components/layout/FormBox.vue'
+import { createApi } from '@/api/client-factory'
+import { AreaApi } from '@/api/generated/system'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
 
+/*
+  页面：编辑地区（独立页）
+  规范：PageContainer + PageForm + el-form（字段栅格、校验、footer 保存/返回）
+*/
 const props = defineProps({
   id: { type: Number, default: 0 },
 })
 
 const { proxy } = getCurrentInstance()
 const editFormRef = ref(null)
+const areaApi = createApi(AreaApi)
 
 const datas = reactive({
   loading: false,
@@ -33,107 +41,108 @@ const datas = reactive({
 // 加载待编辑记录与可选父级地区
 async function initData() {
   const parentId = proxy.$route.query.parentId
-  if (props.id) {
-    await proxy.$api.request({
-      url: `/api/admin/system/areas/${props.id}`,
-      loading: true,
-      success(res) {
-        datas.model = res.data
-      },
-    })
-  }
-  else if (parentId) {
-    datas.model.parentId = Number.parseInt(parentId)
-  }
+  datas.loading = true
+  try {
+    if (props.id) {
+      const res = await areaApi.apiAdminSystemAreasAreaIdGet(props.id).then(r => r.data)
+      datas.model = res
+    }
+    else if (parentId) {
+      datas.model.parentId = Number.parseInt(parentId)
+    }
 
-  await proxy.$api.request({
-    url: '/api/admin/system/areas',
-    loading: true,
-    success(res) {
-      datas.listData = res.data
-    },
-  })
+    const listRes = await areaApi.apiAdminSystemAreasGet().then(r => r.data)
+    datas.listData = listRes || []
+  }
+  finally {
+    datas.loading = false
+  }
 }
 
 // 级联选择器回传的是数组，提交前压平成单个父级 ID
 function flattenParentId() {
   const { parentId } = datas.model
   if (Array.isArray(parentId)) {
-    datas.model.parentId = parentId[parentId.length - 1]
+    datas.model.parentId = parentId.at(-1)
   }
 }
 
-function submitForm() {
-  editFormRef.value.form.validate((valid) => {
-    if (!valid) {
-      return
-    }
+async function submitForm() {
+  const valid = await editFormRef.value.validate().catch(() => false)
+  if (!valid)
+    return
 
-    flattenParentId()
-    const isUpdate = datas.model.id > 0
-    proxy.$api.request({
-      method: isUpdate ? 'put' : 'post',
-      url: isUpdate ? `/api/admin/system/areas/${datas.model.id}` : '/api/admin/system/areas',
-      data: datas.model,
-      successMsg: isUpdate ? '修改地区已成功' : '新增地区已成功',
-      beforeSend() {
-        datas.loading = true
-      },
-      success() {
-        // 修改后回列表；新增后留在当前页继续录入
-        if (isUpdate) {
-          proxy.$common.linkUrl('/system/area/list')
-        }
-        else {
-          editFormRef.value.form.resetFields()
-          initData()
-        }
-      },
-      complete() {
-        datas.loading = false
-      },
-    })
-  })
+  flattenParentId()
+  const isUpdate = datas.model.id > 0
+  datas.loading = true
+  try {
+    if (isUpdate) {
+      await areaApi.apiAdminSystemAreasAreaIdPut(datas.model.id, datas.model)
+      proxy.$message.success('修改地区已成功')
+      proxy.$common.linkUrl('/system/area/list')
+    }
+    else {
+      await areaApi.apiAdminSystemAreasPost(datas.model)
+      proxy.$message.success('新增地区已成功')
+      // 新增后留在当前页继续录入
+      editFormRef.value.resetFields()
+      initData()
+    }
+  }
+  catch (e) {
+    // 错误提示由 http.js 统一处理
+  }
+  finally {
+    datas.loading = false
+  }
 }
 
 initData()
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统功能' }, { title: '编辑地区' }]" />
-    <div class="content-box">
-      <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
-        <el-tab-pane label="基本信息" name="info">
-          <div class="tab-content">
+  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '编辑地区' }]">
+    <PageForm title="编辑地区">
+      <el-form
+        ref="editFormRef"
+        v-loading="datas.loading"
+        :model="datas.model"
+        :rules="datas.rules"
+        label-width="120px"
+      >
+        <el-row :gutter="24">
+          <el-col :xs="24" :md="12">
             <el-form-item prop="parentId" label="所属地区">
               <DropdownSelect
                 v-model="datas.model.parentId"
-                :disabled="datas.model.id"
+                :disabled="!!datas.model.id"
                 :data="datas.listData"
+                :props-options="{ label: 'name' }"
                 placeholder="请选择"
               />
             </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
             <el-form-item prop="name" label="地区名称">
               <el-input v-model="datas.model.name" placeholder="必填，100字符内" />
             </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
             <el-form-item prop="sortOrder" label="排序数字">
               <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
             </el-form-item>
-          </div>
-        </el-tab-pane>
-      </FormBox>
-    </div>
+          </el-col>
+        </el-row>
+      </el-form>
 
-    <div class="footer-box">
-      <div class="footer-btn">
+      <template #footer>
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
         <el-button plain @click="$common.back()">
           返回上一页
         </el-button>
-      </div>
-    </div>
-  </div>
+      </template>
+    </PageForm>
+  </PageContainer>
 </template>

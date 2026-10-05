@@ -1,184 +1,162 @@
 <script setup>
-import { getCurrentInstance, reactive, ref } from 'vue'
-import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
+import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { OAuthLoginRecordApi } from '@/api/generated/system'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
+import ProTable from '@/components/table/ProTable.vue'
+import { useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
 
-// 获取全局属性
+/*
+  页面：授权绑定记录（普通列表）
+  规范：PageContainer + SearchForm（Inline）+ ProTable（工具栏靠右）
+*/
 const { proxy } = getCurrentInstance()
-const tableRef = ref(null)
+const proTableRef = ref(null)
+const loginRecordApi = createApi(OAuthLoginRecordApi)
 
-// 定义属性
+const { confirmDelete } = useConfirmDelete(proxy)
+const { p, setFromHeaders } = usePagination()
+const { fetchApiList } = useListHelpers(proxy.$api)
+
 const datas = reactive({
   loading: false,
-  keyword: '',
-  totalCount: 0,
-  pageSize: 10,
-  pageIndex: 1,
+  searchParam: {
+    keyword: '',
+  },
   listData: [],
   multipleSelection: [],
 })
 
+// 搜索栏配置（1 个条件 → Inline 单行）
+const searchColumns = [
+  { prop: 'keyword', label: '关键字', placeholder: '授权平台/用户名' },
+]
+
 // 初始化数据
 async function initData() {
-  let sendUrl = `/api/admin/oauth/login-records?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
-  if (datas.keyword.length > 0) {
-    sendUrl += `&keyword=${encodeURI(datas.keyword)}`
-  }
-  // 获取分页列表
-  await proxy.$api.request({
-    url: sendUrl,
-    beforeSend() {
-      datas.loading = true
+  await fetchApiList({
+    apiMethod: params => loginRecordApi.apiAdminOauthLoginRecordsGet(params.keyword, undefined, undefined, undefined, undefined, params.pageIndex, params.pageSize),
+    params: { keyword: datas.searchParam.keyword },
+    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => {
+      datas.listData = items
+      setFromHeaders(headers['x-pagination'])
     },
-    success(res) {
-      datas.listData = res.data
-      const pageInfo = JSON.parse(res.headers['x-pagination'])
-      datas.totalCount = pageInfo.totalCount
-      datas.pageSize = pageInfo.pageSize
-      datas.pageIndex = pageInfo.pageIndex
-    },
-    error(err) {
-      datas.listData = []
-    },
-    complete() {
-      datas.loading = false
-    },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false },
   })
 }
-// 多选删除
-function deleteCheckAll() {
-  // 拿到选中的数据
-  const list = datas.multipleSelection
-  // 检查是否有选中
-  if (!list.length) {
-    proxy.$message({ type: 'warning', message: '请选择要删除的记录' })
-    return false
-  }
-  // 执行删除操作
-  proxy.$confirm('确认要删除该记录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    const ids = list.map(obj => obj.id)
-    proxy.$api.request({
-      method: 'delete',
-      url: `/api/admin/oauth/login-records?ids=${ids.toString()}`,
-      loading: true,
-      successMsg: '已删除成功',
-      success(res) {
-        tableRef.value.clearSelection() // 清除选中状态
-        initData() // 重新加载列表
-      },
-    })
-  }).catch(() => { })
+
+// 重置搜索
+function resetSearch() {
+  datas.searchParam = { keyword: '' }
+  initData()
 }
-// 单项删除
-function deleteItem(val) {
-  // 执行删除操作
-  proxy.$confirm('确认要删除该记录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    proxy.$api.request({
-      method: 'delete',
-      url: `/api/admin/oauth/login-records/${val}`,
-      loading: true,
-      successMsg: '已删除成功',
-      success(res) {
-        initData() // 重新加载列表
-      },
-    })
-  }).catch(() => { })
-}
-// 选中第几行
+
 function handleSelectionChange(val) {
   datas.multipleSelection = val
 }
-// 每页显示数量
-function handleSizeChange(val) {
-  if (datas.pageSize != val) {
-    datas.pageSize = val
-    initData()
-  }
-}
-// 跳转到第几页
-function handleCurrentChange(val) {
-  if (datas.pageIndex != val) {
-    datas.pageIndex = val
-    initData()
-  }
+
+// 单个删除
+function deleteItem(id) {
+  confirmDelete({
+    apiMethod: () => loginRecordApi.apiAdminOauthLoginRecordsIdDelete(id),
+    message: '确认要删除该记录吗？',
+    onSuccess: initData,
+  })
 }
 
-// 执行初始化方法
-initData()
+// 批量删除
+function deleteCheckAll() {
+  if (!datas.multipleSelection.length) {
+    proxy.$message.warning('请选择要删除的记录')
+    return
+  }
+  const ids = datas.multipleSelection.map(item => item.id)
+  confirmDelete({
+    apiMethod: () => loginRecordApi.apiAdminOauthLoginRecordsDelete(ids.join(',')),
+    message: '确认要删除该记录吗？',
+    onSuccess: () => {
+      proTableRef.value?.clearSelection()
+      initData()
+    },
+  })
+}
+
+onMounted(() => {
+  initData()
+})
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统功能' }, { title: '授权绑定' }]" />
-    <ToolbarBox>
-      <template #default>
-        <div class="list-box">
-          <div class="l-list">
-            <el-button-group>
-              <el-button icon="Back" @click="$common.linkUrl('/system/oauth/list')">
-                返回
-              </el-button>
-              <el-button icon="Delete" @click="deleteCheckAll">
-                删除
-              </el-button>
-            </el-button-group>
-          </div>
-          <div class="r-list">
-            <div class="search-box">
-              <el-input v-model="datas.keyword" placeholder="输入关健字" clearable @clear="initData" @keyup.enter="initData">
-                <template #append>
-                  <el-button icon="Search" @click="initData" />
-                </template>
-              </el-input>
-            </div>
-          </div>
-        </div>
-      </template>
-    </ToolbarBox>
+  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '授权绑定' }]">
+    <!-- 搜索区域 -->
+    <el-card shadow="never" class="search-card">
+      <SearchForm
+        v-model="datas.searchParam"
+        :columns="searchColumns"
+        @search="initData"
+        @reset="resetSearch"
+      />
+    </el-card>
 
-    <div class="content-box">
-      <el-card class="table-card">
-        <el-table
-          ref="tableRef"
-          v-loading="datas.loading"
-          :data="datas.listData"
-          stripe
-          class="table-list"
-          @selection-change="handleSelectionChange"
-        >
-          <el-table-column type="selection" width="45" />
-          <el-table-column prop="id" label="序号" width="80" />
-          <el-table-column prop="oAuthTitle" label="授权平台" width="150" />
-          <el-table-column prop="userName" label="用户名" width="150" />
-          <el-table-column prop="openId" label="绑定值" min-width="120" />
-          <el-table-column prop="createdTime" label="绑定时间" width="160" />
-          <el-table-column fixed="right" label="操作" width="90">
-            <template #default="scope">
-              <el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)" />
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
+    <!-- 表格区域 -->
+    <el-card shadow="never" class="table-card">
+      <ProTable
+        ref="proTableRef"
+        v-model:page="p.pageIndex"
+        v-model:page-size="p.pageSize"
+        :data="datas.listData"
+        :loading="datas.loading"
+        :total="p.totalCount"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        @refresh="initData"
+        @selection-change="handleSelectionChange"
+      >
+        <!-- 工具栏（统一靠右） -->
+        <template #toolbar-right>
+          <el-button icon="Back" @click="$common.linkUrl('/system/oauth/list')">
+            返回
+          </el-button>
+          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+            删除
+          </el-button>
+        </template>
 
-      <div class="pager-box">
-        <el-pagination
-          background
-          :current-page="datas.pageIndex"
-          :page-sizes="[10, 20, 50, 100]"
-          :page-size="datas.pageSize"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="datas.totalCount"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </div>
-  </div>
+        <!-- 列定义 -->
+        <el-table-column type="selection" width="50" />
+        <el-table-column prop="id" label="ID" width="80" align="center" />
+        <el-table-column prop="oAuthTitle" label="授权平台" width="150" />
+        <el-table-column prop="userName" label="用户名" width="150" />
+        <el-table-column prop="openId" label="绑定值" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="createdTime" label="绑定时间" width="160" />
+        <el-table-column fixed="right" label="操作" width="90" align="center">
+          <template #default="scope">
+            <el-button
+              size="small"
+              type="danger"
+              plain
+              icon="Delete"
+              title="删除"
+              @click="deleteItem(scope.row.id)"
+            />
+          </template>
+        </el-table-column>
+      </ProTable>
+    </el-card>
+  </PageContainer>
 </template>
+
+<style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
+.search-card {
+  margin-bottom: var(--app-margin);
+}
+
+.table-card {
+  border: none;
+}
+</style>

@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { RoleApi } from '@/api/generated/system'
-import FormBox from '@/components/layout/FormBox.vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
 import { useEnumStore } from '@/stores/enums'
 import * as TreeUtils from '@/utils/shared'
 
@@ -222,97 +223,90 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: $t('identity.moduleName') }, { title: $t('identity.role.title'), url: '/identity/role/list' }, { title: $t('identity.role.authorizeTitle') }]" />
-    <div class="content-box">
-      <FormBox ref="formRef" v-model="datas.model" :rules="datas.rules" active-name="permission" label-width="150px">
-        <el-tab-pane :label="$t('identity.role.menuPermission')" name="permission">
-          <div class="tab-content">
-            <el-form-item :label="$t('identity.role.displayName')">
-              <el-input v-model="datas.roleName" disabled />
-            </el-form-item>
+  <PageContainer :breadcrumbs="[{ title: $t('identity.moduleName') }, { title: $t('identity.role.title'), to: '/identity/role/list' }, { title: $t('identity.role.authorizeTitle') }]">
+    <PageForm title="角色授权">
+      <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="150px" @submit.prevent>
+        <el-form-item :label="$t('identity.role.displayName')">
+          <el-input v-model="datas.roleName" disabled />
+        </el-form-item>
 
-            <el-form-item prop="dataScope" :label="$t('identity.role.dataScope')">
-              <el-select v-model="datas.model.dataScope" :placeholder="$t('identity.role.tips.selectDataScope')">
-                <el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
+        <el-form-item prop="dataScope" :label="$t('identity.role.dataScope')">
+          <el-select v-model="datas.model.dataScope" :placeholder="$t('identity.role.tips.selectDataScope')">
+            <el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
 
-            <el-form-item :label="$t('identity.role.menuPermission')">
-              <div class="tree-toolbar">
-                <el-button-group size="small">
-                  <el-button plain @click="handleSelectAll">
-                    {{ $t('common.selectAll') }}
-                  </el-button>
-                  <el-button plain @click="handleUnselectAll">
-                    {{ $t('common.unselectAll') }}
-                  </el-button>
-                </el-button-group>
-                <el-button-group size="small" style="margin-left: 10px;">
-                  <el-button plain @click="handleExpandAll">
-                    {{ $t('common.expandAll') }}
-                  </el-button>
-                  <el-button plain @click="handleCollapseAll">
-                    {{ $t('common.collapseAll') }}
-                  </el-button>
-                </el-button-group>
-              </div>
-              <div class="tree-border">
-                <el-tree
-                  ref="menuTreeRef"
-                  :data="datas.menuTree"
-                  node-key="id"
-                  :props="defaultProps"
-                  :expand-on-click-node="false"
-                  :default-expand-all="false"
-                  class="permission-tree"
-                >
-                  <template #default="{ node, data }">
-                    <div class="custom-tree-node">
-                      <!-- 菜单本身的 Checkbox -->
-                      <div class="node-label">
-                        <el-checkbox
-                          v-model="data.isSelected"
-                          :indeterminate="data._indeterminate"
-                          @change="(val) => handleMenuCheck(val, node, data)"
-                          @click.stop
-                        >
-                          {{ node.label }}
-                        </el-checkbox>
-                      </div>
-
-                      <!-- 权限资源列表 (横向排列) -->
-                      <div v-if="data.resource && data.resource.length > 0" class="node-resources">
-                        <el-checkbox
-                          v-for="res in data.resource"
-                          :key="res.name"
-                          v-model="res.isSelected"
-                          :label="res.title"
-                          @change="(val) => handleResourceCheck(val, node, data)"
-                          @click.stop
-                        />
-                      </div>
-                    </div>
-                  </template>
-                </el-tree>
-              </div>
-            </el-form-item>
+        <el-form-item :label="$t('identity.role.menuPermission')">
+          <div class="tree-toolbar">
+            <el-button-group size="small">
+              <el-button plain @click="handleSelectAll">
+                {{ $t('common.selectAll') }}
+              </el-button>
+              <el-button plain @click="handleUnselectAll">
+                {{ $t('common.unselectAll') }}
+              </el-button>
+            </el-button-group>
+            <el-button-group size="small" style="margin-left: 10px;">
+              <el-button plain @click="handleExpandAll">
+                {{ $t('common.expandAll') }}
+              </el-button>
+              <el-button plain @click="handleCollapseAll">
+                {{ $t('common.collapseAll') }}
+              </el-button>
+            </el-button-group>
           </div>
-        </el-tab-pane>
-      </FormBox>
-    </div>
+          <div class="tree-border">
+            <el-tree
+              ref="menuTreeRef"
+              :data="datas.menuTree"
+              node-key="id"
+              :props="defaultProps"
+              :expand-on-click-node="false"
+              :default-expand-all="false"
+              class="permission-tree"
+            >
+              <template #default="{ node, data }">
+                <div class="custom-tree-node">
+                  <!-- 菜单本身的 Checkbox -->
+                  <div class="node-label">
+                    <el-checkbox
+                      v-model="data.isSelected"
+                      :indeterminate="data._indeterminate"
+                      @change="(val) => handleMenuCheck(val, node, data)"
+                      @click.stop
+                    >
+                      {{ node.label }}
+                    </el-checkbox>
+                  </div>
 
-    <div class="footer-box">
-      <div class="footer-btn">
+                  <!-- 权限资源列表 (横向排列) -->
+                  <div v-if="data.resource && data.resource.length > 0" class="node-resources">
+                    <el-checkbox
+                      v-for="res in data.resource"
+                      :key="res.name"
+                      v-model="res.isSelected"
+                      :label="res.title"
+                      @change="(val) => handleResourceCheck(val, node, data)"
+                      @click.stop
+                    />
+                  </div>
+                </div>
+              </template>
+            </el-tree>
+          </div>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           {{ $t('common.save') }}
         </el-button>
         <el-button plain @click="$common.back()">
           {{ $t('common.back') }}
         </el-button>
-      </div>
-    </div>
-  </div>
+      </template>
+    </PageForm>
+  </PageContainer>
 </template>
 
 <style scoped>

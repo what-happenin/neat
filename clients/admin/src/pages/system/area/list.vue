@@ -1,19 +1,33 @@
 <script setup>
 import { getCurrentInstance, reactive, ref } from 'vue'
-import FormBox from '../../../components/layout/FormBox.vue'
-import ToolbarBox from '../../../components/layout/ToolbarBox.vue'
+import { createApi } from '@/api/client-factory'
+import { AreaApi } from '@/api/generated/system'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
+import ProTreeTable from '@/components/table/ProTreeTable.vue'
+import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
 
-// 获取全局属性
+/*
+  页面：地区管理（树列表）
+  规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认全展开）
+*/
 const { proxy } = getCurrentInstance()
-const treeListRef = ref(null)
+const tableRef = ref(null)
 const importFormRef = ref(null)
+const areaApi = createApi(AreaApi)
 
-// 定义页面属性
+const { confirmDelete } = useConfirmDelete(proxy)
+const { fetchApiList } = useListHelpers(proxy.$api)
+
 const datas = reactive({
   loading: false,
   showImportDialog: false, // 导入窗口
-  keyword: '',
+  searchParam: {
+    keyword: '',
+  },
   listData: [],
+  multipleSelection: [],
   importModel: {
     jsonData: '',
   },
@@ -24,103 +38,93 @@ const datas = reactive({
   },
 })
 
+const { patchField } = usePatchField(
+  (id, patch) => areaApi.apiAdminSystemAreasAreaIdPatch(id, patch),
+  (val) => { datas.loading = val },
+)
+
+// 搜索栏配置（1 个条件 → Inline 单行）
+const searchColumns = [
+  { prop: 'keyword', label: '关键字', placeholder: '地区名称' },
+]
+
 // 加载数据
-function initData() {
-  let sendUrl = '/api/admin/system/areas'
-  if (datas.keyword.length > 0) {
-    sendUrl += `?keyword=${encodeURI(datas.keyword)}`
+async function initData() {
+  await fetchApiList({
+    apiMethod: params => areaApi.apiAdminSystemAreasGet(params.keyword || undefined),
+    params: {
+      keyword: datas.searchParam.keyword,
+    },
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items }) => { datas.listData = items || [] },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false },
+  })
+}
+
+// 重置搜索
+function resetSearch() {
+  datas.searchParam = { keyword: '' }
+  initData()
+}
+
+// 局部更新（排序号）
+async function updateField(id, path, val) {
+  await patchField(id, path, val)
+  if (path === '/sortOrder') {
+    initData()
   }
-  proxy.$api.request({
-    url: sendUrl,
-    beforeSend() {
-      datas.loading = true
-    },
-    success(res) {
-      datas.listData = res.data
-    },
-    error(err) {
-      datas.listData = []
-    },
-    complete() {
-      datas.loading = false
+}
+
+// 单个删除
+function deleteItem(id) {
+  confirmDelete({
+    apiMethod: () => areaApi.apiAdminSystemAreasAreaIdDelete(id),
+    successMsg: '已删除成功',
+    onSuccess: () => {
+      tableRef.value?.clearSelection()
+      initData()
     },
   })
 }
-// 多选删除
+
+// 批量删除
 function deleteCheckAll() {
-  // 拿到选中的数据
-  const list = treeListRef.value.getCheckedKeys()
-  // 检查是否有选中
-  if (list.length == 0) {
-    proxy.$message({ type: 'warning', message: '请选择要删除的记录！' })
-    return false
+  const ids = (datas.multipleSelection || []).map(x => x.id)
+  if (!ids.length) {
+    proxy.$message.warning('请选择要删除的记录')
+    return
   }
-  // 执行删除操作
-  proxy.$confirm('确认要删除该记录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    const ids = list.map(obj => obj.id)
-    proxy.$api.request({
-      method: 'delete',
-      url: `/api/admin/system/areas?ids=${ids.toString()}`,
-      loading: true,
-      successMsg: '已删除成功',
-      success(res) {
-        initData() // 重新加载列表
-      },
-    })
-  }).catch(() => {})
-}
-// 单项删除
-function deleteItem(val) {
-  // 执行删除操作
-  proxy.$confirm('确认要删除该记录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    proxy.$api.request({
-      method: 'delete',
-      url: `/api/admin/system/areas/${val}`,
-      loading: true,
-      successMsg: '已删除成功',
-      success(res) {
-        initData() // 重新加载列表
-      },
-    })
-  }).catch(() => {})
-}
-// 修改部分字段
-function updateField(id, path, val) {
-  proxy.$api.request({
-    method: 'patch',
-    url: `/api/admin/system/areas/${id}`,
-    data: [{ op: 'replace', path, value: val }],
-    success(res) { },
+  confirmDelete({
+    apiMethod: () => areaApi.apiAdminSystemAreasDelete(ids.join(',')),
+    successMsg: '已删除成功',
+    onSuccess: () => {
+      tableRef.value?.clearSelection()
+      initData()
+    },
   })
 }
+
+function handleSelectionChange(val) {
+  datas.multipleSelection = val
+}
+
 // 确认批量导入
-function submitImport() {
-  // 调用组件验证表单
-  importFormRef.value.form.validate((valid) => {
-    if (valid) {
-      proxy.$api.request({
-        method: 'post',
-        url: '/api/admin/system/areas/import',
-        data: datas.importModel,
-        loading: true,
-        successMsg: '批量导入已成功',
-        success(res) {
-          // 初始化数据
-          datas.showImportDialog = false
-          datas.importModel.jsonData = ''
-          initData()
-        },
-      })
-    }
-  })
+async function submitImport() {
+  const valid = await importFormRef.value.validate().catch(() => false)
+  if (!valid)
+    return
+
+  try {
+    await areaApi.apiAdminSystemAreasImportPost({ ...datas.importModel })
+    proxy.$message.success('批量导入已成功')
+    datas.showImportDialog = false
+    datas.importModel.jsonData = ''
+    initData()
+  }
+  catch (e) {
+    // 错误提示由 http.js 统一处理
+  }
 }
 
 // 执行初始化方法
@@ -128,96 +132,120 @@ initData()
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统功能' }, { title: '地区管理' }]" />
-    <ToolbarBox>
-      <template #default>
-        <div class="list-box">
-          <div class="l-list">
-            <el-button-group>
-              <el-button icon="Plus" @click="$common.linkUrl('/system/area/edit')">
-                新增
-              </el-button>
-              <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
-                导入
-              </el-button>
-              <el-button icon="Delete" @click="deleteCheckAll">
-                删除
-              </el-button>
-            </el-button-group>
-          </div>
-          <div class="r-list">
-            <div class="search-box">
-              <el-input v-model="datas.keyword" placeholder="输入关健字" clearable @clear="initData" @keyup.enter="initData">
-                <template #append>
-                  <el-button icon="Search" @click="initData" />
-                </template>
-              </el-input>
-            </div>
-          </div>
+  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '地区管理' }]">
+    <!-- 搜索区域（搜索与操作同行） -->
+    <el-card shadow="never" class="search-card">
+      <SearchForm
+        v-model="datas.searchParam"
+        :columns="searchColumns"
+        @search="initData"
+        @reset="resetSearch"
+      >
+        <template #actions>
+          <el-button type="primary" icon="Plus" @click="$common.linkUrl('/system/area/edit')">
+            新增
+          </el-button>
+          <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
+            导入
+          </el-button>
+          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+            删除
+          </el-button>
+        </template>
+      </SearchForm>
+    </el-card>
+
+    <!-- 表格区域（树列表） -->
+    <el-card shadow="never" class="table-card">
+      <ProTreeTable
+        ref="tableRef"
+        :data="datas.listData"
+        :loading="datas.loading"
+        :show-toolbar="false"
+        :default-expand-all="true"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="50" />
+
+        <el-table-column prop="name" label="地区名称" min-width="200" />
+
+        <el-table-column label="排序" width="160" align="center">
+          <template #default="scope">
+            <el-input-number
+              v-model="scope.row.sortOrder"
+              size="small"
+              :min="0"
+              :max="99999999"
+              controls-position="right"
+              style="width: 120px"
+              @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
+            />
+          </template>
+        </el-table-column>
+
+        <el-table-column fixed="right" label="操作" width="160" align="center">
+          <template #default="scope">
+            <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/system/area/edit/${scope.row.id}`)" />
+            <el-button size="small" icon="Plus" title="新增子级" @click="$common.linkUrl('/system/area/edit', { parentId: scope.row.id })" />
+            <el-button
+              size="small"
+              type="danger"
+              plain
+              icon="Delete"
+              title="删除"
+              @click="deleteItem(scope.row.id)"
+            />
+          </template>
+        </el-table-column>
+      </ProTreeTable>
+    </el-card>
+
+    <!-- 批量导入弹窗 -->
+    <el-dialog v-model="datas.showImportDialog" title="批量导入" fullscreen>
+      <PageForm pure>
+        <el-form
+          ref="importFormRef"
+          :model="datas.importModel"
+          :rules="datas.rules"
+          label-width="100px"
+        >
+          <el-form-item label="导入说明">
+            <p class="grey">
+              批量导入功能非常耗时，请谨慎使用。
+            </p>
+            <p class="grey" style="line-height:24px;">
+              请进入 https://github.com/modood/Administrative-divisions-of-China 下载带编码的JSON数据，例如三级联动的：pca-code.json，数据格式如：{"code":"1001","name":"北京"}，将JSON格式数据复制粘贴到以下编辑框内确认导入。
+            </p>
+          </el-form-item>
+          <el-form-item label="JSON数据" prop="jsonData">
+            <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="18" show-word-limit placeholder="JSON地区数据，不可为空" />
+          </el-form-item>
+        </el-form>
+      </PageForm>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" icon="Edit" @click="submitImport">
+            确 定
+          </el-button>
+          <el-button type="warning" @click="datas.showImportDialog = false">
+            取 消
+          </el-button>
         </div>
       </template>
-    </ToolbarBox>
-
-    <div class="content-box">
-      <el-card class="tree-card">
-        <el-tree
-          ref="treeListRef"
-          v-loading="datas.loading"
-          :data="datas.listData"
-          node-key="id"
-          show-checkbox
-          check-on-click-node
-          :expand-on-click-node="false"
-        >
-          <template #default="{ node, data }">
-            <div class="tree-node">
-              <span>{{ data.name }}</span>
-              <div class="tools-box" style="margin-left: 0;">
-                <el-input-number
-                  v-model="data.sortOrder"
-                  size="small"
-                  @change="updateField(data.id, '/sortOrder', data.sortOrder)"
-                />
-                <el-button size="small" icon="Edit" @click="$common.linkUrl(`/system/area/edit/${data.id}`)" />
-                <el-button size="small" icon="Plus" @click="$common.linkUrl('/system/area/edit', { parentId: data.id })" />
-                <el-button size="small" type="danger" icon="Delete" @click="deleteItem(data.id)" />
-              </div>
-            </div>
-          </template>
-        </el-tree>
-      </el-card>
-
-      <el-dialog v-model="datas.showImportDialog" title="批量导入" fullscreen>
-        <FormBox ref="importFormRef" v-model="datas.importModel" :rules="datas.rules" active-name="info">
-          <el-tab-pane label="地区导入" name="info">
-            <div class="tab-content">
-              <el-form-item label="导入说明">
-                <p class="grey">
-                  批量导入功能非常耗时，请谨慎使用。
-                </p>
-                <p class="grey" style="line-height:24px;">
-                  请进入 https://github.com/modood/Administrative-divisions-of-China 下载带编码的JSON数据，例如三级联动的：pca-code.json，数据格式如：{"code":"1001","name":"北京"}，将JSON格式数据复制粘贴到以下编辑框内确认导入。
-                </p>
-              </el-form-item>
-              <el-form-item label="JSON数据" prop="jsonData">
-                <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="18" show-word-limit placeholder="JSON地区数据，不可为空" />
-              </el-form-item>
-            </div>
-          </el-tab-pane>
-        </FormBox>
-
-        <template #footer>
-          <div class="dialog-footer">
-            <el-button type="primary" icon="Edit" @click="submitImport">
-              确 定
-            </el-button>
-            <el-button type="warning" @click="datas.showImportDialog = false">
-              取 消
-            </el-button>
-          </div>
-        </template>
-      </el-dialog>
-    </div>
-  </div>
+    </el-dialog>
+  </PageContainer>
 </template>
+
+<style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
+.search-card {
+  margin-bottom: var(--app-margin);
+}
+
+.table-card {
+  border: none;
+}
+</style>

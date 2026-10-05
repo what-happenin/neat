@@ -3,9 +3,10 @@ import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
+import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/shared'
-import FormBox from '../../components/layout/FormBox.vue'
-import { useUserStore } from '../../stores/user.js'
 
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
@@ -52,7 +53,7 @@ const datas = reactive({
 // 提交表单
 function submitForm() {
   // 调用组件验证表单
-  editFormRef.value.form.validate(async (valid) => {
+  editFormRef.value.validate(async (valid) => {
     if (!valid)
       return
     datas.loading = true
@@ -77,35 +78,34 @@ function submitForm() {
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '账户管理' }, { title: '修改密码' }]" />
-    <div class="content-box">
-      <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
-        <el-tab-pane label="修改密码" name="info">
-          <div class="tab-content">
-            <el-form-item prop="password" label="当前密码">
-              <el-input v-model="datas.model.password" show-password placeholder="必填，至少8位含字母和数字" />
-            </el-form-item>
-            <el-form-item prop="newPassword" label="新 密 码">
-              <el-input v-model="datas.model.newPassword" show-password placeholder="必填，至少8位含字母和数字" />
-            </el-form-item>
-            <el-form-item prop="confirmPassword" label="确认密码">
-              <el-input v-model="datas.model.confirmPassword" show-password placeholder="必填，至少8位含字母和数字" />
-            </el-form-item>
-          </div>
-        </el-tab-pane>
-      </FormBox>
-    </div>
+  <PageContainer :breadcrumbs="[{ title: '账户管理' }, { title: '修改密码' }]">
+    <PageForm title="修改密码">
+      <el-form
+        ref="editFormRef"
+        :model="datas.model"
+        :rules="datas.rules"
+        label-width="120px"
+        @submit.prevent
+      >
+        <el-form-item prop="password" label="当前密码">
+          <el-input v-model="datas.model.password" show-password placeholder="必填，至少8位含字母和数字" />
+        </el-form-item>
+        <el-form-item prop="newPassword" label="新 密 码">
+          <el-input v-model="datas.model.newPassword" show-password placeholder="必填，至少8位含字母和数字" />
+        </el-form-item>
+        <el-form-item prop="confirmPassword" label="确认密码">
+          <el-input v-model="datas.model.confirmPassword" show-password placeholder="必填，至少8位含字母和数字" />
+        </el-form-item>
+      </el-form>
 
-    <div class="footer-box">
-      <div class="footer-btn">
+      <template #footer>
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
         <el-button plain @click="$common.back()">
           返回上一页
         </el-button>
-      </div>
-    </div>
-  </div>
+      </template>
+    </PageForm>
+  </PageContainer>
 </template>

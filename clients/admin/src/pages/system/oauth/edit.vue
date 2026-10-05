@@ -1,24 +1,30 @@
 <script setup>
-import { getCurrentInstance, reactive, ref } from 'vue'
-import FormBox from '../../../components/layout/FormBox.vue'
-import UploadImage from '../../../components/upload/UploadImage.vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { OAuthProviderApi } from '@/api/generated/system'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
+import UploadImage from '@/components/upload/UploadImage.vue'
 
-// 接收props传值
+/*
+  页面：授权平台编辑（独立页）
+  说明：含图标上传且字段较多，保留独立页形态（见《需求-前端新骨架定稿与组件标准化》D-1）。
+*/
 const props = defineProps({
-  id: { type: Number, default: 0 },
+  id: { type: [Number, String], default: 0 },
 })
-// 获取全局属性
 const { proxy } = getCurrentInstance()
-// Ref对象
 const editFormRef = ref(null)
+const oauthApi = createApi(OAuthProviderApi)
 
-// 定义页面属性
-const datas = reactive({
-  loading: false,
-  model: {
-    id: 0,
-    provider: null,
-    type: null,
+const pageTitle = computed(() => (Number(props.id) > 0 ? '编辑授权' : '新增授权'))
+
+// 默认模型工厂
+function createDefaultModel(id = 0) {
+  return {
+    id,
+    provider: 'qq',
+    type: 'web',
     title: null,
     imgUrl: null,
     clientId: null,
@@ -27,7 +33,12 @@ const datas = reactive({
     status: 0,
     createdBy: null,
     createdTime: null,
-  },
+  }
+}
+
+const datas = reactive({
+  loading: false,
+  model: createDefaultModel(props.id),
   rules: {
     provider: [
       { required: true, message: '请选择接入平台', trigger: 'change' },
@@ -52,74 +63,64 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  // 修改时赋值
-  if (props.id) {
-    await proxy.$api.request({
-      url: `/api/admin/oauth/providers/${props.id}`,
-      loading: true,
-      success(res) {
-        datas.model = res.data
-      },
-    })
+  if (!props.id)
+    return
+
+  datas.loading = true
+  try {
+    const res = await oauthApi.apiAdminOauthProvidersIdGet(Number(props.id)).then(res => res.data)
+    Object.assign(datas.model, res)
+  }
+  finally {
+    datas.loading = false
   }
 }
+
 // 提交表单
 function submitForm() {
-  // 调用组件验证表单
-  editFormRef.value.form.validate((valid) => {
-    if (valid) {
-      // Id大于0则修改，否则添加
+  editFormRef.value.validate(async (valid) => {
+    if (!valid)
+      return
+    datas.loading = true
+    try {
       if (datas.model.id > 0) {
-        proxy.$api.request({
-          method: 'put',
-          url: `/api/admin/oauth/providers/${datas.model.id}`,
-          data: datas.model,
-          successMsg: '修改授权平台已成功',
-          beforeSend() {
-            datas.loading = true
-          },
-          success(res) {
-            // 跳转列表页
-            proxy.$common.linkUrl('/system/oauth/list')
-          },
-          complete() {
-            datas.loading = false
-          },
-        })
+        await oauthApi.apiAdminOauthProvidersIdPut(datas.model.id, datas.model)
+        proxy.$message.success('修改授权平台已成功')
+        proxy.$common.linkUrl('/system/oauth/list')
       }
       else {
-        proxy.$api.request({
-          method: 'post',
-          url: '/api/admin/oauth/providers',
-          data: datas.model,
-          successMsg: '新增授权平台已成功',
-          beforeSend() {
-            datas.loading = true
-          },
-          success(res) {
-            // 重置表单
-            editFormRef.value.form.resetFields()
-          },
-          complete() {
-            datas.loading = false
-          },
-        })
+        await oauthApi.apiAdminOauthProvidersPost(datas.model)
+        proxy.$message.success('新增授权平台已成功')
+        editFormRef.value.resetFields()
       }
+    }
+    catch (e) {
+      // 错误提示由 http.js 统一处理
+    }
+    finally {
+      datas.loading = false
     }
   })
 }
 
-// 运行初始化
-initData()
+onMounted(() => {
+  initData()
+})
 </script>
 
 <template>
-  <div class="mainbody">
-    <location-bar :data="[{ title: '系统功能' }, { title: '编辑授权' }]" />
-    <div class="content-box">
-      <FormBox ref="editFormRef" v-model="datas.model" :rules="datas.rules" active-name="info">
-        <el-tab-pane label="基本信息" name="info">
-          <div class="tab-content">
+  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: pageTitle }]">
+    <PageForm :title="pageTitle">
+      <el-form
+        ref="editFormRef"
+        v-loading="datas.loading"
+        :model="datas.model"
+        :rules="datas.rules"
+        label-width="120px"
+        @submit.prevent
+      >
+        <el-row :gutter="24">
+          <el-col :xs="24" :md="12">
             <el-form-item label="是否启用">
               <el-switch v-model="datas.model.status" :active-value="0" :inactive-value="1" />
             </el-form-item>
@@ -140,11 +141,16 @@ initData()
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
-            <el-form-item label="显示图标">
-              <UploadImage v-model="datas.model.imgUrl" />
-            </el-form-item>
             <el-form-item prop="title" label="标题名称">
               <el-input v-model="datas.model.title" placeholder="必填，128字符内" />
+            </el-form-item>
+            <el-form-item prop="sortOrder" label="排序数字">
+              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
+            <el-form-item label="显示图标">
+              <UploadImage v-model="datas.model.imgUrl" />
             </el-form-item>
             <el-form-item prop="clientId" label="AppId">
               <el-input v-model="datas.model.clientId" placeholder="必填，开放平台提供的AppId" />
@@ -152,26 +158,21 @@ initData()
             <el-form-item prop="clientSecret" label="AppSecret">
               <el-input v-model="datas.model.clientSecret" placeholder="必填，开放平台提供的AppKey" />
             </el-form-item>
-            <el-form-item prop="sortOrder" label="排序数字">
-              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
-            </el-form-item>
             <el-form-item v-if="datas.model.id > 0" label="创建时间">
               {{ datas.model.createdBy }} {{ datas.model.createdTime }}
             </el-form-item>
-          </div>
-        </el-tab-pane>
-      </FormBox>
-    </div>
+          </el-col>
+        </el-row>
+      </el-form>
 
-    <div class="footer-box">
-      <div class="footer-btn">
+      <template #footer>
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
         <el-button plain @click="$common.back()">
           返回上一页
         </el-button>
-      </div>
-    </div>
-  </div>
+      </template>
+    </PageForm>
+  </PageContainer>
 </template>
