@@ -70,6 +70,13 @@ namespace Services.Modules.System
             }
         }
 
+        /// <summary>
+        /// 为开放平台客户端应用签发访问令牌（client credential 模式）
+        /// </summary>
+        /// <remarks>
+        /// 校验 AppKey/AppSecret 有效后，签发含 client_id/app_id/scope 声明的访问令牌；
+        /// 凭据不合法时返回 null，由上层决定返回 401 或自定义错误。
+        /// </remarks>
         public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret)
         {
             var app = await _context.Set<SysApp>().AsNoTracking()
@@ -104,6 +111,10 @@ namespace Services.Modules.System
             };
         }
 
+        /// <summary>
+        /// 为指定用户签发访问令牌 + 刷新令牌，并更新该用户的登录信息
+        /// </summary>
+        /// <remarks>登录/刷新令牌/三方换令牌等认证流程最终都汇聚到此方法完成签发。</remarks>
         public async Task<Tokens> CreateTokenAsync(int userId)
         {
             if (_context == null)
@@ -126,6 +137,7 @@ namespace Services.Modules.System
             };
         }
 
+        /// <summary>按用户 ID 加载用户实体，不存在则抛异常</summary>
         private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
         {
             return await _context.Set<ApplicationUser>()
@@ -133,6 +145,7 @@ namespace Services.Modules.System
                 ?? throw new ResponseException("用户不存在或已删除");
         }
 
+        /// <summary>组装签发令牌所需的声明：用户标识 + JWT 时间戳 + 用户角色与角色权限声明</summary>
         private async Task<IList<Claim>> BuildClaimsAsync(ApplicationUser user)
         {
             List<Claim> claims =
@@ -167,6 +180,7 @@ namespace Services.Modules.System
             return claims;
         }
 
+        /// <summary>按配置的密钥/签发方/受众构建 JWT 安全令牌对象</summary>
         private JwtSecurityToken BuildJwtToken(IList<Claim> claims)
         {
             var secret = _configuration[AuthKeys.AuthenticationSecretKey] ?? string.Empty;
@@ -181,6 +195,7 @@ namespace Services.Modules.System
             );
         }
 
+        /// <summary>持久化刷新令牌、记录登录次数与最近登录 IP/时间</summary>
         private async Task UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
             var now = DateTime.UtcNow.AddHours(8);
@@ -205,16 +220,19 @@ namespace Services.Modules.System
             }
         }
 
+        /// <summary>读取访问令牌有效期（分钟），取自配置 AuthenticationExpiredKey</summary>
         private double GetTokenExpiredMinutes()
         {
             return Convert.ToDouble(_configuration[AuthKeys.AuthenticationExpiredKey]);
         }
 
+        /// <summary>读取刷新令牌有效期（天），取自配置 RefreshTokenExpiredKey</summary>
         private double GetRefreshTokenExpiredDays()
         {
             return Convert.ToDouble(_configuration[AuthKeys.RefreshTokenExpiredKey]);
         }
 
+        /// <summary>使用密码学安全随机数生成器生成 base64 串（用于刷新令牌）</summary>
         private static string GenerateToken(int size = 32)
         {
             var randomNumber = new byte[size];
