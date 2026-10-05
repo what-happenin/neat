@@ -4,6 +4,7 @@ using Core.Exceptions;
 using Core.Abstractions.Auth;
 using DataAccess.Database;
 using Contracts;
+using Contracts.Identity;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
@@ -23,7 +24,9 @@ namespace Services.Modules.System
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
         IUserContext userContext,
-        ICacheService cacheService) : BaseService(context, cacheService), ICurrentUserService
+        ICacheService cacheService,
+        IPasswordComplexityValidator passwordComplexityValidator,
+        IAuthSecurityService authSecurityService) : BaseService(context, cacheService), ICurrentUserService
     {
         /// <summary>超级管理员角色标识</summary>
         private const string SuperAdminRole = "SuperAdmin";
@@ -31,6 +34,8 @@ namespace Services.Modules.System
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IUserContext _userContext = userContext;
+        private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
+        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
 
         /// <inheritdoc />
         public int GetUserId()
@@ -80,6 +85,9 @@ namespace Services.Modules.System
             var user = await RequireCurrentUserAsync();
             var (oldPassword, newPassword) = ValidatePasswordChange(modelDto);
 
+            // 后端强校验密码复杂度（档位由 IdentitySettings:Password:ComplexityLevel 控制）
+            _passwordComplexityValidator.Validate(newPassword);
+
             if (!await _userManager.CheckPasswordAsync(user, oldPassword))
             {
                 throw new ResponseException("旧密码不正确，请重试");
@@ -91,11 +99,13 @@ namespace Services.Modules.System
                 throw new ResponseException($"错误代码：{changeResult.Errors.FirstOrDefault()?.Code}");
             }
 
-            // 改密后强制下线：作废刷新令牌并刷新安全戳，旧令牌立即失效
+            // 改密后强制下线：作废刷新令牌并刷新安全戳，已签发的 access token 由踢出时间戳判失效
             user.RefreshToken = null;
             user.RefreshTokenExpiredTime = null;
             user.ForceChangePassword = false;
             await _userManager.UpdateSecurityStampAsync(user);
+            await _authSecurityService.KickoutAsync(user.Id, "用户自助修改密码");
+
             return true;
         }
 

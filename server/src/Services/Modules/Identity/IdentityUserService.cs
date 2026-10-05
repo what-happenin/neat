@@ -1,6 +1,7 @@
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
+using Contracts.Identity;
 using Contracts.Notification;
 using Core.Constants;
 using Core.Enums;
@@ -34,7 +35,9 @@ namespace Services.Modules.Identity
     public class IdentityUserService(AppDbContext context, ICacheService cacheService,
         IMapper mapper, IUserContext userContext, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
-        IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration)
+        IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration,
+        IAuthSecurityService authSecurityService, IPermissionCacheService permissionCacheService,
+        IPasswordComplexityValidator passwordComplexityValidator)
         : BaseService(context, cacheService), IIdentityUserService
     {
         private readonly IMapper _mapper = mapper;
@@ -47,6 +50,9 @@ namespace Services.Modules.Identity
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IEmailSender _emailSender = emailSender;
         private readonly IConfiguration _configuration = configuration;
+        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;
+        private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
 
         #region 查询与列表 (Query & List)
 
@@ -135,6 +141,9 @@ namespace Services.Modules.Identity
                 {
                     throw new ResponseException("密码不能为空");
                 }
+
+                // 后端强校验密码复杂度
+                _passwordComplexityValidator.Validate(modelDto.Password);
 
                 // 新增前唯一性检查（必须）
                 if (!string.IsNullOrWhiteSpace(modelDto.UserName)
@@ -255,7 +264,7 @@ namespace Services.Modules.Identity
             user.Avatar = modelDto.Avatar;
             user.IsAudit = modelDto.IsAudit;
 
-            // 如果用户被锁定，强制下线
+            // 如果用户被禁用，强制下线
             bool isLocked = user.Status == UserAccountStatus.Disable;
             if (isLocked)
             {
@@ -271,7 +280,7 @@ namespace Services.Modules.Identity
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
 
-            // 如果锁定，更新 SecurityStamp
+            // 如果禁用，更新 SecurityStamp
             if (isLocked)
             {
                 await _userManager.UpdateSecurityStampAsync(user);
@@ -279,23 +288,49 @@ namespace Services.Modules.Identity
 
             //角色信息更新，查找该用户拥有的角色删除
             var userRoles = await _userManager.GetRolesAsync(user);
+            // 角色是否发生变化：令牌中承载角色名，角色变更后必须即时失效
+            bool rolesChanged = userRoles.Count != 1
+                || !string.Equals(userRoles.FirstOrDefault(), role.Name, StringComparison.Ordinal);
             await _userManager.RemoveFromRolesAsync(user, userRoles);
             //添加新角色
             await _userManager.AddToRoleAsync(user, role.Name ?? string.Empty);
 
             //如果密码不为空，则重置密码
-            if (!string.IsNullOrWhiteSpace(modelDto.Password))
+            var newPassword = modelDto.Password;
+            if (!string.IsNullOrWhiteSpace(newPassword))
             {
+                // 后端强校验密码复杂度
+                _passwordComplexityValidator.Validate(newPassword);
+
                 //生成token，用于重置密码
                 string token = await _userManager.GeneratePasswordResetTokenAsync(user);
                 //重置密码
-                await _userManager.ResetPasswordAsync(user, token, modelDto.Password);
+                var resetResult = await _userManager.ResetPasswordAsync(user, token, newPassword);
+                if (!resetResult.Succeeded)
+                {
+                    throw new ResponseException($"{resetResult.Errors.FirstOrDefault()?.Description}");
+                }
 
                 // 强制下线：清空刷新令牌并更新SecurityStamp
                 user.RefreshToken = null;
                 user.RefreshTokenExpiredTime = null;
                 user.ForceChangePassword = true;
                 await _userManager.UpdateSecurityStampAsync(user);
+            }
+
+            // 权限缓存清理：角色变更后旧的权限码必须失效
+            if (rolesChanged)
+            {
+                await _permissionCacheService.ClearAsync(user.Id);
+            }
+
+            // 统一收口：禁用 / 改角色 / 重置密码 三种场景都要让存量 access token 立即失效
+            if (isLocked || rolesChanged || !string.IsNullOrWhiteSpace(newPassword))
+            {
+                var reason = isLocked ? "管理员禁用账号"
+                    : rolesChanged ? "管理员调整用户角色"
+                    : "管理员重置用户密码";
+                await _authSecurityService.KickoutAsync(user.Id, reason);
             }
             return true;
         }
@@ -305,9 +340,23 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
         {
+            var idList = ids.ToList();
             var count = await _context.Set<ApplicationUser>()
-                .Where(x => ids.Contains(x.Id))
+                .Where(x => idList.Contains(x.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.Status, (UserAccountStatus)status));
+
+            // 状态变更联动：禁用立即踢出，恢复正常则清空登录失败计数
+            foreach (var id in idList)
+            {
+                if ((UserAccountStatus)status == UserAccountStatus.Disable)
+                {
+                    await _authSecurityService.KickoutAsync(id, "管理员批量禁用账号");
+                }
+                else
+                {
+                    await _authSecurityService.ResetLoginFailuresAsync(id);
+                }
+            }
 
             return count > 0;
         }
@@ -322,6 +371,9 @@ namespace Services.Modules.Identity
             {
                 return false;
             }
+
+            // 删除前先踢出：确保存量 access token 立即失效（删除后已无法按用户查询）
+            await _authSecurityService.KickoutAsync(id, "管理员删除账号");
 
             //删除用户,角色
             var result = await _userManager.DeleteAsync(user);
@@ -356,6 +408,9 @@ namespace Services.Modules.Identity
                 await _userManager.SetLockoutEndDateAsync(user, null);
                 await _userManager.ResetAccessFailedCountAsync(user);
             }
+
+            // 同步清空 Redis/内存 防爆破计数器，避免"解锁了但仍被计数拦下"
+            await _authSecurityService.ResetLoginFailuresAsync(id);
             return true;
         }
 
@@ -464,6 +519,12 @@ namespace Services.Modules.Identity
                     SecurityStamp = Guid.NewGuid().ToString("N"),
                     ForceChangePassword = true
                 };
+
+                // 导入行显式给了密码才校验复杂度；兜底弱口令由 ForceChangePassword 强制首次改密兜住
+                if (!string.IsNullOrWhiteSpace(item.Password))
+                {
+                    _passwordComplexityValidator.Validate(item.Password);
+                }
 
                 var password = !string.IsNullOrWhiteSpace(item.Password) ? item.Password : "123456";
                 var createResult = await _userManager.CreateAsync(user, password);
@@ -606,12 +667,120 @@ namespace Services.Modules.Identity
                 // 同样避免邮箱枚举
                 return;
             }
+            // 后端强校验密码复杂度
+            _passwordComplexityValidator.Validate(dto.NewPassword);
+
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
             if (!result.Succeeded)
             {
                 throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "重置密码失败");
             }
-            // 可选：使刷新令牌失效/登出所有会话
+
+            // 重置密码后作废该用户全部旧凭证（含已签发的 access token）
+            await _authSecurityService.KickoutAsync(user.Id, "邮箱找回重置密码");
+        }
+
+        #endregion
+
+        #region 个人中心 (Personal Center)
+
+        /// <summary>
+        /// 获取当前登录用户资料（防 IDOR：不接受 userId 入参，一律取当前用户上下文）
+        /// </summary>
+        public async Task<AccountProfileDto> GetProfileAsync()
+        {
+            var user = await RequireCurrentUserAsync();
+            return MapProfile(user);
+        }
+
+        /// <summary>
+        /// 修改当前登录用户资料（仅开放姓名与头像，避免用户自行改角色/状态等敏感字段）
+        /// </summary>
+        public async Task<AccountProfileDto> UpdateProfileAsync(ProfileUpdateDto dto)
+        {
+            var user = await RequireCurrentUserAsync();
+
+            if (dto.RealName != null)
+            {
+                user.RealName = string.IsNullOrWhiteSpace(dto.RealName) ? null : dto.RealName.Trim();
+            }
+
+            if (dto.Avatar != null)
+            {
+                user.Avatar = string.IsNullOrWhiteSpace(dto.Avatar) ? null : dto.Avatar.Trim();
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+            }
+
+            return MapProfile(user);
+        }
+
+        /// <summary>
+        /// 账号注销（逻辑删除 + 唯一字段混淆 + 作废全部凭证）
+        /// </summary>
+        /// <remarks>
+        /// 1. 不做物理删除，IsDeleted=1 后由全局查询过滤器屏蔽
+        /// 2. 用户名/邮箱/手机号追加随机后缀，释放唯一索引占用，允许同号重新注册
+        /// 3. 注销即时踢出，存量 access token 与 refresh token 一并失效
+        /// </remarks>
+        public async Task<bool> SelfCancelAccountAsync(AccountCancelDto dto)
+        {
+            if (dto == null || !dto.Confirm)
+            {
+                throw new ResponseException("请先确认注销操作");
+            }
+
+            var user = await RequireCurrentUserAsync();
+            if (user.IsDeleted)
+            {
+                throw new ResponseException("账号已注销");
+            }
+
+            // 已设置密码的账号必须校验密码，防止会话被盗后恶意注销
+            if (await _userManager.HasPasswordAsync(user))
+            {
+                if (string.IsNullOrWhiteSpace(dto.Password))
+                {
+                    throw new ResponseException("请输入登录密码");
+                }
+
+                if (!await _userManager.CheckPasswordAsync(user, dto.Password))
+                {
+                    throw new ResponseException("登录密码不正确");
+                }
+            }
+
+            var suffix = $"_del_{DateTime.Now:yyyyMMddHHmmss}{Random.Shared.Next(1000, 9999)}";
+
+            user.IsDeleted = true;
+            user.DeletedTime = DateTime.Now;
+            user.Status = UserAccountStatus.Disable;
+            user.ForceChangePassword = false;
+
+            user.UserName = AppendSuffix(user.UserName, suffix);
+            user.NormalizedUserName = user.UserName?.ToUpperInvariant();
+            user.Email = BuildDeletedEmail(user.Id, suffix);
+            user.NormalizedEmail = user.Email?.ToUpperInvariant();
+            user.PhoneNumber = AppendSuffix(user.PhoneNumber, suffix);
+            user.RefreshToken = null;
+            user.RefreshTokenExpiredTime = null;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+            }
+
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            // 注销后作废该用户全部凭证
+            await _authSecurityService.KickoutAsync(user.Id, "用户自助注销账号");
+
+            return true;
         }
 
         #endregion
@@ -725,6 +894,70 @@ namespace Services.Modules.Identity
                 text = text.Replace("{" + kv.Key + "}", kv.Value, StringComparison.InvariantCulture);
             }
             return text;
+        }
+
+        /// <summary>取当前登录用户，未登录/超时直接抛令牌过期</summary>
+        private async Task<ApplicationUser> RequireCurrentUserAsync()
+        {
+            var userId = _userContext.UserId;
+            if (userId <= 0)
+            {
+                throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+            }
+
+            return await _userManager.FindByIdAsync(userId.ToString())
+                ?? throw new ResponseException("用户不存在或已删除");
+        }
+
+        /// <summary>用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）</summary>
+        private static AccountProfileDto MapProfile(ApplicationUser user) => new()
+        {
+            Id = user.Id,
+            UserCode = user.UserCode,
+            UserName = user.UserName,
+            RealName = user.RealName,
+            Avatar = user.Avatar,
+            Email = MaskEmail(user.Email),
+            Phone = MaskPhone(user.PhoneNumber)
+        };
+
+        /// <summary>追加注销后缀，用于释放唯一字段占用</summary>
+        private static string? AppendSuffix(string? value, string suffix)
+            => string.IsNullOrWhiteSpace(value) ? value : $"{value}{suffix}";
+
+        /// <summary>生成注销账号的占位邮箱，避免把非法邮箱格式写入库</summary>
+        private static string BuildDeletedEmail(int userId, string suffix)
+            => $"deleted_{userId}{suffix}@deleted.local";
+
+        /// <summary>邮箱脱敏：ab***@domain.com</summary>
+        private static string? MaskEmail(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return email;
+            }
+
+            var at = email.IndexOf('@');
+            if (at <= 0)
+            {
+                return "***";
+            }
+
+            var name = email[..at];
+            var domain = email[at..];
+            var head = name.Length <= 2 ? name[..1] : name[..2];
+            return $"{head}***{domain}";
+        }
+
+        /// <summary>手机号脱敏：138****1234</summary>
+        private static string? MaskPhone(string? phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                return phone;
+            }
+
+            return phone.Length >= 7 ? $"{phone[..3]}****{phone[^4..]}" : "****";
         }
 
         #endregion

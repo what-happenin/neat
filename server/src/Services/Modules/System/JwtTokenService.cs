@@ -5,6 +5,7 @@ using Core.Infrastructure.Cache;
 using Core.Constants;
 using DataAccess.Database;
 using Contracts;
+using Contracts.Identity;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
@@ -31,13 +32,13 @@ namespace Services.Modules.System
         IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
-        RoleManager<ApplicationRole> roleManager,
-        ICacheService cacheService) : BaseService(context, cacheService), ITokenService
+        ICacheService cacheService,
+        IAuthSecurityService authSecurityService) : BaseService(context, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
-        private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
 
         /// <summary>
         /// 刷新Token
@@ -129,7 +130,8 @@ namespace Services.Modules.System
             string accessToken = new JwtSecurityTokenHandler().WriteToken(jwtToken);
             string refreshToken = GenerateToken();
 
-            await UpdateUserLoginInfoAsync(user, refreshToken);
+            var expiredTime = await UpdateUserLoginInfoAsync(user, refreshToken);
+            await RegisterSessionAsync(user, claims, expiredTime);
 
             return new Tokens(accessToken, refreshToken)
             {
@@ -145,13 +147,22 @@ namespace Services.Modules.System
                 ?? throw new ResponseException("用户不存在或已删除");
         }
 
-        /// <summary>组装签发令牌所需的声明：用户标识 + JWT 时间戳 + 用户角色与角色权限声明</summary>
+        /// <summary>
+        /// 组装签发令牌所需的声明：用户标识 + JWT 时间戳（含 iat/jti）+ 角色名
+        /// </summary>
+        /// <remarks>
+        /// 令牌瘦身：权限码不再写入 JWT，改由 <c>IPermissionCacheService</c> 在鉴权时按用户读取；
+        /// iat/jti 用于支撑"全局踢出时间戳"与"会话级踢出"。
+        /// </remarks>
         private async Task<IList<Claim>> BuildClaimsAsync(ApplicationUser user)
         {
+            var issuedAt = DateTimeOffset.Now.ToUnixTimeSeconds();
+
             List<Claim> claims =
             [
-                new Claim(JwtRegisteredClaimNames.Nbf,
-                    $"{new DateTimeOffset(DateTime.Now).ToUnixTimeSeconds()}"),
+                new Claim(JwtRegisteredClaimNames.Nbf, $"{issuedAt}"),
+                new Claim(JwtRegisteredClaimNames.Iat, $"{issuedAt}"),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
                 new Claim(JwtRegisteredClaimNames.Exp,
                     $"{new DateTimeOffset(DateTime.Now.AddMinutes(GetTokenExpiredMinutes())).ToUnixTimeSeconds()}"),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -161,23 +172,32 @@ namespace Services.Modules.System
             var roleNames = await _userManager.GetRolesAsync(user);
             foreach (var roleName in roleNames)
             {
-                var roleClaim = new Claim(ClaimTypes.Role, roleName);
-                claims.Add(roleClaim);
-
-                var role = await _roleManager.FindByNameAsync(roleName);
-                if (role != null)
-                {
-                    var roleClaims = await _roleManager.GetClaimsAsync(role);
-                    foreach (var rc in roleClaims)
-                    {
-                        if (!claims.Any(c => c.Type == rc.Type && c.Value == rc.Value))
-                        {
-                            claims.Add(rc);
-                        }
-                    }
-                }
+                claims.Add(new Claim(ClaimTypes.Role, roleName));
             }
             return claims;
+        }
+
+        /// <summary>登记在线会话（用于"在线设备列表"与"踢出指定设备"）</summary>
+        private async Task RegisterSessionAsync(ApplicationUser user, IList<Claim> claims, DateTime expiredTime)
+        {
+            var sessionId = claims.FirstOrDefault(static c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
+            if (string.IsNullOrWhiteSpace(sessionId))
+            {
+                return;
+            }
+
+            var client = _authSecurityService.GetClientInfo();
+            await _authSecurityService.RegisterSessionAsync(new AuthSessionDto
+            {
+                SessionId = sessionId,
+                UserId = user.Id,
+                UserName = user.UserName,
+                RealName = user.RealName,
+                Ip = client.Ip,
+                UserAgent = client.UserAgent,
+                LoginTime = DateTime.Now,
+                ExpiredTime = expiredTime
+            }, expiredTime);
         }
 
         /// <summary>按配置的密钥/签发方/受众构建 JWT 安全令牌对象</summary>
@@ -195,8 +215,8 @@ namespace Services.Modules.System
             );
         }
 
-        /// <summary>持久化刷新令牌、记录登录次数与最近登录 IP/时间</summary>
-        private async Task UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
+        /// <summary>持久化刷新令牌、记录登录次数与最近登录 IP/时间，返回刷新令牌过期时间</summary>
+        private async Task<DateTime> UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
             var now = DateTime.UtcNow.AddHours(8);
 
@@ -208,6 +228,7 @@ namespace Services.Modules.System
             if (httpContext != null)
             {
                 user.LastLoginIp = httpContext.Connection.RemoteIpAddress?.ToString();
+                user.LastUserAgent = httpContext.Request.Headers.UserAgent.ToString();
             }
 
             user.LastLoginTime = now;
@@ -218,6 +239,8 @@ namespace Services.Modules.System
             {
                 throw new ResponseException("获取Token时发生错误");
             }
+
+            return user.RefreshTokenExpiredTime.Value;
         }
 
         /// <summary>读取访问令牌有效期（分钟），取自配置 AuthenticationExpiredKey</summary>

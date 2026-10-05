@@ -1,7 +1,9 @@
+using Contracts.Identity;
 using Contracts.Notification;
 using Core.Abstractions.Auth;
 using Core.Infrastructure.Auth;
 using DataAccess.Repositories;
+using Services.Modules.Identity;
 using System.Reflection;
 
 namespace Web.Extensions
@@ -58,6 +60,10 @@ namespace Web.Extensions
 
             // 6. 显式注册 Generic Repository (Scoped)
             services.AddScoped<Repository>();
+
+            // 7. 显式注册密码复杂度校验器
+            // 类名不以 "Service" 结尾，不参与上面的反射批量注册（保留策略对象的独立命名）
+            services.AddTransient<IPasswordComplexityValidator, PasswordComplexityValidator>();
         }
     }
 }

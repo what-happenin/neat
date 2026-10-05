@@ -14,7 +14,7 @@ namespace Domain.Entities.Identity
     [Comment("应用用户")]
     [Index(nameof(Status))]
     [Index(nameof(LoginCount))]
-    public class ApplicationUser : IdentityUser<int>, IDataScoped, IAuditableEntity
+    public class ApplicationUser : IdentityUser<int>, IDataScoped, IAuditableEntity, ISoftDeletable
     {
         /// <summary>
         /// 数据拥有者用户ID（用于行级权限控制）
@@ -127,6 +127,20 @@ namespace Domain.Entities.Identity
         [Comment("用户编码")]
         [StringLength(30)]
         public string UserCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 是否已注销（逻辑删除）
+        /// </summary>
+        [Display(Name = "是否注销")]
+        [Comment("是否已注销(逻辑删除)")]
+        public bool IsDeleted { get; set; } = false;
+
+        /// <summary>
+        /// 注销时间
+        /// </summary>
+        [Display(Name = "注销时间")]
+        [Comment("注销时间")]
+        public DateTime? DeletedTime { get; set; }
 
         /// <summary>
         /// 创建时间

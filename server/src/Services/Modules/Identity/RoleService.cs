@@ -25,12 +25,14 @@ namespace Services.Modules.Identity
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
     public partial class RoleService(AppDbContext context, ICacheService cacheService,
-        RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider)
+        RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider,
+        IPermissionCacheService permissionCacheService)
         : BaseService(context, cacheService), IRoleService
     {
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
+        private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;
 
         /// <summary>
         /// 查询一条记录
@@ -311,6 +313,9 @@ namespace Services.Modules.Identity
 
             // 更新 Role 以刷新 ConcurrencyStamp，促使缓存失效
             await _roleManager.UpdateAsync(role);
+
+            // 权限缓存联动：清空该角色下所有用户的权限码缓存，下次请求重新加载（无需踢出，令牌不含权限）
+            await _permissionCacheService.ClearByRoleAsync(role.Id);
         }
 
         [GeneratedRegex("^[a-z0-9_:]+$")]

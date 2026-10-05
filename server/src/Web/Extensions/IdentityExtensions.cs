@@ -1,10 +1,14 @@
 using Web.Handler;
 using Core.Constants;
+using Contracts.Identity;
 using DataAccess.Database;
+using Domain.Dtos.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 
 namespace Web.Extensions
@@ -36,6 +40,18 @@ namespace Web.Extensions
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutSettings.GetValue<double>("DefaultLockoutTimeSpan", 15));
                 options.Lockout.MaxFailedAccessAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
                 options.Lockout.AllowedForNewUsers = lockoutSettings.GetValue("AllowedForNewUsers", true);
+            });
+
+            // 账号安全策略（防爆破阈值/锁定时长/最大会话数）
+            // 阈值与 Identity 内置锁定策略同源，避免"两套阈值打架"导致提示与实际锁定不一致。
+            services.Configure<AccountSecurityOptions>(options =>
+            {
+                var identitySettings = configuration.GetSection("IdentitySettings");
+                var lockoutSettings = identitySettings.GetSection("Lockout");
+
+                options.MaxFailedAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
+                options.LockMinutes = (int)lockoutSettings.GetValue("DefaultLockoutTimeSpan", 15d);
+                options.MaxSessions = identitySettings.GetSection("Security").GetValue("MaxSessions", 20);
             });
 
             // 注册Identity服务
@@ -92,6 +108,33 @@ namespace Web.Extensions
                             context.Response.Headers.Append("token-expired", "true");
                         }
                         return Task.CompletedTask;
+                    },
+                    OnTokenValidated = async context =>
+                    {
+                        // 全局踢出/会话踢出校验：JWT 无状态，登出后 access token 默认仍有效，
+                        // 这里比对"踢出时间戳（vs iat）"与"会话吊销标记（vs jti）"，命中即判认证失败。
+                        var principal = context.Principal;
+                        var userIdRaw = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                        if (!int.TryParse(userIdRaw, out var userId) || userId <= 0)
+                        {
+                            return; // 客户端凭据令牌（client_credentials）无用户主体，跳过
+                        }
+
+                        var securityService = context.HttpContext.RequestServices.GetService<IAuthSecurityService>();
+                        if (securityService == null)
+                        {
+                            return;
+                        }
+
+                        var sessionId = principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                        var issuedAtRaw = principal?.FindFirst(JwtRegisteredClaimNames.Iat)?.Value;
+                        var issuedAt = long.TryParse(issuedAtRaw, out var ts) ? ts : 0;
+
+                        if (await securityService.IsTokenRevokedAsync(userId, sessionId, issuedAt))
+                        {
+                            context.Response.Headers.Append("token-revoked", "true");
+                            context.Fail("登录状态已失效，请重新登录");
+                        }
                     }
                 };
             });

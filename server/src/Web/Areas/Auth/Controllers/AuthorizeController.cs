@@ -15,11 +15,13 @@ namespace Web.Areas.Auth.Controllers
     [Route($"api/auth/{ApiRouteVersions.V1}/auth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "auth")]
-    public class AuthorizeController(IAuthService authService, ITokenService tokenService, SignInManager<ApplicationUser> signInManager) : ControllerBase
+    public class AuthorizeController(IAuthService authService, ITokenService tokenService, SignInManager<ApplicationUser> signInManager
+        , IAuthSecurityService authSecurityService) : ControllerBase
     {
         private readonly IAuthService _authService = authService;
         private readonly ITokenService _tokenService = tokenService;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
+        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
 
         /// <summary>
         /// 用 RefreshToken 换取新的访问令牌
@@ -57,25 +59,36 @@ namespace Web.Areas.Auth.Controllers
         }
 
         /// <summary>
-        /// 注销登录：吊销服务端刷新令牌并清理登录态
+        /// 注销登录：吊销服务端刷新令牌、写踢出时间戳（让 access token 立即失效）并清理登录态
         /// </summary>
         [Authorize]
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
-            await RevokeCurrentTokenAsync();
+            var userId = await RevokeCurrentTokenAsync();
+
+            // 仅吊销 refresh token 不足以保证安全：JWT 无状态，已签发的 access token 在剩余有效期内仍可调用接口，
+            // 因此需要写"全局踢出时间戳"，由鉴权链路比对 iat 判其失效。
+            if (userId > 0)
+            {
+                await _authSecurityService.KickoutAsync(userId, "用户主动登出");
+            }
+
             await _signInManager.SignOutAsync();
             return NoContent();
         }
 
-        /// <summary>吊销当前登录用户的刷新令牌；未登录或标识非法时静默跳过</summary>
-        private async Task RevokeCurrentTokenAsync()
+        /// <summary>吊销当前登录用户的刷新令牌并返回用户ID；未登录或标识非法时返回 0</summary>
+        private async Task<int> RevokeCurrentTokenAsync()
         {
             var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (int.TryParse(claim, out var userId))
             {
                 await _tokenService.RevokeRefreshTokenAsync(userId);
+                return userId;
             }
+
+            return 0;
         }
     }
 }

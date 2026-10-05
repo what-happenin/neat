@@ -4,6 +4,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
+using Contracts.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using Core.Constants;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -23,13 +25,17 @@ namespace Web.Areas.Admin.Controllers.Identity
     [ApiExplorerSettings(GroupName = "admin")]
     public class IdentityUserController(IIdentityUserService IdentityUserService, ICurrentUserService currentUserService, IMapper mapper
         , ILogger<IdentityUserController> logger
-        , DataExporterFactory exporterFactory) : ControllerBase
+        , DataExporterFactory exporterFactory
+        , IAuthSecurityService authSecurityService
+        , ILoginLogService loginLogService) : ControllerBase
     {
         private readonly IIdentityUserService _IdentityUserService = IdentityUserService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<IdentityUserController> _logger = logger;
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
+        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly ILoginLogService _loginLogService = loginLogService;
 
         #region CRUD接口==========================
         /// <summary>
@@ -197,6 +203,23 @@ namespace Web.Areas.Admin.Controllers.Identity
             await _IdentityUserService.UpdateStatusBatchAsync(dto.Ids, dto.Status);
             return NoContent();
         }
+
+        /// <summary>
+        /// 强制指定用户下线（踢人）：写踢出时间戳并吊销其全部会话
+        /// 示例：POST /api/admin/identity/IdentityUsers/1/kickout
+        /// </summary>
+        [HttpPost("{id}/kickout")]
+        [PermissionAuthorize(Permissions.System.User.Edit)]
+        public async Task<IActionResult> Kickout([FromRoute] int id)
+        {
+            if (id <= 0)
+            {
+                throw new ResponseException("请输入正确的用户ID");
+            }
+
+            await _authSecurityService.KickoutAsync(id, "管理员手动踢出");
+            return NoContent();
+        }
         #endregion
 
 
@@ -357,6 +380,90 @@ namespace Web.Areas.Admin.Controllers.Identity
             await _currentUserService.UpdatePasswordAsync(modelDto);
             return NoContent();
         }
+
+        /// <summary>
+        /// 获取当前登录用户个人资料（防 IDOR：不接受 userId 入参）
+        /// 示例：GET /api/admin/identity/account/profile
+        /// </summary>
+        [HttpGet("/api/admin/identity/account/profile")]
+        [Authorize]
+        public async Task<IActionResult> GetProfile()
+            => Ok(await _IdentityUserService.GetProfileAsync());
+
+        /// <summary>
+        /// 修改当前登录用户资料（仅姓名与头像）
+        /// 示例：PUT /api/admin/identity/account/profile
+        /// Body: { "realName":"张三", "avatar":"https://..." }
+        /// </summary>
+        [HttpPut("/api/admin/identity/account/profile")]
+        [Authorize]
+        public async Task<IActionResult> UpdateProfile([FromBody] ProfileUpdateDto dto)
+            => Ok(await _IdentityUserService.UpdateProfileAsync(dto));
+
+        /// <summary>
+        /// 账号注销（逻辑删除，注销后立即下线且无法再登录）
+        /// 示例：POST /api/admin/identity/account/cancel
+        /// Body: { "password":"***", "confirm":true, "reason":"不再使用" }
+        /// </summary>
+        [HttpPost("/api/admin/identity/account/cancel")]
+        [Authorize]
+        public async Task<IActionResult> CancelAccount([FromBody] AccountCancelDto dto)
+        {
+            await _IdentityUserService.SelfCancelAccountAsync(dto);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 查询当前用户在线会话（登录设备）列表
+        /// 示例：GET /api/admin/identity/account/sessions
+        /// </summary>
+        [HttpGet("/api/admin/identity/account/sessions")]
+        [Authorize]
+        public async Task<IActionResult> GetSessions()
+        {
+            var userId = _currentUserService.GetUserId();
+            var sessions = await _authSecurityService.GetSessionsAsync(userId);
+
+            var currentSessionId = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            foreach (var session in sessions)
+            {
+                session.IsCurrent = !string.IsNullOrEmpty(currentSessionId)
+                    && string.Equals(session.SessionId, currentSessionId, StringComparison.Ordinal);
+            }
+
+            return Ok(sessions);
+        }
+
+        /// <summary>
+        /// 踢出当前用户的指定登录设备
+        /// 示例：DELETE /api/admin/identity/account/sessions/{sessionId}
+        /// </summary>
+        [HttpDelete("/api/admin/identity/account/sessions/{sessionId}")]
+        [Authorize]
+        public async Task<IActionResult> RevokeSession([FromRoute] string sessionId)
+        {
+            if (string.IsNullOrWhiteSpace(sessionId))
+            {
+                throw new ResponseException("请输入正确的会话标识");
+            }
+
+            var removed = await _authSecurityService.RevokeSessionAsync(_currentUserService.GetUserId(), sessionId);
+            if (!removed)
+            {
+                throw new ResponseException("会话不存在或已失效");
+            }
+
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 查询当前用户最近登录记录（个人中心"最近登录"）
+        /// 示例：GET /api/admin/identity/account/login-logs?limit=10
+        /// </summary>
+        [HttpGet("/api/admin/identity/account/login-logs")]
+        [Authorize]
+        public async Task<IActionResult> GetLoginLogs([FromQuery] int limit = 10)
+            => Ok(await _loginLogService.GetRecentAsync(_currentUserService.GetUserId(), limit));
         #endregion
     }
 }

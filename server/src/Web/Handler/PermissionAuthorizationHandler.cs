@@ -1,21 +1,32 @@
+using Contracts.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace Web.Handler
 {
     /// <summary>
     /// 权限授权处理程序
     /// </summary>
-    public class PermissionAuthorizationHandler(ILogger<PermissionAuthorizationHandler> logger) : AuthorizationHandler<OperationAuthorizationRequirement>
+    /// <remarks>
+    /// 权限来源改为"缓存优先"：JWT 只承载身份与角色（令牌瘦身），
+    /// 权限码由 <see cref="IPermissionCacheService"/> 按用户读取（未命中回源角色 Claims）。
+    /// 角色/权限变更后清缓存即可即时生效，无需等旧令牌过期。
+    /// </remarks>
+    public class PermissionAuthorizationHandler(
+        ILogger<PermissionAuthorizationHandler> logger,
+        IHttpContextAccessor httpContextAccessor) : AuthorizationHandler<OperationAuthorizationRequirement>
     {
         private readonly ILogger<PermissionAuthorizationHandler> _logger = logger;
+        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
         /// 处理授权需求
         /// </summary>
         /// <param name="context">授权上下文</param>
         /// <param name="requirement">授权需求</param>
-        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement)
+        protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, OperationAuthorizationRequirement requirement)
         {
             var user = context.User;
             var userName = user?.Identity?.Name ?? "Anonymous";
@@ -25,7 +36,7 @@ namespace Web.Handler
             if (user?.Identity?.IsAuthenticated != true)
             {
                 _logger.LogWarning("[Permission] User {User} is not authenticated. Required: {Permission}", userName, requiredPermission);
-                return Task.CompletedTask;
+                return;
             }
 
             // 2. 超级管理员绕过检查
@@ -33,25 +44,21 @@ namespace Web.Handler
             {
                 _logger.LogInformation("[Permission] User {User} is SuperAdmin. Granted: {Permission}", userName, requiredPermission);
                 context.Succeed(requirement);
-                return Task.CompletedTask;
+                return;
             }
 
-            // 3. 检查 Claims 中的权限
-            // 记录用户拥有的所有权限Claims以便调试
-            var userPermissions = user.Claims
-                .Where(c => c.Type is "permission" or "Permission") // 假设ClaimType是permission，如果不确定可以打印所有
-                .Select(c => c.Value)
-                .ToList();
-
-            // 为了更彻底的调试，如果上面没找到，尝试匹配所有Claims
-            if (!userPermissions.Any())
+            // 3. 解析用户标识并取权限缓存服务（从当前请求作用域解析，保证拿到 Scoped 的 DbContext）
+            var permissionService = _httpContextAccessor.HttpContext?.RequestServices.GetService<IPermissionCacheService>();
+            var userIdRaw = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (permissionService == null || !int.TryParse(userIdRaw, out var userId) || userId <= 0)
             {
-                // 有可能 ClaimType 不是 "permission"，而是默认的 Role 或其他
-                // 这里简单记录所有非标准 Claims
-                userPermissions = user.Claims.Select(c => $"{c.Type}:{c.Value}").ToList();
+                _logger.LogWarning("[Permission] 无法解析权限来源，拒绝 {User} 访问 {Permission}", userName, requiredPermission);
+                return;
             }
 
-            if (user.Claims.Any(x => x.Value.Equals(requiredPermission, StringComparison.OrdinalIgnoreCase)))
+            // 4. 命中权限码即放行（权限码可能带 {channelId} 等占位符，比对时忽略大小写）
+            var permissions = await permissionService.GetPermissionsAsync(userId);
+            if (permissions.Any(x => string.Equals(x, requiredPermission, StringComparison.OrdinalIgnoreCase)))
             {
                 _logger.LogInformation("[Permission] User {User} has permission {Permission}. Access Granted.", userName, requiredPermission);
                 context.Succeed(requirement);
@@ -59,10 +66,8 @@ namespace Web.Handler
             else
             {
                 _logger.LogWarning("[Permission] User {User} DENIED access to {Permission}. User has: {UserPermissions}",
-                    userName, requiredPermission, string.Join(", ", userPermissions));
+                    userName, requiredPermission, string.Join(", ", permissions));
             }
-
-            return Task.CompletedTask;
         }
     }
 }

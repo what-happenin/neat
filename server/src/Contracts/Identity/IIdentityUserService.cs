@@ -88,5 +88,24 @@ namespace Contracts
         Task ResetPasswordAsync(ResetPasswordByEmailDto dto);
 
         #endregion
+
+        #region 个人中心 (Personal Center)
+
+        /// <summary>
+        /// 获取当前登录用户资料（防 IDOR：不接受 userId 入参）
+        /// </summary>
+        Task<AccountProfileDto> GetProfileAsync();
+
+        /// <summary>
+        /// 修改当前登录用户资料（仅姓名与头像）
+        /// </summary>
+        Task<AccountProfileDto> UpdateProfileAsync(ProfileUpdateDto dto);
+
+        /// <summary>
+        /// 账号注销（逻辑删除 + 唯一字段混淆 + 作废全部凭证）
+        /// </summary>
+        Task<bool> SelfCancelAccountAsync(AccountCancelDto dto);
+
+        #endregion
     }
 }

@@ -114,6 +114,7 @@ namespace DataAccess.Database
         //管理员
         public DbSet<AuditLogs>? AuditLogs { get; private set; }
         public DbSet<Menus>? Menus { get; private set; }
+        public DbSet<LoginLog>? LoginLogs { get; private set; }
 
 
 
@@ -191,15 +192,19 @@ namespace DataAccess.Database
 
             // ApplicationUser：用户身份特殊（Id 即账号 ID），单独配置数据范围过滤器
             // Self 数据范围下既允许"创建者"访问，也允许账号本人访问自己的记录，保持与原 IdentityUsers 语义一致。
+            // 末尾追加 IsDeleted 过滤：注销账号（逻辑删除）默认不参与任何查询。
             modelBuilder.Entity<ApplicationUser>().HasQueryFilter(e =>
-                BypassQueryFilters
-                || IsSuperAdmin
-                || ScopeMode == DataScopeMode.All
-                || (ScopeMode == DataScopeMode.Self && (e.CreateId == CurrentUserId || e.Id == CurrentUserId))
-                || (
-                    (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
-                    && e.OrgId.HasValue
-                    && AllowedOrgIds.Contains(e.OrgId.Value)
+                !e.IsDeleted
+                && (
+                    BypassQueryFilters
+                    || IsSuperAdmin
+                    || ScopeMode == DataScopeMode.All
+                    || (ScopeMode == DataScopeMode.Self && (e.CreateId == CurrentUserId || e.Id == CurrentUserId))
+                    || (
+                        (ScopeMode == DataScopeMode.OrgOnly || ScopeMode == DataScopeMode.OrgAndChild || ScopeMode == DataScopeMode.Custom)
+                        && e.OrgId.HasValue
+                        && AllowedOrgIds.Contains(e.OrgId.Value)
+                       )
                    )
             );
 
