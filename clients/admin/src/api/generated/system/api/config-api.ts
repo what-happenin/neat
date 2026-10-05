@@ -28,8 +28,6 @@ import { EmailConfig } from '../model';
 // @ts-ignore
 import { SiteBaseConfig } from '../model';
 // @ts-ignore
-import { SmsConfig } from '../model';
-// @ts-ignore
 import { StorageConfig } from '../model';
 /**
  * ConfigApi - axios parameter creator
@@ -255,78 +253,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
         },
         /**
          * 
-         * @summary 获取短信配置
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSmsGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/config/sms`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 保存短信配置
-         * @param {SmsConfig} [smsConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSmsPost: async (smsConfig?: SmsConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/config/sms`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(smsConfig, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
          * @summary 获取存储配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -484,31 +410,6 @@ export const ConfigApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 获取短信配置
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemConfigSmsGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigSmsGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigSmsGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 保存短信配置
-         * @param {SmsConfig} [smsConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemConfigSmsPost(smsConfig?: SmsConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigSmsPost(smsConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigSmsPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
          * @summary 获取存储配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -598,25 +499,6 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          */
         apiAdminSystemConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminSystemConfigSiteBasePost(siteBaseConfig, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 获取短信配置
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSmsGet(options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemConfigSmsGet(options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 保存短信配置
-         * @param {SmsConfig} [smsConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSmsPost(smsConfig?: SmsConfig, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemConfigSmsPost(smsConfig, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -714,29 +596,6 @@ export class ConfigApi extends BaseAPI {
      */
     public apiAdminSystemConfigSiteBasePost(siteBaseConfig?: SiteBaseConfig, options?: AxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiAdminSystemConfigSiteBasePost(siteBaseConfig, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 获取短信配置
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ConfigApi
-     */
-    public apiAdminSystemConfigSmsGet(options?: AxiosRequestConfig) {
-        return ConfigApiFp(this.configuration).apiAdminSystemConfigSmsGet(options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 保存短信配置
-     * @param {SmsConfig} [smsConfig] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ConfigApi
-     */
-    public apiAdminSystemConfigSmsPost(smsConfig?: SmsConfig, options?: AxiosRequestConfig) {
-        return ConfigApiFp(this.configuration).apiAdminSystemConfigSmsPost(smsConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

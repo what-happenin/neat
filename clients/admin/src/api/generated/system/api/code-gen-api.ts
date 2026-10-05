@@ -35,8 +35,8 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiDevCodeGenEntitiesGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/dev/CodeGen/entities`;
+        apiAdminSystemCodeGenEntitiesGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/entities`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -70,8 +70,8 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiDevCodeGenGeneratePost: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/dev/CodeGen/generate`;
+        apiAdminSystemCodeGenGeneratePost: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/generate`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -108,8 +108,8 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiDevCodeGenPreviewPost: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/dev/CodeGen/preview`;
+        apiAdminSystemCodeGenPreviewPost: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/preview`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -155,10 +155,10 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiDevCodeGenEntitiesGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiDevCodeGenEntitiesGet(options);
+        async apiAdminSystemCodeGenEntitiesGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenEntitiesGet(options);
             const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['CodeGenApi.apiDevCodeGenEntitiesGet']?.[index]?.url;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenEntitiesGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -168,10 +168,10 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiDevCodeGenGeneratePost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiDevCodeGenGeneratePost(codeGenConfigDto, options);
+        async apiAdminSystemCodeGenGeneratePost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenGeneratePost(codeGenConfigDto, options);
             const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['CodeGenApi.apiDevCodeGenGeneratePost']?.[index]?.url;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenGeneratePost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -181,10 +181,10 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiDevCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiDevCodeGenPreviewPost(codeGenConfigDto, options);
+        async apiAdminSystemCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenPreviewPost(codeGenConfigDto, options);
             const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['CodeGenApi.apiDevCodeGenPreviewPost']?.[index]?.url;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenPreviewPost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
     }
@@ -203,8 +203,8 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiDevCodeGenEntitiesGet(options?: any): AxiosPromise<void> {
-            return localVarFp.apiDevCodeGenEntitiesGet(options).then((request) => request(axios, basePath));
+        apiAdminSystemCodeGenEntitiesGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenEntitiesGet(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -213,8 +213,8 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiDevCodeGenGeneratePost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
-            return localVarFp.apiDevCodeGenGeneratePost(codeGenConfigDto, options).then((request) => request(axios, basePath));
+        apiAdminSystemCodeGenGeneratePost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenGeneratePost(codeGenConfigDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -223,8 +223,8 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiDevCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
-            return localVarFp.apiDevCodeGenPreviewPost(codeGenConfigDto, options).then((request) => request(axios, basePath));
+        apiAdminSystemCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenPreviewPost(codeGenConfigDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -243,8 +243,8 @@ export class CodeGenApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof CodeGenApi
      */
-    public apiDevCodeGenEntitiesGet(options?: AxiosRequestConfig) {
-        return CodeGenApiFp(this.configuration).apiDevCodeGenEntitiesGet(options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemCodeGenEntitiesGet(options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenEntitiesGet(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -255,8 +255,8 @@ export class CodeGenApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof CodeGenApi
      */
-    public apiDevCodeGenGeneratePost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
-        return CodeGenApiFp(this.configuration).apiDevCodeGenGeneratePost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemCodeGenGeneratePost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenGeneratePost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -267,8 +267,8 @@ export class CodeGenApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof CodeGenApi
      */
-    public apiDevCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
-        return CodeGenApiFp(this.configuration).apiDevCodeGenPreviewPost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenPreviewPost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
