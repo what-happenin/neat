@@ -270,10 +270,10 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         /// <summary>
         /// 管理员注册（当前阶段仅注册教师角色）
-        /// 示例：POST /account/manager/register
+        /// 示例：POST /api/admin/identity/account/register
         /// Body: { "userName":"teacher01", "password":"P@ssw0rd!" }
         /// </summary>
-        [HttpPost("/account/manager/register")]
+        [HttpPost("/api/admin/identity/account/register")]
         [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] UserRegisterDto dto)
         {
@@ -288,9 +288,9 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         /// <summary>
         /// 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）
-        /// 示例：POST /account/manager/forgot-password
+        /// 示例：POST /api/admin/identity/account/forgot-password
         /// </summary>
-        [HttpPost("/account/manager/forgot-password")]
+        [HttpPost("/api/admin/identity/account/forgot-password")]
         [AllowAnonymous]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
         {
@@ -305,9 +305,9 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         /// <summary>
         /// 通过邮箱Token重置密码
-        /// 示例：PUT /account/manager/reset-password
+        /// 示例：PUT /api/admin/identity/account/reset-password
         /// </summary>
-        [HttpPut("/account/manager/reset-password")]
+        [HttpPut("/api/admin/identity/account/reset-password")]
         [AllowAnonymous]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordByEmailDto dto)
         {
@@ -325,9 +325,9 @@ namespace Web.Areas.Admin.Controllers.Identity
         #region 当前账户调用接口========================
         /// <summary>
         /// 获取当前管理员信息
-        /// 示例：/account/manager/info
+        /// 示例：/api/admin/identity/account/info
         /// </summary>
-        [HttpGet("/account/manager/info")]
+        [HttpGet("/api/admin/identity/account/info")]
         [Authorize]
         public async Task<IActionResult> GetInfo([FromQuery] BaseParameter param)
         {
@@ -348,9 +348,9 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         /// <summary>
         /// 当前管理员修改密码
-        /// 示例：/account/manager/password
+        /// 示例：/api/admin/identity/account/password
         /// </summary>
-        [HttpPut("/account/manager/password")]
+        [HttpPut("/api/admin/identity/account/password")]
 
         public async Task<IActionResult> UpdatePassword([FromBody] PasswordDto modelDto)
         {

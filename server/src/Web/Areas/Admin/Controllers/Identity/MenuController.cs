@@ -136,9 +136,9 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         /// <summary>
         /// 当前账号：获取自己有权限的导航树
-        /// 示例：/account/manager/menu
+        /// 示例：/api/admin/identity/account/menu
         /// </summary>
-        [HttpGet("/account/manager/menu")]
+        [HttpGet("/api/admin/identity/account/menu")]
         [Authorize]
         public async Task<IActionResult> GetNavList([FromQuery] BaseParameter param)
         {
