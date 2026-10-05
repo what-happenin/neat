@@ -385,7 +385,7 @@ const radarData = [
   background-color: #f4f4f5;
   border-radius: 4px;
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-family: monospace;
 }
 .text-ellipsis {

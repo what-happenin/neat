@@ -460,7 +460,7 @@ watchEffect(() => {
 				flex-grow: 1;
 				box-sizing: border-box;
 				border-radius: 4px;
-				border: 1px solid #DCDFE6;
+				border: 1px solid var(--el-border-color);
 				cursor: move;
 				overflow: hidden;
 				.img-box {
@@ -479,7 +479,7 @@ watchEffect(() => {
 					margin: 5px;
 					h3 {
 						margin-bottom: 10px;
-						color: #606266;
+						color: var(--el-text-color-regular);
 						font-size: 14px;
 						font-weight: 600;
 						line-height: 1.5em;

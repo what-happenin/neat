@@ -75,7 +75,11 @@ function TreeNode(props) {
 
   return h('li', [
     h('a', {
-      class: { selected: !hasChildren && item.isSelected },
+      class: {
+        'selected': !hasChildren && item.isSelected,
+        // 有子项的节点位于“当前选中项”的祖先链上时，走弱高亮（加粗 + 主色文字，不加底色）
+        'is-ancestor': hasChildren && item.isAncestorOfSelected,
+      },
       onClick: (e) => {
         e.stopPropagation()
         if (!hasChildren) {
@@ -103,7 +107,7 @@ function TreeNode(props) {
       h('span', item.text),
       hasChildren
         ? h('b', {
-            class: item.isExpand ? 'iconfont icon-open' : 'iconfont icon-close',
+            class: ['iconfont', 'icon-arrow-down', item.isExpand ? 'is-expand' : ''],
           })
         : null,
     ]),
@@ -158,9 +162,11 @@ function onSelect(rootItem, item) {
   // 清除所有选中状态
   clearSelection(datas.listData)
 
-  // 设置选中状态
+  // 设置选中状态：叶子 + 一级分组（一级用于 Mini 模式与分组标题样式）
   item.isSelected = true
   rootItem.isSelected = true
+  // 标记整条祖先链，让各级父菜单都能显示“含选中后代”的高亮
+  markAncestors(datas.listData, item)
 
   // 构建 URL
   let linkUrl = item.href
@@ -185,9 +191,23 @@ function onSelect(rootItem, item) {
 function clearSelection(list) {
   list.forEach((item) => {
     item.isSelected = false
+    item.isAncestorOfSelected = false
     if (item.children)
       clearSelection(item.children)
   })
+}
+
+// 标记 target 的所有祖先（含一级分组），供父菜单“含选中后代”的高亮使用
+function markAncestors(list, target) {
+  for (const node of list) {
+    if (node === target)
+      return true
+    if (node.children && markAncestors(node.children, target)) {
+      node.isAncestorOfSelected = true
+      return true
+    }
+  }
+  return false
 }
 
 // 根据 URL 选中逻辑
@@ -212,7 +232,9 @@ function selectUrl(list, href) {
       return true
     }
 
+    // 递归回溯时把沿途节点都标记为“含选中后代”
     if (item.children && selectUrl(item.children, href)) { // 递归传递原始 href (内部会再次处理)
+      item.isAncestorOfSelected = true
       return true
     }
   }
@@ -466,6 +488,18 @@ onMounted(() => {
                         flex: 1;
                     }
 
+                    /* 展开指示器：与一级菜单统一为同一个箭头图标 */
+                    b {
+                        font-size: 12px;
+                        font-weight: normal;
+                        color: var(--menu-text-secondary);
+                        transition: transform .3s;
+
+                        &.is-expand {
+                            transform: rotate(180deg);
+                        }
+                    }
+
                     &:hover {
                         color: var(--menu-primary-color);
                         background-color: var(--menu-hover-bg);
@@ -476,12 +510,36 @@ onMounted(() => {
                     }
 
                     &.selected {
+                        position: relative;
                         color: var(--menu-active-text);
                         background-color: var(--menu-active-bg);
                         font-weight: 500; /* 加粗当前选中项 */
 
+                        /* 左侧色条：选中态独有的标记，hover 不会出现 */
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            top: 6px;
+                            bottom: 6px;
+                            left: 0;
+                            width: 3px;
+                            border-radius: 0 2px 2px 0;
+                            background-color: var(--menu-active-bar);
+                        }
+
                         i, .el-icon {
                             color: var(--menu-active-text);
+                        }
+                    }
+
+                    /* 祖先链弱高亮：只加粗 + 文字/图标转主色，不加底色。
+                       与当前项的“底色 + 左侧色条”拉开层级差。 */
+                    &.is-ancestor {
+                        color: var(--menu-primary-color);
+                        font-weight: 600;
+
+                        i, .el-icon {
+                            color: var(--menu-primary-color);
                         }
                     }
                 }
@@ -494,6 +552,9 @@ onMounted(() => {
         }
     }
 
+    /* 组内有选中项时，一级标题同样进入祖先高亮：
+       加粗 + 文字/图标转主色，对齐 el-menu 的 .el-sub-menu.is-active 约定。
+       与当前项的“底色 + 左侧色条”区分开，不会产生两个同等强度的焦点。 */
     &.selected {
         .list-wrap h2 {
             color: var(--menu-primary-color);

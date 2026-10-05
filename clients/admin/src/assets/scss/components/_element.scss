@@ -1,7 +1,7 @@
 /*Elment全局样式*/
 /* 在表格作用域内直接注入变量，优先于 :root（避免局部主题覆盖）*/
 .el-table {
-  --el-table-header-text-color: #767676;
+  --el-table-header-text-color: var(--el-text-color-regular);
 }
 
 .el-message {

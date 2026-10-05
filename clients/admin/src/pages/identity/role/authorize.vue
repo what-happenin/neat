@@ -320,7 +320,7 @@ onMounted(() => {
   margin-bottom: 10px;
 }
 .tree-border {
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--el-border-color);
   border-radius: 4px;
   padding: 10px;
   min-height: 500px;
@@ -359,7 +359,7 @@ onMounted(() => {
 /* 修复 expand icon 位置，使其在多行时依然对齐顶部 */
 :deep(.el-tree-node__expand-icon) {
   padding: 6px 6px 0 6px; /* 微调 expand icon 位置，减少顶部padding */
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 :deep(.el-tree-node__expand-icon.is-leaf) {
   color: transparent;

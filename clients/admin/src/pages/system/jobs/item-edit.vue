@@ -92,5 +92,5 @@ defineExpose({ validate, getData })
 .question-form { padding: 0; }
 .form-grid { display: flex; gap: 20px; }
 .form-col { flex: 1; display: flex; flex-direction: column; }
-.form-label { font-weight: bold; margin-bottom: 8px; color: #606266; }
+.form-label { font-weight: bold; margin-bottom: 8px; color: var(--el-text-color-regular); }
 </style>

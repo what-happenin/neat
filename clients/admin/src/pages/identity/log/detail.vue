@@ -256,7 +256,7 @@ function openFull(title, jsonStr) {
       font-weight: bold;
       width: 150px;
       flex-shrink: 0;
-      color: #606266;
+      color: var(--el-text-color-regular);
     }
     .header-val {
       flex: 1;
@@ -268,9 +268,9 @@ function openFull(title, jsonStr) {
 
 .json-wrapper {
   position: relative;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--el-border-color);
   border-radius: 4px;
-  background-color: #fafafa;
+  background-color: var(--el-fill-color-lighter);
 
   .json-tools {
     position: absolute;

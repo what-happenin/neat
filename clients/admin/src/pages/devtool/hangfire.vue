@@ -66,8 +66,8 @@ function openNew() {
 .card { border-radius: 10px; }
 :deep(.el-card__body) { padding: 24px 28px; }
 .header .title { font-size: 18px; font-weight: 600; margin: 4px 0 6px; }
-.header .subtitle { font-size: 13px; color: #909399; margin-bottom: 10px; }
-.content p { margin: 12px 0 18px; color: #606266; }
+.header .subtitle { font-size: 13px; color: var(--el-text-color-secondary); margin-bottom: 10px; }
+.content p { margin: 12px 0 18px; color: var(--el-text-color-regular); }
 .actions { margin-top: 6px; }
 .actions :deep(.el-button) { min-width: 140px; }
 .actions :deep(.el-button + .el-button) { margin-left: 12px; }

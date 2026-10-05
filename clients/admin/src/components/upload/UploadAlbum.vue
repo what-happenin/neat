@@ -392,7 +392,7 @@ watchEffect(() => {
 			height: 98px;
 			box-sizing: border-box;
 			border-radius: 4px;
-			border: 1px solid #DCDFE6;
+			border: 1px solid var(--el-border-color);
 			cursor: move;
 			overflow: hidden;
 			&:hover {
@@ -429,7 +429,7 @@ watchEffect(() => {
 				box-sizing: border-box;
 				padding: 0 10px;
 				width: 100%;
-				color: #606266;
+				color: var(--el-text-color-regular);
 				font-size: 12px;
 				text-shadow: 1px 1px 1px #fff;
 				height: 28px;

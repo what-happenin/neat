@@ -377,7 +377,7 @@ function getStatusType(val) {
                 :preview-teleported="true"
                 fit="cover"
               />
-              <el-icon v-else :size="30" color="#909399">
+              <el-icon v-else :size="30" color="var(--el-text-color-secondary)">
                 <UserFilled />
               </el-icon>
             </template>
